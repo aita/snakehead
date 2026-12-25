@@ -17,36 +17,39 @@ import snakehead;
 
 namespace snk::replace_rebinding {
 
+using py::fn;
+
+constexpr const char* snk_file_ = "replace_rebinding.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x, snakehead::Int y)
+void P::init_(Int x, Int y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(x=", x, ", y=", y, ")");
+    return py::format("P(x=", x, ", y=", y, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str P::str_()
+str P::str_()
 {
     return repr_();
 }
 
 // L16: def move() -> int:
-SNK_SMALL snakehead::Int move()
+SNK_SMALL Int move()
 {
-    ::snk::replace_rebinding::origin =
-            snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(), 50, 60));
+    replace_rebinding::origin = py::stored_global<P*>(py::init_rooted(py::make<P>(), 50, 60));
     return 9;
 }
 
-snakehead::Int change_closure_0::operator()()
+Int change_closure_0::operator()()
 {
-    p->value = snakehead::stored<P*>(p, snakehead::init_rooted(snakehead::make<P>(), 70, 80));
+    p->value = py::stored<P*>(p, py::init_rooted(py::make<P>(), 70, 80));
     return 5;
 }
 
@@ -55,83 +58,71 @@ P* local()
 {
     SNK_DEF("local", 22, P*);
 
-    snakehead::Cell<P*>* p = snakehead::make<snakehead::Cell<P*>>();
-            SNK_ROOTS(p, (snakehead::fn<snakehead::Int()>) change, (P*) snk_h_part_replaced_30_11,
-                    (snakehead::Int) x, (P*) snk_h_part_replaced_result_30_11);
-    p->value = snakehead::stored<P*>(p, snakehead::init_rooted(snakehead::make<P>(), 3, 4));
-            SNK_GC();
+    py::Cell<P*>* p = py::make<py::Cell<P*>>();
+            SNK_ROOTS(p, (fn<Int()>) change, (P*) part_replaced, (Int) x,
+                    (P*) part_replaced_result);
+    p->value = py::stored<P*>(p, py::init_rooted(py::make<P>(), 3, 4));  SNK_GC();
 
-    snakehead::fn<snakehead::Int()> change = change_closure_0{p};  SNK_KEEP(change);
+    fn<Int()> change = change_closure_0{p};  SNK_KEEP(change);
 
     // L30: return replace(p, x=change())
-    P* snk_h_part_replaced_30_11 = p->value;  SNK_KEEP(snk_h_part_replaced_30_11); SNK_DROP(p);
+    P* part_replaced = p->value;  SNK_KEEP(part_replaced); SNK_DROP(p);
 
 
     // L30: replace(p, x=change())
-    snakehead::Int x = change();  SNK_KEEP(x); SNK_DROP(change); SNK_GC();
-    P* snk_h_part_replaced_result_30_11 =
-            snakehead::init_rooted(snakehead::make<P>(), x, snk_h_part_replaced_30_11->y);
-            SNK_KEEP(snk_h_part_replaced_result_30_11); SNK_DROP(snk_h_part_replaced_30_11);
-            SNK_GC();
-    return snk_h_part_replaced_result_30_11;
+    Int x = change();  SNK_KEEP(x); SNK_DROP(change); SNK_GC();
+    P* part_replaced_result = py::init_rooted(py::make<P>(), x, part_replaced->y);
+            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
+    return part_replaced_result;
 }
 
 // L33: def main() -> None:
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (P*) snk_h_part_replaced_34_10, (snakehead::Int) move_1,
-            (P*) snk_h_part_replaced_result_34_10, (P*) snk_h_print_arg0_34_4,
-            (P*) snk_h_print_arg1_34_4);
+    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (Int) move_1, (P*) part_replaced_result,
+            (P*) print_arg0, (P*) print_arg1);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
     // L34: print(replace(origin, x=move()), origin, local())
-    P* snk_h_part_replaced_34_10 = ::snk::replace_rebinding::origin;
-            SNK_KEEP(snk_h_part_replaced_34_10);
+    P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
     // L34: replace(origin, x=move()), origin, local())
-    snakehead::Int move_1 = ::snk::replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
-    P* snk_h_part_replaced_result_34_10 =
-            snakehead::init_rooted(p_obj.make(), move_1, snk_h_part_replaced_34_10->y);
-            SNK_KEEP(snk_h_part_replaced_result_34_10); SNK_DROP(snk_h_part_replaced_34_10);
-            SNK_GC();
-    P* snk_h_print_arg0_34_4 = snk_h_part_replaced_result_34_10;
-            SNK_KEEP(snk_h_print_arg0_34_4); SNK_DROP(snk_h_part_replaced_result_34_10);
-    P* snk_h_print_arg1_34_4 = ::snk::replace_rebinding::origin;  SNK_KEEP(snk_h_print_arg1_34_4);
-    P* snk_h_print_arg2_34_4 = ::snk::replace_rebinding::local();  SNK_CHECK(34);
-    snakehead::str snk_h_print_text0_34_4 = snk_h_print_arg0_34_4->str_();
-            SNK_DROP(snk_h_print_arg0_34_4); SNK_CHECK(34);
-    snakehead::str snk_h_print_text1_34_4 = snk_h_print_arg1_34_4->str_();
-            SNK_DROP(snk_h_print_arg1_34_4); SNK_CHECK(34);
-    snakehead::str snk_h_print_text2_34_4 = snk_h_print_arg2_34_4->str_();  SNK_CHECK(34);
-    snakehead::print(snk_h_print_text0_34_4, snk_h_print_text1_34_4, snk_h_print_text2_34_4);
-            SNK_CHECK_GC(34);
+    Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
+    P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);
+            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
+    P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
+    P* print_arg1 = replace_rebinding::origin;  SNK_KEEP(print_arg1);
+    P* print_arg2 = replace_rebinding::local();  SNK_CHECK(34);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(34);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(34);
+    str print_text2 = print_arg2->str_();  SNK_CHECK(34);
+    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(34);
 }
 
 // replace_rebinding.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::replace_rebinding::origin =
-            snakehead::stored_global<P*>(snakehead::init_rooted(snakehead::make<P>(), 1, 2));
+    replace_rebinding::origin = py::stored_global<P*>(py::init_rooted(py::make<P>(), 1, 2));
 }
 
 // The module's initialisation (replace_rebinding.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -140,23 +131,23 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::replace_rebinding::snk_h_init();
-    ::snk::replace_rebinding::main();  SNK_CHECK(38);
+    replace_rebinding::snk_h_init();
+    replace_rebinding::main();  SNK_CHECK(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void change_closure_0::trace_fields(snakehead::Tracer& t) const
+void change_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->p);
+    py::trace(t, this->p);
 }
 
 }  // namespace snk::replace_rebinding

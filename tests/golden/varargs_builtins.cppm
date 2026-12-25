@@ -15,26 +15,31 @@ export module varargs_builtins;
 
 import snakehead;
 
-export namespace snk::varargs_builtins {
+namespace snk::varargs_builtins {
 
-inline constexpr const char* snk_file_ = "varargs_builtins.py";
+namespace py = snakehead;
+using py::Int, py::tuple_of;
+
+}  // namespace snk::varargs_builtins
+
+export namespace snk::varargs_builtins {
 
 // L9: abs
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int snk_h_key);
+    Int operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: lambda v:
 struct lambda_closure_1 {
-    bool operator()(snakehead::Int v);
+    bool operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L5: def describe(*xs: int) -> None:
-void describe(snakehead::tuple_of<snakehead::Int> xs);
+void describe(tuple_of<Int> xs);
 
 // L13: def main() -> None:
 SNK_SMALL void main();

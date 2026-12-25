@@ -13,43 +13,47 @@ export module inplace_stores_back;
 
 import snakehead;
 
+namespace snk::inplace_stores_back {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::set;
+
+}  // namespace snk::inplace_stores_back
+
 export namespace snk::inplace_stores_back {
 
-inline constexpr const char* snk_file_ = "inplace_stores_back.py";
-
 // L5: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     bool eq_(K* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L18: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::set<K*> s{};
-    snakehead::dict<K*, snakehead::Int> d{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    set<K*> s{};
+    dict<K*, Int> d{};
 
     // L19: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::fn<void()>> ACT =
-        snakehead::list<snakehead::fn<void()>>::of_object(nullptr);
-inline snakehead::set<K*> G = snakehead::set<K*>::of_object(nullptr);
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
+inline set<K*> G = set<K*>::of_object(nullptr);
 
 // L28: def swap() -> None:
 void swap();
@@ -59,17 +63,17 @@ struct field_closure_0 {
     H* h;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ACT);
-    snakehead::trace(snk_h_tracer, G);
+    py::trace(tracer, ACT);
+    py::trace(tracer, G);
 }
 
 // inplace_stores_back.py's top, which the initialisation runs.

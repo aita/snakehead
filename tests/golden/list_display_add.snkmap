@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file list_display_add.cppm list_display_add.py
-26 8 class A:
-41 13 class B:
-59 35 class H:
+31 8 class A:
+46 13 class B:
+64 35 class H:
 file list_display_add.impl.cpp list_display_add.py
-g 23
-g 29
-g 41
-g 47
-53 36 def __init__(self) -> None:
-57 37 self.xs: list[A | B] = []
-f 54 59 36 __init__
-62 17 def f(xs: list[A | B]) -> list[A | B]:
-66 18 return xs + [A(1)]
-f 63 68 17 f
+g 25
+g 31
+g 43
+g 49
+55 36 def __init__(self) -> None:
+59 37 self.xs: list[A | B] = []
+f 56 60 36 __init__
+63 17 def f(xs: list[A | B]) -> list[A | B]:
+67 18 return xs + [A(1)]
+f 64 68 17 f
 71 21 def g(xs: list[A | B]) -> list[A | B]:
 75 22 return [B("0")] + xs + [A(1), B("2")]
-f 72 81 21 g
-84 25 xs: list[A | B] = [A(0)]
-97 26 print(f(xs), g(xs))
-103 27 xs += [B("z")]
-108 28 xs.extend([A(4)])
-111 29 ys: list[int | None] = [1]
-115 30 print(xs, ys + [None], [None] + ys)
-121 31 n = 3
-123 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
-141 40 h = H()
-143 41 h.xs += [A(1)]
-145 42 h.xs = [B("q")] + h.xs
-151 43 d: dict[str, list[A | B]] = {"k": []}
-157 44 d["k"] += [B("v")]
-165 45 zs: list[tuple[str, int | None]] = []
-170 46 zs += [("a", None)]
-177 47 zs = zs + [("b", 1)]
-183 48 fl: list[float] = [1.5] + [2.5]
-185 49 print(h.xs, d, zs, fl)
-f 85 187 1 <module>
-191 25 xs: list[A | B] = [A(0)]
+f 72 79 21 g
+82 25 xs: list[A | B] = [A(0)]
+92 26 print(f(xs), g(xs))
+96 27 xs += [B("z")]
+100 28 xs.extend([A(4)])
+102 29 ys: list[int | None] = [1]
+104 30 print(xs, ys + [None], [None] + ys)
+108 31 n = 3
+110 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
+123 40 h = H()
+125 41 h.xs += [A(1)]
+127 42 h.xs = [B("q")] + h.xs
+130 43 d: dict[str, list[A | B]] = {"k": []}
+133 44 d["k"] += [B("v")]
+140 45 zs: list[tuple[str, int | None]] = []
+142 46 zs += [("a", None)]
+146 47 zs = zs + [("b", 1)]
+149 48 fl: list[float] = [1.5] + [2.5]
+151 49 print(h.xs, d, zs, fl)
+f 83 153 1 <module>
+157 25 xs: list[A | B] = [A(0)]

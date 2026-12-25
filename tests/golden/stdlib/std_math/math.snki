@@ -79,4 +79,4 @@ def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate;
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError, OverflowError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 55334960e49284326093115977695e4b
+cpp-interface 864d9b7dc827f0cd9262241c6bf9dd45

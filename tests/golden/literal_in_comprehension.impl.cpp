@@ -21,201 +21,176 @@ import snakehead;
 
 namespace snk::literal_in_comprehension {
 
-// L14: def reds(cs: list[Color]) -> list[Color]:
-snakehead::list<Color> reds(snakehead::list<Color> cs)
-{
-    SNK_DEF("reds", 14, snakehead::list<Color>);
+using py::dict, py::set;
 
-    snakehead::list<Color> snk_h_comp_15_11;
-    for (Color snk_h_v_c_15_11 : cs) {  SNK_POLL(15);
-        if (snk_h_v_c_15_11 == Color::RED) {  SNK_GC_WITH(cs, snk_h_comp_15_11, snk_h_v_c_15_11);
-            snk_h_comp_15_11.append(snk_h_v_c_15_11);
+constexpr const char* snk_file_ = "literal_in_comprehension.py";
+
+// L14: def reds(cs: list[Color]) -> list[Color]:
+list<Color> reds(list<Color> cs)
+{
+    SNK_DEF("reds", 14, list<Color>);
+
+    list<Color> comp;
+    for (Color c : cs) {  SNK_POLL(15);
+        if (c == Color::RED) {  SNK_GC_WITH(cs, comp, c);
+            comp.append(c);
         }
     }
-    return snk_h_comp_15_11;
+    return comp;
 }
 
 // L18: def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-snakehead::str repeated(snakehead::str c, snakehead::Int n)
+str repeated(str c, Int n)
 {
-    SNK_DEF("repeated", 18, snakehead::str);
-    SNK_ROOTS(c, n, (snakehead::list<snakehead::str>) snk_h_comp_20_23,
-            (snakehead::Int) snk_h_v_ZuZu20_23_from_1, (snakehead::Int) snk_h_v_ZuZu20_23_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_ZuZu20_23_range_1,
-            (snakehead::Int) snk_h_v_ZuZu20_23_big_1,
-            (snakehead::list<snakehead::str>) snk_h_comp_22_40,
-            (snakehead::Int) snk_h_v_ZuZu22_40_from_1, (snakehead::Int) snk_h_v_ZuZu22_40_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_ZuZu22_40_range_1,
-            (snakehead::Int) snk_h_v_ZuZu22_40_big_1, (snakehead::list<snakehead::str>) both,
-            (snakehead::set<snakehead::str>) snk_h_comp_24_39,
-            (snakehead::Int) snk_h_v_ZuZu24_39_from_1, (snakehead::Int) snk_h_v_ZuZu24_39_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_ZuZu24_39_range_1,
-            (snakehead::Int) snk_h_v_ZuZu24_39_big_1, (snakehead::set<snakehead::str>) some,
-            (snakehead::dict<snakehead::str, snakehead::str>) snk_h_comp_26_57,
-            (snakehead::Int) snk_h_v_ZuZu26_57_from_1, (snakehead::Int) snk_h_v_ZuZu26_57_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_ZuZu26_57_range_1,
-            (snakehead::Int) snk_h_v_ZuZu26_57_big_1);
+    SNK_DEF("repeated", 18, str);
+    SNK_ROOTS(c, n, (list<str>) comp, (Int) ZuZu20_23_from_1, (Int) ZuZu20_23_to_1,
+            (py::RangeLoop<true>) ZuZu20_23_range_1, (Int) ZuZu20_23_big_1, (list<str>) comp_2,
+            (Int) ZuZu22_40_from_1, (Int) ZuZu22_40_to_1, (py::RangeLoop<true>) ZuZu22_40_range_1,
+            (Int) ZuZu22_40_big_1, (list<str>) both, (set<str>) comp_3, (Int) ZuZu24_39_from_1,
+            (Int) ZuZu24_39_to_1, (py::RangeLoop<true>) ZuZu24_39_range_1, (Int) ZuZu24_39_big_1,
+            (set<str>) some, (dict<str, str>) comp_4, (Int) ZuZu26_57_from_1, (Int) ZuZu26_57_to_1,
+            (py::RangeLoop<true>) ZuZu26_57_range_1, (Int) ZuZu26_57_big_1);
 
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
-        snakehead::list<snakehead::str> snk_h_comp_20_23;  SNK_KEEP(snk_h_comp_20_23);
+        list<str> comp;  SNK_KEEP(comp);
         // L20: [c for _ in range(n)])
-        snakehead::Int snk_h_v_ZuZu20_23_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_v_ZuZu20_23_from_1);
-        snakehead::Int snk_h_v_ZuZu20_23_to_1 = n;  SNK_KEEP(snk_h_v_ZuZu20_23_to_1);
-        std::int64_t snk_h_v_ZuZu20_23_a_1 = 0;
-        std::int64_t snk_h_v_ZuZu20_23_b_1 = 0;
-        bool snk_h_v_ZuZu20_23_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_ZuZu20_23_from_1, snk_h_v_ZuZu20_23_to_1, 1,
-                snk_h_v_ZuZu20_23_a_1, snk_h_v_ZuZu20_23_b_1, nullptr, &snk_h_v_ZuZu20_23_cut_1);
-                SNK_KEEP(snk_h_v_ZuZu20_23_from_1, snk_h_v_ZuZu20_23_to_1);
-        if (snk_h_v_ZuZu20_23_cut_1) {
-            snakehead::RangeLoop<true> snk_h_v_ZuZu20_23_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_ZuZu20_23_from_1, snk_h_v_ZuZu20_23_to_1, 1);
-                    SNK_KEEP(snk_h_v_ZuZu20_23_range_1, snk_h_v_ZuZu20_23_from_1);
-                    SNK_KEEP(snk_h_v_ZuZu20_23_to_1); SNK_GC();
-            snakehead::Int snk_h_v_ZuZu20_23_big_1;  SNK_KEEP(snk_h_v_ZuZu20_23_big_1);
-            for (; snk_h_v_ZuZu20_23_range_1.next(snk_h_v_ZuZu20_23_big_1); ) {
-                        SNK_KEEP(snk_h_v_ZuZu20_23_big_1);
-                        SNK_KEEP_MOVED(snk_h_v_ZuZu20_23_range_1); SNK_GC_POLL(20);
-                snk_h_comp_20_23.append(c);
+        Int ZuZu20_23_from_1 = Int(0);  SNK_KEEP(ZuZu20_23_from_1);
+        Int ZuZu20_23_to_1 = n;  SNK_KEEP(ZuZu20_23_to_1);
+        std::int64_t ZuZu20_23_a_1 = 0;
+        std::int64_t ZuZu20_23_b_1 = 0;
+        bool ZuZu20_23_cut_1 = false;
+        py::range_bounds(ZuZu20_23_from_1, ZuZu20_23_to_1, 1, ZuZu20_23_a_1, ZuZu20_23_b_1, nullptr,
+                &ZuZu20_23_cut_1);  SNK_KEEP(ZuZu20_23_from_1, ZuZu20_23_to_1);
+        if (ZuZu20_23_cut_1) {
+            py::RangeLoop<true> ZuZu20_23_range_1 =
+                    py::RangeLoop<true>(ZuZu20_23_from_1, ZuZu20_23_to_1, 1);
+                    SNK_KEEP(ZuZu20_23_range_1, ZuZu20_23_from_1, ZuZu20_23_to_1); SNK_GC();
+            Int ZuZu20_23_big_1;  SNK_KEEP(ZuZu20_23_big_1);
+            for (; ZuZu20_23_range_1.next(ZuZu20_23_big_1); ) {
+                        SNK_KEEP(ZuZu20_23_big_1); SNK_KEEP_MOVED(ZuZu20_23_range_1);
+                        SNK_GC_POLL(20);
+                comp.append(c);
             }
                     SNK_GC();
         } else {
-            for (std::int64_t snk_h_v_ZuZu20_23 = snk_h_v_ZuZu20_23_a_1;
-                    snk_h_v_ZuZu20_23 < snk_h_v_ZuZu20_23_b_1; ) {  SNK_GC_POLL(20);
-                const std::int64_t snk_h_v_ZuZu20_23_end_1 =
-                        snakehead::range_block_end(snk_h_v_ZuZu20_23, snk_h_v_ZuZu20_23_b_1, 1);
-                for (; snk_h_v_ZuZu20_23 < snk_h_v_ZuZu20_23_end_1; snk_h_v_ZuZu20_23++) {
-                            SNK_GC();
-                    snk_h_comp_20_23.append(c);
+            for (std::int64_t ZuZu20_23 = ZuZu20_23_a_1; ZuZu20_23 < ZuZu20_23_b_1; ) {
+                        SNK_GC_POLL(20);
+                const std::int64_t ZuZu20_23_end_1 =
+                        py::range_block_end(ZuZu20_23, ZuZu20_23_b_1, 1);
+                for (; ZuZu20_23 < ZuZu20_23_end_1; ZuZu20_23++) {  SNK_GC();
+                    comp.append(c);
                 }
             }
         }
-        return snakehead::str("").join(snk_h_comp_20_23);
+        return str("").join(comp);
     }
     if (c == "b") {
-        snakehead::list<snakehead::str> snk_h_comp_22_40;  SNK_KEEP(snk_h_comp_22_40);
+        list<str> comp_2;  SNK_KEEP(comp_2);
         // L22: [c for _ in range(n)]
-        snakehead::Int snk_h_v_ZuZu22_40_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_v_ZuZu22_40_from_1);
-        snakehead::Int snk_h_v_ZuZu22_40_to_1 = n;  SNK_KEEP(snk_h_v_ZuZu22_40_to_1);
-        std::int64_t snk_h_v_ZuZu22_40_a_1 = 0;
-        std::int64_t snk_h_v_ZuZu22_40_b_1 = 0;
-        bool snk_h_v_ZuZu22_40_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_ZuZu22_40_from_1, snk_h_v_ZuZu22_40_to_1, 1,
-                snk_h_v_ZuZu22_40_a_1, snk_h_v_ZuZu22_40_b_1, nullptr, &snk_h_v_ZuZu22_40_cut_1);
-                SNK_KEEP(snk_h_v_ZuZu22_40_from_1, snk_h_v_ZuZu22_40_to_1);
-        if (snk_h_v_ZuZu22_40_cut_1) {
-            snakehead::RangeLoop<true> snk_h_v_ZuZu22_40_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_ZuZu22_40_from_1, snk_h_v_ZuZu22_40_to_1, 1);
-                    SNK_KEEP(snk_h_v_ZuZu22_40_range_1, snk_h_v_ZuZu22_40_from_1);
-                    SNK_KEEP(snk_h_v_ZuZu22_40_to_1); SNK_GC();
-            snakehead::Int snk_h_v_ZuZu22_40_big_1;  SNK_KEEP(snk_h_v_ZuZu22_40_big_1);
-            for (; snk_h_v_ZuZu22_40_range_1.next(snk_h_v_ZuZu22_40_big_1); ) {
-                        SNK_KEEP(snk_h_v_ZuZu22_40_big_1);
-                        SNK_KEEP_MOVED(snk_h_v_ZuZu22_40_range_1); SNK_GC_POLL(22);
-                snk_h_comp_22_40.append(c);
+        Int ZuZu22_40_from_1 = Int(0);  SNK_KEEP(ZuZu22_40_from_1);
+        Int ZuZu22_40_to_1 = n;  SNK_KEEP(ZuZu22_40_to_1);
+        std::int64_t ZuZu22_40_a_1 = 0;
+        std::int64_t ZuZu22_40_b_1 = 0;
+        bool ZuZu22_40_cut_1 = false;
+        py::range_bounds(ZuZu22_40_from_1, ZuZu22_40_to_1, 1, ZuZu22_40_a_1, ZuZu22_40_b_1, nullptr,
+                &ZuZu22_40_cut_1);  SNK_KEEP(ZuZu22_40_from_1, ZuZu22_40_to_1);
+        if (ZuZu22_40_cut_1) {
+            py::RangeLoop<true> ZuZu22_40_range_1 =
+                    py::RangeLoop<true>(ZuZu22_40_from_1, ZuZu22_40_to_1, 1);
+                    SNK_KEEP(ZuZu22_40_range_1, ZuZu22_40_from_1, ZuZu22_40_to_1); SNK_GC();
+            Int ZuZu22_40_big_1;  SNK_KEEP(ZuZu22_40_big_1);
+            for (; ZuZu22_40_range_1.next(ZuZu22_40_big_1); ) {
+                        SNK_KEEP(ZuZu22_40_big_1); SNK_KEEP_MOVED(ZuZu22_40_range_1);
+                        SNK_GC_POLL(22);
+                comp_2.append(c);
             }
                     SNK_GC();
         } else {
-            for (std::int64_t snk_h_v_ZuZu22_40 = snk_h_v_ZuZu22_40_a_1;
-                    snk_h_v_ZuZu22_40 < snk_h_v_ZuZu22_40_b_1; ) {  SNK_GC_POLL(22);
-                const std::int64_t snk_h_v_ZuZu22_40_end_1 =
-                        snakehead::range_block_end(snk_h_v_ZuZu22_40, snk_h_v_ZuZu22_40_b_1, 1);
-                for (; snk_h_v_ZuZu22_40 < snk_h_v_ZuZu22_40_end_1; snk_h_v_ZuZu22_40++) {
-                            SNK_GC();
-                    snk_h_comp_22_40.append(c);
+            for (std::int64_t ZuZu22_40 = ZuZu22_40_a_1; ZuZu22_40 < ZuZu22_40_b_1; ) {
+                        SNK_GC_POLL(22);
+                const std::int64_t ZuZu22_40_end_1 =
+                        py::range_block_end(ZuZu22_40, ZuZu22_40_b_1, 1);
+                for (; ZuZu22_40 < ZuZu22_40_end_1; ZuZu22_40++) {  SNK_GC();
+                    comp_2.append(c);
                 }
             }
         }
-        snakehead::list<snakehead::str> both = snk_h_comp_22_40;
-                SNK_KEEP(both); SNK_DROP(snk_h_comp_22_40);
+        list<str> both = comp_2;  SNK_KEEP(both); SNK_DROP(comp_2);
         both.append("c");
-        snakehead::set<snakehead::str> snk_h_comp_24_39;  SNK_KEEP(snk_h_comp_24_39);
+        set<str> comp_3;  SNK_KEEP(comp_3);
         // L24: {c for _ in range(n)}
-        snakehead::Int snk_h_v_ZuZu24_39_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_v_ZuZu24_39_from_1);
-        snakehead::Int snk_h_v_ZuZu24_39_to_1 = n;  SNK_KEEP(snk_h_v_ZuZu24_39_to_1);
-        std::int64_t snk_h_v_ZuZu24_39_a_1 = 0;
-        std::int64_t snk_h_v_ZuZu24_39_b_1 = 0;
-        bool snk_h_v_ZuZu24_39_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_ZuZu24_39_from_1, snk_h_v_ZuZu24_39_to_1, 1,
-                snk_h_v_ZuZu24_39_a_1, snk_h_v_ZuZu24_39_b_1, nullptr, &snk_h_v_ZuZu24_39_cut_1);
-                SNK_KEEP(snk_h_v_ZuZu24_39_from_1, snk_h_v_ZuZu24_39_to_1);
-        if (snk_h_v_ZuZu24_39_cut_1) {
-            snakehead::RangeLoop<true> snk_h_v_ZuZu24_39_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_ZuZu24_39_from_1, snk_h_v_ZuZu24_39_to_1, 1);
-                    SNK_KEEP(snk_h_v_ZuZu24_39_range_1, snk_h_v_ZuZu24_39_from_1);
-                    SNK_KEEP(snk_h_v_ZuZu24_39_to_1); SNK_GC();
-            snakehead::Int snk_h_v_ZuZu24_39_big_1;  SNK_KEEP(snk_h_v_ZuZu24_39_big_1);
-            for (; snk_h_v_ZuZu24_39_range_1.next(snk_h_v_ZuZu24_39_big_1); ) {
-                        SNK_KEEP(snk_h_v_ZuZu24_39_big_1);
-                        SNK_KEEP_MOVED(snk_h_v_ZuZu24_39_range_1); SNK_GC_POLL(24);
-                snk_h_comp_24_39.add(c);  SNK_KEEP(c);
+        Int ZuZu24_39_from_1 = Int(0);  SNK_KEEP(ZuZu24_39_from_1);
+        Int ZuZu24_39_to_1 = n;  SNK_KEEP(ZuZu24_39_to_1);
+        std::int64_t ZuZu24_39_a_1 = 0;
+        std::int64_t ZuZu24_39_b_1 = 0;
+        bool ZuZu24_39_cut_1 = false;
+        py::range_bounds(ZuZu24_39_from_1, ZuZu24_39_to_1, 1, ZuZu24_39_a_1, ZuZu24_39_b_1, nullptr,
+                &ZuZu24_39_cut_1);  SNK_KEEP(ZuZu24_39_from_1, ZuZu24_39_to_1);
+        if (ZuZu24_39_cut_1) {
+            py::RangeLoop<true> ZuZu24_39_range_1 =
+                    py::RangeLoop<true>(ZuZu24_39_from_1, ZuZu24_39_to_1, 1);
+                    SNK_KEEP(ZuZu24_39_range_1, ZuZu24_39_from_1, ZuZu24_39_to_1); SNK_GC();
+            Int ZuZu24_39_big_1;  SNK_KEEP(ZuZu24_39_big_1);
+            for (; ZuZu24_39_range_1.next(ZuZu24_39_big_1); ) {
+                        SNK_KEEP(ZuZu24_39_big_1); SNK_KEEP_MOVED(ZuZu24_39_range_1);
+                        SNK_GC_POLL(24);
+                comp_3.add(c);  SNK_KEEP(c);
             }
                     SNK_GC();
         } else {
-            for (std::int64_t snk_h_v_ZuZu24_39 = snk_h_v_ZuZu24_39_a_1;
-                    snk_h_v_ZuZu24_39 < snk_h_v_ZuZu24_39_b_1; ) {  SNK_GC_POLL(24);
-                const std::int64_t snk_h_v_ZuZu24_39_end_1 =
-                        snakehead::range_block_end(snk_h_v_ZuZu24_39, snk_h_v_ZuZu24_39_b_1, 1);
-                for (; snk_h_v_ZuZu24_39 < snk_h_v_ZuZu24_39_end_1; snk_h_v_ZuZu24_39++) {
-                            SNK_GC();
-                    snk_h_comp_24_39.add(c);  SNK_KEEP(c);
+            for (std::int64_t ZuZu24_39 = ZuZu24_39_a_1; ZuZu24_39 < ZuZu24_39_b_1; ) {
+                        SNK_GC_POLL(24);
+                const std::int64_t ZuZu24_39_end_1 =
+                        py::range_block_end(ZuZu24_39, ZuZu24_39_b_1, 1);
+                for (; ZuZu24_39 < ZuZu24_39_end_1; ZuZu24_39++) {  SNK_GC();
+                    comp_3.add(c);  SNK_KEEP(c);
                 }
             }
         }
-        snakehead::set<snakehead::str> some = snk_h_comp_24_39;
-                SNK_KEEP(some); SNK_DROP(snk_h_comp_24_39);
+        set<str> some = comp_3;  SNK_KEEP(some); SNK_DROP(comp_3);
         some.add("c");  SNK_GC();
-        snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_26_57;
-                SNK_KEEP(snk_h_comp_26_57);
+        dict<str, str> comp_4;  SNK_KEEP(comp_4);
         // L26: {c: c for _ in range(n)}
-        snakehead::Int snk_h_v_ZuZu26_57_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_v_ZuZu26_57_from_1);
-        snakehead::Int snk_h_v_ZuZu26_57_to_1 = n;  SNK_KEEP(snk_h_v_ZuZu26_57_to_1);
-        std::int64_t snk_h_v_ZuZu26_57_a_1 = 0;
-        std::int64_t snk_h_v_ZuZu26_57_b_1 = 0;
-        bool snk_h_v_ZuZu26_57_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_ZuZu26_57_from_1, snk_h_v_ZuZu26_57_to_1, 1,
-                snk_h_v_ZuZu26_57_a_1, snk_h_v_ZuZu26_57_b_1, nullptr, &snk_h_v_ZuZu26_57_cut_1);
-                SNK_KEEP(snk_h_v_ZuZu26_57_from_1, snk_h_v_ZuZu26_57_to_1);
-        if (snk_h_v_ZuZu26_57_cut_1) {
-            snakehead::RangeLoop<true> snk_h_v_ZuZu26_57_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_ZuZu26_57_from_1, snk_h_v_ZuZu26_57_to_1, 1);
-                    SNK_KEEP(snk_h_v_ZuZu26_57_range_1, snk_h_v_ZuZu26_57_from_1);
-                    SNK_KEEP(snk_h_v_ZuZu26_57_to_1); SNK_GC();
-            snakehead::Int snk_h_v_ZuZu26_57_big_1;  SNK_KEEP(snk_h_v_ZuZu26_57_big_1);
-            for (; snk_h_v_ZuZu26_57_range_1.next(snk_h_v_ZuZu26_57_big_1); ) {
-                        SNK_KEEP(snk_h_v_ZuZu26_57_big_1);
-                        SNK_KEEP_MOVED(snk_h_v_ZuZu26_57_range_1); SNK_GC_POLL(26);
-                snk_h_comp_26_57.set(c, c);
+        Int ZuZu26_57_from_1 = Int(0);  SNK_KEEP(ZuZu26_57_from_1);
+        Int ZuZu26_57_to_1 = n;  SNK_KEEP(ZuZu26_57_to_1);
+        std::int64_t ZuZu26_57_a_1 = 0;
+        std::int64_t ZuZu26_57_b_1 = 0;
+        bool ZuZu26_57_cut_1 = false;
+        py::range_bounds(ZuZu26_57_from_1, ZuZu26_57_to_1, 1, ZuZu26_57_a_1, ZuZu26_57_b_1, nullptr,
+                &ZuZu26_57_cut_1);  SNK_KEEP(ZuZu26_57_from_1, ZuZu26_57_to_1);
+        if (ZuZu26_57_cut_1) {
+            py::RangeLoop<true> ZuZu26_57_range_1 =
+                    py::RangeLoop<true>(ZuZu26_57_from_1, ZuZu26_57_to_1, 1);
+                    SNK_KEEP(ZuZu26_57_range_1, ZuZu26_57_from_1, ZuZu26_57_to_1); SNK_GC();
+            Int ZuZu26_57_big_1;  SNK_KEEP(ZuZu26_57_big_1);
+            for (; ZuZu26_57_range_1.next(ZuZu26_57_big_1); ) {
+                        SNK_KEEP(ZuZu26_57_big_1); SNK_KEEP_MOVED(ZuZu26_57_range_1);
+                        SNK_GC_POLL(26);
+                comp_4.set(c, c);
             }
                     SNK_GC();
         } else {
-            for (std::int64_t snk_h_v_ZuZu26_57 = snk_h_v_ZuZu26_57_a_1;
-                    snk_h_v_ZuZu26_57 < snk_h_v_ZuZu26_57_b_1; ) {  SNK_GC_POLL(26);
-                const std::int64_t snk_h_v_ZuZu26_57_end_1 =
-                        snakehead::range_block_end(snk_h_v_ZuZu26_57, snk_h_v_ZuZu26_57_b_1, 1);
-                for (; snk_h_v_ZuZu26_57 < snk_h_v_ZuZu26_57_end_1; snk_h_v_ZuZu26_57++) {
-                            SNK_GC();
-                    snk_h_comp_26_57.set(c, c);
+            for (std::int64_t ZuZu26_57 = ZuZu26_57_a_1; ZuZu26_57 < ZuZu26_57_b_1; ) {
+                        SNK_GC_POLL(26);
+                const std::int64_t ZuZu26_57_end_1 =
+                        py::range_block_end(ZuZu26_57, ZuZu26_57_b_1, 1);
+                for (; ZuZu26_57 < ZuZu26_57_end_1; ZuZu26_57++) {  SNK_GC();
+                    comp_4.set(c, c);
                 }
             }
         }
-        snakehead::dict<snakehead::str, snakehead::str> by = snk_h_comp_26_57;
-                SNK_DROP(snk_h_comp_26_57);
+        dict<str, str> by = comp_4;  SNK_DROP(comp_4);
         by.set("c", "a");
         // L28: return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
-        snakehead::str tmp_1 = both.unchecked(0);
-        snakehead::str tmp_2 = both[-1];  SNK_DROP(both);
-        snakehead::Int tmp_3 = snakehead::len(some);  SNK_DROP(some);
-        snakehead::str item_1{};
+        str tmp_1 = both.unchecked(0);
+        str tmp_2 = both[-1];  SNK_DROP(both);
+        Int tmp_3 = py::len(some);  SNK_DROP(some);
+        str item_1{};
         SNK_REQUIRE(by.item("b", item_1), 28);
-        snakehead::str item_2{};
+        str item_2{};
         SNK_REQUIRE(by.item("c", item_2), 28);
-        return snakehead::format(tmp_1, tmp_2, tmp_3, item_1, item_2);
+        return py::format(tmp_1, tmp_2, tmp_3, item_1, item_2);
     }
     return c;
 }
@@ -225,97 +200,84 @@ void main()
 {
     SNK_DEF("main", 32, void);
 
-    snakehead::list<Color> cs{Color::RED, Color::BLUE, Color::RED};
-            SNK_ROOTS(cs, (snakehead::list<Color>) reds_1,
-                    (snakehead::list<Color>) snk_h_comp_35_10, (Color) snk_h_v_c_35_10,
-                    (snakehead::list<Color>) snk_h_comp_35_45, (Color) snk_h_v_c_35_45,
-                    (snakehead::list<Color>) snk_h_comp_36_10, (Color) snk_h_v_c_36_10,
-                    (snakehead::set<Color>) snk_h_comp_37_11, (Color) snk_h_v_c_37_11,
-                    (snakehead::set<Color>) only, (snakehead::dict<Color, Color>) snk_h_comp_39_10,
-                    (Color) snk_h_v_c_39_10,
-                    (snakehead::list<std::pair<Color, snakehead::Int>>) snk_h_comp_40_10,
-                    (Color) snk_h_v_c_40_10,
-                    (snakehead::list<snakehead::list<Color>>) snk_h_comp_40_50,
-                    (Color) snk_h_v_c_40_50, (snakehead::str) repeated_1,
-                    (snakehead::str) repeated_2);
+    list<Color> cs{Color::RED, Color::BLUE, Color::RED};
+            SNK_ROOTS(cs, (list<Color>) reds_1, (list<Color>) comp, (Color) c, (list<Color>) comp_2,
+                    (Color) c_2, (list<Color>) comp_3, (Color) c_3, (set<Color>) comp_4,
+                    (Color) c_4, (set<Color>) only, (dict<Color, Color>) comp_5, (Color) c_5,
+                    (list<std::pair<Color, Int>>) comp_6, (Color) c_6, (list<list<Color>>) comp_7,
+                    (Color) c_7, (str) repeated_1, (str) repeated_2);
     // L34: print(reds(cs))
-    snakehead::list<Color> reds_1 = ::snk::literal_in_comprehension::reds(cs);
-            SNK_KEEP(reds_1); SNK_CHECK_GC(34);
-    snakehead::print(reds_1);  SNK_KEEP(reds_1); SNK_DROP(reds_1); SNK_CHECK_GC(34);
+    list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_KEEP(reds_1); SNK_CHECK_GC(34);
+    py::print(reds_1);  SNK_KEEP(reds_1); SNK_DROP(reds_1); SNK_CHECK_GC(34);
     // L35: print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-    snakehead::list<Color> snk_h_comp_35_10;  SNK_KEEP(snk_h_comp_35_10);
-    for (Color snk_h_v_c_35_10 : cs) {  SNK_KEEP(snk_h_v_c_35_10); SNK_POLL(35);
-        if (snk_h_v_c_35_10 == Color::RED) {  SNK_GC();
-            snk_h_comp_35_10.append(snk_h_v_c_35_10);
+    list<Color> comp;  SNK_KEEP(comp);
+    for (Color c : cs) {  SNK_KEEP(c); SNK_POLL(35);
+        if (c == Color::RED) {  SNK_GC();
+            comp.append(c);
         }
     }
-    snakehead::list<Color> snk_h_comp_35_45;  SNK_KEEP(snk_h_comp_35_45);
-    for (Color snk_h_v_c_35_45 : cs) {  SNK_KEEP(snk_h_v_c_35_45); SNK_POLL(35);
-        if (snk_h_v_c_35_45 != Color::RED) {  SNK_GC();
-            snk_h_comp_35_45.append(snk_h_v_c_35_45);
+    list<Color> comp_2;  SNK_KEEP(comp_2);
+    for (Color c_2 : cs) {  SNK_KEEP(c_2); SNK_POLL(35);
+        if (c_2 != Color::RED) {  SNK_GC();
+            comp_2.append(c_2);
         }
     }
-    snakehead::print(snk_h_comp_35_10, snk_h_comp_35_45);
-            SNK_KEEP(snk_h_comp_35_10, snk_h_comp_35_45);
-            SNK_DROP(snk_h_comp_35_10, snk_h_comp_35_45); SNK_CHECK_GC(35);
+    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(35);
     // L36: print([c for c in cs if c == Color.BLUE])
-    snakehead::list<Color> snk_h_comp_36_10;  SNK_KEEP(snk_h_comp_36_10);
-    for (Color snk_h_v_c_36_10 : cs) {  SNK_KEEP(snk_h_v_c_36_10); SNK_POLL(36);
-        if (snk_h_v_c_36_10 == Color::BLUE) {  SNK_GC();
-            snk_h_comp_36_10.append(snk_h_v_c_36_10);
+    list<Color> comp_3;  SNK_KEEP(comp_3);
+    for (Color c_3 : cs) {  SNK_KEEP(c_3); SNK_POLL(36);
+        if (c_3 == Color::BLUE) {  SNK_GC();
+            comp_3.append(c_3);
         }
     }
-    snakehead::print(snk_h_comp_36_10);
-            SNK_KEEP(snk_h_comp_36_10); SNK_DROP(snk_h_comp_36_10); SNK_CHECK_GC(36);
-    snakehead::set<Color> snk_h_comp_37_11;  SNK_KEEP(snk_h_comp_37_11);
-    for (Color snk_h_v_c_37_11 : cs) {  SNK_KEEP(snk_h_v_c_37_11); SNK_POLL(37);
-        if (snk_h_v_c_37_11 == Color::RED) {  SNK_GC();
-            snk_h_comp_37_11.add(snk_h_v_c_37_11);  SNK_KEEP(snk_h_v_c_37_11);
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(36);
+    set<Color> comp_4;  SNK_KEEP(comp_4);
+    for (Color c_4 : cs) {  SNK_KEEP(c_4); SNK_POLL(37);
+        if (c_4 == Color::RED) {  SNK_GC();
+            comp_4.add(c_4);  SNK_KEEP(c_4);
         }
     }
-    snakehead::set<Color> only = snk_h_comp_37_11;  SNK_KEEP(only); SNK_DROP(snk_h_comp_37_11);
-    snakehead::print(snakehead::len(only), only.contains(Color::RED));  SNK_DROP(only); SNK_GC();
+    set<Color> only = comp_4;  SNK_KEEP(only); SNK_DROP(comp_4);
+    py::print(py::len(only), only.contains(Color::RED));  SNK_DROP(only); SNK_GC();
     // L39: print({c: c for c in cs if c is Color.BLUE})
-    snakehead::dict<Color, Color> snk_h_comp_39_10;  SNK_KEEP(snk_h_comp_39_10);
-    for (Color snk_h_v_c_39_10 : cs) {  SNK_KEEP(snk_h_v_c_39_10); SNK_POLL(39);
-        if (snk_h_v_c_39_10 == Color::BLUE) {  SNK_GC();
-            snk_h_comp_39_10.set(snk_h_v_c_39_10, snk_h_v_c_39_10);
+    dict<Color, Color> comp_5;  SNK_KEEP(comp_5);
+    for (Color c_5 : cs) {  SNK_KEEP(c_5); SNK_POLL(39);
+        if (c_5 == Color::BLUE) {  SNK_GC();
+            comp_5.set(c_5, c_5);
         }
     }
-    snakehead::print(snk_h_comp_39_10);
-            SNK_KEEP(snk_h_comp_39_10); SNK_DROP(snk_h_comp_39_10); SNK_CHECK_GC(39);
+    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(39);
     // L40: print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-    snakehead::list<std::pair<Color, snakehead::Int>> snk_h_comp_40_10;  SNK_KEEP(snk_h_comp_40_10);
-    for (Color snk_h_v_c_40_10 : cs) {  SNK_KEEP(snk_h_v_c_40_10); SNK_POLL(40);
-        if (snk_h_v_c_40_10 == Color::RED) {  SNK_GC();
-            snk_h_comp_40_10.append(std::pair<Color, snakehead::Int>{snk_h_v_c_40_10, 1});
+    list<std::pair<Color, Int>> comp_6;  SNK_KEEP(comp_6);
+    for (Color c_6 : cs) {  SNK_KEEP(c_6); SNK_POLL(40);
+        if (c_6 == Color::RED) {  SNK_GC();
+            comp_6.append(std::pair<Color, Int>{c_6, 1});
         }
     }
-    snakehead::list<snakehead::list<Color>> snk_h_comp_40_50;  SNK_KEEP(snk_h_comp_40_50);
-    for (Color snk_h_v_c_40_50 : cs) {  SNK_KEEP(snk_h_v_c_40_50); SNK_POLL(40);
-        if (snk_h_v_c_40_50 == Color::BLUE) {  SNK_GC();
-            snk_h_comp_40_50.append(snakehead::list<Color>{snk_h_v_c_40_50});
+    list<list<Color>> comp_7;  SNK_KEEP(comp_7);
+    for (Color c_7 : cs) {  SNK_KEEP(c_7); SNK_POLL(40);
+        if (c_7 == Color::BLUE) {  SNK_GC();
+            comp_7.append(list<Color>{c_7});
         }
     }
-    snakehead::print(snk_h_comp_40_10, snk_h_comp_40_50);
-            SNK_KEEP(snk_h_comp_40_10, snk_h_comp_40_50);
-            SNK_DROP(snk_h_comp_40_10, snk_h_comp_40_50); SNK_CHECK_GC(40);
+    py::print(comp_6, comp_7);
+            SNK_KEEP(comp_6, comp_7); SNK_DROP(comp_6, comp_7); SNK_CHECK_GC(40);
     // L41: print(len(list(c for c in cs if c is Color.RED)))
-    std::int64_t snk_h_len_of_comp_41_18 = 0;
-    for (Color snk_h_v_c_41_18 : cs) {  SNK_POLL(41);
-        if (snk_h_v_c_41_18 == Color::RED) {
-            snk_h_len_of_comp_41_18 += 1;
+    std::int64_t len_of_comp = 0;
+    for (Color c_8 : cs) {  SNK_POLL(41);
+        if (c_8 == Color::RED) {
+            len_of_comp += 1;
         }
     }
             SNK_DROP(cs);
-    snakehead::print(snk_h_len_of_comp_41_18);  SNK_CHECK_GC(41);
+    py::print(len_of_comp);  SNK_CHECK_GC(41);
     // L42: print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-    snakehead::str repeated_1 = ::snk::literal_in_comprehension::repeated("a", 3);
+    str repeated_1 = literal_in_comprehension::repeated("a", 3);
             SNK_KEEP(repeated_1); SNK_CHECK(42);
-    snakehead::str repeated_2 = ::snk::literal_in_comprehension::repeated("b", 2);
+    str repeated_2 = literal_in_comprehension::repeated("b", 2);
             SNK_KEEP(repeated_2); SNK_CHECK(42);
-    snakehead::str repeated_3 = ::snk::literal_in_comprehension::repeated("c", 1);  SNK_CHECK(42);
-    snakehead::print(repeated_1, repeated_2, repeated_3);
+    str repeated_3 = literal_in_comprehension::repeated("c", 1);  SNK_CHECK(42);
+    py::print(repeated_1, repeated_2, repeated_3);
             SNK_KEEP(repeated_1, repeated_2); SNK_DROP(repeated_1, repeated_2); SNK_CHECK_GC(42);
 }
 
@@ -324,21 +286,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::literal_in_comprehension::main();  SNK_CHECK_GC(45);
+    literal_in_comprehension::main();  SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (literal_in_comprehension.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -347,7 +309,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::literal_in_comprehension::snk_h_init();  SNK_CHECK(45);
+    literal_in_comprehension::snk_h_init();  SNK_CHECK(45);
 }
 
 }  // namespace snk::literal_in_comprehension

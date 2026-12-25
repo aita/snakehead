@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file new_types.cppm new_types.py
-31 14 class User:
-53 27 def first[T](xs: list[T]) -> T:
-58 28 return xs[0]
-f 54 61 27 first
+32 14 class User:
+54 27 def first[T](xs: list[T]) -> T:
+59 28 return xs[0]
+f 55 62 27 first
 file new_types.impl.cpp new_types.py
-g 30
-36 19 def next_id(u: UserId) -> UserId:
-41 20 return UserId(u + 1)
-f 37 43 19 next_id
-46 23 def label(o: OrderId | None) -> str:
-50 24 return "none" if o is None else f"#{o}"
-f 47 51 23 label
-54 31 def far(m: Metres) -> Metres:
-59 32 return Metres(m * 2)
-f 55 61 31 far
-64 35 def find(us: dict[UserId, User], u: UserId) -> Name:
-69 36 return us[u].name if u in us else Name("?")
-f 65 80 35 find
-83 39 def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
-88 40 return f(u)
-f 84 90 39 apply
-93 43 def main() -> None:
-97 44 a = UserId(4)
-113 45 b = next_id(a)
-115 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
-141 47 if a == 4:
-142 48 print(a)
-145 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
-155 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
-162 51 ids: list[UserId] = [b, a, UserId(1)]
-163 52 ids.sort()
-165 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
-173 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
-196 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
-206 56 big = UserId(10**20)
-213 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
-215 58 n: int = a
-216 59 print(n)
-f 94 217 43 main
-220 62 main()
-f 221 225 1 <module>
+g 33
+39 19 def next_id(u: UserId) -> UserId:
+44 20 return UserId(u + 1)
+f 40 46 19 next_id
+49 23 def label(o: OrderId | None) -> str:
+53 24 return "none" if o is None else f"#{o}"
+f 50 54 23 label
+57 31 def far(m: Metres) -> Metres:
+62 32 return Metres(m * 2)
+f 58 64 31 far
+67 35 def find(us: dict[UserId, User], u: UserId) -> Name:
+72 36 return us[u].name if u in us else Name("?")
+f 68 83 35 find
+86 39 def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
+91 40 return f(u)
+f 87 93 39 apply
+96 43 def main() -> None:
+100 44 a = UserId(4)
+109 45 b = next_id(a)
+111 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
+128 47 if a == 4:
+129 48 print(a)
+132 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
+141 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
+148 51 ids: list[UserId] = [b, a, UserId(1)]
+149 52 ids.sort()
+151 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
+157 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
+172 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
+181 56 big = UserId(10**20)
+187 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
+189 58 n: int = a
+190 59 print(n)
+f 97 191 43 main
+194 62 main()
+f 195 199 1 <module>

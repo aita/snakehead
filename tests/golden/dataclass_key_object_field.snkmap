@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file dataclass_key_object_field.cppm dataclass_key_object_field.py
-22 9 class K:
-40 23 class F:
-63 28 class G:
+27 9 class K:
+45 23 class F:
+67 28 class G:
 file dataclass_key_object_field.impl.cpp dataclass_key_object_field.py
-g 26
-g 39
-45 10 def __init__(self, n: int) -> None:
-47 11 self.n = n
-51 13 def __eq__(self, other: object) -> bool:
-57 14 LOG.append(f"eq{self.n}")
-59 15 return isinstance(other, K) and self.n == other.n
-f 52 60 13 __eq__
-63 17 def __hash__(self) -> int:
-69 18 LOG.append(f"hash{self.n}")
-71 19 return 1
-f 64 72 17 __hash__
-75 33 def main() -> None:
-90 34 a = K(1)
-91 35 b = K(2)
-92 36 s = {F(a), F(b)}
-95 37 print(len(s), LOG)
-97 38 LOG.clear()
-98 39 d = {F(a): 1, F(b): 2}
-103 40 print(len(d), LOG)
-105 41 LOG.clear()
-107 42 print(s == {F(b)}, LOG)
-112 43 LOG.clear()
-114 44 print(len({F(a), F(b)}), LOG)
-118 45 LOG.clear()
-120 46 print({F(a), F(b)} == {F(b)}, LOG)
-127 47 LOG.clear()
-129 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-136 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-148 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 76 156 33 main
-159 6 LOG: list[str] = []
-167 53 main()
-f 160 168 1 <module>
-172 6 LOG: list[str] = []
+g 30
+g 43
+49 10 def __init__(self, n: int) -> None:
+51 11 self.n = n
+55 13 def __eq__(self, other: object) -> bool:
+61 14 LOG.append(f"eq{self.n}")
+63 15 return isinstance(other, K) and self.n == other.n
+f 56 64 13 __eq__
+67 17 def __hash__(self) -> int:
+73 18 LOG.append(f"hash{self.n}")
+75 19 return 1
+f 68 76 17 __hash__
+79 33 def main() -> None:
+91 34 a = K(1)
+92 35 b = K(2)
+93 36 s = {F(a), F(b)}
+96 37 print(len(s), LOG)
+98 38 LOG.clear()
+99 39 d = {F(a): 1, F(b): 2}
+102 40 print(len(d), LOG)
+104 41 LOG.clear()
+106 42 print(s == {F(b)}, LOG)
+109 43 LOG.clear()
+111 44 print(len({F(a), F(b)}), LOG)
+115 45 LOG.clear()
+117 46 print({F(a), F(b)} == {F(b)}, LOG)
+123 47 LOG.clear()
+125 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+130 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+140 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 80 148 33 main
+151 6 LOG: list[str] = []
+157 53 main()
+f 152 158 1 <module>
+162 6 LOG: list[str] = []

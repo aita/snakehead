@@ -18,87 +18,83 @@ import snakehead;
 
 namespace snk::lists {
 
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "lists.py";
+
 // L7: def main() -> None:
 void main()
 {
     SNK_DEF("main", 7, void);
 
-    snakehead::list<snakehead::Int> xs{5, 3, 8, 1};
+    list<Int> xs{5, 3, 8, 1};
     xs.append(9);
-            SNK_ROOTS(xs, (snakehead::Int) snk_u, (snakehead::Int) tmp_1, (snakehead::Int) tmp_2,
-                    (snakehead::list<snakehead::Int>) ys, (snakehead::list<snakehead::str>) words,
-                    (snakehead::str) tmp_3, (snakehead::str) tmp_4, (snakehead::Int) tmp_5,
-                    (snakehead::list<double>) fs, (snakehead::list<bool>) flags,
-                    (snakehead::list<snakehead::Int>) grow, (snakehead::list<snakehead::Int>) alias,
-                    (snakehead::list<snakehead::Int>) zs, (snakehead::Int) tmp_8);
+            SNK_ROOTS(xs, (Int) snk_u, (Int) tmp_1, (Int) tmp_2, (list<Int>) ys, (list<str>) words,
+                    (str) tmp_3, (str) tmp_4, (Int) tmp_5, (list<double>) fs, (list<bool>) flags,
+                    (list<Int>) grow, (list<Int>) alias, (list<Int>) zs, (Int) tmp_8);
     // L10: print(xs.pop(), xs.pop(0), xs)
-    snakehead::Int snk_u = xs.pop();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int tmp_1 = xs.pop(0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    snakehead::print(snk_u, tmp_1, xs);  SNK_KEEP(snk_u, tmp_1, xs); SNK_CHECK_GC(10);
+    Int snk_u = xs.pop();  SNK_KEEP(snk_u); SNK_GC();
+    Int tmp_1 = xs.pop(0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    py::print(snk_u, tmp_1, xs);  SNK_KEEP(snk_u, tmp_1, xs); SNK_CHECK_GC(10);
     xs.insert(1, 7);  SNK_GC();
     xs.insert(-100, 0);  SNK_GC();
     xs.insert(100, 4);  SNK_GC();
     // L14: print(xs, xs.index(8), xs.count(3))
-    snakehead::Int tmp_2 = xs.index(8);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    snakehead::print(xs, tmp_2, xs.count(3));  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(14);
-    xs.extend(snakehead::list<snakehead::Int>{2, 2});  SNK_GC();
+    Int tmp_2 = xs.index(8);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
+    py::print(xs, tmp_2, xs.count(3));  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(14);
+    xs.extend(list<Int>{2, 2});  SNK_GC();
     xs.extend(xs);  SNK_KEEP(xs); SNK_GC();
     xs.remove(2);  SNK_CHECK_GC(17);
-    snakehead::print(xs, snakehead::len(xs));  SNK_KEEP(xs); SNK_CHECK_GC(18);
-    snakehead::list<snakehead::Int> ys = xs.copy();  SNK_KEEP(ys); SNK_GC();
+    py::print(xs, py::len(xs));  SNK_KEEP(xs); SNK_CHECK_GC(18);
+    list<Int> ys = xs.copy();  SNK_KEEP(ys); SNK_GC();
     ys.sort(false);  SNK_GC();
-    snakehead::print(ys, xs.slice(1, 4), xs.slice(0, 2),
-            xs.slice(-3, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-            xs.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-            xs.slice(5, 1),
-            xs.slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+    py::print(ys, xs.slice(1, 4), xs.slice(0, 2),
+            xs.slice(-3, py::int_constant<std::int64_t{9223372036854775807}>()),
+            xs.slice(2, py::int_constant<std::int64_t{9223372036854775807}>()), xs.slice(5, 1),
+            xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_KEEP(ys); SNK_CHECK_GC(21);
     ys.reverse();  SNK_GC();
-    snakehead::print(ys, snakehead::sorted(xs, false), snakehead::sorted(xs, true));
-            SNK_KEEP(xs, ys); SNK_CHECK_GC(23);
+    py::print(ys, py::sorted(xs, false), py::sorted(xs, true));  SNK_KEEP(xs, ys); SNK_CHECK_GC(23);
     ys.erase(0);  SNK_CHECK_GC(24);
     ys.erase(-1);  SNK_CHECK_GC(25);
-    snakehead::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(26);
-    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "fig"};  SNK_KEEP(words);
+    py::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(26);
+    list<str> words{"pear", "fig", "apple", "fig"};  SNK_KEEP(words);
     words.sort(false);  SNK_GC();
     // L29: print(words, min(words), max(words), words.index("fig"))
-    snakehead::str tmp_3 = snakehead::list_min(words);  SNK_KEEP(tmp_3, words); SNK_CHECK_GC(29);
-    snakehead::str tmp_4 = snakehead::list_max(words);  SNK_KEEP(tmp_4, words); SNK_CHECK_GC(29);
-    snakehead::Int tmp_5 = words.index("fig");  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    snakehead::print(words, tmp_3, tmp_4, tmp_5);
+    str tmp_3 = py::list_min(words);  SNK_KEEP(tmp_3, words); SNK_CHECK_GC(29);
+    str tmp_4 = py::list_max(words);  SNK_KEEP(tmp_4, words); SNK_CHECK_GC(29);
+    Int tmp_5 = words.index("fig");  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+    py::print(words, tmp_3, tmp_4, tmp_5);
             SNK_KEEP(tmp_3, tmp_4, tmp_5, words); SNK_DROP(tmp_3, tmp_4, words); SNK_CHECK_GC(29);
-    snakehead::list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};  SNK_KEEP(fs);
+    list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};  SNK_KEEP(fs);
     fs.sort(true);  SNK_GC();
     // L32: print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
-    double tmp_6 = snakehead::list_min(fs);  SNK_KEEP(fs); SNK_CHECK_GC(32);
-    double tmp_7 = snakehead::list_max(fs);  SNK_KEEP(fs); SNK_CHECK_GC(32);
-    snakehead::print(fs, tmp_6, tmp_7,
-            snakehead::min_of<snakehead::Int>(snakehead::min_of<snakehead::Int>(3, 1), 2),
-            snakehead::max_of<double>(1.5, 2.5), snakehead::min_of<snakehead::str>("b", "a"));
+    double tmp_6 = py::list_min(fs);  SNK_KEEP(fs); SNK_CHECK_GC(32);
+    double tmp_7 = py::list_max(fs);  SNK_KEEP(fs); SNK_CHECK_GC(32);
+    py::print(fs, tmp_6, tmp_7, py::min_of<Int>(py::min_of<Int>(3, 1), 2),
+            py::max_of<double>(1.5, 2.5), py::min_of<str>("b", "a"));
             SNK_KEEP(fs); SNK_DROP(fs); SNK_CHECK_GC(32);
-    snakehead::print(snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2, 3}),
-            snakehead::list_sum(xs), snakehead::list<snakehead::Int>{1, 2} +
-            snakehead::list<snakehead::Int>{3}, snakehead::list<snakehead::Int>{0} * 3,
-            2 * snakehead::list<snakehead::str>{"ab"}, snakehead::list<snakehead::Int>{1} * -1);
+    py::print(py::list_sum(list<Int>{1, 2, 3}), py::list_sum(xs), list<Int>{1, 2} + list<Int>{3},
+            list<Int>{0} * 3, 2 * list<str>{"ab"}, list<Int>{1} * -1);
             SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(33);
-    snakehead::list<bool> flags{true, false, true};  SNK_KEEP(flags);
+    list<bool> flags{true, false, true};  SNK_KEEP(flags);
     flags.set_unchecked(1, true);
     flags.append(false);
-    snakehead::print(flags, flags.unchecked(0), flags.count(true), flags.contains(true));
+    py::print(flags, flags.unchecked(0), flags.count(true), flags.contains(true));
             SNK_KEEP(flags); SNK_DROP(flags); SNK_CHECK_GC(37);
-    snakehead::list<snakehead::Int> grow{1, 2};  SNK_KEEP(grow);
-    snakehead::list<snakehead::Int> alias = grow;  SNK_KEEP(alias);
-    grow += snakehead::list<snakehead::Int>{3};  SNK_KEEP(grow); SNK_GC();
+    list<Int> grow{1, 2};  SNK_KEEP(grow);
+    list<Int> alias = grow;  SNK_KEEP(alias);
+    grow += list<Int>{3};  SNK_KEEP(grow); SNK_GC();
     grow += grow;  SNK_KEEP(grow); SNK_GC();
     alias *= 2;  SNK_KEEP(alias); SNK_CHECK_GC(42);
-    snakehead::print(grow, alias, snakehead::len(alias));
+    py::print(grow, alias, py::len(alias));
             SNK_KEEP(alias, grow); SNK_DROP(alias, grow); SNK_CHECK_GC(43);
-    snakehead::list<snakehead::Int> zs;  SNK_KEEP(zs);
+    list<Int> zs;  SNK_KEEP(zs);
     zs.clear();  SNK_GC();
-    if (snakehead::len(snakehead::sys::argv) > 0) {
+    if (py::len(py::sys::argv) > 0) {
         // L47: print(zs.pop())
-        snakehead::Int tmp_8 = zs.pop();  SNK_KEEP(tmp_8); SNK_CHECK_GC(47);
-        snakehead::print(tmp_8);  SNK_KEEP(tmp_8); SNK_CHECK_GC(47);
+        Int tmp_8 = zs.pop();  SNK_KEEP(tmp_8); SNK_CHECK_GC(47);
+        py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_CHECK_GC(47);
     }
 }
 

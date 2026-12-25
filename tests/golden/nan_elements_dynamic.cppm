@@ -16,28 +16,33 @@ export module nan_elements_dynamic;
 
 import snakehead;
 
+namespace snk::nan_elements_dynamic {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::nan_elements_dynamic
+
 export namespace snk::nan_elements_dynamic {
 
-inline constexpr const char* snk_file_ = "nan_elements_dynamic.py";
-
-inline snakehead::Any n{};
-inline snakehead::Any x{};
-inline snakehead::Any d{};
-inline snakehead::Any s{};
-inline snakehead::Any _dyn_x_6_0{};
+inline Any n{};
+inline Any x{};
+inline Any d{};
+inline Any s{};
+inline Any _dyn_x_6_0{};
 inline bool snk_h_set_Zudyn_x_6_0{};
 
 // L22: def store(x):
-void store(snakehead::Any x);
+void store(Any x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, _dyn_x_6_0);
+    py::trace(tracer, n);
+    py::trace(tracer, x);
+    py::trace(tracer, d);
+    py::trace(tracer, s);
+    py::trace(tracer, _dyn_x_6_0);
 }
 
 // nan_elements_dynamic.py's top, which the initialisation runs.

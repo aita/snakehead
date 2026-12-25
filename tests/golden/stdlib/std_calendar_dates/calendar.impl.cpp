@@ -39,50 +39,51 @@ import datetime;
 
 namespace snk::calendar {
 
-// L43: def __init__(self, month: int) -> None:
-SNK_SMALL void IllegalMonthError::init_(snakehead::Int month)
-{
-    SNK_ROOTS_IN(snakehead::ctx(), this, month);
+using py::Exception, py::RuntimeError, py::StopIteration, py::none;
+using py::operator*;
 
-    snakehead::set_exception_args(this, snakehead::box(month));  SNK_KEEP(month);
-    this->month = snakehead::stored<snakehead::Int>(this, month);
+// L43: def __init__(self, month: int) -> None:
+SNK_SMALL void IllegalMonthError::init_(Int month)
+{
+    SNK_ROOTS_IN(py::ctx(), this, month);
+
+    py::set_exception_args(this, py::box(month));  SNK_KEEP(month);
+    this->month = py::stored<Int>(this, month);
 }
 
 // L46: def __str__(self):
-SNK_SMALL snakehead::str IllegalMonthError::str_()
+SNK_SMALL str IllegalMonthError::str_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L47: return "bad month number %r; must be 1-12" % self.month
-    snakehead::Any tmp_1 = snakehead::dyn::mod(
-            snakehead::box(snakehead::str("bad month number %r; must be 1-12")),
-            snakehead::box(month));  SNK_CHECK(47);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(47);
+    Any tmp_1 = py::dyn::mod(py::box(str("bad month number %r; must be 1-12")),
+            py::box(this->month));  SNK_CHECK(47);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(47);
     return tmp_2;
 }
 
 // L51: def __init__(self, weekday: int) -> None:
-SNK_SMALL void IllegalWeekdayError::init_(snakehead::Int weekday)
+SNK_SMALL void IllegalWeekdayError::init_(Int weekday)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this, weekday);
+    SNK_ROOTS_IN(py::ctx(), this, weekday);
 
-    snakehead::set_exception_args(this, snakehead::box(weekday));  SNK_KEEP(weekday);
-    this->weekday = snakehead::stored<snakehead::Int>(this, weekday);
+    py::set_exception_args(this, py::box(weekday));  SNK_KEEP(weekday);
+    this->weekday = py::stored<Int>(this, weekday);
 }
 
 // L54: def __str__(self):
-SNK_SMALL snakehead::str IllegalWeekdayError::str_()
+SNK_SMALL str IllegalWeekdayError::str_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L55: return "bad weekday number %r; must be 0 (Monday) to 6 (Sunday)" % self.weekday
-    snakehead::Any tmp_1 = snakehead::dyn::mod(
-            snakehead::box(snakehead::str(
-            "bad weekday number %r; must be 0 (Monday) to 6 (Sunday)")), snakehead::box(weekday));
-            SNK_CHECK(55);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(55);
+    Any tmp_1 =
+            py::dyn::mod(py::box(str("bad weekday number %r; must be 0 (Monday) to 6 (Sunday)")),
+            py::box(this->weekday));  SNK_CHECK(55);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(55);
     return tmp_2;
 }
 
@@ -91,39 +92,38 @@ SNK_SMALL snakehead::str IllegalWeekdayError::str_()
 namespace snk::calendar {
 
 // L114: def __init__(self, names):
-SNK_SMALL void Names_::init_(snakehead::Any names)
+SNK_SMALL void Names_::init_(Any names)
 {
-    _names = snakehead::stored<snakehead::Any>(this, names);
+    this->_names = py::stored<Any>(this, names);
 }
 
 // L117: def __getitem__(self, i: Any) -> Any:
-SNK_SMALL snakehead::Any Names_::snk_u_ZuZugetitem_Zu(snakehead::Any i)
+SNK_SMALL Any Names_::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_LIB_FRAME(snakehead::Any);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L118: return self._names[i]
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(_names, i);  SNK_CHECK(118);
+    Any tmp_1 = py::dyn::getitem(this->_names, i);  SNK_CHECK(118);
     return tmp_1;
 }
 
 // L120: def __len__(self):
-SNK_SMALL snakehead::Int Names_::snk_u_ZuZulen_Zu()
+SNK_SMALL Int Names_::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L121: return len(self._names)
-    snakehead::Int tmp_1 = snakehead::dyn::len(_names);  SNK_CHECK(121);
+    Int tmp_1 = py::dyn::len(this->_names);  SNK_CHECK(121);
     return tmp_1;
 }
 
 // L123: def __iter__(self):
-SNK_SMALL snakehead::Any Names_::snk_u_ZuZuiter_Zu()
+SNK_SMALL Any Names_::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Any);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L124: return iter(self._names)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {_names});
-            SNK_CHECK(124);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {this->_names});  SNK_CHECK(124);
     return tmp_1;
 }
 
@@ -134,20 +134,20 @@ namespace snk::calendar {
 Calendar_iterweekdays::Calendar_iterweekdays(Calendar* self) : self(self) {}
 
 // L221: for: the body, to its next yield (false when it ends)
-bool Calendar_iterweekdays::body_1(snakehead::Int& out)
+bool Calendar_iterweekdays::body_1(Int& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(_dyn_i_221_8)) {
             i = _dyn_i_221_8;
             // L222: yield i%7
-            tmp_4 = snakehead::dyn::mod(i, snakehead::box(snakehead::Int(7)));
-            if (snakehead::raised()) {
+            tmp_4 = py::dyn::mod(i, py::box(Int(7)));
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_5 = snakehead::dyn::to_int(tmp_4);
-            if (snakehead::raised()) {
+            tmp_5 = py::dyn::to_int(tmp_4);
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -155,12 +155,12 @@ bool Calendar_iterweekdays::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -170,29 +170,27 @@ bool Calendar_iterweekdays::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Calendar_iterweekdays::snk_h_step(snakehead::Int& out)
+bool Calendar_iterweekdays::snk_h_step(Int& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L217: """
         //       Return an iterator for one week of weekday numbers starting with the
         //       configured first one.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_1;
         // L221: for i in range(self.firstweekday, self.firstweekday + 7):
-        tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-                {snakehead::box(self->firstweekday), snakehead::box(self->firstweekday + 7)});
-                SNK_LEAVE_PASS();
-        tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
-                SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::run(py::dyn::Op(49), "range",
+                {py::box(self->firstweekday), py::box(self->firstweekday + 7)});  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));  SNK_LEAVE_PASS();
         generator_1 = tmp_3;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -203,20 +201,20 @@ bool Calendar_iterweekdays::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Calendar_iterweekdays::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Calendar_iterweekdays::snk_h_next(Int& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Calendar_iterweekdays::next(snakehead::Int& out)
+bool Calendar_iterweekdays::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -227,8 +225,7 @@ void Calendar_iterweekdays::snk_h_release()
     hexc_1 = nullptr;
 }
 
-Calendar_itermonthdays3::Calendar_itermonthdays3(Calendar* self, snakehead::Int year,
-        snakehead::Int month)
+Calendar_itermonthdays3::Calendar_itermonthdays3(Calendar* self, Int year, Int month)
     : self(self),
       year(year),
       month(month)
@@ -236,146 +233,131 @@ Calendar_itermonthdays3::Calendar_itermonthdays3(Calendar* self, snakehead::Int 
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Calendar_itermonthdays3::snk_h_step(snakehead::Any& out)
+bool Calendar_itermonthdays3::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         day1 = tmp_1;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_2 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
         ndays = tmp_2;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_3 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
         days_before = tmp_3;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_4 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
         days_after = tmp_4;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_5 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
         y = tmp_5;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_6 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
         m = tmp_6;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_7 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
         end = tmp_7;
         // L260: """
         //       Like itermonthdays(), but will yield (year, month, day) tuples.  Can be
         //       used for dates outside of datetime.date range.
         //       """
-        tmp_8 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
         d = tmp_8;
         // L264: day1, ndays = monthrange(year, month)
-        monthrange_1 = ::snk::calendar::monthrange(year, month);  SNK_LEAVE_PASS();
-        values_1 = snakehead::dyn::as_pair(
-                snakehead::dyn::unpacked(snakehead::box(monthrange_1), 2));  SNK_LEAVE_PASS();
+        monthrange_1 = calendar::monthrange(year, month);  SNK_LEAVE_PASS();
+        values_1 = py::dyn::as_pair(py::dyn::unpacked(py::box(monthrange_1), 2));  SNK_LEAVE_PASS();
         day1 = values_1.first;
         ndays = values_1.second;
         // L265: days_before = (day1 - self.firstweekday) % 7
-        tmp_9 = snakehead::dyn::sub(day1, snakehead::box(self->firstweekday));  SNK_LEAVE_PASS();
-        tmp_10 = snakehead::dyn::mod(tmp_9, snakehead::box(snakehead::Int(7)));  SNK_LEAVE_PASS();
+        tmp_9 = py::dyn::sub(day1, py::box(self->firstweekday));  SNK_LEAVE_PASS();
+        tmp_10 = py::dyn::mod(tmp_9, py::box(Int(7)));  SNK_LEAVE_PASS();
         days_before = tmp_10;
         // L266: days_after = (self.firstweekday - day1 - ndays) % 7
-        tmp_11 = snakehead::dyn::sub(snakehead::box(self->firstweekday), day1);  SNK_LEAVE_PASS();
-        tmp_12 = snakehead::dyn::sub(tmp_11, ndays);  SNK_LEAVE_PASS();
-        tmp_13 = snakehead::dyn::mod(tmp_12, snakehead::box(snakehead::Int(7)));  SNK_LEAVE_PASS();
+        tmp_11 = py::dyn::sub(py::box(self->firstweekday), day1);  SNK_LEAVE_PASS();
+        tmp_12 = py::dyn::sub(tmp_11, ndays);  SNK_LEAVE_PASS();
+        tmp_13 = py::dyn::mod(tmp_12, py::box(Int(7)));  SNK_LEAVE_PASS();
         days_after = tmp_13;
         // L267: y, m = _prevmonth(year, month)
-        _prevmonth_1 = ::snk::calendar::_prevmonth(snakehead::box(year), snakehead::box(month));
-                SNK_LEAVE_PASS();
-        values_2 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(_prevmonth_1, 2));
-                SNK_LEAVE_PASS();
+        _prevmonth_1 = calendar::_prevmonth(py::box(year), py::box(month));  SNK_LEAVE_PASS();
+        values_2 = py::dyn::as_pair(py::dyn::unpacked(_prevmonth_1, 2));  SNK_LEAVE_PASS();
         y = values_2.first;
         m = values_2.second;
         // L268: end = _monthlen(y, m) + 1
-        _monthlen_1 = ::snk::calendar::_monthlen(y, m);  SNK_LEAVE_PASS();
-        tmp_14 = snakehead::dyn::add(_monthlen_1, snakehead::box(snakehead::Int(1)));
-                SNK_LEAVE_PASS();
+        _monthlen_1 = calendar::_monthlen(y, m);  SNK_LEAVE_PASS();
+        tmp_14 = py::dyn::add(_monthlen_1, py::box(Int(1)));  SNK_LEAVE_PASS();
         end = tmp_14;
-        tmp_15 = snakehead::dyn::sub(end, days_before);  SNK_LEAVE_PASS();
-        tmp_16 = snakehead::box(snakehead::dyn::index_value(tmp_15));  SNK_LEAVE_PASS();
-        tmp_17 = snakehead::dyn::to_int(tmp_16);  SNK_LEAVE_PASS();
+        tmp_15 = py::dyn::sub(end, days_before);  SNK_LEAVE_PASS();
+        tmp_16 = py::box(py::dyn::index_value(tmp_15));  SNK_LEAVE_PASS();
+        tmp_17 = py::dyn::to_int(tmp_16);  SNK_LEAVE_PASS();
         _dyn_d_269_8_from_1 = tmp_17;
-        tmp_18 = snakehead::box(snakehead::dyn::index_value(end));  SNK_LEAVE_PASS();
-        tmp_19 = snakehead::dyn::to_int(tmp_18);  SNK_LEAVE_PASS();
+        tmp_18 = py::box(py::dyn::index_value(end));  SNK_LEAVE_PASS();
+        tmp_19 = py::dyn::to_int(tmp_18);  SNK_LEAVE_PASS();
         _dyn_d_269_8_to_1 = tmp_19;
-        _dyn_d_269_8_range_1 = snakehead::RangeLoop<true>(_dyn_d_269_8_from_1, _dyn_d_269_8_to_1,
-                1);
+        _dyn_d_269_8_range_1 = py::RangeLoop<true>(_dyn_d_269_8_from_1, _dyn_d_269_8_to_1, 1);
         for (; _dyn_d_269_8_range_1.next(_dyn_d_269_8); ) {
-            d = snakehead::box(_dyn_d_269_8);
+            d = py::box(_dyn_d_269_8);
             // L270: yield y, m, d
-            out =
-                    snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{y, m,
-                    d});  SNK_KEEP(out);
+            out = py::box(std::tuple<Any, Any, Any>{y, m, d});  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-        _dyn_d_271_8_from_1 = snakehead::Int(1);
-        tmp_20 = snakehead::dyn::add(ndays, snakehead::box(snakehead::Int(1)));  SNK_LEAVE_PASS();
-        tmp_21 = snakehead::box(snakehead::dyn::index_value(tmp_20));  SNK_LEAVE_PASS();
-        tmp_22 = snakehead::dyn::to_int(tmp_21);  SNK_LEAVE_PASS();
+        _dyn_d_271_8_from_1 = Int(1);
+        tmp_20 = py::dyn::add(ndays, py::box(Int(1)));  SNK_LEAVE_PASS();
+        tmp_21 = py::box(py::dyn::index_value(tmp_20));  SNK_LEAVE_PASS();
+        tmp_22 = py::dyn::to_int(tmp_21);  SNK_LEAVE_PASS();
         _dyn_d_271_8_to_1 = tmp_22;
-        _dyn_d_271_8_range_1 = snakehead::RangeLoop<true>(_dyn_d_271_8_from_1, _dyn_d_271_8_to_1,
-                1);
+        _dyn_d_271_8_range_1 = py::RangeLoop<true>(_dyn_d_271_8_from_1, _dyn_d_271_8_to_1, 1);
         for (; _dyn_d_271_8_range_1.next(_dyn_d_271_8); ) {
-            d = snakehead::box(_dyn_d_271_8);
+            d = py::box(_dyn_d_271_8);
             // L272: yield year, month, d
-            out =
-                    snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::box(year), snakehead::box(month), d});  SNK_KEEP(out);
+            out = py::box(std::tuple<Any, Any, Any>{py::box(year), py::box(month), d});
+                    SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;  SNK_LEAVE_PASS();
         }
         // L273: y, m = _nextmonth(year, month)
-        _nextmonth_1 = ::snk::calendar::_nextmonth(snakehead::box(year), snakehead::box(month));
-                SNK_LEAVE_PASS();
-        values_3 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(_nextmonth_1, 2));
-                SNK_LEAVE_PASS();
+        _nextmonth_1 = calendar::_nextmonth(py::box(year), py::box(month));  SNK_LEAVE_PASS();
+        values_3 = py::dyn::as_pair(py::dyn::unpacked(_nextmonth_1, 2));  SNK_LEAVE_PASS();
         y = values_3.first;
         m = values_3.second;
-        _dyn_d_274_8_from_1 = snakehead::Int(1);
-        tmp_23 = snakehead::dyn::add(days_after, snakehead::box(snakehead::Int(1)));
-                SNK_LEAVE_PASS();
-        tmp_24 = snakehead::box(snakehead::dyn::index_value(tmp_23));  SNK_LEAVE_PASS();
-        tmp_25 = snakehead::dyn::to_int(tmp_24);  SNK_LEAVE_PASS();
+        _dyn_d_274_8_from_1 = Int(1);
+        tmp_23 = py::dyn::add(days_after, py::box(Int(1)));  SNK_LEAVE_PASS();
+        tmp_24 = py::box(py::dyn::index_value(tmp_23));  SNK_LEAVE_PASS();
+        tmp_25 = py::dyn::to_int(tmp_24);  SNK_LEAVE_PASS();
         _dyn_d_274_8_to_1 = tmp_25;
-        _dyn_d_274_8_range_1 = snakehead::RangeLoop<true>(_dyn_d_274_8_from_1, _dyn_d_274_8_to_1,
-                1);
+        _dyn_d_274_8_range_1 = py::RangeLoop<true>(_dyn_d_274_8_from_1, _dyn_d_274_8_to_1, 1);
         for (; _dyn_d_274_8_range_1.next(_dyn_d_274_8); ) {
-            d = snakehead::box(_dyn_d_274_8);
+            d = py::box(_dyn_d_274_8);
             // L275: yield y, m, d
-            out =
-                    snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{y, m,
-                    d});  SNK_KEEP(out);
+            out = py::box(std::tuple<Any, Any, Any>{y, m, d});  SNK_KEEP(out);
             state = 3;
             return true;
         case 3:;  SNK_LEAVE_PASS();
@@ -386,25 +368,24 @@ bool Calendar_itermonthdays3::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Calendar_itermonthdays3::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool Calendar_itermonthdays3::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Calendar_itermonthdays3::next(snakehead::Any& out)
+bool Calendar_itermonthdays3::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-Calendar_itermonthdates::Calendar_itermonthdates(Calendar* self, snakehead::Int year,
-        snakehead::Int month)
+Calendar_itermonthdates::Calendar_itermonthdates(Calendar* self, Int year, Int month)
     : self(self),
       year(year),
       month(month)
@@ -414,42 +395,40 @@ Calendar_itermonthdates::Calendar_itermonthdates(Calendar* self, snakehead::Int 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Calendar_itermonthdates::snk_h_step(::snk::datetime::snk_h_type_date*& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L225: """
         //       Return an iterator for one month. The iterator will yield datetime.date
         //       values and will always iterate through complete weeks, so it will yield
         //       dates outside the specified month.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         y = tmp_1;
         // L225: """
         //       Return an iterator for one month. The iterator will yield datetime.date
         //       values and will always iterate through complete weeks, so it will yield
         //       dates outside the specified month.
         //       """
-        tmp_2 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
         m = tmp_2;
         // L225: """
         //       Return an iterator for one month. The iterator will yield datetime.date
         //       values and will always iterate through complete weeks, so it will yield
         //       dates outside the specified month.
         //       """
-        tmp_3 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
         d = tmp_3;
-        Calendar_itermonthdays3_1 = snakehead::make<::snk::calendar::Calendar_itermonthdays3>(self,
-                year, month);
+        Calendar_itermonthdays3_1 = py::make<calendar::Calendar_itermonthdays3>(self, year, month);
         while (Calendar_itermonthdays3_1->snk_h_next(snk_h_item230_12)) {
             // L230: for y, m, d in self.itermonthdays3(year, month):
-            values_1 = [](const snakehead::Any& t) {
-                     return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-                    snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(snk_h_item230_12, 3));
-                    SNK_LEAVE_PASS();
+            values_1 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                    }(py::dyn::unpacked(snk_h_item230_12, 3));  SNK_LEAVE_PASS();
             _dyn_y_230_8 = std::get<0>(values_1);
             _dyn_m_230_8 = std::get<1>(values_1);
             _dyn_d_230_8 = std::get<2>(values_1);
@@ -457,11 +436,11 @@ bool Calendar_itermonthdates::snk_h_step(::snk::datetime::snk_h_type_date*& out)
             m = _dyn_m_230_8;
             d = _dyn_d_230_8;
             // L231: yield datetime.date(y, m, d)
-            tmp_4 = snakehead::dyn::to_int(y);  SNK_LEAVE_PASS();
-            tmp_5 = snakehead::dyn::to_int(m);  SNK_LEAVE_PASS();
-            tmp_6 = snakehead::dyn::to_int(d);  SNK_LEAVE_PASS();
-            date_1 = snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), tmp_4,
-                    tmp_5, tmp_6);  SNK_LEAVE_PASS();
+            tmp_4 = py::dyn::to_int(y);  SNK_LEAVE_PASS();
+            tmp_5 = py::dyn::to_int(m);  SNK_LEAVE_PASS();
+            tmp_6 = py::dyn::to_int(d);  SNK_LEAVE_PASS();
+            date_1 = py::init(py::make<::snk::datetime::snk_h_type_date>(), tmp_4, tmp_5, tmp_6);
+                    SNK_LEAVE_PASS();
             out = date_1;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -476,23 +455,22 @@ bool Calendar_itermonthdates::snk_h_step(::snk::datetime::snk_h_type_date*& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool Calendar_itermonthdates::snk_h_next(::snk::datetime::snk_h_type_date*& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool Calendar_itermonthdates::next(::snk::datetime::snk_h_type_date*& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-Calendar_itermonthdays::Calendar_itermonthdays(Calendar* self, snakehead::Int year,
-        snakehead::Int month)
+Calendar_itermonthdays::Calendar_itermonthdays(Calendar* self, Int year, Int month)
     : self(self),
       year(year),
       month(month)
@@ -500,102 +478,99 @@ Calendar_itermonthdays::Calendar_itermonthdays(Calendar* self, snakehead::Int ye
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Calendar_itermonthdays::snk_h_step(snakehead::Any& out)
+bool Calendar_itermonthdays::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L238: """
         //       Return an iterator for one month of complete weeks, of day numbers. For days
         //         outside
         //       the specified month the day number is 0.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         day1 = tmp_1;
         // L238: """
         //       Return an iterator for one month of complete weeks, of day numbers. For days
         //         outside
         //       the specified month the day number is 0.
         //       """
-        tmp_2 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
         ndays = tmp_2;
         // L238: """
         //       Return an iterator for one month of complete weeks, of day numbers. For days
         //         outside
         //       the specified month the day number is 0.
         //       """
-        tmp_3 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
         days_before = tmp_3;
         // L238: """
         //       Return an iterator for one month of complete weeks, of day numbers. For days
         //         outside
         //       the specified month the day number is 0.
         //       """
-        tmp_4 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_4;
         // L238: """
         //       Return an iterator for one month of complete weeks, of day numbers. For days
         //         outside
         //       the specified month the day number is 0.
         //       """
-        tmp_5 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
         days_after = tmp_5;
         // L242: day1, ndays = monthrange(year, month)
-        monthrange_1 = ::snk::calendar::monthrange(year, month);  SNK_LEAVE_PASS();
-        values_1 = snakehead::dyn::as_pair(
-                snakehead::dyn::unpacked(snakehead::box(monthrange_1), 2));  SNK_LEAVE_PASS();
+        monthrange_1 = calendar::monthrange(year, month);  SNK_LEAVE_PASS();
+        values_1 = py::dyn::as_pair(py::dyn::unpacked(py::box(monthrange_1), 2));  SNK_LEAVE_PASS();
         day1 = values_1.first;
         ndays = values_1.second;
         // L243: days_before = (day1 - self.firstweekday) % 7
-        tmp_6 = snakehead::dyn::sub(day1, snakehead::box(self->firstweekday));  SNK_LEAVE_PASS();
-        tmp_7 = snakehead::dyn::mod(tmp_6, snakehead::box(snakehead::Int(7)));  SNK_LEAVE_PASS();
+        tmp_6 = py::dyn::sub(day1, py::box(self->firstweekday));  SNK_LEAVE_PASS();
+        tmp_7 = py::dyn::mod(tmp_6, py::box(Int(7)));  SNK_LEAVE_PASS();
         days_before = tmp_7;
-        _dyn_i_244_8_from_1 = snakehead::Int(0);
-        tmp_8 = snakehead::box(snakehead::dyn::index_value(days_before));  SNK_LEAVE_PASS();
-        tmp_9 = snakehead::dyn::to_int(tmp_8);  SNK_LEAVE_PASS();
+        _dyn_i_244_8_from_1 = Int(0);
+        tmp_8 = py::box(py::dyn::index_value(days_before));  SNK_LEAVE_PASS();
+        tmp_9 = py::dyn::to_int(tmp_8);  SNK_LEAVE_PASS();
         _dyn_i_244_8_to_1 = tmp_9;
-        _dyn_i_244_8_range_1 = snakehead::RangeLoop<true>(_dyn_i_244_8_from_1, _dyn_i_244_8_to_1,
-                1);
+        _dyn_i_244_8_range_1 = py::RangeLoop<true>(_dyn_i_244_8_from_1, _dyn_i_244_8_to_1, 1);
         for (; _dyn_i_244_8_range_1.next(_dyn_i_244_8); ) {
-            i = snakehead::box(_dyn_i_244_8);
+            i = py::box(_dyn_i_244_8);
             // L245: yield 0
-            out = snakehead::box(snakehead::Int(0));  SNK_KEEP(out);
+            out = py::box(Int(0));  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-        _dyn_from_246_8_from_1 = snakehead::Int(1);
-        tmp_10 = snakehead::dyn::add(ndays, snakehead::box(snakehead::Int(1)));  SNK_LEAVE_PASS();
-        tmp_11 = snakehead::box(snakehead::dyn::index_value(tmp_10));  SNK_LEAVE_PASS();
-        tmp_12 = snakehead::dyn::to_int(tmp_11);  SNK_LEAVE_PASS();
+        _dyn_from_246_8_from_1 = Int(1);
+        tmp_10 = py::dyn::add(ndays, py::box(Int(1)));  SNK_LEAVE_PASS();
+        tmp_11 = py::box(py::dyn::index_value(tmp_10));  SNK_LEAVE_PASS();
+        tmp_12 = py::dyn::to_int(tmp_11);  SNK_LEAVE_PASS();
         _dyn_from_246_8_to_1 = tmp_12;
-        _dyn_from_246_8_range_1 = snakehead::RangeLoop<true>(_dyn_from_246_8_from_1,
-                _dyn_from_246_8_to_1, 1);
+        _dyn_from_246_8_range_1 = py::RangeLoop<true>(_dyn_from_246_8_from_1, _dyn_from_246_8_to_1,
+                1);
         for (; _dyn_from_246_8_range_1.next(_dyn_from_246_8); ) {
             // L246: yield from range(1, ndays + 1)
-            out = snakehead::box(_dyn_from_246_8);  SNK_KEEP(out);
+            out = py::box(_dyn_from_246_8);  SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;  SNK_LEAVE_PASS();
         }
         // L247: days_after = (self.firstweekday - day1 - ndays) % 7
-        tmp_13 = snakehead::dyn::sub(snakehead::box(self->firstweekday), day1);  SNK_LEAVE_PASS();
-        tmp_14 = snakehead::dyn::sub(tmp_13, ndays);  SNK_LEAVE_PASS();
-        tmp_15 = snakehead::dyn::mod(tmp_14, snakehead::box(snakehead::Int(7)));  SNK_LEAVE_PASS();
+        tmp_13 = py::dyn::sub(py::box(self->firstweekday), day1);  SNK_LEAVE_PASS();
+        tmp_14 = py::dyn::sub(tmp_13, ndays);  SNK_LEAVE_PASS();
+        tmp_15 = py::dyn::mod(tmp_14, py::box(Int(7)));  SNK_LEAVE_PASS();
         days_after = tmp_15;
-        _dyn_i_248_8_from_1 = snakehead::Int(0);
-        tmp_16 = snakehead::box(snakehead::dyn::index_value(days_after));  SNK_LEAVE_PASS();
-        tmp_17 = snakehead::dyn::to_int(tmp_16);  SNK_LEAVE_PASS();
+        _dyn_i_248_8_from_1 = Int(0);
+        tmp_16 = py::box(py::dyn::index_value(days_after));  SNK_LEAVE_PASS();
+        tmp_17 = py::dyn::to_int(tmp_16);  SNK_LEAVE_PASS();
         _dyn_i_248_8_to_1 = tmp_17;
-        _dyn_i_248_8_range_1 = snakehead::RangeLoop<true>(_dyn_i_248_8_from_1, _dyn_i_248_8_to_1,
-                1);
+        _dyn_i_248_8_range_1 = py::RangeLoop<true>(_dyn_i_248_8_from_1, _dyn_i_248_8_to_1, 1);
         for (; _dyn_i_248_8_range_1.next(_dyn_i_248_8); ) {
-            i = snakehead::box(_dyn_i_248_8);
+            i = py::box(_dyn_i_248_8);
             // L249: yield 0
-            out = snakehead::box(snakehead::Int(0));  SNK_KEEP(out);
+            out = py::box(Int(0));  SNK_KEEP(out);
             state = 3;
             return true;
         case 3:;  SNK_LEAVE_PASS();
@@ -606,25 +581,24 @@ bool Calendar_itermonthdays::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Calendar_itermonthdays::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool Calendar_itermonthdays::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Calendar_itermonthdays::next(snakehead::Any& out)
+bool Calendar_itermonthdays::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-Calendar_itermonthdays2::Calendar_itermonthdays2(Calendar* self, snakehead::Int year,
-        snakehead::Int month)
+Calendar_itermonthdays2::Calendar_itermonthdays2(Calendar* self, Int year, Int month)
     : self(self),
       year(year),
       month(month)
@@ -632,14 +606,14 @@ Calendar_itermonthdays2::Calendar_itermonthdays2(Calendar* self, snakehead::Int 
 }
 
 // L256: for: the body, to its next yield (false when it ends)
-bool Calendar_itermonthdays2::body_1(snakehead::Any& out)
+bool Calendar_itermonthdays2::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(snk_h_item256_12)) {
             // L256: for i, d in enumerate(self.itermonthdays(year, month), self.firstweekday):
-            values_1 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item256_12, 2));
-            if (snakehead::raised()) {
+            values_1 = py::dyn::as_pair(py::dyn::unpacked(snk_h_item256_12, 2));
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -648,21 +622,21 @@ bool Calendar_itermonthdays2::body_1(snakehead::Any& out)
             i = _dyn_i_256_8;
             d = _dyn_d_256_8;
             // L257: yield d, i % 7
-            tmp_5 = snakehead::dyn::mod(i, snakehead::box(snakehead::Int(7)));
-            if (snakehead::raised()) {
+            tmp_5 = py::dyn::mod(i, py::box(Int(7)));
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{d, tmp_5});
+            out = py::box(std::pair<Any, Any>{d, tmp_5});
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -672,36 +646,35 @@ bool Calendar_itermonthdays2::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Calendar_itermonthdays2::snk_h_step(snakehead::Any& out)
+bool Calendar_itermonthdays2::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L252: """
         //       Like itermonthdays(), but will yield (day number, weekday number)
         //       tuples. For days outside the specified month the day number is 0.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_1;
         // L252: """
         //       Like itermonthdays(), but will yield (day number, weekday number)
         //       tuples. For days outside the specified month the day number is 0.
         //       """
-        tmp_2 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
         d = tmp_2;
         // L256: for i, d in enumerate(self.itermonthdays(year, month), self.firstweekday):
         itermonthdays_1 = self->itermonthdays(year, month);
-        snk_u = snakehead::dyn::from_iterator(itermonthdays_1);
-        tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "enumerate",
-                {snk_u, snakehead::box(self->firstweekday)});  SNK_LEAVE_PASS();
-        tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_3}));
+        snk_u = py::dyn::from_iterator(itermonthdays_1);
+        tmp_3 = py::dyn::run(py::dyn::Op(49), "enumerate", {snk_u, py::box(self->firstweekday)});
                 SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));  SNK_LEAVE_PASS();
         generator_1 = tmp_4;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -712,20 +685,20 @@ bool Calendar_itermonthdays2::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Calendar_itermonthdays2::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool Calendar_itermonthdays2::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Calendar_itermonthdays2::next(snakehead::Any& out)
+bool Calendar_itermonthdays2::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -736,8 +709,7 @@ void Calendar_itermonthdays2::snk_h_release()
     hexc_1 = nullptr;
 }
 
-Calendar_itermonthdays4::Calendar_itermonthdays4(Calendar* self, snakehead::Int year,
-        snakehead::Int month)
+Calendar_itermonthdays4::Calendar_itermonthdays4(Calendar* self, Int year, Int month)
     : self(self),
       year(year),
       month(month)
@@ -745,54 +717,51 @@ Calendar_itermonthdays4::Calendar_itermonthdays4(Calendar* self, snakehead::Int 
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Calendar_itermonthdays4::snk_h_step(snakehead::Any& out)
+bool Calendar_itermonthdays4::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L278: """
         //       Like itermonthdays(), but will yield (year, month, day, day_of_week) tuples.
         //       Can be used for dates outside of datetime.date range.
         //       """
-        tmp_1 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_1;
         // L278: """
         //       Like itermonthdays(), but will yield (year, month, day, day_of_week) tuples.
         //       Can be used for dates outside of datetime.date range.
         //       """
-        tmp_2 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
         y = tmp_2;
         // L278: """
         //       Like itermonthdays(), but will yield (year, month, day, day_of_week) tuples.
         //       Can be used for dates outside of datetime.date range.
         //       """
-        tmp_3 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
         m = tmp_3;
         // L278: """
         //       Like itermonthdays(), but will yield (year, month, day, day_of_week) tuples.
         //       Can be used for dates outside of datetime.date range.
         //       """
-        tmp_4 = snakehead::dyn::unbound();  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
         d = tmp_4;
         snk_h_count282_28 = 0;
-        Calendar_itermonthdays3_1 = snakehead::make<::snk::calendar::Calendar_itermonthdays3>(self,
-                year, month);
+        Calendar_itermonthdays3_1 = py::make<calendar::Calendar_itermonthdays3>(self, year, month);
         while (Calendar_itermonthdays3_1->snk_h_next(snk_h_counted282_28)) {
             // L282: for i, (y, m, d) in enumerate(self.itermonthdays3(year, month)):
-            values_1 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count282_28),
-                    snk_h_counted282_28};
+            values_1 = std::pair<Any, Any>{py::box(snk_h_count282_28), snk_h_counted282_28};
             snk_h_unpacked282_12_0 = values_1.first;
             snk_h_unpacked282_15_1 = values_1.second;
             _dyn_i_282_8 = snk_h_unpacked282_12_0;
             // L282: for i, (y, m, d) in enumerate(self.itermonthdays3(year, month)):
-            values_2 = [](const snakehead::Any& t) {
-                     return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-                    snakehead::dyn::item(t, 2)};
-                    }(snakehead::dyn::unpacked(snk_h_unpacked282_15_1, 3));  SNK_LEAVE_PASS();
+            values_2 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                    }(py::dyn::unpacked(snk_h_unpacked282_15_1, 3));  SNK_LEAVE_PASS();
             _dyn_y_282_8 = std::get<0>(values_2);
             _dyn_m_282_8 = std::get<1>(values_2);
             _dyn_d_282_8 = std::get<2>(values_2);
@@ -802,13 +771,9 @@ bool Calendar_itermonthdays4::snk_h_step(snakehead::Any& out)
             m = _dyn_m_282_8;
             d = _dyn_d_282_8;
             // L283: yield y, m, d, (self.firstweekday + i) % 7
-            tmp_5 = snakehead::dyn::add(snakehead::box(self->firstweekday), i);  SNK_LEAVE_PASS();
-            tmp_6 = snakehead::dyn::mod(tmp_5, snakehead::box(snakehead::Int(7)));
-                    SNK_LEAVE_PASS();
-            out =
-                    snakehead::box(
-                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{y, m,
-                    d, tmp_6});  SNK_KEEP(out);
+            tmp_5 = py::dyn::add(py::box(self->firstweekday), i);  SNK_LEAVE_PASS();
+            tmp_6 = py::dyn::mod(tmp_5, py::box(Int(7)));  SNK_LEAVE_PASS();
+            out = py::box(std::tuple<Any, Any, Any, Any>{y, m, d, tmp_6});  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -820,20 +785,20 @@ bool Calendar_itermonthdays4::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Calendar_itermonthdays4::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool Calendar_itermonthdays4::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Calendar_itermonthdays4::next(snakehead::Any& out)
+bool Calendar_itermonthdays4::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -841,9 +806,8 @@ bool Calendar_itermonthdays4::next(snakehead::Any& out)
 
 namespace snk::calendar {
 
-_genexpr_435_20_gen::_genexpr_435_20_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_colwidth, snakehead::Any _gen_self,
-        snakehead::Any theyear)
+_genexpr_435_20_gen::_genexpr_435_20_gen(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self,
+        Any theyear)
     : _gen_iter(_gen_iter),
       _gen_read_colwidth(_gen_read_colwidth),
       _gen_self(_gen_self),
@@ -852,7 +816,7 @@ _genexpr_435_20_gen::_genexpr_435_20_gen(snakehead::Any _gen_iter,
 }
 
 // L435: for: the body, to its next yield (false when it ends)
-bool _genexpr_435_20_gen::body_1(snakehead::Any& out)
+bool _genexpr_435_20_gen::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
@@ -860,9 +824,9 @@ bool _genexpr_435_20_gen::body_1(snakehead::Any& out)
             // L435: (self.formatmonthname(theyear, k, colwidth, False)
             //        for k in months)
             snk_u = _gen_read_colwidth();
-            tmp_2 = snakehead::dyn::callmethod(site_formatmonthname_1, _gen_self,
-                    {theyear, k, snk_u, snakehead::box(false)});
-            if (snakehead::raised()) {
+            tmp_2 = py::dyn::callmethod(site_formatmonthname_1, _gen_self,
+                    {theyear, k, snk_u, py::box(false)});
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -870,12 +834,12 @@ bool _genexpr_435_20_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -885,20 +849,19 @@ bool _genexpr_435_20_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_435_20_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_435_20_gen::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L435: (self.formatmonthname(theyear, k, colwidth, False)
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -909,20 +872,20 @@ bool _genexpr_435_20_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_435_20_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_435_20_gen::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_435_20_gen::next(snakehead::Any& out)
+bool _genexpr_435_20_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -933,15 +896,14 @@ void _genexpr_435_20_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_439_22_gen::_genexpr_439_22_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_header)
+_genexpr_439_22_gen::_genexpr_439_22_gen(Any _gen_iter, fn<Any()> _gen_read_header)
     : _gen_iter(_gen_iter),
       _gen_read_header(_gen_read_header)
 {
 }
 
 // L439: for: the body, to its next yield (false when it ends)
-bool _genexpr_439_22_gen::body_1(snakehead::Any& out)
+bool _genexpr_439_22_gen::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
@@ -951,12 +913,12 @@ bool _genexpr_439_22_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -966,20 +928,19 @@ bool _genexpr_439_22_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_439_22_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_439_22_gen::snk_h_step(Any& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L439: (header for k in months)
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -990,20 +951,20 @@ bool _genexpr_439_22_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_439_22_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_439_22_gen::snk_h_next(Any& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_439_22_gen::next(snakehead::Any& out)
+bool _genexpr_439_22_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1019,789 +980,652 @@ void _genexpr_439_22_gen::snk_h_release()
 namespace snk::calendar {
 
 // L207: def __init__(self, firstweekday: int = 0) -> None:
-void Calendar::init_(snakehead::Int firstweekday)
+void Calendar::init_(Int firstweekday)
 {
-    this->firstweekday = snakehead::stored<snakehead::Int>(this, firstweekday % 7);
+    this->firstweekday = py::stored<Int>(this, firstweekday % 7);
 }
 
 // L210: def getfirstweekday(self) -> int:
-snakehead::Int Calendar::getfirstweekday()
+Int Calendar::getfirstweekday()
 {
-    return firstweekday % 7;
+    return this->firstweekday % 7;
 }
 
 // L213: def setfirstweekday(self, firstweekday: int) -> None:
-void Calendar::setfirstweekday(snakehead::Int firstweekday)
+void Calendar::setfirstweekday(Int firstweekday)
 {
-    this->firstweekday = snakehead::stored<snakehead::Int>(this, firstweekday % 7);
+    this->firstweekday = py::stored<Int>(this, firstweekday % 7);
 }
 
 // L216: def iterweekdays(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Calendar::iterweekdays()
+Iterator<Int>* Calendar::iterweekdays()
 {
-    return snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
+    return py::make<calendar::Calendar_iterweekdays>(this);
 }
 
 // L224: def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
-snakehead::Iterator<::snk::datetime::snk_h_type_date*>* Calendar::itermonthdates(
-        snakehead::Int year, snakehead::Int month)
+Iterator<::snk::datetime::snk_h_type_date*>* Calendar::itermonthdates(Int year, Int month)
 {
-    return snakehead::make<::snk::calendar::Calendar_itermonthdates>(this, year, month);
+    return py::make<calendar::Calendar_itermonthdates>(this, year, month);
 }
 
 // L233: def _weeks_of_dates(self, year, month):
-snakehead::Any Calendar::_weeks_of_dates(snakehead::Any year, snakehead::Any month)
+Any Calendar::_weeks_of_dates(Any year, Any month)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any dates = snakehead::dyn::unbound();  SNK_CHECK(234);
-    snakehead::list<snakehead::Any> snk_h_comp_234_16;
-    snakehead::Any snk_h_item234_44_234_16;
+    Any dates = py::dyn::unbound();  SNK_CHECK(234);
+    list<Any> comp;
+    Any item234_44;
     // L234: [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
-    snakehead::Int tmp_1 = snakehead::dyn::to_int(year);  SNK_CHECK(234);
-    snakehead::Int tmp_2 = snakehead::dyn::to_int(month);  SNK_CHECK(234);
-    ::snk::calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 =
-            snakehead::make<::snk::calendar::Calendar_itermonthdays3>(this, tmp_1, tmp_2);
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, month, dates, snk_h_comp_234_16,
-                    snk_h_item234_44_234_16, tmp_1, tmp_2, Calendar_itermonthdays3_1,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) snk_held_37,
-                    (::snk::datetime::snk_h_type_date*) date_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_235_15,
-                    (snakehead::Int) snk_h_v_i_235_15_from_1, (snakehead::Int) tmp_6,
-                    (snakehead::Int) snk_h_v_i_235_15_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_235_15_range_1,
-                    (snakehead::Int) snk_h_v_i_235_15_big_1);
-    while (Calendar_itermonthdays3_1->snk_h_next(snk_h_item234_44_234_16)) {
-                SNK_KEEP(snk_h_item234_44_234_16);
-        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_37 =
-                [](const snakehead::Any& t) {
-                 return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)};
-                }(snakehead::dyn::unpacked(snk_h_item234_44_234_16, 3));  SNK_KEEP(snk_held_37);
-        auto& [snk_h_v_y_234_16, snk_h_v_m_234_16, snk_h_v_d_234_16] = snk_held_37;  SNK_CHECK(234);
+    Int tmp_1 = py::dyn::to_int(year);  SNK_CHECK(234);
+    Int tmp_2 = py::dyn::to_int(month);  SNK_CHECK(234);
+    calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 =
+            py::make<calendar::Calendar_itermonthdays3>(this, tmp_1, tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, year, month, dates, comp, item234_44, tmp_1, tmp_2,
+                    Calendar_itermonthdays3_1, (std::tuple<Any, Any, Any>) held,
+                    (::snk::datetime::snk_h_type_date*) date_1, (list<Any>) comp_2, (Int) i_from_1,
+                    (Int) tmp_6, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    while (Calendar_itermonthdays3_1->snk_h_next(item234_44)) {  SNK_KEEP(item234_44);
+        std::tuple<Any, Any, Any> held =
+                [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item234_44, 3));
+                SNK_KEEP(held);
+        auto& [y, m, d] = held;  SNK_CHECK(234);
         // L234: [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
-        snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_y_234_16);  SNK_CHECK(234);
-        snakehead::Int tmp_4 = snakehead::dyn::to_int(snk_h_v_m_234_16);  SNK_CHECK(234);
-        snakehead::Int tmp_5 = snakehead::dyn::to_int(snk_h_v_d_234_16);  SNK_CHECK(234);
+        Int tmp_3 = py::dyn::to_int(y);  SNK_CHECK(234);
+        Int tmp_4 = py::dyn::to_int(m);  SNK_CHECK(234);
+        Int tmp_5 = py::dyn::to_int(d);  SNK_CHECK(234);
         ::snk::datetime::snk_h_type_date* date_1 =
-                snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), tmp_3, tmp_4,
-                tmp_5);  SNK_KEEP(date_1); SNK_CHECK(234);
-        snk_h_comp_234_16.append(snakehead::box(date_1));
-                SNK_KEEP(date_1); SNK_DROP(date_1); SNK_CHECK(234);
+                py::init(py::make<::snk::datetime::snk_h_type_date>(), tmp_3, tmp_4, tmp_5);
+                SNK_KEEP(date_1); SNK_CHECK(234);
+        comp.append(py::box(date_1));  SNK_KEEP(date_1); SNK_DROP(date_1); SNK_CHECK(234);
     }
-            SNK_KEEP(snk_h_item234_44_234_16); SNK_CHECK(234);
-    dates = snakehead::box(snk_h_comp_234_16);  SNK_KEEP(dates, snk_h_comp_234_16);
-    snakehead::list<snakehead::Any> snk_h_comp_235_15;  SNK_KEEP(snk_h_comp_235_15);
+            SNK_KEEP(item234_44); SNK_CHECK(234);
+    dates = py::box(comp);  SNK_KEEP(dates, comp);
+    list<Any> comp_2;  SNK_KEEP(comp_2);
     // L235: [ dates[i:i+7] for i in range(0, len(dates), 7) ]
-    snakehead::Int snk_h_v_i_235_15_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_235_15_from_1);
-    snakehead::Int tmp_6 = snakehead::dyn::len(dates);  SNK_KEEP(tmp_6); SNK_CHECK(235);
-    snakehead::Int snk_h_v_i_235_15_to_1 = tmp_6;  SNK_KEEP(snk_h_v_i_235_15_to_1);
-    std::int64_t snk_h_v_i_235_15_a_1 = 0;
-    std::int64_t snk_h_v_i_235_15_b_1 = 0;
-    bool snk_h_v_i_235_15_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_235_15_from_1, snk_h_v_i_235_15_to_1, 7, snk_h_v_i_235_15_a_1,
-            snk_h_v_i_235_15_b_1, nullptr, &snk_h_v_i_235_15_cut_1);
-            SNK_KEEP(snk_h_v_i_235_15_from_1, snk_h_v_i_235_15_to_1);
-    if (snk_h_v_i_235_15_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_235_15_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_235_15_from_1, snk_h_v_i_235_15_to_1, 7);
-                SNK_KEEP(snk_h_v_i_235_15_range_1, snk_h_v_i_235_15_from_1, snk_h_v_i_235_15_to_1);
-        snakehead::Int snk_h_v_i_235_15_big_1;  SNK_KEEP(snk_h_v_i_235_15_big_1);
-        for (; snk_h_v_i_235_15_range_1.next(snk_h_v_i_235_15_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_235_15_big_1); SNK_KEEP_MOVED(snk_h_v_i_235_15_range_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int tmp_6 = py::dyn::len(dates);  SNK_KEEP(tmp_6); SNK_CHECK(235);
+    Int i_to_1 = tmp_6;  SNK_KEEP(i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 7, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 7);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L235: [ dates[i:i+7] for i in range(0, len(dates), 7) ]
-            snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {dates, snakehead::box(snk_h_v_i_235_15_big_1),
-                    snakehead::box(snk_h_v_i_235_15_big_1 + 7), snakehead::Any()});
-                    SNK_KEEP(snk_h_v_i_235_15_big_1); SNK_CHECK(235);
-            snk_h_comp_235_15.append(tmp_7);  SNK_CHECK(235);
+            Any tmp_7 = py::dyn::run(py::dyn::Op(44), "",
+                    {dates, py::box(i_big_1), py::box(i_big_1 + 7), Any()});
+                    SNK_KEEP(i_big_1); SNK_CHECK(235);
+            comp_2.append(tmp_7);  SNK_CHECK(235);
         }
     } else {
-        for (std::int64_t snk_h_v_i_235_15 = snk_h_v_i_235_15_a_1;
-                snk_h_v_i_235_15 < snk_h_v_i_235_15_b_1;
-                snk_h_v_i_235_15 = snakehead::range_step(snk_h_v_i_235_15, 7,
-                snk_h_v_i_235_15_b_1)) {
+        for (std::int64_t i = i_a_1; i < i_b_1; i = py::range_step(i, 7, i_b_1)) {
             // L235: [ dates[i:i+7] for i in range(0, len(dates), 7) ]
-            snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {dates, snakehead::box(snakehead::Int(snk_h_v_i_235_15)),
-                    snakehead::box(snakehead::Int(snk_h_v_i_235_15) + 7), snakehead::Any()});
-                    SNK_CHECK(235);
-            snk_h_comp_235_15.append(tmp_8);  SNK_CHECK(235);
+            Any tmp_8 = py::dyn::run(py::dyn::Op(44), "",
+                    {dates, py::box(Int(i)), py::box(Int(i) + 7), Any()});  SNK_CHECK(235);
+            comp_2.append(tmp_8);  SNK_CHECK(235);
         }
     }
-            SNK_DROP(Calendar_itermonthdays3_1, dates, month, snk_h_comp_234_16);
-            SNK_DROP(snk_h_item234_44_234_16, year);
-    return snakehead::box(snk_h_comp_235_15);
+            SNK_DROP(Calendar_itermonthdays3_1, dates, month, comp, item234_44, year);
+    return py::box(comp_2);
 }
 
 // L237: def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
-snakehead::Iterator<snakehead::Any>* Calendar::itermonthdays(snakehead::Int year,
-        snakehead::Int month)
+Iterator<Any>* Calendar::itermonthdays(Int year, Int month)
 {
-    return snakehead::make<::snk::calendar::Calendar_itermonthdays>(this, year, month);
+    return py::make<calendar::Calendar_itermonthdays>(this, year, month);
 }
 
 // L251: def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
-snakehead::Iterator<snakehead::Any>* Calendar::itermonthdays2(snakehead::Int year,
-        snakehead::Int month)
+Iterator<Any>* Calendar::itermonthdays2(Int year, Int month)
 {
-    return snakehead::make<::snk::calendar::Calendar_itermonthdays2>(this, year, month);
+    return py::make<calendar::Calendar_itermonthdays2>(this, year, month);
 }
 
 // L259: def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
-snakehead::Iterator<snakehead::Any>* Calendar::itermonthdays3(snakehead::Int year,
-        snakehead::Int month)
+Iterator<Any>* Calendar::itermonthdays3(Int year, Int month)
 {
-    return snakehead::make<::snk::calendar::Calendar_itermonthdays3>(this, year, month);
+    return py::make<calendar::Calendar_itermonthdays3>(this, year, month);
 }
 
 // L277: def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
-snakehead::Iterator<snakehead::Any>* Calendar::itermonthdays4(snakehead::Int year,
-        snakehead::Int month)
+Iterator<Any>* Calendar::itermonthdays4(Int year, Int month)
 {
-    return snakehead::make<::snk::calendar::Calendar_itermonthdays4>(this, year, month);
+    return py::make<calendar::Calendar_itermonthdays4>(this, year, month);
 }
 
 // L285: def monthdatescalendar(self, year: int, month: int) -> list[Any]:
 // Return a matrix (list of lists) representing a month's calendar.
 // Each row represents a week; week entries are datetime.date values.
-snakehead::list<snakehead::Any> Calendar::monthdatescalendar(snakehead::Int year,
-        snakehead::Int month)
+list<Any> Calendar::monthdatescalendar(Int year, Int month)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, year, month);
+    SNK_LIB_FRAME(list<Any>);  SNK_ROOTS_IN(py::ctx(), this, year, month);
 
     // L290: return self._weeks_of_dates(year, month)
-    snakehead::Any _weeks_of_dates_1 = _weeks_of_dates(snakehead::box(year), snakehead::box(month));
+    Any _weeks_of_dates_1 = _weeks_of_dates(py::box(year), py::box(month));
             SNK_KEEP(year, month); SNK_DROP(month, year); SNK_CHECK(290);
-    snakehead::list<snakehead::Any> tmp_1 = snakehead::dyn::to_list(_weeks_of_dates_1);
-            SNK_CHECK(290);
+    list<Any> tmp_1 = py::dyn::to_list(_weeks_of_dates_1);  SNK_CHECK(290);
     return tmp_1;
 }
 
 // L292: def monthdays2calendar(self, year: int, month: int) -> list[Any]:
-snakehead::list<snakehead::Any> Calendar::monthdays2calendar(snakehead::Int year,
-        snakehead::Int month)
+list<Any> Calendar::monthdays2calendar(Int year, Int month)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::Any days = snakehead::dyn::unbound();  SNK_CHECK(293);
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, month, days,
-                    (snakehead::Iterator<snakehead::Any>*) itermonthdays2_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_300_15,
-                    (snakehead::Int) snk_h_v_i_300_15_from_1, (snakehead::Int) tmp_1,
-                    (snakehead::Int) snk_h_v_i_300_15_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_300_15_range_1,
-                    (snakehead::Int) snk_h_v_i_300_15_big_1);
+    Any days = py::dyn::unbound();  SNK_CHECK(293);
+            SNK_ROOTS_IN(py::ctx(), this, year, month, days, (Iterator<Any>*) itermonthdays2_1,
+                    (list<Any>) comp, (Int) i_from_1, (Int) tmp_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     // L299: days = list(self.itermonthdays2(year, month))
-    snakehead::Iterator<snakehead::Any>* itermonthdays2_1 = itermonthdays2(year, month);
-            SNK_KEEP(itermonthdays2_1);
-    days = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {snakehead::dyn::from_iterator(itermonthdays2_1)});
+    Iterator<Any>* itermonthdays2_1 = itermonthdays2(year, month);  SNK_KEEP(itermonthdays2_1);
+    days = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(itermonthdays2_1)});
             SNK_KEEP(days, itermonthdays2_1); SNK_CHECK(299);
-    snakehead::list<snakehead::Any> snk_h_comp_300_15;  SNK_KEEP(snk_h_comp_300_15);
+    list<Any> comp;  SNK_KEEP(comp);
     // L300: [ days[i:i+7] for i in range(0, len(days), 7) ]
-    snakehead::Int snk_h_v_i_300_15_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_300_15_from_1);
-    snakehead::Int tmp_1 = snakehead::dyn::len(days);  SNK_KEEP(tmp_1); SNK_CHECK(300);
-    snakehead::Int snk_h_v_i_300_15_to_1 = tmp_1;  SNK_KEEP(snk_h_v_i_300_15_to_1);
-    std::int64_t snk_h_v_i_300_15_a_1 = 0;
-    std::int64_t snk_h_v_i_300_15_b_1 = 0;
-    bool snk_h_v_i_300_15_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_300_15_from_1, snk_h_v_i_300_15_to_1, 7, snk_h_v_i_300_15_a_1,
-            snk_h_v_i_300_15_b_1, nullptr, &snk_h_v_i_300_15_cut_1);
-            SNK_KEEP(snk_h_v_i_300_15_from_1, snk_h_v_i_300_15_to_1);
-    if (snk_h_v_i_300_15_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_300_15_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_300_15_from_1, snk_h_v_i_300_15_to_1, 7);
-                SNK_KEEP(snk_h_v_i_300_15_range_1, snk_h_v_i_300_15_from_1, snk_h_v_i_300_15_to_1);
-        snakehead::Int snk_h_v_i_300_15_big_1;  SNK_KEEP(snk_h_v_i_300_15_big_1);
-        for (; snk_h_v_i_300_15_range_1.next(snk_h_v_i_300_15_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_300_15_big_1); SNK_KEEP_MOVED(snk_h_v_i_300_15_range_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int tmp_1 = py::dyn::len(days);  SNK_KEEP(tmp_1); SNK_CHECK(300);
+    Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 7, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 7);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L300: [ days[i:i+7] for i in range(0, len(days), 7) ]
-            snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {days, snakehead::box(snk_h_v_i_300_15_big_1),
-                    snakehead::box(snk_h_v_i_300_15_big_1 + 7), snakehead::Any()});
-                    SNK_KEEP(snk_h_v_i_300_15_big_1); SNK_CHECK(300);
-            snk_h_comp_300_15.append(tmp_2);  SNK_CHECK(300);
+            Any tmp_2 = py::dyn::run(py::dyn::Op(44), "",
+                    {days, py::box(i_big_1), py::box(i_big_1 + 7), Any()});
+                    SNK_KEEP(i_big_1); SNK_CHECK(300);
+            comp.append(tmp_2);  SNK_CHECK(300);
         }
     } else {
-        for (std::int64_t snk_h_v_i_300_15 = snk_h_v_i_300_15_a_1;
-                snk_h_v_i_300_15 < snk_h_v_i_300_15_b_1;
-                snk_h_v_i_300_15 = snakehead::range_step(snk_h_v_i_300_15, 7,
-                snk_h_v_i_300_15_b_1)) {
+        for (std::int64_t i = i_a_1; i < i_b_1; i = py::range_step(i, 7, i_b_1)) {
             // L300: [ days[i:i+7] for i in range(0, len(days), 7) ]
-            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {days, snakehead::box(snakehead::Int(snk_h_v_i_300_15)),
-                    snakehead::box(snakehead::Int(snk_h_v_i_300_15) + 7), snakehead::Any()});
-                    SNK_CHECK(300);
-            snk_h_comp_300_15.append(tmp_3);  SNK_CHECK(300);
+            Any tmp_3 = py::dyn::run(py::dyn::Op(44), "",
+                    {days, py::box(Int(i)), py::box(Int(i) + 7), Any()});  SNK_CHECK(300);
+            comp.append(tmp_3);  SNK_CHECK(300);
         }
     }
-    return snk_h_comp_300_15;
+    return comp;
 }
 
 // L302: def monthdayscalendar(self, year: int, month: int) -> list[Any]:
-snakehead::list<snakehead::Any> Calendar::monthdayscalendar(snakehead::Int year,
-        snakehead::Int month)
+list<Any> Calendar::monthdayscalendar(Int year, Int month)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::Any days = snakehead::dyn::unbound();  SNK_CHECK(303);
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, month, days,
-                    (snakehead::Iterator<snakehead::Any>*) itermonthdays_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_308_15,
-                    (snakehead::Int) snk_h_v_i_308_15_from_1, (snakehead::Int) tmp_1,
-                    (snakehead::Int) snk_h_v_i_308_15_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_308_15_range_1,
-                    (snakehead::Int) snk_h_v_i_308_15_big_1);
+    Any days = py::dyn::unbound();  SNK_CHECK(303);
+            SNK_ROOTS_IN(py::ctx(), this, year, month, days, (Iterator<Any>*) itermonthdays_1,
+                    (list<Any>) comp, (Int) i_from_1, (Int) tmp_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     // L307: days = list(self.itermonthdays(year, month))
-    snakehead::Iterator<snakehead::Any>* itermonthdays_1 = itermonthdays(year, month);
-            SNK_KEEP(itermonthdays_1);
-    days = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {snakehead::dyn::from_iterator(itermonthdays_1)});
+    Iterator<Any>* itermonthdays_1 = itermonthdays(year, month);  SNK_KEEP(itermonthdays_1);
+    days = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(itermonthdays_1)});
             SNK_KEEP(days, itermonthdays_1); SNK_CHECK(307);
-    snakehead::list<snakehead::Any> snk_h_comp_308_15;  SNK_KEEP(snk_h_comp_308_15);
+    list<Any> comp;  SNK_KEEP(comp);
     // L308: [ days[i:i+7] for i in range(0, len(days), 7) ]
-    snakehead::Int snk_h_v_i_308_15_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_308_15_from_1);
-    snakehead::Int tmp_1 = snakehead::dyn::len(days);  SNK_KEEP(tmp_1); SNK_CHECK(308);
-    snakehead::Int snk_h_v_i_308_15_to_1 = tmp_1;  SNK_KEEP(snk_h_v_i_308_15_to_1);
-    std::int64_t snk_h_v_i_308_15_a_1 = 0;
-    std::int64_t snk_h_v_i_308_15_b_1 = 0;
-    bool snk_h_v_i_308_15_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_308_15_from_1, snk_h_v_i_308_15_to_1, 7, snk_h_v_i_308_15_a_1,
-            snk_h_v_i_308_15_b_1, nullptr, &snk_h_v_i_308_15_cut_1);
-            SNK_KEEP(snk_h_v_i_308_15_from_1, snk_h_v_i_308_15_to_1);
-    if (snk_h_v_i_308_15_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_308_15_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_308_15_from_1, snk_h_v_i_308_15_to_1, 7);
-                SNK_KEEP(snk_h_v_i_308_15_range_1, snk_h_v_i_308_15_from_1, snk_h_v_i_308_15_to_1);
-        snakehead::Int snk_h_v_i_308_15_big_1;  SNK_KEEP(snk_h_v_i_308_15_big_1);
-        for (; snk_h_v_i_308_15_range_1.next(snk_h_v_i_308_15_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_308_15_big_1); SNK_KEEP_MOVED(snk_h_v_i_308_15_range_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int tmp_1 = py::dyn::len(days);  SNK_KEEP(tmp_1); SNK_CHECK(308);
+    Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 7, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 7);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L308: [ days[i:i+7] for i in range(0, len(days), 7) ]
-            snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {days, snakehead::box(snk_h_v_i_308_15_big_1),
-                    snakehead::box(snk_h_v_i_308_15_big_1 + 7), snakehead::Any()});
-                    SNK_KEEP(snk_h_v_i_308_15_big_1); SNK_CHECK(308);
-            snk_h_comp_308_15.append(tmp_2);  SNK_CHECK(308);
+            Any tmp_2 = py::dyn::run(py::dyn::Op(44), "",
+                    {days, py::box(i_big_1), py::box(i_big_1 + 7), Any()});
+                    SNK_KEEP(i_big_1); SNK_CHECK(308);
+            comp.append(tmp_2);  SNK_CHECK(308);
         }
     } else {
-        for (std::int64_t snk_h_v_i_308_15 = snk_h_v_i_308_15_a_1;
-                snk_h_v_i_308_15 < snk_h_v_i_308_15_b_1;
-                snk_h_v_i_308_15 = snakehead::range_step(snk_h_v_i_308_15, 7,
-                snk_h_v_i_308_15_b_1)) {
+        for (std::int64_t i = i_a_1; i < i_b_1; i = py::range_step(i, 7, i_b_1)) {
             // L308: [ days[i:i+7] for i in range(0, len(days), 7) ]
-            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                    {days, snakehead::box(snakehead::Int(snk_h_v_i_308_15)),
-                    snakehead::box(snakehead::Int(snk_h_v_i_308_15) + 7), snakehead::Any()});
-                    SNK_CHECK(308);
-            snk_h_comp_308_15.append(tmp_3);  SNK_CHECK(308);
+            Any tmp_3 = py::dyn::run(py::dyn::Op(44), "",
+                    {days, py::box(Int(i)), py::box(Int(i) + 7), Any()});  SNK_CHECK(308);
+            comp.append(tmp_3);  SNK_CHECK(308);
         }
     }
-    return snk_h_comp_308_15;
+    return comp;
 }
 
 // L310: def yeardatescalendar(self, year: int, width: int = 3) -> list[Any]:
-snakehead::list<snakehead::Any> Calendar::yeardatescalendar(snakehead::Int year,
-        snakehead::Int width)
+list<Any> Calendar::yeardatescalendar(Int year, Int width)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::Any months = snakehead::dyn::unbound();  SNK_CHECK(311);
-    snakehead::list<snakehead::Any> snk_h_comp_317_17;
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, width, months, snk_h_comp_317_17,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_318_15,
-                    (snakehead::Any) snk_h_v_i_318_15, (snakehead::Any) snk_u,
-                    (snakehead::Int) tmp_1, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_4);
-    for (std::int64_t snk_h_v_m_317_17 = 1; snk_h_v_m_317_17 < 13; snk_h_v_m_317_17++) {
+    Any months = py::dyn::unbound();  SNK_CHECK(311);
+    list<Any> comp;
+            SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp, (list<Any>) comp_2, (Any) i,
+                    (Any) snk_u, (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_4);
+    for (std::int64_t m = 1; m < 13; m++) {
         // L317: [self._weeks_of_dates(year, m) for m in range(1, 13)]
-        snakehead::Any _weeks_of_dates_1 =
-                _weeks_of_dates(snakehead::box(year),
-                snakehead::box(snakehead::Int(snk_h_v_m_317_17)));  SNK_KEEP(year); SNK_CHECK(317);
-        snk_h_comp_317_17.append(_weeks_of_dates_1);  SNK_CHECK(317);
+        Any _weeks_of_dates_1 = _weeks_of_dates(py::box(year), py::box(Int(m)));
+                SNK_KEEP(year); SNK_CHECK(317);
+        comp.append(_weeks_of_dates_1);  SNK_CHECK(317);
     }
-    months = snakehead::box(snk_h_comp_317_17);  SNK_KEEP(months, snk_h_comp_317_17);
-    snakehead::list<snakehead::Any> snk_h_comp_318_15;  SNK_KEEP(snk_h_comp_318_15);
-    snakehead::Any snk_h_v_i_318_15;  SNK_KEEP(snk_h_v_i_318_15);
+    months = py::box(comp);  SNK_KEEP(months, comp);
+    list<Any> comp_2;  SNK_KEEP(comp_2);
+    Any i;  SNK_KEEP(i);
     // L318: [months[i:i+width] for i in range(0, len(months), width) ]
-    snakehead::Any snk_u = snakehead::box(snakehead::Int(0));  SNK_KEEP(snk_u);
-    snakehead::Int tmp_1 = snakehead::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(318);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snk_u, snk_u_1, snakehead::box(width)});  SNK_KEEP(tmp_2, width); SNK_CHECK(318);
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
+    Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+    Int tmp_1 = py::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(318);
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1, py::box(width)});
+            SNK_KEEP(tmp_2, width); SNK_CHECK(318);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK(318);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_i_318_15)) {  SNK_KEEP(snk_h_v_i_318_15);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(i)) {  SNK_KEEP(i);
         // L318: [months[i:i+width] for i in range(0, len(months), width) ]
-        snakehead::Any tmp_4 = snakehead::dyn::add(snk_h_v_i_318_15, snakehead::box(width));
-                SNK_KEEP(tmp_4, width); SNK_CHECK(318);
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                {months, snk_h_v_i_318_15, tmp_4, snakehead::Any()});
+        Any tmp_4 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_4, width); SNK_CHECK(318);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(44), "", {months, i, tmp_4, Any()});
                 SNK_DROP(tmp_4); SNK_CHECK(318);
-        snk_h_comp_318_15.append(tmp_5);  SNK_CHECK(318);
+        comp_2.append(tmp_5);  SNK_CHECK(318);
     }
-            SNK_KEEP(snk_h_v_i_318_15); SNK_CHECK(318);
-    return snk_h_comp_318_15;
+            SNK_KEEP(i); SNK_CHECK(318);
+    return comp_2;
 }
 
 // L320: def yeardays2calendar(self, year: int, width: int = 3) -> list[Any]:
-snakehead::list<snakehead::Any> Calendar::yeardays2calendar(snakehead::Int year,
-        snakehead::Int width)
+list<Any> Calendar::yeardays2calendar(Int year, Int width)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::Any months = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::list<snakehead::Any> snk_h_comp_328_17;
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, width, months, snk_h_comp_328_17,
-                    (snakehead::list<snakehead::Any>) monthdays2calendar_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_329_15,
-                    (snakehead::Any) snk_h_v_i_329_15, (snakehead::Any) snk_u,
-                    (snakehead::Int) tmp_1, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_4);
-    for (std::int64_t snk_h_v_m_328_17 = 1; snk_h_v_m_328_17 < 13; snk_h_v_m_328_17++) {
+    Any months = py::dyn::unbound();  SNK_CHECK(321);
+    list<Any> comp;
+            SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp,
+                    (list<Any>) monthdays2calendar_1, (list<Any>) comp_2, (Any) i, (Any) snk_u,
+                    (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_4);
+    for (std::int64_t m = 1; m < 13; m++) {
         // L328: [self.monthdays2calendar(year, m) for m in range(1, 13)]
-        snakehead::list<snakehead::Any> monthdays2calendar_1 =
-                monthdays2calendar(year, snakehead::small(snk_h_v_m_328_17));
+        list<Any> monthdays2calendar_1 = monthdays2calendar(year, py::small(m));
                 SNK_KEEP(monthdays2calendar_1); SNK_CHECK(328);
-        snk_h_comp_328_17.append(snakehead::box(monthdays2calendar_1));
+        comp.append(py::box(monthdays2calendar_1));
                 SNK_KEEP(monthdays2calendar_1); SNK_DROP(monthdays2calendar_1); SNK_CHECK(328);
     }
-    months = snakehead::box(snk_h_comp_328_17);  SNK_KEEP(months, snk_h_comp_328_17);
-    snakehead::list<snakehead::Any> snk_h_comp_329_15;  SNK_KEEP(snk_h_comp_329_15);
-    snakehead::Any snk_h_v_i_329_15;  SNK_KEEP(snk_h_v_i_329_15);
+    months = py::box(comp);  SNK_KEEP(months, comp);
+    list<Any> comp_2;  SNK_KEEP(comp_2);
+    Any i;  SNK_KEEP(i);
     // L329: [months[i:i+width] for i in range(0, len(months), width) ]
-    snakehead::Any snk_u = snakehead::box(snakehead::Int(0));  SNK_KEEP(snk_u);
-    snakehead::Int tmp_1 = snakehead::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(329);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snk_u, snk_u_1, snakehead::box(width)});  SNK_KEEP(tmp_2, width); SNK_CHECK(329);
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
+    Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+    Int tmp_1 = py::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(329);
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1, py::box(width)});
+            SNK_KEEP(tmp_2, width); SNK_CHECK(329);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK(329);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_i_329_15)) {  SNK_KEEP(snk_h_v_i_329_15);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(i)) {  SNK_KEEP(i);
         // L329: [months[i:i+width] for i in range(0, len(months), width) ]
-        snakehead::Any tmp_4 = snakehead::dyn::add(snk_h_v_i_329_15, snakehead::box(width));
-                SNK_KEEP(tmp_4, width); SNK_CHECK(329);
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                {months, snk_h_v_i_329_15, tmp_4, snakehead::Any()});
+        Any tmp_4 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_4, width); SNK_CHECK(329);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(44), "", {months, i, tmp_4, Any()});
                 SNK_DROP(tmp_4); SNK_CHECK(329);
-        snk_h_comp_329_15.append(tmp_5);  SNK_CHECK(329);
+        comp_2.append(tmp_5);  SNK_CHECK(329);
     }
-            SNK_KEEP(snk_h_v_i_329_15); SNK_CHECK(329);
-    return snk_h_comp_329_15;
+            SNK_KEEP(i); SNK_CHECK(329);
+    return comp_2;
 }
 
 // L331: def yeardayscalendar(self, year: int, width: int = 3) -> list[Any]:
-snakehead::list<snakehead::Any> Calendar::yeardayscalendar(snakehead::Int year,
-        snakehead::Int width)
+list<Any> Calendar::yeardayscalendar(Int year, Int width)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::Any months = snakehead::dyn::unbound();  SNK_CHECK(332);
-    snakehead::list<snakehead::Any> snk_h_comp_337_17;
-            SNK_ROOTS_IN(snakehead::ctx(), this, year, width, months, snk_h_comp_337_17,
-                    (snakehead::list<snakehead::Any>) monthdayscalendar_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_338_15,
-                    (snakehead::Any) snk_h_v_i_338_15, (snakehead::Any) snk_u,
-                    (snakehead::Int) tmp_1, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_4);
-    for (std::int64_t snk_h_v_m_337_17 = 1; snk_h_v_m_337_17 < 13; snk_h_v_m_337_17++) {
+    Any months = py::dyn::unbound();  SNK_CHECK(332);
+    list<Any> comp;
+            SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp,
+                    (list<Any>) monthdayscalendar_1, (list<Any>) comp_2, (Any) i, (Any) snk_u,
+                    (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_4);
+    for (std::int64_t m = 1; m < 13; m++) {
         // L337: [self.monthdayscalendar(year, m) for m in range(1, 13)]
-        snakehead::list<snakehead::Any> monthdayscalendar_1 =
-                monthdayscalendar(year, snakehead::small(snk_h_v_m_337_17));
+        list<Any> monthdayscalendar_1 = monthdayscalendar(year, py::small(m));
                 SNK_KEEP(monthdayscalendar_1); SNK_CHECK(337);
-        snk_h_comp_337_17.append(snakehead::box(monthdayscalendar_1));
+        comp.append(py::box(monthdayscalendar_1));
                 SNK_KEEP(monthdayscalendar_1); SNK_DROP(monthdayscalendar_1); SNK_CHECK(337);
     }
-    months = snakehead::box(snk_h_comp_337_17);  SNK_KEEP(months, snk_h_comp_337_17);
-    snakehead::list<snakehead::Any> snk_h_comp_338_15;  SNK_KEEP(snk_h_comp_338_15);
-    snakehead::Any snk_h_v_i_338_15;  SNK_KEEP(snk_h_v_i_338_15);
+    months = py::box(comp);  SNK_KEEP(months, comp);
+    list<Any> comp_2;  SNK_KEEP(comp_2);
+    Any i;  SNK_KEEP(i);
     // L338: [months[i:i+width] for i in range(0, len(months), width) ]
-    snakehead::Any snk_u = snakehead::box(snakehead::Int(0));  SNK_KEEP(snk_u);
-    snakehead::Int tmp_1 = snakehead::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(338);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snk_u, snk_u_1, snakehead::box(width)});  SNK_KEEP(tmp_2, width); SNK_CHECK(338);
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
+    Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+    Int tmp_1 = py::dyn::len(months);  SNK_KEEP(tmp_1); SNK_CHECK(338);
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1, py::box(width)});
+            SNK_KEEP(tmp_2, width); SNK_CHECK(338);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK(338);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_i_338_15)) {  SNK_KEEP(snk_h_v_i_338_15);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(i)) {  SNK_KEEP(i);
         // L338: [months[i:i+width] for i in range(0, len(months), width) ]
-        snakehead::Any tmp_4 = snakehead::dyn::add(snk_h_v_i_338_15, snakehead::box(width));
-                SNK_KEEP(tmp_4, width); SNK_CHECK(338);
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                {months, snk_h_v_i_338_15, tmp_4, snakehead::Any()});
+        Any tmp_4 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_4, width); SNK_CHECK(338);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(44), "", {months, i, tmp_4, Any()});
                 SNK_DROP(tmp_4); SNK_CHECK(338);
-        snk_h_comp_338_15.append(tmp_5);  SNK_CHECK(338);
+        comp_2.append(tmp_5);  SNK_CHECK(338);
     }
-            SNK_KEEP(snk_h_v_i_338_15); SNK_CHECK(338);
-    return snk_h_comp_338_15;
+            SNK_KEEP(i); SNK_CHECK(338);
+    return comp_2;
 }
 
 // L347: def prweek(self, theweek: Any, width: int) -> None:
 // Print a single week (no newline).
-void TextCalendar::prweek(snakehead::Any theweek, snakehead::Int width)
+void TextCalendar::prweek(Any theweek, Int width)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L351: print(self.formatweek(theweek, width), end='')
-    snakehead::str formatweek_1 = formatweek(theweek, width);  SNK_CHECK(351);
-    snakehead::print_with(" ", "", formatweek_1);  SNK_CHECK(351);
+    str formatweek_1 = formatweek(theweek, width);  SNK_CHECK(351);
+    py::print_with(" ", "", formatweek_1);  SNK_CHECK(351);
 }
 
 // L353: def formatday(self, day: int, weekday: int, width: int) -> str:
-snakehead::str TextCalendar::formatday(snakehead::Int day, snakehead::Int weekday,
-        snakehead::Int width)
+str TextCalendar::formatday(Int day, Int weekday, Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(354);
-            SNK_ROOTS_IN(snakehead::ctx(), day, width, s);
+    static constinit const py::dyn::Site site_center_1{"center"};
+    Any s = py::dyn::unbound();  SNK_CHECK(354);  SNK_ROOTS_IN(py::ctx(), day, width, s);
     if (day == 0) {
-        s = snakehead::box(snakehead::str(""));  SNK_KEEP(s);
+        s = py::box(str(""));  SNK_KEEP(s);
     } else {
-        s = snakehead::dyn::mod(snakehead::box(snakehead::str("%2i")), snakehead::box(day));
-                SNK_KEEP(s, day); SNK_CHECK(360);
+        s = py::dyn::mod(py::box(str("%2i")), py::box(day));  SNK_KEEP(s, day); SNK_CHECK(360);
     }
             SNK_DROP(day);
     // L361: return s.center(width)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, s, {snakehead::box(width)});
+    Any tmp_1 = py::dyn::callmethod(site_center_1, s, {py::box(width)});
             SNK_KEEP(width); SNK_CHECK(361);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(361);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(361);
     return tmp_2;
 }
 
 // L363: def formatweek(self, theweek: Any, width: int) -> str:
 // Returns a single week in a string (no newline).
-snakehead::str TextCalendar::formatweek(snakehead::Any theweek, snakehead::Int width)
+str TextCalendar::formatweek(Any theweek, Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L367: return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
-    snakehead::list<snakehead::str> snk_h_comp_367_23;
-    bool snk_h_part_running_367_23 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, theweek, width, snk_h_comp_367_23,
-                    (snakehead::Any) snk_h_item367_57_367_23,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_40);
+    list<str> comp;
+    bool part_running = false;
+            SNK_ROOTS_IN(py::ctx(), this, theweek, width, comp, (Any) item367_57,
+                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
-        snakehead::Any snk_h_item367_57_367_23;  SNK_KEEP(snk_h_item367_57_367_23);
+        Any item367_57;  SNK_KEEP(item367_57);
         // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
-        snakehead::Iterator<snakehead::Any>* tmp_1 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {theweek}));
+        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {theweek}));
                 SNK_CHECK(367);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_item367_57_367_23)) {  SNK_KEEP(snk_h_item367_57_367_23);
-            snk_h_part_running_367_23 = true;
-            auto snk_held_40 = snakehead::dyn::as_pair(
-                    snakehead::dyn::unpacked(snk_h_item367_57_367_23, 2));  SNK_KEEP(snk_held_40);
-            auto& [snk_h_v_d_367_23, snk_h_v_wd_367_23] = snk_held_40;  SNK_CHECK(367);
+        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+        while (generator_1->next(item367_57)) {  SNK_KEEP(item367_57);
+            part_running = true;
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item367_57, 2));  SNK_KEEP(held);
+            auto& [d, wd] = held;  SNK_CHECK(367);
             // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
-            snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_367_23);  SNK_CHECK(367);
-            snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_367_23);  SNK_CHECK(367);
-            snakehead::str formatday_1 = formatday(tmp_2, tmp_3, width);  SNK_CHECK(367);
-            snk_h_comp_367_23.append(formatday_1);
+            Int tmp_2 = py::dyn::to_int(d);  SNK_CHECK(367);
+            Int tmp_3 = py::dyn::to_int(wd);  SNK_CHECK(367);
+            str formatday_1 = formatday(tmp_2, tmp_3, width);  SNK_CHECK(367);
+            comp.append(formatday_1);
         }
-                SNK_KEEP(snk_h_item367_57_367_23); SNK_DROP(generator_1, snk_h_item367_57_367_23);
-                SNK_CHECK(367);
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_367_23) {
-        if (!snk_h_part_running_367_23) {
+                SNK_KEEP(item367_57); SNK_DROP(generator_1, item367_57); SNK_CHECK(367);
+    } SNK_EXCEPT(StopIteration, part_stop) {
+        if (!part_running) {
             // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
-            snakehead::raise(snk_h_part_stop_367_23);  SNK_PASS();
+            py::raise(part_stop);  SNK_PASS();
         }
         // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_367_23), 367);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 367);
     } SNK_END_GUARD  SNK_DROP(theweek, width); SNK_PASS();
-    return snakehead::str(" ").join(snk_h_comp_367_23);
+    return str(" ").join(comp);
 }
 
 // L369: def formatweekday(self, day: int, width: int) -> str:
-snakehead::str TextCalendar::formatweekday(snakehead::Int day, snakehead::Int width)
+str TextCalendar::formatweekday(Int day, Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-    snakehead::Any names = snakehead::dyn::unbound();  SNK_CHECK(370);
+    static constinit const py::dyn::Site site_center_1{"center"};
+    Any names = py::dyn::unbound();  SNK_CHECK(370);
     if (width >= 9) {
-        names = ::snk::calendar::day_name;
+        names = calendar::day_name;
     } else {
-        names = ::snk::calendar::day_abbr;
+        names = calendar::day_abbr;
     }
-            SNK_ROOTS_IN(snakehead::ctx(), this, day, width, names, (snakehead::Any) tmp_1,
-                    (snakehead::Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, day, width, names, (Any) tmp_1, (Any) tmp_2);
     // L377: return names[day][:width].center(width)
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(names, snakehead::box(day));
-            SNK_KEEP(tmp_1, day); SNK_CHECK(377);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {tmp_1, snakehead::Any(), snakehead::box(width), snakehead::Any()});
+    Any tmp_1 = py::dyn::getitem(names, py::box(day));  SNK_KEEP(tmp_1, day); SNK_CHECK(377);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {tmp_1, Any(), py::box(width), Any()});
             SNK_KEEP(tmp_2, width); SNK_DROP(day, names, tmp_1); SNK_CHECK(377);
-    snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_center_1, tmp_2,
-            {snakehead::box(width)});  SNK_KEEP(width); SNK_CHECK(377);
-    snakehead::str tmp_4 = snakehead::dyn::to_str(tmp_3);  SNK_CHECK(377);
+    Any tmp_3 = py::dyn::callmethod(site_center_1, tmp_2, {py::box(width)});
+            SNK_KEEP(width); SNK_CHECK(377);
+    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(377);
     return tmp_4;
 }
 
 // L379: def formatweekheader(self, width: int) -> str:
 // Return a header for a week.
-snakehead::str TextCalendar::formatweekheader(snakehead::Int width)
+str TextCalendar::formatweekheader(Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L383: return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
-    snakehead::list<snakehead::str> snk_h_comp_383_23;
-            SNK_ROOTS_IN(snakehead::ctx(), this, width, snk_h_comp_383_23,
-                    (snakehead::Int) snk_h_v_i_383_23,
-                    (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
+    list<str> comp;
+            SNK_ROOTS_IN(py::ctx(), this, width, comp, (Int) i,
+                    (calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
     SNK_TRY {
-        snakehead::Int snk_h_v_i_383_23;  SNK_KEEP(snk_h_v_i_383_23);
-        ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
-                snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
-                SNK_KEEP(Calendar_iterweekdays_1);
+        Int i;  SNK_KEEP(i);
+        calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
+                py::make<calendar::Calendar_iterweekdays>(this);  SNK_KEEP(Calendar_iterweekdays_1);
         SNK_TRY {
-            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_383_23)) {
-                        SNK_KEEP(snk_h_v_i_383_23);
+            while (Calendar_iterweekdays_1->snk_h_next(i)) {  SNK_KEEP(i);
                 // L383: (self.formatweekday(i, width) for i in self.iterweekdays())
-                snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_383_23, width);
-                        SNK_CHECK(383);
-                snk_h_comp_383_23.append(formatweekday_1);
+                str formatweekday_1 = formatweekday(i, width);  SNK_CHECK(383);
+                comp.append(formatweekday_1);
             }
-                    SNK_KEEP(snk_h_v_i_383_23); SNK_CHECK(383);
+                    SNK_KEEP(i); SNK_CHECK(383);
         } SNK_FINALLY {
-            snakehead::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1);
+            py::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1);
         } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_383_23) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L383: (self.formatweekday(i, width) for i in self.iterweekdays())
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_383_23), 383);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 383);
     } SNK_END_GUARD  SNK_DROP(width); SNK_PASS();
-    return snakehead::str(" ").join(snk_h_comp_383_23);
+    return str(" ").join(comp);
 }
 
 // L385: def formatmonthname(self, theyear: int, themonth: int, width: int, withyear: bool = True)
 //         -> str:
-snakehead::str TextCalendar::formatmonthname(snakehead::Int theyear, snakehead::Int themonth,
-        snakehead::Int width, bool withyear)
+str TextCalendar::formatmonthname(Int theyear, Int themonth, Int width, bool withyear)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(386);
-            SNK_ROOTS_IN(snakehead::ctx(), theyear, themonth, width, s);
-    ::snk::calendar::_validate_month(snakehead::box(themonth));  SNK_KEEP(themonth); SNK_CHECK(389);
+    static constinit const py::dyn::Site site_center_1{"center"};
+    Any s = py::dyn::unbound();  SNK_CHECK(386);
+            SNK_ROOTS_IN(py::ctx(), theyear, themonth, width, s);
+    calendar::_validate_month(py::box(themonth));  SNK_KEEP(themonth); SNK_CHECK(389);
 
-    s = snakehead::dyn::getitem(::snk::calendar::month_name, snakehead::box(themonth));
+    s = py::dyn::getitem(calendar::month_name, py::box(themonth));
             SNK_KEEP(s, themonth); SNK_DROP(themonth); SNK_CHECK(391);
     if (withyear) {
-        s = snakehead::dyn::mod(snakehead::box(snakehead::str("%s %r")),
-                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{s,
-                snakehead::box(theyear)}));  SNK_KEEP(s, theyear); SNK_CHECK(393);
+        s = py::dyn::mod(py::box(str("%s %r")), py::box(std::pair<Any, Any>{s, py::box(theyear)}));
+                SNK_KEEP(s, theyear); SNK_CHECK(393);
     }
             SNK_DROP(theyear);
     // L394: return s.center(width)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, s, {snakehead::box(width)});
+    Any tmp_1 = py::dyn::callmethod(site_center_1, s, {py::box(width)});
             SNK_KEEP(width); SNK_CHECK(394);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(394);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(394);
     return tmp_2;
 }
 
 // L396: def prmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
 // Print a month's calendar.
-void TextCalendar::prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w,
-        snakehead::Int l)
+void TextCalendar::prmonth(Int theyear, Int themonth, Int w, Int l)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L400: print(self.formatmonth(theyear, themonth, w, l), end='')
-    snakehead::str formatmonth_1 = formatmonth(theyear, themonth, w, l);  SNK_CHECK(400);
-    snakehead::print_with(" ", "", formatmonth_1);  SNK_CHECK(400);
+    str formatmonth_1 = formatmonth(theyear, themonth, w, l);  SNK_CHECK(400);
+    py::print_with(" ", "", formatmonth_1);  SNK_CHECK(400);
 }
 
 // L402: def formatmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-snakehead::str TextCalendar::formatmonth(snakehead::Int theyear, snakehead::Int themonth,
-        snakehead::Int w, snakehead::Int l)
+str TextCalendar::formatmonth(Int theyear, Int themonth, Int w, Int l)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_rstrip_1{"rstrip"};
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(403);
-    snakehead::Any week = snakehead::dyn::unbound();  SNK_CHECK(403);
-            SNK_ROOTS_IN(snakehead::ctx(), this, theyear, themonth, w, l, s, week,
-                    (snakehead::str) value_1, (snakehead::str) formatweekheader_1,
-                    (snakehead::str) value_2,
-                    (snakehead::list<snakehead::Any>) monthdays2calendar_1,
-                    (snakehead::Any) _dyn_week_413_8, (snakehead::str) formatweek_1,
-                    (snakehead::str) value_3);
+    static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
+    Any s = py::dyn::unbound();  SNK_CHECK(403);
+    Any week = py::dyn::unbound();  SNK_CHECK(403);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, w, l, s, week, (str) value_1,
+                    (str) formatweekheader_1, (str) value_2, (list<Any>) monthdays2calendar_1,
+                    (Any) _dyn_week_413_8, (str) formatweek_1, (str) value_3);
     // L406: w = max(2, w)
-    snakehead::Any tmp_1 = snakehead::dyn::greater(snakehead::box(snakehead::Int(2)),
-            snakehead::box(w));  SNK_KEEP(w); SNK_CHECK(406);
-    w = snakehead::dyn::to_int(tmp_1);  SNK_KEEP(w); SNK_CHECK(406);
+    Any tmp_1 = py::dyn::greater(py::box(Int(2)), py::box(w));  SNK_KEEP(w); SNK_CHECK(406);
+    w = py::dyn::to_int(tmp_1);  SNK_KEEP(w); SNK_CHECK(406);
     // L407: l = max(1, l)
-    snakehead::Any tmp_2 = snakehead::dyn::greater(snakehead::box(snakehead::Int(1)),
-            snakehead::box(l));  SNK_KEEP(l); SNK_CHECK(407);
-    l = snakehead::dyn::to_int(tmp_2);  SNK_KEEP(l); SNK_CHECK(407);
+    Any tmp_2 = py::dyn::greater(py::box(Int(1)), py::box(l));  SNK_KEEP(l); SNK_CHECK(407);
+    l = py::dyn::to_int(tmp_2);  SNK_KEEP(l); SNK_CHECK(407);
     // L408: s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
-    snakehead::str formatmonthname_1 =
-            formatmonthname(theyear, themonth,
-            snakehead::own::sub<1>(snakehead::own::mul<2>(snakehead::Int(7), w + 1),
-            snakehead::Int(1)), true);  SNK_CHECK(408);
-    s = snakehead::box(formatmonthname_1);  SNK_KEEP(s);
-    s = snakehead::dyn::callmethod(site_rstrip_1, s, {});  SNK_KEEP(s); SNK_CHECK(409);
+    str formatmonthname_1 = formatmonthname(theyear, themonth,
+            py::own::sub<1>(py::own::mul<2>(Int(7), w + 1), Int(1)), true);  SNK_CHECK(408);
+    s = py::box(formatmonthname_1);  SNK_KEEP(s);
+    s = py::dyn::callmethod(site_rstrip_1, s, {});  SNK_KEEP(s); SNK_CHECK(409);
     // L410: s += '\n' * l
-    snakehead::str value_1 = snakehead::str("\n") * l;  SNK_KEEP(value_1); SNK_CHECK(410);
-    s = snakehead::dyn::iadd(s, snakehead::box(value_1));
+    str value_1 = str("\n") * l;  SNK_KEEP(value_1); SNK_CHECK(410);
+    s = py::dyn::iadd(s, py::box(value_1));
             SNK_KEEP(s, value_1); SNK_DROP(value_1); SNK_CHECK(410);
     // L411: s += self.formatweekheader(w).rstrip()
-    snakehead::str formatweekheader_1 = formatweekheader(w);
-            SNK_KEEP(formatweekheader_1); SNK_CHECK(411);
-    s = snakehead::dyn::iadd(s, snakehead::box(formatweekheader_1.rstrip()));
+    str formatweekheader_1 = formatweekheader(w);  SNK_KEEP(formatweekheader_1); SNK_CHECK(411);
+    s = py::dyn::iadd(s, py::box(formatweekheader_1.rstrip()));
             SNK_KEEP(s); SNK_DROP(formatweekheader_1); SNK_CHECK(411);
     // L412: s += '\n' * l
-    snakehead::str value_2 = snakehead::str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(412);
-    s = snakehead::dyn::iadd(s, snakehead::box(value_2));
+    str value_2 = str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(412);
+    s = py::dyn::iadd(s, py::box(value_2));
             SNK_KEEP(s, value_2); SNK_DROP(value_2); SNK_CHECK(412);
     // L413: for week in self.monthdays2calendar(theyear, themonth):
     //           s += self.formatweek(week, w).rstrip()
     //           s += '\n' * l
-    snakehead::list<snakehead::Any> monthdays2calendar_1 = monthdays2calendar(theyear, themonth);
+    list<Any> monthdays2calendar_1 = monthdays2calendar(theyear, themonth);
             SNK_KEEP(monthdays2calendar_1); SNK_DROP(themonth, theyear); SNK_CHECK(413);
-    for (snakehead::Any _dyn_week_413_8 : monthdays2calendar_1) {  SNK_KEEP(_dyn_week_413_8);
+    for (Any _dyn_week_413_8 : monthdays2calendar_1) {  SNK_KEEP(_dyn_week_413_8);
         week = _dyn_week_413_8;  SNK_KEEP(week);
         // L414: s += self.formatweek(week, w).rstrip()
-        snakehead::str formatweek_1 = formatweek(week, w);  SNK_KEEP(formatweek_1); SNK_CHECK(414);
-        s = snakehead::dyn::iadd(s, snakehead::box(formatweek_1.rstrip()));
+        str formatweek_1 = formatweek(week, w);  SNK_KEEP(formatweek_1); SNK_CHECK(414);
+        s = py::dyn::iadd(s, py::box(formatweek_1.rstrip()));
                 SNK_KEEP(s); SNK_DROP(formatweek_1); SNK_CHECK(414);
         // L415: s += '\n' * l
-        snakehead::str value_3 = snakehead::str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(415);
-        s = snakehead::dyn::iadd(s, snakehead::box(value_3));
+        str value_3 = str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(415);
+        s = py::dyn::iadd(s, py::box(value_3));
                 SNK_KEEP(s, value_3); SNK_DROP(value_3); SNK_CHECK(415);
     }
     // L416: return s
-    snakehead::str tmp_3 = snakehead::dyn::to_str(s);  SNK_CHECK(416);
+    str tmp_3 = py::dyn::to_str(s);  SNK_CHECK(416);
     return tmp_3;
 }
 
 // L418: def formatyear(self, theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w, snakehead::Int l,
-        snakehead::Int c, snakehead::Int m)
+str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Cell<snakehead::Any>* colwidth = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    snakehead::Cell<snakehead::Any>* header = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-    static constinit const snakehead::dyn::Site site_rstrip_1{"rstrip"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    static constinit const snakehead::dyn::Site site_append_3{"append"};
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
+    py::Cell<Any>* colwidth = py::make<py::Cell<Any>>();
+    py::Cell<Any>* header = py::make<py::Cell<Any>>();
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_center_1{"center"};
+    static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};
+    static constinit const py::dyn::Site site_join_1{"join"};
     // L419: """
     //       Returns a year's calendar as a multi-line string.
     //       """
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(419);
-    colwidth->value = snakehead::stored<snakehead::Any>(colwidth, tmp_1);  SNK_CHECK(419);
-    snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(419);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(419);
+    colwidth->value = py::stored<Any>(colwidth, tmp_1);  SNK_CHECK(419);
+    Any v = py::dyn::unbound();  SNK_CHECK(419);
+    Any a = py::dyn::unbound();  SNK_CHECK(419);
     // L419: """
     //       Returns a year's calendar as a multi-line string.
     //       """
-    snakehead::Any tmp_2 = snakehead::dyn::unbound();  SNK_CHECK(419);
-    header->value = snakehead::stored<snakehead::Any>(header, tmp_2);  SNK_CHECK(419);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any row = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any months = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any names = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any headers = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any height = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any j = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any weeks = snakehead::dyn::unbound();  SNK_CHECK(419);
-    snakehead::Any cal = snakehead::dyn::unbound();  SNK_CHECK(419);
-            SNK_ROOTS_GROUPS_IN(snakehead::ctx(),
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(419);
+    header->value = py::stored<Any>(header, tmp_2);  SNK_CHECK(419);
+    Any i = py::dyn::unbound();  SNK_CHECK(419);
+    Any row = py::dyn::unbound();  SNK_CHECK(419);
+    Any months = py::dyn::unbound();  SNK_CHECK(419);
+    Any names = py::dyn::unbound();  SNK_CHECK(419);
+    Any headers = py::dyn::unbound();  SNK_CHECK(419);
+    Any height = py::dyn::unbound();  SNK_CHECK(419);
+    Any j = py::dyn::unbound();  SNK_CHECK(419);
+    Any weeks = py::dyn::unbound();  SNK_CHECK(419);
+    Any cal = py::dyn::unbound();  SNK_CHECK(419);
+            SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (this, theyear, w, l, c, m, colwidth, header, tmp_1, v, a, tmp_2, i, row,
-                    months, names, headers, height, j, weeks, cal, (snakehead::Any) tmp_3,
-                    (snakehead::Any) tmp_4, (snakehead::Any) tmp_5, (snakehead::str) tmp_6,
-                    (snakehead::Any) snk_u, (snakehead::Any) tmp_7, (snakehead::Any) tmp_8,
-                    (snakehead::Any) tmp_9, (snakehead::Any) tmp_10, (snakehead::str) value_1,
-                    (snakehead::str) formatweekheader_1,
-                    (snakehead::list<snakehead::Any>) yeardays2calendar_1,
-                    (snakehead::Any) snk_h_counted431_24,
-                    (snakehead::shadow::ErasedWide) snk_held_41, (snakehead::Any) tmp_11,
-                    (snakehead::Any) tmp_12, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_13,
-                    (snakehead::Any) tmp_14, (snakehead::Any) tmp_15, (snakehead::Any) tmp_16,
-                    (snakehead::str) value_2,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>, snakehead::Any,
-                    snakehead::Any)>) _genexpr_435_20, (snakehead::Any) tmp_17,
-                    (snakehead::fn<snakehead::Any()>) tmp_18, (snakehead::Any) genexpr_435_20,
-                    (snakehead::Int) tmp_19, (snakehead::str) formatstring_1,
-                    (snakehead::str) value_3,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_439_22, (snakehead::Any) tmp_20,
-                    (snakehead::Any) genexpr_439_22, (snakehead::Int) tmp_21,
-                    (snakehead::str) formatstring_2, (snakehead::str) value_4,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_444_24,
-                    (snakehead::Any) snk_h_v_cal_444_24,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Int) tmp_23,
-                    (snakehead::Int) _dyn_j_445_12_from_1, (snakehead::Any) tmp_24,
-                    (snakehead::Int) tmp_25, (snakehead::Int) _dyn_j_445_12_to_1),
-                    ((snakehead::RangeLoop<true>) _dyn_j_445_12_range_1,
-                    (snakehead::Int) _dyn_j_445_12_big_1, (snakehead::Any) _dyn_cal_447_16,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Int) tmp_27,
-                    (snakehead::str) formatweek_1, (snakehead::str) formatstring_3,
-                    (snakehead::str) value_5));
+                    months, names, headers, height, j, weeks, cal, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) tmp_6, (Any) snk_u, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (str) value_1, (str) formatweekheader_1,
+                    (list<Any>) yeardays2calendar_1, (Any) counted431_24,
+                    (py::shadow::ErasedWide) held, (Any) tmp_11, (Any) tmp_12, (Any) snk_u_1,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (str) value_2,
+                    (fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)>) _genexpr_435_20, (Any) tmp_17,
+                    (fn<Any()>) tmp_18, (Any) genexpr_435_20, (Int) tmp_19, (str) formatstring_1,
+                    (str) value_3, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_439_22,
+                    (Any) tmp_20, (Any) genexpr_439_22, (Int) tmp_21, (str) formatstring_2,
+                    (str) value_4, (list<Any>) comp, (Any) cal_2, (Iterator<Any>*) generator_1,
+                    (Int) tmp_23, (Int) _dyn_j_445_12_from_1, (Any) tmp_24, (Int) tmp_25,
+                    (Int) _dyn_j_445_12_to_1), ((py::RangeLoop<true>) _dyn_j_445_12_range_1,
+                    (Int) _dyn_j_445_12_big_1, (Any) _dyn_cal_447_16, (Iterator<Any>*) generator_2,
+                    (Int) tmp_27, (str) formatweek_1, (str) formatstring_3, (str) value_5));
     // L422: w = max(2, w)
-    snakehead::Any tmp_3 = snakehead::dyn::greater(snakehead::box(snakehead::Int(2)),
-            snakehead::box(w));  SNK_KEEP(tmp_3, w); SNK_CHECK(422);
-    w = snakehead::dyn::to_int(tmp_3);  SNK_KEEP(w); SNK_CHECK(422);
+    Any tmp_3 = py::dyn::greater(py::box(Int(2)), py::box(w));  SNK_KEEP(tmp_3, w); SNK_CHECK(422);
+    w = py::dyn::to_int(tmp_3);  SNK_KEEP(w); SNK_CHECK(422);
     // L423: l = max(1, l)
-    snakehead::Any tmp_4 = snakehead::dyn::greater(snakehead::box(snakehead::Int(1)),
-            snakehead::box(l));  SNK_KEEP(tmp_4, l); SNK_CHECK(423);
-    l = snakehead::dyn::to_int(tmp_4);  SNK_KEEP(l); SNK_CHECK(423);
+    Any tmp_4 = py::dyn::greater(py::box(Int(1)), py::box(l));  SNK_KEEP(tmp_4, l); SNK_CHECK(423);
+    l = py::dyn::to_int(tmp_4);  SNK_KEEP(l); SNK_CHECK(423);
     // L424: c = max(2, c)
-    snakehead::Any tmp_5 = snakehead::dyn::greater(snakehead::box(snakehead::Int(2)),
-            snakehead::box(c));  SNK_KEEP(tmp_5, c); SNK_CHECK(424);
-    c = snakehead::dyn::to_int(tmp_5);  SNK_KEEP(c); SNK_CHECK(424);
-    colwidth->value = snakehead::stored<snakehead::Any>(colwidth,
-            snakehead::box(snakehead::own::sub<1>(snakehead::own::mul<1>(w + 1, snakehead::Int(7)),
-            snakehead::Int(1))));
-    v = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(v);
-    a = snakehead::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
+    Any tmp_5 = py::dyn::greater(py::box(Int(2)), py::box(c));  SNK_KEEP(tmp_5, c); SNK_CHECK(424);
+    c = py::dyn::to_int(tmp_5);  SNK_KEEP(c); SNK_CHECK(424);
+    colwidth->value = py::stored<Any>(colwidth,
+            py::box(py::own::sub<1>(py::own::mul<1>(w + 1, Int(7)), Int(1))));
+    v = py::box(list<Any>());  SNK_KEEP(v);
+    a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
     // L428: a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
-    snakehead::str tmp_6 = snakehead::to_str(theyear);  SNK_KEEP(tmp_6, theyear); SNK_CHECK(428);
-    snakehead::Any snk_u = snakehead::box(tmp_6);  SNK_KEEP(snk_u, tmp_6);
-    snakehead::Any tmp_7 = snakehead::dyn::mul(colwidth->value, snakehead::box(m));
-            SNK_KEEP(tmp_7, m); SNK_CHECK(428);
-    snakehead::Any tmp_8 = snakehead::dyn::add(tmp_7,
-            snakehead::box(snakehead::own::mul<2>(c, m - 1)));  SNK_KEEP(tmp_8); SNK_CHECK(428);
-    snakehead::Any tmp_9 = snakehead::dyn::callmethod(site_center_1, snk_u, {tmp_8});
+    str tmp_6 = py::to_str(theyear);  SNK_KEEP(tmp_6, theyear); SNK_CHECK(428);
+    Any snk_u = py::box(tmp_6);  SNK_KEEP(snk_u, tmp_6);
+    Any tmp_7 = py::dyn::mul(colwidth->value, py::box(m));  SNK_KEEP(tmp_7, m); SNK_CHECK(428);
+    Any tmp_8 = py::dyn::add(tmp_7, py::box(py::own::mul<2>(c, m - 1)));
+            SNK_KEEP(tmp_8); SNK_CHECK(428);
+    Any tmp_9 = py::dyn::callmethod(site_center_1, snk_u, {tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK(428);
-    snakehead::Any tmp_10 = snakehead::dyn::callmethod(site_rstrip_1, tmp_9, {});
-            SNK_KEEP(tmp_10); SNK_CHECK(428);
-    snakehead::dyn::call(a, {tmp_10});  SNK_CHECK(428);
+    Any tmp_10 = py::dyn::callmethod(site_rstrip_1, tmp_9, {});  SNK_KEEP(tmp_10); SNK_CHECK(428);
+    py::dyn::call(a, {tmp_10});  SNK_CHECK(428);
     // L429: a('\n'*l)
-    snakehead::str value_1 = snakehead::str("\n") * l;  SNK_KEEP(value_1); SNK_CHECK(429);
-    snakehead::dyn::call(a, {snakehead::box(value_1)});  SNK_KEEP(value_1); SNK_CHECK(429);
+    str value_1 = str("\n") * l;  SNK_KEEP(value_1); SNK_CHECK(429);
+    py::dyn::call(a, {py::box(value_1)});  SNK_KEEP(value_1); SNK_CHECK(429);
     // L430: header = self.formatweekheader(w)
-    snakehead::str formatweekheader_1 = formatweekheader(w);
-            SNK_KEEP(formatweekheader_1); SNK_CHECK(430);
-    header->value = snakehead::stored<snakehead::Any>(header, snakehead::box(formatweekheader_1));
+    str formatweekheader_1 = formatweekheader(w);  SNK_KEEP(formatweekheader_1); SNK_CHECK(430);
+    header->value = py::stored<Any>(header, py::box(formatweekheader_1));
             SNK_KEEP(formatweekheader_1);
-    std::int64_t snk_h_count431_24 = 0;
+    std::int64_t count431_24 = 0;
     // L431: for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
     //           # months in this row
     //           months = range(m*i+1, min(m*(i+1)+1, 13))
@@ -1825,120 +1649,102 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
     //                       weeks.append(self.formatweek(cal[j], w))
     //               a(formatstring(weeks, colwidth, c).rstrip())
     //               a('\n' * l)
-    snakehead::list<snakehead::Any> yeardays2calendar_1 = yeardays2calendar(theyear, m);
+    list<Any> yeardays2calendar_1 = yeardays2calendar(theyear, m);
             SNK_KEEP(yeardays2calendar_1); SNK_CHECK(431);
-    for (snakehead::Any snk_h_counted431_24 : yeardays2calendar_1) {  SNK_KEEP(snk_h_counted431_24);
-        auto snk_held_41 = std::pair<snakehead::Any, snakehead::Any>{
-                snakehead::box(snakehead::Int(snk_h_count431_24)), snk_h_counted431_24};
-                SNK_KEEP(snk_held_41);
-        auto& [_dyn_i_431_8, _dyn_row_431_8] = snk_held_41;
-        snk_h_count431_24 += 1;
+    for (Any counted431_24 : yeardays2calendar_1) {  SNK_KEEP(counted431_24);
+        auto held = std::pair<Any, Any>{py::box(Int(count431_24)), counted431_24};  SNK_KEEP(held);
+        auto& [_dyn_i_431_8, _dyn_row_431_8] = held;
+        count431_24 += 1;
         i = _dyn_i_431_8;  SNK_KEEP(i);
         row = _dyn_row_431_8;  SNK_KEEP(row);
         // L433: months = range(m*i+1, min(m*(i+1)+1, 13))
-        snakehead::Any tmp_11 = snakehead::dyn::mul(snakehead::box(m), i);
-                SNK_KEEP(tmp_11, m); SNK_CHECK(433);
-        snakehead::Any tmp_12 = snakehead::dyn::add(tmp_11, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_12); SNK_CHECK(433);
-        snakehead::Any snk_u_1 = snakehead::box(m);  SNK_KEEP(snk_u_1, m);
-        snakehead::Any tmp_13 = snakehead::dyn::add(i, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_13); SNK_CHECK(433);
-        snakehead::Any tmp_14 = snakehead::dyn::mul(snk_u_1, tmp_13);
-                SNK_KEEP(tmp_14); SNK_CHECK(433);
-        snakehead::Any tmp_15 = snakehead::dyn::add(tmp_14, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_15); SNK_CHECK(433);
-        snakehead::Any tmp_16 = snakehead::dyn::lesser(tmp_15, snakehead::box(snakehead::Int(13)));
-                SNK_KEEP(tmp_16); SNK_CHECK(433);
-        months = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {tmp_12, tmp_16});
+        Any tmp_11 = py::dyn::mul(py::box(m), i);  SNK_KEEP(tmp_11, m); SNK_CHECK(433);
+        Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(433);
+        Any snk_u_1 = py::box(m);  SNK_KEEP(snk_u_1, m);
+        Any tmp_13 = py::dyn::add(i, py::box(Int(1)));  SNK_KEEP(tmp_13); SNK_CHECK(433);
+        Any tmp_14 = py::dyn::mul(snk_u_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(433);
+        Any tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_KEEP(tmp_15); SNK_CHECK(433);
+        Any tmp_16 = py::dyn::lesser(tmp_15, py::box(Int(13)));  SNK_KEEP(tmp_16); SNK_CHECK(433);
+        months = py::dyn::run(py::dyn::Op(49), "range", {tmp_12, tmp_16});
                 SNK_KEEP(months); SNK_CHECK(433);
         // L434: a('\n'*l)
-        snakehead::str value_2 = snakehead::str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(434);
-        snakehead::dyn::call(a, {snakehead::box(value_2)});  SNK_KEEP(value_2); SNK_CHECK(434);
+        str value_2 = str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(434);
+        py::dyn::call(a, {py::box(value_2)});  SNK_KEEP(value_2); SNK_CHECK(434);
         // L435: names = (self.formatmonthname(theyear, k, colwidth, False)
         //                for k in months)
-        snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                snakehead::fn<snakehead::Any()>, snakehead::Any, snakehead::Any)> _genexpr_435_20 =
-                _genexpr_435_20_closure_0{};  SNK_KEEP(_genexpr_435_20);
+        fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)> _genexpr_435_20 = _genexpr_435_20_closure_0{};
+                SNK_KEEP(_genexpr_435_20);
         // L435: (self.formatmonthname(theyear, k, colwidth, False)
         //        for k in months)
-        snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {months});
+        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "iter", {months});
                 SNK_KEEP(tmp_17); SNK_CHECK(435);
-        snakehead::fn<snakehead::Any()> tmp_18 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_18);
-        snakehead::Any genexpr_435_20 =
-                snakehead::dyn::from_iterator(
-                _genexpr_435_20(tmp_17, tmp_18, snakehead::box(this), snakehead::box(theyear)));
+        fn<Any()> tmp_18 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_18);
+        Any genexpr_435_20 = py::dyn::from_iterator(
+                _genexpr_435_20(tmp_17, tmp_18, py::box(this), py::box(theyear)));
                 SNK_KEEP(genexpr_435_20, tmp_17, tmp_18, theyear);
         names = genexpr_435_20;  SNK_KEEP(names);
         // L437: a(formatstring(names, colwidth, c).rstrip())
-        snakehead::Int tmp_19 = snakehead::dyn::to_int(colwidth->value);
-                SNK_KEEP(tmp_19); SNK_CHECK(437);
-        snakehead::str formatstring_1 = ::snk::calendar::formatstring(names, tmp_19, c);
+        Int tmp_19 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_19); SNK_CHECK(437);
+        str formatstring_1 = calendar::formatstring(names, tmp_19, c);
                 SNK_KEEP(formatstring_1); SNK_CHECK(437);
-        snakehead::dyn::call(a, {snakehead::box(formatstring_1.rstrip())});  SNK_CHECK(437);
+        py::dyn::call(a, {py::box(formatstring_1.rstrip())});  SNK_CHECK(437);
         // L438: a('\n'*l)
-        snakehead::str value_3 = snakehead::str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(438);
-        snakehead::dyn::call(a, {snakehead::box(value_3)});  SNK_KEEP(value_3); SNK_CHECK(438);
+        str value_3 = str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(438);
+        py::dyn::call(a, {py::box(value_3)});  SNK_KEEP(value_3); SNK_CHECK(438);
         // L439: headers = (header for k in months)
-        snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                snakehead::fn<snakehead::Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
+        fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
                 SNK_KEEP(_genexpr_439_22);
         // L439: (header for k in months)
-        snakehead::Any tmp_20 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {months});
+        Any tmp_20 = py::dyn::run(py::dyn::Op(49), "iter", {months});
                 SNK_KEEP(tmp_20); SNK_CHECK(439);
-        snakehead::Any genexpr_439_22 =
-                snakehead::dyn::from_iterator(_genexpr_439_22(tmp_20, lambda_closure_3{header}));
+        Any genexpr_439_22 = py::dyn::from_iterator(
+                _genexpr_439_22(tmp_20, lambda_closure_3{header}));
                 SNK_KEEP(genexpr_439_22, tmp_20);
         headers = genexpr_439_22;  SNK_KEEP(headers);
         // L440: a(formatstring(headers, colwidth, c).rstrip())
-        snakehead::Int tmp_21 = snakehead::dyn::to_int(colwidth->value);
-                SNK_KEEP(tmp_21); SNK_CHECK(440);
-        snakehead::str formatstring_2 = ::snk::calendar::formatstring(headers, tmp_21, c);
+        Int tmp_21 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_21); SNK_CHECK(440);
+        str formatstring_2 = calendar::formatstring(headers, tmp_21, c);
                 SNK_KEEP(formatstring_2); SNK_CHECK(440);
-        snakehead::dyn::call(a, {snakehead::box(formatstring_2.rstrip())});  SNK_CHECK(440);
+        py::dyn::call(a, {py::box(formatstring_2.rstrip())});  SNK_CHECK(440);
         // L441: a('\n'*l)
-        snakehead::str value_4 = snakehead::str("\n") * l;  SNK_KEEP(value_4); SNK_CHECK(441);
-        snakehead::dyn::call(a, {snakehead::box(value_4)});  SNK_KEEP(value_4); SNK_CHECK(441);
+        str value_4 = str("\n") * l;  SNK_KEEP(value_4); SNK_CHECK(441);
+        py::dyn::call(a, {py::box(value_4)});  SNK_KEEP(value_4); SNK_CHECK(441);
 
         // L444: height = max(len(cal) for cal in row)
-        snakehead::list<snakehead::Any> snk_h_comp_444_24;  SNK_KEEP(snk_h_comp_444_24);
+        list<Any> comp;  SNK_KEEP(comp);
 
-        bool snk_h_part_running_444_24 = false;
+        bool part_running = false;
 
         SNK_TRY {
-            snakehead::Any snk_h_v_cal_444_24;  SNK_KEEP(snk_h_v_cal_444_24);
+            Any cal_2;  SNK_KEEP(cal_2);
 
             // L444: (len(cal) for cal in row)
-            snakehead::Iterator<snakehead::Any>* tmp_22 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {row}));
+            Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
                     SNK_CHECK(444);
-            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_22;  SNK_KEEP(generator_1);
-            while (generator_1->next(snk_h_v_cal_444_24)) {  SNK_KEEP(snk_h_v_cal_444_24);
+            Iterator<Any>* generator_1 = tmp_22;  SNK_KEEP(generator_1);
+            while (generator_1->next(cal_2)) {  SNK_KEEP(cal_2);
 
-                snk_h_part_running_444_24 = true;
+                part_running = true;
 
                 // L444: (len(cal) for cal in row)
-                snakehead::Int tmp_23 = snakehead::dyn::len(snk_h_v_cal_444_24);
-                        SNK_KEEP(tmp_23); SNK_CHECK(444);
-                snk_h_comp_444_24.append(snakehead::box(tmp_23));  SNK_KEEP(tmp_23); SNK_CHECK(444);
+                Int tmp_23 = py::dyn::len(cal_2);  SNK_KEEP(tmp_23); SNK_CHECK(444);
+                comp.append(py::box(tmp_23));  SNK_KEEP(tmp_23); SNK_CHECK(444);
             }
-                    SNK_KEEP(snk_h_v_cal_444_24); SNK_DROP(generator_1, snk_h_v_cal_444_24);
-                    SNK_CHECK(444);
-        } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_444_24) {
-            if (!snk_h_part_running_444_24) {
+                    SNK_KEEP(cal_2); SNK_DROP(generator_1, cal_2); SNK_CHECK(444);
+        } SNK_EXCEPT(StopIteration, part_stop) {
+            if (!part_running) {
                 // L444: (len(cal) for cal in row)
-                snakehead::raise(snk_h_part_stop_444_24);  SNK_PASS();
+                py::raise(part_stop);  SNK_PASS();
             }
 
             // L444: (len(cal) for cal in row)
-            SNK_RAISE(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::RuntimeError>(
-                    snakehead::box(snakehead::str("generator raised StopIteration"))),
-                    snk_h_part_stop_444_24), 444);
+            SNK_RAISE(
+                    py::with_cause(py::exception_with<RuntimeError>(
+                    py::box(str("generator raised StopIteration"))), part_stop), 444);
         } SNK_END_TRY
 
-        height = snakehead::dyn::run(snakehead::dyn::Op(49), "max",
-                {snakehead::box(snk_h_comp_444_24)});
-                SNK_KEEP(height, snk_h_comp_444_24); SNK_CHECK(444);
+        height = py::dyn::run(py::dyn::Op(49), "max", {py::box(comp)});
+                SNK_KEEP(height, comp); SNK_CHECK(444);
         // L445: for j in range(height):
         //           weeks = []
         //           for cal in row:
@@ -1948,460 +1754,414 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
         //                   weeks.append(self.formatweek(cal[j], w))
         //           a(formatstring(weeks, colwidth, c).rstrip())
         //           a('\n' * l)
-        snakehead::Int _dyn_j_445_12_from_1 = snakehead::Int(0);  SNK_KEEP(_dyn_j_445_12_from_1);
-        snakehead::Any tmp_24 = snakehead::box(snakehead::dyn::index_value(height));
-                SNK_KEEP(tmp_24); SNK_CHECK(445);
-        snakehead::Int tmp_25 = snakehead::dyn::to_int(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(445);
-        snakehead::Int _dyn_j_445_12_to_1 = tmp_25;  SNK_KEEP(_dyn_j_445_12_to_1);
+        Int _dyn_j_445_12_from_1 = Int(0);  SNK_KEEP(_dyn_j_445_12_from_1);
+        Any tmp_24 = py::box(py::dyn::index_value(height));  SNK_KEEP(tmp_24); SNK_CHECK(445);
+        Int tmp_25 = py::dyn::to_int(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(445);
+        Int _dyn_j_445_12_to_1 = tmp_25;  SNK_KEEP(_dyn_j_445_12_to_1);
         std::int64_t _dyn_j_445_12_a_1 = 0;
         std::int64_t _dyn_j_445_12_b_1 = 0;
         bool _dyn_j_445_12_cut_1 = false;
-        snakehead::range_bounds(_dyn_j_445_12_from_1, _dyn_j_445_12_to_1, 1, _dyn_j_445_12_a_1,
+        py::range_bounds(_dyn_j_445_12_from_1, _dyn_j_445_12_to_1, 1, _dyn_j_445_12_a_1,
                 _dyn_j_445_12_b_1, nullptr, &_dyn_j_445_12_cut_1);
                 SNK_KEEP(_dyn_j_445_12_from_1, _dyn_j_445_12_to_1);
         {
-            snakehead::RangeLoop<true> _dyn_j_445_12_range_1 =
-                    snakehead::RangeLoop<true>(_dyn_j_445_12_from_1, _dyn_j_445_12_to_1, 1);
+            py::RangeLoop<true> _dyn_j_445_12_range_1 =
+                    py::RangeLoop<true>(_dyn_j_445_12_from_1, _dyn_j_445_12_to_1, 1);
                     SNK_KEEP(_dyn_j_445_12_range_1, _dyn_j_445_12_from_1, _dyn_j_445_12_to_1);
-            snakehead::Int _dyn_j_445_12_big_1;  SNK_KEEP(_dyn_j_445_12_big_1);
+            Int _dyn_j_445_12_big_1;  SNK_KEEP(_dyn_j_445_12_big_1);
             for (; _dyn_j_445_12_range_1.next(_dyn_j_445_12_big_1); ) {
                         SNK_KEEP(_dyn_j_445_12_big_1); SNK_KEEP_MOVED(_dyn_j_445_12_range_1);
-                j = snakehead::box(_dyn_j_445_12_big_1);  SNK_KEEP(j, _dyn_j_445_12_big_1);
-                weeks = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(weeks);
-                snakehead::Any _dyn_cal_447_16;  SNK_KEEP(_dyn_cal_447_16);
+                j = py::box(_dyn_j_445_12_big_1);  SNK_KEEP(j, _dyn_j_445_12_big_1);
+                weeks = py::box(list<Any>());  SNK_KEEP(weeks);
+                Any _dyn_cal_447_16;  SNK_KEEP(_dyn_cal_447_16);
                 // L447: for cal in row:
                 //           if j >= len(cal):
                 //               weeks.append('')
                 //           else:
                 //               weeks.append(self.formatweek(cal[j], w))
-                snakehead::Iterator<snakehead::Any>* tmp_26 =
-                        snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                        {row}));  SNK_CHECK(447);
-                snakehead::Iterator<snakehead::Any>* generator_2 = tmp_26;  SNK_KEEP(generator_2);
+                Iterator<Any>* tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
+                        SNK_CHECK(447);
+                Iterator<Any>* generator_2 = tmp_26;  SNK_KEEP(generator_2);
                 while (generator_2->next(_dyn_cal_447_16)) {  SNK_KEEP(_dyn_cal_447_16);
                     cal = _dyn_cal_447_16;  SNK_KEEP(cal);
                     // L448: if j >= len(cal):
                     //           weeks.append('')
                     //       else:
                     //           weeks.append(self.formatweek(cal[j], w))
-                    snakehead::Int tmp_27 = snakehead::dyn::len(cal);
-                            SNK_KEEP(tmp_27); SNK_CHECK(448);
-                    bool tmp_28 = snakehead::dyn::ge(j, snakehead::box(tmp_27));
+                    Int tmp_27 = py::dyn::len(cal);  SNK_KEEP(tmp_27); SNK_CHECK(448);
+                    bool tmp_28 = py::dyn::ge(j, py::box(tmp_27));
                             SNK_KEEP(tmp_27); SNK_CHECK(448);
                     if (tmp_28) {
-                        snakehead::dyn::callmethod(site_append_2, weeks,
-                                {snakehead::box(snakehead::str(""))});  SNK_CHECK(449);
+                        py::dyn::callmethod(site_append_2, weeks, {py::box(str(""))});
+                                SNK_CHECK(449);
                     } else {
                         // L451: weeks.append(self.formatweek(cal[j], w))
-                        snakehead::Any tmp_29 = snakehead::dyn::getitem(cal, j);  SNK_CHECK(451);
-                        snakehead::str formatweek_1 = formatweek(tmp_29, w);
+                        Any tmp_29 = py::dyn::getitem(cal, j);  SNK_CHECK(451);
+                        str formatweek_1 = formatweek(tmp_29, w);
                                 SNK_KEEP(formatweek_1); SNK_CHECK(451);
-                        snakehead::dyn::callmethod(site_append_3, weeks,
-                                {snakehead::box(formatweek_1)});
+                        py::dyn::callmethod(site_append_3, weeks, {py::box(formatweek_1)});
                                 SNK_KEEP(formatweek_1); SNK_DROP(formatweek_1); SNK_CHECK(451);
                     }
                 }
                         SNK_KEEP(_dyn_cal_447_16); SNK_DROP(_dyn_cal_447_16, generator_2);
                         SNK_CHECK(447);
                 // L452: a(formatstring(weeks, colwidth, c).rstrip())
-                snakehead::Int tmp_30 = snakehead::dyn::to_int(colwidth->value);  SNK_CHECK(452);
-                snakehead::str formatstring_3 = ::snk::calendar::formatstring(weeks, tmp_30, c);
+                Int tmp_30 = py::dyn::to_int(colwidth->value);  SNK_CHECK(452);
+                str formatstring_3 = calendar::formatstring(weeks, tmp_30, c);
                         SNK_KEEP(formatstring_3); SNK_CHECK(452);
-                snakehead::dyn::call(a, {snakehead::box(formatstring_3.rstrip())});
+                py::dyn::call(a, {py::box(formatstring_3.rstrip())});
                         SNK_DROP(formatstring_3); SNK_CHECK(452);
                 // L453: a('\n' * l)
-                snakehead::str value_5 = snakehead::str("\n") * l;
-                        SNK_KEEP(value_5); SNK_CHECK(453);
-                snakehead::dyn::call(a, {snakehead::box(value_5)});
+                str value_5 = str("\n") * l;  SNK_KEEP(value_5); SNK_CHECK(453);
+                py::dyn::call(a, {py::box(value_5)});
                         SNK_KEEP(value_5); SNK_DROP(value_5); SNK_CHECK(453);
             }
         }
                 SNK_DROP(_genexpr_435_20, _genexpr_439_22, formatstring_1, formatstring_2);
-                SNK_DROP(genexpr_435_20, genexpr_439_22, snk_h_comp_444_24, snk_u_1, tmp_11);
-                SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_20);
-                SNK_DROP(tmp_24, value_2, value_3, value_4);
+                SNK_DROP(genexpr_435_20, genexpr_439_22, comp, snk_u_1, tmp_11, tmp_12, tmp_13);
+                SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_20, tmp_24, value_2);
+                SNK_DROP(value_3, value_4);
     }
             SNK_DROP(a, c, cal, colwidth, formatweekheader_1, header, headers, height);
             SNK_DROP(i, j, l, m, months, names, row, snk_u);
             SNK_DROP(theyear, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_7, tmp_8, tmp_9, value_1, w, weeks, yeardays2calendar_1);
     // L454: return ''.join(v)
-    snakehead::str tmp_31 = snakehead::dyn::as_str(
-            snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str("")), {v}));
+    str tmp_31 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(454);
     return tmp_31;
 }
 
 // L456: def pryear(self, theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
 // Print a year's calendar.
-void TextCalendar::pryear(snakehead::Int theyear, snakehead::Int w, snakehead::Int l,
-        snakehead::Int c, snakehead::Int m)
+void TextCalendar::pryear(Int theyear, Int w, Int l, Int c, Int m)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L458: print(self.formatyear(theyear, w, l, c, m), end='')
-    snakehead::str formatyear_1 = formatyear(theyear, w, l, c, m);  SNK_CHECK(458);
-    snakehead::print_with(" ", "", formatyear_1);  SNK_CHECK(458);
+    str formatyear_1 = formatyear(theyear, w, l, c, m);  SNK_CHECK(458);
+    py::print_with(" ", "", formatyear_1);  SNK_CHECK(458);
 }
 
 // L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
 //         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
-snakehead::Iterator<snakehead::Any>* _genexpr_435_20_closure_0::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_colwidth, snakehead::Any _gen_self,
-        snakehead::Any theyear)
+Iterator<Any>* _genexpr_435_20_closure_0::operator()(Any _gen_iter, fn<Any()> _gen_read_colwidth,
+        Any _gen_self, Any theyear)
 {
-    return snakehead::make<::snk::calendar::_genexpr_435_20_gen>(_gen_iter, _gen_read_colwidth,
-            _gen_self, theyear);
+    return py::make<calendar::_genexpr_435_20_gen>(_gen_iter, _gen_read_colwidth, _gen_self,
+            theyear);
 }
 
 // L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
 //         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
-snakehead::Any lambda_closure_1::operator()()
+Any lambda_closure_1::operator()()
 {
     return colwidth->value;
 }
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
-snakehead::Iterator<snakehead::Any>* _genexpr_439_22_closure_2::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_header)
+Iterator<Any>* _genexpr_439_22_closure_2::operator()(Any _gen_iter, fn<Any()> _gen_read_header)
 {
-    return snakehead::make<::snk::calendar::_genexpr_439_22_gen>(_gen_iter, _gen_read_header);
+    return py::make<calendar::_genexpr_439_22_gen>(_gen_iter, _gen_read_header);
 }
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
-snakehead::Any lambda_closure_3::operator()()
+Any lambda_closure_3::operator()()
 {
     return header->value;
 }
 
 // L487: def formatday(self, day: int, weekday: int) -> str:
 // Return a day as a table cell.
-snakehead::str HTMLCalendar::formatday(snakehead::Int day, snakehead::Int weekday)
+str HTMLCalendar::formatday(Int day, Int weekday)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_cssclass_noday_1{"cssclass_noday"};
-    static constinit const snakehead::dyn::Site site_cssclasses_1{"cssclasses"};
-            SNK_ROOTS_IN(snakehead::ctx(), this, day, weekday, (snakehead::Any) snk_u,
-                    (snakehead::Any) snk_u_1, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5);
+    static constinit const py::dyn::Site site_cssclass_noday_1{"cssclass_noday"};
+    static constinit const py::dyn::Site site_cssclasses_1{"cssclasses"};
+            SNK_ROOTS_IN(py::ctx(), this, day, weekday, (Any) snk_u, (Any) snk_u_1, (Any) tmp_4,
+                    (Any) tmp_5);
     if (day == 0) {
         // L493: return '<td class="%s">&nbsp;</td>' % self.cssclass_noday
-        snakehead::Any snk_u = snakehead::box(snakehead::str("<td class=\"%s\">&nbsp;</td>"));
-                SNK_KEEP(snk_u);
-        snakehead::Any tmp_1 = snakehead::dyn::getattr(site_cssclass_noday_1, snakehead::box(this));
-                SNK_CHECK(493);
-        snakehead::Any tmp_2 = snakehead::dyn::mod(snk_u, tmp_1);  SNK_CHECK(493);
-        snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(493);
+        Any snk_u = py::box(str("<td class=\"%s\">&nbsp;</td>"));  SNK_KEEP(snk_u);
+        Any tmp_1 = py::dyn::getattr(site_cssclass_noday_1, py::box(this));  SNK_CHECK(493);
+        Any tmp_2 = py::dyn::mod(snk_u, tmp_1);  SNK_CHECK(493);
+        str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(493);
         return tmp_3;
     } else {
         // L495: return '<td class="%s">%d</td>' % (self.cssclasses[weekday], day)
-        snakehead::Any snk_u_1 = snakehead::box(snakehead::str("<td class=\"%s\">%d</td>"));
-                SNK_KEEP(snk_u_1);
-        snakehead::Any tmp_4 = snakehead::dyn::getattr(site_cssclasses_1, snakehead::box(this));
+        Any snk_u_1 = py::box(str("<td class=\"%s\">%d</td>"));  SNK_KEEP(snk_u_1);
+        Any tmp_4 = py::dyn::getattr(site_cssclasses_1, py::box(this));
                 SNK_KEEP(tmp_4); SNK_CHECK(495);
-        snakehead::Any tmp_5 = snakehead::dyn::getitem(tmp_4, snakehead::box(weekday));
+        Any tmp_5 = py::dyn::getitem(tmp_4, py::box(weekday));
                 SNK_KEEP(tmp_5, weekday); SNK_DROP(tmp_4); SNK_CHECK(495);
-        snakehead::Any snk_u_2 = snakehead::box(
-                std::pair<snakehead::Any, snakehead::Any>{tmp_5, snakehead::box(day)});
+        Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_5, py::box(day)});
                 SNK_KEEP(day); SNK_DROP(tmp_5);
-        snakehead::Any tmp_6 = snakehead::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(495);
-        snakehead::str tmp_7 = snakehead::dyn::to_str(tmp_6);  SNK_CHECK(495);
+        Any tmp_6 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(495);
+        str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(495);
         return tmp_7;
     }
 }
 
 // L497: def formatweek(self, theweek: Any) -> str:
-snakehead::str HTMLCalendar::formatweek(snakehead::Any theweek)
+str HTMLCalendar::formatweek(Any theweek)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(498);
+    Any s = py::dyn::unbound();  SNK_CHECK(498);
     // L501: s = ''.join(self.formatday(d, wd) for (d, wd) in theweek)
-    snakehead::list<snakehead::str> snk_h_comp_501_19;
-    bool snk_h_part_running_501_19 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, theweek, s, snk_h_comp_501_19,
-                    (snakehead::Any) snk_h_item501_46_501_19,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_43);
+    list<str> comp;
+    bool part_running = false;
+            SNK_ROOTS_IN(py::ctx(), this, theweek, s, comp, (Any) item501_46,
+                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
-        snakehead::Any snk_h_item501_46_501_19;  SNK_KEEP(snk_h_item501_46_501_19);
+        Any item501_46;  SNK_KEEP(item501_46);
         // L501: (self.formatday(d, wd) for (d, wd) in theweek)
-        snakehead::Iterator<snakehead::Any>* tmp_1 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {theweek}));
+        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {theweek}));
                 SNK_CHECK(501);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_item501_46_501_19)) {  SNK_KEEP(snk_h_item501_46_501_19);
-            snk_h_part_running_501_19 = true;
-            auto snk_held_43 = snakehead::dyn::as_pair(
-                    snakehead::dyn::unpacked(snk_h_item501_46_501_19, 2));  SNK_KEEP(snk_held_43);
-            auto& [snk_h_v_d_501_19, snk_h_v_wd_501_19] = snk_held_43;  SNK_CHECK(501);
+        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+        while (generator_1->next(item501_46)) {  SNK_KEEP(item501_46);
+            part_running = true;
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item501_46, 2));  SNK_KEEP(held);
+            auto& [d, wd] = held;  SNK_CHECK(501);
             // L501: (self.formatday(d, wd) for (d, wd) in theweek)
-            snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_501_19);  SNK_CHECK(501);
-            snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_501_19);  SNK_CHECK(501);
-            snakehead::str formatday_1 = formatday(tmp_2, tmp_3);  SNK_CHECK(501);
-            snk_h_comp_501_19.append(formatday_1);
+            Int tmp_2 = py::dyn::to_int(d);  SNK_CHECK(501);
+            Int tmp_3 = py::dyn::to_int(wd);  SNK_CHECK(501);
+            str formatday_1 = formatday(tmp_2, tmp_3);  SNK_CHECK(501);
+            comp.append(formatday_1);
         }
-                SNK_KEEP(snk_h_item501_46_501_19); SNK_DROP(generator_1, snk_h_item501_46_501_19);
-                SNK_CHECK(501);
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_501_19) {
-        if (!snk_h_part_running_501_19) {
+                SNK_KEEP(item501_46); SNK_DROP(generator_1, item501_46); SNK_CHECK(501);
+    } SNK_EXCEPT(StopIteration, part_stop) {
+        if (!part_running) {
             // L501: (self.formatday(d, wd) for (d, wd) in theweek)
-            snakehead::raise(snk_h_part_stop_501_19);  SNK_PASS();
+            py::raise(part_stop);  SNK_PASS();
         }
         // L501: (self.formatday(d, wd) for (d, wd) in theweek)
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_501_19), 501);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 501);
     } SNK_END_GUARD  SNK_DROP(theweek); SNK_PASS();
-    s = snakehead::box(snakehead::str("").join(snk_h_comp_501_19));
-            SNK_KEEP(s, snk_h_comp_501_19); SNK_DROP(snk_h_comp_501_19);
+    s = py::box(str("").join(comp));  SNK_KEEP(s, comp); SNK_DROP(comp);
     // L502: return '<tr>%s</tr>' % s
-    snakehead::Any tmp_4 = snakehead::dyn::mod(snakehead::box(snakehead::str("<tr>%s</tr>")), s);
-            SNK_CHECK(502);
-    snakehead::str tmp_5 = snakehead::dyn::to_str(tmp_4);  SNK_CHECK(502);
+    Any tmp_4 = py::dyn::mod(py::box(str("<tr>%s</tr>")), s);  SNK_CHECK(502);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(502);
     return tmp_5;
 }
 
 // L504: def formatweekday(self, day: int) -> str:
 // Return a weekday name as a table header.
-snakehead::str HTMLCalendar::formatweekday(snakehead::Int day)
+str HTMLCalendar::formatweekday(Int day)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_cssclasses_weekday_head_1{
-            "cssclasses_weekday_head"};
-            SNK_ROOTS_IN(snakehead::ctx(), this, day, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    static constinit const py::dyn::Site site_cssclasses_weekday_head_1{"cssclasses_weekday_head"};
+            SNK_ROOTS_IN(py::ctx(), this, day, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L508: return '<th class="%s">%s</th>' % (
     //           self.cssclasses_weekday_head[day], day_abbr[day])
-    snakehead::Any snk_u = snakehead::box(snakehead::str("<th class=\"%s\">%s</th>"));
-            SNK_KEEP(snk_u);
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_cssclasses_weekday_head_1,
-            snakehead::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(509);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(tmp_1, snakehead::box(day));
+    Any snk_u = py::box(str("<th class=\"%s\">%s</th>"));  SNK_KEEP(snk_u);
+    Any tmp_1 = py::dyn::getattr(site_cssclasses_weekday_head_1, py::box(this));
+            SNK_KEEP(tmp_1); SNK_CHECK(509);
+    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(day));
             SNK_KEEP(tmp_2, day); SNK_DROP(tmp_1); SNK_CHECK(509);
-    snakehead::Any tmp_3 = snakehead::dyn::getitem(::snk::calendar::day_abbr, snakehead::box(day));
+    Any tmp_3 = py::dyn::getitem(calendar::day_abbr, py::box(day));
             SNK_KEEP(tmp_3, day); SNK_DROP(day); SNK_CHECK(509);
-    snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
+    Any snk_u_1 = py::box(std::pair<Any, Any>{
             tmp_2, tmp_3});  SNK_DROP(tmp_2, tmp_3);
-    snakehead::Any tmp_4 = snakehead::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(509);
-    snakehead::str tmp_5 = snakehead::dyn::to_str(tmp_4);  SNK_CHECK(509);
+    Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(509);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(509);
     return tmp_5;
 }
 
 // L511: def formatweekheader(self) -> str:
-snakehead::str HTMLCalendar::formatweekheader()
+str HTMLCalendar::formatweekheader()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(512);
+    Any s = py::dyn::unbound();  SNK_CHECK(512);
     // L515: s = ''.join(self.formatweekday(i) for i in self.iterweekdays())
-    snakehead::list<snakehead::str> snk_h_comp_515_19;
-            SNK_ROOTS_IN(snakehead::ctx(), this, s, snk_h_comp_515_19,
-                    (snakehead::Int) snk_h_v_i_515_19,
-                    (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
+    list<str> comp;
+            SNK_ROOTS_IN(py::ctx(), this, s, comp, (Int) i,
+                    (calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
     SNK_TRY {
-        snakehead::Int snk_h_v_i_515_19;  SNK_KEEP(snk_h_v_i_515_19);
-        ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
-                snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
-                SNK_KEEP(Calendar_iterweekdays_1);
+        Int i;  SNK_KEEP(i);
+        calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
+                py::make<calendar::Calendar_iterweekdays>(this);  SNK_KEEP(Calendar_iterweekdays_1);
         SNK_TRY {
-            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_515_19)) {
-                        SNK_KEEP(snk_h_v_i_515_19);
+            while (Calendar_iterweekdays_1->snk_h_next(i)) {  SNK_KEEP(i);
                 // L515: (self.formatweekday(i) for i in self.iterweekdays())
-                snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_515_19);  SNK_CHECK(515);
-                snk_h_comp_515_19.append(formatweekday_1);
+                str formatweekday_1 = formatweekday(i);  SNK_CHECK(515);
+                comp.append(formatweekday_1);
             }
-                    SNK_KEEP(snk_h_v_i_515_19); SNK_CHECK(515);
+                    SNK_KEEP(i); SNK_CHECK(515);
         } SNK_FINALLY {
-            snakehead::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1);
+            py::close_generator(Calendar_iterweekdays_1);  SNK_KEEP(Calendar_iterweekdays_1);
         } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_515_19) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L515: (self.formatweekday(i) for i in self.iterweekdays())
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_515_19), 515);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 515);
     } SNK_END_TRY
-    s = snakehead::box(snakehead::str("").join(snk_h_comp_515_19));
-            SNK_KEEP(s, snk_h_comp_515_19); SNK_DROP(snk_h_comp_515_19);
+    s = py::box(str("").join(comp));  SNK_KEEP(s, comp); SNK_DROP(comp);
     // L516: return '<tr>%s</tr>' % s
-    snakehead::Any tmp_1 = snakehead::dyn::mod(snakehead::box(snakehead::str("<tr>%s</tr>")), s);
-            SNK_CHECK(516);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(516);
+    Any tmp_1 = py::dyn::mod(py::box(str("<tr>%s</tr>")), s);  SNK_CHECK(516);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(516);
     return tmp_2;
 }
 
 // L518: def formatmonthname(self, theyear: int, themonth: int, withyear: bool = True) -> str:
-snakehead::str HTMLCalendar::formatmonthname(snakehead::Int theyear, snakehead::Int themonth,
-        bool withyear)
+str HTMLCalendar::formatmonthname(Int theyear, Int themonth, bool withyear)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_cssclass_month_head_1{"cssclass_month_head"};
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(519);
-            SNK_ROOTS_IN(snakehead::ctx(), this, theyear, themonth, s, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_1, (snakehead::Any) snk_u_2, (snakehead::Any) snk_u_3,
-                    (snakehead::Any) tmp_3);
-    ::snk::calendar::_validate_month(snakehead::box(themonth));  SNK_KEEP(themonth); SNK_CHECK(522);
+    static constinit const py::dyn::Site site_cssclass_month_head_1{"cssclass_month_head"};
+    Any s = py::dyn::unbound();  SNK_CHECK(519);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, s, (Any) snk_u, (Any) tmp_1,
+                    (Any) snk_u_2, (Any) snk_u_3, (Any) tmp_3);
+    calendar::_validate_month(py::box(themonth));  SNK_KEEP(themonth); SNK_CHECK(522);
     if (withyear) {
         // L524: s = '%s %s' % (month_name[themonth], theyear)
-        snakehead::Any snk_u = snakehead::box(snakehead::str("%s %s"));  SNK_KEEP(snk_u);
-        snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::calendar::month_name,
-                snakehead::box(themonth));  SNK_KEEP(tmp_1, themonth); SNK_CHECK(524);
-        snakehead::Any snk_u_1 = snakehead::box(
-                std::pair<snakehead::Any, snakehead::Any>{tmp_1, snakehead::box(theyear)});
+        Any snk_u = py::box(str("%s %s"));  SNK_KEEP(snk_u);
+        Any tmp_1 = py::dyn::getitem(calendar::month_name, py::box(themonth));
+                SNK_KEEP(tmp_1, themonth); SNK_CHECK(524);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, py::box(theyear)});
                 SNK_KEEP(theyear); SNK_DROP(tmp_1);
-        s = snakehead::dyn::mod(snk_u, snk_u_1);  SNK_KEEP(s); SNK_DROP(snk_u); SNK_CHECK(524);
+        s = py::dyn::mod(snk_u, snk_u_1);  SNK_KEEP(s); SNK_DROP(snk_u); SNK_CHECK(524);
     } else {
         // L526: s = '%s' % month_name[themonth]
-        snakehead::Any snk_u_2 = snakehead::box(snakehead::str("%s"));  SNK_KEEP(snk_u_2);
-        snakehead::Any tmp_2 = snakehead::dyn::getitem(::snk::calendar::month_name,
-                snakehead::box(themonth));  SNK_KEEP(themonth); SNK_CHECK(526);
-        s = snakehead::dyn::mod(snk_u_2, tmp_2);  SNK_KEEP(s); SNK_DROP(snk_u_2); SNK_CHECK(526);
+        Any snk_u_2 = py::box(str("%s"));  SNK_KEEP(snk_u_2);
+        Any tmp_2 = py::dyn::getitem(calendar::month_name, py::box(themonth));
+                SNK_KEEP(themonth); SNK_CHECK(526);
+        s = py::dyn::mod(snk_u_2, tmp_2);  SNK_KEEP(s); SNK_DROP(snk_u_2); SNK_CHECK(526);
     }
             SNK_DROP(themonth, theyear);
     // L527: return '<tr><th colspan="7" class="%s">%s</th></tr>' % (
     //           self.cssclass_month_head, s)
-    snakehead::Any snk_u_3 = snakehead::box(
-            snakehead::str("<tr><th colspan=\"7\" class=\"%s\">%s</th></tr>"));  SNK_KEEP(snk_u_3);
-    snakehead::Any tmp_3 = snakehead::dyn::getattr(site_cssclass_month_head_1,
-            snakehead::box(this));  SNK_KEEP(tmp_3); SNK_CHECK(528);
-    snakehead::Any snk_u_4 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
+    Any snk_u_3 = py::box(str("<tr><th colspan=\"7\" class=\"%s\">%s</th></tr>"));
+            SNK_KEEP(snk_u_3);
+    Any tmp_3 = py::dyn::getattr(site_cssclass_month_head_1, py::box(this));
+            SNK_KEEP(tmp_3); SNK_CHECK(528);
+    Any snk_u_4 = py::box(std::pair<Any, Any>{
             tmp_3, s});  SNK_DROP(s, tmp_3);
-    snakehead::Any tmp_4 = snakehead::dyn::mod(snk_u_3, snk_u_4);  SNK_CHECK(528);
-    snakehead::str tmp_5 = snakehead::dyn::to_str(tmp_4);  SNK_CHECK(528);
+    Any tmp_4 = py::dyn::mod(snk_u_3, snk_u_4);  SNK_CHECK(528);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(528);
     return tmp_5;
 }
 
 // L530: def formatmonth(self, theyear: int, themonth: int, withyear: bool = True) -> str:
-snakehead::str HTMLCalendar::formatmonth(snakehead::Int theyear, snakehead::Int themonth,
-        bool withyear)
+str HTMLCalendar::formatmonth(Int theyear, Int themonth, bool withyear)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_cssclass_month_1{"cssclass_month"};
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
-    snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(531);
-    snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(531);
-    snakehead::Any week = snakehead::dyn::unbound();  SNK_CHECK(531);
-            SNK_ROOTS_IN(snakehead::ctx(), this, theyear, themonth, v, a, week,
-                    (snakehead::Any) snk_u, (snakehead::Any) tmp_1,
-                    (snakehead::str) formatmonthname_1, (snakehead::str) formatweekheader_1,
-                    (snakehead::list<snakehead::Any>) monthdays2calendar_1,
-                    (snakehead::Any) _dyn_week_543_8, (snakehead::str) formatweek_1);
-    v = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(v);
-    a = snakehead::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(535);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_cssclass_month_1{"cssclass_month"};
+    static constinit const py::dyn::Site site_join_1{"join"};
+    Any v = py::dyn::unbound();  SNK_CHECK(531);
+    Any a = py::dyn::unbound();  SNK_CHECK(531);
+    Any week = py::dyn::unbound();  SNK_CHECK(531);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, v, a, week, (Any) snk_u, (Any) tmp_1,
+                    (str) formatmonthname_1, (str) formatweekheader_1,
+                    (list<Any>) monthdays2calendar_1, (Any) _dyn_week_543_8, (str) formatweek_1);
+    v = py::box(list<Any>());  SNK_KEEP(v);
+    a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(535);
     // L536: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
     //           self.cssclass_month))
-    snakehead::Any snk_u = snakehead::box(
-            snakehead::str(
-            "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
+    Any snk_u =
+            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
             SNK_KEEP(snk_u);
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_cssclass_month_1, snakehead::box(this));
+    Any tmp_1 = py::dyn::getattr(site_cssclass_month_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(537);
-    snakehead::Any tmp_2 = snakehead::dyn::mod(snk_u,
-            snakehead::line_arg(tmp_1));  SNK_DROP(snk_u, tmp_1); SNK_CHECK(537);
-    snakehead::dyn::call(a, {tmp_2});  SNK_CHECK(537);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_CHECK(538);
+    Any tmp_2 = py::dyn::mod(snk_u,
+            py::line_arg(tmp_1));  SNK_DROP(snk_u, tmp_1); SNK_CHECK(537);
+    py::dyn::call(a, {tmp_2});  SNK_CHECK(537);
+    py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(538);
     // L539: a(self.formatmonthname(theyear, themonth, withyear=withyear))
-    snakehead::str formatmonthname_1 = formatmonthname(theyear, themonth, withyear);
+    str formatmonthname_1 = formatmonthname(theyear, themonth, withyear);
             SNK_KEEP(formatmonthname_1); SNK_CHECK(539);
-    snakehead::dyn::call(a, {snakehead::box(formatmonthname_1)});
+    py::dyn::call(a, {py::box(formatmonthname_1)});
             SNK_KEEP(formatmonthname_1); SNK_DROP(formatmonthname_1); SNK_CHECK(539);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_CHECK(540);
+    py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(540);
     // L541: a(self.formatweekheader())
-    snakehead::str formatweekheader_1 = formatweekheader();
-            SNK_KEEP(formatweekheader_1); SNK_CHECK(541);
-    snakehead::dyn::call(a, {snakehead::box(formatweekheader_1)});
+    str formatweekheader_1 = formatweekheader();  SNK_KEEP(formatweekheader_1); SNK_CHECK(541);
+    py::dyn::call(a, {py::box(formatweekheader_1)});
             SNK_KEEP(formatweekheader_1); SNK_DROP(formatweekheader_1); SNK_CHECK(541);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_CHECK(542);
+    py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(542);
     // L543: for week in self.monthdays2calendar(theyear, themonth):
     //           a(self.formatweek(week))
     //           a('\n')
-    snakehead::list<snakehead::Any> monthdays2calendar_1 = monthdays2calendar(theyear, themonth);
+    list<Any> monthdays2calendar_1 = monthdays2calendar(theyear, themonth);
             SNK_KEEP(monthdays2calendar_1); SNK_DROP(themonth, theyear); SNK_CHECK(543);
-    for (snakehead::Any _dyn_week_543_8 : monthdays2calendar_1) {  SNK_KEEP(_dyn_week_543_8);
+    for (Any _dyn_week_543_8 : monthdays2calendar_1) {  SNK_KEEP(_dyn_week_543_8);
         week = _dyn_week_543_8;  SNK_KEEP(week);
         // L544: a(self.formatweek(week))
-        snakehead::str formatweek_1 = formatweek(week);  SNK_KEEP(formatweek_1); SNK_CHECK(544);
-        snakehead::dyn::call(a, {snakehead::box(formatweek_1)});
+        str formatweek_1 = formatweek(week);  SNK_KEEP(formatweek_1); SNK_CHECK(544);
+        py::dyn::call(a, {py::box(formatweek_1)});
                 SNK_KEEP(formatweek_1); SNK_DROP(formatweek_1); SNK_CHECK(544);
-        snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_CHECK(545);
+        py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(545);
     }
             SNK_DROP(monthdays2calendar_1, week);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("</table>"))});  SNK_CHECK(546);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_DROP(a); SNK_CHECK(547);
+    py::dyn::call(a, {py::box(str("</table>"))});  SNK_CHECK(546);
+    py::dyn::call(a, {py::box(str("\n"))});  SNK_DROP(a); SNK_CHECK(547);
     // L548: return ''.join(v)
-    snakehead::str tmp_3 = snakehead::dyn::as_str(
-            snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str("")), {v}));
+    str tmp_3 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(548);
     return tmp_3;
 }
 
 // L550: def formatyear(self, theyear: int, width: int = 3) -> str:
-snakehead::str HTMLCalendar::formatyear(snakehead::Int theyear, snakehead::Int width)
+str HTMLCalendar::formatyear(Int theyear, Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_cssclass_year_1{"cssclass_year"};
-    static constinit const snakehead::dyn::Site site_cssclass_year_head_1{"cssclass_year_head"};
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
-    snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(551);
-    snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(551);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(551);
-    snakehead::Any months = snakehead::dyn::unbound();  SNK_CHECK(551);
-    snakehead::Any m = snakehead::dyn::unbound();  SNK_CHECK(551);
-            SNK_ROOTS_IN(snakehead::ctx(), this, theyear, width, v, a, i, months, m,
-                    (snakehead::Any) tmp_1, (snakehead::Any) snk_u, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5, (snakehead::Any) snk_u_2, (snakehead::Any) tmp_6,
-                    (snakehead::Any) _dyn_i_562_8, (snakehead::Any) tmp_7,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_8,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_9,
-                    (snakehead::Any) tmp_10, (snakehead::Any) _dyn_m_566_12,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2,
-                    (snakehead::str) formatmonth_1);
-    v = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(v);
-    a = snakehead::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(555);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_cssclass_year_1{"cssclass_year"};
+    static constinit const py::dyn::Site site_cssclass_year_head_1{"cssclass_year_head"};
+    static constinit const py::dyn::Site site_join_1{"join"};
+    Any v = py::dyn::unbound();  SNK_CHECK(551);
+    Any a = py::dyn::unbound();  SNK_CHECK(551);
+    Any i = py::dyn::unbound();  SNK_CHECK(551);
+    Any months = py::dyn::unbound();  SNK_CHECK(551);
+    Any m = py::dyn::unbound();  SNK_CHECK(551);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) tmp_1,
+                    (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5,
+                    (Any) snk_u_2, (Any) tmp_6, (Any) _dyn_i_562_8, (Any) tmp_7,
+                    (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1, (Any) tmp_9, (Any) tmp_10,
+                    (Any) _dyn_m_566_12, (Iterator<Any>*) generator_2, (str) formatmonth_1);
+    v = py::box(list<Any>());  SNK_KEEP(v);
+    a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(555);
     // L556: width = max(width, 1)
-    snakehead::Any tmp_1 = snakehead::dyn::greater(snakehead::box(width),
-            snakehead::box(snakehead::Int(1)));  SNK_KEEP(tmp_1, width); SNK_CHECK(556);
-    width = snakehead::dyn::to_int(tmp_1);  SNK_KEEP(width); SNK_CHECK(556);
+    Any tmp_1 = py::dyn::greater(py::box(width), py::box(Int(1)));
+            SNK_KEEP(tmp_1, width); SNK_CHECK(556);
+    width = py::dyn::to_int(tmp_1);  SNK_KEEP(width); SNK_CHECK(556);
     // L557: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
     //         self.cssclass_year)
-    snakehead::Any snk_u = snakehead::box(
-            snakehead::str(
-            "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
+    Any snk_u =
+            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
             SNK_KEEP(snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_cssclass_year_1, snakehead::box(this));
+    Any tmp_2 = py::dyn::getattr(site_cssclass_year_1, py::box(this));
             SNK_KEEP(tmp_2); SNK_CHECK(558);
-    snakehead::Any tmp_3 = snakehead::dyn::mod(snk_u,
-            snakehead::line_arg(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(558);
-    snakehead::dyn::call(a, {tmp_3});  SNK_CHECK(558);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("\n"))});  SNK_CHECK(559);
+    Any tmp_3 = py::dyn::mod(snk_u,
+            py::line_arg(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(558);
+    py::dyn::call(a, {tmp_3});  SNK_CHECK(558);
+    py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(559);
     // L560: a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
     //           width, self.cssclass_year_head, theyear))
-    snakehead::Any snk_u_1 = snakehead::box(
-            snakehead::str("<tr><th colspan=\"%d\" class=\"%s\">%s</th></tr>"));  SNK_KEEP(snk_u_1);
-    snakehead::Any tmp_4 = snakehead::box(width);  SNK_KEEP(tmp_4, width);
-    snakehead::Any tmp_5 = snakehead::dyn::getattr(site_cssclass_year_head_1, snakehead::box(this));
+    Any snk_u_1 = py::box(str("<tr><th colspan=\"%d\" class=\"%s\">%s</th></tr>"));
+            SNK_KEEP(snk_u_1);
+    Any tmp_4 = py::box(width);  SNK_KEEP(tmp_4, width);
+    Any tmp_5 = py::dyn::getattr(site_cssclass_year_head_1, py::box(this));
             SNK_KEEP(tmp_5); SNK_CHECK(561);
-    snakehead::Any snk_u_2 = snakehead::box(
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_4,
-            tmp_5, snakehead::box(theyear)});  SNK_KEEP(snk_u_2, theyear);
-    snakehead::Any tmp_6 = snakehead::dyn::mod(snk_u_1, snk_u_2);  SNK_KEEP(tmp_6); SNK_CHECK(561);
-    snakehead::dyn::call(a, {tmp_6});  SNK_CHECK(561);
-    snakehead::Any _dyn_i_562_8;  SNK_KEEP(_dyn_i_562_8);
+    Any snk_u_2 = py::box(std::tuple<Any, Any, Any>{tmp_4,
+            tmp_5, py::box(theyear)});  SNK_KEEP(snk_u_2, theyear);
+    Any tmp_6 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_KEEP(tmp_6); SNK_CHECK(561);
+    py::dyn::call(a, {tmp_6});  SNK_CHECK(561);
+    Any _dyn_i_562_8;  SNK_KEEP(_dyn_i_562_8);
     // L562: for i in range(JANUARY, JANUARY+12, width):
     //           # months in this row
     //           months = range(i, min(i+width, 13))
@@ -2411,130 +2171,119 @@ snakehead::str HTMLCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
     //               a(self.formatmonth(theyear, m, withyear=False))
     //               a('</td>')
     //           a('</tr>')
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snakehead::box(::snk::calendar::JANUARY),
-            snakehead::box(::snk::calendar::JANUARY + 12), snakehead::box(width)});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range",
+            {py::box(calendar::JANUARY), py::box(calendar::JANUARY + 12), py::box(width)});
             SNK_KEEP(tmp_7, width); SNK_CHECK(562);
-    snakehead::Iterator<snakehead::Any>* tmp_8 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_7}));
+    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
             SNK_KEEP(tmp_8); SNK_CHECK(562);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
+    Iterator<Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_i_562_8)) {  SNK_KEEP(_dyn_i_562_8);
         i = _dyn_i_562_8;  SNK_KEEP(i);
         // L564: months = range(i, min(i+width, 13))
-        snakehead::Any tmp_9 = snakehead::dyn::add(i, snakehead::box(width));
-                SNK_KEEP(tmp_9, width); SNK_CHECK(564);
-        snakehead::Any tmp_10 = snakehead::dyn::lesser(tmp_9, snakehead::box(snakehead::Int(13)));
-                SNK_KEEP(tmp_10); SNK_CHECK(564);
-        months = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {i, tmp_10});
+        Any tmp_9 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_9, width); SNK_CHECK(564);
+        Any tmp_10 = py::dyn::lesser(tmp_9, py::box(Int(13)));  SNK_KEEP(tmp_10); SNK_CHECK(564);
+        months = py::dyn::run(py::dyn::Op(49), "range", {i, tmp_10});
                 SNK_KEEP(months); SNK_CHECK(564);
-        snakehead::dyn::call(a, {snakehead::box(snakehead::str("<tr>"))});  SNK_CHECK(565);
-        snakehead::Any _dyn_m_566_12;  SNK_KEEP(_dyn_m_566_12);
+        py::dyn::call(a, {py::box(str("<tr>"))});  SNK_CHECK(565);
+        Any _dyn_m_566_12;  SNK_KEEP(_dyn_m_566_12);
         // L566: for m in months:
         //           a('<td>')
         //           a(self.formatmonth(theyear, m, withyear=False))
         //           a('</td>')
-        snakehead::Iterator<snakehead::Any>* tmp_11 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {months}));
+        Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {months}));
                 SNK_DROP(tmp_10, tmp_9); SNK_CHECK(566);
-        snakehead::Iterator<snakehead::Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
+        Iterator<Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
         while (generator_2->next(_dyn_m_566_12)) {  SNK_KEEP(_dyn_m_566_12);
             m = _dyn_m_566_12;  SNK_KEEP(m);
-            snakehead::dyn::call(a, {snakehead::box(snakehead::str("<td>"))});  SNK_CHECK(567);
+            py::dyn::call(a, {py::box(str("<td>"))});  SNK_CHECK(567);
             // L568: a(self.formatmonth(theyear, m, withyear=False))
-            snakehead::Int tmp_12 = snakehead::dyn::to_int(m);  SNK_CHECK(568);
-            snakehead::str formatmonth_1 = formatmonth(theyear, tmp_12, false);
+            Int tmp_12 = py::dyn::to_int(m);  SNK_CHECK(568);
+            str formatmonth_1 = formatmonth(theyear, tmp_12, false);
                     SNK_KEEP(formatmonth_1); SNK_CHECK(568);
-            snakehead::dyn::call(a, {snakehead::box(formatmonth_1)});
+            py::dyn::call(a, {py::box(formatmonth_1)});
                     SNK_KEEP(formatmonth_1); SNK_DROP(formatmonth_1); SNK_CHECK(568);
-            snakehead::dyn::call(a, {snakehead::box(snakehead::str("</td>"))});  SNK_CHECK(569);
+            py::dyn::call(a, {py::box(str("</td>"))});  SNK_CHECK(569);
         }
                 SNK_KEEP(_dyn_m_566_12); SNK_DROP(_dyn_m_566_12, generator_2); SNK_CHECK(566);
-        snakehead::dyn::call(a, {snakehead::box(snakehead::str("</tr>"))});  SNK_CHECK(570);
+        py::dyn::call(a, {py::box(str("</tr>"))});  SNK_CHECK(570);
     }
             SNK_KEEP(_dyn_i_562_8);
             SNK_DROP(_dyn_i_562_8, generator_1, i, m, months, snk_u, snk_u_1, snk_u_2);
             SNK_DROP(theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, width); SNK_CHECK(562);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("</table>"))});
-            SNK_DROP(a); SNK_CHECK(571);
+    py::dyn::call(a, {py::box(str("</table>"))});  SNK_DROP(a); SNK_CHECK(571);
     // L572: return ''.join(v)
-    snakehead::str tmp_13 = snakehead::dyn::as_str(
-            snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str("")), {v}));
+    str tmp_13 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(572);
     return tmp_13;
 }
 
 // L574: def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css',
 //         encoding: str | None = None) -> str:
-snakehead::str HTMLCalendar::formatyearpage(snakehead::Int theyear, snakehead::Int width,
-        snakehead::Optional<snakehead::str> css, snakehead::Optional<snakehead::str> encoding)
+str HTMLCalendar::formatyearpage(Int theyear, Int width, Optional<str> css, Optional<str> encoding)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
-    snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(575);
-    snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(575);
-    if (encoding == snakehead::none) {
-        encoding = snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_join_1{"join"};
+    Any v = py::dyn::unbound();  SNK_CHECK(575);
+    Any a = py::dyn::unbound();  SNK_CHECK(575);
+    if (encoding == none) {
+        encoding = Optional<str>{py::some, "utf-8"};
     }
-            SNK_ROOTS_IN(snakehead::ctx(), this, theyear, width, css, encoding, v, a,
-                    (snakehead::str) formatyear_1);
-    v = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(v);
-    a = snakehead::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(581);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, width, css, encoding, v, a, (str) formatyear_1);
+    v = py::box(list<Any>());  SNK_KEEP(v);
+    a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(581);
     // L582: a('<?xml version="1.0" encoding="%s"?>\n' % encoding)
-    snakehead::Any tmp_1 = snakehead::dyn::mod(
-            snakehead::box(snakehead::str("<?xml version=\"1.0\" encoding=\"%s\"?>\n")),
-            snakehead::box(*encoding));  SNK_KEEP(encoding); SNK_CHECK(582);
-    snakehead::dyn::call(a, {tmp_1});  SNK_CHECK(582);
-    snakehead::dyn::call(a,
+    Any tmp_1 = py::dyn::mod(py::box(str("<?xml version=\"1.0\" encoding=\"%s\"?>\n")),
+            py::box(*encoding));  SNK_KEEP(encoding); SNK_CHECK(582);
+    py::dyn::call(a, {tmp_1});  SNK_CHECK(582);
+    py::dyn::call(a,
             {
-            snakehead::box(snakehead::str(
+            py::box(
+            str(
             "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n"))});
             SNK_CHECK(583);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("<html>\n"))});  SNK_CHECK(584);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("<head>\n"))});  SNK_CHECK(585);
+    py::dyn::call(a, {py::box(str("<html>\n"))});  SNK_CHECK(584);
+    py::dyn::call(a, {py::box(str("<head>\n"))});  SNK_CHECK(585);
     // L586: a('<meta http-equiv="Content-Type" content="text/html; charset=%s" />\n' % encoding)
-    snakehead::Any tmp_2 = snakehead::dyn::mod(
-            snakehead::box(snakehead::str(
-            "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=%s\" />\n")),
-            snakehead::box(*encoding));  SNK_KEEP(encoding); SNK_DROP(encoding); SNK_CHECK(586);
-    snakehead::dyn::call(a, {tmp_2});  SNK_CHECK(586);
-    if (css != snakehead::none) {
+    Any tmp_2 =
+            py::dyn::mod(
+            py::box(
+            str("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=%s\" />\n")),
+            py::box(*encoding));  SNK_KEEP(encoding); SNK_DROP(encoding); SNK_CHECK(586);
+    py::dyn::call(a, {tmp_2});  SNK_CHECK(586);
+    if (css != none) {
         // L588: a('<link rel="stylesheet" type="text/css" href="%s" />\n' % css)
-        snakehead::Any tmp_3 = snakehead::dyn::mod(
-                snakehead::box(snakehead::str(
-                "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s\" />\n")),
-                snakehead::box(*css));  SNK_KEEP(css); SNK_CHECK(588);
-        snakehead::dyn::call(a, {tmp_3});  SNK_CHECK(588);
+        Any tmp_3 =
+                py::dyn::mod(
+                py::box(str("<link rel=\"stylesheet\" type=\"text/css\" href=\"%s\" />\n")),
+                py::box(*css));  SNK_KEEP(css); SNK_CHECK(588);
+        py::dyn::call(a, {tmp_3});  SNK_CHECK(588);
     }
             SNK_DROP(css);
     // L589: a('<title>Calendar for %d</title>\n' % theyear)
-    snakehead::Any tmp_4 = snakehead::dyn::mod(
-            snakehead::box(snakehead::str("<title>Calendar for %d</title>\n")),
-            snakehead::box(theyear));  SNK_KEEP(theyear); SNK_CHECK(589);
-    snakehead::dyn::call(a, {tmp_4});  SNK_CHECK(589);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("</head>\n"))});  SNK_CHECK(590);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("<body>\n"))});  SNK_CHECK(591);
+    Any tmp_4 = py::dyn::mod(py::box(str("<title>Calendar for %d</title>\n")), py::box(theyear));
+            SNK_KEEP(theyear); SNK_CHECK(589);
+    py::dyn::call(a, {tmp_4});  SNK_CHECK(589);
+    py::dyn::call(a, {py::box(str("</head>\n"))});  SNK_CHECK(590);
+    py::dyn::call(a, {py::box(str("<body>\n"))});  SNK_CHECK(591);
     // L592: a(self.formatyear(theyear, width))
-    snakehead::str formatyear_1 = formatyear(theyear, width);
+    str formatyear_1 = formatyear(theyear, width);
             SNK_KEEP(formatyear_1); SNK_DROP(theyear, width); SNK_CHECK(592);
-    snakehead::dyn::call(a, {snakehead::box(formatyear_1)});
+    py::dyn::call(a, {py::box(formatyear_1)});
             SNK_KEEP(formatyear_1); SNK_DROP(formatyear_1); SNK_CHECK(592);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("</body>\n"))});  SNK_CHECK(593);
-    snakehead::dyn::call(a, {snakehead::box(snakehead::str("</html>\n"))});
-            SNK_DROP(a); SNK_CHECK(594);
+    py::dyn::call(a, {py::box(str("</body>\n"))});  SNK_CHECK(593);
+    py::dyn::call(a, {py::box(str("</html>\n"))});  SNK_DROP(a); SNK_CHECK(594);
     // L595: return ''.join(v)
-    snakehead::str tmp_5 = snakehead::dyn::as_str(
-            snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str("")), {v}));
+    str tmp_5 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(595);
     return tmp_5;
 }
 
 // L137: def isleap(year: int) -> bool:
 // Return True for leap years, False for non-leap years.
-SNK_SMALL bool isleap(snakehead::Int year)
+SNK_SMALL bool isleap(Int year)
 {
     return static_cast<std::int64_t>(year.low_bits() & 3ULL) == 0 &&
             (year % 100 != 0 || year % 400 == 0);
@@ -2543,17 +2292,14 @@ SNK_SMALL bool isleap(snakehead::Int year)
 // L142: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
 // Assume y1 <= y2.
-SNK_SMALL snakehead::Int leapdays(snakehead::Int y1, snakehead::Int y2)
+SNK_SMALL Int leapdays(Int y1, Int y2)
 {
     y1 -= 1;
     y2 -= 1;
-    return snakehead::own::add<3>(snakehead::own::sub<3>(
-            snakehead::own::sub<3>(snakehead::floordiv(y2, snakehead::Int(4)),
-            snakehead::floordiv(y1, snakehead::Int(4))),
-            snakehead::own::sub<3>(snakehead::floordiv(y2, snakehead::Int(100)),
-            snakehead::floordiv(y1, snakehead::Int(100)))),
-            snakehead::own::sub<3>(snakehead::floordiv(y2, snakehead::Int(400)),
-            snakehead::floordiv(y1, snakehead::Int(400))));
+    return py::own::add<3>(py::own::sub<3>(
+            py::own::sub<3>(py::floordiv(y2, Int(4)), py::floordiv(y1, Int(4))),
+            py::own::sub<3>(py::floordiv(y2, Int(100)), py::floordiv(y1, Int(100)))),
+            py::own::sub<3>(py::floordiv(y2, Int(400)), py::floordiv(y1, Int(400))));
 }
 
 }  // namespace snk::calendar
@@ -2561,100 +2307,84 @@ SNK_SMALL snakehead::Int leapdays(snakehead::Int y1, snakehead::Int y2)
 namespace snk::calendar {
 
 // L150: def _ordinal(year, month, day):
-snakehead::Any _ordinal(snakehead::Any year, snakehead::Any month, snakehead::Any day)
+Any _ordinal(Any year, Any month, Any day)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(151);
-    snakehead::Any days = snakehead::dyn::unbound();  SNK_CHECK(151);
-    snakehead::Any m = snakehead::dyn::unbound();  SNK_CHECK(151);
-            SNK_ROOTS_IN(snakehead::ctx(), year, month, day, y, days, m, (snakehead::Any) tmp_1,
-                    (snakehead::str) tmp_2, (snakehead::Any) _monthlen_2, (snakehead::str) tmp_3,
-                    (snakehead::str) tmp_4, (snakehead::str) tmp_5, (snakehead::Any) tmp_6,
-                    (snakehead::Any) tmp_8, (snakehead::Any) tmp_10,
-                    (snakehead::Int) _dyn_m_156_4_from_1, (snakehead::Int) _dyn_m_156_4_to_1,
-                    (snakehead::RangeLoop<true>) _dyn_m_156_4_range_1,
-                    (snakehead::Int) _dyn_m_156_4_big_1);
+    Any y = py::dyn::unbound();  SNK_CHECK(151);
+    Any days = py::dyn::unbound();  SNK_CHECK(151);
+    Any m = py::dyn::unbound();  SNK_CHECK(151);
+            SNK_ROOTS_IN(py::ctx(), year, month, day, y, days, m, (Any) tmp_1, (str) tmp_2,
+                    (Any) _monthlen_2, (str) tmp_3, (str) tmp_4, (str) tmp_5, (Any) tmp_6,
+                    (Any) tmp_8, (Any) tmp_10, (Int) _dyn_m_156_4_from_1, (Int) _dyn_m_156_4_to_1,
+                    (py::RangeLoop<true>) _dyn_m_156_4_range_1, (Int) _dyn_m_156_4_big_1);
     // L152: if not 1 <= day <= _monthlen(year, month):
     //           raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
     //         {month} in year {year}")
-    snakehead::Any tmp_1 = snakehead::box(snakehead::Int(1));  SNK_KEEP(tmp_1);
+    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1);
     bool chain_1 = false;
-    chain_1 = snakehead::dyn::le(tmp_1, day);
+    chain_1 = py::dyn::le(tmp_1, day);
     if (chain_1) {
-        snakehead::Any _monthlen_1 = ::snk::calendar::_monthlen(year, month);  SNK_CHECK(152);
-        chain_1 = snakehead::dyn::le(day, _monthlen_1);
+        Any _monthlen_1 = calendar::_monthlen(year, month);  SNK_CHECK(152);
+        chain_1 = py::dyn::le(day, _monthlen_1);
     }
     if (!chain_1) {
         // L153: raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
         //         {month} in year {year}")
-        snakehead::str tmp_2 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(33), "", {day}));
+        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {day}));
                 SNK_KEEP(tmp_2); SNK_CHECK(153);
-        snakehead::Any _monthlen_2 = ::snk::calendar::_monthlen(year, month);
-                SNK_KEEP(_monthlen_2); SNK_CHECK(153);
-        snakehead::str tmp_3 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(33), "", {_monthlen_2}));
+        Any _monthlen_2 = calendar::_monthlen(year, month);  SNK_KEEP(_monthlen_2); SNK_CHECK(153);
+        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {_monthlen_2}));
                 SNK_KEEP(tmp_3); SNK_CHECK(153);
-        snakehead::str tmp_4 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(33), "", {month}));
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {month}));
                 SNK_KEEP(tmp_4); SNK_CHECK(153);
-        snakehead::str tmp_5 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(33), "", {year}));
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {year}));
                 SNK_KEEP(tmp_5); SNK_DROP(_monthlen_2); SNK_CHECK(153);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("day ", tmp_2, " must be in range 1..", tmp_3,
-                " for month ", tmp_4, " in year ", tmp_5))), 153);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("day ", tmp_2, " must be in range 1..", tmp_3, " for month ",
+                tmp_4, " in year ", tmp_5))), 153);
     }
             SNK_DROP(tmp_1);
-    y = snakehead::dyn::sub(year, snakehead::box(snakehead::Int(1)));  SNK_KEEP(y); SNK_CHECK(154);
+    y = py::dyn::sub(year, py::box(Int(1)));  SNK_KEEP(y); SNK_CHECK(154);
     // L155: days = y*365 + y//4 - y//100 + y//400 + day
-    snakehead::Any tmp_6 = snakehead::dyn::mul(y, snakehead::box(snakehead::Int(365)));
-            SNK_KEEP(tmp_6); SNK_CHECK(155);
-    snakehead::Any tmp_7 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(4)));
-            SNK_CHECK(155);
-    snakehead::Any tmp_8 = snakehead::dyn::add(tmp_6, tmp_7);
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_6); SNK_CHECK(155);
-    snakehead::Any tmp_9 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(100)));
-            SNK_CHECK(155);
-    snakehead::Any tmp_10 = snakehead::dyn::sub(tmp_8, tmp_9);
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_8); SNK_CHECK(155);
-    snakehead::Any tmp_11 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(400)));
-            SNK_DROP(y); SNK_CHECK(155);
-    snakehead::Any tmp_12 = snakehead::dyn::add(tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(155);
-    days = snakehead::dyn::add(tmp_12, day);  SNK_KEEP(days); SNK_DROP(day); SNK_CHECK(155);
+    Any tmp_6 = py::dyn::mul(y, py::box(Int(365)));  SNK_KEEP(tmp_6); SNK_CHECK(155);
+    Any tmp_7 = py::dyn::floordiv(y, py::box(Int(4)));  SNK_CHECK(155);
+    Any tmp_8 = py::dyn::add(tmp_6, tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_6); SNK_CHECK(155);
+    Any tmp_9 = py::dyn::floordiv(y, py::box(Int(100)));  SNK_CHECK(155);
+    Any tmp_10 = py::dyn::sub(tmp_8, tmp_9);  SNK_KEEP(tmp_10); SNK_DROP(tmp_8); SNK_CHECK(155);
+    Any tmp_11 = py::dyn::floordiv(y, py::box(Int(400)));  SNK_DROP(y); SNK_CHECK(155);
+    Any tmp_12 = py::dyn::add(tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(155);
+    days = py::dyn::add(tmp_12, day);  SNK_KEEP(days); SNK_DROP(day); SNK_CHECK(155);
     // L156: for m in range(1, month):
     //           days += _monthlen(year, m)
-    snakehead::Int _dyn_m_156_4_from_1 = snakehead::Int(1);  SNK_KEEP(_dyn_m_156_4_from_1);
-    snakehead::Any tmp_13 = snakehead::box(snakehead::dyn::index_value(month));
-            SNK_DROP(month); SNK_CHECK(156);
-    snakehead::Int tmp_14 = snakehead::dyn::to_int(tmp_13);  SNK_CHECK(156);
-    snakehead::Int _dyn_m_156_4_to_1 = tmp_14;  SNK_KEEP(_dyn_m_156_4_to_1);
+    Int _dyn_m_156_4_from_1 = Int(1);  SNK_KEEP(_dyn_m_156_4_from_1);
+    Any tmp_13 = py::box(py::dyn::index_value(month));  SNK_DROP(month); SNK_CHECK(156);
+    Int tmp_14 = py::dyn::to_int(tmp_13);  SNK_CHECK(156);
+    Int _dyn_m_156_4_to_1 = tmp_14;  SNK_KEEP(_dyn_m_156_4_to_1);
     std::int64_t _dyn_m_156_4_a_1 = 0;
     std::int64_t _dyn_m_156_4_b_1 = 0;
     bool _dyn_m_156_4_cut_1 = false;
-    snakehead::range_bounds(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1, 1, _dyn_m_156_4_a_1,
-            _dyn_m_156_4_b_1, nullptr, &_dyn_m_156_4_cut_1);
-            SNK_KEEP(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1);
+    py::range_bounds(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1, 1, _dyn_m_156_4_a_1, _dyn_m_156_4_b_1,
+            nullptr, &_dyn_m_156_4_cut_1);  SNK_KEEP(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1);
     if (_dyn_m_156_4_cut_1) {
-        snakehead::RangeLoop<true> _dyn_m_156_4_range_1 =
-                snakehead::RangeLoop<true>(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1, 1);
+        py::RangeLoop<true> _dyn_m_156_4_range_1 =
+                py::RangeLoop<true>(_dyn_m_156_4_from_1, _dyn_m_156_4_to_1, 1);
                 SNK_KEEP(_dyn_m_156_4_range_1, _dyn_m_156_4_from_1, _dyn_m_156_4_to_1);
-        snakehead::Int _dyn_m_156_4_big_1;  SNK_KEEP(_dyn_m_156_4_big_1);
+        Int _dyn_m_156_4_big_1;  SNK_KEEP(_dyn_m_156_4_big_1);
         for (; _dyn_m_156_4_range_1.next(_dyn_m_156_4_big_1); ) {
                     SNK_KEEP(_dyn_m_156_4_big_1); SNK_KEEP_MOVED(_dyn_m_156_4_range_1);
-            m = snakehead::box(_dyn_m_156_4_big_1);  SNK_KEEP(m, _dyn_m_156_4_big_1);
+            m = py::box(_dyn_m_156_4_big_1);  SNK_KEEP(m, _dyn_m_156_4_big_1);
             // L157: days += _monthlen(year, m)
-            snakehead::Any _monthlen_3 = ::snk::calendar::_monthlen(year, m);  SNK_CHECK(157);
-            days = snakehead::dyn::iadd(days, _monthlen_3);  SNK_KEEP(days); SNK_CHECK(157);
+            Any _monthlen_3 = calendar::_monthlen(year, m);  SNK_CHECK(157);
+            days = py::dyn::iadd(days, _monthlen_3);  SNK_KEEP(days); SNK_CHECK(157);
         }
     } else {
         for (std::int64_t _dyn_m_156_4 = _dyn_m_156_4_a_1; _dyn_m_156_4 < _dyn_m_156_4_b_1;
                 _dyn_m_156_4++) {
-            m = snakehead::box(snakehead::Int(_dyn_m_156_4));  SNK_KEEP(m);
+            m = py::box(Int(_dyn_m_156_4));  SNK_KEEP(m);
             // L157: days += _monthlen(year, m)
-            snakehead::Any _monthlen_4 = ::snk::calendar::_monthlen(year, m);  SNK_CHECK(157);
-            days = snakehead::dyn::iadd(days, _monthlen_4);  SNK_KEEP(days); SNK_CHECK(157);
+            Any _monthlen_4 = calendar::_monthlen(year, m);  SNK_CHECK(157);
+            days = py::dyn::iadd(days, _monthlen_4);  SNK_KEEP(days); SNK_CHECK(157);
         }
     }
     return days;
@@ -2666,30 +2396,27 @@ namespace snk::calendar {
 
 // L161: def weekday(year: int, month: int, day: int) -> int:
 // Return weekday (0-6 ~ Mon-Sun) for year, month (1-12), day (1-31).
-snakehead::Int weekday(snakehead::Int year, snakehead::Int month, snakehead::Int day)
+Int weekday(Int year, Int month, Int day)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), year, month, day, (snakehead::str) value_1,
-            (snakehead::Any) _ordinal_1, (snakehead::Any) tmp_1);
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), year, month, day, (str) value_1, (Any) _ordinal_1, (Any) tmp_1);
 
     if (!(1 <= month && month <= 12)) {
         // L164: raise ValueError(f"month must be in 1..12, not {month}")
-        snakehead::str value_1 = snakehead::format("month must be in 1..12, not ", month);
+        str value_1 = py::format("month must be in 1..12, not ", month);
                 SNK_KEEP(value_1, month); SNK_CHECK(164);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 164);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 164);
     }
     if (!(1 <= year && year <= 9999)) {
-        year = snakehead::small(2000 + (year % 400).value());  SNK_KEEP(year);
+        year = py::small(2000 + (year % 400).value());  SNK_KEEP(year);
     }
     // L167: return (_ordinal(year, month, day) + 6) % 7
-    snakehead::Any _ordinal_1 = ::snk::calendar::_ordinal(snakehead::box(year),
-            snakehead::box(month), snakehead::box(day));
+    Any _ordinal_1 = calendar::_ordinal(py::box(year), py::box(month), py::box(day));
             SNK_KEEP(_ordinal_1, year, month, day); SNK_DROP(day, month, year); SNK_CHECK(167);
-    snakehead::Any tmp_1 = snakehead::dyn::add(_ordinal_1, snakehead::box(snakehead::Int(6)));
+    Any tmp_1 = py::dyn::add(_ordinal_1, py::box(Int(6)));
             SNK_KEEP(tmp_1); SNK_DROP(_ordinal_1); SNK_CHECK(167);
-    snakehead::Any tmp_2 = snakehead::dyn::mod(tmp_1, snakehead::box(snakehead::Int(7)));
-            SNK_CHECK(167);
-    snakehead::Int tmp_3 = snakehead::dyn::to_int(tmp_2);  SNK_CHECK(167);
+    Any tmp_2 = py::dyn::mod(tmp_1, py::box(Int(7)));  SNK_CHECK(167);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(167);
     return tmp_3;
 }
 
@@ -2698,15 +2425,14 @@ snakehead::Int weekday(snakehead::Int year, snakehead::Int month, snakehead::Int
 namespace snk::calendar {
 
 // L170: def _validate_month(month):
-void _validate_month(snakehead::Any month)
+void _validate_month(Any month)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), month, (snakehead::Int) tmp_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), month, (Int) tmp_1);
 
-    if (!(snakehead::dyn::le(snakehead::box(snakehead::Int(1)), month) &&
-            snakehead::dyn::le(month, snakehead::box(snakehead::Int(12))))) {
+    if (!(py::dyn::le(py::box(Int(1)), month) && py::dyn::le(month, py::box(Int(12))))) {
         // L172: raise IllegalMonthError(month)
-        snakehead::Int tmp_1 = snakehead::dyn::to_int(month);  SNK_KEEP(tmp_1); SNK_CHECK(172);
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalMonthError>(), tmp_1), 172);
+        Int tmp_1 = py::dyn::to_int(month);  SNK_KEEP(tmp_1); SNK_CHECK(172);
+        SNK_RAISE(py::init_rooted(py::make<IllegalMonthError>(), tmp_1), 172);
     }
 }
 
@@ -2715,26 +2441,25 @@ void _validate_month(snakehead::Any month)
 namespace snk::calendar {
 
 // L174: def monthrange(year: int, month: int) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> monthrange(snakehead::Int year, snakehead::Int month)
+std::pair<Int, Int> monthrange(Int year, Int month)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<Int, Int>);
 
-    snakehead::Any day1 = snakehead::dyn::unbound();  SNK_CHECK(175);
-    snakehead::Any ndays = snakehead::dyn::unbound();  SNK_CHECK(175);
-            SNK_ROOTS_IN(snakehead::ctx(), year, month, day1, ndays, (snakehead::Any) tmp_1);
-    ::snk::calendar::_validate_month(snakehead::box(month));  SNK_KEEP(month); SNK_CHECK(177);
+    Any day1 = py::dyn::unbound();  SNK_CHECK(175);
+    Any ndays = py::dyn::unbound();  SNK_CHECK(175);
+            SNK_ROOTS_IN(py::ctx(), year, month, day1, ndays, (Any) tmp_1);
+    calendar::_validate_month(py::box(month));  SNK_KEEP(month); SNK_CHECK(177);
     // L178: day1 = weekday(year, month, 1)
-    snakehead::Int weekday_1 = ::snk::calendar::weekday(year, month, 1);  SNK_CHECK(178);
-    day1 = snakehead::box(weekday_1);  SNK_KEEP(day1);
+    Int weekday_1 = calendar::weekday(year, month, 1);  SNK_CHECK(178);
+    day1 = py::box(weekday_1);  SNK_KEEP(day1);
     // L179: ndays = mdays[month] + (month == FEBRUARY and isleap(year))
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::calendar::mdays, snakehead::box(month));
+    Any tmp_1 = py::dyn::getitem(calendar::mdays, py::box(month));
             SNK_KEEP(tmp_1, month); SNK_CHECK(179);
-    ndays = snakehead::dyn::add(tmp_1,
-            snakehead::box(month == ::snk::calendar::FEBRUARY && ::snk::calendar::isleap(year)));
+    ndays = py::dyn::add(tmp_1, py::box(month == calendar::FEBRUARY && calendar::isleap(year)));
             SNK_KEEP(ndays); SNK_CHECK(179);
     // L180: return day1, ndays
-    snakehead::Int tmp_2 = snakehead::dyn::to_int(day1);  SNK_CHECK(180);
-    snakehead::Int tmp_3 = snakehead::dyn::to_int(ndays);  SNK_CHECK(180);
+    Int tmp_2 = py::dyn::to_int(day1);  SNK_CHECK(180);
+    Int tmp_3 = py::dyn::to_int(ndays);  SNK_CHECK(180);
     return {tmp_2, tmp_3};
 }
 
@@ -2743,76 +2468,65 @@ std::pair<snakehead::Int, snakehead::Int> monthrange(snakehead::Int year, snakeh
 namespace snk::calendar {
 
 // L183: def _monthlen(year, month):
-snakehead::Any _monthlen(snakehead::Any year, snakehead::Any month)
+Any _monthlen(Any year, Any month)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), year, month, (snakehead::Any) tmp_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), year, month, (Any) tmp_1);
 
     // L184: return mdays[month] + (month == FEBRUARY and isleap(year))
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::calendar::mdays, month);
-            SNK_KEEP(tmp_1); SNK_CHECK(184);
-    bool tmp_2 = snakehead::dyn::eq(month, snakehead::box(::snk::calendar::FEBRUARY));
-            SNK_DROP(month); SNK_CHECK(184);
+    Any tmp_1 = py::dyn::getitem(calendar::mdays, month);  SNK_KEEP(tmp_1); SNK_CHECK(184);
+    bool tmp_2 = py::dyn::eq(month, py::box(calendar::FEBRUARY));  SNK_DROP(month); SNK_CHECK(184);
     bool and_1 = tmp_2;
     if (and_1) {
-        snakehead::Int tmp_3 = snakehead::dyn::to_int(year);  SNK_CHECK(184);
-        and_1 = ::snk::calendar::isleap(tmp_3);
+        Int tmp_3 = py::dyn::to_int(year);  SNK_CHECK(184);
+        and_1 = calendar::isleap(tmp_3);
     }
             SNK_DROP(year);
-    snakehead::Any tmp_4 = snakehead::dyn::add(tmp_1, snakehead::box(and_1));  SNK_CHECK(184);
+    Any tmp_4 = py::dyn::add(tmp_1, py::box(and_1));  SNK_CHECK(184);
     return tmp_4;
 }
 
 // L187: def _prevmonth(year, month):
-snakehead::Any _prevmonth(snakehead::Any year, snakehead::Any month)
+Any _prevmonth(Any year, Any month)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), year, month, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), year, month, (Any) tmp_2, (Any) tmp_3);
 
     // L188: if month == 1:
     //           return year-1, 12
     //       else:
     //           return year, month-1
-    bool tmp_1 = snakehead::dyn::eq(month, snakehead::box(snakehead::Int(1)));  SNK_CHECK(188);
+    bool tmp_1 = py::dyn::eq(month, py::box(Int(1)));  SNK_CHECK(188);
     if (tmp_1) {
         // L189: return year-1, 12
-        snakehead::Any tmp_2 = snakehead::dyn::sub(year, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_2); SNK_CHECK(189);
-        return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_2,
-                snakehead::box(snakehead::Int(12))});
+        Any tmp_2 = py::dyn::sub(year, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(189);
+        return py::box(std::pair<Any, Any>{tmp_2, py::box(Int(12))});
     } else {
         // L191: return year, month-1
-        snakehead::Any tmp_3 = snakehead::dyn::sub(month, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_3); SNK_CHECK(191);
-        return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{year, tmp_3});
+        Any tmp_3 = py::dyn::sub(month, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK(191);
+        return py::box(std::pair<Any, Any>{year, tmp_3});
     }
-    return snakehead::Any();
+    return Any();
 }
 
 // L194: def _nextmonth(year, month):
-snakehead::Any _nextmonth(snakehead::Any year, snakehead::Any month)
+Any _nextmonth(Any year, Any month)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), year, month, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), year, month, (Any) tmp_2, (Any) tmp_3);
 
     // L195: if month == 12:
     //           return year+1, 1
     //       else:
     //           return year, month+1
-    bool tmp_1 = snakehead::dyn::eq(month, snakehead::box(snakehead::Int(12)));  SNK_CHECK(195);
+    bool tmp_1 = py::dyn::eq(month, py::box(Int(12)));  SNK_CHECK(195);
     if (tmp_1) {
         // L196: return year+1, 1
-        snakehead::Any tmp_2 = snakehead::dyn::add(year, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_2); SNK_CHECK(196);
-        return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_2,
-                snakehead::box(snakehead::Int(1))});
+        Any tmp_2 = py::dyn::add(year, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(196);
+        return py::box(std::pair<Any, Any>{tmp_2, py::box(Int(1))});
     } else {
         // L198: return year, month+1
-        snakehead::Any tmp_3 = snakehead::dyn::add(month, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_3); SNK_CHECK(198);
-        return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{year, tmp_3});
+        Any tmp_3 = py::dyn::add(month, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK(198);
+        return py::box(std::pair<Any, Any>{year, tmp_3});
     }
-    return snakehead::Any();
+    return Any();
 }
 
 }  // namespace snk::calendar
@@ -2820,145 +2534,138 @@ snakehead::Any _nextmonth(snakehead::Any year, snakehead::Any month)
 namespace snk::calendar {
 
 // L602: def firstweekday() -> int:
-SNK_SMALL snakehead::Int firstweekday()
+SNK_SMALL Int firstweekday()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    static constinit const snakehead::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
+    static constinit const py::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
     // L603: return c.getfirstweekday()
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_getfirstweekday_1, ::snk::calendar::c,
-            {});  SNK_CHECK(603);
-    snakehead::Int tmp_2 = snakehead::dyn::to_int(tmp_1);  SNK_CHECK(603);
+    Any tmp_1 = py::dyn::callmethod(site_getfirstweekday_1, calendar::c, {});  SNK_CHECK(603);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(603);
     return tmp_2;
 }
 
 // L606: def setfirstweekday(firstweekday: int) -> None:
-void setfirstweekday(snakehead::Int firstweekday)
+void setfirstweekday(Int firstweekday)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_setfirstweekday_1{"setfirstweekday"};
-            SNK_ROOTS_IN(snakehead::ctx(), firstweekday);
-    if (!(::snk::calendar::MONDAY <= firstweekday && firstweekday <= ::snk::calendar::SUNDAY)) {
+    static constinit const py::dyn::Site site_setfirstweekday_1{"setfirstweekday"};
+            SNK_ROOTS_IN(py::ctx(), firstweekday);
+    if (!(calendar::MONDAY <= firstweekday && firstweekday <= calendar::SUNDAY)) {
         // L608: raise IllegalWeekdayError(firstweekday)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalWeekdayError>(), firstweekday),
-                608);
+        SNK_RAISE(py::init_rooted(py::make<IllegalWeekdayError>(), firstweekday), 608);
     }
-    snakehead::dyn::callmethod(site_setfirstweekday_1, ::snk::calendar::c,
-            {snakehead::box(firstweekday)});  SNK_KEEP(firstweekday); SNK_CHECK(609);
+    py::dyn::callmethod(site_setfirstweekday_1, calendar::c, {py::box(firstweekday)});
+            SNK_KEEP(firstweekday); SNK_CHECK(609);
 }
 
 // L612: def monthcalendar(year: int, month: int) -> list[Any]:
-SNK_SMALL snakehead::list<snakehead::Any> monthcalendar(snakehead::Int year, snakehead::Int month)
+SNK_SMALL list<Any> monthcalendar(Int year, Int month)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    static constinit const snakehead::dyn::Site site_monthdayscalendar_1{"monthdayscalendar"};
-            SNK_ROOTS_IN(snakehead::ctx(), year, month);
+    static constinit const py::dyn::Site site_monthdayscalendar_1{"monthdayscalendar"};
+            SNK_ROOTS_IN(py::ctx(), year, month);
     // L613: return c.monthdayscalendar(year, month)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_monthdayscalendar_1, ::snk::calendar::c,
-            {snakehead::box(year), snakehead::box(month)});
+    Any tmp_1 = py::dyn::callmethod(site_monthdayscalendar_1, calendar::c,
+            {py::box(year), py::box(month)});
             SNK_KEEP(year, month); SNK_DROP(month, year); SNK_CHECK(613);
-    snakehead::list<snakehead::Any> tmp_2 = snakehead::dyn::to_list(tmp_1);  SNK_CHECK(613);
+    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_CHECK(613);
     return tmp_2;
 }
 
 // L616: def prweek(theweek: Any, width: int) -> None:
-SNK_SMALL void prweek(snakehead::Any theweek, snakehead::Int width)
+SNK_SMALL void prweek(Any theweek, Int width)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_prweek_1{"prweek"};
-            SNK_ROOTS_IN(snakehead::ctx(), theweek, width);
-    snakehead::dyn::callmethod(site_prweek_1, ::snk::calendar::c, {theweek, snakehead::box(width)});
+    static constinit const py::dyn::Site site_prweek_1{"prweek"};
+            SNK_ROOTS_IN(py::ctx(), theweek, width);
+    py::dyn::callmethod(site_prweek_1, calendar::c, {theweek, py::box(width)});
             SNK_KEEP(width); SNK_CHECK(617);
 }
 
 // L620: def week(theweek: Any, width: int) -> str:
-SNK_SMALL snakehead::str week(snakehead::Any theweek, snakehead::Int width)
+SNK_SMALL str week(Any theweek, Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_formatweek_1{"formatweek"};
-            SNK_ROOTS_IN(snakehead::ctx(), theweek, width);
+    static constinit const py::dyn::Site site_formatweek_1{"formatweek"};
+            SNK_ROOTS_IN(py::ctx(), theweek, width);
     // L621: return c.formatweek(theweek, width)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_formatweek_1, ::snk::calendar::c,
-            {theweek, snakehead::box(width)});  SNK_KEEP(width); SNK_CHECK(621);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(621);
+    Any tmp_1 = py::dyn::callmethod(site_formatweek_1, calendar::c, {theweek, py::box(width)});
+            SNK_KEEP(width); SNK_CHECK(621);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(621);
     return tmp_2;
 }
 
 // L624: def weekheader(width: int) -> str:
-SNK_SMALL snakehead::str weekheader(snakehead::Int width)
+SNK_SMALL str weekheader(Int width)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_formatweekheader_1{"formatweekheader"};
-            SNK_ROOTS_IN(snakehead::ctx(), width);
+    static constinit const py::dyn::Site site_formatweekheader_1{"formatweekheader"};
+            SNK_ROOTS_IN(py::ctx(), width);
     // L625: return c.formatweekheader(width)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_formatweekheader_1, ::snk::calendar::c,
-            {snakehead::box(width)});  SNK_KEEP(width); SNK_CHECK(625);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(625);
+    Any tmp_1 = py::dyn::callmethod(site_formatweekheader_1, calendar::c, {py::box(width)});
+            SNK_KEEP(width); SNK_CHECK(625);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(625);
     return tmp_2;
 }
 
 // L628: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
-SNK_SMALL void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w,
-        snakehead::Int l)
+SNK_SMALL void prmonth(Int theyear, Int themonth, Int w, Int l)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_prmonth_1{"prmonth"};
-            SNK_ROOTS_IN(snakehead::ctx(), theyear, themonth, w, l);
-    snakehead::dyn::callmethod(site_prmonth_1, ::snk::calendar::c,
-            {snakehead::box(theyear), snakehead::box(themonth), snakehead::box(w),
-            snakehead::box(l)});  SNK_KEEP(l, themonth, theyear, w); SNK_CHECK(629);
+    static constinit const py::dyn::Site site_prmonth_1{"prmonth"};
+            SNK_ROOTS_IN(py::ctx(), theyear, themonth, w, l);
+    py::dyn::callmethod(site_prmonth_1, calendar::c,
+            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)});
+            SNK_KEEP(l, themonth, theyear, w); SNK_CHECK(629);
 }
 
 // L632: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-SNK_SMALL snakehead::str month(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w,
-        snakehead::Int l)
+SNK_SMALL str month(Int theyear, Int themonth, Int w, Int l)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_formatmonth_1{"formatmonth"};
-            SNK_ROOTS_IN(snakehead::ctx(), theyear, themonth, w, l);
+    static constinit const py::dyn::Site site_formatmonth_1{"formatmonth"};
+            SNK_ROOTS_IN(py::ctx(), theyear, themonth, w, l);
     // L633: return c.formatmonth(theyear, themonth, w, l)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_formatmonth_1, ::snk::calendar::c,
-            {snakehead::box(theyear), snakehead::box(themonth), snakehead::box(w),
-            snakehead::box(l)});  SNK_KEEP(theyear, themonth, w, l); SNK_CHECK(633);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(633);
+    Any tmp_1 = py::dyn::callmethod(site_formatmonth_1, calendar::c,
+            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)});
+            SNK_KEEP(theyear, themonth, w, l); SNK_CHECK(633);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(633);
     return tmp_2;
 }
 
 // L636: def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-SNK_SMALL snakehead::str calendar(snakehead::Int theyear, snakehead::Int w, snakehead::Int l,
-        snakehead::Int c, snakehead::Int m)
+SNK_SMALL str calendar(Int theyear, Int w, Int l, Int c, Int m)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_formatyear_1{"formatyear"};
-            SNK_ROOTS_IN(snakehead::ctx(), theyear, w, l, c, m);
+    static constinit const py::dyn::Site site_formatyear_1{"formatyear"};
+            SNK_ROOTS_IN(py::ctx(), theyear, w, l, c, m);
     // L637: return _text_calendar().formatyear(theyear, w, l, c, m)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_formatyear_1,
-            ::snk::calendar::_text_calendar(),
-            {snakehead::box(theyear), snakehead::box(w), snakehead::box(l), snakehead::box(c),
-            snakehead::box(m)});  SNK_KEEP(theyear, w, l, c, m); SNK_CHECK(637);
-    snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(637);
+    Any tmp_1 = py::dyn::callmethod(site_formatyear_1, calendar::_text_calendar(),
+            {py::box(theyear), py::box(w), py::box(l), py::box(c), py::box(m)});
+            SNK_KEEP(theyear, w, l, c, m); SNK_CHECK(637);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(637);
     return tmp_2;
 }
 
 // L640: def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
-SNK_SMALL void prcal(snakehead::Int theyear, snakehead::Int w, snakehead::Int l, snakehead::Int c,
-        snakehead::Int m)
+SNK_SMALL void prcal(Int theyear, Int w, Int l, Int c, Int m)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_pryear_1{"pryear"};
-            SNK_ROOTS_IN(snakehead::ctx(), theyear, w, l, c, m);
-    snakehead::dyn::callmethod(site_pryear_1, ::snk::calendar::_text_calendar(),
-            {snakehead::box(theyear), snakehead::box(w), snakehead::box(l), snakehead::box(c),
-            snakehead::box(m)});  SNK_KEEP(c, l, m, theyear, w); SNK_CHECK(641);
+    static constinit const py::dyn::Site site_pryear_1{"pryear"};
+            SNK_ROOTS_IN(py::ctx(), theyear, w, l, c, m);
+    py::dyn::callmethod(site_pryear_1, calendar::_text_calendar(),
+            {py::box(theyear), py::box(w), py::box(l), py::box(c), py::box(m)});
+            SNK_KEEP(c, l, m, theyear, w); SNK_CHECK(641);
 }
 
 }  // namespace snk::calendar
@@ -2966,9 +2673,9 @@ SNK_SMALL void prcal(snakehead::Int theyear, snakehead::Int w, snakehead::Int l,
 namespace snk::calendar {
 
 // L644: def _text_calendar():
-SNK_SMALL snakehead::Any _text_calendar()
+SNK_SMALL Any _text_calendar()
 {
-    return ::snk::calendar::c;
+    return calendar::c;
 }
 
 }  // namespace snk::calendar
@@ -2977,91 +2684,81 @@ namespace snk::calendar {
 
 // L653: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
-SNK_SMALL void format(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing)
+SNK_SMALL void format(Any cols, Int colwidth, Int spacing)
 {
     SNK_LIB_FRAME(void);
 
     // L655: print(formatstring(cols, colwidth, spacing))
-    snakehead::str formatstring_1 = ::snk::calendar::formatstring(cols, colwidth, spacing);
-            SNK_CHECK(655);
-    snakehead::print(formatstring_1);  SNK_CHECK(655);
+    str formatstring_1 = calendar::formatstring(cols, colwidth, spacing);  SNK_CHECK(655);
+    py::print(formatstring_1);  SNK_CHECK(655);
 }
 
 // L658: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.
-snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing)
+str formatstring(Any cols, Int colwidth, Int spacing)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-            SNK_ROOTS_IN(snakehead::ctx(), cols, colwidth, spacing, (snakehead::str) value_1,
-                    (snakehead::list<snakehead::str>) snk_h_comp_660_31,
-                    (snakehead::Any) snk_h_v_c_660_31,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+    static constinit const py::dyn::Site site_center_1{"center"};
+            SNK_ROOTS_IN(py::ctx(), cols, colwidth, spacing, (str) value_1, (list<str>) comp,
+                    (Any) c, (Iterator<Any>*) generator_1);
     // L660: return (spacing * ' ').join(c.center(colwidth) for c in cols)
-    snakehead::str value_1 = spacing * snakehead::str(" ");  SNK_KEEP(value_1); SNK_CHECK(660);
-    snakehead::list<snakehead::str> snk_h_comp_660_31;  SNK_KEEP(snk_h_comp_660_31);
-    bool snk_h_part_running_660_31 = false;
+    str value_1 = spacing * str(" ");  SNK_KEEP(value_1); SNK_CHECK(660);
+    list<str> comp;  SNK_KEEP(comp);
+    bool part_running = false;
     SNK_TRY {
-        snakehead::Any snk_h_v_c_660_31;  SNK_KEEP(snk_h_v_c_660_31);
+        Any c;  SNK_KEEP(c);
         // L660: (c.center(colwidth) for c in cols)
-        snakehead::Iterator<snakehead::Any>* tmp_1 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {cols}));
+        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {cols}));
                 SNK_CHECK(660);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_v_c_660_31)) {  SNK_KEEP(snk_h_v_c_660_31);
-            snk_h_part_running_660_31 = true;
+        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+        while (generator_1->next(c)) {  SNK_KEEP(c);
+            part_running = true;
             // L660: (c.center(colwidth) for c in cols)
-            snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_center_1, snk_h_v_c_660_31,
-                    {snakehead::box(colwidth)});  SNK_KEEP(colwidth); SNK_CHECK(660);
-            snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(660);
-            snk_h_comp_660_31.append(tmp_3);
+            Any tmp_2 = py::dyn::callmethod(site_center_1, c, {py::box(colwidth)});
+                    SNK_KEEP(colwidth); SNK_CHECK(660);
+            str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(660);
+            comp.append(tmp_3);
         }
-                SNK_KEEP(snk_h_v_c_660_31); SNK_DROP(generator_1, snk_h_v_c_660_31); SNK_CHECK(660);
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_660_31) {
-        if (!snk_h_part_running_660_31) {
+                SNK_KEEP(c); SNK_DROP(generator_1, c); SNK_CHECK(660);
+    } SNK_EXCEPT(StopIteration, part_stop) {
+        if (!part_running) {
             // L660: (c.center(colwidth) for c in cols)
-            snakehead::raise(snk_h_part_stop_660_31);  SNK_PASS();
+            py::raise(part_stop);  SNK_PASS();
         }
         // L660: (c.center(colwidth) for c in cols)
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_660_31), 660);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 660);
     } SNK_END_GUARD  SNK_DROP(cols, colwidth, spacing); SNK_PASS();
-    return value_1.join(snk_h_comp_660_31);
+    return value_1.join(comp);
 }
 
 // L667: def timegm(tuple: Any) -> int:
-snakehead::Int timegm(snakehead::Any tuple)
+Int timegm(Any tuple)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Any year = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any month = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any day = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any hour = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any minute = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any second = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any days = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any hours = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any minutes = snakehead::dyn::unbound();  SNK_CHECK(668);
-    snakehead::Any seconds = snakehead::dyn::unbound();  SNK_CHECK(668);
-            SNK_ROOTS_IN(snakehead::ctx(), tuple, year, month, day, hour, minute, second, days,
-                    hours, minutes, seconds, (snakehead::Any) tmp_1,
-                    (
-                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any, snakehead::Any>) values_1, (snakehead::Any) tmp_3);
+    Any year = py::dyn::unbound();  SNK_CHECK(668);
+    Any month = py::dyn::unbound();  SNK_CHECK(668);
+    Any day = py::dyn::unbound();  SNK_CHECK(668);
+    Any hour = py::dyn::unbound();  SNK_CHECK(668);
+    Any minute = py::dyn::unbound();  SNK_CHECK(668);
+    Any second = py::dyn::unbound();  SNK_CHECK(668);
+    Any days = py::dyn::unbound();  SNK_CHECK(668);
+    Any hours = py::dyn::unbound();  SNK_CHECK(668);
+    Any minutes = py::dyn::unbound();  SNK_CHECK(668);
+    Any seconds = py::dyn::unbound();  SNK_CHECK(668);
+            SNK_ROOTS_IN(py::ctx(), tuple, year, month, day, hour, minute, second, days, hours,
+                    minutes, seconds, (Any) tmp_1,
+                    (std::tuple<Any, Any, Any, Any, Any, Any>) values_1, (Any) tmp_3);
     // L669: year, month, day, hour, minute, second = tuple[:6]
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {tuple, snakehead::Any(), snakehead::box(snakehead::Int(6)), snakehead::Any()});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {tuple, Any(), py::box(Int(6)), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK(669);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any> values_1 = [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-            snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4),
-            snakehead::dyn::item(t, 5)}; }(snakehead::dyn::unpacked(tmp_1, 6));
+    std::tuple<Any, Any, Any, Any, Any, Any> values_1 =
+            [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2), py::dyn::item(t, 3), py::dyn::item(t, 4),
+            py::dyn::item(t, 5)}; }(py::dyn::unpacked(tmp_1, 6));
             SNK_KEEP(values_1); SNK_DROP(tmp_1, tuple); SNK_CHECK(669);
     year = std::get<0>(values_1);  SNK_KEEP(year, values_1);
     month = std::get<1>(values_1);  SNK_KEEP(month, values_1);
@@ -3070,29 +2767,22 @@ snakehead::Int timegm(snakehead::Any tuple)
     minute = std::get<4>(values_1);  SNK_KEEP(minute, values_1);
     second = std::get<5>(values_1);  SNK_KEEP(second, values_1); SNK_DROP(values_1);
     // L670: days = _ordinal(year, month, 1) - _EPOCH_ORD + day - 1
-    snakehead::Any _ordinal_1 = ::snk::calendar::_ordinal(year, month,
-            snakehead::box(snakehead::Int(1)));  SNK_DROP(month, year); SNK_CHECK(670);
-    snakehead::Any tmp_2 = snakehead::dyn::sub(_ordinal_1, ::snk::calendar::EPOCH_ORD_);
-            SNK_CHECK(670);
-    snakehead::Any tmp_3 = snakehead::dyn::add(tmp_2, day);
-            SNK_KEEP(tmp_3); SNK_DROP(day); SNK_CHECK(670);
-    days = snakehead::dyn::sub(tmp_3, snakehead::box(snakehead::Int(1)));
-            SNK_KEEP(days); SNK_DROP(tmp_3); SNK_CHECK(670);
+    Any _ordinal_1 = calendar::_ordinal(year, month, py::box(Int(1)));
+            SNK_DROP(month, year); SNK_CHECK(670);
+    Any tmp_2 = py::dyn::sub(_ordinal_1, calendar::EPOCH_ORD_);  SNK_CHECK(670);
+    Any tmp_3 = py::dyn::add(tmp_2, day);  SNK_KEEP(tmp_3); SNK_DROP(day); SNK_CHECK(670);
+    days = py::dyn::sub(tmp_3, py::box(Int(1)));  SNK_KEEP(days); SNK_DROP(tmp_3); SNK_CHECK(670);
     // L671: hours = days*24 + hour
-    snakehead::Any tmp_4 = snakehead::dyn::mul(days, snakehead::box(snakehead::Int(24)));
-            SNK_DROP(days); SNK_CHECK(671);
-    hours = snakehead::dyn::add(tmp_4, hour);  SNK_KEEP(hours); SNK_DROP(hour); SNK_CHECK(671);
+    Any tmp_4 = py::dyn::mul(days, py::box(Int(24)));  SNK_DROP(days); SNK_CHECK(671);
+    hours = py::dyn::add(tmp_4, hour);  SNK_KEEP(hours); SNK_DROP(hour); SNK_CHECK(671);
     // L672: minutes = hours*60 + minute
-    snakehead::Any tmp_5 = snakehead::dyn::mul(hours, snakehead::box(snakehead::Int(60)));
-            SNK_DROP(hours); SNK_CHECK(672);
-    minutes = snakehead::dyn::add(tmp_5, minute);
-            SNK_KEEP(minutes); SNK_DROP(minute); SNK_CHECK(672);
+    Any tmp_5 = py::dyn::mul(hours, py::box(Int(60)));  SNK_DROP(hours); SNK_CHECK(672);
+    minutes = py::dyn::add(tmp_5, minute);  SNK_KEEP(minutes); SNK_DROP(minute); SNK_CHECK(672);
     // L673: seconds = minutes*60 + second
-    snakehead::Any tmp_6 = snakehead::dyn::mul(minutes, snakehead::box(snakehead::Int(60)));
-            SNK_DROP(minutes); SNK_CHECK(673);
-    seconds = snakehead::dyn::add(tmp_6, second);  SNK_KEEP(seconds); SNK_CHECK(673);
+    Any tmp_6 = py::dyn::mul(minutes, py::box(Int(60)));  SNK_DROP(minutes); SNK_CHECK(673);
+    seconds = py::dyn::add(tmp_6, second);  SNK_KEEP(seconds); SNK_CHECK(673);
     // L674: return seconds
-    snakehead::Int tmp_7 = snakehead::dyn::to_int(seconds);  SNK_CHECK(674);
+    Int tmp_7 = py::dyn::to_int(seconds);  SNK_CHECK(674);
     return tmp_7;
 }
 
@@ -3102,531 +2792,487 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(22);
-    ::snk::calendar::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::error = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::mdays = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::day_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::day_abbr = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::month_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::month_abbr = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    calendar::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    calendar::error = py::stored_global<Any>(Any());
+    calendar::mdays = py::stored_global<Any>(Any());
+    calendar::day_name = py::stored_global<Any>(Any());
+    calendar::day_abbr = py::stored_global<Any>(Any());
+    calendar::month_name = py::stored_global<Any>(Any());
+    calendar::month_abbr = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head = py::stored_global<Any>(Any());
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year = py::stored_global<Any>(Any());
+    calendar::c = py::stored_global<Any>(Any());
+    calendar::EPOCH_ORD_ = py::stored_global<Any>(Any());
 
-    ::snk::calendar::error = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(&snakehead::ValueError::descriptor));
+    calendar::error = py::stored_global<Any>(py::box(&ValueError::descriptor));
 
-    ::snk::calendar::JANUARY = 1;
-    ::snk::calendar::FEBRUARY = 2;
-    ::snk::calendar::MARCH = 3;
-    ::snk::calendar::APRIL = 4;
-    ::snk::calendar::MAY = 5;
-    ::snk::calendar::JUNE = 6;
-    ::snk::calendar::JULY = 7;
-    ::snk::calendar::AUGUST = 8;
-    ::snk::calendar::SEPTEMBER = 9;
-    ::snk::calendar::OCTOBER = 10;
-    ::snk::calendar::NOVEMBER = 11;
-    ::snk::calendar::DECEMBER = 12;
+    calendar::JANUARY = 1;
+    calendar::FEBRUARY = 2;
+    calendar::MARCH = 3;
+    calendar::APRIL = 4;
+    calendar::MAY = 5;
+    calendar::JUNE = 6;
+    calendar::JULY = 7;
+    calendar::AUGUST = 8;
+    calendar::SEPTEMBER = 9;
+    calendar::OCTOBER = 10;
+    calendar::NOVEMBER = 11;
+    calendar::DECEMBER = 12;
 
-    ::snk::calendar::MONDAY = 0;
-    ::snk::calendar::TUESDAY = 1;
-    ::snk::calendar::WEDNESDAY = 2;
-    ::snk::calendar::THURSDAY = 3;
-    ::snk::calendar::FRIDAY = 4;
-    ::snk::calendar::SATURDAY = 5;
-    ::snk::calendar::SUNDAY = 6;
+    calendar::MONDAY = 0;
+    calendar::TUESDAY = 1;
+    calendar::WEDNESDAY = 2;
+    calendar::THURSDAY = 3;
+    calendar::FRIDAY = 4;
+    calendar::SATURDAY = 5;
+    calendar::SUNDAY = 6;
 
-    ::snk::calendar::mdays = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::Int(31)), snakehead::box(snakehead::Int(28)),
-            snakehead::box(snakehead::Int(31)), snakehead::box(snakehead::Int(30)),
-            snakehead::box(snakehead::Int(31)), snakehead::box(snakehead::Int(30)),
-            snakehead::box(snakehead::Int(31)), snakehead::box(snakehead::Int(31)),
-            snakehead::box(snakehead::Int(30)), snakehead::box(snakehead::Int(31)),
-            snakehead::box(snakehead::Int(30)), snakehead::box(snakehead::Int(31))}));
+    calendar::mdays = py::stored_global<Any>(
+            py::box(list<Any>{py::box(Int(0)), py::box(Int(31)), py::box(Int(28)), py::box(Int(31)),
+            py::box(Int(30)), py::box(Int(31)), py::box(Int(30)), py::box(Int(31)),
+            py::box(Int(31)), py::box(Int(30)), py::box(Int(31)), py::box(Int(30)),
+            py::box(Int(31))}));
 
-    ::snk::calendar::day_name = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<Names_>(),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("Monday")),
-            snakehead::box(snakehead::str("Tuesday")), snakehead::box(snakehead::str("Wednesday")),
-            snakehead::box(snakehead::str("Thursday")), snakehead::box(snakehead::str("Friday")),
-            snakehead::box(snakehead::str("Saturday")),
-            snakehead::box(snakehead::str("Sunday"))}))));
-    ::snk::calendar::day_abbr = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<Names_>(),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("Mon")),
-            snakehead::box(snakehead::str("Tue")), snakehead::box(snakehead::str("Wed")),
-            snakehead::box(snakehead::str("Thu")), snakehead::box(snakehead::str("Fri")),
-            snakehead::box(snakehead::str("Sat")), snakehead::box(snakehead::str("Sun"))}))));
+    calendar::day_name = py::stored_global<Any>(
+            py::box(py::init(py::make<Names_>(),
+            py::box(list<Any>{py::box(str("Monday")), py::box(str("Tuesday")),
+            py::box(str("Wednesday")), py::box(str("Thursday")), py::box(str("Friday")),
+            py::box(str("Saturday")), py::box(str("Sunday"))}))));
+    calendar::day_abbr = py::stored_global<Any>(
+            py::box(py::init(py::make<Names_>(),
+            py::box(list<Any>{py::box(str("Mon")), py::box(str("Tue")), py::box(str("Wed")),
+            py::box(str("Thu")), py::box(str("Fri")), py::box(str("Sat")), py::box(str("Sun"))}))));
 
-    ::snk::calendar::month_name = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<Names_>(),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")),
-            snakehead::box(snakehead::str("January")), snakehead::box(snakehead::str("February")),
-            snakehead::box(snakehead::str("March")), snakehead::box(snakehead::str("April")),
-            snakehead::box(snakehead::str("May")), snakehead::box(snakehead::str("June")),
-            snakehead::box(snakehead::str("July")), snakehead::box(snakehead::str("August")),
-            snakehead::box(snakehead::str("September")), snakehead::box(snakehead::str("October")),
-            snakehead::box(snakehead::str("November")),
-            snakehead::box(snakehead::str("December"))}))));
-    ::snk::calendar::month_abbr = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<Names_>(),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")),
-            snakehead::box(snakehead::str("Jan")), snakehead::box(snakehead::str("Feb")),
-            snakehead::box(snakehead::str("Mar")), snakehead::box(snakehead::str("Apr")),
-            snakehead::box(snakehead::str("May")), snakehead::box(snakehead::str("Jun")),
-            snakehead::box(snakehead::str("Jul")), snakehead::box(snakehead::str("Aug")),
-            snakehead::box(snakehead::str("Sep")), snakehead::box(snakehead::str("Oct")),
-            snakehead::box(snakehead::str("Nov")), snakehead::box(snakehead::str("Dec"))}))));
+    calendar::month_name = py::stored_global<Any>(
+            py::box(py::init(py::make<Names_>(),
+            py::box(list<Any>{py::box(str("")), py::box(str("January")), py::box(str("February")),
+            py::box(str("March")), py::box(str("April")), py::box(str("May")), py::box(str("June")),
+            py::box(str("July")), py::box(str("August")), py::box(str("September")),
+            py::box(str("October")), py::box(str("November")), py::box(str("December"))}))));
+    calendar::month_abbr = py::stored_global<Any>(
+            py::box(py::init(py::make<Names_>(),
+            py::box(list<Any>{py::box(str("")), py::box(str("Jan")), py::box(str("Feb")),
+            py::box(str("Mar")), py::box(str("Apr")), py::box(str("May")), py::box(str("Jun")),
+            py::box(str("Jul")), py::box(str("Aug")), py::box(str("Sep")), py::box(str("Oct")),
+            py::box(str("Nov")), py::box(str("Dec"))}))));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("mon")),
-            snakehead::box(snakehead::str("tue")), snakehead::box(snakehead::str("wed")),
-            snakehead::box(snakehead::str("thu")), snakehead::box(snakehead::str("fri")),
-            snakehead::box(snakehead::str("sat")), snakehead::box(snakehead::str("sun"))}));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses =
+            py::stored_global<Any>(py::box(
+            list<Any>{py::box(str("mon")), py::box(str("tue")), py::box(str("wed")),
+            py::box(str("thu")), py::box(str("fri")), py::box(str("sat")), py::box(str("sun"))}));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head =
-            snakehead::stored_global<snakehead::Any>(
-            ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head =
+            py::stored_global<Any>(calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("noday")));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday =
+            py::stored_global<Any>(py::box(str("noday")));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head =
+            py::stored_global<Any>(py::box(str("month")));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("month")));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month =
+            py::stored_global<Any>(py::box(str("month")));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head =
+            py::stored_global<Any>(py::box(str("year")));
 
-    ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
+    calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year =
+            py::stored_global<Any>(py::box(str("year")));
 
-    ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<TextCalendar>(), 0)));
+    calendar::c = py::stored_global<Any>(py::box(py::init(py::make<TextCalendar>(), 0)));
 
-    ::snk::calendar::snk_h_default_formatZd_colwidth =
-            snakehead::stored_global<snakehead::Int>(_colwidth);
+    calendar::snk_h_default_formatZd_colwidth = py::stored_global<Int>(_colwidth);
 
-    ::snk::calendar::snk_h_default_formatZd_spacing =
-            snakehead::stored_global<snakehead::Int>(_spacing);
+    calendar::snk_h_default_formatZd_spacing = py::stored_global<Int>(_spacing);
 
-    ::snk::calendar::snk_h_default_formatstringZd_colwidth =
-            snakehead::stored_global<snakehead::Int>(_colwidth);
+    calendar::snk_h_default_formatstringZd_colwidth = py::stored_global<Int>(_colwidth);
 
-    ::snk::calendar::snk_h_default_formatstringZd_spacing =
-            snakehead::stored_global<snakehead::Int>(_spacing);
+    calendar::snk_h_default_formatstringZd_spacing = py::stored_global<Int>(_spacing);
 
-    ::snk::calendar::EPOCH = 1970;
-    ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::Int(719163)));
+    calendar::EPOCH = 1970;
+    calendar::EPOCH_ORD_ = py::stored_global<Any>(py::box(Int(719163)));
 }
 
 // The module's initialisation (../../stdlib/calendar.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void IllegalMonthError::trace_fields(snakehead::Tracer& t) const
+void IllegalMonthError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->month);
+    py::trace(t, this->month);
 }
 
-const snakehead::GcType IllegalMonthError::gc_type{sizeof(IllegalMonthError),
-        &snakehead::trace_object<IllegalMonthError>, nullptr, false, 0,
-        &IllegalMonthError::descriptor};
-const snakehead::Descriptor IllegalMonthError::descriptor{"calendar.IllegalMonthError",
-        &snakehead::ValueError::descriptor, &IllegalMonthError::gc_type, "calendar",
-        snakehead::type_id("calendar", "IllegalMonthError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<IllegalMonthError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
-        snakehead::ValueError>};
+const py::GcType IllegalMonthError::gc_type{sizeof(IllegalMonthError),
+        &py::trace_object<IllegalMonthError>, nullptr, false, 0, &IllegalMonthError::descriptor};
+const py::Descriptor IllegalMonthError::descriptor{"calendar.IllegalMonthError",
+        &ValueError::descriptor, &IllegalMonthError::gc_type, "calendar",
+        py::type_id("calendar", "IllegalMonthError"), py::Kind::Class, 0,
+        py::object_offset_of<IllegalMonthError>, 3,
+        py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalMonthError_str_registered_ =
-        snakehead::register_exception_str(&IllegalMonthError::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str {
-         return static_cast<IllegalMonthError*>(e)->str_(); });
+        py::register_exception_str(&IllegalMonthError::descriptor,
+        [](BaseException* e) -> str { return static_cast<IllegalMonthError*>(e)->str_(); });
 
-void IllegalWeekdayError::trace_fields(snakehead::Tracer& t) const
+void IllegalWeekdayError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->weekday);
+    py::trace(t, this->weekday);
 }
 
-const snakehead::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
-        &snakehead::trace_object<IllegalWeekdayError>, nullptr, false, 0,
+const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
+        &py::trace_object<IllegalWeekdayError>, nullptr, false, 0,
         &IllegalWeekdayError::descriptor};
-const snakehead::Descriptor IllegalWeekdayError::descriptor{"calendar.IllegalWeekdayError",
-        &snakehead::ValueError::descriptor, &IllegalWeekdayError::gc_type, "calendar",
-        snakehead::type_id("calendar", "IllegalWeekdayError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<IllegalWeekdayError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
-        snakehead::ValueError>};
+const py::Descriptor IllegalWeekdayError::descriptor{"calendar.IllegalWeekdayError",
+        &ValueError::descriptor, &IllegalWeekdayError::gc_type, "calendar",
+        py::type_id("calendar", "IllegalWeekdayError"), py::Kind::Class, 0,
+        py::object_offset_of<IllegalWeekdayError>, 3,
+        py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalWeekdayError_str_registered_ =
-        snakehead::register_exception_str(&IllegalWeekdayError::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str {
-         return static_cast<IllegalWeekdayError*>(e)->str_(); });
+        py::register_exception_str(&IllegalWeekdayError::descriptor,
+        [](BaseException* e) -> str { return static_cast<IllegalWeekdayError*>(e)->str_(); });
 
-void Names_::trace_fields(snakehead::Tracer& t) const
+void Names_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_names);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->_names);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Names_::gc_type{sizeof(Names_), &snakehead::trace_object<Names_>, nullptr,
-        false, 0, &Names_::descriptor};
-const snakehead::Descriptor Names_::descriptor{"calendar._Names", nullptr, &Names_::gc_type,
-        "calendar", snakehead::type_id("calendar", "_Names"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Names_>};
+const py::GcType Names_::gc_type{sizeof(Names_), &py::trace_object<Names_>, nullptr, false, 0,
+        &Names_::descriptor};
+const py::Descriptor Names_::descriptor{"calendar._Names", nullptr, &Names_::gc_type, "calendar",
+        py::type_id("calendar", "_Names"), py::Kind::Class, 0, py::object_offset_of<Names_>};
 
-void Calendar::trace_fields(snakehead::Tracer& t) const
+void Calendar::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->firstweekday);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->firstweekday);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Calendar::gc_type{sizeof(Calendar), &snakehead::trace_object<Calendar>,
-        nullptr, false, 0, &Calendar::descriptor};
-const snakehead::Descriptor Calendar::descriptor{"calendar.Calendar", nullptr, &Calendar::gc_type,
-        "calendar", snakehead::type_id("calendar", "Calendar"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Calendar>};
+const py::GcType Calendar::gc_type{sizeof(Calendar), &py::trace_object<Calendar>, nullptr, false, 0,
+        &Calendar::descriptor};
+const py::Descriptor Calendar::descriptor{"calendar.Calendar", nullptr, &Calendar::gc_type,
+        "calendar", py::type_id("calendar", "Calendar"), py::Kind::Class, 0,
+        py::object_offset_of<Calendar>};
 
-void _genexpr_435_20_closure_0::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_435_20_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->colwidth);
+    py::trace(t, this->colwidth);
 }
 
-void _genexpr_439_22_closure_2::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_439_22_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->header);
+    py::trace(t, this->header);
 }
 
-void TextCalendar::trace_fields(snakehead::Tracer& t) const
+void TextCalendar::trace_fields(py::Tracer& t) const
 {
     Calendar::trace_fields(t);
 }
 
-const snakehead::GcType TextCalendar::gc_type{sizeof(TextCalendar),
-        &snakehead::trace_object<TextCalendar>, Calendar::gc_type.finalize, false, 0,
-        &TextCalendar::descriptor};
-const snakehead::Descriptor TextCalendar::descriptor{"calendar.TextCalendar", &Calendar::descriptor,
-        &TextCalendar::gc_type, "calendar", snakehead::type_id("calendar", "TextCalendar"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<TextCalendar>, 1,
-        snakehead::ancestors<Calendar>};
+const py::GcType TextCalendar::gc_type{sizeof(TextCalendar), &py::trace_object<TextCalendar>,
+        Calendar::gc_type.finalize, false, 0, &TextCalendar::descriptor};
+const py::Descriptor TextCalendar::descriptor{"calendar.TextCalendar", &Calendar::descriptor,
+        &TextCalendar::gc_type, "calendar", py::type_id("calendar", "TextCalendar"),
+        py::Kind::Class, 0, py::object_offset_of<TextCalendar>, 1, py::ancestors<Calendar>};
 
-void HTMLCalendar::trace_fields(snakehead::Tracer& t) const
+void HTMLCalendar::trace_fields(py::Tracer& t) const
 {
     Calendar::trace_fields(t);
 }
 
-const snakehead::GcType HTMLCalendar::gc_type{sizeof(HTMLCalendar),
-        &snakehead::trace_object<HTMLCalendar>, Calendar::gc_type.finalize, false, 0,
-        &HTMLCalendar::descriptor};
-const snakehead::Descriptor HTMLCalendar::descriptor{"calendar.HTMLCalendar", &Calendar::descriptor,
-        &HTMLCalendar::gc_type, "calendar", snakehead::type_id("calendar", "HTMLCalendar"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<HTMLCalendar>, 1,
-        snakehead::ancestors<Calendar>};
+const py::GcType HTMLCalendar::gc_type{sizeof(HTMLCalendar), &py::trace_object<HTMLCalendar>,
+        Calendar::gc_type.finalize, false, 0, &HTMLCalendar::descriptor};
+const py::Descriptor HTMLCalendar::descriptor{"calendar.HTMLCalendar", &Calendar::descriptor,
+        &HTMLCalendar::gc_type, "calendar", py::type_id("calendar", "HTMLCalendar"),
+        py::Kind::Class, 0, py::object_offset_of<HTMLCalendar>, 1, py::ancestors<Calendar>};
 
-void Calendar_iterweekdays::trace_fields(snakehead::Tracer& t) const
+void Calendar_iterweekdays::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->_dyn_i_221_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->i);
+    py::trace(t, this->_dyn_i_221_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType Calendar_iterweekdays::gc_type{sizeof(Calendar_iterweekdays),
-        &snakehead::trace_object<Calendar_iterweekdays>, nullptr, true, 0,
+const py::GcType Calendar_iterweekdays::gc_type{sizeof(Calendar_iterweekdays),
+        &py::trace_object<Calendar_iterweekdays>, nullptr, true, 0,
         &Calendar_iterweekdays::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<Calendar_iterweekdays>};
-const snakehead::Descriptor Calendar_iterweekdays::descriptor{"Calendar_iterweekdays", nullptr,
-        &Calendar_iterweekdays::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Calendar_iterweekdays>};
+        &py::keep_suspended<Calendar_iterweekdays>};
+const py::Descriptor Calendar_iterweekdays::descriptor{"Calendar_iterweekdays", nullptr,
+        &Calendar_iterweekdays::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Calendar_iterweekdays>};
 
-void Calendar_itermonthdays3::trace_fields(snakehead::Tracer& t) const
+void Calendar_itermonthdays3::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->month);
-    snakehead::trace(t, this->day1);
-    snakehead::trace(t, this->ndays);
-    snakehead::trace(t, this->days_before);
-    snakehead::trace(t, this->days_after);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->m);
-    snakehead::trace(t, this->end);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->_dyn_d_269_8);
-    snakehead::trace(t, this->_dyn_d_271_8);
-    snakehead::trace(t, this->_dyn_d_274_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->monthrange_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->tmp_12);
-    snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->_prevmonth_1);
-    snakehead::trace(t, this->values_2);
-    snakehead::trace(t, this->_monthlen_1);
-    snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->tmp_15);
-    snakehead::trace(t, this->tmp_16);
-    snakehead::trace(t, this->tmp_17);
-    snakehead::trace(t, this->_dyn_d_269_8_from_1);
-    snakehead::trace(t, this->tmp_18);
-    snakehead::trace(t, this->tmp_19);
-    snakehead::trace(t, this->_dyn_d_269_8_to_1);
-    snakehead::trace(t, this->_dyn_d_269_8_range_1);
-    snakehead::trace(t, this->_dyn_d_271_8_from_1);
-    snakehead::trace(t, this->tmp_20);
-    snakehead::trace(t, this->tmp_21);
-    snakehead::trace(t, this->tmp_22);
-    snakehead::trace(t, this->_dyn_d_271_8_to_1);
-    snakehead::trace(t, this->_dyn_d_271_8_range_1);
-    snakehead::trace(t, this->_nextmonth_1);
-    snakehead::trace(t, this->values_3);
-    snakehead::trace(t, this->_dyn_d_274_8_from_1);
-    snakehead::trace(t, this->tmp_23);
-    snakehead::trace(t, this->tmp_24);
-    snakehead::trace(t, this->tmp_25);
-    snakehead::trace(t, this->_dyn_d_274_8_to_1);
-    snakehead::trace(t, this->_dyn_d_274_8_range_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->year);
+    py::trace(t, this->month);
+    py::trace(t, this->day1);
+    py::trace(t, this->ndays);
+    py::trace(t, this->days_before);
+    py::trace(t, this->days_after);
+    py::trace(t, this->y);
+    py::trace(t, this->m);
+    py::trace(t, this->end);
+    py::trace(t, this->d);
+    py::trace(t, this->_dyn_d_269_8);
+    py::trace(t, this->_dyn_d_271_8);
+    py::trace(t, this->_dyn_d_274_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->monthrange_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->_prevmonth_1);
+    py::trace(t, this->values_2);
+    py::trace(t, this->_monthlen_1);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->_dyn_d_269_8_from_1);
+    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_19);
+    py::trace(t, this->_dyn_d_269_8_to_1);
+    py::trace(t, this->_dyn_d_269_8_range_1);
+    py::trace(t, this->_dyn_d_271_8_from_1);
+    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_21);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->_dyn_d_271_8_to_1);
+    py::trace(t, this->_dyn_d_271_8_range_1);
+    py::trace(t, this->_nextmonth_1);
+    py::trace(t, this->values_3);
+    py::trace(t, this->_dyn_d_274_8_from_1);
+    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_24);
+    py::trace(t, this->tmp_25);
+    py::trace(t, this->_dyn_d_274_8_to_1);
+    py::trace(t, this->_dyn_d_274_8_range_1);
 }
 
 SNK_GENERATOR_TABLES(Calendar_itermonthdays3, "Calendar_itermonthdays3");
 
-void Calendar_itermonthdates::trace_fields(snakehead::Tracer& t) const
+void Calendar_itermonthdates::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<::snk::datetime::snk_h_type_date*, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->month);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->m);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->snk_h_item230_12);
-    snakehead::trace(t, this->_dyn_y_230_8);
-    snakehead::trace(t, this->_dyn_m_230_8);
-    snakehead::trace(t, this->_dyn_d_230_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->Calendar_itermonthdays3_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->date_1);
+    Generator<::snk::datetime::snk_h_type_date*, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->year);
+    py::trace(t, this->month);
+    py::trace(t, this->y);
+    py::trace(t, this->m);
+    py::trace(t, this->d);
+    py::trace(t, this->snk_h_item230_12);
+    py::trace(t, this->_dyn_y_230_8);
+    py::trace(t, this->_dyn_m_230_8);
+    py::trace(t, this->_dyn_d_230_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->Calendar_itermonthdays3_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->date_1);
 }
 
 SNK_GENERATOR_TABLES(Calendar_itermonthdates, "Calendar_itermonthdates");
 
-void Calendar_itermonthdays::trace_fields(snakehead::Tracer& t) const
+void Calendar_itermonthdays::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->month);
-    snakehead::trace(t, this->day1);
-    snakehead::trace(t, this->ndays);
-    snakehead::trace(t, this->days_before);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->days_after);
-    snakehead::trace(t, this->_dyn_i_244_8);
-    snakehead::trace(t, this->_dyn_from_246_8);
-    snakehead::trace(t, this->_dyn_i_248_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->monthrange_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->_dyn_i_244_8_from_1);
-    snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->_dyn_i_244_8_to_1);
-    snakehead::trace(t, this->_dyn_i_244_8_range_1);
-    snakehead::trace(t, this->_dyn_from_246_8_from_1);
-    snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->tmp_12);
-    snakehead::trace(t, this->_dyn_from_246_8_to_1);
-    snakehead::trace(t, this->_dyn_from_246_8_range_1);
-    snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->tmp_15);
-    snakehead::trace(t, this->_dyn_i_248_8_from_1);
-    snakehead::trace(t, this->tmp_16);
-    snakehead::trace(t, this->tmp_17);
-    snakehead::trace(t, this->_dyn_i_248_8_to_1);
-    snakehead::trace(t, this->_dyn_i_248_8_range_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->year);
+    py::trace(t, this->month);
+    py::trace(t, this->day1);
+    py::trace(t, this->ndays);
+    py::trace(t, this->days_before);
+    py::trace(t, this->i);
+    py::trace(t, this->days_after);
+    py::trace(t, this->_dyn_i_244_8);
+    py::trace(t, this->_dyn_from_246_8);
+    py::trace(t, this->_dyn_i_248_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->monthrange_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->_dyn_i_244_8_from_1);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->_dyn_i_244_8_to_1);
+    py::trace(t, this->_dyn_i_244_8_range_1);
+    py::trace(t, this->_dyn_from_246_8_from_1);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->_dyn_from_246_8_to_1);
+    py::trace(t, this->_dyn_from_246_8_range_1);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
+    py::trace(t, this->_dyn_i_248_8_from_1);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->_dyn_i_248_8_to_1);
+    py::trace(t, this->_dyn_i_248_8_range_1);
 }
 
 SNK_GENERATOR_TABLES(Calendar_itermonthdays, "Calendar_itermonthdays");
 
-void Calendar_itermonthdays2::trace_fields(snakehead::Tracer& t) const
+void Calendar_itermonthdays2::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->month);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->snk_h_item256_12);
-    snakehead::trace(t, this->_dyn_i_256_8);
-    snakehead::trace(t, this->_dyn_d_256_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->itermonthdays_1);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->year);
+    py::trace(t, this->month);
+    py::trace(t, this->i);
+    py::trace(t, this->d);
+    py::trace(t, this->snk_h_item256_12);
+    py::trace(t, this->_dyn_i_256_8);
+    py::trace(t, this->_dyn_d_256_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->itermonthdays_1);
+    py::trace(t, this->snk_u);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType Calendar_itermonthdays2::gc_type{sizeof(Calendar_itermonthdays2),
-        &snakehead::trace_object<Calendar_itermonthdays2>, nullptr, true, 0,
+const py::GcType Calendar_itermonthdays2::gc_type{sizeof(Calendar_itermonthdays2),
+        &py::trace_object<Calendar_itermonthdays2>, nullptr, true, 0,
         &Calendar_itermonthdays2::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<Calendar_itermonthdays2>};
-const snakehead::Descriptor Calendar_itermonthdays2::descriptor{"Calendar_itermonthdays2", nullptr,
-        &Calendar_itermonthdays2::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Calendar_itermonthdays2>};
+        &py::keep_suspended<Calendar_itermonthdays2>};
+const py::Descriptor Calendar_itermonthdays2::descriptor{"Calendar_itermonthdays2", nullptr,
+        &Calendar_itermonthdays2::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Calendar_itermonthdays2>};
 
-void Calendar_itermonthdays4::trace_fields(snakehead::Tracer& t) const
+void Calendar_itermonthdays4::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->year);
-    snakehead::trace(t, this->month);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->m);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->snk_h_count282_28);
-    snakehead::trace(t, this->snk_h_counted282_28);
-    snakehead::trace(t, this->snk_h_unpacked282_12_0);
-    snakehead::trace(t, this->snk_h_unpacked282_15_1);
-    snakehead::trace(t, this->_dyn_i_282_8);
-    snakehead::trace(t, this->_dyn_y_282_8);
-    snakehead::trace(t, this->_dyn_m_282_8);
-    snakehead::trace(t, this->_dyn_d_282_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->Calendar_itermonthdays3_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->values_2);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->year);
+    py::trace(t, this->month);
+    py::trace(t, this->i);
+    py::trace(t, this->y);
+    py::trace(t, this->m);
+    py::trace(t, this->d);
+    py::trace(t, this->snk_h_count282_28);
+    py::trace(t, this->snk_h_counted282_28);
+    py::trace(t, this->snk_h_unpacked282_12_0);
+    py::trace(t, this->snk_h_unpacked282_15_1);
+    py::trace(t, this->_dyn_i_282_8);
+    py::trace(t, this->_dyn_y_282_8);
+    py::trace(t, this->_dyn_m_282_8);
+    py::trace(t, this->_dyn_d_282_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->Calendar_itermonthdays3_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->values_2);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
 }
 
 SNK_GENERATOR_TABLES(Calendar_itermonthdays4, "Calendar_itermonthdays4");
 
-void _genexpr_435_20_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_435_20_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_colwidth);
-    snakehead::trace(t, this->_gen_self);
-    snakehead::trace(t, this->theyear);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_colwidth);
+    py::trace(t, this->_gen_self);
+    py::trace(t, this->theyear);
+    py::trace(t, this->k);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->snk_u);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_435_20_gen::gc_type{sizeof(_genexpr_435_20_gen),
-        &snakehead::trace_object<_genexpr_435_20_gen>, nullptr, true, 0,
-        &_genexpr_435_20_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_435_20_gen>};
-const snakehead::Descriptor _genexpr_435_20_gen::descriptor{"_genexpr_435_20_gen", nullptr,
-        &_genexpr_435_20_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_435_20_gen>};
+const py::GcType _genexpr_435_20_gen::gc_type{sizeof(_genexpr_435_20_gen),
+        &py::trace_object<_genexpr_435_20_gen>, nullptr, true, 0, &_genexpr_435_20_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_435_20_gen>};
+const py::Descriptor _genexpr_435_20_gen::descriptor{"_genexpr_435_20_gen", nullptr,
+        &_genexpr_435_20_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_435_20_gen>};
 
-void _genexpr_439_22_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_439_22_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_header);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_header);
+    py::trace(t, this->k);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_439_22_gen::gc_type{sizeof(_genexpr_439_22_gen),
-        &snakehead::trace_object<_genexpr_439_22_gen>, nullptr, true, 0,
-        &_genexpr_439_22_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_439_22_gen>};
-const snakehead::Descriptor _genexpr_439_22_gen::descriptor{"_genexpr_439_22_gen", nullptr,
-        &_genexpr_439_22_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_439_22_gen>};
+const py::GcType _genexpr_439_22_gen::gc_type{sizeof(_genexpr_439_22_gen),
+        &py::trace_object<_genexpr_439_22_gen>, nullptr, true, 0, &_genexpr_439_22_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_439_22_gen>};
+const py::Descriptor _genexpr_439_22_gen::descriptor{"_genexpr_439_22_gen", nullptr,
+        &_genexpr_439_22_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_439_22_gen>};
 
 }  // namespace snk::calendar

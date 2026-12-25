@@ -37,37 +37,37 @@ namespace snk::os::path {
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
-        snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>> p)
+SNK_SMALL str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
+        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), a, p);
+    SNK_ROOTS_IN(py::ctx(), a, p);
 
-    return snakehead::load_global(::snk::snakehead_osbase::on_windows) ? ::snk::ntpath::join(a, p)
+    return py::load_global(::snk::snakehead_osbase::on_windows) ? ::snk::ntpath::join(a, p)
             : ::snk::posixpath::join(a, p);
 }
 
 // L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), p);
+    SNK_ROOTS_IN(py::ctx(), p);
 
-    return snakehead::load_global(::snk::snakehead_osbase::on_windows) ? ::snk::ntpath::basename(p)
+    return py::load_global(::snk::snakehead_osbase::on_windows) ? ::snk::ntpath::basename(p)
             : ::snk::posixpath::basename(p);
 }
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L97: return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
-    snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), p, value_1);
-    if (snakehead::load_global(::snk::snakehead_osbase::on_windows)) {
+    str value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
+    if (py::load_global(::snk::snakehead_osbase::on_windows)) {
         value_1 = ::snk::ntpath::dirname(p);  SNK_KEEP(value_1);
     } else {
-        snakehead::str dirname_1 = ::snk::posixpath::dirname(p);  SNK_CHECK(97);
+        str dirname_1 = ::snk::posixpath::dirname(p);  SNK_CHECK(97);
         value_1 = dirname_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -76,28 +76,26 @@ SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*,
 // L105: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
-SNK_SMALL snakehead::str expanduser(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+SNK_SMALL str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), path);
+    SNK_ROOTS_IN(py::ctx(), path);
 
-    return snakehead::load_global(::snk::snakehead_osbase::on_windows)
-            ? ::snk::ntpath::expanduser(path) : ::snk::posixpath::expanduser(path);
+    return py::load_global(::snk::snakehead_osbase::on_windows) ? ::snk::ntpath::expanduser(path)
+            : ::snk::posixpath::expanduser(path);
 }
 
 // L111: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
-SNK_SMALL snakehead::str expandvars(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+SNK_SMALL str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     // L114: return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
-    snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), path, value_1);
-    if (snakehead::load_global(::snk::snakehead_osbase::on_windows)) {
-        snakehead::str expandvars_1 = ::snk::ntpath::expandvars(path);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), path, value_1);
+    if (py::load_global(::snk::snakehead_osbase::on_windows)) {
+        str expandvars_1 = ::snk::ntpath::expandvars(path);
         value_1 = expandvars_1;  SNK_KEEP(value_1);
     } else {
-        snakehead::str expandvars_2 = ::snk::posixpath::expandvars(path);
+        str expandvars_2 = ::snk::posixpath::expandvars(path);
         value_1 = expandvars_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -105,17 +103,17 @@ SNK_SMALL snakehead::str expandvars(
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L124: return ntpath.abspath(path) if on_windows else posixpath.abspath(path)
-    snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), path, value_1);
-    if (snakehead::load_global(::snk::snakehead_osbase::on_windows)) {
-        snakehead::str abspath_1 = ::snk::ntpath::abspath(path);  SNK_CHECK(124);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), path, value_1);
+    if (py::load_global(::snk::snakehead_osbase::on_windows)) {
+        str abspath_1 = ::snk::ntpath::abspath(path);  SNK_CHECK(124);
         value_1 = abspath_1;  SNK_KEEP(value_1);
     } else {
-        snakehead::str abspath_2 = ::snk::posixpath::abspath(path);  SNK_CHECK(124);
+        str abspath_2 = ::snk::posixpath::abspath(path);  SNK_CHECK(124);
         value_1 = abspath_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -132,48 +130,41 @@ void snk_h_top()
     ::snk::posixpath::snk_h_init();  SNK_CHECK(14);
     ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(31);
 
-    snakehead::store_global(::snk::os::path::curdir, snakehead::stored_global<snakehead::str>("."));
-    snakehead::store_global(::snk::os::path::pardir,
-            snakehead::stored_global<snakehead::str>(".."));
-    snakehead::store_global(::snk::os::path::extsep, snakehead::stored_global<snakehead::str>("."));
-    snakehead::store_global(::snk::os::path::sep,
-            snakehead::stored_global<snakehead::str>(
-            snakehead::load_global(::snk::snakehead_osbase::on_windows) ? snakehead::str("\\")
-            : snakehead::str("/")));
-    snakehead::store_global(::snk::os::path::pathsep,
-            snakehead::stored_global<snakehead::str>(
-            snakehead::load_global(::snk::snakehead_osbase::on_windows) ? snakehead::str(";")
-            : snakehead::str(":")));
-    snakehead::store_global(::snk::os::path::defpath,
-            snakehead::stored_global<snakehead::str>(
-            snakehead::load_global(::snk::snakehead_osbase::on_windows)
-            ? snakehead::str(".;C:\\bin") : snakehead::str("/bin:/usr/bin")));
-    snakehead::store_global(::snk::os::path::altsep,
-            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
-            snakehead::load_global(::snk::snakehead_osbase::on_windows)
-            ? snakehead::Optional<snakehead::str>{snakehead::some, "/"}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing}));
-    snakehead::store_global(::snk::os::path::devnull,
-            snakehead::stored_global<snakehead::str>(
-            snakehead::load_global(::snk::snakehead_osbase::on_windows) ? snakehead::str("nul")
-            : snakehead::str("/dev/null")));
+    py::store_global(path::curdir, py::stored_global<str>("."));
+    py::store_global(path::pardir, py::stored_global<str>(".."));
+    py::store_global(path::extsep, py::stored_global<str>("."));
+    py::store_global(path::sep,
+            py::stored_global<str>(py::load_global(::snk::snakehead_osbase::on_windows) ? str("\\")
+            : str("/")));
+    py::store_global(path::pathsep,
+            py::stored_global<str>(py::load_global(::snk::snakehead_osbase::on_windows) ? str(";")
+            : str(":")));
+    py::store_global(path::defpath,
+            py::stored_global<str>(py::load_global(::snk::snakehead_osbase::on_windows)
+            ? str(".;C:\\bin") : str("/bin:/usr/bin")));
+    py::store_global(path::altsep,
+            py::stored_global<Optional<str>>(py::load_global(::snk::snakehead_osbase::on_windows)
+            ? Optional<str>{py::some, "/"} : Optional<str>{py::nothing}));
+    py::store_global(path::devnull,
+            py::stored_global<str>(py::load_global(::snk::snakehead_osbase::on_windows) ? str("nul")
+            : str("/dev/null")));
 }
 
 // The module's initialisation (../../stdlib/os/path.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 }  // namespace snk::os::path

@@ -48,14 +48,15 @@ import io;
 
 namespace snk::mimetypes {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
 
 }  // namespace snk::mimetypes
 
 export namespace snk::mimetypes {
 
 struct MimeTypes;
-void init(snakehead::Optional<snakehead::list<snakehead::str>> files);
+void init(Optional<list<str>> files);
 
 }  // namespace snk::mimetypes
 
@@ -71,14 +72,14 @@ struct MimeTypes;
 
 // L399: lambda p:
 struct lambda_closure_0 {
-    std::pair<snakehead::str, snakehead::str> operator()(snakehead::str p);
-    void trace_fields(snakehead::Tracer&) const;
+    std::pair<str, str> operator()(str p);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L407: lambda p:
 struct lambda_closure_1 {
-    std::pair<snakehead::str, snakehead::str> operator()(snakehead::str p);
-    void trace_fields(snakehead::Tracer&) const;
+    std::pair<str, str> operator()(str p);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L309: class MimeTypes:
@@ -87,63 +88,47 @@ struct lambda_closure_1 {
 // This datastore can handle information from mime.types-style files
 // and supports basic determination of MIME type from a filename or
 // URL, and can guess a reasonable extension given a MIME type.
-struct MimeTypes : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, snakehead::str> encodings_map{};
-    snakehead::dict<snakehead::str, snakehead::str> suffix_map{};
-    snakehead::list<snakehead::dict<snakehead::str, snakehead::str>> types_map{};
-    snakehead::list<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>> types_map_inv{
-            };
+struct MimeTypes : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<str, str> encodings_map{};
+    dict<str, str> suffix_map{};
+    list<dict<str, str>> types_map{};
+    list<dict<str, list<str>>> types_map_inv{};
 
-    void init_(snakehead::Optional<snakehead::list<snakehead::str>> filenames =
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+    void init_(Optional<list<str>> filenames = Optional<list<str>>{py::nothing},
             bool strict = true);
 
-    void add_type(snakehead::str type_, snakehead::str ext, bool strict = true);
+    void add_type(str type_, str ext, bool strict = true);
 
-    std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>> guess_type(
-            snakehead::str url, bool strict = true);
+    std::pair<Optional<str>, Optional<str>> guess_type(str url, bool strict = true);
 
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> guess_file_type(snakehead::str path,
-            bool strict = true);
+    std::pair<Optional<str>, Optional<str>> guess_file_type(str path, bool strict = true);
 
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> _guess_file_type(snakehead::str path, bool strict,
-            snakehead::fn<std::pair<snakehead::str, snakehead::str>(snakehead::str)> splitext);
+    std::pair<Optional<str>, Optional<str>> _guess_file_type(str path, bool strict,
+            fn<std::pair<str, str>(str)> splitext);
 
-    snakehead::list<snakehead::str> guess_all_extensions(snakehead::str type_, bool strict = true);
+    list<str> guess_all_extensions(str type_, bool strict = true);
 
-    SNK_SMALL snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_,
-            bool strict = true);
+    SNK_SMALL Optional<str> guess_extension(str type_, bool strict = true);
 
-    void read(snakehead::str filename, bool strict = true);
+    void read(str filename, bool strict = true);
 
     void readfp(::snk::io::TextIOBase* fp, bool strict = true);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> knownfiles =
-        snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> knownfiles = list<str>::of_object(nullptr);
 inline bool inited{};
-inline snakehead::dict<snakehead::str, snakehead::str> _suffix_map_default =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> suffix_map =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> _encodings_map_default =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> encodings_map =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> _types_map_default =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> types_map =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> _common_types_default =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> common_types =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
+inline dict<str, str> _suffix_map_default = dict<str, str>::of_object(nullptr);
+inline dict<str, str> suffix_map = dict<str, str>::of_object(nullptr);
+inline dict<str, str> _encodings_map_default = dict<str, str>::of_object(nullptr);
+inline dict<str, str> encodings_map = dict<str, str>::of_object(nullptr);
+inline dict<str, str> _types_map_default = dict<str, str>::of_object(nullptr);
+inline dict<str, str> types_map = dict<str, str>::of_object(nullptr);
+inline dict<str, str> _common_types_default = dict<str, str>::of_object(nullptr);
+inline dict<str, str> common_types = dict<str, str>::of_object(nullptr);
 inline MimeTypes* _db{};
 
 // L503: def guess_type(url: str, strict: bool = True) -> tuple[str | None, str | None]:
@@ -163,16 +148,13 @@ inline MimeTypes* _db{};
 //
 // Optional 'strict' argument when false adds a bunch of commonly found, but
 // non-standard types.
-SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
-        snakehead::Optional<snakehead::str>> guess_type(snakehead::str url, bool strict = true);
+SNK_SMALL std::pair<Optional<str>, Optional<str>> guess_type(str url, bool strict = true);
 
 // L524: def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
 // Guess the type of a file based on its path.
 //
 // Similar to guess_type(), but takes file path instead of URL.
-SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
-        snakehead::Optional<snakehead::str>> guess_file_type(snakehead::str path,
-        bool strict = true);
+SNK_SMALL std::pair<Optional<str>, Optional<str>> guess_file_type(str path, bool strict = true);
 
 // L532: def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
 // Guess the extensions for a file based on its MIME type.
@@ -186,8 +168,7 @@ SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
 //
 // Optional 'strict' argument when false adds a bunch of commonly found,
 // but non-standard types.
-SNK_SMALL snakehead::list<snakehead::str> guess_all_extensions(snakehead::str type_,
-        bool strict = true);
+SNK_SMALL list<str> guess_all_extensions(str type_, bool strict = true);
 
 // L547: def guess_extension(type: str, strict: bool = True) -> str | None:
 // Guess the extension for a file based on its MIME type.
@@ -200,7 +181,7 @@ SNK_SMALL snakehead::list<snakehead::str> guess_all_extensions(snakehead::str ty
 //
 // Optional 'strict' argument when false adds a bunch of commonly found,
 // but non-standard types.
-snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_, bool strict = true);
+Optional<str> guess_extension(str type_, bool strict = true);
 
 // L561: def add_type(type: str, ext: str, strict: bool = True) -> None:
 // Add a mapping between a type and an extension.
@@ -213,11 +194,10 @@ snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_, bool s
 // If strict is true, information will be added to
 // list of standard types, else to the list of non-standard
 // types.
-SNK_SMALL void add_type(snakehead::str type_, snakehead::str ext, bool strict = true);
+SNK_SMALL void add_type(str type_, str ext, bool strict = true);
 
 // L576: def init(files: list[str] | None = None) -> None:
-void init(snakehead::Optional<snakehead::list<snakehead::str>> files =
-        snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
+void init(Optional<list<str>> files = Optional<list<str>>{py::nothing});
 
 }  // namespace snk::mimetypes
 
@@ -231,22 +211,21 @@ SNK_SMALL MimeTypes* _database();
 export namespace snk::mimetypes {
 
 // L611: def read_mime_types(file: str) -> dict[str, str] | None:
-snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> read_mime_types(
-        snakehead::str file);
+Optional<dict<str, str>> read_mime_types(str file);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, knownfiles);
-    snakehead::trace(snk_h_tracer, _suffix_map_default);
-    snakehead::trace(snk_h_tracer, suffix_map);
-    snakehead::trace(snk_h_tracer, _encodings_map_default);
-    snakehead::trace(snk_h_tracer, encodings_map);
-    snakehead::trace(snk_h_tracer, _types_map_default);
-    snakehead::trace(snk_h_tracer, types_map);
-    snakehead::trace(snk_h_tracer, _common_types_default);
-    snakehead::trace(snk_h_tracer, common_types);
-    snakehead::trace(snk_h_tracer, _db);
+    py::trace(tracer, knownfiles);
+    py::trace(tracer, _suffix_map_default);
+    py::trace(tracer, suffix_map);
+    py::trace(tracer, _encodings_map_default);
+    py::trace(tracer, encodings_map);
+    py::trace(tracer, _types_map_default);
+    py::trace(tracer, types_map);
+    py::trace(tracer, _common_types_default);
+    py::trace(tracer, common_types);
+    py::trace(tracer, _db);
 }
 
 // ../../stdlib/mimetypes.py's top, which the initialisation runs.

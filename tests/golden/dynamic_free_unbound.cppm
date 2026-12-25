@@ -12,35 +12,40 @@ export module dynamic_free_unbound;
 
 import snakehead;
 
-export namespace snk::dynamic_free_unbound {
+namespace snk::dynamic_free_unbound {
 
-inline constexpr const char* snk_file_ = "dynamic_free_unbound.py";
+namespace py = snakehead;
+using py::Any, py::Int;
+
+}  // namespace snk::dynamic_free_unbound
+
+export namespace snk::dynamic_free_unbound {
 
 // L3: def rd():
 struct rd_closure_0 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Any operator()();
+    py::Cell<Any>* e;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Any operator()();
+    py::Cell<Any>* e;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L2: def f(c):
-void f(snakehead::Int c);
+void f(Int c);
 
 // L27: def up():
 struct up_closure_2 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Any operator()();
+    py::Cell<Any>* e;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def g():
@@ -48,10 +53,10 @@ void g();
 
 // L51: def rd():
 struct rd_closure_3 {
-    snakehead::Cell<snakehead::Any>* e;
-    snakehead::Any operator()();
+    py::Cell<Any>* e;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def h():

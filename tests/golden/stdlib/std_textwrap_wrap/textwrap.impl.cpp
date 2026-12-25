@@ -33,60 +33,59 @@ import snakehead;
 
 namespace snk::textwrap {
 
+using py::ValueError, py::none;
+using py::operator*;
+
 // L144: def __init__(self, width: int = 70, initial_indent: str = "", subsequent_indent: str = "",
 //         expand_tabs: bool = True, replace_whitespace: bool = True, fix_sentence_endings: bool =
 //         False, break_long_words: bool = True, drop_whitespace: bool = True, break_on_hyphens:
 //         bool = True, tabsize: int = 8, *, max_lines: int | None = None, placeholder: str = "
 //         [...]") -> None:
-SNK_SMALL void TextWrapper::init_(snakehead::Int width, snakehead::str initial_indent,
-        snakehead::str subsequent_indent, bool expand_tabs, bool replace_whitespace,
-        bool fix_sentence_endings, bool break_long_words, bool drop_whitespace,
-        bool break_on_hyphens, snakehead::Int tabsize,
-        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
+SNK_SMALL void TextWrapper::init_(Int width, str initial_indent, str subsequent_indent,
+        bool expand_tabs, bool replace_whitespace, bool fix_sentence_endings, bool break_long_words,
+        bool drop_whitespace, bool break_on_hyphens, Int tabsize, Optional<Int> max_lines,
+        str placeholder)
 {
-    this->width = snakehead::stored<snakehead::Int>(this, width);
-    this->initial_indent = snakehead::stored<snakehead::str>(this, initial_indent);
-    this->subsequent_indent = snakehead::stored<snakehead::str>(this, subsequent_indent);
+    this->width = py::stored<Int>(this, width);
+    this->initial_indent = py::stored<str>(this, initial_indent);
+    this->subsequent_indent = py::stored<str>(this, subsequent_indent);
     this->expand_tabs = expand_tabs;
     this->replace_whitespace = replace_whitespace;
     this->fix_sentence_endings = fix_sentence_endings;
     this->break_long_words = break_long_words;
     this->drop_whitespace = drop_whitespace;
     this->break_on_hyphens = break_on_hyphens;
-    this->tabsize = snakehead::stored<snakehead::Int>(this, tabsize);
-    this->max_lines = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, max_lines);
-    this->placeholder = snakehead::stored<snakehead::str>(this, placeholder);
+    this->tabsize = py::stored<Int>(this, tabsize);
+    this->max_lines = py::stored<Optional<Int>>(this, max_lines);
+    this->placeholder = py::stored<str>(this, placeholder);
 }
 
 // L161: def _split(self, text: str) -> list[str]:
 // The text's chunks: words (broken after the hyphens of compound words if
 // break_on_hyphens is true), em-dashes and runs of whitespace.
-snakehead::list<snakehead::str> TextWrapper::_split(snakehead::str text)
+list<str> TextWrapper::_split(str text)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::str) c, (snakehead::list<snakehead::str>) chunks, (snakehead::Int) i,
-            (snakehead::Int) j);
+    SNK_LIB_FRAME(list<str>);
+    SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (str) c, (list<str>) chunks,
+            (Int) i, (Int) j);
 
-    if (expand_tabs) {
-        text = text.expandtabs(tabsize);  SNK_KEEP(text); SNK_CHECK(165);
+    if (this->expand_tabs) {
+        text = text.expandtabs(this->tabsize);  SNK_KEEP(text); SNK_CHECK(165);
     }
-    if (replace_whitespace) {
+    if (this->replace_whitespace) {
         {
-            auto&& snk_held_1 = snakehead::str("\t\n\013\014\r ").slice(0, -1).chars();
-                    SNK_KEEP(snk_held_1);
-            for (snakehead::str c : snk_held_1) {  SNK_KEEP(c);
+            auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
+            for (str c : held) {  SNK_KEEP(c);
                 text = text.replace(c, " ");  SNK_KEEP(text, c);
             }
         }
     }
-    snakehead::list<snakehead::str> chunks;  SNK_KEEP(chunks);
-    snakehead::Int i = 0;  SNK_KEEP(i);
-    std::int64_t n = snakehead::len(text).value();
-    bool hyphens = break_on_hyphens;
-    while (i < snakehead::small(n)) {
-        snakehead::Int j = ::snk::textwrap::_chunk_end(text, i, hyphens);
-                SNK_KEEP(j); SNK_CHECK(174);
+    list<str> chunks;  SNK_KEEP(chunks);
+    Int i = 0;  SNK_KEEP(i);
+    std::int64_t n = py::len(text).value();
+    bool hyphens = this->break_on_hyphens;
+    while (i < py::small(n)) {
+        Int j = textwrap::_chunk_end(text, i, hyphens);  SNK_KEEP(j); SNK_CHECK(174);
         chunks.append(text.slice(i, j));  SNK_KEEP(i, j);
         i = j;  SNK_KEEP(i);
     }
@@ -96,11 +95,11 @@ snakehead::list<snakehead::str> TextWrapper::_split(snakehead::str text)
 // L179: def _fix_sentence_endings(self, chunks: list[str]) -> None:
 // Two spaces after a chunk that ends a sentence (a lowercase letter, then one of
 // . ! ?, then perhaps a quote).
-void TextWrapper::_fix_sentence_endings(snakehead::list<snakehead::str> chunks)
+void TextWrapper::_fix_sentence_endings(list<str> chunks)
 {
-    std::int64_t i = 0;  SNK_ROOTS_IN(snakehead::ctx(), chunks, (snakehead::str) word);
-    while (i < snakehead::len(chunks).value() - 1) {
-        snakehead::str word = chunks.unchecked(i);  SNK_KEEP(word);
+    std::int64_t i = 0;  SNK_ROOTS_IN(py::ctx(), chunks, (str) word);
+    while (i < py::len(chunks).value() - 1) {
+        str word = chunks.unchecked(i);  SNK_KEEP(word);
         if (word.endswith("\"") || word.endswith("'")) {
             word = word.slice(0, -1);  SNK_KEEP(word);
         }
@@ -112,13 +111,13 @@ void TextWrapper::_fix_sentence_endings(snakehead::list<snakehead::str> chunks)
         //           i += 1
         bool and_1 = chunks.unchecked(i + 1) == " ";
         if (and_1) {
-            and_1 = snakehead::len(word) >= 2;
+            and_1 = py::len(word) >= 2;
         }
         if (and_1) {
-            and_1 = snakehead::text_has(".!?", word.code_at(-1));
+            and_1 = py::text_has(".!?", word.code_at(-1));
         }
         if (and_1) {
-            snakehead::str tmp_1 = word[-2];
+            str tmp_1 = word[-2];
             and_1 = "a" <= tmp_1 && tmp_1 <= "z";
         }
                 SNK_DROP(word);
@@ -135,147 +134,143 @@ void TextWrapper::_fix_sentence_endings(snakehead::list<snakehead::str> chunks)
 //         width: int) -> None:
 // Handle a chunk of text (most likely a word, not whitespace) that
 // is too long to fit in any line.
-void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chunks,
-        snakehead::list<snakehead::str> cur_line, snakehead::Int cur_len, snakehead::Int width)
+void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_line, Int cur_len,
+        Int width)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::Int space_left = width < 1 ? snakehead::Int(1) : width - cur_len;
-            SNK_ROOTS_IN(snakehead::ctx(), this, reversed_chunks, cur_line, space_left,
-                    (snakehead::Int) end, (snakehead::str) chunk, (snakehead::Int) hyphen,
-                    (snakehead::list<bool>) snk_h_comp_208_38,
-                    (snakehead::shadow::ErasedWide) snk_held_2);
-    if (break_long_words && space_left > 0) {
-        snakehead::Int end = space_left;  SNK_KEEP(end);
+    Int space_left = width < 1 ? Int(1) : width - cur_len;
+            SNK_ROOTS_IN(py::ctx(), this, reversed_chunks, cur_line, space_left, (Int) end,
+                    (str) chunk, (Int) hyphen, (list<bool>) comp_2, (py::shadow::ErasedWide) held);
+    if (this->break_long_words && space_left > 0) {
+        Int end = space_left;  SNK_KEEP(end);
         // L204: chunk = reversed_chunks[-1]
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(reversed_chunks.item(-1, item_1), 204);
-        snakehead::str chunk = item_1;  SNK_KEEP(chunk);
-        if (break_on_hyphens && snakehead::len(chunk) > space_left) {
-            snakehead::Int hyphen = chunk.rfind("-", 0, space_left);  SNK_KEEP(hyphen, space_left);
+        str chunk = item_1;  SNK_KEEP(chunk);
+        if (this->break_on_hyphens && py::len(chunk) > space_left) {
+            Int hyphen = chunk.rfind("-", 0, space_left);  SNK_KEEP(hyphen, space_left);
             // L208: if hyphen > 0 and any([c != "-" for c in chunk[:hyphen]]):
             //           end = hyphen + 1
             if (hyphen > 0) {
-                bool snk_h_comp_208_34 = false;
+                bool comp = false;
                 // L208: any([c != "-" for c in chunk[:hyphen]]):
-                snakehead::list<bool> snk_h_comp_208_38;  SNK_KEEP(snk_h_comp_208_38);
+                list<bool> comp_2;  SNK_KEEP(comp_2);
                 {
-                    auto&& snk_held_2 = chunk.slice(0, hyphen).chars();
-                            SNK_KEEP(snk_held_2, hyphen);
-                    for (snakehead::str snk_h_v_c_208_38 : snk_held_2) {
-                        snk_h_comp_208_38.append(snk_h_v_c_208_38 != "-");
+                    auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held, hyphen);
+                    for (str c : held) {
+                        comp_2.append(c != "-");
                     }
                 }
-                for (bool snk_h_elt_208_34 : snk_h_comp_208_38) {
-                    if (snk_h_elt_208_34) {
-                        snk_h_comp_208_34 = true;
+                for (bool elt : comp_2) {
+                    if (elt) {
+                        comp = true;
                         break;
                     }
                 }
-                        SNK_DROP(snk_h_comp_208_38);
-                if (snk_h_comp_208_34) {
-                    end = snakehead::small(hyphen.value() + 1);  SNK_KEEP(end);
+                        SNK_DROP(comp_2);
+                if (comp) {
+                    end = py::small(hyphen.value() + 1);  SNK_KEEP(end);
                 }
             }
         }
         cur_line.append(chunk.slice(0, end));  SNK_KEEP(end);
-        reversed_chunks.set(-1, chunk.slice(end, snakehead::len(chunk)));  SNK_KEEP(end);
-    } else if (snakehead::len(cur_line) == 0) {
+        reversed_chunks.set(-1, chunk.slice(end, py::len(chunk)));  SNK_KEEP(end);
+    } else if (py::len(cur_line) == 0) {
         // L214: cur_line.append(reversed_chunks.pop())
-        snakehead::str tmp_1 = reversed_chunks.pop();  SNK_CHECK(214);
+        str tmp_1 = reversed_chunks.pop();  SNK_CHECK(214);
         cur_line.append(tmp_1);
     }
 }
 
 // L216: def _wrap_chunks(self, chunks: list[str]) -> list[str]:
 // Wrap a sequence of text chunks into lines of length self.width or less.
-snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakehead::str> chunks)
+list<str> TextWrapper::_wrap_chunks(list<str> chunks)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
-    snakehead::list<snakehead::str> lines;
-            SNK_ROOTS_IN(snakehead::ctx(), this, chunks, lines, (snakehead::str) value_1,
-                    (snakehead::Optional<snakehead::Int>) max_lines, (snakehead::str) indent,
-                    (snakehead::list<snakehead::str>) cur_line, (snakehead::Int) cur_len,
-                    (snakehead::Int) width, (snakehead::str) prev_line);
+    list<str> lines;
+            SNK_ROOTS_IN(py::ctx(), this, chunks, lines, (str) value_1, (Optional<Int>) max_lines,
+                    (str) indent, (list<str>) cur_line, (Int) cur_len, (Int) width,
+                    (str) prev_line);
     if (this->width <= 0) {
         // L220: raise ValueError(f"invalid width {self.width!r} (must be > 0)")
-        snakehead::str value_1 = snakehead::format("invalid width ", this->width, " (must be > 0)");
+        str value_1 = py::format("invalid width ", this->width, " (must be > 0)");
                 SNK_KEEP(value_1); SNK_CHECK(220);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 220);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 220);
     }
-    snakehead::Optional<snakehead::Int> max_lines = this->max_lines;  SNK_KEEP(max_lines);
-    snakehead::str indent;  SNK_KEEP(indent);
-    if (max_lines != snakehead::none) {
-        indent = *max_lines > 1 ? subsequent_indent : initial_indent;  SNK_KEEP(indent, max_lines);
-        if (snakehead::small(snakehead::len(indent).value() +
-                snakehead::len(placeholder.lstrip()).value()) > this->width) {
+    Optional<Int> max_lines = this->max_lines;  SNK_KEEP(max_lines);
+    str indent;  SNK_KEEP(indent);
+    if (max_lines != none) {
+        indent = *max_lines > 1 ? this->subsequent_indent : this->initial_indent;
+                SNK_KEEP(indent, max_lines);
+        if (py::small(py::len(indent).value() + py::len(this->placeholder.lstrip()).value()) >
+                this->width) {
             // L225: raise ValueError("placeholder too large for max width")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("placeholder too large for max width"))), 225);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("placeholder too large for max width"))), 225);
         }
     }
     chunks.reverse();
-    while (snakehead::len(chunks) != 0) {
-        snakehead::list<snakehead::str> cur_line;  SNK_KEEP(cur_line);
-        snakehead::Int cur_len = 0;  SNK_KEEP(cur_len);
-        indent = snakehead::len(lines) != 0 ? subsequent_indent : initial_indent;  SNK_KEEP(indent);
-        snakehead::Int width = this->width - snakehead::len(indent);  SNK_KEEP(width);
-        if (drop_whitespace && chunks[-1].strip() == "" && snakehead::len(lines) != 0) {
+    while (py::len(chunks) != 0) {
+        list<str> cur_line;  SNK_KEEP(cur_line);
+        Int cur_len = 0;  SNK_KEEP(cur_len);
+        indent = py::len(lines) != 0 ? this->subsequent_indent : this->initial_indent;
+                SNK_KEEP(indent);
+        Int width = this->width - py::len(indent);  SNK_KEEP(width);
+        if (this->drop_whitespace && chunks[-1].strip() == "" && py::len(lines) != 0) {
             chunks.pop();
         }
-        while (snakehead::len(chunks) != 0) {
-            std::int64_t size = snakehead::len(chunks[-1]).value();
-            if (cur_len + snakehead::small(size) <= width) {
+        while (py::len(chunks) != 0) {
+            std::int64_t size = py::len(chunks[-1]).value();
+            if (cur_len + py::small(size) <= width) {
                 cur_line.append(chunks.pop());
                 cur_len += size;  SNK_KEEP(cur_len);
             } else {
                 break;
             }
         }
-        if (snakehead::len(chunks) != 0 && snakehead::len(chunks[-1]) > width) {
+        if (py::len(chunks) != 0 && py::len(chunks[-1]) > width) {
             _handle_long_word(chunks, cur_line, cur_len, width);  SNK_CHECK(246);
             // L247: cur_len = sum([len(c) for c in cur_line])
-            snakehead::Int snk_h_sum_of_comp_247_30 = 0;
-            for (snakehead::str snk_h_v_c_247_30 : cur_line) {
-                snk_h_sum_of_comp_247_30 += snakehead::len(snk_h_v_c_247_30);
+            Int sum_of_comp = 0;
+            for (str c : cur_line) {
+                sum_of_comp += py::len(c);
             }
-            cur_len = snk_h_sum_of_comp_247_30;  SNK_KEEP(cur_len);
+            cur_len = sum_of_comp;  SNK_KEEP(cur_len);
         }
-        if (drop_whitespace && snakehead::len(cur_line) != 0 && cur_line[-1].strip() == "") {
-            cur_len -= snakehead::len(cur_line[-1]);  SNK_KEEP(cur_len);
+        if (this->drop_whitespace && py::len(cur_line) != 0 && cur_line[-1].strip() == "") {
+            cur_len -= py::len(cur_line[-1]);  SNK_KEEP(cur_len);
             cur_line.pop();
         }
-        if (snakehead::len(cur_line) != 0) {
-            if (max_lines == snakehead::none ||
-                    snakehead::small(snakehead::len(lines).value() + 1) < *max_lines ||
-                    (snakehead::len(chunks) == 0 ||
-                    drop_whitespace && snakehead::len(chunks) == 1 &&
-                            snakehead::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
+        if (py::len(cur_line) != 0) {
+            if (max_lines == none || py::small(py::len(lines).value() + 1) < *max_lines ||
+                    (py::len(chunks) == 0 ||
+                    this->drop_whitespace && py::len(chunks) == 1 &&
+                            py::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
                         SNK_KEEP(max_lines);
-                lines.append(indent + snakehead::str("").join(cur_line));  SNK_KEEP(cur_line);
+                lines.append(indent + str("").join(cur_line));  SNK_KEEP(cur_line);
             } else {  SNK_KEEP(max_lines);
-                while (snakehead::len(cur_line) != 0) {
-                    if (snakehead::len(cur_line[-1].strip()) != 0 &&
-                            cur_len + snakehead::len(placeholder) <= width) {
-                        cur_line.append(placeholder);
-                        lines.append(indent + snakehead::str("").join(cur_line));
-                                SNK_KEEP(cur_line);
+                while (py::len(cur_line) != 0) {
+                    if (py::len(cur_line[-1].strip()) != 0 &&
+                            cur_len + py::len(this->placeholder) <= width) {
+                        cur_line.append(this->placeholder);
+                        lines.append(indent + str("").join(cur_line));  SNK_KEEP(cur_line);
                         return lines;
                     }
-                    cur_len -= snakehead::len(cur_line[-1]);  SNK_KEEP(cur_len);
+                    cur_len -= py::len(cur_line[-1]);  SNK_KEEP(cur_len);
                     cur_line.pop();
                 }
-                if (snakehead::len(lines) != 0) {
-                    snakehead::str prev_line = lines[-1].rstrip();  SNK_KEEP(prev_line);
-                    if (snakehead::small(snakehead::len(prev_line).value() +
-                            snakehead::len(placeholder).value()) <= this->width) {
-                        lines.set(-1, prev_line + placeholder);
+                if (py::len(lines) != 0) {
+                    str prev_line = lines[-1].rstrip();  SNK_KEEP(prev_line);
+                    if (py::small(py::len(prev_line).value() +
+                            py::len(this->placeholder).value()) <= this->width) {
+                        lines.set(-1, prev_line + this->placeholder);
                         return lines;
                     }
                             SNK_DROP(prev_line);
                 }
-                lines.append(indent + placeholder.lstrip());
+                lines.append(indent + this->placeholder.lstrip());
                 return lines;
             }
         }
@@ -288,17 +283,16 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
 // Reformat the single paragraph in 'text' so it fits in lines of
 // no more than 'self.width' columns, and return a list of wrapped
 // lines.
-SNK_SMALL snakehead::list<snakehead::str> TextWrapper::wrap(snakehead::str text)
+SNK_SMALL list<str> TextWrapper::wrap(str text)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::list<snakehead::str>) chunks);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this, (list<str>) chunks);
 
-    snakehead::list<snakehead::str> chunks = _split(text);  SNK_KEEP(chunks); SNK_CHECK(279);
-    if (fix_sentence_endings) {
+    list<str> chunks = _split(text);  SNK_KEEP(chunks); SNK_CHECK(279);
+    if (this->fix_sentence_endings) {
         _fix_sentence_endings(chunks);
     }
     // L282: return self._wrap_chunks(chunks)
-    snakehead::list<snakehead::str> _wrap_chunks_1 = _wrap_chunks(chunks);  SNK_CHECK(282);
+    list<str> _wrap_chunks_1 = _wrap_chunks(chunks);  SNK_CHECK(282);
     return _wrap_chunks_1;
 }
 
@@ -306,14 +300,13 @@ SNK_SMALL snakehead::list<snakehead::str> TextWrapper::wrap(snakehead::str text)
 // Reformat the single paragraph in 'text' to fit in lines of no
 // more than 'self.width' columns, and return a new string containing
 // the entire wrapped paragraph.
-SNK_SMALL snakehead::str TextWrapper::fill(snakehead::str text)
+SNK_SMALL str TextWrapper::fill(str text)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::list<snakehead::str>) wrap_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (list<str>) wrap_1);
 
     // L289: return "\n".join(self.wrap(text))
-    snakehead::list<snakehead::str> wrap_1 = wrap(text);  SNK_KEEP(wrap_1); SNK_CHECK(289);
-    return snakehead::str("\n").join(wrap_1);
+    list<str> wrap_1 = wrap(text);  SNK_KEEP(wrap_1); SNK_CHECK(289);
+    return str("\n").join(wrap_1);
 }
 
 }  // namespace snk::textwrap
@@ -322,36 +315,36 @@ namespace snk::textwrap {
 
 // L30: def _is_word(c: str) -> bool:
 // [\w]
-SNK_SMALL bool _is_word(snakehead::str c)
+SNK_SMALL bool _is_word(str c)
 {
     return c.isalnum_() || c == "_";
 }
 
 // L35: def _is_letter(c: str) -> bool:
 // [^\d\W]
-SNK_SMALL bool _is_letter(snakehead::str c)
+SNK_SMALL bool _is_letter(str c)
 {
-    return ::snk::textwrap::_is_word(c) && !c.isdecimal_();
+    return textwrap::_is_word(c) && !c.isdecimal_();
 }
 
 // L40: def _is_word_punct(c: str) -> bool:
-SNK_SMALL bool _is_word_punct(snakehead::str c)
+SNK_SMALL bool _is_word_punct(str c)
 {
-    return ::snk::textwrap::_is_word(c) || snakehead::text_has("!\"'&.,?", c);
+    return textwrap::_is_word(c) || py::text_has("!\"'&.,?", c);
 }
 
 // L44: def _dashes_then_word(text: str, i: int) -> int:
 // where the two or more hyphens at i end, if a word character follows them; else 0
-snakehead::Int _dashes_then_word(snakehead::str text, snakehead::Int i)
+Int _dashes_then_word(str text, Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int j = i;
-    std::int64_t n = snakehead::len(text).value();
+    Int j = i;
+    std::int64_t n = py::len(text).value();
     // L48: while j < n and text[j] == "-":
     //          j += 1
     while (true) {
-        bool and_1 = j < snakehead::small(n);
+        bool and_1 = j < py::small(n);
         if (and_1) {
             char32_t code_1{};
             SNK_REQUIRE(text.code(j, code_1), 48);
@@ -364,20 +357,20 @@ snakehead::Int _dashes_then_word(snakehead::str text, snakehead::Int i)
     // L50: return j if j - i >= 2 and j < n and _is_word(text[j]) else 0
     bool and_2 = j - i >= 2;
     if (and_2) {
-        and_2 = j < snakehead::small(n);
+        and_2 = j < py::small(n);
     }
     if (and_2) {
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(text.item(j, item_1), 50);
-        and_2 = ::snk::textwrap::_is_word(item_1);
+        and_2 = textwrap::_is_word(item_1);
     }
-    return and_2 ? j : snakehead::Int(0);
+    return and_2 ? j : Int(0);
 }
 
 // L53: def _hyphen_break(text: str, j: int) -> bool:
 // whether a word may be broken after the hyphen at j: two letters before it (or letter,
 // hyphen, letter), and two after it (or letter, hyphen, letter)
-bool _hyphen_break(snakehead::str text, snakehead::Int j)
+bool _hyphen_break(str text, Int j)
 {
     SNK_LIB_FRAME(bool);
 
@@ -386,23 +379,23 @@ bool _hyphen_break(snakehead::str text, snakehead::Int j)
     //         1]))
     bool and_1 = j >= 2;
     if (and_1) {
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(text.item(j - 2, item_1), 56);
-        and_1 = ::snk::textwrap::_is_letter(item_1);
+        and_1 = textwrap::_is_letter(item_1);
     }
     if (and_1) {
-        snakehead::str item_2{};
+        str item_2{};
         SNK_REQUIRE(text.item(j.value() - 1, item_2), 56);
-        and_1 = ::snk::textwrap::_is_letter(item_2);
+        and_1 = textwrap::_is_letter(item_2);
     }
     bool or_1 = and_1;
     if (!or_1) {
         bool and_2 = j >= 3;
         if (and_2) {
-            snakehead::str item_3{};
+            str item_3{};
             SNK_REQUIRE(text.item(j - 3, item_3), 57);
-            and_2 = ::snk::textwrap::_is_letter(
-                    snakehead::line_arg(item_3));
+            and_2 = textwrap::_is_letter(
+                    py::line_arg(item_3));
         }
         if (and_2) {
             char32_t code_1{};
@@ -410,9 +403,9 @@ bool _hyphen_break(snakehead::str text, snakehead::Int j)
             and_2 = code_1 == U'-';
         }
         if (and_2) {
-            snakehead::str item_4{};
+            str item_4{};
             SNK_REQUIRE(text.item(j.value() - 1, item_4), 57);
-            and_2 = ::snk::textwrap::_is_letter(item_4);
+            and_2 = textwrap::_is_letter(item_4);
         }
         or_1 = and_2;
     }
@@ -420,57 +413,57 @@ bool _hyphen_break(snakehead::str text, snakehead::Int j)
     if (!before) {
         return false;
     }
-    snakehead::Int k = j + 1;
-    std::int64_t n = snakehead::len(text).value();
+    Int k = j + 1;
+    std::int64_t n = py::len(text).value();
     // L62: if k >= n or not _is_letter(text[k]):
     //          return False
-    bool or_2 = k >= snakehead::small(n);
+    bool or_2 = k >= py::small(n);
     if (!or_2) {
-        snakehead::str item_5{};
+        str item_5{};
         SNK_REQUIRE(text.item(k, item_5), 62);
-        or_2 = !::snk::textwrap::_is_letter(item_5);
+        or_2 = !textwrap::_is_letter(item_5);
     }
     if (or_2) {
         return false;
     }
     k += 1;
-    if (k < snakehead::small(n) && text.code_at(k) == U'-') {
+    if (k < py::small(n) && text.code_at(k) == U'-') {
         k += 1;
     }
-    return k < snakehead::small(n) && ::snk::textwrap::_is_letter(text[k]);
+    return k < py::small(n) && textwrap::_is_letter(text[k]);
 }
 
 // L70: def _chunk_end(text: str, i: int, hyphens: bool) -> int:
 // where the chunk that begins at i ends
-snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
+Int _chunk_end(str text, Int i, bool hyphens)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    std::int64_t n = snakehead::len(text).value();
-    snakehead::Int j = i + 1;
+    std::int64_t n = py::len(text).value();
+    Int j = i + 1;
     // L74: if text[i] in _whitespace:
     //          while j < n and text[j] in _whitespace:
     //              j += 1
     //          return j
     char32_t code_1{};
     SNK_REQUIRE(text.code(i, code_1), 74);
-    if (snakehead::text_has("\t\n\013\014\r ", code_1)) {
-        while (j < snakehead::small(n) && snakehead::text_has("\t\n\013\014\r ", text.code_at(j))) {
+    if (py::text_has("\t\n\013\014\r ", code_1)) {
+        while (j < py::small(n) && py::text_has("\t\n\013\014\r ", text.code_at(j))) {
             j += 1;
         }
         return j;
     }
-            SNK_ROOTS_IN(snakehead::ctx(), text, i, j, (snakehead::str) item_1);
+            SNK_ROOTS_IN(py::ctx(), text, i, j, (str) item_1);
     if (hyphens) {
         // L80: if i and text[i] == "-" and _is_word_punct(text[i - 1]):
         //          end = _dashes_then_word(text, i)
         //          if end:
         //              return end
         if (i != 0 && text.code_at(i) == U'-') {
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);  SNK_KEEP(item_1);
-            if (::snk::textwrap::_is_word_punct(item_1)) {
-                snakehead::Int end = ::snk::textwrap::_dashes_then_word(text, i);  SNK_CHECK(81);
+            if (textwrap::_is_word_punct(item_1)) {
+                Int end = textwrap::_dashes_then_word(text, i);  SNK_CHECK(81);
                 if (end != 0) {
                     return end;
                 }
@@ -479,21 +472,20 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
         }
     }
             SNK_DROP(i);
-    while (j < snakehead::small(n) && !snakehead::text_has("\t\n\013\014\r ", text.code_at(j))) {
+    while (j < py::small(n) && !py::text_has("\t\n\013\014\r ", text.code_at(j))) {
         if (hyphens) {
             // L87: if text[j] == "-" and _hyphen_break(text, j):
             //          return j + 1
             if (text.code_at(j) == U'-') {
-                bool _hyphen_break_1 = ::snk::textwrap::_hyphen_break(text, j);  SNK_CHECK(87);
+                bool _hyphen_break_1 = textwrap::_hyphen_break(text, j);  SNK_CHECK(87);
                 if (_hyphen_break_1) {
-                    return snakehead::small(j.value() + 1);
+                    return py::small(j.value() + 1);
                 }
             }
             // L89: if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
             //          return j
-            if (::snk::textwrap::_is_word_punct(text[j.value() - 1])) {
-                snakehead::Int _dashes_then_word_1 = ::snk::textwrap::_dashes_then_word(text, j);
-                        SNK_CHECK(89);
+            if (textwrap::_is_word_punct(text[j.value() - 1])) {
+                Int _dashes_then_word_1 = textwrap::_dashes_then_word(text, j);  SNK_CHECK(89);
                 if (_dashes_then_word_1 != 0) {
                     return j;
                 }
@@ -514,20 +506,19 @@ namespace snk::textwrap {
 //         bool = True, tabsize: int = 8, max_lines: int | None = None, placeholder: str = " [...]")
 //         -> list[str]:
 // Wrap a single paragraph of text, returning a list of wrapped lines.
-snakehead::list<snakehead::str> wrap(snakehead::str text, snakehead::Int width,
-        snakehead::str initial_indent, snakehead::str subsequent_indent, bool expand_tabs,
+list<str> wrap(str text, Int width, str initial_indent, str subsequent_indent, bool expand_tabs,
         bool replace_whitespace, bool fix_sentence_endings, bool break_long_words,
-        bool drop_whitespace, bool break_on_hyphens, snakehead::Int tabsize,
-        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
+        bool drop_whitespace, bool break_on_hyphens, Int tabsize, Optional<Int> max_lines,
+        str placeholder)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
-    TextWrapper* w = snakehead::init(snakehead::make<TextWrapper>(), width, initial_indent,
-            subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-            break_long_words, drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
-            SNK_ROOTS_IN(snakehead::ctx(), w);
+    TextWrapper* w = py::init(py::make<TextWrapper>(), width, initial_indent, subsequent_indent,
+            expand_tabs, replace_whitespace, fix_sentence_endings, break_long_words,
+            drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
+            SNK_ROOTS_IN(py::ctx(), w);
     // L300: return w.wrap(text)
-    snakehead::list<snakehead::str> wrap_1 = w->wrap(text);  SNK_CHECK(300);
+    list<str> wrap_1 = w->wrap(text);  SNK_CHECK(300);
     return wrap_1;
 }
 
@@ -537,20 +528,19 @@ snakehead::list<snakehead::str> wrap(snakehead::str text, snakehead::Int width,
 //         bool = True, tabsize: int = 8, max_lines: int | None = None, placeholder: str = " [...]")
 //         -> str:
 // Fill a single paragraph of text, returning a new string.
-snakehead::str fill(snakehead::str text, snakehead::Int width, snakehead::str initial_indent,
-        snakehead::str subsequent_indent, bool expand_tabs, bool replace_whitespace,
-        bool fix_sentence_endings, bool break_long_words, bool drop_whitespace,
-        bool break_on_hyphens, snakehead::Int tabsize,
-        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
+str fill(str text, Int width, str initial_indent, str subsequent_indent, bool expand_tabs,
+        bool replace_whitespace, bool fix_sentence_endings, bool break_long_words,
+        bool drop_whitespace, bool break_on_hyphens, Int tabsize, Optional<Int> max_lines,
+        str placeholder)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    TextWrapper* w = snakehead::init(snakehead::make<TextWrapper>(), width, initial_indent,
-            subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-            break_long_words, drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
-            SNK_ROOTS_IN(snakehead::ctx(), w);
+    TextWrapper* w = py::init(py::make<TextWrapper>(), width, initial_indent, subsequent_indent,
+            expand_tabs, replace_whitespace, fix_sentence_endings, break_long_words,
+            drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
+            SNK_ROOTS_IN(py::ctx(), w);
     // L311: return w.fill(text)
-    snakehead::str fill_1 = w->fill(text);  SNK_CHECK(311);
+    str fill_1 = w->fill(text);  SNK_CHECK(311);
     return fill_1;
 }
 
@@ -568,21 +558,18 @@ snakehead::str fill(snakehead::str text, snakehead::Int width, snakehead::str in
 // 'Hello world!'
 // >>> textwrap.shorten("Hello  world!", width=11)
 // 'Hello [...]'
-snakehead::str shorten(snakehead::str text, snakehead::Int width, snakehead::str initial_indent,
-        snakehead::str subsequent_indent, bool expand_tabs, bool replace_whitespace,
-        bool fix_sentence_endings, bool break_long_words, bool drop_whitespace,
-        bool break_on_hyphens, snakehead::Int tabsize, snakehead::str placeholder)
+str shorten(str text, Int width, str initial_indent, str subsequent_indent, bool expand_tabs,
+        bool replace_whitespace, bool fix_sentence_endings, bool break_long_words,
+        bool drop_whitespace, bool break_on_hyphens, Int tabsize, str placeholder)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    TextWrapper* w = snakehead::init(snakehead::make<TextWrapper>(), width, initial_indent,
-            subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-            break_long_words, drop_whitespace, break_on_hyphens, tabsize,
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1}, placeholder);
-            SNK_ROOTS_IN(snakehead::ctx(), text, w);
+    TextWrapper* w = py::init(py::make<TextWrapper>(), width, initial_indent, subsequent_indent,
+            expand_tabs, replace_whitespace, fix_sentence_endings, break_long_words,
+            drop_whitespace, break_on_hyphens, tabsize, Optional<Int>{py::some, 1}, placeholder);
+            SNK_ROOTS_IN(py::ctx(), text, w);
     // L332: return w.fill(" ".join(text.strip().split()))
-    snakehead::str fill_1 = w->fill(snakehead::str(" ").join(text.strip().split()));
-            SNK_CHECK(332);
+    str fill_1 = w->fill(str(" ").join(text.strip().split()));  SNK_CHECK(332);
     return fill_1;
 }
 
@@ -593,17 +580,15 @@ snakehead::str shorten(snakehead::str text, snakehead::Int width, snakehead::str
 // where 'predicate(line)' is True. If 'predicate' is not provided,
 // it will default to adding 'prefix' to all non-empty lines that do not
 // consist solely of whitespace characters.
-snakehead::str indent(snakehead::str text, snakehead::str prefix,
-        snakehead::fn<bool(snakehead::str)> predicate)
+str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    snakehead::list<snakehead::str> prefixed_lines;
-            SNK_ROOTS_IN(snakehead::ctx(), text, prefix, predicate, prefixed_lines,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) line);
+    list<str> prefixed_lines;
+            SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
+                    (py::shadow::ErasedWide) held, (str) line);
     {
-        auto&& snk_held_3 = text.splitlines(true);  SNK_KEEP(snk_held_3);
-        for (snakehead::str line : snk_held_3) {  SNK_KEEP(line);
-            if (predicate == snakehead::none ? !line.isspace_() : predicate(line)) {
-                        SNK_KEEP(line);
+        auto&& held = text.splitlines(true);  SNK_KEEP(held);
+        for (str line : held) {  SNK_KEEP(line);
+            if (predicate == none ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
                 prefixed_lines.append(prefix);
             } else {  SNK_KEEP(line);
             }
@@ -611,31 +596,31 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         }
     }
             SNK_DROP(predicate, prefix);
-    return snakehead::str("").join(prefixed_lines);
+    return str("").join(prefixed_lines);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void TextWrapper::trace_fields(snakehead::Tracer& t) const
+void TextWrapper::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->width);
-    snakehead::trace(t, this->initial_indent);
-    snakehead::trace(t, this->subsequent_indent);
-    snakehead::trace(t, this->expand_tabs);
-    snakehead::trace(t, this->replace_whitespace);
-    snakehead::trace(t, this->fix_sentence_endings);
-    snakehead::trace(t, this->break_long_words);
-    snakehead::trace(t, this->drop_whitespace);
-    snakehead::trace(t, this->break_on_hyphens);
-    snakehead::trace(t, this->tabsize);
-    snakehead::trace(t, this->max_lines);
-    snakehead::trace(t, this->placeholder);
+    py::trace(t, this->width);
+    py::trace(t, this->initial_indent);
+    py::trace(t, this->subsequent_indent);
+    py::trace(t, this->expand_tabs);
+    py::trace(t, this->replace_whitespace);
+    py::trace(t, this->fix_sentence_endings);
+    py::trace(t, this->break_long_words);
+    py::trace(t, this->drop_whitespace);
+    py::trace(t, this->break_on_hyphens);
+    py::trace(t, this->tabsize);
+    py::trace(t, this->max_lines);
+    py::trace(t, this->placeholder);
 }
 
-const snakehead::GcType TextWrapper::gc_type{sizeof(TextWrapper),
-        &snakehead::trace_object<TextWrapper>, nullptr, false, 0, &TextWrapper::descriptor};
-const snakehead::Descriptor TextWrapper::descriptor{"textwrap.TextWrapper", nullptr,
-        &TextWrapper::gc_type, "textwrap", snakehead::type_id("textwrap", "TextWrapper"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<TextWrapper>};
+const py::GcType TextWrapper::gc_type{sizeof(TextWrapper), &py::trace_object<TextWrapper>, nullptr,
+        false, 0, &TextWrapper::descriptor};
+const py::Descriptor TextWrapper::descriptor{"textwrap.TextWrapper", nullptr, &TextWrapper::gc_type,
+        "textwrap", py::type_id("textwrap", "TextWrapper"), py::Kind::Class, 0,
+        py::object_offset_of<TextWrapper>};
 
 }  // namespace snk::textwrap

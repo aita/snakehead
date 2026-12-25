@@ -14,28 +14,27 @@ import snakehead;
 namespace snk::EDOM_ {
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Err::init_(snakehead::Int n)
+SNK_SMALL void Err::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L1: def code() -> int:
-SNK_SMALL snakehead::Int code()
+SNK_SMALL Int code()
 {
     return 2;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Err::trace_fields(snakehead::Tracer& t) const
+void Err::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::GcType Err::gc_type{sizeof(Err), &snakehead::trace_object<Err>, nullptr, false, 0,
+const py::GcType Err::gc_type{sizeof(Err), &py::trace_object<Err>, nullptr, false, 0,
         &Err::descriptor};
-const snakehead::Descriptor Err::descriptor{"EDOM.Err", nullptr, &Err::gc_type, "EDOM",
-        snakehead::type_id("EDOM", "Err"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Err>};
+const py::Descriptor Err::descriptor{"EDOM.Err", nullptr, &Err::gc_type, "EDOM",
+        py::type_id("EDOM", "Err"), py::Kind::Class, 0, py::object_offset_of<Err>};
 
 }  // namespace snk::EDOM_

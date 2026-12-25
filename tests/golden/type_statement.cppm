@@ -15,31 +15,36 @@ export module type_statement;
 
 import snakehead;
 
-export namespace snk::type_statement {
+namespace snk::type_statement {
 
-inline constexpr const char* snk_file_ = "type_statement.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::type_statement
+
+export namespace snk::type_statement {
 
 // L17: @dataclass
 // L18: class Circle:
-struct Circle : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Circle : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double r{};
 
     // (the __init__ @dataclass generates)
     void init_(double r);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: @dataclass
 // L23: class Rect:
-struct Rect : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Rect : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double w{};
     double h{};
 
@@ -47,30 +52,28 @@ struct Rect : snakehead::Object {
     void init_(double w, double h);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: class Held:
-struct Held : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>> t{};
+struct Held : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<str, std::pair<Int, str>> t{};
     std::variant<Circle*, Rect*, std::monostate> last{};
 
     // L55: def __init__(self, t: Table) -> None:
-    SNK_SMALL void init_(
-            snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>> t);
+    SNK_SMALL void init_(dict<str, std::pair<Int, str>> t);
 
     // L59: def put(self, k: str, v: Pair) -> Shapes:
-    SNK_SMALL snakehead::list<std::variant<Circle*, Rect*>> put(snakehead::str k,
-            std::pair<snakehead::Int, snakehead::str> v);
+    SNK_SMALL list<std::variant<Circle*, Rect*>> put(str k, std::pair<Int, str> v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int type_{};
+inline Int type_{};
 inline Circle* c{};
 inline Held* h{};
 
@@ -78,34 +81,34 @@ inline Held* h{};
 SNK_SMALL double area(std::variant<Circle*, Rect*> s);
 
 // L38: def total(xs: Shapes) -> float:
-double total(snakehead::list<std::variant<Circle*, Rect*>> xs);
+double total(list<std::variant<Circle*, Rect*>> xs);
 
 // L42: def speed(m: Mode) -> int:
-SNK_SMALL snakehead::Int speed(snakehead::str m);
+SNK_SMALL Int speed(str m);
 
 // L46: def twice(f: Step, x: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
 
 // L50: def first(m: Maybe = None) -> str:
-SNK_SMALL snakehead::str first(std::variant<Circle*, Rect*, std::monostate> m =
+SNK_SMALL str first(std::variant<Circle*, Rect*, std::monostate> m =
         std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>});
 
 // L65: def size(n: Number) -> str:
-SNK_SMALL snakehead::str size(std::variant<double, snakehead::Int> n);
+SNK_SMALL str size(std::variant<double, Int> n);
 
 // L73: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, type_);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, h);
+    py::trace(tracer, type_);
+    py::trace(tracer, c);
+    py::trace(tracer, h);
 }
 
 // type_statement.py's top, which the initialisation runs.

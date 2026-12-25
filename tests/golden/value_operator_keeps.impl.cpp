@@ -19,18 +19,20 @@ import snakehead;
 
 namespace snk::value_operator_keeps {
 
+constexpr const char* snk_file_ = "value_operator_keeps.py";
+
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L19: def __add__(self, o: Node) -> int:
-snakehead::Int V::operator+(Node* o) const
+Int V::operator+(Node* o) const
 {
-    snakehead::Unrooted unrooted_;
-    ::snk::value_operator_keeps::KEPT.append(o);
-    return x + o->n;
+    py::Unrooted unrooted_;
+    value_operator_keeps::KEPT.append(o);
+    return this->x + o->n;
 }
 
 // L23: def __sub__(self, o: Node) -> Node:
@@ -40,72 +42,71 @@ Node* V::operator-(Node* o) const
 }
 
 // L26: def __mul__(self, o: Node) -> int:
-snakehead::Int V::operator*(Node* o) const
+Int V::operator*(Node* o) const
 {
-    return x * o->n;
+    return this->x * o->n;
 }
 
 // L30: def add(k: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int k)
+SNK_SMALL Int add(Int k)
 {
-    SNK_DEF("add", 30, snakehead::Int);
+    SNK_DEF("add", 30, Int);
 
-    Node* b = snakehead::init(snakehead::make<Node>(), k + 1);  SNK_ROOTS(k, b);
+    Node* b = py::init(py::make<Node>(), k + 1);  SNK_ROOTS(k, b);
     return V{k} + b;
 }
 
 // L35: def hand(v: V, o: Node) -> int:
-SNK_SMALL snakehead::Int hand(const V& v, Node* o)
+SNK_SMALL Int hand(const V& v, Node* o)
 {
-    SNK_DEF("hand", 35, snakehead::Int);  SNK_ROOTS(v, o);
+    SNK_DEF("hand", 35, Int);  SNK_ROOTS(v, o);
 
     return v + o;
 }
 
 // L39: def handed(k: int) -> int:
-SNK_SMALL snakehead::Int handed(snakehead::Int k)
+SNK_SMALL Int handed(Int k)
 {
-    SNK_DEF("handed", 39, snakehead::Int);
+    SNK_DEF("handed", 39, Int);
 
-    Node* b = snakehead::init(snakehead::make<Node>(), k + 20);
-            SNK_ROOTS(k, (snakehead::Int) hand_1);
+    Node* b = py::init(py::make<Node>(), k + 20);  SNK_ROOTS(k, (Int) hand_1);
     // L41: return hand(V(k), b)
-    snakehead::Int hand_1 = ::snk::value_operator_keeps::hand(V{k}, b);
+    Int hand_1 = value_operator_keeps::hand(V{k}, b);
             SNK_KEEP(hand_1); SNK_DROP(k); SNK_CHECK_GC(41);
     return hand_1;
 }
 
 // L44: def back(k: int) -> Node:
-SNK_SMALL Node* back(snakehead::Int k)
+SNK_SMALL Node* back(Int k)
 {
     SNK_DEF("back", 44, Node*);
 
-    Node* b = snakehead::init(snakehead::make<Node>(), k + 40);  SNK_ROOTS(k, b);
+    Node* b = py::init(py::make<Node>(), k + 40);  SNK_ROOTS(k, b);
     return V{k} - b;
 }
 
 // L49: def read(k: int) -> int:
-SNK_SMALL snakehead::Int read(snakehead::Int k)
+SNK_SMALL Int read(Int k)
 {
-    SNK_DEF("read", 49, snakehead::Int);
+    SNK_DEF("read", 49, Int);
 
-    snakehead::stack<Node> node_obj;
-    Node* b = snakehead::init(node_obj.make(), k + 60);
+    py::stack<Node> node_obj;
+    Node* b = py::init(node_obj.make(), k + 60);
     return V{k} * b;
 }
 
 // L54: def fill(k: int) -> int:
-SNK_SMALL snakehead::Int fill(snakehead::Int k)
+SNK_SMALL Int fill(Int k)
 {
-    SNK_DEF("fill", 54, snakehead::Int);
+    SNK_DEF("fill", 54, Int);
 
-    snakehead::stack<Node> node_obj;
-    snakehead::stack<Node> node_obj_1;
-    snakehead::stack<Node> node_obj_2;
-    Node* a = snakehead::init(node_obj.make(), k * 7);
-    Node* b = snakehead::init(node_obj_1.make(), k * 11);
-    Node* c = snakehead::init(node_obj_2.make(), k * 13);
-    return snakehead::own::add<1>(a->n + b->n, c->n);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    py::stack<Node> node_obj_2;
+    Node* a = py::init(node_obj.make(), k * 7);
+    Node* b = py::init(node_obj_1.make(), k * 11);
+    Node* c = py::init(node_obj_2.make(), k * 13);
+    return py::own::add<1>(a->n + b->n, c->n);
 }
 
 // L61: def main() -> None:
@@ -113,48 +114,41 @@ void main()
 {
     SNK_DEF("main", 61, void);
 
-    snakehead::Int total = 0;
-    snakehead::list<Node*> nodes;
-            SNK_ROOTS(total, nodes, (snakehead::Int) add_1,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_68_17,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (Node*) snk_h_v_p_68_17,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_68_38, (Node*) snk_h_v_p_68_38);
+    Int total = 0;
+    list<Node*> nodes;
+            SNK_ROOTS(total, nodes, (Int) add_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
+                    (Node*) p, (list<Int>) comp_2, (Node*) p_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(64);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L65: total += add(i) + handed(i) + read(i)
-            snakehead::Int add_1 = ::snk::value_operator_keeps::add(snakehead::small(i));
-                    SNK_KEEP(add_1); SNK_CHECK(65);
-            snakehead::Int handed_1 = ::snk::value_operator_keeps::handed(snakehead::small(i));
-                    SNK_CHECK(65);
-            snakehead::Int read_1 = ::snk::value_operator_keeps::read(snakehead::small(i));
-                    SNK_CHECK(65);
-            total += snakehead::own::add<1>(add_1 + handed_1, read_1);  SNK_KEEP(total);
+            Int add_1 = value_operator_keeps::add(py::small(i));  SNK_KEEP(add_1); SNK_CHECK(65);
+            Int handed_1 = value_operator_keeps::handed(py::small(i));  SNK_CHECK(65);
+            Int read_1 = value_operator_keeps::read(py::small(i));  SNK_CHECK(65);
+            total += py::own::add<1>(add_1 + handed_1, read_1);  SNK_KEEP(total);
             // L66: nodes.append(back(i))
-            Node* back_1 = ::snk::value_operator_keeps::back(snakehead::small(i));  SNK_CHECK(66);
+            Node* back_1 = value_operator_keeps::back(py::small(i));  SNK_CHECK(66);
             nodes.append(back_1);
             // L67: total += fill(i + 100)
-            snakehead::Int fill_1 = ::snk::value_operator_keeps::fill(snakehead::small(i + 100));
-                    SNK_CHECK(67);
+            Int fill_1 = value_operator_keeps::fill(py::small(i + 100));  SNK_CHECK(67);
             total += fill_1;  SNK_KEEP(total);
         }
     }
     // L68: print(total, [p.n for p in KEPT], [p.n for p in nodes])
-    snakehead::list<snakehead::Int> snk_h_comp_68_17;  SNK_KEEP(snk_h_comp_68_17);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::value_operator_keeps::KEPT;  SNK_KEEP(snk_held_1);
-        for (Node* snk_h_v_p_68_17 : snk_held_1) {  SNK_KEEP(snk_h_v_p_68_17); SNK_GC_POLL(68);
-            snk_h_comp_68_17.append(snk_h_v_p_68_17->n);
+        auto&& held = value_operator_keeps::KEPT;  SNK_KEEP(held);
+        for (Node* p : held) {  SNK_KEEP(p); SNK_GC_POLL(68);
+            comp.append(p->n);
         }
     }
-    snakehead::list<snakehead::Int> snk_h_comp_68_38;  SNK_KEEP(snk_h_comp_68_38);
-    for (Node* snk_h_v_p_68_38 : nodes) {  SNK_KEEP(snk_h_v_p_68_38); SNK_GC_POLL(68);
-        snk_h_comp_68_38.append(snk_h_v_p_68_38->n);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (Node* p_2 : nodes) {  SNK_KEEP(p_2); SNK_GC_POLL(68);
+        comp_2.append(p_2->n);
     }
             SNK_DROP(nodes);
-    snakehead::print(total, snk_h_comp_68_17, snk_h_comp_68_38);
-            SNK_KEEP(snk_h_comp_68_17, snk_h_comp_68_38, total);
-            SNK_DROP(snk_h_comp_68_17, snk_h_comp_68_38); SNK_CHECK_GC(68);
+    py::print(total, comp, comp_2);
+            SNK_KEEP(comp, comp_2, total); SNK_DROP(comp, comp_2); SNK_CHECK_GC(68);
 }
 
 // value_operator_keeps.py's top, which the initialisation runs.
@@ -162,29 +156,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::value_operator_keeps::KEPT =
-            snakehead::stored_global<snakehead::list<Node*>>(snakehead::list<Node*>());  SNK_GC();
+    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>());  SNK_GC();
 
-    ::snk::value_operator_keeps::main();  SNK_CHECK(71);
+    value_operator_keeps::main();  SNK_CHECK(71);
 }
 
 // The module's initialisation (value_operator_keeps.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -193,24 +186,24 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::value_operator_keeps::snk_h_init();  SNK_CHECK(12);
+    value_operator_keeps::snk_h_init();  SNK_CHECK(12);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-const snakehead::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "V"), snakehead::Kind::Value};
+const py::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__", py::type_id("__main__", "V"),
+        py::Kind::Value};
 
 }  // namespace snk::value_operator_keeps

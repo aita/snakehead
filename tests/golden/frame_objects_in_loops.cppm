@@ -13,20 +13,25 @@ export module frame_objects_in_loops;
 
 import snakehead;
 
+namespace snk::frame_objects_in_loops {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::frame_objects_in_loops
+
 export namespace snk::frame_objects_in_loops {
 
-inline constexpr const char* snk_file_ = "frame_objects_in_loops.py";
-
 // L8: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Node> next{};
-    snakehead::list<snakehead::Int> tags{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Node> next{};
+    list<Int> tags{};
 
     // L9: def __init__(self, n: int, next: "Node | None" = None) -> None:
-    SNK_SMALL void init_(snakehead::Int n, Node* next = nullptr);
+    SNK_SMALL void init_(Int n, Node* next = nullptr);
 
     // L14: def me(self) -> "Node":
     SNK_SMALL Node* me();
@@ -35,46 +40,46 @@ struct Node : snakehead::Object {
     SNK_SMALL Node* other(Node* o);
 
     // L20: def bump(self) -> int:
-    SNK_SMALL snakehead::Int bump();
+    SNK_SMALL Int bump();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Keeper:
-struct Keeper : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> last{};
-    snakehead::list<Node*> all{};
+struct Keeper : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Node> last{};
+    list<Node*> all{};
 
     // L26: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L30: def keep(self, n: Node) -> int:
-    SNK_SMALL snakehead::Int keep(Node* n);
+    SNK_SMALL Int keep(Node* n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L152: @dataclass
 // L153: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
@@ -85,14 +90,14 @@ struct P : snakehead::Object {
     // L160: def swap(self) -> "P":
     SNK_SMALL P* swap();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L245: class Ctx:
-struct Ctx : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> n{};
+struct Ctx : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Node> n{};
 
     // L246: def __init__(self, n: Node) -> None:
     SNK_SMALL void init_(Node* n);
@@ -101,107 +106,107 @@ struct Ctx : snakehead::Object {
     SNK_SMALL Node* enter_();
 
     // L252: def __exit__(self, a: object, b: object, c: object) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L135: def f8(k: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct f8 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct f8 final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int k;
+    Int k;
     Node* c = nullptr;
-    snakehead::Int i;
+    Int i;
     Node* d = nullptr;
-    snakehead::Int got;
+    Int got;
     Node* node_1 = nullptr;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
     Node* node_2 = nullptr;
-    snakehead::Int bump_1;
-    snakehead::Int bump_2;
+    Int bump_1;
+    Int bump_2;
 
-    explicit f8(snakehead::Int k);
+    explicit f8(Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: def ident(n: Node) -> Node:
 SNK_SMALL Node* ident(Node* n);
 
 // L40: def pick(a: Node, b: Node, k: int) -> Node:
-Node* pick(Node* a, Node* b, snakehead::Int k);
+Node* pick(Node* a, Node* b, Int k);
 
 // L47: def f1() -> int:
-snakehead::Int f1();
+Int f1();
 
 // L56: def f2(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f2(snakehead::Int k);
+list<Int> f2(Int k);
 
 // L70: def f3(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f3(snakehead::Int k);
+list<Int> f3(Int k);
 
 // L81: def f4(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f4(snakehead::Int k);
+list<Int> f4(Int k);
 
 // L95: def f5(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f5(snakehead::Int k);
+list<Int> f5(Int k);
 
 // L108: lambda:
 struct lambda_closure_0 {
     Node* c;
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L107: def bumper(c: Node) -> Callable[[], int]:
-snakehead::fn<snakehead::Int()> bumper(Node* c);
+fn<Int()> bumper(Node* c);
 
 // L111: def f6(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f6(snakehead::Int k);
+list<Int> f6(Int k);
 
 // L123: def f7(k: int) -> int:
-snakehead::Int f7(snakehead::Int k);
+Int f7(Int k);
 
 // L144: def f9(k: int, depth: int) -> int:
-snakehead::Int f9(snakehead::Int k, snakehead::Int depth);
+Int f9(Int k, Int depth);
 
 // L165: def f10(k: int) -> str:
-snakehead::str f10(snakehead::Int k);
+str f10(Int k);
 
 // L182: def f11(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f11(snakehead::Int k);
+list<Int> f11(Int k);
 
 // L196: def f12(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f12(snakehead::Int k);
+list<Int> f12(Int k);
 
 // L212: def f13(k: int) -> int:
-snakehead::Int f13(snakehead::Int k);
+Int f13(Int k);
 
 // L221: def f14(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f14(snakehead::Int k);
+list<Int> f14(Int k);
 
 // L234: def f15(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f15(snakehead::Int k);
+list<Int> f15(Int k);
 
 // L257: def f16(k: int) -> list[int]:
-snakehead::list<snakehead::Int> f16(snakehead::Int k);
+list<Int> f16(Int k);
 
 // L269: def main() -> None:
 void main();

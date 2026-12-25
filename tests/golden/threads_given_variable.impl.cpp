@@ -18,72 +18,72 @@ import threading;
 
 namespace snk::threads_given_variable {
 
+using py::Optional;
+
+constexpr const char* snk_file_ = "threads_given_variable.py";
+
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_variable::SEEN).append("touched");
+    py::load_global(threads_given_variable::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_variable::SEEN).append("other");
+    py::load_global(threads_given_variable::SEEN).append("other");
 }
 
 // threads_given_variable.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
+    SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_variable::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_variable::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_variable::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_variable::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
-    snakehead::store_global(::snk::threads_given_variable::CALLBACK_,
-            snakehead::stored_global<snakehead::fn<void()>>(::snk::threads_given_variable::other));
-    snakehead::store_global(::snk::threads_given_variable::CALLBACK_,
-            snakehead::stored_global<snakehead::fn<void()>>(::snk::threads_given_variable::touch));
+    py::store_global(threads_given_variable::CALLBACK_,
+            py::stored_global<fn<void()>>(threads_given_variable::other));
+    py::store_global(threads_given_variable::CALLBACK_,
+            py::stored_global<fn<void()>>(threads_given_variable::touch));
     // L21: t = Thread(target=CALLBACK)
-    snakehead::fn<void()> _call0_1 =
-            ::snk::threading::_call0<bool>(
-            snakehead::load_global(::snk::threads_given_variable::CALLBACK_), false);
-            SNK_KEEP(_call0_1);
+    fn<void()> _call0_1 = ::snk::threading::_call0<bool>(
+            py::load_global(threads_given_variable::CALLBACK_), false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "CALLBACK");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+            Optional<str>{py::nothing}, "CALLBACK");
             SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(21);
-    snakehead::store_global(::snk::threads_given_variable::t,
-            snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
+    py::store_global(threads_given_variable::t,
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(21);
-    snakehead::load_own_global(::snk::threads_given_variable::t)->start();  SNK_CHECK(22);
-    snakehead::load_own_global(::snk::threads_given_variable::t)->join(
-            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(23);
-    snakehead::print(snakehead::load_global(::snk::threads_given_variable::SEEN),
-            snakehead::load_own_global(::snk::threads_given_variable::MINE));  SNK_CHECK_GC(24);
+    py::load_own_global(threads_given_variable::t)->start();  SNK_CHECK(22);
+    py::load_own_global(threads_given_variable::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(23);
+    py::print(py::load_global(threads_given_variable::SEEN),
+            py::load_own_global(threads_given_variable::MINE));  SNK_CHECK_GC(24);
 }
 
 // The module's initialisation (threads_given_variable.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """The function a thread runs comes from a module variable, which was assigned again.""" from
@@ -92,7 +92,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_variable::snk_h_init();  SNK_CHECK(2);
+    threads_given_variable::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::threads_given_variable

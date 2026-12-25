@@ -19,27 +19,28 @@ import snakehead;
 
 namespace snk::dict_get_union {
 
+using py::Optional, py::dict, py::none;
+
+constexpr const char* snk_file_ = "dict_get_union.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(snakehead::Int n)
+SNK_SMALL void P::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L13: def show(v: Value | None) -> str:
-SNK_SMALL snakehead::str show(
-        std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-        std::monostate> v)
+SNK_SMALL str show(std::variant<P*, Int, list<Int>, str, std::monostate> v)
 {
-    SNK_DEF("show", 13, snakehead::str);
+    SNK_DEF("show", 13, str);
 
-    if (v == snakehead::none) {
+    if (v == none) {
         return "None";
     }
-            SNK_ROOTS(v, (snakehead::str) value_1, (snakehead::str) value_2,
-                    (snakehead::str) value_3);
+            SNK_ROOTS(v, (str) value_1, (str) value_2, (str) value_3);
     if (v.index() == 0) {
         // L17: return f"P{v.n}"
-        snakehead::str value_1 = snakehead::format("P", (*std::get_if<0>(&v))->n);
+        str value_1 = py::format("P", (*std::get_if<0>(&v))->n);
                 SNK_KEEP(value_1, v); SNK_CHECK_GC(17);
         return value_1;
     }
@@ -48,12 +49,12 @@ SNK_SMALL snakehead::str show(
     }
     if (v.index() == 2) {
         // L21: return f"list {v}"
-        snakehead::str value_2 = snakehead::format("list ", *std::get_if<2>(&v));
+        str value_2 = py::format("list ", *std::get_if<2>(&v));
                 SNK_KEEP(value_2, v); SNK_CHECK_GC(21);
         return value_2;
     }
     // L22: return f"int {v}"
-    snakehead::str value_3 = snakehead::format("int ", *std::get_if<1>(&v));
+    str value_3 = py::format("int ", *std::get_if<1>(&v));
             SNK_KEEP(value_3, v); SNK_DROP(v); SNK_CHECK_GC(22);
     return value_3;
 }
@@ -63,202 +64,121 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
-    snakehead::dict<snakehead::str,
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>> d =
-            snakehead::dict<snakehead::str,
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>>{
-            {"a",
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<1>, 1}}, {"b",
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<3>, "x"}},
-            {"c",
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, snakehead::init(snakehead::make<P>(), 3)}},
-            {"d",
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<2>, snakehead::list<snakehead::Int>{4}}}};
+    dict<str, std::variant<P*, Int, list<Int>, str>> d =
+            dict<str, std::variant<P*, Int, list<Int>, str>>{
+            {"a", std::variant<P*, Int, list<Int>, str>{std::in_place_index<1>, 1}},
+            {"b", std::variant<P*, Int, list<Int>, str>{std::in_place_index<3>, "x"}},
+            {"c", std::variant<P*, Int, list<Int>, str>{std::in_place_index<0>,
+            py::init(py::make<P>(), 3)}}, {"d",
+            std::variant<P*, Int, list<Int>, str>{std::in_place_index<2>, list<Int>{4}}}};
     // L27: print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-    snakehead::list<snakehead::str> snk_h_comp_27_10;
-            SNK_ROOTS(d, snk_h_comp_27_10, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::str) snk_h_v_k_27_10, (snakehead::str) show_2,
-                    (snakehead::str) show_3, (snakehead::str) show_4,
-                    (
-                    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
-                    snakehead::str, std::monostate>) v,
-                    (
-                    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
-                    snakehead::str, std::monostate>) w, (snakehead::str) show_5,
-                    (
-                    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
-                    snakehead::str, std::monostate>) snk_h_part_typed_34_24,
-                    (snakehead::str) snk_h_part_type_name_34_24, (snakehead::str) show_6,
-                    (snakehead::str) show_7,
-                    (snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>>) e,
-                    (snakehead::Optional<snakehead::Int>) snk_u,
-                    (snakehead::Optional<snakehead::Int>) snk_u_1,
-                    (snakehead::Optional<snakehead::Int>) snk_u_2,
-                    (snakehead::Optional<snakehead::Int>) snk_u_3,
-                    (snakehead::Optional<snakehead::Int>) snk_u_4,
-                    (snakehead::Optional<snakehead::Int>) snk_u_5,
-                    (snakehead::Optional<snakehead::Int>) snk_u_6,
-                    (
-                    snakehead::dict<snakehead::Int,
-                    std::variant<snakehead::Int, snakehead::str, std::monostate>>) f,
-                    (
-                    snakehead::list<std::variant<snakehead::Int, snakehead::str,
-                    std::monostate>>) snk_h_comp_39_10,
-                    (
-                    snakehead::dict<snakehead::Int,
-                    snakehead::Optional<snakehead::list<snakehead::Int>>>) g,
-                    (snakehead::dict<snakehead::Int, P*>) h, (P*) p);
+    list<str> comp;
+            SNK_ROOTS(d, comp, (py::shadow::ErasedWide) held, (str) k, (str) show_2, (str) show_3,
+                    (str) show_4, (std::variant<P*, Int, list<Int>, str, std::monostate>) v,
+                    (std::variant<P*, Int, list<Int>, str, std::monostate>) w, (str) show_5,
+                    (std::variant<P*, Int, list<Int>, str, std::monostate>) part_typed,
+                    (str) part_type_name, (str) show_6, (str) show_7, (dict<Int, Optional<Int>>) e,
+                    (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Optional<Int>) snk_u_2,
+                    (Optional<Int>) snk_u_3, (Optional<Int>) snk_u_4, (Optional<Int>) snk_u_5,
+                    (Optional<Int>) snk_u_6, (dict<Int, std::variant<Int, str, std::monostate>>) f,
+                    (list<std::variant<Int, str, std::monostate>>) comp_2,
+                    (dict<Int, Optional<list<Int>>>) g, (dict<Int, P*>) h, (P*) p);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b", "c", "d", "e"};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::str snk_h_v_k_27_10 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_k_27_10); SNK_GC_POLL(27);
+        auto&& held = list<str>{"a", "b", "c", "d", "e"};  SNK_KEEP(held);
+        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(27);
             // L27: [show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-            snakehead::str show_1 = ::snk::dict_get_union::show(d.get_or_none(snk_h_v_k_27_10));
-                    SNK_KEEP(snk_h_v_k_27_10); SNK_CHECK(27);
-            snk_h_comp_27_10.append(show_1);
+            str show_1 = dict_get_union::show(d.get_or_none(k));  SNK_KEEP(k); SNK_CHECK(27);
+            comp.append(show_1);
         }
     }
-    snakehead::print(snk_h_comp_27_10);  SNK_KEEP(snk_h_comp_27_10); SNK_CHECK_GC(27);
+    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(27);
     // L28: print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
-    snakehead::str show_2 = ::snk::dict_get_union::show(d.get_or_none("a"));
-            SNK_KEEP(show_2); SNK_CHECK_GC(28);
-    snakehead::str show_3 = ::snk::dict_get_union::show(d.get_or_none("e"));
-            SNK_KEEP(show_3); SNK_CHECK_GC(28);
-    snakehead::str show_4 = ::snk::dict_get_union::show(
+    str show_2 = dict_get_union::show(d.get_or_none("a"));  SNK_KEEP(show_2); SNK_CHECK_GC(28);
+    str show_3 = dict_get_union::show(d.get_or_none("e"));  SNK_KEEP(show_3); SNK_CHECK_GC(28);
+    str show_4 = dict_get_union::show(
             std::visit([](const auto& x) {
-             return std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            d.get("e",
-            std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<3>, "other"})));
-            SNK_KEEP(show_4); SNK_DROP(snk_h_comp_27_10); SNK_CHECK_GC(28);
-    snakehead::print(show_2, show_3, show_4);
+             return std::variant<P*, Int, list<Int>, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+            d.get("e", std::variant<P*, Int, list<Int>, str>{std::in_place_index<3>, "other"})));
+            SNK_KEEP(show_4); SNK_DROP(comp); SNK_CHECK_GC(28);
+    py::print(show_2, show_3, show_4);
             SNK_KEEP(show_2, show_3, show_4); SNK_DROP(show_2, show_3, show_4); SNK_CHECK_GC(28);
-    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-            std::monostate> v = d.get_or_none("a");  SNK_KEEP(v); SNK_GC();
+    std::variant<P*, Int, list<Int>, str, std::monostate> v = d.get_or_none("a");
+            SNK_KEEP(v); SNK_GC();
     if (v.index() == 1) {
-        snakehead::print(*std::get_if<1>(&v) + 1);  SNK_KEEP(v); SNK_CHECK_GC(31);
+        py::print(*std::get_if<1>(&v) + 1);  SNK_KEEP(v); SNK_CHECK_GC(31);
     }
             SNK_DROP(v);
-    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-            std::monostate> w;  SNK_KEEP(w);
+    std::variant<P*, Int, list<Int>, str, std::monostate> w;  SNK_KEEP(w);
     // L32: if (w := d.get("e")) is None:
     //          print("no e")
     w = d.get_or_none("e");  SNK_KEEP(w); SNK_GC();
-    if (w == snakehead::none) {
-        snakehead::print("no e");  SNK_GC();
+    if (w == none) {
+        py::print("no e");  SNK_GC();
     }
     // L34: print(show(w), type(d.get("b")).__name__)
-    snakehead::str show_5 = ::snk::dict_get_union::show(w);
-            SNK_KEEP(show_5); SNK_DROP(w); SNK_CHECK(34);
-    std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-            std::monostate> snk_h_part_typed_34_24 = d.get_or_none("b");
-            SNK_KEEP(snk_h_part_typed_34_24); SNK_GC();
-    snakehead::str snk_h_part_type_name_34_24;  SNK_KEEP(snk_h_part_type_name_34_24);
-    if (snk_h_part_typed_34_24.index() == 0) {
-        snk_h_part_type_name_34_24 = snakehead::type_attr_name(
-                snakehead::type_of(*std::get_if<0>(&snk_h_part_typed_34_24)));
-                SNK_KEEP(snk_h_part_type_name_34_24, snk_h_part_typed_34_24); SNK_GC();
-    } else if (snk_h_part_typed_34_24.index() == 1) {
-        snk_h_part_type_name_34_24 = "int";  SNK_KEEP(snk_h_part_type_name_34_24);
-    } else if (snk_h_part_typed_34_24.index() == 2) {
-        snk_h_part_type_name_34_24 = "list";  SNK_KEEP(snk_h_part_type_name_34_24);
-    } else if (snk_h_part_typed_34_24.index() == 3) {
-        snk_h_part_type_name_34_24 = "str";  SNK_KEEP(snk_h_part_type_name_34_24);
+    str show_5 = dict_get_union::show(w);  SNK_KEEP(show_5); SNK_DROP(w); SNK_CHECK(34);
+    std::variant<P*, Int, list<Int>, str, std::monostate> part_typed = d.get_or_none("b");
+            SNK_KEEP(part_typed); SNK_GC();
+    str part_type_name;  SNK_KEEP(part_type_name);
+    if (part_typed.index() == 0) {
+        part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
+                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+    } else if (part_typed.index() == 1) {
+        part_type_name = "int";  SNK_KEEP(part_type_name);
+    } else if (part_typed.index() == 2) {
+        part_type_name = "list";  SNK_KEEP(part_type_name);
+    } else if (part_typed.index() == 3) {
+        part_type_name = "str";  SNK_KEEP(part_type_name);
     } else {
-        snk_h_part_type_name_34_24 = "NoneType";  SNK_KEEP(snk_h_part_type_name_34_24);
+        part_type_name = "NoneType";  SNK_KEEP(part_type_name);
     }
-            SNK_DROP(snk_h_part_typed_34_24);
-    snakehead::print(show_5, snk_h_part_type_name_34_24);
-            SNK_KEEP(show_5, snk_h_part_type_name_34_24);
-            SNK_DROP(show_5, snk_h_part_type_name_34_24); SNK_CHECK_GC(34);
+            SNK_DROP(part_typed);
+    py::print(show_5, part_type_name);
+            SNK_KEEP(show_5, part_type_name); SNK_DROP(show_5, part_type_name); SNK_CHECK_GC(34);
     // L35: print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
-    snakehead::str show_6 = ::snk::dict_get_union::show(d.pop_or_none("b"));
-            SNK_KEEP(show_6); SNK_CHECK_GC(35);
-    snakehead::str show_7 = ::snk::dict_get_union::show(d.pop_or_none("b"));
-            SNK_KEEP(show_7); SNK_CHECK_GC(35);
-    snakehead::print(show_6, show_7, snakehead::len(d));
+    str show_6 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_6); SNK_CHECK_GC(35);
+    str show_7 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_7); SNK_CHECK_GC(35);
+    py::print(show_6, show_7, py::len(d));
             SNK_KEEP(show_6, show_7); SNK_DROP(show_6, show_7); SNK_CHECK_GC(35);
-    snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>> e =
-            snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>>{
-            {1, snakehead::Optional<snakehead::Int>{snakehead::some, 5}},
-            {2, snakehead::Optional<snakehead::Int>{snakehead::nothing}}};  SNK_KEEP(e);
+    dict<Int, Optional<Int>> e = dict<Int, Optional<Int>>{{1, Optional<Int>{py::some, 5}},
+            {2, Optional<Int>{py::nothing}}};  SNK_KEEP(e);
     // L37: print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1,
     //         None))
-    snakehead::Optional<snakehead::Int> snk_u =
-            e.get(1, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_1 =
-            e.get(2, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_2 =
-            e.get(3, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_3 =
-            e.get(1, snakehead::Optional<snakehead::Int>{snakehead::some, 9});
-            SNK_KEEP(snk_u_3); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_4 =
-            e.get(3, snakehead::Optional<snakehead::Int>{snakehead::some, 9});
-            SNK_KEEP(snk_u_4); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_5 =
-            e.pop(1, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(snk_u_5); SNK_GC();
-    snakehead::Optional<snakehead::Int> snk_u_6 =
-            e.pop(1, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(snk_u_6); SNK_GC();
-    snakehead::print(::snk::dict_get_union::union_text_(snk_u),
-            ::snk::dict_get_union::union_text_(snk_u_1),
-            ::snk::dict_get_union::union_text_(snk_u_2),
-            ::snk::dict_get_union::union_text_(snk_u_3),
-            ::snk::dict_get_union::union_text_(snk_u_4),
-            ::snk::dict_get_union::union_text_(snk_u_5),
-            ::snk::dict_get_union::union_text_(snk_u_6));
+    Optional<Int> snk_u = e.get(1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u); SNK_GC();
+    Optional<Int> snk_u_1 = e.get(2, Optional<Int>{py::nothing});  SNK_KEEP(snk_u_1); SNK_GC();
+    Optional<Int> snk_u_2 = e.get(3, Optional<Int>{py::nothing});  SNK_KEEP(snk_u_2); SNK_GC();
+    Optional<Int> snk_u_3 = e.get(1, Optional<Int>{py::some, 9});  SNK_KEEP(snk_u_3); SNK_GC();
+    Optional<Int> snk_u_4 = e.get(3, Optional<Int>{py::some, 9});  SNK_KEEP(snk_u_4); SNK_GC();
+    Optional<Int> snk_u_5 = e.pop(1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u_5); SNK_GC();
+    Optional<Int> snk_u_6 = e.pop(1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u_6); SNK_GC();
+    py::print(dict_get_union::union_text_(snk_u), dict_get_union::union_text_(snk_u_1),
+            dict_get_union::union_text_(snk_u_2), dict_get_union::union_text_(snk_u_3),
+            dict_get_union::union_text_(snk_u_4), dict_get_union::union_text_(snk_u_5),
+            dict_get_union::union_text_(snk_u_6));
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6); SNK_CHECK_GC(37);
-    snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>> f =
-            snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>>{
-            {1, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            5}},
-            {2,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}},
-            {3, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "x"}}};  SNK_KEEP(f);
+    dict<Int, std::variant<Int, str, std::monostate>> f =
+            dict<Int, std::variant<Int, str, std::monostate>>{
+            {1, std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}},
+            {2, std::variant<Int, str, std::monostate>{std::in_place_index<2>}},
+            {3, std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"}}};  SNK_KEEP(f);
     // L39: print([f.get(k) for k in range(5)])
-    snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> snk_h_comp_39_10;
-            SNK_KEEP(snk_h_comp_39_10);
-    for (std::int64_t snk_h_v_k_39_10 = 0; snk_h_v_k_39_10 < 5; snk_h_v_k_39_10++) {  SNK_GC();
-        snk_h_comp_39_10.append(f.get(snk_h_v_k_39_10,
-                std::variant<snakehead::Int, snakehead::str, std::monostate>{
-                std::in_place_index<2>}));
+    list<std::variant<Int, str, std::monostate>> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t k_2 = 0; k_2 < 5; k_2++) {  SNK_GC();
+        comp_2.append(f.get(k_2, std::variant<Int, str, std::monostate>{std::in_place_index<2>}));
     }
             SNK_DROP(f);
-    snakehead::print(snk_h_comp_39_10);
-            SNK_KEEP(snk_h_comp_39_10); SNK_DROP(snk_h_comp_39_10); SNK_CHECK_GC(39);
-    snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::list<snakehead::Int>>> g =
-            snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::list<snakehead::Int>>>{
-            {1, snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{5}}},
-            {2, snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}}};
-            SNK_KEEP(g);
-    snakehead::print(::snk::dict_get_union::union_text_(
-            g.get(1, snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})),
-            ::snk::dict_get_union::union_text_(
-            g.get(2, snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})),
-            ::snk::dict_get_union::union_text_(
-            g.get(3, snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})));
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(39);
+    dict<Int, Optional<list<Int>>> g =
+            dict<Int, Optional<list<Int>>>{{1, Optional<list<Int>>{py::some, list<Int>{5}}},
+            {2, Optional<list<Int>>{py::nothing}}};  SNK_KEEP(g);
+    py::print(dict_get_union::union_text_(g.get(1, Optional<list<Int>>{py::nothing})),
+            dict_get_union::union_text_(g.get(2, Optional<list<Int>>{py::nothing})),
+            dict_get_union::union_text_(g.get(3, Optional<list<Int>>{py::nothing})));
             SNK_DROP(g); SNK_CHECK_GC(41);
-    snakehead::dict<snakehead::Int, P*> h =
-            snakehead::dict<snakehead::Int, P*>{{1, snakehead::init(snakehead::make<P>(), 6)},
-            {2, nullptr}};  SNK_KEEP(h);
+    dict<Int, P*> h = dict<Int, P*>{{1, py::init(py::make<P>(), 6)}, {2, nullptr}};  SNK_KEEP(h);
     P* p = h.get_or_none(1);  SNK_KEEP(p); SNK_GC();
-    snakehead::print(p != snakehead::none ? p->n : snakehead::Int(0),
-            h.get_or_none(2) == snakehead::none, h.get_or_none(3) == snakehead::none);
+    py::print(p != none ? p->n : Int(0), h.get_or_none(2) == none, h.get_or_none(3) == none);
             SNK_DROP(h, p); SNK_CHECK_GC(44);
 }
 
@@ -267,21 +187,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dict_get_union::main();  SNK_CHECK_GC(47);
+    dict_get_union::main();  SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (dict_get_union.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -290,14 +210,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_get_union::snk_h_init();  SNK_CHECK(47);
+    dict_get_union::snk_h_init();  SNK_CHECK(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

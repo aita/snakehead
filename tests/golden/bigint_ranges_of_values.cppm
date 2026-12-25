@@ -13,20 +13,25 @@ export module bigint_ranges_of_values;
 
 import snakehead;
 
+namespace snk::bigint_ranges_of_values {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::bigint_ranges_of_values
+
 export namespace snk::bigint_ranges_of_values {
 
-inline constexpr const char* snk_file_ = "bigint_ranges_of_values.py";
-
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
 
 // L3: def show(what: int) -> None:
-void show(snakehead::Int what);
+void show(Int what);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, i);
+    py::trace(tracer, i);
 }
 
 // bigint_ranges_of_values.py's top, which the initialisation runs.

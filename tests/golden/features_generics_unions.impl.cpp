@@ -21,10 +21,12 @@ import snakehead;
 
 namespace snk::features_generics_unions {
 
+using py::fn, py::none;
+
 // L10: def __init__(self, name: str) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L13: def area(self) -> float:
@@ -45,7 +47,7 @@ SNK_SMALL void Square::init_(double side)
 // L22: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L56: def norm(p: Vec) -> float:
@@ -57,13 +59,13 @@ SNK_SMALL double norm(std::pair<double, double> p)
 }
 
 // L60: def show(v: Score) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> v)
+SNK_SMALL str show(std::variant<Int, str> v)
 {
-    SNK_DEF("show", 60, snakehead::str);  SNK_ROOTS(v, (snakehead::str) value_1);
+    SNK_DEF("show", 60, str);  SNK_ROOTS(v, (str) value_1);
 
     if (v.index() == 0) {
         // L62: return "int " + str(v + 1)
-        snakehead::str value_1 = snakehead::format("int ", *std::get_if<0>(&v) + 1);
+        str value_1 = py::format("int ", *std::get_if<0>(&v) + 1);
                 SNK_KEEP(value_1, v); SNK_CHECK_GC(62);
         return value_1;
     }
@@ -75,24 +77,24 @@ SNK_SMALL double maybe_area(Shape* s)
 {
     SNK_DEF("maybe_area", 66, double);
 
-    if (s == snakehead::none) {
+    if (s == none) {
         return -1.0;
     }
     return s->area();
 }
 
 // L72: def kind(v: int | str | None) -> str:
-SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
+SNK_SMALL str kind(std::variant<Int, str, std::monostate> v)
 {
-    SNK_DEF("kind", 72, snakehead::str);
+    SNK_DEF("kind", 72, str);
 
-    if (v == snakehead::none) {
+    if (v == none) {
         return "none";
     }
-            SNK_ROOTS(v, (snakehead::str) value_1);
+            SNK_ROOTS(v, (str) value_1);
     if (v.index() == 0) {
         // L76: return "int " + str(v * 2)
-        snakehead::str value_1 = snakehead::format("int ", *std::get_if<0>(&v) * 2);
+        str value_1 = py::format("int ", *std::get_if<0>(&v) * 2);
                 SNK_KEEP(value_1, v); SNK_CHECK_GC(76);
         return value_1;
     }
@@ -100,14 +102,12 @@ SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::
 }
 
 // L80: def lookup(d: dict[int | str, str], k: int | str) -> str:
-SNK_SMALL snakehead::str lookup(
-        snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str> d,
-        std::variant<snakehead::Int, snakehead::str> k)
+SNK_SMALL str lookup(dict<std::variant<Int, str>, str> d, std::variant<Int, str> k)
 {
-    SNK_DEF("lookup", 80, snakehead::str);
+    SNK_DEF("lookup", 80, str);
 
     // L81: return d[k]
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(d.item(k, item_1), 81);
     return item_1;
 }
@@ -116,121 +116,102 @@ SNK_SMALL snakehead::str lookup(
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Box<snakehead::str>>) box_obj_1,
-            (snakehead::stack<Box<double>>) box_obj_2, (snakehead::stack<Square>) square_obj,
-            (snakehead::stack<Square>) square_obj_1, (snakehead::stack<Shape>) shape_obj,
-            (snakehead::Int) first_1, (snakehead::str) first_2, (Box<snakehead::Int>*) b1,
-            (Box<snakehead::str>*) b2, (Box<double>*) b3, (snakehead::Int) double_1,
-            (Square*) square_1, (snakehead::str) show_1, (Square*) square_2,
-            (snakehead::str) kind_1, (snakehead::str) kind_2,
-            (snakehead::list<std::variant<snakehead::Int, snakehead::str>>) vals,
-            (std::variant<snakehead::Int, snakehead::str>) v,
-            (snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>) f,
-            (snakehead::Int) result_1, (std::variant<snakehead::Int, snakehead::str>) u);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
+            (py::stack<Box<double>>) box_obj_2, (py::stack<Square>) square_obj,
+            (py::stack<Square>) square_obj_1, (py::stack<Shape>) shape_obj, (Int) first_1,
+            (str) first_2, (Box<Int>*) b1, (Box<str>*) b2, (Box<double>*) b3, (Int) double_1,
+            (Square*) square_1, (str) show_1, (Square*) square_2, (str) kind_1, (str) kind_2,
+            (list<std::variant<Int, str>>) vals, (std::variant<Int, str>) v, (fn<Int(list<Int>)>) f,
+            (Int) result_1, (std::variant<Int, str>) u);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<snakehead::str>> box_obj_1;  SNK_KEEP(box_obj_1);
-    snakehead::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
-    snakehead::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    snakehead::stack<Square> square_obj_1;  SNK_KEEP(square_obj_1);
-    snakehead::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
+    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Square> square_obj_1;  SNK_KEEP(square_obj_1);
+    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
     // L85: print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
-    snakehead::Int first_1 = ::snk::features_generics_unions::first<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2, 3});  SNK_KEEP(first_1); SNK_CHECK(85);
-    snakehead::str first_2 = ::snk::features_generics_unions::first<snakehead::str>(
-            snakehead::list<snakehead::str>{"a", "b"});  SNK_KEEP(first_2); SNK_CHECK(85);
-    snakehead::print(first_1, first_2,
-            ::snk::features_generics_unions::pair<snakehead::Int, snakehead::str>(1, "x"),
-            ::snk::features_generics_unions::pair<double, bool>(2.5, true));
+    Int first_1 = features_generics_unions::first<Int>(list<Int>{1, 2, 3});
+            SNK_KEEP(first_1); SNK_CHECK(85);
+    str first_2 = features_generics_unions::first<str>(list<str>{"a", "b"});
+            SNK_KEEP(first_2); SNK_CHECK(85);
+    py::print(first_1, first_2, features_generics_unions::pair<Int, str>(1, "x"),
+            features_generics_unions::pair<double, bool>(2.5, true));
             SNK_KEEP(first_1, first_2); SNK_DROP(first_2); SNK_CHECK_GC(85);
-    Box<snakehead::Int>* b1 = snakehead::init(box_obj.make(), 10);  SNK_KEEP(b1); SNK_GC();
-    Box<snakehead::str>* b2 = snakehead::init(box_obj_1.make(), "text");  SNK_KEEP(b2); SNK_GC();
-    snakehead::print(b1->get() + 1, b2->get().upper());  SNK_DROP(b1, b2); SNK_CHECK_GC(88);
-    Box<double>* b3 = snakehead::init(box_obj_2.make(), 1.5);  SNK_KEEP(b3); SNK_GC();
-    snakehead::print(b3->get() * 2.0);  SNK_DROP(b3); SNK_GC();
+    Box<Int>* b1 = py::init(box_obj.make(), 10);  SNK_KEEP(b1); SNK_GC();
+    Box<str>* b2 = py::init(box_obj_1.make(), "text");  SNK_KEEP(b2); SNK_GC();
+    py::print(b1->get() + 1, b2->get().upper());  SNK_DROP(b1, b2); SNK_CHECK_GC(88);
+    Box<double>* b3 = py::init(box_obj_2.make(), 1.5);  SNK_KEEP(b3); SNK_GC();
+    py::print(b3->get() * 2.0);  SNK_DROP(b3); SNK_GC();
     // L91: print(double(3), double(2.5), describe(Square(3.0)))
-    snakehead::Int double_1 = ::snk::features_generics_unions::double_<snakehead::Int>(3);
-            SNK_KEEP(double_1); SNK_CHECK(91);
-    double double_2 = ::snk::features_generics_unions::double_<double>(2.5);  SNK_CHECK(91);
-    Square* square_1 = snakehead::init(square_obj.make(), 3.0);
-            SNK_KEEP(square_1); SNK_CHECK_GC(91);
-    snakehead::str describe_1 = ::snk::features_generics_unions::describe<Square*>(square_1);
+    Int double_1 = features_generics_unions::double_<Int>(3);  SNK_KEEP(double_1); SNK_CHECK(91);
+    double double_2 = features_generics_unions::double_<double>(2.5);  SNK_CHECK(91);
+    Square* square_1 = py::init(square_obj.make(), 3.0);  SNK_KEEP(square_1); SNK_CHECK_GC(91);
+    str describe_1 = features_generics_unions::describe<Square*>(square_1);
             SNK_DROP(square_1); SNK_CHECK(91);
-    snakehead::print(double_1, double_2, describe_1);  SNK_KEEP(double_1); SNK_CHECK_GC(91);
+    py::print(double_1, double_2, describe_1);  SNK_KEEP(double_1); SNK_CHECK_GC(91);
 
-    snakehead::list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
+    list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
             std::pair<double, double>{3.0, 4.0}};
     // L94: print(norm(p[0]), norm(p[1]))
-    double norm_1 = ::snk::features_generics_unions::norm(p.unchecked(0));  SNK_CHECK(94);
-    double norm_2 = ::snk::features_generics_unions::norm(p.unchecked(1));  SNK_CHECK(94);
-    snakehead::print(norm_1, norm_2);  SNK_GC();
+    double norm_1 = features_generics_unions::norm(p.unchecked(0));  SNK_CHECK(94);
+    double norm_2 = features_generics_unions::norm(p.unchecked(1));  SNK_CHECK(94);
+    py::print(norm_1, norm_2);  SNK_GC();
     // L95: print(show(4), show("hi"))
-    snakehead::str show_1 = ::snk::features_generics_unions::show(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4});
+    str show_1 = features_generics_unions::show(std::variant<Int, str>{std::in_place_index<0>, 4});
             SNK_KEEP(show_1); SNK_CHECK(95);
-    snakehead::str show_2 = ::snk::features_generics_unions::show(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "hi"});
-            SNK_CHECK(95);
-    snakehead::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(95);
+    str show_2 = features_generics_unions::show(
+            std::variant<Int, str>{std::in_place_index<1>, "hi"});  SNK_CHECK(95);
+    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(95);
     // L96: print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
-    double maybe_area_1 = ::snk::features_generics_unions::maybe_area(nullptr);  SNK_CHECK(96);
-    Square* square_2 = snakehead::init(square_obj_1.make(), 2.0);
-            SNK_KEEP(square_2); SNK_CHECK_GC(96);
-    double maybe_area_2 = ::snk::features_generics_unions::maybe_area(square_2);
+    double maybe_area_1 = features_generics_unions::maybe_area(nullptr);  SNK_CHECK(96);
+    Square* square_2 = py::init(square_obj_1.make(), 2.0);  SNK_KEEP(square_2); SNK_CHECK_GC(96);
+    double maybe_area_2 = features_generics_unions::maybe_area(square_2);
             SNK_DROP(square_2); SNK_CHECK(96);
-    double maybe_area_3 = ::snk::features_generics_unions::maybe_area(
-            snakehead::init(shape_obj.make(), "base"));  SNK_CHECK_GC(96);
-    snakehead::print(maybe_area_1, maybe_area_2, maybe_area_3);  SNK_GC();
+    double maybe_area_3 = features_generics_unions::maybe_area(py::init(shape_obj.make(), "base"));
+            SNK_CHECK_GC(96);
+    py::print(maybe_area_1, maybe_area_2, maybe_area_3);  SNK_GC();
     // L97: print(kind(None), kind(5), kind("z"))
-    snakehead::str kind_1 = ::snk::features_generics_unions::kind(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>});
+    str kind_1 = features_generics_unions::kind(
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(kind_1); SNK_CHECK(97);
-    snakehead::str kind_2 = ::snk::features_generics_unions::kind(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            5});  SNK_KEEP(kind_2); SNK_CHECK(97);
-    snakehead::str kind_3 = ::snk::features_generics_unions::kind(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "z"});  SNK_CHECK(97);
-    snakehead::print(kind_1, kind_2, kind_3);
+    str kind_2 = features_generics_unions::kind(
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5});
+            SNK_KEEP(kind_2); SNK_CHECK(97);
+    str kind_3 = features_generics_unions::kind(
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "z"});  SNK_CHECK(97);
+    py::print(kind_1, kind_2, kind_3);
             SNK_KEEP(kind_1, kind_2); SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(97);
 
-    snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str> d =
-            snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str>{
-            {std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, "one"},
-            {std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "two"}, "two"}};
+    dict<std::variant<Int, str>, str> d =
+            dict<std::variant<Int, str>, str>{
+            {std::variant<Int, str>{std::in_place_index<0>, 1}, "one"},
+            {std::variant<Int, str>{std::in_place_index<1>, "two"}, "two"}};
     // L100: print(lookup(d, 1), lookup(d, "two"))
-    snakehead::str lookup_1 = ::snk::features_generics_unions::lookup(d,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
-            SNK_CHECK(100);
-    snakehead::str lookup_2 = ::snk::features_generics_unions::lookup(d,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "two"});
-            SNK_CHECK(100);
-    snakehead::print(lookup_1, lookup_2);  SNK_CHECK_GC(100);
-    snakehead::list<std::variant<snakehead::Int, snakehead::str>> vals{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}};
-            SNK_KEEP(vals);
-    snakehead::print(vals);  SNK_KEEP(vals); SNK_CHECK_GC(102);
-    for (std::variant<snakehead::Int, snakehead::str> v : vals) {  SNK_KEEP(v); SNK_POLL(103);
+    str lookup_1 = features_generics_unions::lookup(d,
+            std::variant<Int, str>{std::in_place_index<0>, 1});  SNK_CHECK(100);
+    str lookup_2 = features_generics_unions::lookup(d,
+            std::variant<Int, str>{std::in_place_index<1>, "two"});  SNK_CHECK(100);
+    py::print(lookup_1, lookup_2);  SNK_CHECK_GC(100);
+    list<std::variant<Int, str>> vals{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<0>, 2}};  SNK_KEEP(vals);
+    py::print(vals);  SNK_KEEP(vals); SNK_CHECK_GC(102);
+    for (std::variant<Int, str> v : vals) {  SNK_KEEP(v); SNK_POLL(103);
         if (v.index() == 0) {  SNK_GC();
-            snakehead::print("n", *std::get_if<0>(&v) + 10);  SNK_KEEP(v); SNK_CHECK(105);
+            py::print("n", *std::get_if<0>(&v) + 10);  SNK_KEEP(v); SNK_CHECK(105);
         } else {  SNK_GC();
-            snakehead::print("s", (*std::get_if<1>(&v)).upper());  SNK_KEEP(v); SNK_CHECK(107);
+            py::print("s", (*std::get_if<1>(&v)).upper());  SNK_KEEP(v); SNK_CHECK(107);
         }
     }
             SNK_DROP(vals);
 
-    snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> f =
-            ::snk::features_generics_unions::first<snakehead::Int>;  SNK_KEEP(f);
+    fn<Int(list<Int>)> f = features_generics_unions::first<Int>;  SNK_KEEP(f);
     // L110: print(f([7, 8]))
-    snakehead::Int result_1 = f(snakehead::list<snakehead::Int>{7, 8});
-            SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(110);
-    snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(110);
-    std::variant<snakehead::Int, snakehead::str> u =
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};  SNK_KEEP(u);
-    snakehead::print(u.index() == 0 || u.index() == 1, u.index() == 0, u.index() == 1);
+    Int result_1 = f(list<Int>{7, 8});  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(110);
+    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(110);
+    std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(u);
+    py::print(u.index() == 0 || u.index() == 1, u.index() == 0, u.index() == 1);
             SNK_DROP(u); SNK_GC();
 }
 
@@ -239,21 +220,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::features_generics_unions::main();  SNK_CHECK_GC(115);
+    features_generics_unions::main();  SNK_CHECK_GC(115);
 }
 
 // The module's initialisation (features_generics_unions.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -262,28 +243,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::features_generics_unions::snk_h_init();  SNK_CHECK(115);
+    features_generics_unions::snk_h_init();  SNK_CHECK(115);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
+    py::trace(t, this->side);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::features_generics_unions

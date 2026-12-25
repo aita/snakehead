@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file class_constants_unpacked.cppm class_constants_unpacked.py
-87 14 class C:
-107 24 class E(C):
+91 14 class C:
+111 24 class E(C):
 file class_constants_unpacked.impl.cpp class_constants_unpacked.py
-23 14 class C:
-35 27 def both(self) -> int:
-39 28 return self.A * 10 + self.B
-f 36 40 27 both
-43 24 class E(C):
-55 6 def made() -> list[int]:
-59 7 print("made")
-60 8 return [1]
-f 56 61 6 made
-64 11 W = 4
+25 14 class C:
+37 27 def both(self) -> int:
+41 28 return self.A * 10 + self.B
+f 38 42 27 both
+45 24 class E(C):
+57 6 def made() -> list[int]:
+61 7 print("made")
+62 8 return [1]
+f 58 63 6 made
+66 11 W = 4
 78 16 X = Y = 7
 79 19 [S, T] = [W, W + 1]
 84 20 L = M = made()
-92 21 U = V = N + X
-100 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
-109 37 print(E.A, E().B, E.X, E().both())
-114 38 C.L.append(2)
-115 39 print(C.M, E.L)
-117 40 C.X = 1
-118 41 print(C.X, C.Y, E.X)
-121 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-f 65 130 1 <module>
-134 11 W = 4
+89 21 U = V = N + X
+95 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
+102 37 print(E.A, E().B, E.X, E().both())
+106 38 C.L.append(2)
+107 39 print(C.M, E.L)
+109 40 C.X = 1
+110 41 print(C.X, C.Y, E.X)
+113 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
+f 67 122 1 <module>
+126 11 W = 4

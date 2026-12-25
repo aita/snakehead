@@ -19,4 +19,4 @@ def attempt(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueEr
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 1ea0817fc5e174e96b84f902a6249f95
+cpp-interface 311c6ad16344e629e9293b3531747dcf

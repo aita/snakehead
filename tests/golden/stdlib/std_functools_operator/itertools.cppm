@@ -42,9 +42,11 @@ import snakehead;
 
 namespace snk::itertools {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Iterator, py::Optional, py::fn, py::list, py::none;
+using py::operator*;
 
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
+template <class T> list<T> _take(Iterator<T>* it);
 
 }  // namespace snk::itertools
 
@@ -55,29 +57,29 @@ export namespace snk::itertools {
 // Return series of accumulated sums (or other binary function results).
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::Iterator<T>* iterable = nullptr;
-    snakehead::fn<T(T, T)> func;
-    snakehead::Optional<T> initial;
-    snakehead::Iterator<T>* it = nullptr;
-    T total = snakehead::unset<T>();
-    snakehead::list<T> first;
-    T element = snakehead::unset<T>();
-    snakehead::list<T> _take_1;
-    snakehead::Iterator<T>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    Iterator<T>* iterable = nullptr;
+    fn<T(T, T)> func;
+    Optional<T> initial;
+    Iterator<T>* it = nullptr;
+    T total = py::unset<T>();
+    list<T> first;
+    T element = py::unset<T>();
+    list<T> _take_1;
+    Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
-            snakehead::Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
+    accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
+            Optional<T> initial = Optional<T>{py::nothing});
 
     // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -95,11 +97,11 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
-        snakehead::fn<T(T, T)> func, snakehead::Optional<T> initial)
+template <class T> accumulate<T>::accumulate(Iterator<T>* iterable, fn<T(T, T)> func,
+        Optional<T> initial)
     : iterable(iterable),
       func(func),
       initial(initial)
@@ -112,18 +114,18 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            total = func == snakehead::none ? total + element : func(total, element);
+            total = func == none ? total + element : func(total, element);
             // L105: yield total
             out = total;
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -135,20 +137,20 @@ template <class T> bool accumulate<T>::body_1(T& out)
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool accumulate<T>::snk_h_step(T& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         it = iterable;
-        if (initial != snakehead::none) {
+        if (initial != none) {
             total = *initial;
         } else {
             // L98: first = _take(it)
-            _take_1 = ::snk::itertools::_take<T>(it);  SNK_LEAVE_PASS();
+            _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
             first = _take_1;
-            if (snakehead::len(first) == 0) {
+            if (py::len(first) == 0) {
                 state = -1;
                 return false;
             }
@@ -162,7 +164,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         // L103: for element in it:
         generator_1 = it;
     case 2:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 2;
             return true;
         }
@@ -175,18 +177,18 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::snk_h_next(T& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool accumulate<T>::next(T& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -197,47 +199,47 @@ template <class T> void accumulate<T>::snk_h_release()
     hexc_1 = nullptr;
 }
 
-template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void accumulate<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->iterable);
-    snakehead::trace(t, this->func);
-    snakehead::trace(t, this->initial);
-    snakehead::trace(t, this->it);
-    snakehead::trace(t, this->total);
-    snakehead::trace(t, this->first);
-    snakehead::trace(t, this->element);
-    snakehead::trace(t, this->_take_1);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->iterable);
+    py::trace(t, this->func);
+    py::trace(t, this->initial);
+    py::trace(t, this->it);
+    py::trace(t, this->total);
+    py::trace(t, this->first);
+    py::trace(t, this->element);
+    py::trace(t, this->_take_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
-        &snakehead::trace_object<accumulate<T>>, nullptr, true, 0, &accumulate<T>::descriptor,
-        nullptr, false, nullptr, &snakehead::keep_suspended<accumulate<T>>};
-template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumulate", nullptr,
-        &accumulate<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<accumulate<T>>};
+template <class T> const py::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
+        &py::trace_object<accumulate<T>>, nullptr, true, 0, &accumulate<T>::descriptor, nullptr,
+        false, nullptr, &py::keep_suspended<accumulate<T>>};
+template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", nullptr,
+        &accumulate<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<accumulate<T>>};
 
 }  // namespace snk::itertools
 
 namespace snk::itertools {
 
 // L364: def _take[T](it: Iterator[T]) -> list[T]:
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
+template <class T> list<T> _take(Iterator<T>* it)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
+    SNK_LIB_FRAME(list<T>);
 
-    T x = snakehead::unset<T>();
+    T x = py::unset<T>();
     // L365: for x in it:
     //           return [x]
-    snakehead::Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(snakehead::ctx(), x, generator_1);
+    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        return snakehead::list<T>{x};
+        return list<T>{x};
     }
             SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(365);
-    return snakehead::list<T>();
+    return list<T>();
 }
 
 }  // namespace snk::itertools

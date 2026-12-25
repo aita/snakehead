@@ -12,101 +12,108 @@ export module generic_optional_param;
 
 import snakehead;
 
+namespace snk::generic_optional_param {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::none;
+
+}  // namespace snk::generic_optional_param
+
 export namespace snk::generic_optional_param {
 
 inline constexpr const char* snk_file_ = "generic_optional_param.py";
 
 // L5: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
 
     // L6: def __init__(self, v: T) -> None:
     void init_(T v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def __init__(self, v: T) -> None:
 template <class T> void Box<T>::init_(T v)
 {
-    this->v = snakehead::stored<T>(this, v);
+    this->v = py::stored<T>(this, v);
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 // L10: class Node[T]:
 template <class T>
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
-    snakehead::member<Node<T>> nxt{};
+    py::member<Node<T>> nxt{};
 
     // L11: def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
     void init_(T v, Node<T>* nxt = nullptr);
 
     // L15: def total(self) -> int:
-    snakehead::Int total();
+    Int total();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
 template <class T> void Node<T>::init_(T v, Node<T>* nxt)
 {
-    this->v = snakehead::stored<T>(this, v);
+    this->v = py::stored<T>(this, v);
     this->nxt = nxt;
 }
 
 // L15: def total(self) -> int:
-template <class T> snakehead::Int Node<T>::total()
+template <class T> Int Node<T>::total()
 {
-    SNK_DEF("total", 15, snakehead::Int);
+    SNK_DEF("total", 15, Int);
 
-    snakehead::Int n = 0;
+    Int n = 0;
     Node<T>* cur = this;
-    while (cur != snakehead::none) {  SNK_GC_WITH(n, cur); SNK_POLL(18);
-        n = snakehead::own::add<1>(n, snakehead::Int(1));
+    while (cur != none) {  SNK_GC_WITH(n, cur); SNK_POLL(18);
+        n = py::own::add<1>(n, Int(1));
         cur = cur->nxt;
     }
     return n;
 }
 
-template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->nxt);
+    py::trace(t, this->v);
+    py::trace(t, this->nxt);
 }
 
-template <class T> const snakehead::GcType Node<T>::gc_type{sizeof(Node<T>),
-        &snakehead::trace_object<Node<T>>, nullptr, false, 0, &Node<T>::descriptor};
-template <class T> const snakehead::Descriptor Node<T>::descriptor{"Node", nullptr,
-        &Node<T>::gc_type, "__main__", snakehead::type_id("__main__", "Node"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Node<T>>};
+template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
+        nullptr, false, 0, &Node<T>::descriptor};
+template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        py::object_offset_of<Node<T>>};
 
 // L24: class Holder[T]:
 template <class T>
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Box<T>> b{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Box<T>> b{};
 
     // L25: def __init__(self, b: Box[T] | None) -> None:
     void init_(Box<T>* b);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def __init__(self, b: Box[T] | None) -> None:
@@ -115,21 +122,21 @@ template <class T> void Holder<T>::init_(Box<T>* b)
     this->b = b;
 }
 
-template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
-        &snakehead::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
-template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-        &Holder<T>::gc_type, "__main__", snakehead::type_id("__main__", "Holder"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Holder<T>>};
+template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
+        &py::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
+template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
+        py::object_offset_of<Holder<T>>};
 
 // L29: def get[T](b: Box[T] | None, d: T) -> T:
 template <class T> T get(Box<T>* b, T d)
 {
-    if (b == snakehead::none) {
+    if (b == none) {
         return d;
     }
     return b->v;

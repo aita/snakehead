@@ -19,45 +19,45 @@ import snakehead;
 namespace snk::_snakehead_heap {
 
 // L29: def _live_bytes() -> int:
-SNK_SMALL snakehead::Int _live_bytes()
+SNK_SMALL Int _live_bytes()
 {
-    return snakehead::heap::live_bytes();
+    return py::heap::live_bytes();
 }
 
 // L33: def _used_bytes() -> int:
-SNK_SMALL snakehead::Int _used_bytes()
+SNK_SMALL Int _used_bytes()
 {
-    return snakehead::heap::used_bytes();
+    return py::heap::used_bytes();
 }
 
 // L37: def _collections() -> int:
-SNK_SMALL snakehead::Int _collections()
+SNK_SMALL Int _collections()
 {
-    return snakehead::heap::collections();
+    return py::heap::collections();
 }
 
 // L41: def _shared_bytes() -> int:
-SNK_SMALL snakehead::Int _shared_bytes()
+SNK_SMALL Int _shared_bytes()
 {
-    return snakehead::heap::shared_bytes();
+    return py::heap::shared_bytes();
 }
 
 // L45: def _shared_collections() -> int:
-SNK_SMALL snakehead::Int _shared_collections()
+SNK_SMALL Int _shared_collections()
 {
-    return snakehead::heap::shared_collections();
+    return py::heap::shared_collections();
 }
 
 // L49: def _last_pause() -> float:
 SNK_SMALL double _last_pause()
 {
-    return snakehead::heap::last_pause();
+    return py::heap::last_pause();
 }
 
 // L53: def _longest_pause() -> float:
 SNK_SMALL double _longest_pause()
 {
-    return snakehead::heap::longest_pause();
+    return py::heap::longest_pause();
 }
 
 }  // namespace snk::_snakehead_heap
@@ -71,13 +71,13 @@ SNK_SMALL HeapInfo heap_info()
     // L58: return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(),
     //         _shared_collections(),
     //                      _last_pause(), _longest_pause())
-    snakehead::Int live_bytes = snakehead::heap::live_bytes();
-    snakehead::Int used_bytes = snakehead::heap::used_bytes();
-    snakehead::Int collections = snakehead::heap::collections();
-    snakehead::Int shared_bytes = snakehead::heap::shared_bytes();
-    snakehead::Int shared_collections = snakehead::heap::shared_collections();
-    double last_pause_us = snakehead::heap::last_pause();
-    double longest_pause_us = snakehead::heap::longest_pause();
+    Int live_bytes = py::heap::live_bytes();
+    Int used_bytes = py::heap::used_bytes();
+    Int collections = py::heap::collections();
+    Int shared_bytes = py::heap::shared_bytes();
+    Int shared_collections = py::heap::shared_collections();
+    double last_pause_us = py::heap::last_pause();
+    double longest_pause_us = py::heap::longest_pause();
     return {live_bytes, used_bytes, collections, shared_bytes, shared_collections, last_pause_us,
             longest_pause_us};
 }
@@ -88,7 +88,7 @@ SNK_SMALL HeapInfo heap_info()
 //         about
 // `us` microseconds at most; True when nothing was left to do as it ended. With
 // several threads it may take longer: a stop of them all waits until each comes to a safe point.
-SNK_SMALL bool collect_for(snakehead::Int us)
+SNK_SMALL bool collect_for(Int us)
 {
     SNK_LIB_FRAME(bool);
 
@@ -101,25 +101,24 @@ SNK_SMALL bool collect_for(snakehead::Int us)
     //          several threads it may take longer: a stop of them all waits until each comes to a
     //         safe point."""
     //          ...
-    bool tmp_1 = snakehead::collect_for(us);  SNK_CHECK(63);
+    bool tmp_1 = py::collect_for(us);  SNK_CHECK(63);
     return tmp_1;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void HeapInfo::trace_fields(snakehead::Tracer& t) const
+void HeapInfo::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->live_bytes);
-    snakehead::trace(t, this->used_bytes);
-    snakehead::trace(t, this->collections);
-    snakehead::trace(t, this->shared_bytes);
-    snakehead::trace(t, this->shared_collections);
-    snakehead::trace(t, this->last_pause_us);
-    snakehead::trace(t, this->longest_pause_us);
+    py::trace(t, this->live_bytes);
+    py::trace(t, this->used_bytes);
+    py::trace(t, this->collections);
+    py::trace(t, this->shared_bytes);
+    py::trace(t, this->shared_collections);
+    py::trace(t, this->last_pause_us);
+    py::trace(t, this->longest_pause_us);
 }
 
-const snakehead::Descriptor HeapInfo::descriptor{"_snakehead_heap.HeapInfo", nullptr, nullptr,
-        "_snakehead_heap", snakehead::type_id("_snakehead_heap", "HeapInfo"),
-        snakehead::Kind::Value};
+const py::Descriptor HeapInfo::descriptor{"_snakehead_heap.HeapInfo", nullptr, nullptr,
+        "_snakehead_heap", py::type_id("_snakehead_heap", "HeapInfo"), py::Kind::Value};
 
 }  // namespace snk::_snakehead_heap

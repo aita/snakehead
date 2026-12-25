@@ -32,13 +32,17 @@ import snakehead_files;
 
 namespace snk::compression::_streams {
 
+using py::AttributeError, py::BaseException, py::NotImplementedError, py::ValueError, py::list,
+        py::none;
+using py::operator*;
+
 // L58: def decompress(self, data: bytes, max_length: int) -> bytes:
-snakehead::bytes Decoder::decompress(snakehead::bytes data, snakehead::Int max_length)
+bytes Decoder::decompress(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L59: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 59);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 59);
 }
 
 // L61: def ended(self) -> bool:
@@ -47,7 +51,7 @@ bool Decoder::ended()
     SNK_LIB_FRAME(bool);
 
     // L62: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 62);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 62);
 }
 
 // L64: def needs_input(self) -> bool:
@@ -56,16 +60,16 @@ bool Decoder::needs_input()
     SNK_LIB_FRAME(bool);
 
     // L65: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 65);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 65);
 }
 
 // L67: def unused_data(self) -> bytes:
-snakehead::bytes Decoder::unused_data()
+bytes Decoder::unused_data()
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L68: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 68);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 68);
 }
 
 // L70: def another(self) -> "Decoder":
@@ -75,47 +79,45 @@ Decoder* Decoder::another()
     SNK_LIB_FRAME(Decoder*);
 
     // L72: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 72);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 72);
 }
 
 // L74: def follows(self, data: bytes, max_length: int) -> bytes | None:
 // decompress() of what follows another stream: None where it is no stream, and is ignored
-SNK_SMALL snakehead::Optional<snakehead::bytes> Decoder::follows(snakehead::bytes data,
-        snakehead::Int max_length)
+SNK_SMALL Optional<bytes> Decoder::follows(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::bytes>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<bytes>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L76: return self.decompress(data, max_length)
-    snakehead::bytes decompress_1 = decompress(data, max_length);  SNK_CHECK(76);
-    return snakehead::Optional<snakehead::bytes>{snakehead::some, decompress_1};
+    bytes decompress_1 = decompress(data, max_length);  SNK_CHECK(76);
+    return Optional<bytes>{py::some, decompress_1};
 }
 
 // L84: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
 SNK_SMALL void DecompressReader::init_(::snk::io::BinaryBase_* fp, Decoder* decoder)
 {
-    _fp = fp;
-    _decoder = decoder;
-    _finished = false;
-    _end = 0;
-    _size = snakehead::stored<snakehead::Int>(this, -1);
-    _data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
-    _at = 0;
+    this->_fp = fp;
+    this->_decoder = decoder;
+    this->_finished = false;
+    this->_end = 0;
+    this->_size = py::stored<Int>(this, -1);
+    this->_data = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->_at = 0;
 }
 
 // L93: def more(self, size: int) -> bytes:
 // At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
-snakehead::bytes DecompressReader::more(snakehead::Int size)
+bytes DecompressReader::more(Int size)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
-    SNK_ROOTS(this, size, (snakehead::bytes) raw, (snakehead::bytes) data,
-            (snakehead::Optional<snakehead::bytes>) following);
+    SNK_LIB_DEF_RECURSIVE(bytes);
+    SNK_ROOTS(this, size, (bytes) raw, (bytes) data, (Optional<bytes>) following);
 
-    if (_finished) {
-        return snakehead::bytes_literal<"">();
+    if (this->_finished) {
+        return py::bytes_literal<"">();
     }
     while (true) {  SNK_GC_POLL(97);
-        snakehead::bytes raw;  SNK_KEEP(raw);
-        snakehead::bytes data;  SNK_KEEP(data);
+        bytes raw;  SNK_KEEP(raw);
+        bytes data;  SNK_KEEP(data);
         // L98: if self._decoder.ended():
         //          raw = self._decoder.unused_data()
         //          if not raw:
@@ -134,57 +136,54 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
         //              if not raw:
         //                  raise end_of_file()
         //          data = self._decoder.decompress(raw, size)
-        bool ended_1 = _decoder->ended();  SNK_CHECK(98);
+        bool ended_1 = this->_decoder->ended();  SNK_CHECK(98);
         if (ended_1) {
-            raw = _decoder->unused_data();  SNK_KEEP(raw); SNK_CHECK(99);
-            if (snakehead::len(raw) == 0) {
-                raw =
-                        _fp->read(snakehead::Optional<snakehead::Int>{snakehead::some,
-                        ::snk::io::DEFAULT_BUFFER_SIZE});  SNK_KEEP(raw); SNK_CHECK(101);
+            raw = this->_decoder->unused_data();  SNK_KEEP(raw); SNK_CHECK(99);
+            if (py::len(raw) == 0) {
+                raw = this->_fp->read(Optional<Int>{py::some, ::snk::io::DEFAULT_BUFFER_SIZE});
+                        SNK_KEEP(raw); SNK_CHECK(101);
             }
-            if (snakehead::len(raw) == 0) {
+            if (py::len(raw) == 0) {
                 break;
             }
             // L104: self._decoder = self._decoder.another()
-            Decoder* another_1 = _decoder->another();  SNK_CHECK(104);
-            _decoder = another_1;
-            snakehead::Optional<snakehead::bytes> following = _decoder->follows(raw, size);
+            Decoder* another_1 = this->_decoder->another();  SNK_CHECK(104);
+            this->_decoder = another_1;
+            Optional<bytes> following = this->_decoder->follows(raw, size);
                     SNK_KEEP(following); SNK_CHECK(105);
-            if (following == snakehead::none) {
+            if (following == none) {
                 break;
             }
             data = *following;  SNK_KEEP(data, following); SNK_DROP(following);
         } else {
-            raw = snakehead::bytes_literal<"">();  SNK_KEEP(raw);
+            raw = py::bytes_literal<"">();  SNK_KEEP(raw);
             // L111: if self._decoder.needs_input():
             //           raw = self._fp.read(io.DEFAULT_BUFFER_SIZE)
             //           if not raw:
             //               raise end_of_file()
-            bool needs_input_1 = _decoder->needs_input();  SNK_CHECK(111);
+            bool needs_input_1 = this->_decoder->needs_input();  SNK_CHECK(111);
             if (needs_input_1) {
-                raw =
-                        _fp->read(snakehead::Optional<snakehead::Int>{snakehead::some,
-                        ::snk::io::DEFAULT_BUFFER_SIZE});  SNK_KEEP(raw); SNK_CHECK(112);
-                if (snakehead::len(raw) == 0) {
+                raw = this->_fp->read(Optional<Int>{py::some, ::snk::io::DEFAULT_BUFFER_SIZE});
+                        SNK_KEEP(raw); SNK_CHECK(112);
+                if (py::len(raw) == 0) {
                     // L114: raise end_of_file()
-                    snakehead::EOFError* end_of_file_1 =
-                            ::snk::compression::_streams::end_of_file();
+                    EOFError* end_of_file_1 = _streams::end_of_file();
                     SNK_RAISE(end_of_file_1, 114);
                 }
             }
-            data = _decoder->decompress(raw, size);  SNK_KEEP(data); SNK_CHECK(115);
+            data = this->_decoder->decompress(raw, size);  SNK_KEEP(data); SNK_CHECK(115);
         }
                 SNK_DROP(raw);
-        if (snakehead::len(data) != 0) {
-            _end += snakehead::len(data);
+        if (py::len(data) != 0) {
+            this->_end += py::len(data);
             return data;
         }
                 SNK_DROP(data);
     }
             SNK_DROP(size);
-    _finished = true;
-    _size = snakehead::stored<snakehead::Int>(this, _end);
-    return snakehead::bytes_literal<"">();
+    this->_finished = true;
+    this->_size = py::stored<Int>(this, this->_end);
+    return py::bytes_literal<"">();
 }
 
 // L123: def rewind(self) -> None:
@@ -192,139 +191,134 @@ void DecompressReader::rewind()
 {
     SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
-    _fp->seek(0, 0);  SNK_CHECK_GC(124);
-    _finished = false;
-    _end = 0;
+    this->_fp->seek(0, 0);  SNK_CHECK_GC(124);
+    this->_finished = false;
+    this->_end = 0;
     // L127: self._decoder = self._decoder.another()
-    Decoder* another_1 = _decoder->another();  SNK_CHECK(127);
-    _decoder = another_1;
+    Decoder* another_1 = this->_decoder->another();  SNK_CHECK(127);
+    this->_decoder = another_1;
 }
 
 // L131: def _fill(self) -> bool:
 // More bytes ahead, after the ones there; False at the end.
 SNK_SMALL bool DecompressReader::_fill()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::bytes) more);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (bytes) more);
 
-    snakehead::bytes more = this->more(::snk::io::DEFAULT_BUFFER_SIZE);
-            SNK_KEEP(more); SNK_CHECK(133);
-    if (snakehead::len(more) == 0) {
+    bytes more = this->more(::snk::io::DEFAULT_BUFFER_SIZE);  SNK_KEEP(more); SNK_CHECK(133);
+    if (py::len(more) == 0) {
         return false;
     }
-    _data = snakehead::stored<snakehead::bytes>(this,
-            _at < snakehead::len(_data) ? _data.slice(_at,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>()) + more : more);
-    _at = 0;
+    this->_data = py::stored<bytes>(this,
+            this->_at < py::len(this->_data)
+            ? this->_data.slice(this->_at, py::int_constant<std::int64_t{9223372036854775807}>()) +
+            more : more);
+    this->_at = 0;
     return true;
 }
 
 // L140: def _next(self, n: int) -> bytes:
-SNK_SMALL snakehead::bytes DecompressReader::_next(snakehead::Int n)
+SNK_SMALL bytes DecompressReader::_next(Int n)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this, n);
+    SNK_ROOTS_IN(py::ctx(), this, n);
 
-    snakehead::bytes out_ = _data.slice(_at, _at + n);
-    _at += snakehead::len(out_);
+    bytes out_ = this->_data.slice(this->_at, this->_at + n);
+    this->_at += py::len(out_);
     return out_;
 }
 
 // L145: def read(self, size: int) -> bytes:
-snakehead::bytes DecompressReader::read(snakehead::Int size)
+bytes DecompressReader::read(Int size)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
-    SNK_ROOTS(this, size, (snakehead::Int) have, (snakehead::list<snakehead::bytes>) value_1,
-            (snakehead::bytes) _next_1, (snakehead::list<snakehead::bytes>) parts,
-            (snakehead::bytes) more);
+    SNK_LIB_DEF_RECURSIVE(bytes);
+    SNK_ROOTS(this, size, (Int) have, (list<bytes>) value_1, (bytes) _next_1, (list<bytes>) parts,
+            (bytes) more);
 
     if (size < -1) {
         // L147: raise ValueError("read length must be non-negative or -1")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("read length must be non-negative or -1"))), 147);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("read length must be non-negative or -1"))), 147);
     }
-    snakehead::Int have = snakehead::len(_data) - _at;  SNK_KEEP(have);
+    Int have = py::len(this->_data) - this->_at;  SNK_KEEP(have);
     if (0 <= size && size <= have) {
         return _next(size);
     }
     // L151: parts: list[bytes] = [self._next(have)] if have else []
-    snakehead::list<snakehead::bytes> value_1 =
-            snakehead::unset<snakehead::list<snakehead::bytes>>();  SNK_KEEP(value_1);
+    list<bytes> value_1 = py::unset<list<bytes>>();  SNK_KEEP(value_1);
     if (have != 0) {
-        snakehead::bytes _next_1 = _next(have);  SNK_KEEP(_next_1); SNK_GC();
-        value_1 = snakehead::list<snakehead::bytes>{_next_1};  SNK_KEEP(value_1); SNK_DROP(_next_1);
+        bytes _next_1 = _next(have);  SNK_KEEP(_next_1); SNK_GC();
+        value_1 = list<bytes>{_next_1};  SNK_KEEP(value_1); SNK_DROP(_next_1);
     } else {
-        value_1 = snakehead::list<snakehead::bytes>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<bytes>();  SNK_KEEP(value_1); SNK_GC();
     }
-    snakehead::list<snakehead::bytes> parts = value_1;  SNK_KEEP(parts); SNK_DROP(value_1);
-    _data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());  SNK_GC();
-    _at = 0;
+    list<bytes> parts = value_1;  SNK_KEEP(parts); SNK_DROP(value_1);
+    this->_data = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
+    this->_at = 0;
     while (size < 0 || have < size) {  SNK_GC_POLL(154);
-        snakehead::bytes more = this->more(size < 0 ? snakehead::Int(-1)
-                : snakehead::max_of<snakehead::Int>(size - have, ::snk::io::DEFAULT_BUFFER_SIZE));
+        bytes more = this->more(size < 0 ? Int(-1)
+                : py::max_of<Int>(size - have, ::snk::io::DEFAULT_BUFFER_SIZE));
                 SNK_KEEP(more); SNK_CHECK(155);
-        if (snakehead::len(more) == 0) {
+        if (py::len(more) == 0) {
             break;
         }
-        if (0 <= size && size < have + snakehead::len(more)) {
-            _data = snakehead::stored<snakehead::bytes>(this, more);
+        if (0 <= size && size < have + py::len(more)) {
+            this->_data = py::stored<bytes>(this, more);
             more = _next(size - have);  SNK_KEEP(more);
         }
         parts.append(more);
-        have += snakehead::len(more);  SNK_KEEP(have); SNK_DROP(more);
+        have += py::len(more);  SNK_KEEP(have); SNK_DROP(more);
     }
             SNK_DROP(size);
-    return snakehead::bytes_literal<"">().join(parts);
+    return py::bytes_literal<"">().join(parts);
 }
 
 // L165: def read1(self, size: int) -> bytes:
-snakehead::bytes DecompressReader::read1(snakehead::Int size)
+bytes DecompressReader::read1(Int size)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, size);
 
     if (size == 0) {
-        return snakehead::bytes_literal<"">();
+        return py::bytes_literal<"">();
     }
-    if (_at >= snakehead::len(_data)) {
+    if (this->_at >= py::len(this->_data)) {
         // L169: return self.more(size)
-        snakehead::bytes more_1 = more(size);  SNK_CHECK(169);
+        bytes more_1 = more(size);  SNK_CHECK(169);
         return more_1;
     }
     return _next(size);
 }
 
 // L172: def peek(self) -> bytes:
-snakehead::bytes DecompressReader::peek()
+bytes DecompressReader::peek()
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
-    if (_at >= snakehead::len(_data)) {
+    if (this->_at >= py::len(this->_data)) {
         _fill();  SNK_CHECK(174);
     }
-    return _data.slice(_at, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    return this->_data.slice(this->_at, py::int_constant<std::int64_t{9223372036854775807}>());
 }
 
 // L177: def readline(self, limit: int) -> bytes:
-snakehead::bytes DecompressReader::readline(snakehead::Int limit)
+bytes DecompressReader::readline(Int limit)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
-    snakehead::list<snakehead::bytes> parts;
-    snakehead::Int left = limit;
-            SNK_ROOTS_IN(snakehead::ctx(), this, limit, parts, left, (snakehead::Int) stop,
-                    (snakehead::bytes) part);
+    list<bytes> parts;
+    Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (Int) stop, (bytes) part);
     while (true) {
-        std::int64_t end = _data.find(snakehead::bytes_literal<"\012">(), _at).value() + 1;
-        snakehead::Int stop = end > 0 ? snakehead::Int(end) : snakehead::len(_data);
-                SNK_KEEP(stop);
+        std::int64_t end = this->_data.find(py::bytes_literal<"\012">(), this->_at).value() + 1;
+        Int stop = end > 0 ? Int(end) : py::len(this->_data);  SNK_KEEP(stop);
         if (limit >= 0) {
-            stop = snakehead::min_of<snakehead::Int>(stop, _at + left);  SNK_KEEP(stop);
+            stop = py::min_of<Int>(stop, this->_at + left);  SNK_KEEP(stop);
         }
-        snakehead::bytes part = _data.slice(_at, stop);  SNK_KEEP(part, stop);
-        _at = snakehead::stored<snakehead::Int>(this, stop);
-        left -= snakehead::len(part);  SNK_KEEP(left);
+        bytes part = this->_data.slice(this->_at, stop);  SNK_KEEP(part, stop);
+        this->_at = py::stored<Int>(this, stop);
+        left -= py::len(part);  SNK_KEEP(left);
         parts.append(part);
         // L189: if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
         //           return b"".join(parts) if len(parts) > 1 else part
-        bool or_1 = end > 0 && stop == snakehead::small(end);
+        bool or_1 = end > 0 && stop == py::small(end);
         if (!or_1) {
             or_1 = limit >= 0 && left == 0;
         }
@@ -333,18 +327,18 @@ snakehead::bytes DecompressReader::readline(snakehead::Int limit)
             or_1 = !_fill_1;
         }
         if (or_1) {
-            return snakehead::len(parts) > 1 ? snakehead::bytes_literal<"">().join(parts) : part;
+            return py::len(parts) > 1 ? py::bytes_literal<"">().join(parts) : part;
         }
                 SNK_DROP(part);
     }
             SNK_DROP(limit, parts);
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // L192: def tell(self) -> int:
-SNK_SMALL snakehead::Int DecompressReader::tell()
+SNK_SMALL Int DecompressReader::tell()
 {
-    return snakehead::own::sub<2>(_end, snakehead::len(_data) - _at);
+    return py::own::sub<2>(this->_end, py::len(this->_data) - this->_at);
 }
 
 // L195: def seekable(self) -> bool:
@@ -353,81 +347,79 @@ bool DecompressReader::seekable()
     SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this);
 
     // L196: return self._fp.seekable()
-    bool seekable_1 = _fp->seekable();  SNK_CHECK_GC(196);
+    bool seekable_1 = this->_fp->seekable();  SNK_CHECK_GC(196);
     return seekable_1;
 }
 
 // L198: def seek(self, offset: int, whence: int) -> int:
-snakehead::Int DecompressReader::seek(snakehead::Int offset, snakehead::Int whence)
+Int DecompressReader::seek(Int offset, Int whence)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Int);
-    SNK_ROOTS(this, offset, whence, (snakehead::str) value_1, (snakehead::Int) target);
+    SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, offset, whence, (str) value_1, (Int) target);
 
     if (whence < 0 || whence > 2) {
         // L200: raise ValueError(f"whence value {whence} unsupported")
-        snakehead::str value_1 = snakehead::format("whence value ", whence, " unsupported");
+        str value_1 = py::format("whence value ", whence, " unsupported");
                 SNK_KEEP(value_1, whence); SNK_CHECK_GC(200);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 200);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 200);
     }
     // L201: if not self.seekable():
     //           raise io.UnsupportedOperation("File or stream is not seekable.")
     bool seekable_1 = seekable();  SNK_CHECK_GC(201);
     if (!seekable_1) {
         // L202: raise io.UnsupportedOperation("File or stream is not seekable.")
-        SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
-                snakehead::box(snakehead::str("File or stream is not seekable."))), 202);
+        SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
+                py::box(str("File or stream is not seekable."))), 202);
     }
-    snakehead::Int target = offset;  SNK_KEEP(target);
+    Int target = offset;  SNK_KEEP(target);
     if (whence == 1) {
         target = tell() + offset;  SNK_KEEP(target);
     } else if (whence == 2) {
-        if (_size < 0) {
+        if (this->_size < 0) {
             // L208: while self.more(io.DEFAULT_BUFFER_SIZE):
             //           self._data = b""
             //           self._at = 0
             while (true) {  SNK_GC();
-                snakehead::bytes more_1 = more(::snk::io::DEFAULT_BUFFER_SIZE);  SNK_CHECK(208);
-                if (!(snakehead::len(more_1) != 0))
+                bytes more_1 = more(::snk::io::DEFAULT_BUFFER_SIZE);  SNK_CHECK(208);
+                if (!(py::len(more_1) != 0))
                     break;  SNK_POLL(208);
-                _data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
-                _at = 0;
+                this->_data = py::stored<bytes>(this, py::bytes_literal<"">());
+                this->_at = 0;
             }
         }
-        target = _size + offset;  SNK_KEEP(target);
+        target = this->_size + offset;  SNK_KEEP(target);
     }
             SNK_DROP(offset, whence);
-    snakehead::Int start = _end - snakehead::len(_data);
-    if (start <= target && target <= _end) {
-        _at = snakehead::stored<snakehead::Int>(this, target - start);
+    Int start = this->_end - py::len(this->_data);
+    if (start <= target && target <= this->_end) {
+        this->_at = py::stored<Int>(this, target - start);
         return target;
     }
-    _data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());  SNK_GC();
-    _at = 0;
-    if (target < _end) {
+    this->_data = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
+    this->_at = 0;
+    if (target < this->_end) {
         rewind();  SNK_CHECK(219);
     }
-    while (_end < target) {  SNK_GC_POLL(220);
+    while (this->_end < target) {  SNK_GC_POLL(220);
         // L221: if not self.more(min(io.DEFAULT_BUFFER_SIZE, target - self._end)):
         //           break
-        snakehead::bytes more_2 = more(
-                snakehead::min_of<snakehead::Int>(::snk::io::DEFAULT_BUFFER_SIZE, target - _end));
+        bytes more_2 = more(py::min_of<Int>(::snk::io::DEFAULT_BUFFER_SIZE, target - this->_end));
                 SNK_CHECK(221);
-        if (snakehead::len(more_2) == 0) {
+        if (py::len(more_2) == 0) {
             break;
         }
     }
-    return _end;
+    return this->_end;
 }
 
 // L229: def __init__(self, fp: _BinaryBase, owned: bool) -> None:
 SNK_SMALL void CompressedFile::init_(::snk::io::BinaryBase_* fp, bool owned)
 {
     ::snk::io::IOBase::init_();
-    _fp = fp;
-    _owned = owned;
-    _reader = nullptr;
-    _written = 0;
-    _wrote = false;
+    this->_fp = fp;
+    this->_owned = owned;
+    this->_reader = nullptr;
+    this->_written = 0;
+    this->_wrote = false;
 }
 
 // L237: def _abandon(self) -> None:
@@ -436,29 +428,29 @@ SNK_SMALL void CompressedFile::_abandon()
 {
     SNK_LIB_FRAME(void);
 
-    _closed = true;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    if (_owned) {
-        _fp->close();  SNK_CHECK(241);
+    this->_closed = true;  SNK_ROOTS_IN(py::ctx(), this);
+    if (this->_owned) {
+        this->_fp->close();  SNK_CHECK(241);
     }
 }
 
 // L245: def _packed(self, data: bytes) -> bytes:
-snakehead::bytes CompressedFile::_packed(snakehead::bytes data)
+bytes CompressedFile::_packed(bytes data)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L246: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 246);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 246);
 }
 
 // L248: def _rest(self) -> bytes:
 // the end of the stream
-snakehead::bytes CompressedFile::_rest()
+bytes CompressedFile::_rest()
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L250: raise NotImplementedError()
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 250);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 250);
 }
 
 // L252: def _check_not_closed(self) -> None:
@@ -466,10 +458,10 @@ void CompressedFile::_check_not_closed()
 {
     SNK_LIB_FRAME(void);
 
-    if (_closed) {
+    if (this->_closed) {
         // L254: raise ValueError("I/O operation on closed file")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("I/O operation on closed file"))), 254);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("I/O operation on closed file"))),
+                254);
     }
 }
 
@@ -479,11 +471,11 @@ DecompressReader* CompressedFile::_reading()
     SNK_LIB_FRAME(DecompressReader*);
 
     _check_not_closed();  SNK_CHECK(257);
-    DecompressReader* reader = _reader;
-    if (reader == snakehead::none) {
+    DecompressReader* reader = this->_reader;
+    if (reader == none) {
         // L260: raise io.UnsupportedOperation("File not open for reading")
-        SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
-                snakehead::box(snakehead::str("File not open for reading"))), 260);
+        SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
+                py::box(str("File not open for reading"))), 260);
     }
     return reader;
 }
@@ -497,65 +489,64 @@ void CompressedFile::close()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    if (_closed) {
+    if (this->_closed) {
         return;
     }
-    _closed = true;
-    _wrote = _reader == snakehead::none;
-            SNK_ROOTS(this, (::snk::io::BinaryBase_*) self_1, (snakehead::bytes) _rest_1);
+    this->_closed = true;
+    this->_wrote = this->_reader == none;
+            SNK_ROOTS(this, (::snk::io::BinaryBase_*) self_1, (bytes) _rest_1);
     SNK_TRY {
-        if (_reader == snakehead::none) {
+        if (this->_reader == none) {
             // L275: self._fp.write(self._rest())
-            ::snk::io::BinaryBase_* self_1 = _fp;  SNK_KEEP(self_1);
-            snakehead::bytes _rest_1 = _rest();  SNK_KEEP(_rest_1); SNK_CHECK_GC(275);
+            ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
+            bytes _rest_1 = _rest();  SNK_KEEP(_rest_1); SNK_CHECK_GC(275);
             self_1->write(_rest_1);  SNK_CHECK(275);
         }
     } SNK_FINALLY {
-        _reader = nullptr;
-        if (_owned) {
-            _fp->close();  SNK_CHECK_GC(279);
+        this->_reader = nullptr;
+        if (this->_owned) {
+            this->_fp->close();  SNK_CHECK_GC(279);
         }
     } SNK_END_TRY
 }
 
 // L282: def name(self) -> str:
-snakehead::str CompressedFile::name()
+str CompressedFile::name()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     _check_not_closed();  SNK_CHECK(283);
-    ::snk::io::BinaryBase_* fp = _fp;
-    if (snakehead::is<::snk::io::BufferedFile>(fp)) {
+    ::snk::io::BinaryBase_* fp = this->_fp;
+    if (py::is<::snk::io::BufferedFile>(fp)) {
         // L286: return fp.name
-        snakehead::str name_1 = static_cast<::snk::io::BufferedFile*>(fp)->name();  SNK_CHECK(286);
+        str name_1 = static_cast<::snk::io::BufferedFile*>(fp)->name();  SNK_CHECK(286);
         return name_1;
     }
-    if (snakehead::is<::snk::io::FileIO>(fp)) {
+    if (py::is<::snk::io::FileIO>(fp)) {
         // L288: return fp.name
-        snakehead::str name_2 = static_cast<::snk::io::FileIO*>(fp)->name();  SNK_CHECK(288);
+        str name_2 = static_cast<::snk::io::FileIO*>(fp)->name();  SNK_CHECK(288);
         return name_2;
     }
     // L289: raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
-    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-            snakehead::box(snakehead::str("'_io.BytesIO' object has no attribute 'name'"))), 289);
+    SNK_RAISE(py::exception_with<AttributeError>(
+            py::box(str("'_io.BytesIO' object has no attribute 'name'"))), 289);
 }
 
 // L292: def mode(self) -> str:
-snakehead::str CompressedFile::mode()
+str CompressedFile::mode()
 {
-    return _wrote || _reader == snakehead::none && !_closed ? snakehead::str("wb")
-            : snakehead::str("rb");
+    return this->_wrote || this->_reader == none && !this->_closed ? str("wb") : str("rb");
 }
 
 // L295: def fileno(self) -> int:
 // Return the file descriptor for the underlying file.
-snakehead::Int CompressedFile::fileno()
+Int CompressedFile::fileno()
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
     _check_not_closed();  SNK_CHECK(297);
     // L298: return self._fp.fileno()
-    snakehead::Int fileno_1 = _fp->fileno();  SNK_CHECK(298);
+    Int fileno_1 = this->_fp->fileno();  SNK_CHECK(298);
     return fileno_1;
 }
 
@@ -584,7 +575,7 @@ SNK_SMALL bool CompressedFile::readable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(308);
-    return _reader != snakehead::none;
+    return this->_reader != none;
 }
 
 // L311: def writable(self) -> bool:
@@ -594,7 +585,7 @@ SNK_SMALL bool CompressedFile::writable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(313);
-    return _reader == snakehead::none;
+    return this->_reader == none;
 }
 
 // L316: def peek(self, size: int = -1, /) -> bytes:
@@ -602,14 +593,14 @@ SNK_SMALL bool CompressedFile::writable()
 //
 // Always returns at least one byte of data, unless at EOF.
 // The exact number of bytes returned is unspecified.
-SNK_SMALL snakehead::bytes CompressedFile::peek(snakehead::Int size)
+SNK_SMALL bytes CompressedFile::peek(Int size)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L322: return self._reading().peek()
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(322);
-            SNK_ROOTS_IN(snakehead::ctx(), _reading_1);
-    snakehead::bytes peek_1 = _reading_1->peek();  SNK_CHECK(322);
+            SNK_ROOTS_IN(py::ctx(), _reading_1);
+    bytes peek_1 = _reading_1->peek();  SNK_CHECK(322);
     return peek_1;
 }
 
@@ -618,15 +609,15 @@ SNK_SMALL snakehead::bytes CompressedFile::peek(snakehead::Int size)
 //
 // If size is negative or omitted, read until EOF is reached.
 // Returns b"" if the file is already at EOF.
-snakehead::bytes CompressedFile::read(snakehead::Optional<snakehead::Int> size)
+bytes CompressedFile::read(Optional<Int> size)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
+    SNK_LIB_DEF_RECURSIVE(bytes);
 
     // L330: return self._reading().read(-1 if size is None else size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(330);
-            SNK_ROOTS(size, _reading_1, (snakehead::bytes) read_1);
-    snakehead::bytes read_1 = _reading_1->read(size == snakehead::none ? snakehead::Int(-1)
-            : *size);  SNK_KEEP(read_1, size); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
+            SNK_ROOTS(size, _reading_1, (bytes) read_1);
+    bytes read_1 = _reading_1->read(size == none ? Int(-1) : *size);
+            SNK_KEEP(read_1, size); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
     return read_1;
 }
 
@@ -636,16 +627,14 @@ snakehead::bytes CompressedFile::read(snakehead::Optional<snakehead::Int> size)
 // buffer's worth of data if size is negative.
 //
 // Returns b"" if the file is at EOF.
-SNK_SMALL snakehead::bytes CompressedFile::read1(snakehead::Optional<snakehead::Int> size)
+SNK_SMALL bytes CompressedFile::read1(Optional<Int> size)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
-    DecompressReader* reader = _reading();  SNK_CHECK(339);
-            SNK_ROOTS_IN(snakehead::ctx(), size, reader);
+    DecompressReader* reader = _reading();  SNK_CHECK(339);  SNK_ROOTS_IN(py::ctx(), size, reader);
     // L340: return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
-    snakehead::bytes read1_1 = reader->read1(size == snakehead::none || *size < 0
-            ? snakehead::Int(::snk::io::DEFAULT_BUFFER_SIZE) : *size);
-            SNK_KEEP(size); SNK_CHECK(340);
+    bytes read1_1 = reader->read1(size == none || *size < 0 ? Int(::snk::io::DEFAULT_BUFFER_SIZE)
+            : *size);  SNK_KEEP(size); SNK_CHECK(340);
     return read1_1;
 }
 
@@ -655,15 +644,15 @@ SNK_SMALL snakehead::bytes CompressedFile::read1(snakehead::Optional<snakehead::
 // The terminating newline (if present) is retained. If size is
 // non-negative, no more than size bytes will be read (in which
 // case the line may be incomplete). Returns b'' if already at EOF.
-SNK_SMALL snakehead::bytes CompressedFile::readline(snakehead::Optional<snakehead::Int> size)
+SNK_SMALL bytes CompressedFile::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L349: return self._reading().readline(-1 if size is None else size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(349);
-            SNK_ROOTS_IN(snakehead::ctx(), size, _reading_1);
-    snakehead::bytes readline_1 = _reading_1->readline(size == snakehead::none ? snakehead::Int(-1)
-            : *size);  SNK_KEEP(size); SNK_CHECK(349);
+            SNK_ROOTS_IN(py::ctx(), size, _reading_1);
+    bytes readline_1 = _reading_1->readline(size == none ? Int(-1) : *size);
+            SNK_KEEP(size); SNK_CHECK(349);
     return readline_1;
 }
 
@@ -674,23 +663,23 @@ SNK_SMALL snakehead::bytes CompressedFile::readline(snakehead::Optional<snakehea
 // always the length of data in bytes. Note that due to buffering,
 // the file on disk may not reflect the data written until close()
 // is called.
-snakehead::Int CompressedFile::write(snakehead::bytes data)
+Int CompressedFile::write(bytes data)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
     _check_not_closed();  SNK_CHECK(359);
-            SNK_ROOTS(this, data, (::snk::io::BinaryBase_*) self_1, (snakehead::bytes) _packed_1);
-    if (_reader != snakehead::none) {
+            SNK_ROOTS(this, data, (::snk::io::BinaryBase_*) self_1, (bytes) _packed_1);
+    if (this->_reader != none) {
         // L361: raise io.UnsupportedOperation("File not open for writing")
-        SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
-                snakehead::box(snakehead::str("File not open for writing"))), 361);
+        SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
+                py::box(str("File not open for writing"))), 361);
     }
     // L362: self._fp.write(self._packed(data))
-    ::snk::io::BinaryBase_* self_1 = _fp;  SNK_KEEP(self_1);
-    snakehead::bytes _packed_1 = _packed(data);  SNK_KEEP(_packed_1); SNK_CHECK_GC(362);
+    ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
+    bytes _packed_1 = _packed(data);  SNK_KEEP(_packed_1); SNK_CHECK_GC(362);
     self_1->write(_packed_1);  SNK_CHECK(362);
-    _written += snakehead::len(data);
-    return snakehead::len(data);
+    this->_written += py::len(data);
+    return py::len(data);
 }
 
 // L366: def flush(self) -> None:
@@ -715,18 +704,17 @@ void CompressedFile::flush()
 //
 // Note that seeking is emulated, so depending on the parameters,
 // this operation may be extremely slow.
-snakehead::Int CompressedFile::seek(snakehead::Int offset, snakehead::Int whence)
+Int CompressedFile::seek(Int offset, Int whence)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
     _check_not_closed();  SNK_CHECK(384);
-    DecompressReader* reader = _reader;  SNK_ROOTS(offset, whence, reader);
-    if (reader == snakehead::none) {
+    DecompressReader* reader = this->_reader;  SNK_ROOTS(offset, whence, reader);
+    if (reader == none) {
         // L387: raise io.UnsupportedOperation("Seeking is only supported on files open for
         //         reading")
-        SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
-                snakehead::box(snakehead::str(
-                "Seeking is only supported on files open for reading"))), 387);
+        SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
+                py::box(str("Seeking is only supported on files open for reading"))), 387);
     }
     // L388: if not reader.seekable():
     //           raise io.UnsupportedOperation("The underlying file object does not support
@@ -735,65 +723,61 @@ snakehead::Int CompressedFile::seek(snakehead::Int offset, snakehead::Int whence
     if (!seekable_1) {
         // L389: raise io.UnsupportedOperation("The underlying file object does not support
         //         seeking")
-        SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
-                snakehead::box(snakehead::str(
-                "The underlying file object does not support seeking"))), 389);
+        SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
+                py::box(str("The underlying file object does not support seeking"))), 389);
     }
     // L390: return reader.seek(offset, whence)
-    snakehead::Int seek_1 = reader->seek(offset, whence);  SNK_CHECK(390);
+    Int seek_1 = reader->seek(offset, whence);  SNK_CHECK(390);
     return seek_1;
 }
 
 // L392: def tell(self) -> int:
 // Return the current file position.
-SNK_SMALL snakehead::Int CompressedFile::tell()
+SNK_SMALL Int CompressedFile::tell()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     _check_not_closed();  SNK_CHECK(394);
-    DecompressReader* reader = _reader;
-    return reader == snakehead::none ? _written : reader->tell();
+    DecompressReader* reader = this->_reader;
+    return reader == none ? this->_written : reader->tell();
 }
 
 // L19: def end_of_file() -> EOFError:
-SNK_SMALL snakehead::EOFError* end_of_file()
+SNK_SMALL EOFError* end_of_file()
 {
-    return snakehead::exception_with<snakehead::EOFError>(
-            snakehead::box(snakehead::str(
-            "Compressed file ended before the end-of-stream marker was reached")));
+    return py::exception_with<EOFError>(
+            py::box(str("Compressed file ended before the end-of-stream marker was reached")));
 }
 
 // L23: def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
 // The file given, or the one of that name, opened: mode is of bytes, and not known when it is
 //         compiled.
 SNK_SMALL ::snk::io::BinaryBase_* underlying(
-        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> file, snakehead::str mode)
+        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> file,
+        str mode)
 {
     SNK_LIB_FRAME(::snk::io::BinaryBase_*);
-    SNK_ROOTS_IN(snakehead::ctx(), file, mode, (::snk::io::FileIO*) raw,
+    SNK_ROOTS_IN(py::ctx(), file, mode, (::snk::io::FileIO*) raw,
             (::snk::io::BinaryBase_*) value_1);
 
     if (file.index() == 1) {
         return *std::get_if<1>(&file);
     }
-    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
+    ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::visit([](const auto& x) {
-             return std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+             return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
-            file)), mode, true);  SNK_KEEP(raw, file); SNK_CHECK(27);
+            py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(file)), mode,
+            true);  SNK_KEEP(raw, file); SNK_CHECK(27);
     // L28: return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
     ::snk::io::BinaryBase_* value_1;
     if (mode.contains("r")) {
         ::snk::io::BufferedReader* bufferedreader_1 =
-                snakehead::init(snakehead::make<::snk::io::BufferedReader>(), raw, 131072);
-                SNK_CHECK(28);
+                py::init(py::make<::snk::io::BufferedReader>(), raw, 131072);  SNK_CHECK(28);
         value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedreader_1);  SNK_KEEP(value_1);
     } else {
         ::snk::io::BufferedWriter* bufferedwriter_1 =
-                snakehead::init(snakehead::make<::snk::io::BufferedWriter>(), raw, 131072);
-                SNK_CHECK(28);
+                py::init(py::make<::snk::io::BufferedWriter>(), raw, 131072);  SNK_CHECK(28);
         value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedwriter_1);  SNK_KEEP(value_1);
     }
     return value_1;
@@ -802,37 +786,35 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
 // L31: def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None,
 //         quote: str) -> bool:
 // Whether an open() with these arguments gives a file of text.
-bool check_text(snakehead::str mode, snakehead::Optional<snakehead::str> encoding,
-        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
-        snakehead::str quote)
+bool check_text(str mode, Optional<str> encoding, Optional<str> errors, Optional<str> newline,
+        str quote)
 {
     SNK_LIB_FRAME(bool);
 
     if (mode.contains("t")) {
         if (mode.contains("b")) {
             // L35: raise ValueError(f"Invalid mode: {mode!r}")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::format("Invalid mode: ", snakehead::repr(mode)))),
-                    35);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("Invalid mode: ", py::repr(mode)))), 35);
         }
         return true;
     }
-    if (encoding != snakehead::none) {
+    if (encoding != none) {
         // L38: raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Argument ", quote, "encoding", quote,
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("Argument ", quote, "encoding", quote,
                 " not supported in binary mode"))), 38);
     }
-    if (errors != snakehead::none) {
+    if (errors != none) {
         // L40: raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Argument ", quote, "errors", quote,
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("Argument ", quote, "errors", quote,
                 " not supported in binary mode"))), 40);
     }
-    if (newline != snakehead::none) {
+    if (newline != none) {
         // L42: raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Argument ", quote, "newline", quote,
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("Argument ", quote, "newline", quote,
                 " not supported in binary mode"))), 42);
     }
     return false;
@@ -841,24 +823,23 @@ bool check_text(snakehead::str mode, snakehead::Optional<snakehead::str> encodin
 // L46: def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str |
 //         None) -> io.TextIOWrapper:
 // The file as one of text; it is closed where that is refused, as nothing else holds it.
-::snk::io::TextIOWrapper* as_text(CompressedFile* file,
-        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
-        snakehead::Optional<snakehead::str> newline)
+::snk::io::TextIOWrapper* as_text(CompressedFile* file, Optional<str> encoding,
+        Optional<str> errors, Optional<str> newline)
 {
     SNK_LIB_FRAME(::snk::io::TextIOWrapper*);
 
     ::snk::io::TextIOWrapper* result = nullptr;
-            SNK_ROOTS_IN(snakehead::ctx(), file, encoding, errors, newline, result);
+            SNK_ROOTS_IN(py::ctx(), file, encoding, errors, newline, result);
     SNK_TRY {
         // L49: return io.TextIOWrapper(file, encoding, errors, newline)
         ::snk::io::TextIOWrapper* textiowrapper_1 =
-                snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(), file, encoding,
-                errors, newline, false, false);  SNK_CHECK(49);
+                py::init_rooted(py::make<::snk::io::TextIOWrapper>(), file, encoding, errors,
+                newline, false, false);  SNK_CHECK(49);
         result = textiowrapper_1;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::BaseException) {
+    } SNK_EXCEPT(BaseException) {
         file->close();  SNK_CHECK(51);
         // L52: raise
-        SNK_REQUIRE(snakehead::reraise(), 52);  SNK_PASS();
+        SNK_REQUIRE(py::reraise(), 52);  SNK_PASS();
     } SNK_END_TRY
     return result;
 }
@@ -873,64 +854,61 @@ void snk_h_top()
 //         first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Decoder::trace_fields(snakehead::Tracer&) const {}
+void Decoder::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Decoder::gc_type{sizeof(Decoder), nullptr, nullptr, false, 0,
+const py::GcType Decoder::gc_type{sizeof(Decoder), nullptr, nullptr, false, 0,
         &Decoder::descriptor};
-const snakehead::Descriptor Decoder::descriptor{"compression._streams.Decoder", nullptr,
-        &Decoder::gc_type, "compression._streams",
-        snakehead::type_id("compression._streams", "Decoder"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Decoder>};
+const py::Descriptor Decoder::descriptor{"compression._streams.Decoder", nullptr, &Decoder::gc_type,
+        "compression._streams", py::type_id("compression._streams", "Decoder"), py::Kind::Class, 0,
+        py::object_offset_of<Decoder>};
 
-void DecompressReader::trace_fields(snakehead::Tracer& t) const
+void DecompressReader::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_fp);
-    snakehead::trace(t, this->_decoder);
-    snakehead::trace(t, this->_finished);
-    snakehead::trace(t, this->_end);
-    snakehead::trace(t, this->_size);
-    snakehead::trace(t, this->_data);
-    snakehead::trace(t, this->_at);
+    py::trace(t, this->_fp);
+    py::trace(t, this->_decoder);
+    py::trace(t, this->_finished);
+    py::trace(t, this->_end);
+    py::trace(t, this->_size);
+    py::trace(t, this->_data);
+    py::trace(t, this->_at);
 }
 
-const snakehead::GcType DecompressReader::gc_type{sizeof(DecompressReader),
-        &snakehead::trace_object<DecompressReader>, nullptr, false, 0,
-        &DecompressReader::descriptor};
-const snakehead::Descriptor DecompressReader::descriptor{"compression._streams.DecompressReader",
-        nullptr, &DecompressReader::gc_type, "compression._streams",
-        snakehead::type_id("compression._streams", "DecompressReader"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<DecompressReader>};
+const py::GcType DecompressReader::gc_type{sizeof(DecompressReader),
+        &py::trace_object<DecompressReader>, nullptr, false, 0, &DecompressReader::descriptor};
+const py::Descriptor DecompressReader::descriptor{"compression._streams.DecompressReader", nullptr,
+        &DecompressReader::gc_type, "compression._streams",
+        py::type_id("compression._streams", "DecompressReader"), py::Kind::Class, 0,
+        py::object_offset_of<DecompressReader>};
 
-void CompressedFile::trace_fields(snakehead::Tracer& t) const
+void CompressedFile::trace_fields(py::Tracer& t) const
 {
     ::snk::io::BufferedIOBase::trace_fields(t);
-    snakehead::trace(t, this->_fp);
-    snakehead::trace(t, this->_owned);
-    snakehead::trace(t, this->_reader);
-    snakehead::trace(t, this->_written);
-    snakehead::trace(t, this->_wrote);
+    py::trace(t, this->_fp);
+    py::trace(t, this->_owned);
+    py::trace(t, this->_reader);
+    py::trace(t, this->_written);
+    py::trace(t, this->_wrote);
 }
 
-const snakehead::GcType CompressedFile::gc_type{sizeof(CompressedFile),
-        &snakehead::trace_object<CompressedFile>, ::snk::io::BufferedIOBase::gc_type.finalize,
-        false, 0, &CompressedFile::descriptor};
-const snakehead::Descriptor CompressedFile::descriptor{"compression._streams.CompressedFile",
+const py::GcType CompressedFile::gc_type{sizeof(CompressedFile), &py::trace_object<CompressedFile>,
+        ::snk::io::BufferedIOBase::gc_type.finalize, false, 0, &CompressedFile::descriptor};
+const py::Descriptor CompressedFile::descriptor{"compression._streams.CompressedFile",
         &::snk::io::BufferedIOBase::descriptor, &CompressedFile::gc_type, "compression._streams",
-        snakehead::type_id("compression._streams", "CompressedFile"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<CompressedFile>, 3,
-        snakehead::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase>};
+        py::type_id("compression._streams", "CompressedFile"), py::Kind::Class, 0,
+        py::object_offset_of<CompressedFile>, 3,
+        py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase>};
 
 }  // namespace snk::compression::_streams

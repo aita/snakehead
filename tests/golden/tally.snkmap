@@ -3,20 +3,20 @@ file tally.cppm tally.py
 0 27 main()
 file tally.impl.cpp tally.py
 0 27 main()
-21 7 def _square(i: int) -> int:
-23 8 return i * i
-31 11 def main() -> None:
-37 12 for i in range(10):
-40 13 add(_square(i))
+25 7 def _square(i: int) -> int:
+27 8 return i * i
+35 11 def main() -> None:
+39 12 for i in range(10):
+42 13 add(_square(i))
 46 14 print("total", total(), total() * total())
-52 15 print(label("tally"))
-55 16 half = scale(f32(0.5))
-57 17 print(half, scale(f32(0.1)), half * 2.0)
-62 18 print(share(5))
-64 19 try:
-65 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
-l 65 71
-73 22 print("OverflowError:", e, total())
-l 72 80
-82 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 32 84 11 main
+51 15 print(label("tally"))
+53 16 half = scale(f32(0.5))
+55 17 print(half, scale(f32(0.1)), half * 2.0)
+59 18 print(share(5))
+61 19 try:
+62 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
+l 62 68
+70 22 print("OverflowError:", e, total())
+l 69 74
+76 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 36 78 11 main

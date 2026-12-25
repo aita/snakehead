@@ -12,36 +12,41 @@ export module fault_constrained_generic_line;
 
 import snakehead;
 
+namespace snk::fault_constrained_generic_line {
+
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
+
+}  // namespace snk::fault_constrained_generic_line
+
 export namespace snk::fault_constrained_generic_line {
 
 inline constexpr const char* snk_file_ = "fault_constrained_generic_line.py";
 
-template <class T> T scaled(T x, snakehead::Int limit);
+template <class T> T scaled(T x, Int limit);
 
-template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snakehead::Int limit)
+template <> inline Int scaled<Int>(Int x, Int limit)
 {
-    SNK_DEF("scaled", 5, snakehead::Int);
+    SNK_DEF("scaled", 5, Int);
 
     if (limit < 0) {
         // L7: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 7);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 7);
     }
     return x * limit;
 }
 
-template <> inline double scaled<double>(double x, snakehead::Int limit)
+template <> inline double scaled<double>(double x, Int limit)
 {
     SNK_DEF("scaled", 5, double);
 
     if (limit < 0) {
         // L7: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 7);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 7);
     }
     // L8: return x * limit
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(limit, value_1), 8);
+    SNK_REQUIRE(py::to_float(limit, value_1), 8);
     return x * value_1;
 }
 

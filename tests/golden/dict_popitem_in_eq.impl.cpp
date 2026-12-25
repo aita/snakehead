@@ -16,24 +16,26 @@ import snakehead;
 
 namespace snk::dict_popitem_in_eq {
 
+constexpr const char* snk_file_ = "dict_popitem_in_eq.py";
+
 // L9: def __init__(self, n: int, h: int, pops: int) -> None:
-void K::init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops)
+void K::init_(Int n, Int h, Int pops)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
-    this->pops = snakehead::stored<snakehead::Int>(this, pops);
+    this->n = py::stored<Int>(this, n);
+    this->h = py::stored<Int>(this, h);
+    this->pops = py::stored<Int>(this, pops);
 }
 
 // L14: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
-    SNK_DEF("__hash__", 14, snakehead::Int);
+    SNK_DEF("__hash__", 14, Int);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L15: LOG.append(f"hash {self.n}")
-    snakehead::str value_1 = snakehead::format("hash ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
-    ::snk::dict_popitem_in_eq::LOG.append(value_1);
-    return h;
+    str value_1 = py::format("hash ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    dict_popitem_in_eq::LOG.append(value_1);
+    return this->h;
 }
 
 // L18: def __eq__(self, other: object) -> bool:
@@ -41,141 +43,123 @@ bool K::eq_(K* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 18, bool);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (snakehead::str) value_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) value_2);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, other, (str) value_1, (py::shadow::ErasedWide) held, (str) value_2);
     // L21: LOG.append(f"{self.n} == {other.n}")
-    snakehead::str value_1 = snakehead::format(n, " == ", other->n);
-            SNK_KEEP(value_1); SNK_CHECK_GC(21);
-    ::snk::dict_popitem_in_eq::LOG.append(value_1);  SNK_DROP(value_1);
-    if (pops > 0) {
-        pops -= 1;
-        auto snk_held_2 = ::snk::dict_popitem_in_eq::D.popitem();  SNK_KEEP(snk_held_2); SNK_GC();
-        auto& [key, value] = snk_held_2;  SNK_CHECK(24);
+    str value_1 = py::format(this->n, " == ", other->n);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
+    dict_popitem_in_eq::LOG.append(value_1);  SNK_DROP(value_1);
+    if (this->pops > 0) {
+        this->pops -= 1;
+        auto held = dict_popitem_in_eq::D.popitem();  SNK_KEEP(held); SNK_GC();
+        auto& [key, value] = held;  SNK_CHECK(24);
         // L25: LOG.append(f"popped {key.n} {value}")
-        snakehead::str value_2 = snakehead::format("popped ", key->n, " ", value);
+        str value_2 = py::format("popped ", key->n, " ", value);
                 SNK_KEEP(value_2); SNK_CHECK_GC(25);
-        ::snk::dict_popitem_in_eq::LOG.append(value_2);
+        dict_popitem_in_eq::LOG.append(value_2);
     }
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L29: def fill(n: int, pops: int) -> None:
-void fill(snakehead::Int n, snakehead::Int pops)
+void fill(Int n, Int pops)
 {
     SNK_DEF("fill", 29, void);
-    SNK_ROOTS(n, pops, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1,
-            (snakehead::shadow::ErasedWide) snk_held_3);
+    SNK_ROOTS(n, pops, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (py::shadow::ErasedWide) held);
 
-    ::snk::dict_popitem_in_eq::D.clear();  SNK_GC();
+    dict_popitem_in_eq::D.clear();  SNK_GC();
     // L31: for i in range(n):
     //          D[K(i, i // 3, 0)] = "v" * i
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
             // L32: D[K(i, i // 3, 0)] = "v" * i
-            snakehead::str value_1 = snakehead::str("v") * i_big_1;  SNK_CHECK(32);
-            ::snk::dict_popitem_in_eq::D.set(
-                    snakehead::init(snakehead::make<K>(), i_big_1,
-                    snakehead::floordiv(i_big_1, snakehead::Int(3)), 0), value_1);  SNK_CHECK(32);
+            str value_1 = str("v") * i_big_1;  SNK_CHECK(32);
+            dict_popitem_in_eq::D.set(py::init(py::make<K>(), i_big_1,
+                    py::floordiv(i_big_1, Int(3)), 0), value_1);  SNK_CHECK(32);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L32: D[K(i, i // 3, 0)] = "v" * i
-                snakehead::str value_2 = snakehead::str("v") * i;  SNK_CHECK(32);
-                ::snk::dict_popitem_in_eq::D.set(
-                        snakehead::init(snakehead::make<K>(), i,
-                        snakehead::floordiv(snakehead::Int(i), snakehead::Int(3)), 0), value_2);
-                        SNK_CHECK(32);
+                str value_2 = str("v") * i;  SNK_CHECK(32);
+                dict_popitem_in_eq::D.set(py::init(py::make<K>(), i, py::floordiv(Int(i), Int(3)),
+                        0), value_2);  SNK_CHECK(32);
             }
         }
     }
     {
-        auto&& snk_held_3 = ::snk::dict_popitem_in_eq::D;  SNK_KEEP(snk_held_3);
-        for (K* key : snk_held_3) {  SNK_POLL(33);
-            key->pops = snakehead::stored<snakehead::Int>(key, pops);
+        auto&& held = dict_popitem_in_eq::D;  SNK_KEEP(held);
+        for (K* key : held) {  SNK_POLL(33);
+            key->pops = py::stored<Int>(key, pops);
         }
     }
             SNK_DROP(pops);
-    ::snk::dict_popitem_in_eq::LOG.clear();  SNK_GC();
+    dict_popitem_in_eq::LOG.clear();  SNK_GC();
 }
 
 // L38: def main() -> None:
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) wanted,
-            (snakehead::list<snakehead::Int>) snk_h_comp_46_18,
-            (snakehead::shadow::ErasedWide) snk_held_5, (K*) snk_h_v_k_46_18,
-            (snakehead::dict<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>) e,
-            (std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>) tmp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) wanted, (list<Int>) comp,
+            (py::shadow::ErasedWide) held_2, (K*) k, (dict<std::pair<str, Int>, Int>) e,
+            (std::pair<std::pair<str, Int>, Int>) tmp_3);
 
     for (std::int64_t pops = 0; pops < 4; ) {  SNK_GC_POLL(39);
-        const std::int64_t pops_end_1 = snakehead::range_block_end(pops, 4, 1);
+        const std::int64_t pops_end_1 = py::range_block_end(pops, 4, 1);
         for (; pops < pops_end_1; pops++) {  SNK_GC();
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{0, 2, 3, 5, 7};
-                        SNK_KEEP(snk_held_4);
-                for (snakehead::Int wanted : snk_held_4) {  SNK_KEEP(wanted); SNK_GC_POLL(40);
-                    ::snk::dict_popitem_in_eq::fill(6, snakehead::small(pops));  SNK_CHECK(41);
-                    snakehead::str found = ::snk::dict_popitem_in_eq::D.get(
-                            snakehead::init(snakehead::make<K>(), wanted,
-                            snakehead::floordiv(wanted, snakehead::Int(3)), 0), "none");
-                            SNK_CHECK(42);
+                auto&& held = list<Int>{0, 2, 3, 5, 7};  SNK_KEEP(held);
+                for (Int wanted : held) {  SNK_KEEP(wanted); SNK_GC_POLL(40);
+                    dict_popitem_in_eq::fill(6, py::small(pops));  SNK_CHECK(41);
+                    str found = dict_popitem_in_eq::D.get(
+                            py::init(py::make<K>(), wanted, py::floordiv(wanted, Int(3)), 0),
+                            "none");  SNK_CHECK(42);
                     // L43: print(pops, wanted, found, len(D), LOG)
-                    snakehead::Int tmp_1 = snakehead::len(::snk::dict_popitem_in_eq::D);
-                            SNK_CHECK(43);
-                    snakehead::print(pops, wanted, found, tmp_1, ::snk::dict_popitem_in_eq::LOG);
+                    Int tmp_1 = py::len(dict_popitem_in_eq::D);  SNK_CHECK(43);
+                    py::print(pops, wanted, found, tmp_1, dict_popitem_in_eq::LOG);
                             SNK_KEEP(wanted); SNK_CHECK(43);
-                    ::snk::dict_popitem_in_eq::fill(6, snakehead::small(pops));  SNK_CHECK(44);
-                    ::snk::dict_popitem_in_eq::D.set(
-                            snakehead::init(snakehead::make<K>(), wanted,
-                            snakehead::floordiv(wanted, snakehead::Int(3)), 0), "new");
-                            SNK_CHECK(45);
+                    dict_popitem_in_eq::fill(6, py::small(pops));  SNK_CHECK(44);
+                    dict_popitem_in_eq::D.set(py::init(py::make<K>(), wanted,
+                            py::floordiv(wanted, Int(3)), 0), "new");  SNK_CHECK(45);
                     // L46: print([k.n for k in D], list(D.values()), LOG)
-                    snakehead::list<snakehead::Int> snk_h_comp_46_18;  SNK_KEEP(snk_h_comp_46_18);
+                    list<Int> comp;  SNK_KEEP(comp);
                     {
-                        auto&& snk_held_5 = ::snk::dict_popitem_in_eq::D;  SNK_KEEP(snk_held_5);
-                        for (K* snk_h_v_k_46_18 : snk_held_5) {
-                                    SNK_KEEP(snk_h_v_k_46_18); SNK_GC_POLL(46);
-                            snk_h_comp_46_18.append(snk_h_v_k_46_18->n);
+                        auto&& held_2 = dict_popitem_in_eq::D;  SNK_KEEP(held_2);
+                        for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(46);
+                            comp.append(k->n);
                         }
                     }
-                    snakehead::list<snakehead::str> tmp_2 =
-                            ::snk::dict_popitem_in_eq::D.values_view().list();  SNK_CHECK(46);
-                    snakehead::print(snk_h_comp_46_18, tmp_2, ::snk::dict_popitem_in_eq::LOG);
-                            SNK_KEEP(snk_h_comp_46_18); SNK_DROP(snk_h_comp_46_18); SNK_CHECK(46);
+                    list<str> tmp_2 = dict_popitem_in_eq::D.values_view().list();  SNK_CHECK(46);
+                    py::print(comp, tmp_2, dict_popitem_in_eq::LOG);
+                            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(46);
                 }
             }
         }
     }
-    snakehead::dict<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> e;  SNK_KEEP(e);
+    dict<std::pair<str, Int>, Int> e;  SNK_KEEP(e);
     for (std::int64_t step = 0; step < 200; step++) {  SNK_GC();
-        e.set(std::pair<snakehead::str, snakehead::Int>{
-                snakehead::to_str(snakehead::Int(snakehead::mod64(step, 17))),
-                snakehead::mod64(step, 5)}, step);
-        if (snakehead::mod64(step, 3) == 0) {
+        e.set(std::pair<str, Int>{py::to_str(Int(py::mod64(step, 17))), py::mod64(step, 5)}, step);
+        if (py::mod64(step, 3) == 0) {
             // L52: print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-            std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> tmp_3 =
-                    e.popitem();  SNK_KEEP(tmp_3); SNK_CHECK(52);
-            snakehead::print(tmp_3, snakehead::len(e),
-                    e.contains(std::pair<snakehead::str, snakehead::Int>{
-                    snakehead::to_str(snakehead::Int(snakehead::mod64(step, 11))),
-                    snakehead::mod64(step, 5)}));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK(52);
+            std::pair<std::pair<str, Int>, Int> tmp_3 = e.popitem();
+                    SNK_KEEP(tmp_3); SNK_CHECK(52);
+            py::print(tmp_3, py::len(e),
+                    e.contains(std::pair<str, Int>{py::to_str(Int(py::mod64(step, 11))),
+                    py::mod64(step, 5)}));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK(52);
         }
     }
 }
@@ -185,32 +169,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dict_popitem_in_eq::D = snakehead::stored_global<snakehead::dict<K*, snakehead::str>>(
-            snakehead::dict<K*, snakehead::str>());  SNK_GC();
-    ::snk::dict_popitem_in_eq::LOG =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    dict_popitem_in_eq::D = py::stored_global<dict<K*, str>>(dict<K*, str>());  SNK_GC();
+    dict_popitem_in_eq::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
-    ::snk::dict_popitem_in_eq::main();  SNK_CHECK(55);
+    dict_popitem_in_eq::main();  SNK_CHECK(55);
 }
 
 // The module's initialisation (dict_popitem_in_eq.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -219,16 +200,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_popitem_in_eq::snk_h_init();  SNK_CHECK(4);
+    dict_popitem_in_eq::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->pops);
+    py::trace(t, this->n);
+    py::trace(t, this->h);
+    py::trace(t, this->pops);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");

@@ -21,92 +21,93 @@
 
 namespace snk::players {
 
-inline constexpr const char* snk_file_ = "players.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
-snakehead::Int garbage(snakehead::Int n);
-pads::Pads* ports(snakehead::Int n);
+Int garbage(Int n);
+pads::Pads* ports(Int n);
 
 // L39: class Team(NamedPads):
 // A script class deriving from a host container, with no special methods of its own.
 struct Team : pads::NamedPads {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     using snk_host_ = pads::NamedPads;
 
     // L42: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L46: def ids(self) -> list[int]:
-    snakehead::list<snakehead::Int> ids();
+    list<Int> ids();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: class Deck(Slots):
 // One that takes the host class's constructor over.
 struct Deck : pads::Slots {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     using pads::Slots::Slots;   // the host class's constructors (its __init__)
     using snk_host_ = pads::Slots;
 
     // L53: def last(self) -> int:
-    SNK_SMALL snakehead::Int last();
+    SNK_SMALL Int last();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L57: class Squad(Pads):
 // Methods with the names of the host's C++ ones, and of an eq() it does not have, are its own.
 struct Squad : pads::Pads {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     using snk_host_ = pads::Pads;
 
     // L60: def len(self) -> str:
-    SNK_SMALL snakehead::str len();
+    SNK_SMALL str len();
 
     // L63: def at(self, i: int) -> int:
-    SNK_SMALL snakehead::Int at(snakehead::Int i);
+    SNK_SMALL Int at(Int i);
 
     // L66: def eq(self, other: Squad) -> bool:
     SNK_SMALL bool eq(Squad* other);
 
     // L69: def hash(self) -> int:
-    SNK_SMALL snakehead::Int hash();
+    SNK_SMALL Int hash();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L73: class Room:
-struct Room : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<pads::Pads> pads{};
+struct Room : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<pads::Pads> pads{};
 
     // L74: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L77: def swap(self) -> int:
     // The container the loop walks is let go of in the body: the loop holds it.
-    snakehead::Int swap();
+    Int swap();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def index(pads: Pads, i: int) -> str:
-snakehead::str index(pads::Pads* pads, snakehead::Int i);
+str index(pads::Pads* pads, Int i);
 
 // L20: @noalloc
 // L21: def sum_x(pads: Pads) -> float:
 double sum_x(pads::Pads* pads);
 
 // L28: def garbage(n: int) -> int:
-snakehead::Int garbage(snakehead::Int n);
+Int garbage(Int n);
 
 // L32: def ports(n: int) -> Pads:
-pads::Pads* ports(snakehead::Int n);
+pads::Pads* ports(Int n);
 
 // L86: def basics() -> None:
 void basics();

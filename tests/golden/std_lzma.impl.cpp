@@ -20,89 +20,76 @@ import random;
 
 namespace snk::std_lzma {
 
-// L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
-snakehead::str tried(snakehead::bytes data, snakehead::Int format,
-        snakehead::Optional<snakehead::Int> memlimit)
-{
-    SNK_DEF("tried", 8, snakehead::str);
+using py::EOFError, py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::dict;
 
-    snakehead::str result = {};
-            SNK_ROOTS(data, format, memlimit, result, (snakehead::bytes) decompress_1,
-                    (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+constexpr const char* snk_file_ = "std_lzma.py";
+
+// L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
+str tried(bytes data, Int format, Optional<Int> memlimit)
+{
+    SNK_DEF("tried", 8, str);
+
+    str result = {};
+            SNK_ROOTS(data, format, memlimit, result, (bytes) decompress_1, (str) tmp_1,
+                    (str) tmp_2);
     SNK_TRY {
         // L10: return f"{len(lzma.decompress(data, format, memlimit))} bytes"
-        snakehead::bytes decompress_1 =
-                ::snk::_lzma::decompress(data, format, memlimit,
-                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
-                SNK_KEEP(decompress_1); SNK_CHECK_GC(10);
-        result = snakehead::format(snakehead::len(decompress_1), " bytes");
+        bytes decompress_1 = ::snk::_lzma::decompress(data, format, memlimit,
+                Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(10);
+        result = py::format(py::len(decompress_1), " bytes");
                 SNK_KEEP(result); SNK_DROP(decompress_1); SNK_GC();
-    } SNK_EXCEPT_OF(snakehead::Exception,
-            (::snk::_lzma::LZMAError, snakehead::ValueError, snakehead::OverflowError), e) {
+    } SNK_EXCEPT_OF(Exception, (::snk::_lzma::LZMAError, ValueError, OverflowError), e) {
         // L12: return f"{type(e).__name__} {e}"
-        snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(tmp_1); SNK_GC();
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        result = snakehead::format(tmp_1, " ", tmp_2);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+        result = py::format(tmp_1, " ", tmp_2);
                 SNK_KEEP(result, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     } SNK_END_TRY
     return result;
 }
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-snakehead::str chain(snakehead::Optional<snakehead::list<snakehead::Any>> filters,
-        snakehead::Int format)
+str chain(Optional<list<Any>> filters, Int format)
 {
-    SNK_DEF("chain", 15, snakehead::str);
-    SNK_ROOTS(filters, format, (snakehead::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (snakehead::str) result, (::snk::_lzma::LZMACompressor*) c,
-            (snakehead::bytes) compress_1, (snakehead::bytes) flush_1, (snakehead::bytes) packed,
-            (snakehead::bytes) back, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("chain", 15, str);
+    SNK_ROOTS(filters, format, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+            (str) result, (::snk::_lzma::LZMACompressor*) c, (bytes) compress_1, (bytes) flush_1,
+            (bytes) packed, (bytes) back, (str) tmp_1, (str) tmp_2);
 
-    snakehead::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;
-            SNK_KEEP(lzmacompressor_obj);
-    snakehead::str result = {};  SNK_KEEP(result);
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
+    str result = {};  SNK_KEEP(result);
     SNK_TRY {
         ::snk::_lzma::LZMACompressor* c =
-                snakehead::init_rooted(lzmacompressor_obj.make(), format, -1,
-                snakehead::Optional<snakehead::Int>{snakehead::nothing}, filters);
-                SNK_KEEP(c); SNK_CHECK_GC(17);
+                py::init_rooted(lzmacompressor_obj.make(), format, -1, Optional<Int>{py::nothing},
+                filters);  SNK_KEEP(c); SNK_CHECK_GC(17);
         // L18: packed = c.compress(b"0123456789" * 90) + c.flush()
-        snakehead::bytes compress_1 = c->compress(snakehead::bytes_literal<"0123456789">() * 90);
+        bytes compress_1 = c->compress(py::bytes_literal<"0123456789">() * 90);
                 SNK_KEEP(compress_1); SNK_CHECK_GC(18);
-        snakehead::bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(18);
-        snakehead::bytes packed = compress_1 + flush_1;
+        bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(18);
+        bytes packed = compress_1 + flush_1;
                 SNK_KEEP(packed); SNK_DROP(compress_1, flush_1); SNK_GC();
-        snakehead::bytes back;  SNK_KEEP(back);
+        bytes back;  SNK_KEEP(back);
         if (format == ::snk::_lzma::FORMAT_RAW) {
             // L20: back = lzma.decompress(packed, format, filters=filters)
-            snakehead::bytes decompress_1 =
-                    ::snk::_lzma::decompress(packed, format,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, filters);
-                    SNK_CHECK(20);
+            bytes decompress_1 = ::snk::_lzma::decompress(packed, format,
+                    Optional<Int>{py::nothing}, filters);  SNK_CHECK(20);
             back = decompress_1;  SNK_KEEP(back);
         } else {
             // L22: back = lzma.decompress(packed)
-            snakehead::bytes decompress_2 =
-                    ::snk::_lzma::decompress(packed,
-                    ::snk::_lzma::snk_h_default_decompressZd_format,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
-                    SNK_CHECK(22);
+            bytes decompress_2 = ::snk::_lzma::decompress(packed,
+                    ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
+                    Optional<list<Any>>{py::nothing});  SNK_CHECK(22);
             back = decompress_2;  SNK_KEEP(back);
         }
                 SNK_DROP(packed);
-        result = snakehead::format(snakehead::len(back), " ",
-                back.slice(-11, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+        result = py::format(py::len(back), " ",
+                back.slice(-11, py::int_constant<std::int64_t{9223372036854775807}>()));
                 SNK_KEEP(result); SNK_DROP(back); SNK_GC();
-    } SNK_EXCEPT_OF(snakehead::Exception,
-            (::snk::_lzma::LZMAError, snakehead::ValueError, snakehead::OverflowError,
-            snakehead::TypeError), e) {
+    } SNK_EXCEPT_OF(Exception, (::snk::_lzma::LZMAError, ValueError, OverflowError, TypeError), e) {
         // L25: return f"{type(e).__name__} {e}"
-        snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(tmp_1); SNK_GC();
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-        result = snakehead::format(tmp_1, " ", tmp_2);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+        result = py::format(tmp_1, " ", tmp_2);
                 SNK_KEEP(result, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     } SNK_END_TRY
     return result;
@@ -112,603 +99,452 @@ snakehead::str chain(snakehead::Optional<snakehead::list<snakehead::Any>> filter
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS_GROUPS(((snakehead::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (snakehead::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
-            (snakehead::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
-            (snakehead::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
-            (snakehead::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj_1,
-            (snakehead::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3,
-            (::snk::random::Random*) rng, (snakehead::bytes) text,
-            (snakehead::list<snakehead::Int>) snk_h_comp_31_18, (snakehead::bytes) noise,
-            (::snk::_lzma::LZMACompressor*) c, (snakehead::bytes) packed,
-            (::snk::_lzma::LZMADecompressor*) d, (snakehead::bytes) got, (snakehead::Int) at,
-            (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::bytes) data,
-            (snakehead::shadow::ErasedWide) snk_held_11,
-            (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::bytes) snk_u,
-            (snakehead::list<snakehead::bytes>) snk_h_comp_36_30,
-            (snakehead::Int) snk_h_v_at_36_30_from_1, (snakehead::Int) snk_h_v_at_36_30_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_at_36_30_range_1,
-            (snakehead::Int) snk_h_v_at_36_30_big_1, (snakehead::bytes) tmp_1,
-            (snakehead::bytes) flush_1, (snakehead::Int) first,
-            (snakehead::RangeLoop<true>) at_range_1, (snakehead::shadow::ErasedWide) snk_held_12,
-            (snakehead::Int) preset, (snakehead::bytes) decompress_2,
-            (snakehead::list<snakehead::str>) steps, (snakehead::bytes) decompress_4,
-            (snakehead::bytes) decompress_5, (snakehead::bytes) decompress_6,
-            (snakehead::bytes) decompress_7, (snakehead::bytes) value_1,
-            (snakehead::bytes) decompress_8, (snakehead::str) tried_1, (snakehead::str) tried_2,
-            (snakehead::str) tried_3, (snakehead::str) tried_4, (snakehead::str) tried_5,
-            (snakehead::str) tried_6, (snakehead::str) tried_7, (snakehead::str) tried_8,
-            (snakehead::str) tried_9, (snakehead::str) tried_10,
-            (snakehead::shadow::ErasedWide) snk_held_13, (snakehead::Int) at_item_1,
-            (snakehead::bytes) tmp_2, (snakehead::Int) item_1, (snakehead::bytes) tmp_3,
-            (snakehead::bytes) tmp_4, (snakehead::bytes) decompress_9, (snakehead::bytes) tmp_5,
-            (snakehead::dict<snakehead::str, snakehead::Any>) lzma2,
-            (snakehead::list<snakehead::list<snakehead::Any>>) specs, (snakehead::str) chain_1,
-            (snakehead::list<snakehead::Any>) spec, (snakehead::str) chain_3,
-            (snakehead::str) chain_4, (snakehead::list<snakehead::Int>) snk_h_comp_80_10),
-            ((snakehead::Int) snk_h_print_arg3_103_20, (snakehead::str) snk_u_3,
-            (snakehead::str) value_2));
+    SNK_ROOTS_GROUPS(((py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
+            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
+            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
+            (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj_1,
+            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3,
+            (::snk::random::Random*) rng, (bytes) text, (list<Int>) comp, (bytes) noise,
+            (::snk::_lzma::LZMACompressor*) c, (bytes) packed, (::snk::_lzma::LZMADecompressor*) d,
+            (bytes) got, (Int) at, (py::shadow::ErasedWide) held, (bytes) data,
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) snk_u,
+            (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
+            (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1, (bytes) flush_1,
+            (Int) first, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
+            (Int) preset, (bytes) decompress_2, (list<str>) steps, (bytes) decompress_4,
+            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_1,
+            (bytes) decompress_8, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
+            (str) tried_5, (str) tried_6, (str) tried_7, (str) tried_8, (str) tried_9,
+            (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2,
+            (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9, (bytes) tmp_5,
+            (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1, (list<Any>) spec,
+            (str) chain_3, (str) chain_4, (list<Int>) comp_3),
+            ((Int) print_arg3, (str) snk_u_3, (str) value_2));
 
-    snakehead::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;
-            SNK_KEEP(lzmacompressor_obj);
-    snakehead::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;
-            SNK_KEEP(lzmadecompressor_obj);
-    snakehead::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;  SNK_KEEP(lzmadecompressor_obj);
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
             SNK_KEEP(lzmadecompressor_obj_1);
-    snakehead::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_2;
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_2;
             SNK_KEEP(lzmadecompressor_obj_2);
-    snakehead::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;
-            SNK_KEEP(lzmacompressor_obj_1);
-    snakehead::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;  SNK_KEEP(lzmacompressor_obj_1);
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
             SNK_KEEP(lzmadecompressor_obj_3);
-    ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 12});
-            SNK_KEEP(rng); SNK_CHECK_GC(29);
-    snakehead::bytes text = snakehead::bytes_literal<"some text, some more text\012">() * 400;
+    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
+            Optional<Int>{py::some, 12});  SNK_KEEP(rng); SNK_CHECK_GC(29);
+    bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L31: noise = bytes([rng.randrange(256) for _ in range(6000)])
-    snakehead::list<snakehead::Int> snk_h_comp_31_18;  SNK_KEEP(snk_h_comp_31_18);
-    for (std::int64_t snk_h_v_ZuZu31_18 = 0; snk_h_v_ZuZu31_18 < 6000; ) {  SNK_GC_POLL(31);
-        const std::int64_t snk_h_v_ZuZu31_18_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu31_18, 6000, 1);
-        for (; snk_h_v_ZuZu31_18 < snk_h_v_ZuZu31_18_end_1; snk_h_v_ZuZu31_18++) {  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu31_18 = 0; ZuZu31_18 < 6000; ) {  SNK_GC_POLL(31);
+        const std::int64_t ZuZu31_18_end_1 = py::range_block_end(ZuZu31_18, 6000, 1);
+        for (; ZuZu31_18 < ZuZu31_18_end_1; ZuZu31_18++) {  SNK_GC();
             // L31: [rng.randrange(256) for _ in range(6000)])
-            snakehead::Int randrange_1 = rng->randrange(256,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(31);
-            snk_h_comp_31_18.append(randrange_1);
+            Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);  SNK_CHECK(31);
+            comp.append(randrange_1);
         }
     }
             SNK_DROP(rng);
-    snakehead::bytes noise = snakehead::bytes::of_ints(snk_h_comp_31_18);
-            SNK_KEEP(noise, snk_h_comp_31_18); SNK_DROP(snk_h_comp_31_18); SNK_CHECK_GC(31);
+    bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise, comp); SNK_DROP(comp); SNK_CHECK_GC(31);
     ::snk::_lzma::LZMACompressor* c;
-    snakehead::bytes packed;  SNK_KEEP(packed);
+    bytes packed;  SNK_KEEP(packed);
     ::snk::_lzma::LZMADecompressor* d;
-    snakehead::bytes got;  SNK_KEEP(got);
-    snakehead::Int at;  SNK_KEEP(at);
+    bytes got;  SNK_KEEP(got);
+    Int at;  SNK_KEEP(at);
     {
-        auto&& snk_held_9 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"">(),
-                snakehead::bytes_literal<"a">(), text, noise,
-                snakehead::bytes_literal<"\000">() * 100000};  SNK_KEEP(snk_held_9); SNK_GC();
-        for (snakehead::bytes data : snk_held_9) {  SNK_KEEP(data); SNK_GC_POLL(32);
+        auto&& held = list<bytes>{py::bytes_literal<"">(), py::bytes_literal<"a">(), text, noise,
+                py::bytes_literal<"\000">() * 100000};  SNK_KEEP(held); SNK_GC();
+        for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(32);
             {
-                auto&& snk_held_11 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                        std::pair<snakehead::Int, snakehead::Int>{::snk::_lzma::FORMAT_XZ, -1},
-                        std::pair<snakehead::Int, snakehead::Int>{::snk::_lzma::FORMAT_XZ,
-                        ::snk::_lzma::CHECK_NONE},
-                        std::pair<snakehead::Int, snakehead::Int>{::snk::_lzma::FORMAT_XZ,
-                        ::snk::_lzma::CHECK_CRC32},
-                        std::pair<snakehead::Int, snakehead::Int>{::snk::_lzma::FORMAT_XZ,
-                        ::snk::_lzma::CHECK_SHA256},
-                        std::pair<snakehead::Int, snakehead::Int>{::snk::_lzma::FORMAT_ALONE, -1}};
-                        SNK_KEEP(snk_held_11);
-                for (auto snk_held_10 : snk_held_11) {  SNK_KEEP(snk_held_10); SNK_GC();
-                    auto& [format, check] = snk_held_10;  SNK_POLL(33);
-                    c = snakehead::init_rooted(lzmacompressor_obj.make(), format, check,
-                            snakehead::Optional<snakehead::Int>{snakehead::some, 0},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_KEEP(c); SNK_CHECK(35);
+                auto&& held_2 = list<std::pair<Int, Int>>{
+                        std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, -1},
+                        std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, ::snk::_lzma::CHECK_NONE},
+                        std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, ::snk::_lzma::CHECK_CRC32},
+                        std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, ::snk::_lzma::CHECK_SHA256},
+                        std::pair<Int, Int>{::snk::_lzma::FORMAT_ALONE, -1}};  SNK_KEEP(held_2);
+                for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
+                    auto& [format, check] = held_3;  SNK_POLL(33);
+                    c = py::init_rooted(lzmacompressor_obj.make(), format, check,
+                            Optional<Int>{py::some, 0}, Optional<list<Any>>{py::nothing});
+                            SNK_KEEP(c); SNK_CHECK(35);
                     // L36: packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0,
                     //         len(data), 7001)]) + c.flush()
-                    snakehead::bytes snk_u = snakehead::bytes_literal<"">();  SNK_KEEP(snk_u);
-                    snakehead::list<snakehead::bytes> snk_h_comp_36_30;  SNK_KEEP(snk_h_comp_36_30);
+                    bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
+                    list<bytes> comp_2;  SNK_KEEP(comp_2);
                     // L36: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
                     //         c.flush()
-                    snakehead::Int snk_h_v_at_36_30_from_1 = snakehead::Int(0);
-                            SNK_KEEP(snk_h_v_at_36_30_from_1);
-                    snakehead::Int snk_h_v_at_36_30_to_1 = snakehead::len(data);
-                            SNK_KEEP(snk_h_v_at_36_30_to_1);
-                    std::int64_t snk_h_v_at_36_30_a_1 = 0;
-                    std::int64_t snk_h_v_at_36_30_b_1 = 0;
-                    bool snk_h_v_at_36_30_cut_1 = false;
-                    snakehead::range_bounds(snk_h_v_at_36_30_from_1, snk_h_v_at_36_30_to_1, 7001,
-                            snk_h_v_at_36_30_a_1, snk_h_v_at_36_30_b_1, nullptr,
-                            &snk_h_v_at_36_30_cut_1);
-                            SNK_KEEP(snk_h_v_at_36_30_from_1, snk_h_v_at_36_30_to_1);
-                    if (snk_h_v_at_36_30_cut_1) {
-                        snakehead::RangeLoop<true> snk_h_v_at_36_30_range_1 =
-                                snakehead::RangeLoop<true>(snk_h_v_at_36_30_from_1,
-                                snk_h_v_at_36_30_to_1, 7001);
-                                SNK_KEEP(snk_h_v_at_36_30_range_1, snk_h_v_at_36_30_from_1);
-                                SNK_KEEP(snk_h_v_at_36_30_to_1);
-                        snakehead::Int snk_h_v_at_36_30_big_1;  SNK_KEEP(snk_h_v_at_36_30_big_1);
-                        for (; snk_h_v_at_36_30_range_1.next(snk_h_v_at_36_30_big_1); ) {
-                                    SNK_KEEP(snk_h_v_at_36_30_big_1);
-                                    SNK_KEEP_MOVED(snk_h_v_at_36_30_range_1); SNK_GC_POLL(36);
+                    Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
+                    Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
+                    std::int64_t at_a_1 = 0;
+                    std::int64_t at_b_1 = 0;
+                    bool at_cut_1 = false;
+                    py::range_bounds(at_from_1_2, at_to_1_2, 7001, at_a_1, at_b_1, nullptr,
+                            &at_cut_1);  SNK_KEEP(at_from_1_2, at_to_1_2);
+                    if (at_cut_1) {
+                        py::RangeLoop<true> at_range_1_2 =
+                                py::RangeLoop<true>(at_from_1_2, at_to_1_2, 7001);
+                                SNK_KEEP(at_range_1_2, at_from_1_2, at_to_1_2);
+                        Int at_big_1;  SNK_KEEP(at_big_1);
+                        for (; at_range_1_2.next(at_big_1); ) {
+                                    SNK_KEEP(at_big_1); SNK_KEEP_MOVED(at_range_1_2);
+                                    SNK_GC_POLL(36);
                             // L36: [c.compress(data[at:at + 7001]) for at in range(0, len(data),
                             //         7001)]) + c.flush()
-                            snakehead::bytes compress_1 =
-                                    c->compress(data.slice(snk_h_v_at_36_30_big_1,
-                                    snk_h_v_at_36_30_big_1.value() + 7001));
-                                    SNK_KEEP(snk_h_v_at_36_30_big_1); SNK_CHECK(36);
-                            snk_h_comp_36_30.append(compress_1);
+                            bytes compress_1 = c->compress(
+                                    data.slice(at_big_1, at_big_1.value() + 7001));
+                                    SNK_KEEP(at_big_1); SNK_CHECK(36);
+                            comp_2.append(compress_1);
                         }
                     } else {
-                        for (std::int64_t snk_h_v_at_36_30 = snk_h_v_at_36_30_a_1;
-                                snk_h_v_at_36_30 < snk_h_v_at_36_30_b_1; ) {  SNK_GC_POLL(36);
-                            const std::int64_t snk_h_v_at_36_30_end_1 =
-                                    snakehead::range_block_end(snk_h_v_at_36_30,
-                                    snk_h_v_at_36_30_b_1, 7001);
-                            for (; snk_h_v_at_36_30 < snk_h_v_at_36_30_end_1;
-                                    snk_h_v_at_36_30 += 7001) {  SNK_GC();
+                        for (std::int64_t at_2 = at_a_1; at_2 < at_b_1; ) {  SNK_GC_POLL(36);
+                            const std::int64_t at_end_1 = py::range_block_end(at_2, at_b_1, 7001);
+                            for (; at_2 < at_end_1; at_2 += 7001) {  SNK_GC();
                                 // L36: [c.compress(data[at:at + 7001]) for at in range(0,
                                 //         len(data), 7001)]) + c.flush()
-                                snakehead::bytes compress_2 =
-                                        c->compress(data.slice(snk_h_v_at_36_30,
-                                        snk_h_v_at_36_30 + 7001));  SNK_CHECK(36);
-                                snk_h_comp_36_30.append(compress_2);
+                                bytes compress_2 = c->compress(data.slice(at_2, at_2 + 7001));
+                                        SNK_CHECK(36);
+                                comp_2.append(compress_2);
                             }
                         }
                     }
-                    snakehead::bytes tmp_1 = snk_u.join(snk_h_comp_36_30);
-                            SNK_KEEP(tmp_1, snk_h_comp_36_30); SNK_DROP(snk_h_comp_36_30, snk_u);
-                    snakehead::bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(36);
+                    bytes tmp_1 = snk_u.join(comp_2);
+                            SNK_KEEP(tmp_1, comp_2); SNK_DROP(comp_2, snk_u);
+                    bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(36);
                     packed = tmp_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(flush_1, tmp_1);
-                    d = snakehead::init_rooted(lzmadecompressor_obj.make(),
+                    d = py::init_rooted(lzmadecompressor_obj.make(),
                             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_KEEP(d); SNK_CHECK(37);
-                    snakehead::Int first = d->check;  SNK_KEEP(first);
-                    got = snakehead::bytes_literal<"">();  SNK_KEEP(got);
-                    snakehead::Int at_from_1 = snakehead::Int(0);
-                    snakehead::Int at_to_1 = snakehead::len(packed);
-                    snakehead::RangeLoop<true> at_range_1 =
-                            snakehead::RangeLoop<true>(at_from_1, at_to_1, 401);
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_KEEP(d); SNK_CHECK(37);
+                    Int first = d->check;  SNK_KEEP(first);
+                    got = py::bytes_literal<"">();  SNK_KEEP(got);
+                    Int at_from_1 = Int(0);
+                    Int at_to_1 = py::len(packed);
+                    py::RangeLoop<true> at_range_1 = py::RangeLoop<true>(at_from_1, at_to_1, 401);
                             SNK_KEEP(at_range_1);
                     for (; at_range_1.next(at); ) {
                                 SNK_KEEP(at); SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(40);
                         // L41: got += d.decompress(packed[at:at + 401])
-                        snakehead::bytes decompress_1 =
-                                d->decompress(packed.slice(at, at.value() + 401), -1);
+                        bytes decompress_1 = d->decompress(packed.slice(at, at.value() + 401), -1);
                                 SNK_KEEP(at); SNK_CHECK(41);
                         got += decompress_1;  SNK_KEEP(got);
                     }
-                    snakehead::print(snakehead::len(data), format, check, got == data, first,
-                            d->check, d->eof, d->needs_input, d->unused_data);
-                            SNK_KEEP(first); SNK_CHECK(42);
+                    py::print(py::len(data), format, check, got == data, first, d->check, d->eof,
+                            d->needs_input, d->unused_data);  SNK_KEEP(first); SNK_CHECK(42);
                     if (format == ::snk::_lzma::FORMAT_XZ) {
-                        snakehead::print(packed.slice(0, 6),
+                        py::print(packed.slice(0, 6),
                                 packed.slice(-2,
-                                snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                                py::int_constant<std::int64_t{9223372036854775807}>()));
                     }
                 }
             }
             {
-                auto&& snk_held_12 = snakehead::list<snakehead::Int>{1, 4,
-                        6 | ::snk::_lzma::PRESET_EXTREME};  SNK_KEEP(snk_held_12);
-                for (snakehead::Int preset : snk_held_12) {  SNK_KEEP(preset); SNK_GC_POLL(45);
+                auto&& held_4 = list<Int>{1, 4, 6 | ::snk::_lzma::PRESET_EXTREME};
+                        SNK_KEEP(held_4);
+                for (Int preset : held_4) {  SNK_KEEP(preset); SNK_GC_POLL(45);
                     // L46: print(preset, lzma.decompress(lzma.compress(data, preset=preset)) ==
                     //         data)
-                    snakehead::bytes compress_3 =
-                            ::snk::_lzma::compress(data,
+                    bytes compress_3 = ::snk::_lzma::compress(data,
                             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::some, preset},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(46);
-                    snakehead::bytes decompress_2 =
-                            ::snk::_lzma::decompress(compress_3,
+                            Optional<Int>{py::some, preset}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(46);
+                    bytes decompress_2 = ::snk::_lzma::decompress(compress_3,
                             ::snk::_lzma::snk_h_default_decompressZd_format,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_KEEP(decompress_2); SNK_CHECK(46);
-                    snakehead::print(preset, decompress_2 == data);
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_KEEP(decompress_2); SNK_CHECK(46);
+                    py::print(preset, decompress_2 == data);
                             SNK_KEEP(preset); SNK_DROP(decompress_2); SNK_CHECK(46);
                 }
             }
         }
     }
     packed = ::snk::_lzma::compress(text, ::snk::_lzma::snk_h_default_compressZd_format, -1,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(packed); SNK_CHECK(47);
-    d = snakehead::init_rooted(lzmadecompressor_obj_1.make(),
+    d = py::init_rooted(lzmadecompressor_obj_1.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(d); SNK_CHECK_GC(48);
-    snakehead::list<snakehead::str> steps;  SNK_KEEP(steps);
-    got = d->decompress(packed + snakehead::bytes_literal<"after">(), 1000);
+    list<str> steps;  SNK_KEEP(steps);
+    got = d->decompress(packed + py::bytes_literal<"after">(), 1000);
             SNK_KEEP(got); SNK_CHECK_GC(50);
     while (!d->eof) {  SNK_GC_POLL(51);
-        steps.append(snakehead::format(snakehead::len(got), " ", d->needs_input));
+        steps.append(py::format(py::len(got), " ", d->needs_input));
         // L53: got += d.decompress(b"", 3000)
-        snakehead::bytes decompress_3 = d->decompress(snakehead::bytes_literal<"">(), 3000);
-                SNK_CHECK(53);
+        bytes decompress_3 = d->decompress(py::bytes_literal<"">(), 3000);  SNK_CHECK(53);
         got += decompress_3;  SNK_KEEP(got);
     }
-    snakehead::print(steps, got == text, d->unused_data, d->needs_input);
+    py::print(steps, got == text, d->unused_data, d->needs_input);
             SNK_KEEP(steps); SNK_DROP(got, steps); SNK_CHECK_GC(54);
-    d = snakehead::init_rooted(lzmadecompressor_obj_2.make(),
+    d = py::init_rooted(lzmadecompressor_obj_2.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(d); SNK_CHECK_GC(55);
     // L56: print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input,
     //         d.decompress(b"") == text, d.eof)
-    snakehead::bytes decompress_4 = d->decompress(packed.slice(0, 20), 0);
+    bytes decompress_4 = d->decompress(packed.slice(0, 20), 0);
             SNK_KEEP(decompress_4); SNK_CHECK_GC(56);
-    snakehead::bytes decompress_5 = d->decompress(
-            packed.slice(20, snakehead::int_constant<std::int64_t{9223372036854775807}>()), 0);
+    bytes decompress_5 = d->decompress(
+            packed.slice(20, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
             SNK_KEEP(decompress_5); SNK_CHECK_GC(56);
     bool snk_u_1 = d->needs_input;
-    snakehead::bytes decompress_6 = d->decompress(snakehead::bytes_literal<"">(), -1);
+    bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);
             SNK_KEEP(decompress_6); SNK_CHECK_GC(56);
     bool snk_u_2 = decompress_6 == text;  SNK_DROP(decompress_6);
-    snakehead::print(decompress_4, decompress_5, snk_u_1, snk_u_2, d->eof);
+    py::print(decompress_4, decompress_5, snk_u_1, snk_u_2, d->eof);
             SNK_KEEP(decompress_4, decompress_5); SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L57: print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream
     //         at all") == text)
-    snakehead::bytes decompress_7 = ::snk::_lzma::decompress(packed + packed,
-            ::snk::_lzma::snk_h_default_decompressZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
-            SNK_KEEP(decompress_7); SNK_CHECK_GC(57);
-    snakehead::bytes value_1 = text * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(57);
-    snakehead::bytes decompress_8 = ::snk::_lzma::decompress(packed +
-            snakehead::bytes_literal<"no stream at all">(),
-            ::snk::_lzma::snk_h_default_decompressZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
-            SNK_KEEP(decompress_8); SNK_CHECK_GC(57);
-    snakehead::print(decompress_7 == value_1, decompress_8 == text);
+    bytes decompress_7 = ::snk::_lzma::decompress(packed + packed,
+            ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
+            Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_7); SNK_CHECK_GC(57);
+    bytes value_1 = text * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(57);
+    bytes decompress_8 = ::snk::_lzma::decompress(packed + py::bytes_literal<"no stream at all">(),
+            ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
+            Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_8); SNK_CHECK_GC(57);
+    py::print(decompress_7 == value_1, decompress_8 == text);
             SNK_DROP(decompress_7, decompress_8, value_1); SNK_GC();
     // L58: print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:30]),
     //         tried(b"\xfd7zXZ"), sep="\n")
-    snakehead::str tried_1 = ::snk::std_lzma::tried(snakehead::bytes_literal<"">(),
-            ::snk::_lzma::FORMAT_AUTO, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(tried_1); SNK_CHECK_GC(58);
-    snakehead::str tried_2 = ::snk::std_lzma::tried(snakehead::bytes_literal<"no stream at all">(),
-            ::snk::_lzma::FORMAT_AUTO, snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    str tried_1 = std_lzma::tried(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_AUTO,
+            Optional<Int>{py::nothing});  SNK_KEEP(tried_1); SNK_CHECK_GC(58);
+    str tried_2 = std_lzma::tried(py::bytes_literal<"no stream at all">(),
+            ::snk::_lzma::FORMAT_AUTO, Optional<Int>{py::nothing});
             SNK_KEEP(tried_2); SNK_CHECK_GC(58);
-    snakehead::str tried_3 = ::snk::std_lzma::tried(packed.slice(0, -1), ::snk::_lzma::FORMAT_AUTO,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(tried_3); SNK_CHECK_GC(58);
-    snakehead::str tried_4 = ::snk::std_lzma::tried(packed.slice(0, 30), ::snk::_lzma::FORMAT_AUTO,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(tried_4); SNK_CHECK_GC(58);
-    snakehead::str tried_5 = ::snk::std_lzma::tried(snakehead::bytes_literal<"\3757zXZ">(),
-            ::snk::_lzma::FORMAT_AUTO, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(tried_5); SNK_CHECK_GC(58);
-    snakehead::print_with("\n", "\n", tried_1, tried_2, tried_3, tried_4, tried_5);
+    str tried_3 = std_lzma::tried(packed.slice(0, -1), ::snk::_lzma::FORMAT_AUTO,
+            Optional<Int>{py::nothing});  SNK_KEEP(tried_3); SNK_CHECK_GC(58);
+    str tried_4 = std_lzma::tried(packed.slice(0, 30), ::snk::_lzma::FORMAT_AUTO,
+            Optional<Int>{py::nothing});  SNK_KEEP(tried_4); SNK_CHECK_GC(58);
+    str tried_5 = std_lzma::tried(py::bytes_literal<"\3757zXZ">(), ::snk::_lzma::FORMAT_AUTO,
+            Optional<Int>{py::nothing});  SNK_KEEP(tried_5); SNK_CHECK_GC(58);
+    py::print_with("\n", "\n", tried_1, tried_2, tried_3, tried_4, tried_5);
             SNK_KEEP(tried_1, tried_2, tried_3, tried_4, tried_5);
             SNK_DROP(tried_1, tried_2, tried_3, tried_4, tried_5); SNK_CHECK_GC(58);
     // L59: print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000),
     //         tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
     //            tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
-    snakehead::str tried_6 = ::snk::std_lzma::tried(packed, ::snk::_lzma::FORMAT_ALONE,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    str tried_6 = std_lzma::tried(packed, ::snk::_lzma::FORMAT_ALONE, Optional<Int>{py::nothing});
             SNK_KEEP(tried_6); SNK_CHECK(59);
-    snakehead::str tried_7 = ::snk::std_lzma::tried(packed, ::snk::_lzma::FORMAT_XZ,
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1000});
+    str tried_7 = std_lzma::tried(packed, ::snk::_lzma::FORMAT_XZ, Optional<Int>{py::some, 1000});
             SNK_KEEP(tried_7); SNK_CHECK(59);
-    snakehead::str tried_8 = ::snk::std_lzma::tried(packed, 9,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    str tried_8 = std_lzma::tried(packed, 9, Optional<Int>{py::nothing});
             SNK_KEEP(tried_8); SNK_CHECK(59);
-    snakehead::str tried_9 = ::snk::std_lzma::tried(packed, ::snk::_lzma::FORMAT_RAW,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    str tried_9 = std_lzma::tried(packed, ::snk::_lzma::FORMAT_RAW, Optional<Int>{py::nothing});
             SNK_KEEP(tried_9); SNK_CHECK(59);
-    snakehead::str tried_10 = ::snk::std_lzma::tried(packed, ::snk::_lzma::FORMAT_XZ,
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    str tried_10 = std_lzma::tried(packed, ::snk::_lzma::FORMAT_XZ, Optional<Int>{py::some, -1});
             SNK_KEEP(tried_10); SNK_CHECK(60);
-    snakehead::str tried_11 = ::snk::std_lzma::tried(packed, ::snk::_lzma::FORMAT_RAW,
-            snakehead::Optional<snakehead::Int>{snakehead::some, 9});  SNK_CHECK(60);
-    snakehead::print_with("\n", "\n", tried_6, tried_7, tried_8, tried_9,
-            snakehead::line_arg(tried_10), tried_11);
+    str tried_11 = std_lzma::tried(packed, ::snk::_lzma::FORMAT_RAW, Optional<Int>{py::some, 9});
+            SNK_CHECK(60);
+    py::print_with("\n", "\n", tried_6, tried_7, tried_8, tried_9,
+            py::line_arg(tried_10), tried_11);
             SNK_KEEP(tried_6, tried_7, tried_8, tried_9);
             SNK_DROP(tried_10, tried_6, tried_7, tried_8, tried_9); SNK_CHECK_GC(60);
     {
-        auto&& snk_held_13 = snakehead::list<snakehead::Int>{0, 3, 6, 12, 40,
-                snakehead::len(packed).value() - 1};  SNK_KEEP(snk_held_13);
-        for (snakehead::Int at_item_1 : snk_held_13) {  SNK_KEEP(at_item_1); SNK_GC();
+        auto&& held_5 = list<Int>{0, 3, 6, 12, 40, py::len(packed).value() - 1};  SNK_KEEP(held_5);
+        for (Int at_item_1 : held_5) {  SNK_KEEP(at_item_1); SNK_GC();
             at = at_item_1;  SNK_KEEP(at); SNK_POLL(61);
             // L62: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-            snakehead::bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2, at);
-            snakehead::Int item_1{};
+            bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2, at);
+            Int item_1{};
             SNK_REQUIRE(packed.item(at, item_1), 62);  SNK_KEEP(item_1);
-            snakehead::bytes tmp_3 = snakehead::bytes::of_ints(
-                    snakehead::list<snakehead::Int>{item_1.value() ^ 64});
+            bytes tmp_3 = bytes::of_ints(list<Int>{item_1.value() ^ 64});
                     SNK_KEEP(tmp_3); SNK_CHECK(62);
-            snakehead::str tried_12 = ::snk::std_lzma::tried(tmp_2 + tmp_3 +
+            str tried_12 = std_lzma::tried(tmp_2 + tmp_3 +
                     packed.slice(at.value() + 1,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                    ::snk::_lzma::FORMAT_AUTO,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
+                    py::int_constant<std::int64_t{9223372036854775807}>()),
+                    ::snk::_lzma::FORMAT_AUTO, Optional<Int>{py::nothing});
                     SNK_DROP(tmp_2, tmp_3); SNK_CHECK(62);
-            snakehead::print(at, tried_12);  SNK_KEEP(at); SNK_CHECK(62);
+            py::print(at, tried_12);  SNK_KEEP(at); SNK_CHECK(62);
         }
     }
     // L64: print(lzma.decompress(bytes.fromhex(HELLO_XZ)),
     //         lzma.decompress(bytes.fromhex(HELLO_ALONE)))
-    snakehead::bytes tmp_4 = snakehead::bytes::fromhex(::snk::std_lzma::HELLO_XZ);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
-    snakehead::bytes decompress_9 = ::snk::_lzma::decompress(tmp_4,
-            ::snk::_lzma::snk_h_default_decompressZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+    bytes tmp_4 = bytes::fromhex(std_lzma::HELLO_XZ);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
+    bytes decompress_9 = ::snk::_lzma::decompress(tmp_4,
+            ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
+            Optional<list<Any>>{py::nothing});
             SNK_KEEP(decompress_9); SNK_DROP(tmp_4); SNK_CHECK(64);
-    snakehead::bytes tmp_5 = snakehead::bytes::fromhex(::snk::std_lzma::HELLO_ALONE);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
-    snakehead::bytes decompress_10 =
-            ::snk::_lzma::decompress(tmp_5, ::snk::_lzma::snk_h_default_decompressZd_format,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
-            SNK_DROP(tmp_5); SNK_CHECK(64);
-    snakehead::print(decompress_9, decompress_10);
+    bytes tmp_5 = bytes::fromhex(std_lzma::HELLO_ALONE);  SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
+    bytes decompress_10 = ::snk::_lzma::decompress(tmp_5,
+            ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
+            Optional<list<Any>>{py::nothing});  SNK_DROP(tmp_5); SNK_CHECK(64);
+    py::print(decompress_9, decompress_10);
             SNK_KEEP(decompress_9); SNK_DROP(decompress_9); SNK_GC();
 
-    snakehead::dict<snakehead::str, snakehead::Any> lzma2 =
-            snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_LZMA2))},
-            {"preset", snakehead::box(snakehead::Int(1))}};  SNK_KEEP(lzma2); SNK_GC();
-    snakehead::list<snakehead::list<snakehead::Any>> specs{
-            snakehead::list<snakehead::Any>{snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::int_constant<::snk::_lzma::FILTER_LZMA1>())},
-            {"dict_size", snakehead::box(snakehead::Int(4096))},
-            {"lc", snakehead::box(snakehead::Int(0))}, {"lp", snakehead::box(snakehead::Int(2))},
-            {"pb", snakehead::box(snakehead::Int(0))},
-            {"mode", snakehead::box(snakehead::Int(::snk::_lzma::MODE_FAST))},
-            {"nice_len", snakehead::box(snakehead::Int(20))},
-            {"mf", snakehead::box(snakehead::Int(::snk::_lzma::MF_HC4))},
-            {"depth", snakehead::box(snakehead::Int(7))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_DELTA))},
-            {"dist", snakehead::box(snakehead::Int(10))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_X86))}}),
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_DELTA))}}),
-            snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_ARM))},
-            {"start_offset", snakehead::box(snakehead::Int(16))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>(),
-            snakehead::list<snakehead::Any>{snakehead::box(lzma2), snakehead::box(lzma2),
-            snakehead::box(lzma2), snakehead::box(lzma2), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{snakehead::box(lzma2), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(::snk::_lzma::FILTER_DELTA))}})},
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>())},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(99))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::str("3"))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(-1))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"preset", snakehead::box(snakehead::Int(10))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"preset", snakehead::box(snakehead::Int(-1))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"preset", snakehead::box(snakehead::Int(std::int64_t{4294967296}))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"preset", snakehead::box(snakehead::str("a"))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"lc", snakehead::box(snakehead::Int(-1))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"lc", snakehead::box(snakehead::Int(9))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"level", snakehead::box(snakehead::Int(1))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(33))},
-            {"preset", snakehead::box(snakehead::Int(10))},
-            {"level", snakehead::box(snakehead::Int(1))}})},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(3))},
-            {"dist", snakehead::box(snakehead::Int(0))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(3))},
-            {"dist", snakehead::box(snakehead::str("a"))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(3))},
-            {"preset", snakehead::box(snakehead::Int(1))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(7))},
-            {"start_offset", snakehead::box(snakehead::Int(3))}}), snakehead::box(lzma2)},
-            snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"id", snakehead::box(snakehead::Int(7))},
-            {"dist", snakehead::box(snakehead::Int(3))}}), snakehead::box(lzma2)}};
+    dict<str, Any> lzma2 = dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_LZMA2))},
+            {"preset", py::box(Int(1))}};  SNK_KEEP(lzma2); SNK_GC();
+    list<list<Any>> specs{list<Any>{py::box(lzma2)},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(py::int_constant<::snk::_lzma::FILTER_LZMA1>())},
+            {"dict_size", py::box(Int(4096))}, {"lc", py::box(Int(0))}, {"lp", py::box(Int(2))},
+            {"pb", py::box(Int(0))}, {"mode", py::box(Int(::snk::_lzma::MODE_FAST))},
+            {"nice_len", py::box(Int(20))}, {"mf", py::box(Int(::snk::_lzma::MF_HC4))},
+            {"depth", py::box(Int(7))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_DELTA))},
+            {"dist", py::box(Int(10))}}), py::box(lzma2)},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_X86))}}),
+            py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_DELTA))}}),
+            py::box(lzma2)},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_ARM))},
+            {"start_offset", py::box(Int(16))}}), py::box(lzma2)}, list<Any>(),
+            list<Any>{py::box(lzma2), py::box(lzma2), py::box(lzma2), py::box(lzma2),
+            py::box(lzma2)}, list<Any>{py::box(lzma2), py::box(lzma2)},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_DELTA))}})},
+            list<Any>{py::box(Int(3))}, list<Any>{py::box(dict<str, Any>())},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(99))}})},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(str("3"))}})},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(-1))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"preset", py::box(Int(10))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"preset", py::box(Int(-1))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))},
+            {"preset", py::box(Int(std::int64_t{4294967296}))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"preset", py::box(str("a"))}})},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"lc", py::box(Int(-1))}})},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"lc", py::box(Int(9))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"level", py::box(Int(1))}})},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(33))}, {"preset", py::box(Int(10))},
+            {"level", py::box(Int(1))}})},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(3))}, {"dist", py::box(Int(0))}}),
+            py::box(lzma2)},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(3))}, {"dist", py::box(str("a"))}}),
+            py::box(lzma2)},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(3))}, {"preset", py::box(Int(1))}}),
+            py::box(lzma2)},
+            list<Any>{
+            py::box(dict<str, Any>{{"id", py::box(Int(7))}, {"start_offset", py::box(Int(3))}}),
+            py::box(lzma2)},
+            list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(7))}, {"dist", py::box(Int(3))}}),
+            py::box(lzma2)}};
             SNK_KEEP(specs, lzma2, lzma2, lzma2, lzma2, lzma2, lzma2, lzma2);
             SNK_KEEP(lzma2, lzma2, lzma2, lzma2); SNK_GC();
     // L77: print(chain(None), chain(None, lzma.FORMAT_XZ))
-    snakehead::str chain_1 = ::snk::std_lzma::chain(
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
-            ::snk::_lzma::FORMAT_RAW);  SNK_KEEP(chain_1); SNK_CHECK(77);
-    snakehead::str chain_2 = ::snk::std_lzma::chain(
-            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
-            ::snk::_lzma::FORMAT_XZ);  SNK_CHECK(77);
-    snakehead::print(chain_1, chain_2);  SNK_KEEP(chain_1); SNK_DROP(chain_1); SNK_CHECK_GC(77);
-    for (snakehead::list<snakehead::Any> spec : specs) {  SNK_KEEP(spec); SNK_GC_POLL(78);
+    str chain_1 = std_lzma::chain(Optional<list<Any>>{py::nothing}, ::snk::_lzma::FORMAT_RAW);
+            SNK_KEEP(chain_1); SNK_CHECK(77);
+    str chain_2 = std_lzma::chain(Optional<list<Any>>{py::nothing}, ::snk::_lzma::FORMAT_XZ);
+            SNK_CHECK(77);
+    py::print(chain_1, chain_2);  SNK_KEEP(chain_1); SNK_DROP(chain_1); SNK_CHECK_GC(77);
+    for (list<Any> spec : specs) {  SNK_KEEP(spec); SNK_GC_POLL(78);
         // L79: print(chain(spec), "|", chain(spec, lzma.FORMAT_XZ), "|", chain(spec,
         //         lzma.FORMAT_ALONE))
-        snakehead::str chain_3 = ::snk::std_lzma::chain(
-                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::some, spec},
+        str chain_3 = std_lzma::chain(Optional<list<Any>>{py::some, spec},
                 ::snk::_lzma::FORMAT_RAW);  SNK_KEEP(chain_3); SNK_CHECK(79);
-        snakehead::str chain_4 = ::snk::std_lzma::chain(
-                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::some, spec},
-                ::snk::_lzma::FORMAT_XZ);  SNK_KEEP(chain_4); SNK_CHECK(79);
-        snakehead::str chain_5 = ::snk::std_lzma::chain(
-                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::some, spec},
+        str chain_4 = std_lzma::chain(Optional<list<Any>>{py::some, spec}, ::snk::_lzma::FORMAT_XZ);
+                SNK_KEEP(chain_4); SNK_CHECK(79);
+        str chain_5 = std_lzma::chain(Optional<list<Any>>{py::some, spec},
                 ::snk::_lzma::FORMAT_ALONE);  SNK_CHECK(79);
-        snakehead::print(chain_3, "|", chain_4, "|", chain_5);
+        py::print(chain_3, "|", chain_4, "|", chain_5);
                 SNK_KEEP(chain_3, chain_4); SNK_DROP(chain_3, chain_4); SNK_CHECK(79);
     }
     // L80: print([check for check in range(17) if lzma.is_check_supported(check)])
-    snakehead::list<snakehead::Int> snk_h_comp_80_10;  SNK_KEEP(snk_h_comp_80_10);
-    for (std::int64_t snk_h_v_check_80_10 = 0; snk_h_v_check_80_10 < 17; ) {  SNK_GC_POLL(80);
-        const std::int64_t snk_h_v_check_80_10_end_1 =
-                snakehead::range_block_end(snk_h_v_check_80_10, 17, 1);
-        for (; snk_h_v_check_80_10 < snk_h_v_check_80_10_end_1; snk_h_v_check_80_10++) {  SNK_GC();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t check_2 = 0; check_2 < 17; ) {  SNK_GC_POLL(80);
+        const std::int64_t check_end_1 = py::range_block_end(check_2, 17, 1);
+        for (; check_2 < check_end_1; check_2++) {  SNK_GC();
             // L80: [check for check in range(17) if lzma.is_check_supported(check)])
-            bool is_check_supported_1 = ::snk::_lzma::is_check_supported(
-                    snakehead::small(snk_h_v_check_80_10));  SNK_CHECK(80);
+            bool is_check_supported_1 = ::snk::_lzma::is_check_supported(py::small(check_2));
+                    SNK_CHECK(80);
             if (is_check_supported_1) {
-                snk_h_comp_80_10.append(snakehead::small(snk_h_v_check_80_10));
+                comp_3.append(py::small(check_2));
             }
         }
     }
-    snakehead::print(snk_h_comp_80_10);
-            SNK_KEEP(snk_h_comp_80_10); SNK_DROP(snk_h_comp_80_10); SNK_CHECK_GC(80);
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(80);
 
     for (std::int64_t turn = 0; turn < 12; ) {  SNK_GC_POLL(82);
 
-        const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 12, 1);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 12, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            c = snakehead::init_rooted(lzmacompressor_obj_1.make(),
+            c = py::init_rooted(lzmacompressor_obj_1.make(),
                     ::snk::_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format, -1,
-                    snakehead::Optional<snakehead::Int>{snakehead::some, 0},
-                    snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+                    Optional<Int>{py::some, 0}, Optional<list<Any>>{py::nothing});
                     SNK_KEEP(c); SNK_CHECK(83);
-            d = snakehead::init_rooted(lzmadecompressor_obj_3.make(),
+            d = py::init_rooted(lzmadecompressor_obj_3.make(),
                     ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
+                    Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
                     SNK_KEEP(d); SNK_CHECK(84);
             SNK_TRY {
                 if (turn == 0) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
                             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::some, 10},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(87);
+                            Optional<Int>{py::some, 10}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(87);
                 } else if (turn == 1) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
-                            ::snk::_lzma::FORMAT_ALONE, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::some, 10},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(89);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_ALONE, -1,
+                            Optional<Int>{py::some, 10}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(89);
                 } else if (turn == 2) {
                     c->flush();  SNK_CHECK(91);
                     c->flush();  SNK_CHECK(92);
                 } else if (turn == 3) {
                     c->flush();  SNK_CHECK(94);
-                    c->compress(snakehead::bytes_literal<"x">());  SNK_CHECK(95);
+                    c->compress(py::bytes_literal<"x">());  SNK_CHECK(95);
                 } else if (turn == 4) {
                     d->decompress(packed, -1);  SNK_CHECK(97);
-                    d->decompress(snakehead::bytes_literal<"">(), -1);  SNK_CHECK(98);
+                    d->decompress(py::bytes_literal<"">(), -1);  SNK_CHECK(98);
                 } else if (turn == 5) {
                     SNK_TRY {
-                        d->decompress(snakehead::bytes_literal<"no stream at all">(), -1);
-                                SNK_CHECK(101);
+                        d->decompress(py::bytes_literal<"no stream at all">(), -1);  SNK_CHECK(101);
                     } SNK_EXCEPT(::snk::_lzma::LZMAError, e) {
                         // L103: print(e, d.needs_input, d.eof, d.check)
-                        bool snk_h_print_arg1_103_20 = d->needs_input;
-                        bool snk_h_print_arg2_103_20 = d->eof;
-                        snakehead::Int snk_h_print_arg3_103_20 = d->check;
-                                SNK_KEEP(snk_h_print_arg3_103_20);
-                        snakehead::str snk_h_print_text0_103_20 = snakehead::exception_str(e);
-                                SNK_CHECK(103);
-                        snakehead::print(snk_h_print_text0_103_20, snk_h_print_arg1_103_20,
-                                snk_h_print_arg2_103_20, snk_h_print_arg3_103_20);
-                                SNK_KEEP(snk_h_print_arg3_103_20); SNK_CHECK(103);
+                        bool print_arg1 = d->needs_input;
+                        bool print_arg2 = d->eof;
+                        Int print_arg3 = d->check;  SNK_KEEP(print_arg3);
+                        str print_text0 = py::exception_str(e);  SNK_CHECK(103);
+                        py::print(print_text0, print_arg1, print_arg2, print_arg3);
+                                SNK_KEEP(print_arg3); SNK_CHECK(103);
                     } SNK_END_TRY
                     d->decompress(packed, -1);  SNK_CHECK(104);
                 } else if (turn == 6) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
-                            ::snk::_lzma::FORMAT_ALONE, ::snk::_lzma::CHECK_CRC32,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(106);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_ALONE,
+                            ::snk::_lzma::CHECK_CRC32, Optional<Int>{py::nothing},
+                            Optional<list<Any>>{py::nothing});  SNK_CHECK(106);
                 } else if (turn == 7) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
-                            ::snk::_lzma::FORMAT_AUTO, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(108);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_AUTO, -1,
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(108);
                 } else if (turn == 8) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
                             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::some,
-                            snakehead::list<snakehead::Any>{snakehead::box(lzma2)}});
+                            Optional<Int>{py::some, 1},
+                            Optional<list<Any>>{py::some, list<Any>{py::box(lzma2)}});
                             SNK_KEEP(lzma2); SNK_CHECK(110);
                 } else if (turn == 9) {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
                             ::snk::_lzma::snk_h_default_compressZd_format, 99,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(112);
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(112);
                 } else if (turn == 10) {
-                    ::snk::_lzma::decompress(snakehead::bytes_literal<"">(),
-                            ::snk::_lzma::FORMAT_XZ,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::some,
-                            snakehead::list<snakehead::Any>{snakehead::box(lzma2)}});
+                    ::snk::_lzma::decompress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_XZ,
+                            Optional<Int>{py::nothing},
+                            Optional<list<Any>>{py::some, list<Any>{py::box(lzma2)}});
                             SNK_KEEP(lzma2); SNK_CHECK(114);
                 } else {
-                    ::snk::_lzma::compress(snakehead::bytes_literal<"">(),
-                            std::int64_t{1099511627776}, -1,
-                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Any>>{
-                            snakehead::nothing});  SNK_CHECK(116);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(), std::int64_t{1099511627776}, -1,
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(116);
                 }
-                snakehead::print("no error");
-            } SNK_EXCEPT_OF(snakehead::Exception,
-                    (::snk::_lzma::LZMAError, snakehead::ValueError, snakehead::EOFError,
-                    snakehead::OverflowError), e) {
+                py::print("no error");
+            } SNK_EXCEPT_OF(Exception, (::snk::_lzma::LZMAError, ValueError, EOFError,
+                    OverflowError), e) {
                 // L120: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else
                 //         str(e))
-                snakehead::str snk_u_3 = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u_3);
-                snakehead::str value_2;  SNK_KEEP(value_2);
-                if (snakehead::is<snakehead::OverflowError>(e)) {
+                str snk_u_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_3);
+                str value_2;  SNK_KEEP(value_2);
+                if (py::is<OverflowError>(e)) {
                     value_2 = "";  SNK_KEEP(value_2);
                 } else {
-                    snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_CHECK(120);
+                    str tmp_6 = py::exception_str(e);  SNK_CHECK(120);
                     value_2 = tmp_6;  SNK_KEEP(value_2);
                 }
-                snakehead::print(turn, snk_u_3, value_2);
+                py::print(turn, snk_u_3, value_2);
                         SNK_KEEP(snk_u_3, value_2); SNK_DROP(snk_u_3, value_2); SNK_CHECK(120);
             } SNK_END_TRY
         }
@@ -723,31 +559,31 @@ void snk_h_top()
     ::snk::lzma::snk_h_init();  SNK_GC();
     ::snk::random::snk_h_init();  SNK_CHECK(4);
 
-    ::snk::std_lzma::HELLO_XZ = snakehead::stored_global<snakehead::str>(
+    std_lzma::HELLO_XZ = py::stored_global<str>(
             "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a");
-    ::snk::std_lzma::HELLO_ALONE = snakehead::stored_global<snakehead::str>(
+    std_lzma::HELLO_ALONE = py::stored_global<str>(
             "5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000");
 
-    ::snk::std_lzma::main();  SNK_CHECK(126);
+    std_lzma::main();  SNK_CHECK(126);
 }
 
 // The module's initialisation (std_lzma.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -757,7 +593,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_lzma::snk_h_init();  SNK_CHECK(3);
+    std_lzma::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::std_lzma

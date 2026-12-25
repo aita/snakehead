@@ -17,195 +17,174 @@ export module unpack_wide_loops;
 
 import snakehead;
 
+namespace snk::unpack_wide_loops {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::unpack_wide_loops
+
 export namespace snk::unpack_wide_loops {
 
-inline constexpr const char* snk_file_ = "unpack_wide_loops.py";
-
-snakehead::str s(snakehead::Int x);
+str s(Int x);
 
 // L5: class Row(NamedTuple):
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str a{};
-    snakehead::str b{};
-    snakehead::str c{};
-    snakehead::str d{};
-    snakehead::str e{};
-    snakehead::str f{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str a{};
+    str b{};
+    str c{};
+    str d{};
+    str e{};
+    str f{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str a, snakehead::str b, snakehead::str c, snakehead::str d,
-            snakehead::str e, snakehead::str f);
+    void init_(str a, str b, str c, str d, str e, str f);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str> as_tuple_(const Row* o) { return {o->a, o->b, o->c, o->d, o->e, o->f}; }
-inline std::uint64_t hash_key(const Row* o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::tuple<str, str, str, str, str, str> as_tuple_(const Row* o) {
+         return {o->a, o->b, o->c, o->d, o->e, o->f}; }
+inline std::uint64_t hash_key(const Row* o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Row* a,
-        const Row* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Row* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-inline snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-        snakehead::Int>> xs =
-        snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-        snakehead::Int>>::of_object(nullptr);
-inline snakehead::str a{};
-inline snakehead::str b{};
-inline snakehead::str c{};
-inline snakehead::str d{};
-inline snakehead::str e{};
-inline snakehead::Int f{};
-inline snakehead::Int g{};
-inline snakehead::Int h{};
-inline snakehead::Int i{};
-inline snakehead::Int j{};
-inline snakehead::Int n{};
+inline list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> xs =
+        list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>::of_object(nullptr);
+inline str a{};
+inline str b{};
+inline str c{};
+inline str d{};
+inline str e{};
+inline Int f{};
+inline Int g{};
+inline Int h{};
+inline Int i{};
+inline Int j{};
+inline Int n{};
 inline bool snk_h_set_n{};
-inline snakehead::str y{};
+inline str y{};
 inline bool snk_h_set_y{};
-inline snakehead::list<Row*> rows = snakehead::list<Row*>::of_object(nullptr);
-inline snakehead::str p{};
-inline snakehead::str q{};
-inline snakehead::str r{};
-inline snakehead::str u{};
-inline snakehead::str v{};
-inline snakehead::str w{};
+inline list<Row*> rows = list<Row*>::of_object(nullptr);
+inline str p{};
+inline str q{};
+inline str r{};
+inline str u{};
+inline str v{};
+inline str w{};
 inline bool snk_h_set_p{};
 inline bool snk_h_set_q{};
 inline bool snk_h_set_r{};
 inline bool snk_h_set_u{};
 inline bool snk_h_set_v{};
 inline bool snk_h_set_w{};
-inline snakehead::Int m{};
+inline Int m{};
 inline Row* row{};
 inline bool snk_h_set_m{};
 inline bool snk_h_set_row{};
-inline snakehead::str x1{};
-inline snakehead::str x2{};
-inline snakehead::str x3{};
-inline snakehead::str x4{};
-inline snakehead::str x5{};
+inline str x1{};
+inline str x2{};
+inline str x3{};
+inline str x4{};
+inline str x5{};
 inline bool snk_h_set_x1{};
 inline bool snk_h_set_x2{};
 inline bool snk_h_set_x3{};
 inline bool snk_h_set_x4{};
 inline bool snk_h_set_x5{};
-inline std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> z{};
+inline std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> z{};
 
 // L25: def gen(xs: list[T10]) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>> xs;
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> snk_h_item26_8;
-    snakehead::str a;
-    snakehead::str b;
-    snakehead::str c;
-    snakehead::str d;
-    snakehead::str e;
-    snakehead::Int f;
-    snakehead::Int g;
-    snakehead::Int h;
-    snakehead::Int i;
-    snakehead::Int j;
-    snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>> snk_h_item26_8_seq_1;
-    snakehead::iterator_of<snakehead::list<std::tuple<snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int>>> snk_h_item26_8_it_1;
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> values_1;
-    snakehead::str s_1;
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> xs;
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> snk_h_item26_8;
+    str a;
+    str b;
+    str c;
+    str d;
+    str e;
+    Int f;
+    Int g;
+    Int h;
+    Int i;
+    Int j;
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> snk_h_item26_8_seq_1;
+    py::iterator_of<list<std::tuple<str, str, str, str, str, Int, Int, Int, Int,
+            Int>>> snk_h_item26_8_it_1;
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_1;
+    str s_1;
 
-    explicit gen(
-            snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int>> xs);
+    explicit gen(list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def t(i: int) -> T10:
-SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-        snakehead::Int> t(snakehead::Int i);
+SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i);
 
 // L21: def s(x: int) -> str:
-SNK_SMALL snakehead::str s(snakehead::Int x);
+SNK_SMALL str s(Int x);
 
 // L30: def with_ctx(d: dict[str, T10]) -> list[str]:
-snakehead::list<snakehead::str> with_ctx(
-        snakehead::dict<snakehead::str,
-        std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> d);
+list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> d);
 
 // L60: lambda q:
 struct lambda_closure_0 {
-    snakehead::Int operator()(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> q);
+    Int operator()(std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, f);
-    snakehead::trace(snk_h_tracer, g);
-    snakehead::trace(snk_h_tracer, h);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, j);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, y);
-    snakehead::trace(snk_h_tracer, rows);
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, r);
-    snakehead::trace(snk_h_tracer, u);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, m);
-    snakehead::trace(snk_h_tracer, row);
-    snakehead::trace(snk_h_tracer, x1);
-    snakehead::trace(snk_h_tracer, x2);
-    snakehead::trace(snk_h_tracer, x3);
-    snakehead::trace(snk_h_tracer, x4);
-    snakehead::trace(snk_h_tracer, x5);
-    snakehead::trace(snk_h_tracer, z);
+    py::trace(tracer, xs);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, c);
+    py::trace(tracer, d);
+    py::trace(tracer, e);
+    py::trace(tracer, f);
+    py::trace(tracer, g);
+    py::trace(tracer, h);
+    py::trace(tracer, i);
+    py::trace(tracer, j);
+    py::trace(tracer, n);
+    py::trace(tracer, y);
+    py::trace(tracer, rows);
+    py::trace(tracer, p);
+    py::trace(tracer, q);
+    py::trace(tracer, r);
+    py::trace(tracer, u);
+    py::trace(tracer, v);
+    py::trace(tracer, w);
+    py::trace(tracer, m);
+    py::trace(tracer, row);
+    py::trace(tracer, x1);
+    py::trace(tracer, x2);
+    py::trace(tracer, x3);
+    py::trace(tracer, x4);
+    py::trace(tracer, x5);
+    py::trace(tracer, z);
 }
 
 // unpack_wide_loops.py's top, which the initialisation runs.

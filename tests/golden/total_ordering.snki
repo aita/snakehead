@@ -65,4 +65,4 @@ class Raises: heap
 def largest[T](xs: list[T]) -> T: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes xs
 def $init() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NameError, KeyboardInterrupt, IndexError, RecursionError, ValueError, TypeError, UnicodeEncodeError; may allocate
-cpp-interface f5fce7babf655e55ab6bdc279f9f97ac
+cpp-interface 4d7e3ddabe767fedae8c7c90ecca7853

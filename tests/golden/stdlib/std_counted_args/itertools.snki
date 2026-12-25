@@ -6,4 +6,4 @@ def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError; may allocate
-cpp-interface 90abec6879e111344ebca83553901d17
+cpp-interface f8d20b455bf06f3392ddf9061828721e

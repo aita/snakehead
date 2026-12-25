@@ -1,67 +1,67 @@
 snakehead-sourcemap 1
 file generator_finally_delegates.cppm generator_finally_delegates.py
-24 7 class Log:
-43 18 def inner(n: int) -> Iterator[int]:
-79 26 def outer(xs: list[int], i: int) -> Iterator[int]:
+29 7 class Log:
+48 18 def inner(n: int) -> Iterator[int]:
+83 26 def outer(xs: list[int], i: int) -> Iterator[int]:
 file generator_finally_delegates.impl.cpp generator_finally_delegates.py
-22 8 def __init__(self, name: str) -> None:
-24 9 self.name = name
-28 11 def __enter__(self) -> None:
-32 12 print("enter", self.name)
-f 29 33 11 __enter__
-36 14 def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
-42 15 print("exit", self.name, e)
-f 37 47 14 __exit__
-59 20 yield n
-69 21 yield n + 1
-c 53 81 18 inner
-96 19 try:
-104 23 print("inner ends")
-105 19 try:
-c 85 114 18 inner
-159 28 yield xs[i]
-175 29 yield 0
-c 153 187 26 outer
-197 32 try:
-206 35 print("caught", e)
-219 32 try:
-c 191 226 26 outer
-236 33 yield from inner(10)
-c 230 250 26 outer
-260 39 yield 20
-c 254 272 26 outer
-287 27 try:
-295 31 print("finally")
-298 32 try:
-306 37 print("nested finally")
-307 32 try:
-314 38 with Log("w"):
-332 40 print("finally ends")
-333 27 try:
-c 276 342 26 outer
-384 43 def run(i: int) -> None:
-388 44 g = outer([1, 2], i)
-393 45 try:
-397 46 for v in g:
-399 47 print(v)
-l 394 402
-404 49 print("IndexError", e)
-l 403 406
-407 50 print("--")
-f 385 408 43 run
-411 53 def main() -> None:
-419 54 run(0)
-420 55 run(5)
-421 56 d = {"a": 1}
-423 57 g = outer([1], 0)
-427 58 print(next(g))
-429 59 try:
-431 60 print(d["b"])
-l 430 434
-436 62 print("KeyError", e)
-l 435 438
-442 63 for v in g:
-444 64 print(v)
-f 412 447 53 main
-450 67 main()
-f 451 455 1 <module>
+26 8 def __init__(self, name: str) -> None:
+28 9 self.name = name
+32 11 def __enter__(self) -> None:
+36 12 print("enter", self.name)
+f 33 37 11 __enter__
+40 14 def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
+46 15 print("exit", self.name, e)
+f 41 51 14 __exit__
+63 20 yield n
+73 21 yield n + 1
+c 57 85 18 inner
+100 19 try:
+108 23 print("inner ends")
+109 19 try:
+c 89 118 18 inner
+163 28 yield xs[i]
+179 29 yield 0
+c 157 191 26 outer
+201 32 try:
+210 35 print("caught", e)
+223 32 try:
+c 195 230 26 outer
+240 33 yield from inner(10)
+c 234 254 26 outer
+264 39 yield 20
+c 258 276 26 outer
+291 27 try:
+299 31 print("finally")
+302 32 try:
+310 37 print("nested finally")
+311 32 try:
+318 38 with Log("w"):
+336 40 print("finally ends")
+337 27 try:
+c 280 346 26 outer
+388 43 def run(i: int) -> None:
+392 44 g = outer([1, 2], i)
+394 45 try:
+398 46 for v in g:
+400 47 print(v)
+l 395 403
+405 49 print("IndexError", e)
+l 404 407
+408 50 print("--")
+f 389 409 43 run
+412 53 def main() -> None:
+418 54 run(0)
+419 55 run(5)
+420 56 d = {"a": 1}
+421 57 g = outer([1], 0)
+423 58 print(next(g))
+425 59 try:
+427 60 print(d["b"])
+l 426 430
+432 62 print("KeyError", e)
+l 431 434
+438 63 for v in g:
+440 64 print(v)
+f 413 443 53 main
+446 67 main()
+f 447 451 1 <module>

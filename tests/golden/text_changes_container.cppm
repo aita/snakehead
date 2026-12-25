@@ -15,100 +15,105 @@ export module text_changes_container;
 
 import snakehead;
 
-export namespace snk::text_changes_container {
+namespace snk::text_changes_container {
 
-inline constexpr const char* snk_file_ = "text_changes_container.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::text_changes_container
+
+export namespace snk::text_changes_container {
 
 struct Item;
 
 // L3: class World:
-struct World : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> xs{};
-    snakehead::dict<snakehead::Int, Item*> d{};
-    snakehead::dict<Item*, snakehead::Int> k{};
-    snakehead::Int how{};
-    snakehead::Int calls{};
+struct World : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Item*> xs{};
+    dict<Int, Item*> d{};
+    dict<Item*, Int> k{};
+    Int how{};
+    Int calls{};
 
     SNK_SMALL void init_();
 
     void act();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     SNK_SMALL bool eq_(Item* other);
 
-    SNK_SMALL snakehead::Int key();
+    SNK_SMALL Int key();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Item* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Item* a, Item* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Item* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Item* a, Item* b) { return py::py_eq(a, b); }
 
 inline World* W{};
 
 // L69: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(Item* x);
+    Int operator()(Item* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L71: lambda x:
 struct lambda_closure_1 {
-    snakehead::Int operator()(Item* x);
+    Int operator()(Item* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: lambda x:
 struct lambda_closure_2 {
-    snakehead::Int operator()(Item* x);
+    Int operator()(Item* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L75: lambda x:
 struct lambda_closure_3 {
     bool operator()(Item* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L79: lambda x:
 struct lambda_closure_4 {
-    snakehead::Int operator()(Item* x);
+    Int operator()(Item* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L53: def attempt(k: int) -> str:
-snakehead::str attempt(snakehead::Int k);
+str attempt(Int k);
 
 // L99: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, W);
+    py::trace(tracer, W);
 }
 
 // text_changes_container.py's top, which the initialisation runs.

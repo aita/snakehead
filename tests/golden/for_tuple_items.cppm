@@ -18,19 +18,16 @@ export module for_tuple_items;
 
 import snakehead;
 
-export namespace snk::for_tuple_items {
-
-inline constexpr const char* snk_file_ = "for_tuple_items.py";
-
-}  // namespace snk::for_tuple_items
-
 namespace snk::for_tuple_items {
+
+namespace py = snakehead;
+using py::Int, py::Object;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,27 +52,27 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::for_tuple_items {
 
 // L5: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class S(R):
 struct S : R {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def total(a: int, b: int, c: int) -> int:
-snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+Int total(Int a, Int b, Int c);
 
 // L21: def main() -> None:
 void main();

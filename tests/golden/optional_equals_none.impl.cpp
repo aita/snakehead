@@ -18,44 +18,46 @@ import snakehead;
 
 namespace snk::optional_equals_none {
 
+using py::none;
+
+constexpr const char* snk_file_ = "optional_equals_none.py";
+
 // L9: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
-    n = 1;
+    this->n = 1;
 }
 
 // (the __init__ @dataclass generates)
-void Data::init_(snakehead::Int n, C* next)
+void Data::init_(Int n, C* next)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
     this->next = next;
 }
 
 // (the __eq__ @dataclass generates)
-bool Data::eq_(const Data* snk_h_other) const
+bool Data::eq_(const Data* other) const
 {
-    return this == snk_h_other || n == snk_h_other->n && snakehead::py_eq(next, snk_h_other->next);
+    return this == other || n == other->n && py::py_eq(next, other->next);
 }
 
 // (the __eq__ @dataclass generates)
-bool Value::eq_(const Value& snk_h_other) const
+bool Value::eq_(const Value& other) const
 {
-    return n == snk_h_other.n;
+    return n == other.n;
 }
 
 // L28: def classes(d: Data | None, v: Value | None) -> None:
-void classes(Data* d, snakehead::Optional<Value> v)
+void classes(Data* d, Optional<Value> v)
 {
     SNK_DEF("classes", 28, void);
 
-    snakehead::print(d == snakehead::none, d == snakehead::none, d != snakehead::none,
-            d != snakehead::none);
-    snakehead::print(snakehead::py_eq(v, snakehead::Optional<Value>{snakehead::nothing}),
-            snakehead::py_eq(snakehead::Optional<Value>{snakehead::nothing}, v),
-            !snakehead::py_eq(v, snakehead::Optional<Value>{snakehead::nothing}),
-            !snakehead::py_eq(snakehead::Optional<Value>{snakehead::nothing}, v));
-    if (d != snakehead::none) {
-        snakehead::print(d->next == snakehead::none, d->next != snakehead::none);
+    py::print(d == none, d == none, d != none, d != none);
+    py::print(py::py_eq(v, Optional<Value>{py::nothing}),
+            py::py_eq(Optional<Value>{py::nothing}, v), !py::py_eq(v, Optional<Value>{py::nothing}),
+            !py::py_eq(Optional<Value>{py::nothing}, v));
+    if (d != none) {
+        py::print(d->next == none, d->next != none);
     }
 }
 
@@ -64,104 +66,79 @@ SNK_SMALL C* side(C* c)
 {
     SNK_DEF("side", 35, C*);
 
-    snakehead::print("side");
+    py::print("side");
     return c;
 }
 
 // L40: def f(c: C | None, i: int | None, s: str | None, x: list[int] | None, t: tuple[int, C |
 //         None] | None, g: float | None,) -> None:
-void f(C* c, snakehead::Optional<snakehead::Int> i, snakehead::Optional<snakehead::str> s,
-        snakehead::Optional<snakehead::list<snakehead::Int>> x,
-        snakehead::Optional<std::pair<snakehead::Int, C*>> t, snakehead::Optional<double> g)
+void f(C* c, Optional<Int> i, Optional<str> s, Optional<list<Int>> x,
+        Optional<std::pair<Int, C*>> t, Optional<double> g)
 {
     SNK_DEF("f", 40, void);
 
-    snakehead::print(c == snakehead::none, c == snakehead::none, c != snakehead::none,
-            c != snakehead::none);
-    snakehead::print(i == snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing} == i,
-            i != snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing} != i,
-            snakehead::py_eq(g, snakehead::Optional<double>{snakehead::nothing}));
-    snakehead::print(s == snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing} == s,
-            s != snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing} != s);
-    snakehead::print(snakehead::py_eq(x,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}),
-            snakehead::py_eq(snakehead::Optional<snakehead::list<snakehead::Int>>{
-            snakehead::nothing}, x), !snakehead::py_eq(x,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}),
-            !snakehead::py_eq(snakehead::Optional<snakehead::list<snakehead::Int>>{
-            snakehead::nothing}, x));
-    snakehead::print(snakehead::py_eq(t,
-            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing}),
-            snakehead::py_eq(snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing},
-            t),
-            !snakehead::py_eq(t,
-            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing}),
-            !snakehead::py_eq(snakehead::Optional<std::pair<snakehead::Int, C*>>{
-            snakehead::nothing}, t));
+    py::print(c == none, c == none, c != none, c != none);
+    py::print(i == Optional<Int>{py::nothing}, Optional<Int>{py::nothing} == i,
+            i != Optional<Int>{py::nothing}, Optional<Int>{py::nothing} != i,
+            py::py_eq(g, Optional<double>{py::nothing}));
+    py::print(s == Optional<str>{py::nothing}, Optional<str>{py::nothing} == s,
+            s != Optional<str>{py::nothing}, Optional<str>{py::nothing} != s);
+    py::print(py::py_eq(x, Optional<list<Int>>{py::nothing}),
+            py::py_eq(Optional<list<Int>>{py::nothing}, x),
+            !py::py_eq(x, Optional<list<Int>>{py::nothing}),
+            !py::py_eq(Optional<list<Int>>{py::nothing}, x));
+    py::print(py::py_eq(t, Optional<std::pair<Int, C*>>{py::nothing}),
+            py::py_eq(Optional<std::pair<Int, C*>>{py::nothing}, t),
+            !py::py_eq(t, Optional<std::pair<Int, C*>>{py::nothing}),
+            !py::py_eq(Optional<std::pair<Int, C*>>{py::nothing}, t));
     // L53: print(sys.exception() == None, side(c) == None, None != side(c))
-    bool snk_u = snakehead::handling() == snakehead::none;
-    C* side_1 = ::snk::optional_equals_none::side(c);  SNK_CHECK(53);
-    bool snk_u_1 = side_1 == snakehead::none;
-    C* side_2 = ::snk::optional_equals_none::side(c);  SNK_CHECK(53);
-    bool snk_u_2 = side_2 != snakehead::none;
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
+    bool snk_u = py::handling() == none;
+    C* side_1 = optional_equals_none::side(c);  SNK_CHECK(53);
+    bool snk_u_1 = side_1 == none;
+    C* side_2 = optional_equals_none::side(c);  SNK_CHECK(53);
+    bool snk_u_2 = side_2 != none;
+    py::print(snk_u, snk_u_1, snk_u_2);
 }
 
 // optional_equals_none.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Data>) data_obj, (snakehead::stack<Data>) data_obj_1);
+    SNK_ROOTS((py::stack<Data>) data_obj, (py::stack<Data>) data_obj_1);
 
-    snakehead::stack<Data> data_obj;  SNK_KEEP(data_obj);
-    snakehead::stack<Data> data_obj_1;  SNK_KEEP(data_obj_1);
+    py::stack<Data> data_obj;  SNK_KEEP(data_obj);
+    py::stack<Data> data_obj_1;  SNK_KEEP(data_obj_1);
 
-    ::snk::optional_equals_none::f(nullptr, snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
-            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing},
-            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(56);
-    ::snk::optional_equals_none::f(snakehead::init(snakehead::make<C>()),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 0},
-            snakehead::Optional<snakehead::str>{snakehead::some, ""},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>()},
-            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::some,
-            std::pair<snakehead::Int, C*>{0, snakehead::none}},
-            snakehead::Optional<double>{snakehead::some, 0.0});  SNK_CHECK_GC(57);
-    ::snk::optional_equals_none::f(snakehead::init(snakehead::make<Below>()),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{1}},
-            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::some,
-            std::pair<snakehead::Int, C*>{0, snakehead::init(snakehead::make<C>())}},
-            snakehead::Optional<double>{snakehead::some, 1.5});  SNK_CHECK(58);
-    ::snk::optional_equals_none::classes(nullptr, snakehead::Optional<Value>{snakehead::nothing});
-            SNK_CHECK(59);
-    ::snk::optional_equals_none::classes(snakehead::init_rooted(data_obj.make(), 1, nullptr),
-            snakehead::Optional<Value>{snakehead::some, Value{0}});  SNK_CHECK_GC(60);
-    ::snk::optional_equals_none::classes(
-            snakehead::init_rooted(data_obj_1.make(), 1, snakehead::init(snakehead::make<Below>())),
-            snakehead::Optional<Value>{snakehead::some, Value{1}});  SNK_CHECK_GC(61);
+    optional_equals_none::f(nullptr, Optional<Int>{py::nothing}, Optional<str>{py::nothing},
+            Optional<list<Int>>{py::nothing}, Optional<std::pair<Int, C*>>{py::nothing},
+            Optional<double>{py::nothing});  SNK_CHECK(56);
+    optional_equals_none::f(py::init(py::make<C>()), Optional<Int>{py::some, 0},
+            Optional<str>{py::some, ""}, Optional<list<Int>>{py::some, list<Int>()},
+            Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, none}},
+            Optional<double>{py::some, 0.0});  SNK_CHECK_GC(57);
+    optional_equals_none::f(py::init(py::make<Below>()), Optional<Int>{py::some, 1},
+            Optional<str>{py::some, "a"}, Optional<list<Int>>{py::some, list<Int>{1}},
+            Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, py::init(py::make<C>())}},
+            Optional<double>{py::some, 1.5});  SNK_CHECK(58);
+    optional_equals_none::classes(nullptr, Optional<Value>{py::nothing});  SNK_CHECK(59);
+    optional_equals_none::classes(py::init_rooted(data_obj.make(), 1, nullptr),
+            Optional<Value>{py::some, Value{0}});  SNK_CHECK_GC(60);
+    optional_equals_none::classes(py::init_rooted(data_obj_1.make(), 1,
+            py::init(py::make<Below>())), Optional<Value>{py::some, Value{1}});  SNK_CHECK_GC(61);
 }
 
 // The module's initialisation (optional_equals_none.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -172,43 +149,43 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::optional_equals_none::snk_h_init();  SNK_CHECK(56);
+    optional_equals_none::snk_h_init();  SNK_CHECK(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void Below::trace_fields(snakehead::Tracer& t) const
+void Below::trace_fields(py::Tracer& t) const
 {
     C::trace_fields(t);
 }
 
-const snakehead::GcType Below::gc_type{sizeof(Below), &snakehead::trace_object<Below>,
-        C::gc_type.finalize, false, 0, &Below::descriptor};
-const snakehead::Descriptor Below::descriptor{"Below", &C::descriptor, &Below::gc_type, "__main__",
-        snakehead::type_id("__main__", "Below"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Below>, 1, snakehead::ancestors<C>};
+const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, C::gc_type.finalize, false,
+        0, &Below::descriptor};
+const py::Descriptor Below::descriptor{"Below", &C::descriptor, &Below::gc_type, "__main__",
+        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
+        py::ancestors<C>};
 
-void Data::trace_fields(snakehead::Tracer& t) const
+void Data::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->n);
+    py::trace(t, this->next);
 }
 
 SNK_CLASS_TABLES(Data, "Data", "__main__");
 
-void Value::trace_fields(snakehead::Tracer& t) const
+void Value::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::Descriptor Value::descriptor{"Value", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Value"), snakehead::Kind::Value};
+const py::Descriptor Value::descriptor{"Value", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Value"), py::Kind::Value};
 
 }  // namespace snk::optional_equals_none

@@ -1,210 +1,210 @@
 snakehead-sourcemap 1
 file numeric_class.cppm numeric_class.py
-21 8 class Vec[T: Numeric]:
-g 57
-76 46 class Body[T: Numeric]:
-g 109
-g 126
-145 58 class Grid:
-282 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-287 64 out = zero
-288 65 for v in vs:
-289 66 out = out + v
-291 67 return out
-f 284 292 63 total
-294 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-298 64 out = zero
-299 65 for v in vs:
-300 66 out = out + v
-302 67 return out
-f 295 303 63 total
+28 8 class Vec[T: Numeric]:
+g 64
+83 46 class Body[T: Numeric]:
+g 116
+g 132
+151 58 class Grid:
+288 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+292 64 out = zero
+293 65 for v in vs:
+294 66 out = out + v
+296 67 return out
+f 289 297 63 total
+299 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+303 64 out = zero
+304 65 for v in vs:
+305 66 out = out + v
+307 67 return out
+f 300 308 63 total
 file numeric_class.impl.cpp numeric_class.py
-19 59 def __init__(self) -> None:
-23 60 self.cells: list[Vec[u8]] = [Vec(u8(1), u8(2))]
-f 20 27 59 __init__
-30 9 def __init__(self, x: T, y: T) -> None:
-32 10 self.x = x
-33 11 self.y = y
-37 9 def __init__(self, x: T, y: T) -> None:
-39 10 self.x = x
-40 11 self.y = y
-44 9 def __init__(self, x: T, y: T) -> None:
-46 10 self.x = x
-47 11 self.y = y
-51 9 def __init__(self, x: T, y: T) -> None:
-53 10 self.x = x
-54 11 self.y = y
-58 9 def __init__(self, x: T, y: T) -> None:
-60 10 self.x = x
-61 11 self.y = y
-65 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
-70 14 return Vec(self.x + other.x, self.y + other.y)
-f 66 71 13 __add__
-74 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
-79 14 return Vec(self.x + other.x, self.y + other.y)
-f 75 80 13 __add__
-83 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
-88 14 return Vec(self.x + other.x, self.y + other.y)
-f 84 91 13 __add__
+21 59 def __init__(self) -> None:
+25 60 self.cells: list[Vec[u8]] = [Vec(u8(1), u8(2))]
+f 22 28 59 __init__
+31 9 def __init__(self, x: T, y: T) -> None:
+33 10 self.x = x
+34 11 self.y = y
+38 9 def __init__(self, x: T, y: T) -> None:
+40 10 self.x = x
+41 11 self.y = y
+45 9 def __init__(self, x: T, y: T) -> None:
+47 10 self.x = x
+48 11 self.y = y
+52 9 def __init__(self, x: T, y: T) -> None:
+54 10 self.x = x
+55 11 self.y = y
+59 9 def __init__(self, x: T, y: T) -> None:
+61 10 self.x = x
+62 11 self.y = y
+66 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
+71 14 return Vec(self.x + other.x, self.y + other.y)
+f 67 72 13 __add__
+75 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
+80 14 return Vec(self.x + other.x, self.y + other.y)
+f 76 81 13 __add__
+84 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
+89 14 return Vec(self.x + other.x, self.y + other.y)
+f 85 91 13 __add__
 94 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
 99 14 return Vec(self.x + other.x, self.y + other.y)
-f 95 102 13 __add__
-105 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
-110 14 return Vec(self.x + other.x, self.y + other.y)
-f 106 113 13 __add__
-116 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-121 17 return Vec(self.x - other.x, self.y - other.y)
-f 117 122 16 __sub__
-125 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-130 17 return Vec(self.x - other.x, self.y - other.y)
-f 126 131 16 __sub__
-134 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-139 17 return Vec(self.x - other.x, self.y - other.y)
-f 135 142 16 __sub__
-145 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-150 17 return Vec(self.x - other.x, self.y - other.y)
-f 146 153 16 __sub__
-156 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-161 17 return Vec(self.x - other.x, self.y - other.y)
-f 157 164 16 __sub__
-167 19 def __neg__(self) -> "Vec[T]":
-171 20 return Vec(-self.x, -self.y)
-f 168 172 19 __neg__
-175 19 def __neg__(self) -> "Vec[T]":
-179 20 return Vec(-self.x, -self.y)
-f 176 180 19 __neg__
-183 19 def __neg__(self) -> "Vec[T]":
-187 20 return Vec(-self.x, -self.y)
-f 184 189 19 __neg__
-192 19 def __neg__(self) -> "Vec[T]":
-196 20 return Vec(-self.x, -self.y)
-f 193 198 19 __neg__
-201 19 def __neg__(self) -> "Vec[T]":
-205 20 return Vec(-self.x, -self.y)
-f 202 207 19 __neg__
-210 22 def scale(self, k: T) -> "Vec[T]":
-214 23 return Vec(self.x * k, self.y * k)
-f 211 215 22 scale
-218 22 def scale(self, k: T) -> "Vec[T]":
-222 23 return Vec(self.x * k, self.y * k)
-f 219 223 22 scale
-226 22 def scale(self, k: T) -> "Vec[T]":
-230 23 return Vec(self.x * k, self.y * k)
-f 227 232 22 scale
-235 22 def scale(self, k: T) -> "Vec[T]":
-239 23 return Vec(self.x * k, self.y * k)
-f 236 241 22 scale
-244 22 def scale(self, k: T) -> "Vec[T]":
-248 23 return Vec(self.x * k, self.y * k)
-f 245 250 22 scale
-253 25 def dot(self, other: "Vec[T]") -> T:
-255 26 return self.x * other.x + self.y * other.y
-259 25 def dot(self, other: "Vec[T]") -> T:
-261 26 return self.x * other.x + self.y * other.y
-265 25 def dot(self, other: "Vec[T]") -> T:
-267 26 return self.x * other.x + self.y * other.y
-272 25 def dot(self, other: "Vec[T]") -> T:
-274 26 return self.x * other.x + self.y * other.y
-279 25 def dot(self, other: "Vec[T]") -> T:
-281 26 return self.x * other.x + self.y * other.y
-286 28 def twice(self) -> "Vec[T]":
-290 29 return Vec(2 * self.x, 2 * self.y)
-f 287 291 28 twice
-294 28 def twice(self) -> "Vec[T]":
-298 29 return Vec(2 * self.x, 2 * self.y)
-f 295 299 28 twice
-302 28 def twice(self) -> "Vec[T]":
-306 29 return Vec(2 * self.x, 2 * self.y)
-f 303 309 28 twice
-312 28 def twice(self) -> "Vec[T]":
-316 29 return Vec(2 * self.x, 2 * self.y)
-f 313 319 28 twice
-322 28 def twice(self) -> "Vec[T]":
-326 29 return Vec(2 * self.x, 2 * self.y)
-f 323 329 28 twice
-332 31 def move(self, by: "Vec[T]") -> None:
-334 32 self.x += by.x
-335 33 self.y += by.y
-339 31 def move(self, by: "Vec[T]") -> None:
-341 32 self.x += by.x
-342 33 self.y += by.y
-346 31 def move(self, by: "Vec[T]") -> None:
-348 32 self.x += by.x
-349 33 self.y += by.y
-353 31 def move(self, by: "Vec[T]") -> None:
-355 32 self.x += by.x
-356 33 self.y += by.y
-360 31 def move(self, by: "Vec[T]") -> None:
-362 32 self.x += by.x
-363 33 self.y += by.y
-367 35 def longer(self, other: "Vec[T]") -> bool:
-371 36 return self.dot(self) > other.dot(other)
-f 368 372 35 longer
-375 35 def longer(self, other: "Vec[T]") -> bool:
-379 36 return self.dot(self) > other.dot(other)
-f 376 380 35 longer
-383 35 def longer(self, other: "Vec[T]") -> bool:
-387 36 return self.dot(self) > other.dot(other)
-f 384 388 35 longer
-391 35 def longer(self, other: "Vec[T]") -> bool:
-395 36 return self.dot(self) > other.dot(other)
-f 392 396 35 longer
-399 35 def longer(self, other: "Vec[T]") -> bool:
-403 36 return self.dot(self) > other.dot(other)
-f 400 404 35 longer
-407 38 def __eq__(self, other: object) -> bool:
-409 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
-413 38 def __eq__(self, other: object) -> bool:
-415 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
-419 38 def __eq__(self, other: object) -> bool:
-421 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
-427 38 def __eq__(self, other: object) -> bool:
-429 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
-435 38 def __eq__(self, other: object) -> bool:
-437 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
-443 41 def __repr__(self) -> str:
-449 42 return f"Vec({self.x}, {self.y})"
-f 444 452 41 __repr__
-455 41 def __repr__(self) -> str:
-460 42 return f"Vec({self.x}, {self.y})"
-f 456 461 41 __repr__
-464 41 def __repr__(self) -> str:
-469 42 return f"Vec({self.x}, {self.y})"
-f 465 471 41 __repr__
-474 41 def __repr__(self) -> str:
-479 42 return f"Vec({self.x}, {self.y})"
-f 475 481 41 __repr__
-484 41 def __repr__(self) -> str:
-489 42 return f"Vec({self.x}, {self.y})"
-f 485 491 41 __repr__
-494 51 def step(self) -> None:
-498 52 self.at.move(self.speed)
-f 495 499 51 step
-502 51 def step(self) -> None:
-506 52 self.at.move(self.speed)
-f 503 507 51 step
-510 54 def push(self) -> Vec[T]:
-515 55 return self.speed.scale(self.mass)
-f 511 517 54 push
-520 54 def push(self) -> Vec[T]:
-525 55 return self.speed.scale(self.mass)
-f 521 527 54 push
-530 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
-556 71 c = Vec(i8(100), i8(-100))
-571 72 print(
-588 81 a.x,
-601 82 b.longer(b.twice()),
-602 72 print(
-603 82 b.longer(b.twice()),
-604 72 print(
-619 84 print(c + c, c.twice(), c.dot(c), -c)
-635 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
-639 86 p.step()
-640 87 p.step()
-642 88 print(p.at, p.push(), p)
-651 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
-657 90 q.step()
-659 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-677 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
-f 531 703 1 <module>
-707 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+f 95 101 13 __add__
+104 13 def __add__(self, other: "Vec[T]") -> "Vec[T]":
+109 14 return Vec(self.x + other.x, self.y + other.y)
+f 105 111 13 __add__
+114 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
+119 17 return Vec(self.x - other.x, self.y - other.y)
+f 115 120 16 __sub__
+123 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
+128 17 return Vec(self.x - other.x, self.y - other.y)
+f 124 129 16 __sub__
+132 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
+137 17 return Vec(self.x - other.x, self.y - other.y)
+f 133 139 16 __sub__
+142 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
+147 17 return Vec(self.x - other.x, self.y - other.y)
+f 143 149 16 __sub__
+152 16 def __sub__(self, other: "Vec[T]") -> "Vec[T]":
+157 17 return Vec(self.x - other.x, self.y - other.y)
+f 153 159 16 __sub__
+162 19 def __neg__(self) -> "Vec[T]":
+166 20 return Vec(-self.x, -self.y)
+f 163 167 19 __neg__
+170 19 def __neg__(self) -> "Vec[T]":
+174 20 return Vec(-self.x, -self.y)
+f 171 175 19 __neg__
+178 19 def __neg__(self) -> "Vec[T]":
+182 20 return Vec(-self.x, -self.y)
+f 179 184 19 __neg__
+187 19 def __neg__(self) -> "Vec[T]":
+191 20 return Vec(-self.x, -self.y)
+f 188 193 19 __neg__
+196 19 def __neg__(self) -> "Vec[T]":
+200 20 return Vec(-self.x, -self.y)
+f 197 202 19 __neg__
+205 22 def scale(self, k: T) -> "Vec[T]":
+209 23 return Vec(self.x * k, self.y * k)
+f 206 210 22 scale
+213 22 def scale(self, k: T) -> "Vec[T]":
+217 23 return Vec(self.x * k, self.y * k)
+f 214 218 22 scale
+221 22 def scale(self, k: T) -> "Vec[T]":
+225 23 return Vec(self.x * k, self.y * k)
+f 222 227 22 scale
+230 22 def scale(self, k: T) -> "Vec[T]":
+234 23 return Vec(self.x * k, self.y * k)
+f 231 236 22 scale
+239 22 def scale(self, k: T) -> "Vec[T]":
+243 23 return Vec(self.x * k, self.y * k)
+f 240 245 22 scale
+248 25 def dot(self, other: "Vec[T]") -> T:
+250 26 return self.x * other.x + self.y * other.y
+254 25 def dot(self, other: "Vec[T]") -> T:
+256 26 return self.x * other.x + self.y * other.y
+260 25 def dot(self, other: "Vec[T]") -> T:
+262 26 return self.x * other.x + self.y * other.y
+267 25 def dot(self, other: "Vec[T]") -> T:
+269 26 return self.x * other.x + self.y * other.y
+274 25 def dot(self, other: "Vec[T]") -> T:
+276 26 return self.x * other.x + self.y * other.y
+281 28 def twice(self) -> "Vec[T]":
+285 29 return Vec(2 * self.x, 2 * self.y)
+f 282 286 28 twice
+289 28 def twice(self) -> "Vec[T]":
+293 29 return Vec(2 * self.x, 2 * self.y)
+f 290 294 28 twice
+297 28 def twice(self) -> "Vec[T]":
+301 29 return Vec(2 * self.x, 2 * self.y)
+f 298 304 28 twice
+307 28 def twice(self) -> "Vec[T]":
+311 29 return Vec(2 * self.x, 2 * self.y)
+f 308 314 28 twice
+317 28 def twice(self) -> "Vec[T]":
+321 29 return Vec(2 * self.x, 2 * self.y)
+f 318 324 28 twice
+327 31 def move(self, by: "Vec[T]") -> None:
+329 32 self.x += by.x
+330 33 self.y += by.y
+334 31 def move(self, by: "Vec[T]") -> None:
+336 32 self.x += by.x
+337 33 self.y += by.y
+341 31 def move(self, by: "Vec[T]") -> None:
+343 32 self.x += by.x
+344 33 self.y += by.y
+348 31 def move(self, by: "Vec[T]") -> None:
+350 32 self.x += by.x
+351 33 self.y += by.y
+355 31 def move(self, by: "Vec[T]") -> None:
+357 32 self.x += by.x
+358 33 self.y += by.y
+362 35 def longer(self, other: "Vec[T]") -> bool:
+366 36 return self.dot(self) > other.dot(other)
+f 363 367 35 longer
+370 35 def longer(self, other: "Vec[T]") -> bool:
+374 36 return self.dot(self) > other.dot(other)
+f 371 375 35 longer
+378 35 def longer(self, other: "Vec[T]") -> bool:
+382 36 return self.dot(self) > other.dot(other)
+f 379 383 35 longer
+386 35 def longer(self, other: "Vec[T]") -> bool:
+390 36 return self.dot(self) > other.dot(other)
+f 387 391 35 longer
+394 35 def longer(self, other: "Vec[T]") -> bool:
+398 36 return self.dot(self) > other.dot(other)
+f 395 399 35 longer
+402 38 def __eq__(self, other: object) -> bool:
+404 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
+408 38 def __eq__(self, other: object) -> bool:
+410 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
+414 38 def __eq__(self, other: object) -> bool:
+416 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
+422 38 def __eq__(self, other: object) -> bool:
+424 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
+430 38 def __eq__(self, other: object) -> bool:
+432 39 return isinstance(other, Vec) and self.x == other.x and self.y == other.y
+438 41 def __repr__(self) -> str:
+444 42 return f"Vec({self.x}, {self.y})"
+f 439 447 41 __repr__
+450 41 def __repr__(self) -> str:
+455 42 return f"Vec({self.x}, {self.y})"
+f 451 456 41 __repr__
+459 41 def __repr__(self) -> str:
+464 42 return f"Vec({self.x}, {self.y})"
+f 460 466 41 __repr__
+469 41 def __repr__(self) -> str:
+474 42 return f"Vec({self.x}, {self.y})"
+f 470 476 41 __repr__
+479 41 def __repr__(self) -> str:
+484 42 return f"Vec({self.x}, {self.y})"
+f 480 486 41 __repr__
+489 51 def step(self) -> None:
+493 52 self.at.move(self.speed)
+f 490 494 51 step
+497 51 def step(self) -> None:
+501 52 self.at.move(self.speed)
+f 498 502 51 step
+505 54 def push(self) -> Vec[T]:
+510 55 return self.speed.scale(self.mass)
+f 506 512 54 push
+515 54 def push(self) -> Vec[T]:
+520 55 return self.speed.scale(self.mass)
+f 516 523 54 push
+526 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+547 71 c = Vec(i8(100), i8(-100))
+562 72 print(
+574 81 a.x,
+587 82 b.longer(b.twice()),
+588 72 print(
+589 82 b.longer(b.twice()),
+590 72 print(
+599 84 print(c + c, c.twice(), c.dot(c), -c)
+609 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
+612 86 p.step()
+613 87 p.step()
+615 88 print(p.at, p.push(), p)
+621 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
+627 90 q.step()
+629 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
+643 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
+f 527 658 1 <module>
+662 70 a, b = Vec(1, 2), Vec(1.5, 2.5)

@@ -15,9 +15,9 @@ import snakehead;
 namespace snk::fault_generic_method_line {
 
 // L6: def __init__(self, a: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int a)
+SNK_SMALL void Box::init_(Int a)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
+    this->a = py::stored<Int>(this, a);
 }
 
 // L15: def main() -> None:
@@ -25,21 +25,21 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 15, void);
 
-    snakehead::stack<Box> box_obj;
-    Box* b = snakehead::init(box_obj.make(), 5);
+    py::stack<Box> box_obj;
+    Box* b = py::init(box_obj.make(), 5);
     // L17: print(b.pick("s", 10))
-    snakehead::str pick_1 = b->pick<snakehead::str>("s", 10);  SNK_CHECK(17);
-    snakehead::print(pick_1);  SNK_CHECK(17);
+    str pick_1 = b->pick<str>("s", 10);  SNK_CHECK(17);
+    py::print(pick_1);  SNK_CHECK(17);
     // L18: print(b.pick(2.5, 1))
     double pick_2 = b->pick<double>(2.5, 1);  SNK_CHECK(18);
-    snakehead::print(pick_2);
+    py::print(pick_2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

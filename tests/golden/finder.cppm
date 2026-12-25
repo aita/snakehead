@@ -14,12 +14,17 @@ export module finder;
 
 import snakehead;
 
+namespace snk::finder {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::finder
+
 export namespace snk::finder {
 
-inline constexpr const char* snk_file_ = "finder.py";
-
 // L9: def load(name: str) -> None:
-void load(snakehead::str name);
+void load(str name);
 
 // L27: def main() -> None:
 void main();

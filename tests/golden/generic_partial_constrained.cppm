@@ -20,13 +20,20 @@ export module generic_partial_constrained;
 
 import snakehead;
 
+namespace snk::generic_partial_constrained {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::tuple_of;
+
+}  // namespace snk::generic_partial_constrained
+
 export namespace snk::generic_partial_constrained {
 
 inline constexpr const char* snk_file_ = "generic_partial_constrained.py";
 
 template <class T, class U> T twice(T x, U y);
 
-template <class U> inline snakehead::Int snk_h_twice_mono(snakehead::Int x, U y)
+template <class U> inline Int snk_h_twice_mono(Int x, U y)
 {
     return x * 2;
 }
@@ -38,23 +45,23 @@ template <class U> inline double snk_h_twice_mono(double x, U y)
 
 template <class T, class U> inline T twice(T x, U y) { return snk_h_twice_mono(x, y); }
 
-template <class T, class U> T total(snakehead::list<T> xs, U y);
+template <class T, class U> T total(list<T> xs, U y);
 
-template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakehead::Int> xs, U y)
+template <class U> inline Int snk_h_total_mono(list<Int> xs, U y)
 {
-    SNK_DEF("total", 14, snakehead::Int);
+    SNK_DEF("total", 14, Int);
 
     // L15: t = xs[0] * 2
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 15);
-    snakehead::Int t = item_1 * 2;
-    for (snakehead::Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(16);
-        t = snakehead::own::add<1>(t, x);
+    Int t = item_1 * 2;
+    for (Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(16);
+        t = py::own::add<1>(t, x);
     }
     return t;
 }
 
-template <class U> inline double snk_h_total_mono(snakehead::list<double> xs, U y)
+template <class U> inline double snk_h_total_mono(list<double> xs, U y)
 {
     SNK_DEF("total", 14, double);
 
@@ -68,72 +75,70 @@ template <class U> inline double snk_h_total_mono(snakehead::list<double> xs, U 
     return t;
 }
 
-template <class T, class U> inline T total(snakehead::list<T> xs,
-        U y) { return snk_h_total_mono(xs, y); }
+template <class T, class U> inline T total(list<T> xs, U y) { return snk_h_total_mono(xs, y); }
 
-template <class T, class U> snakehead::Int countdown(T x, U tag);
+template <class T, class U> Int countdown(T x, U tag);
 
-template <class U> inline snakehead::Int snk_h_countdown_mono(snakehead::Int x, U tag)
+template <class U> inline Int snk_h_countdown_mono(Int x, U tag)
 {
-    SNK_DEF_RECURSIVE("countdown", 21, snakehead::Int);
+    SNK_DEF_RECURSIVE("countdown", 21, Int);
 
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS(x, (snakehead::Int) countdown_1);
+            SNK_ROOTS(x, (Int) countdown_1);
     // L24: return 1 + countdown(x - 1, tag)
-    snakehead::Int countdown_1 = ::snk::generic_partial_constrained::countdown<snakehead::Int, U>(
-            x - 1, tag);  SNK_KEEP(countdown_1); SNK_DROP(x); SNK_CHECK_GC(24);
+    Int countdown_1 = generic_partial_constrained::countdown<Int, U>(x - 1, tag);
+            SNK_KEEP(countdown_1); SNK_DROP(x); SNK_CHECK_GC(24);
     return 1 + countdown_1;
 }
 
-template <class U> inline snakehead::Int snk_h_countdown_mono(double x, U tag)
+template <class U> inline Int snk_h_countdown_mono(double x, U tag)
 {
-    SNK_DEF_RECURSIVE("countdown", 21, snakehead::Int);
+    SNK_DEF_RECURSIVE("countdown", 21, Int);
 
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS((snakehead::Int) countdown_1);
+            SNK_ROOTS((Int) countdown_1);
     // L24: return 1 + countdown(x - 1, tag)
-    snakehead::Int countdown_1 = ::snk::generic_partial_constrained::countdown<double, U>(x - 1.0,
-            tag);  SNK_KEEP(countdown_1); SNK_CHECK_GC(24);
+    Int countdown_1 = generic_partial_constrained::countdown<double, U>(x - 1.0, tag);
+            SNK_KEEP(countdown_1); SNK_CHECK_GC(24);
     return 1 + countdown_1;
 }
 
-template <class T, class U> inline snakehead::Int countdown(T x,
-        U tag) { return snk_h_countdown_mono(x, tag); }
+template <class T, class U> inline Int countdown(T x, U tag) { return snk_h_countdown_mono(x, tag);
+        }
 
 template <class T, class U, class V> std::pair<double, V> scaled(T x, U k, V y);
 
-template <class V> inline std::pair<double, V> snk_h_scaled_mono(snakehead::Int x, snakehead::Int k,
-        V y)
+template <class V> inline std::pair<double, V> snk_h_scaled_mono(Int x, Int k, V y)
 {
     SNK_DEF_LEAF("scaled", 27, std::pair<double, V>);
 
     // L28: return (x * k * 1.0, y)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 28);
+    SNK_REQUIRE(py::to_float(x * k, value_1), 28);
     return {value_1 * 1.0, y};
 }
 
-template <class V> inline std::pair<double, V> snk_h_scaled_mono(snakehead::Int x, double k, V y)
+template <class V> inline std::pair<double, V> snk_h_scaled_mono(Int x, double k, V y)
 {
     SNK_DEF_LEAF("scaled", 27, std::pair<double, V>);
 
     // L28: return (x * k * 1.0, y)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x, value_1), 28);
+    SNK_REQUIRE(py::to_float(x, value_1), 28);
     return {value_1 * k * 1.0, y};
 }
 
-template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, snakehead::Int k, V y)
+template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, Int k, V y)
 {
     SNK_DEF_LEAF("scaled", 27, std::pair<double, V>);
 
     // L28: return (x * k * 1.0, y)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(k, value_1), 28);
+    SNK_REQUIRE(py::to_float(k, value_1), 28);
     return {x * value_1 * 1.0, y};
 }
 
@@ -145,89 +150,86 @@ template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, doubl
 template <class T, class U, class V> inline std::pair<double, V> scaled(T x, U k,
         V y) { return snk_h_scaled_mono(x, k, y); }
 
-template <class T, class U> T bumped(T x, U extra, snakehead::Int base = 10);
+template <class T, class U> T bumped(T x, U extra, Int base = 10);
 
-template <class U> inline snakehead::Int snk_h_bumped_mono(snakehead::Int x, U extra,
-        snakehead::Int base = 10)
+template <class U> inline Int snk_h_bumped_mono(Int x, U extra, Int base = 10)
 {
-    return snakehead::own::add<1>(x * 2, base);
+    return py::own::add<1>(x * 2, base);
 }
 
-template <class U> inline double snk_h_bumped_mono(double x, U extra, snakehead::Int base = 10)
+template <class U> inline double snk_h_bumped_mono(double x, U extra, Int base = 10)
 {
     SNK_DEF_LEAF("bumped", 31, double);
 
     // L32: return x * 2 + base
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(base, value_1), 32);
+    SNK_REQUIRE(py::to_float(base, value_1), 32);
     return x * 2.0 + value_1;
 }
 
 template <class T, class U> inline T bumped(T x, U extra,
-        snakehead::Int base) { return snk_h_bumped_mono(x, extra, base); }
+        Int base) { return snk_h_bumped_mono(x, extra, base); }
 
-template <class T> T withargs(T x, snakehead::tuple_of<snakehead::Int> rest);
+template <class T> T withargs(T x, tuple_of<Int> rest);
 
-template <> inline snakehead::Int withargs<snakehead::Int>(snakehead::Int x,
-        snakehead::tuple_of<snakehead::Int> rest)
+template <> inline Int withargs<Int>(Int x, tuple_of<Int> rest)
 {
-    SNK_DEF_LEAF("withargs", 35, snakehead::Int);
+    SNK_DEF_LEAF("withargs", 35, Int);
 
     // L36: return x * 2 + rest[0]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(rest.item(0, item_1), 36);
-    return snakehead::own::add<1>(x * 2, item_1);
+    return py::own::add<1>(x * 2, item_1);
 }
 
-template <> inline double withargs<double>(double x, snakehead::tuple_of<snakehead::Int> rest)
+template <> inline double withargs<double>(double x, tuple_of<Int> rest)
 {
     SNK_DEF_LEAF("withargs", 35, double);
 
     // L36: return x * 2 + rest[0]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(rest.item(0, item_1), 36);
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(item_1, value_1), 36);
+    SNK_REQUIRE(py::to_float(item_1, value_1), 36);
     return x * 2.0 + value_1;
 }
 
-template <class T, class U> void append_twice(T x, U y, snakehead::list<T> out_);
+template <class T, class U> void append_twice(T x, U y, list<T> out_);
 
-template <class U> inline void snk_h_append_twice_mono(snakehead::Int x, U y,
-        snakehead::list<snakehead::Int> out_)
+template <class U> inline void snk_h_append_twice_mono(Int x, U y, list<Int> out_)
 {
     out_.append(x * 2);
 }
 
-template <class U> inline void snk_h_append_twice_mono(double x, U y, snakehead::list<double> out_)
+template <class U> inline void snk_h_append_twice_mono(double x, U y, list<double> out_)
 {
     out_.append(x * 2.0);
 }
 
 template <class T, class U> inline void append_twice(T x, U y,
-        snakehead::list<T> out_) { snk_h_append_twice_mono(x, y, out_); }
+        list<T> out_) { snk_h_append_twice_mono(x, y, out_); }
 
 // L44: lambda v:
 template <class U>
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class U> snakehead::Int lambda_closure_0<U>::operator()(snakehead::Int v)
+template <class U> Int lambda_closure_0<U>::operator()(Int v)
 {
     return v * 3;
 }
 
-template <class U> void lambda_closure_0<U>::trace_fields(snakehead::Tracer&) const {}
+template <class U> void lambda_closure_0<U>::trace_fields(py::Tracer&) const {}
 
 // L44: lambda v:
 template <class U>
 struct lambda_closure_1 {
     double operator()(double v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class U> double lambda_closure_1<U>::operator()(double v)
@@ -235,37 +237,35 @@ template <class U> double lambda_closure_1<U>::operator()(double v)
     return v * 3.0;
 }
 
-template <class U> void lambda_closure_1<U>::trace_fields(snakehead::Tracer&) const {}
+template <class U> void lambda_closure_1<U>::trace_fields(py::Tracer&) const {}
 
-template <class T, class U> snakehead::list<T> closed(snakehead::list<T> xs, U y);
+template <class T, class U> list<T> closed(list<T> xs, U y);
 
-template <class U> inline snakehead::list<snakehead::Int> snk_h_closed_mono(
-        snakehead::list<snakehead::Int> xs, U y)
+template <class U> inline list<Int> snk_h_closed_mono(list<Int> xs, U y)
 {
-    SNK_DEF("closed", 43, snakehead::list<snakehead::Int>);
+    SNK_DEF("closed", 43, list<Int>);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0<U>{};
-    snakehead::list<snakehead::Int> snk_h_comp_45_11;
-            SNK_ROOTS(xs, f, snk_h_comp_45_11, (snakehead::Int) snk_h_v_x_45_11);
-    for (snakehead::Int snk_h_v_x_45_11 : xs) {  SNK_KEEP(snk_h_v_x_45_11); SNK_GC_POLL(45);
-        snk_h_comp_45_11.append(f(snk_h_v_x_45_11));  SNK_KEEP(snk_h_v_x_45_11);
+    fn<Int(Int)> f = lambda_closure_0<U>{};
+    list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
+        comp.append(f(x));  SNK_KEEP(x);
     }
-    return snk_h_comp_45_11;
+    return comp;
 }
 
-template <class U> inline snakehead::list<double> snk_h_closed_mono(snakehead::list<double> xs, U y)
+template <class U> inline list<double> snk_h_closed_mono(list<double> xs, U y)
 {
-    SNK_DEF("closed", 43, snakehead::list<double>);
+    SNK_DEF("closed", 43, list<double>);
 
-    snakehead::fn<double(double)> f = lambda_closure_1<U>{};
-    snakehead::list<double> snk_h_comp_45_11;  SNK_ROOTS(xs, f, snk_h_comp_45_11);
-    for (double snk_h_v_x_45_11 : xs) {  SNK_GC_POLL(45);
-        snk_h_comp_45_11.append(f(snk_h_v_x_45_11));
+    fn<double(double)> f = lambda_closure_1<U>{};
+    list<double> comp;  SNK_ROOTS(xs, f, comp);
+    for (double x : xs) {  SNK_GC_POLL(45);
+        comp.append(f(x));
     }
-    return snk_h_comp_45_11;
+    return comp;
 }
 
-template <class T, class U> inline snakehead::list<T> closed(snakehead::list<T> xs,
+template <class T, class U> inline list<T> closed(list<T> xs,
         U y) { return snk_h_closed_mono(xs, y); }
 
 // L48: def keep[T: (int, float), U](x: T, y: U) -> U:

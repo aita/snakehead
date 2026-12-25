@@ -18,22 +18,26 @@ import snakehead;
 
 namespace snk::dataclass_init_false {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "dataclass_init_false.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Temp::repr_() const
+str Temp::repr_() const
 {
-    return snakehead::format("Temp(celsius=", celsius, ")");
+    return py::format("Temp(celsius=", celsius, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Temp::str_()
+str Temp::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Temp::eq_(const Temp* snk_h_other) const
+bool Temp::eq_(const Temp* other) const
 {
-    return this == snk_h_other || celsius == snk_h_other->celsius;
+    return this == other || celsius == other->celsius;
 }
 
 // L11: def __init__(self, celsius: float) -> None:
@@ -45,110 +49,107 @@ SNK_SMALL void Temp::init_(double celsius)
 // L14: def fahrenheit(self) -> float:
 SNK_SMALL double Temp::fahrenheit()
 {
-    return celsius * 9.0 / 5.0 + 32.0;
+    return this->celsius * 9.0 / 5.0 + 32.0;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Range::repr_() const
+str Range::repr_() const
 {
-    return snakehead::format("Range(low=", low, ", high=", high, ")");
+    return py::format("Range(low=", low, ", high=", high, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Range::str_()
+str Range::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Range::eq_(const Range* snk_h_other) const
+bool Range::eq_(const Range* other) const
 {
-    return this == snk_h_other || low == snk_h_other->low && high == snk_h_other->high;
+    return this == other || low == other->low && high == other->high;
 }
 
 // L23: def __init__(self, high: int) -> None:
-void Range::init_(snakehead::Int high)
+void Range::init_(Int high)
 {
     SNK_DEF("__init__", 23, void);
 
     if (high < 0) {
         // L25: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 25);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 25);
     }
-    low = 0;
-    this->high = snakehead::stored<snakehead::Int>(this, high);
+    this->low = 0;
+    this->high = py::stored<Int>(this, high);
 }
 
 // L29: def size(self) -> int:
-SNK_SMALL snakehead::Int Range::size()
+SNK_SMALL Int Range::size()
 {
-    return high - low;
+    return this->high - this->low;
 }
 
 // L33: def main() -> None:
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((snakehead::stack<Temp>) temp_obj, (snakehead::stack<Temp>) temp_obj_1,
-            (snakehead::stack<Temp>) temp_obj_2, (snakehead::stack<Range>) range_obj,
-            (snakehead::stack<Range>) range_obj_1, (snakehead::stack<Range>) range_obj_2,
-            (snakehead::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (snakehead::str) tmp_1,
-            (Range*) x, (Range*) y);
+    SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1,
+            (py::stack<Temp>) temp_obj_2, (py::stack<Range>) range_obj,
+            (py::stack<Range>) range_obj_1, (py::stack<Range>) range_obj_2,
+            (py::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (str) tmp_1, (Range*) x,
+            (Range*) y);
 
-    snakehead::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
-    snakehead::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
-    snakehead::stack<Temp> temp_obj_2;  SNK_KEEP(temp_obj_2);
-    snakehead::stack<Range> range_obj;  SNK_KEEP(range_obj);
-    snakehead::stack<Range> range_obj_1;  SNK_KEEP(range_obj_1);
-    snakehead::stack<Range> range_obj_2;  SNK_KEEP(range_obj_2);
-    snakehead::stack<Range> range_obj_3;  SNK_KEEP(range_obj_3);
-    Temp* t = snakehead::init(temp_obj.make(), 100.0);  SNK_KEEP(t); SNK_GC();
+    py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
+    py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
+    py::stack<Temp> temp_obj_2;  SNK_KEEP(temp_obj_2);
+    py::stack<Range> range_obj;  SNK_KEEP(range_obj);
+    py::stack<Range> range_obj_1;  SNK_KEEP(range_obj_1);
+    py::stack<Range> range_obj_2;  SNK_KEEP(range_obj_2);
+    py::stack<Range> range_obj_3;  SNK_KEEP(range_obj_3);
+    Temp* t = py::init(temp_obj.make(), 100.0);  SNK_KEEP(t); SNK_GC();
     // L35: print(t, t.fahrenheit())
-    double snk_h_print_arg1_35_4 = t->fahrenheit();
-    snakehead::str snk_h_print_text0_35_4 = t->str_();
-    snakehead::print(snk_h_print_text0_35_4, snk_h_print_arg1_35_4);  SNK_CHECK_GC(35);
-    snakehead::print(t->eq_(snakehead::init(temp_obj_1.make(), 100.0)),
-            t->eq_(snakehead::init(temp_obj_2.make(), 0.0)));  SNK_DROP(t); SNK_GC();
-    Range* r = snakehead::init(range_obj.make(), 5);  SNK_KEEP(r); SNK_CHECK_GC(37);
+    double print_arg1 = t->fahrenheit();
+    str print_text0 = t->str_();
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(35);
+    py::print(t->eq_(py::init(temp_obj_1.make(), 100.0)), t->eq_(py::init(temp_obj_2.make(), 0.0)));
+            SNK_DROP(t); SNK_GC();
+    Range* r = py::init(range_obj.make(), 5);  SNK_KEEP(r); SNK_CHECK_GC(37);
     // L38: print(r, r.size())
-    snakehead::Int snk_h_print_arg1_38_4 = r->size();
-    snakehead::str snk_h_print_text0_38_4 = r->str_();  SNK_CHECK(38);
-    snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);  SNK_CHECK_GC(38);
+    Int print_arg1_2 = r->size();
+    str print_text0_2 = r->str_();  SNK_CHECK(38);
+    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(38);
     SNK_TRY {
-        snakehead::init(range_obj_1.make(), -1);  SNK_CHECK_GC(40);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::init(range_obj_1.make(), -1);  SNK_CHECK_GC(40);
+    } SNK_EXCEPT(ValueError, e) {
         // L42: print("caught", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-        snakehead::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
     } SNK_END_TRY
-    Range* x = snakehead::init(range_obj_2.make(), 3);  SNK_KEEP(x); SNK_CHECK_GC(44);
-    Range* y = snakehead::init(range_obj_3.make(), 3);  SNK_KEEP(y); SNK_CHECK_GC(45);
+    Range* x = py::init(range_obj_2.make(), 3);  SNK_KEEP(x); SNK_CHECK_GC(44);
+    Range* y = py::init(range_obj_3.make(), 3);  SNK_KEEP(y); SNK_CHECK_GC(45);
     // L46: print(x, y, x == y, x == r)
-    bool snk_h_print_arg2_46_4 = x->eq_(y);  SNK_KEEP(y);
-    bool snk_h_print_arg3_46_4 = x->eq_(r);  SNK_KEEP(r); SNK_DROP(r);
-    snakehead::str snk_h_print_text0_46_4 = x->str_();  SNK_DROP(x); SNK_CHECK(46);
-    snakehead::str snk_h_print_text1_46_4 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
-    snakehead::print(snk_h_print_text0_46_4, snk_h_print_text1_46_4, snk_h_print_arg2_46_4,
-            snk_h_print_arg3_46_4);  SNK_CHECK_GC(46);
+    bool print_arg2 = x->eq_(y);  SNK_KEEP(y);
+    bool print_arg3 = x->eq_(r);  SNK_KEEP(r); SNK_DROP(r);
+    str print_text0_3 = x->str_();  SNK_DROP(x); SNK_CHECK(46);
+    str print_text1 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
+    py::print(print_text0_3, print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Temp::trace_fields(snakehead::Tracer& t) const
+void Temp::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->celsius);
+    py::trace(t, this->celsius);
 }
 
-const snakehead::GcType Temp::gc_type{sizeof(Temp), nullptr, nullptr, false, 0, &Temp::descriptor};
-const snakehead::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
-        snakehead::type_id("__main__", "Temp"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Temp>};
+const py::GcType Temp::gc_type{sizeof(Temp), nullptr, nullptr, false, 0, &Temp::descriptor};
+const py::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
+        py::type_id("__main__", "Temp"), py::Kind::Class, 0, py::object_offset_of<Temp>};
 
-void Range::trace_fields(snakehead::Tracer& t) const
+void Range::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->low);
-    snakehead::trace(t, this->high);
+    py::trace(t, this->low);
+    py::trace(t, this->high);
 }
 
 SNK_CLASS_TABLES(Range, "Range", "__main__");

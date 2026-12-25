@@ -23,3 +23,9 @@
 export module operator_;
 
 import snakehead;
+
+namespace snk::operator_ {
+
+namespace py = snakehead;
+
+}  // namespace snk::operator_

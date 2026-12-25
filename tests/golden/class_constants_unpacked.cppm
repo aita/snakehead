@@ -17,14 +17,19 @@ export module class_constants_unpacked;
 
 import snakehead;
 
-export namespace snk::class_constants_unpacked {
+namespace snk::class_constants_unpacked {
 
-inline constexpr const char* snk_file_ = "class_constants_unpacked.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::class_constants_unpacked
+
+export namespace snk::class_constants_unpacked {
 
 // L31: class Dir(Enum):
 enum class Dir { UP, DOWN, LEFT };
-inline constexpr snakehead::Descriptor Dir_type_{"Dir", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Dir"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Dir_type_{"Dir", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Dir"), py::Kind::Enum};
 
 inline constexpr std::array<Dir, 3> enum_members_(Dir)
 {
@@ -37,14 +42,14 @@ inline const char* enum_name_(Dir c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Dir c)
+inline Int enum_value_(Dir c)
 {
     constexpr std::int64_t values[] = {1, 2, 3};
     return values[static_cast<int>(c)];
 }
 
 // Dir(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Dir, snakehead::Int value)
+inline int enum_index_(Dir, Int value)
 {
     for (Dir c : enum_members_(Dir{}))
         if (enum_value_(c) == value)
@@ -54,15 +59,15 @@ inline int enum_index_(Dir, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Dir, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Dir, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Dir";
+    message = py::to_text(value) + " is not a valid Dir";
     return message.c_str();
 }
 
 // Dir[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Dir, const snakehead::str& name)
+inline int enum_name_index_(Dir, const str& name)
 {
     for (Dir c : enum_members_(Dir{}))
         if (name == enum_name_(c))
@@ -76,17 +81,16 @@ inline std::string to_text(Dir c) { return std::string("Dir.") + enum_name_(c); 
 
 inline std::string repr_text(Dir c)
 {
-    return std::string("<Dir.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Dir.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Dir c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Dir c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Dir a, Dir b) { return a == b; }
 
 // L14: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t A = 0;
     static constexpr std::int64_t B = 1;
     static constexpr std::int64_t Y = 7;
@@ -95,58 +99,56 @@ struct C : snakehead::Object {
     static constexpr bool R = true;
 
     // L14: class C:
-    virtual snakehead::Int snk_h_get0_A();
+    virtual Int snk_h_get0_A();
 
     // L14: class C:
-    virtual snakehead::Int snk_h_get0_B();
+    virtual Int snk_h_get0_B();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L24: class E(C):
 struct E : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t A = 5;
     static constexpr std::int64_t B = 6;
 
     // L27: def both(self) -> int:
-    SNK_SMALL snakehead::Int both();
+    SNK_SMALL Int both();
 
     // L24: class E(C):
-    SNK_SMALL snakehead::Int snk_h_get0_A() override;
+    SNK_SMALL Int snk_h_get0_A() override;
 
     // L24: class E(C):
-    SNK_SMALL snakehead::Int snk_h_get0_B() override;
+    SNK_SMALL Int snk_h_get0_B() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int W{};
-inline snakehead::Int snk_h_class_CZd_X{};
-inline snakehead::Int snk_h_class_CZd_S{};
-inline snakehead::Int snk_h_class_CZd_T{};
-inline snakehead::list<snakehead::Int> snk_h_class_CZd_L =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_CZd_M =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_class_CZd_U{};
-inline snakehead::Int snk_h_class_CZd_V{};
+inline Int W{};
+inline Int snk_h_class_CZd_X{};
+inline Int snk_h_class_CZd_S{};
+inline Int snk_h_class_CZd_T{};
+inline list<Int> snk_h_class_CZd_L = list<Int>::of_object(nullptr);
+inline list<Int> snk_h_class_CZd_M = list<Int>::of_object(nullptr);
+inline Int snk_h_class_CZd_U{};
+inline Int snk_h_class_CZd_V{};
 
 // L6: def made() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> made();
+SNK_SMALL list<Int> made();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, W);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_X);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_S);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_T);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_L);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_M);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_U);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_V);
+    py::trace(tracer, W);
+    py::trace(tracer, snk_h_class_CZd_X);
+    py::trace(tracer, snk_h_class_CZd_S);
+    py::trace(tracer, snk_h_class_CZd_T);
+    py::trace(tracer, snk_h_class_CZd_L);
+    py::trace(tracer, snk_h_class_CZd_M);
+    py::trace(tracer, snk_h_class_CZd_U);
+    py::trace(tracer, snk_h_class_CZd_V);
 }
 
 // class_constants_unpacked.py's top, which the initialisation runs.

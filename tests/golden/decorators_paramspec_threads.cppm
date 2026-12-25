@@ -16,55 +16,55 @@ export module decorators_paramspec_threads;
 import snakehead;
 import threading;
 
+namespace snk::decorators_paramspec_threads {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
+}  // namespace snk::decorators_paramspec_threads
+
 export namespace snk::decorators_paramspec_threads {
 
-inline constexpr const char* snk_file_ = "decorators_paramspec_threads.py";
-
-inline snakehead::Int STEP{};
+inline Int STEP{};
 inline ::snk::threading::Lock* snk_u_Zudecorated_workZd_lock{};
-inline snakehead::Int snk_u_Zudecorated_workZd_calls{};
+inline Int snk_u_Zudecorated_workZd_calls{};
 inline double snk_u_Zudecorated_workZd_total{};
-inline snakehead::dict<snakehead::str, snakehead::Int> snk_u_Zudecorated_workZd_seen =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_u_Zudecorated_workZd_pair =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline dict<str, Int> snk_u_Zudecorated_workZd_seen = dict<str, Int>::of_object(nullptr);
+inline list<Int> snk_u_Zudecorated_workZd_pair = list<Int>::of_object(nullptr);
 inline ::snk::threading::Lock* snk_u_Zudecorated_otherZd_lock{};
-inline snakehead::Int snk_u_Zudecorated_otherZd_calls{};
+inline Int snk_u_Zudecorated_otherZd_calls{};
 inline double snk_u_Zudecorated_otherZd_total{};
-inline snakehead::dict<snakehead::str, snakehead::Int> snk_u_Zudecorated_otherZd_seen =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_u_Zudecorated_otherZd_pair =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int done{};
+inline dict<str, Int> snk_u_Zudecorated_otherZd_seen = dict<str, Int>::of_object(nullptr);
+inline list<Int> snk_u_Zudecorated_otherZd_pair = list<Int>::of_object(nullptr);
+inline Int done{};
 
 }  // namespace snk::decorators_paramspec_threads
 
 namespace snk::decorators_paramspec_threads {
 
 // L40: @locked def work(k: int) -> None:
-SNK_SMALL void _decorated_work(snakehead::Int k);
+SNK_SMALL void _decorated_work(Int k);
 
 }  // namespace snk::decorators_paramspec_threads
 
 export namespace snk::decorators_paramspec_threads {
 
 // L40: locked def work(k: int) -> None:
-void work(snakehead::Int k);
+void work(Int k);
 
 }  // namespace snk::decorators_paramspec_threads
 
 namespace snk::decorators_paramspec_threads {
 
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
-SNK_SMALL snakehead::str _decorated_other(snakehead::Int k, snakehead::Int pair,
-        snakehead::str total);
+SNK_SMALL str _decorated_other(Int k, Int pair, str total);
 
 }  // namespace snk::decorators_paramspec_threads
 
 export namespace snk::decorators_paramspec_threads {
 
 // L46: locked def other(k: int, pair: int, total: str) -> str:
-snakehead::str other(snakehead::Int k, snakehead::Int pair, snakehead::str total);
+str other(Int k, Int pair, str total);
 
 // L54: def run() -> None:
 void run();
@@ -73,23 +73,23 @@ void run();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, STEP);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_lock);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_calls);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_seen);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_workZd_pair);
-    snakehead::trace(snk_h_tracer, done);
+    py::trace(tracer, STEP);
+    py::trace(tracer, snk_u_Zudecorated_workZd_lock);
+    py::trace(tracer, snk_u_Zudecorated_workZd_calls);
+    py::trace(tracer, snk_u_Zudecorated_workZd_seen);
+    py::trace(tracer, snk_u_Zudecorated_workZd_pair);
+    py::trace(tracer, done);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_lock);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_calls);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_seen);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_pair);
+    py::trace(tracer, snk_u_Zudecorated_otherZd_lock);
+    py::trace(tracer, snk_u_Zudecorated_otherZd_calls);
+    py::trace(tracer, snk_u_Zudecorated_otherZd_seen);
+    py::trace(tracer, snk_u_Zudecorated_otherZd_pair);
 }
 
 // decorators_paramspec_threads.py's top, which the initialisation runs.

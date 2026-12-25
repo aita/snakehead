@@ -17,144 +17,138 @@ import snakehead;
 
 namespace snk::bytes_unions {
 
+using py::dict, py::list, py::none;
+using py::operator*;
+
 // L5: def __init__(self, v: str | bytes | None) -> None:
-SNK_SMALL void Box::init_(std::variant<snakehead::bytes, snakehead::str, std::monostate> v)
+SNK_SMALL void Box::init_(std::variant<bytes, str, std::monostate> v)
 {
-    this->v = snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(
-            this, v);
+    this->v = py::stored<std::variant<bytes, str, std::monostate>>(this, v);
 }
 
 // L8: def size(self) -> int:
-SNK_SMALL snakehead::Int Box::size()
+SNK_SMALL Int Box::size()
 {
-    SNK_DEF_LEAF("size", 8, snakehead::Int);
+    SNK_DEF_LEAF("size", 8, Int);
 
-    if (v == snakehead::none) {
+    if (this->v == none) {
         return -1;
     }
-    if (v.index() == 1) {
+    if (this->v.index() == 1) {
         // L12: return len(self.v)
-        SNK_REQUIRE(snakehead::holds_member<1>(v, "field 'v' of 'Box'", "str",
-                "bytes|str|NoneType"), 12);
-        return snakehead::len(*std::get_if<1>(&v));
+        SNK_REQUIRE(py::holds_member<1>(this->v, "field 'v' of 'Box'", "str", "bytes|str|NoneType"),
+                12);
+        return py::len(*std::get_if<1>(&this->v));
     }
     // L13: return len(self.v) * 10
-    SNK_REQUIRE(snakehead::holds_member<0>(v, "field 'v' of 'Box'", "bytes", "bytes|str|NoneType"),
+    SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Box'", "bytes", "bytes|str|NoneType"),
             13);
-    return snakehead::small(snakehead::len(*std::get_if<0>(&v)).value() * 10);
+    return py::small(py::len(*std::get_if<0>(&this->v)).value() * 10);
 }
 
 // L79: def cut(self, a: int, b: int) -> S:
-template <> snakehead::str Text<snakehead::str>::cut(snakehead::Int a, snakehead::Int b)
+template <> str Text<str>::cut(Int a, Int b)
 {
-    SNK_DEF("cut", 79, snakehead::str);  SNK_ROOTS(this);
+    SNK_DEF("cut", 79, str);  SNK_ROOTS(this);
 
-    return s.slice(a, b);
+    return this->s.slice(a, b);
 }
 
 // L79: def cut(self, a: int, b: int) -> S:
-template <> snakehead::bytes Text<snakehead::bytes>::cut(snakehead::Int a, snakehead::Int b)
+template <> bytes Text<bytes>::cut(Int a, Int b)
 {
-    SNK_DEF("cut", 79, snakehead::bytes);  SNK_ROOTS(this);
+    SNK_DEF("cut", 79, bytes);  SNK_ROOTS(this);
 
-    return s.slice(a, b);
+    return this->s.slice(a, b);
 }
 
 // L85: def starts(self, p: S) -> bool:
-template <> bool Text<snakehead::str>::starts(snakehead::str p)
+template <> bool Text<str>::starts(str p)
 {
     SNK_DEF("starts", 85, bool);
 
-    return s.startswith(p);
+    return this->s.startswith(p);
 }
 
 // L85: def starts(self, p: S) -> bool:
-template <> bool Text<snakehead::bytes>::starts(snakehead::bytes p)
+template <> bool Text<bytes>::starts(bytes p)
 {
     SNK_DEF("starts", 85, bool);
 
-    return s.startswith(p);
+    return this->s.startswith(p);
 }
 
 // L88: def __len__(self) -> int:
-template <> snakehead::Int Text<snakehead::str>::snk_u_ZuZulen_Zu()
+template <> Int Text<str>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(s);
+    return py::len(this->s);
 }
 
 // L88: def __len__(self) -> int:
-template <> snakehead::Int Text<snakehead::bytes>::snk_u_ZuZulen_Zu()
+template <> Int Text<bytes>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(s);
+    return py::len(this->s);
 }
 
 // L16: def kind(x: int | str | bytes | bytearray | None) -> str:
-snakehead::str kind(
-        std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-        std::monostate> x)
+str kind(std::variant<bytearray, bytes, Int, str, std::monostate> x)
 {
-    SNK_DEF("kind", 16, snakehead::str);
+    SNK_DEF("kind", 16, str);
 
-    if (x == snakehead::none) {
+    if (x == none) {
         return "None";
     }
-            SNK_ROOTS(x, (snakehead::str) value_1);
+            SNK_ROOTS(x, (str) value_1);
     if (x.index() == 1) {
-        return snakehead::format("bytes ", *std::get_if<1>(&x), " ",
-                snakehead::len(*std::get_if<1>(&x)));
+        return py::format("bytes ", *std::get_if<1>(&x), " ", py::len(*std::get_if<1>(&x)));
     }
     if (x.index() == 0) {
         (*std::get_if<0>(&x)).append(33);  SNK_KEEP(x); SNK_CHECK_GC(22);
-        return snakehead::format("bytearray ", *std::get_if<0>(&x));
+        return py::format("bytearray ", *std::get_if<0>(&x));
     }
     if (x.index() == 3) {
         return "str " + *std::get_if<3>(&x);
     }
     // L26: return f"int {x + 1}"
-    snakehead::str value_1 = snakehead::format("int ", *std::get_if<2>(&x) + 1);
+    str value_1 = py::format("int ", *std::get_if<2>(&x) + 1);
             SNK_KEEP(value_1, x); SNK_DROP(x); SNK_CHECK_GC(26);
     return value_1;
 }
 
 // L29: def either(x: str | bytes) -> bool:
-SNK_SMALL bool either(std::variant<snakehead::bytes, snakehead::str> x)
+SNK_SMALL bool either(std::variant<bytes, str> x)
 {
     return x.index() == 1 || x.index() == 0;
 }
 
 // L33: def flip(x: str | bytes) -> str | bytes:
-SNK_SMALL std::variant<snakehead::bytes, snakehead::str> flip(
-        std::variant<snakehead::bytes, snakehead::str> x)
+SNK_SMALL std::variant<bytes, str> flip(std::variant<bytes, str> x)
 {
-    SNK_DEF("flip", 33, std::variant<snakehead::bytes, snakehead::str>);
-    SNK_ROOTS(x, (snakehead::bytes) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("flip", 33, std::variant<bytes, str>);  SNK_ROOTS(x, (bytes) tmp_1, (str) tmp_2);
 
     if (x.index() == 1) {
         // L35: return x.encode()
-        snakehead::bytes tmp_1 = snakehead::encode_utf8(*std::get_if<1>(&x));
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(35);
-        return std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, tmp_1};
+        bytes tmp_1 = py::encode_utf8(*std::get_if<1>(&x));  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(35);
+        return std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
     }
     // L36: return x.decode()
-    snakehead::str tmp_2 = (*std::get_if<0>(&x)).decode_utf8();
+    str tmp_2 = (*std::get_if<0>(&x)).decode_utf8();
             SNK_KEEP(tmp_2, x); SNK_DROP(x); SNK_CHECK_GC(36);
-    return std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, tmp_2};
+    return std::variant<bytes, str>{std::in_place_index<1>, tmp_2};
 }
 
 // L39: def matched(x: int | bytes | bytearray | str) -> str:
-SNK_SMALL snakehead::str matched(
-        std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str> x)
+SNK_SMALL str matched(std::variant<bytearray, bytes, Int, str> x)
 {
-    SNK_DEF("matched", 39, snakehead::str);
-    SNK_ROOTS(x, (snakehead::bytearray) b, (snakehead::str) s);
+    SNK_DEF("matched", 39, str);  SNK_ROOTS(x, (bytearray) b, (str) s);
 
     if (x.index() == 1) {
         return "b" + (*std::get_if<1>(&x)).hex();
     } else if (x.index() == 0) {
-        snakehead::bytearray b = *std::get_if<0>(&x);  SNK_KEEP(b, x); SNK_GC();
-        return snakehead::format("ba", snakehead::len(b));
+        bytearray b = *std::get_if<0>(&x);  SNK_KEEP(b, x); SNK_GC();
+        return py::format("ba", py::len(b));
     } else if (x.index() == 3) {
-        snakehead::str s = *std::get_if<3>(&x);  SNK_KEEP(s, x); SNK_GC();
+        str s = *std::get_if<3>(&x);  SNK_KEEP(s, x); SNK_GC();
         return s;
     } else {
         return "i";
@@ -162,24 +156,23 @@ SNK_SMALL snakehead::str matched(
 }
 
 // L51: def default(x: bytes | None = None) -> int:
-SNK_SMALL snakehead::Int default_(snakehead::Optional<snakehead::bytes> x)
+SNK_SMALL Int default_(Optional<bytes> x)
 {
-    return x == snakehead::none ? snakehead::Int(-1) : snakehead::len(*x);
+    return x == none ? Int(-1) : py::len(*x);
 }
 
 // L55: def optional(n: int) -> bytes | None:
-SNK_SMALL snakehead::Optional<snakehead::bytes> optional(snakehead::Int n)
+SNK_SMALL Optional<bytes> optional(Int n)
 {
-    SNK_DEF("optional", 55, snakehead::Optional<snakehead::bytes>);
+    SNK_DEF("optional", 55, Optional<bytes>);
 
     // L56: return None if n == 0 else bytes([64 + n])
-    snakehead::Optional<snakehead::bytes> value_1;  SNK_ROOTS(n, value_1, (snakehead::bytes) tmp_1);
+    Optional<bytes> value_1;  SNK_ROOTS(n, value_1, (bytes) tmp_1);
     if (n == 0) {
-        value_1 = snakehead::Optional<snakehead::bytes>{snakehead::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{64 + n});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-        value_1 = snakehead::Optional<snakehead::bytes>{snakehead::some, tmp_1};  SNK_KEEP(value_1);
+        bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+        value_1 = Optional<bytes>{py::some, tmp_1};  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -188,220 +181,175 @@ SNK_SMALL snakehead::Optional<snakehead::bytes> optional(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 92, void);
-    SNK_ROOTS((snakehead::stack<Text<snakehead::str>>) text_obj,
-            (snakehead::stack<Text<snakehead::bytes>>) text_obj_1, (snakehead::bytearray) ba,
-            (snakehead::str) kind_1, (snakehead::str) kind_2, (snakehead::str) kind_3,
-            (snakehead::str) kind_4, (snakehead::str) kind_5, (snakehead::str) kind_6,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) x, (snakehead::Int) size_1,
-            (snakehead::Int) size_2, (snakehead::Int) size_3, (snakehead::Int) size_4,
-            (std::variant<snakehead::bytes, snakehead::str>) flip_1,
-            (std::variant<snakehead::bytes, snakehead::str>) flip_2,
-            (snakehead::list<std::variant<snakehead::bytes, snakehead::str>>) xs,
-            (snakehead::list<std::variant<snakehead::bytes, snakehead::str>>) snk_h_comp_100_14,
-            (std::variant<snakehead::bytes, snakehead::str>) snk_h_v_x_100_14,
-            (snakehead::Optional<snakehead::bytes>) o,
-            (snakehead::Optional<snakehead::bytes>) optional_1,
-            (snakehead::Optional<snakehead::bytes>) optional_2, (snakehead::Int) item_1,
-            (snakehead::str) matched_1, (snakehead::str) matched_2, (snakehead::str) matched_3,
-            (snakehead::str) join_1, (snakehead::bytes) join_2, (snakehead::str) first_1,
-            (snakehead::bytes) first_2, (snakehead::str) shown_1, (snakehead::str) shown_2,
-            (Text<snakehead::str>*) t, (Text<snakehead::bytes>*) b, (snakehead::str) cut_1,
-            (snakehead::bytes) cut_2, (Text<snakehead::str>*) twice_1, (snakehead::Int) tmp_1,
-            (snakehead::bytes) snk_u_4,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::bytes, snakehead::str>>) d,
-            (std::variant<snakehead::bytes, snakehead::str>) item_2);
+    SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1, (bytearray) ba,
+            (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4, (str) kind_5, (str) kind_6,
+            (py::shadow::ErasedWide) held, (str) x, (Int) size_1, (Int) size_2, (Int) size_3,
+            (Int) size_4, (std::variant<bytes, str>) flip_1, (std::variant<bytes, str>) flip_2,
+            (list<std::variant<bytes, str>>) xs, (list<std::variant<bytes, str>>) comp,
+            (std::variant<bytes, str>) x_2, (Optional<bytes>) o, (Optional<bytes>) optional_1,
+            (Optional<bytes>) optional_2, (Int) item_1, (str) matched_1, (str) matched_2,
+            (str) matched_3, (str) join_1, (bytes) join_2, (str) first_1, (bytes) first_2,
+            (str) shown_1, (str) shown_2, (Text<str>*) t, (Text<bytes>*) b, (str) cut_1,
+            (bytes) cut_2, (Text<str>*) twice_1, (Int) tmp_1, (bytes) snk_u_4,
+            (dict<str, std::variant<bytes, str>>) d, (std::variant<bytes, str>) item_2);
 
-    snakehead::stack<Text<snakehead::str>> text_obj;  SNK_KEEP(text_obj);
-    snakehead::stack<Text<snakehead::bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"xy">());
-            SNK_KEEP(ba); SNK_GC();
+    py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
+    py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
+    bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
     // L94: for x in (kind(1), kind("a"), kind(b"a\x00"), kind(b""), kind(ba), kind(None)):
     //          print(x)
-    snakehead::str kind_1 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<2>, 1});  SNK_KEEP(kind_1); SNK_CHECK(94);
-    snakehead::str kind_2 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<3>, "a"});  SNK_KEEP(kind_2); SNK_CHECK(94);
-    snakehead::str kind_3 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<1>, snakehead::bytes_literal<"a\000">()});
-            SNK_KEEP(kind_3); SNK_CHECK_GC(94);
-    snakehead::str kind_4 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<1>, snakehead::bytes_literal<"">()});
-            SNK_KEEP(kind_4); SNK_CHECK_GC(94);
-    snakehead::str kind_5 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<0>, ba});  SNK_KEEP(kind_5); SNK_CHECK(94);
-    snakehead::str kind_6 = ::snk::bytes_unions::kind(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str,
-            std::monostate>{std::in_place_index<4>});  SNK_KEEP(kind_6); SNK_CHECK(94);
+    str kind_1 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<2>, 1});
+            SNK_KEEP(kind_1); SNK_CHECK(94);
+    str kind_2 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<3>, "a"});
+            SNK_KEEP(kind_2); SNK_CHECK(94);
+    str kind_3 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<1>,
+            py::bytes_literal<"a\000">()});  SNK_KEEP(kind_3); SNK_CHECK_GC(94);
+    str kind_4 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<1>,
+            py::bytes_literal<"">()});  SNK_KEEP(kind_4); SNK_CHECK_GC(94);
+    str kind_5 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<0>, ba});
+            SNK_KEEP(kind_5); SNK_CHECK(94);
+    str kind_6 = bytes_unions::kind(
+            std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<4>});
+            SNK_KEEP(kind_6); SNK_CHECK(94);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{kind_1, kind_2, kind_3, kind_4, kind_5,
-                kind_6};  SNK_KEEP(snk_held_1);
-        for (snakehead::str x : snk_held_1) {  SNK_KEEP(x); SNK_GC_POLL(94);
-            snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(95);
+        auto&& held = list<str>{kind_1, kind_2, kind_3, kind_4, kind_5, kind_6};  SNK_KEEP(held);
+        for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
+            py::print(x);  SNK_KEEP(x); SNK_CHECK(95);
         }
     }
-    snakehead::print(ba);  SNK_KEEP(ba); SNK_DROP(ba); SNK_GC();
+    py::print(ba);  SNK_KEEP(ba); SNK_DROP(ba); SNK_GC();
     // L97: print(Box("abc").size(), Box(b"abc").size(), Box(None).size(), Box(b"").size())
-    snakehead::Int size_1 = snakehead::init(snakehead::make<Box>(),
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "abc"})->size();  SNK_KEEP(size_1); SNK_CHECK(97);
-    snakehead::Int size_2 = snakehead::init(snakehead::make<Box>(),
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"abc">()})->size();  SNK_KEEP(size_2); SNK_CHECK_GC(97);
-    snakehead::Int size_3 = snakehead::init(snakehead::make<Box>(),
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-            std::in_place_index<2>})->size();  SNK_KEEP(size_3); SNK_CHECK(97);
-    snakehead::Int size_4 = snakehead::init(snakehead::make<Box>(),
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"">()})->size();  SNK_KEEP(size_4); SNK_CHECK_GC(97);
-    snakehead::print(size_1, size_2, size_3, size_4);
+    Int size_1 = py::init(py::make<Box>(),
+            std::variant<bytes, str, std::monostate>{std::in_place_index<1>, "abc"})->size();
+            SNK_KEEP(size_1); SNK_CHECK(97);
+    Int size_2 = py::init(py::make<Box>(),
+            std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
+            py::bytes_literal<"abc">()})->size();  SNK_KEEP(size_2); SNK_CHECK_GC(97);
+    Int size_3 = py::init(py::make<Box>(),
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>})->size();
+            SNK_KEEP(size_3); SNK_CHECK(97);
+    Int size_4 = py::init(py::make<Box>(),
+            std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
+            py::bytes_literal<"">()})->size();  SNK_KEEP(size_4); SNK_CHECK_GC(97);
+    py::print(size_1, size_2, size_3, size_4);
             SNK_KEEP(size_1, size_2, size_3, size_4); SNK_CHECK_GC(97);
     // L98: print(either("a"), either(b""), flip("é"), flip(b"abc"))
-    bool snk_u = ::snk::bytes_unions::either(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "a"});
-    bool snk_u_1 = ::snk::bytes_unions::either(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"">()});  SNK_GC();
-    std::variant<snakehead::bytes, snakehead::str> flip_1 =
-            ::snk::bytes_unions::flip(std::variant<snakehead::bytes, snakehead::str>{
-            std::in_place_index<1>, "é"});  SNK_KEEP(flip_1); SNK_CHECK(98);
-    std::variant<snakehead::bytes, snakehead::str> flip_2 =
-            ::snk::bytes_unions::flip(std::variant<snakehead::bytes, snakehead::str>{
-            std::in_place_index<0>, snakehead::bytes_literal<"abc">()});
-            SNK_KEEP(flip_2); SNK_CHECK_GC(98);
-    snakehead::print(snk_u, snk_u_1, ::snk::bytes_unions::union_text_(flip_1),
-            ::snk::bytes_unions::union_text_(flip_2));  SNK_DROP(flip_1, flip_2); SNK_CHECK_GC(98);
-    snakehead::list<std::variant<snakehead::bytes, snakehead::str>> xs{
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"b">()},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"">()},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, ""}};
-            SNK_KEEP(xs); SNK_GC();
+    bool snk_u = bytes_unions::either(std::variant<bytes, str>{std::in_place_index<1>, "a"});
+    bool snk_u_1 = bytes_unions::either(
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()});  SNK_GC();
+    std::variant<bytes, str> flip_1 =
+            bytes_unions::flip(std::variant<bytes, str>{std::in_place_index<1>, "é"});
+            SNK_KEEP(flip_1); SNK_CHECK(98);
+    std::variant<bytes, str> flip_2 =
+            bytes_unions::flip(std::variant<bytes, str>{std::in_place_index<0>,
+            py::bytes_literal<"abc">()});  SNK_KEEP(flip_2); SNK_CHECK_GC(98);
+    py::print(snk_u, snk_u_1, bytes_unions::union_text_(flip_1), bytes_unions::union_text_(flip_2));
+            SNK_DROP(flip_1, flip_2); SNK_CHECK_GC(98);
+    list<std::variant<bytes, str>> xs{std::variant<bytes, str>{std::in_place_index<1>, "a"},
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"b">()},
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()},
+            std::variant<bytes, str>{std::in_place_index<1>, ""}};  SNK_KEEP(xs); SNK_GC();
     // L100: print(xs, [flip(x) for x in xs])
-    snakehead::list<std::variant<snakehead::bytes, snakehead::str>> snk_h_comp_100_14;
-            SNK_KEEP(snk_h_comp_100_14);
-    for (std::variant<snakehead::bytes, snakehead::str> snk_h_v_x_100_14 : xs) {
-                SNK_KEEP(snk_h_v_x_100_14); SNK_GC_POLL(100);
+    list<std::variant<bytes, str>> comp;  SNK_KEEP(comp);
+    for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
         // L100: [flip(x) for x in xs])
-        std::variant<snakehead::bytes, snakehead::str> flip_3 =
-                ::snk::bytes_unions::flip(snk_h_v_x_100_14);  SNK_CHECK(100);
-        snk_h_comp_100_14.append(flip_3);
+        std::variant<bytes, str> flip_3 = bytes_unions::flip(x_2);  SNK_CHECK(100);
+        comp.append(flip_3);
     }
-    snakehead::print(xs, snk_h_comp_100_14);
-            SNK_KEEP(snk_h_comp_100_14, xs); SNK_DROP(snk_h_comp_100_14); SNK_CHECK_GC(100);
-    snakehead::print(snakehead::py_eq(xs,
-            snakehead::list<std::variant<snakehead::bytes, snakehead::str>>{
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"b">()},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"">()},
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, ""}}),
-            snakehead::py_eq(xs.unchecked(0), xs.unchecked(1)),
-            snakehead::py_eq(xs.unchecked(0),
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "a"}),
-            snakehead::py_eq(xs.unchecked(1),
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"b">()}));  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
-    snakehead::Optional<snakehead::bytes> o = ::snk::bytes_unions::optional(1);
-            SNK_KEEP(o); SNK_CHECK(102);
+    py::print(xs, comp);  SNK_KEEP(comp, xs); SNK_DROP(comp); SNK_CHECK_GC(100);
+    py::print(
+            py::py_eq(xs,
+            list<std::variant<bytes, str>>{std::variant<bytes, str>{std::in_place_index<1>, "a"},
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"b">()},
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()},
+            std::variant<bytes, str>{std::in_place_index<1>, ""}}),
+            py::py_eq(xs.unchecked(0), xs.unchecked(1)),
+            py::py_eq(xs.unchecked(0), std::variant<bytes, str>{std::in_place_index<1>, "a"}),
+            py::py_eq(xs.unchecked(1), std::variant<bytes, str>{std::in_place_index<0>,
+            py::bytes_literal<"b">()}));  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
+    Optional<bytes> o = bytes_unions::optional(1);  SNK_KEEP(o); SNK_CHECK(102);
     // L103: print(o, optional(0), optional(0) is None)
-    snakehead::Optional<snakehead::bytes> optional_1 = ::snk::bytes_unions::optional(0);
-            SNK_KEEP(optional_1); SNK_CHECK(103);
-    snakehead::Optional<snakehead::bytes> optional_2 = ::snk::bytes_unions::optional(0);
-            SNK_KEEP(optional_2); SNK_CHECK(103);
-    snakehead::print(::snk::bytes_unions::union_text_(o),
-            ::snk::bytes_unions::union_text_(optional_1), optional_2 == snakehead::none);
-            SNK_DROP(optional_1, optional_2); SNK_CHECK_GC(103);
-    if (o != snakehead::none) {
+    Optional<bytes> optional_1 = bytes_unions::optional(0);  SNK_KEEP(optional_1); SNK_CHECK(103);
+    Optional<bytes> optional_2 = bytes_unions::optional(0);  SNK_KEEP(optional_2); SNK_CHECK(103);
+    py::print(bytes_unions::union_text_(o), bytes_unions::union_text_(optional_1),
+            optional_2 == none);  SNK_DROP(optional_1, optional_2); SNK_CHECK_GC(103);
+    if (o != none) {
         // L105: print(o[0], o + b"!")
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE((*o).item(0, item_1), 105);  SNK_KEEP(item_1, o); SNK_GC();
-        snakehead::print(item_1, *o + snakehead::bytes_literal<"!">());
-                SNK_KEEP(item_1, o); SNK_CHECK_GC(105);
+        py::print(item_1, *o + py::bytes_literal<"!">());  SNK_KEEP(item_1, o); SNK_CHECK_GC(105);
     }
             SNK_DROP(o);
     // L106: print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
-    snakehead::str matched_1 = ::snk::bytes_unions::matched(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, snakehead::bytes_literal<"az">()});
-            SNK_KEEP(matched_1); SNK_CHECK_GC(106);
-    snakehead::str matched_2 = ::snk::bytes_unions::matched(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str>{
-            std::in_place_index<0>,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"az">())});
+    str matched_1 = bytes_unions::matched(
+            std::variant<bytearray, bytes, Int, str>{std::in_place_index<1>,
+            py::bytes_literal<"az">()});  SNK_KEEP(matched_1); SNK_CHECK_GC(106);
+    str matched_2 = bytes_unions::matched(
+            std::variant<bytearray, bytes, Int, str>{std::in_place_index<0>,
+            bytearray::of_view(py::bytes_literal<"az">())});
             SNK_KEEP(matched_2); SNK_CHECK_GC(106);
-    snakehead::str matched_3 = ::snk::bytes_unions::matched(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str>{
-            std::in_place_index<3>, "s"});  SNK_KEEP(matched_3); SNK_CHECK(106);
-    snakehead::str matched_4 = ::snk::bytes_unions::matched(
-            std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, 3});  SNK_CHECK(106);
-    snakehead::print(matched_1, matched_2, matched_3, matched_4);
+    str matched_3 = bytes_unions::matched(
+            std::variant<bytearray, bytes, Int, str>{std::in_place_index<3>, "s"});
+            SNK_KEEP(matched_3); SNK_CHECK(106);
+    str matched_4 = bytes_unions::matched(
+            std::variant<bytearray, bytes, Int, str>{std::in_place_index<2>, 3});  SNK_CHECK(106);
+    py::print(matched_1, matched_2, matched_3, matched_4);
             SNK_KEEP(matched_1, matched_2, matched_3); SNK_DROP(matched_1, matched_2, matched_3);
             SNK_CHECK_GC(106);
-    snakehead::print(::snk::bytes_unions::default_(
-            snakehead::Optional<snakehead::bytes>{snakehead::nothing}),
-            ::snk::bytes_unions::default_(
-            snakehead::Optional<snakehead::bytes>{snakehead::some, snakehead::bytes_literal<"">()}),
-            ::snk::bytes_unions::default_(
-            snakehead::Optional<snakehead::bytes>{snakehead::some,
-            snakehead::bytes_literal<"abc">()}));  SNK_CHECK_GC(107);
+    py::print(bytes_unions::default_(Optional<bytes>{py::nothing}),
+            bytes_unions::default_(Optional<bytes>{py::some, py::bytes_literal<"">()}),
+            bytes_unions::default_(Optional<bytes>{py::some, py::bytes_literal<"abc">()}));
+            SNK_CHECK_GC(107);
     // L108: print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
-    snakehead::str join_1 = ::snk::bytes_unions::join<snakehead::str>("a", "b");
-            SNK_KEEP(join_1); SNK_CHECK(108);
-    snakehead::bytes join_2 = ::snk::bytes_unions::join<snakehead::bytes>(
-            snakehead::bytes_literal<"a">(), snakehead::bytes_literal<"b">());
+    str join_1 = bytes_unions::join<str>("a", "b");  SNK_KEEP(join_1); SNK_CHECK(108);
+    bytes join_2 = bytes_unions::join<bytes>(py::bytes_literal<"a">(), py::bytes_literal<"b">());
             SNK_KEEP(join_2); SNK_CHECK_GC(108);
-    snakehead::str first_1 = ::snk::bytes_unions::first<snakehead::str>("hello", 2);
-            SNK_KEEP(first_1); SNK_CHECK(108);
-    snakehead::bytes first_2 = ::snk::bytes_unions::first<snakehead::bytes>(
-            snakehead::bytes_literal<"hello">(), 2);  SNK_KEEP(first_2); SNK_CHECK_GC(108);
-    snakehead::print(join_1, join_2, first_1, first_2);
+    str first_1 = bytes_unions::first<str>("hello", 2);  SNK_KEEP(first_1); SNK_CHECK(108);
+    bytes first_2 = bytes_unions::first<bytes>(py::bytes_literal<"hello">(), 2);
+            SNK_KEEP(first_2); SNK_CHECK_GC(108);
+    py::print(join_1, join_2, first_1, first_2);
             SNK_KEEP(first_1, first_2, join_1, join_2); SNK_DROP(first_1, first_2, join_1, join_2);
             SNK_CHECK_GC(108);
     // L109: print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
-    bool snk_u_2 = ::snk::bytes_unions::same<snakehead::str>("a", "a");
-    bool snk_u_3 = ::snk::bytes_unions::same<snakehead::bytes>(snakehead::bytes_literal<"a">(),
-            snakehead::bytes_literal<"b">());  SNK_GC();
-    snakehead::str shown_1 = ::snk::bytes_unions::shown<snakehead::str>("a");
-            SNK_KEEP(shown_1); SNK_CHECK(109);
-    snakehead::str shown_2 = ::snk::bytes_unions::shown<snakehead::bytes>(
-            snakehead::bytes_literal<"a">());  SNK_KEEP(shown_2); SNK_CHECK_GC(109);
-    snakehead::print(snk_u_2, snk_u_3, shown_1, shown_2);
+    bool snk_u_2 = bytes_unions::same<str>("a", "a");
+    bool snk_u_3 = bytes_unions::same<bytes>(py::bytes_literal<"a">(), py::bytes_literal<"b">());
+            SNK_GC();
+    str shown_1 = bytes_unions::shown<str>("a");  SNK_KEEP(shown_1); SNK_CHECK(109);
+    str shown_2 = bytes_unions::shown<bytes>(py::bytes_literal<"a">());
+            SNK_KEEP(shown_2); SNK_CHECK_GC(109);
+    py::print(snk_u_2, snk_u_3, shown_1, shown_2);
             SNK_KEEP(shown_1, shown_2); SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(109);
-    Text<snakehead::str>* t = snakehead::init(text_obj.make(), "abc");  SNK_KEEP(t); SNK_GC();
-    Text<snakehead::bytes>* b = snakehead::init(text_obj_1.make(),
-            snakehead::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
+    Text<str>* t = py::init(text_obj.make(), "abc");  SNK_KEEP(t); SNK_GC();
+    Text<bytes>* b = py::init(text_obj_1.make(), py::bytes_literal<"abc">());
+            SNK_KEEP(b); SNK_GC();
     // L112: print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"),
     //         b.starts(b"b"))
-    snakehead::str cut_1 = t->cut(1, 3);  SNK_KEEP(cut_1); SNK_CHECK(112);
-    snakehead::bytes cut_2 = b->cut(1, 3);  SNK_KEEP(cut_2); SNK_CHECK(112);
-    Text<snakehead::str>* twice_1 = t->twice();  SNK_KEEP(twice_1); SNK_CHECK(112);
-    snakehead::Int tmp_1 = snakehead::len_result(twice_1->snk_u_ZuZulen_Zu());
+    str cut_1 = t->cut(1, 3);  SNK_KEEP(cut_1); SNK_CHECK(112);
+    bytes cut_2 = b->cut(1, 3);  SNK_KEEP(cut_2); SNK_CHECK(112);
+    Text<str>* twice_1 = t->twice();  SNK_KEEP(twice_1); SNK_CHECK(112);
+    Int tmp_1 = py::len_result(twice_1->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_1); SNK_DROP(twice_1); SNK_CHECK_GC(112);
-    Text<snakehead::bytes>* twice_2 = b->twice();  SNK_CHECK(112);
-    snakehead::bytes snk_u_4 = twice_2->s;  SNK_KEEP(snk_u_4);
+    Text<bytes>* twice_2 = b->twice();  SNK_CHECK(112);
+    bytes snk_u_4 = twice_2->s;  SNK_KEEP(snk_u_4);
     bool starts_1 = t->starts("ab");  SNK_DROP(t); SNK_CHECK(112);
-    bool starts_2 = b->starts(snakehead::bytes_literal<"b">());  SNK_CHECK_GC(112);
-    snakehead::print(cut_1, cut_2, tmp_1, snk_u_4, starts_1, starts_2);
+    bool starts_2 = b->starts(py::bytes_literal<"b">());  SNK_CHECK_GC(112);
+    py::print(cut_1, cut_2, tmp_1, snk_u_4, starts_1, starts_2);
             SNK_KEEP(cut_1, cut_2, snk_u_4, tmp_1); SNK_DROP(cut_1, cut_2, snk_u_4);
             SNK_CHECK_GC(112);
-    snakehead::dict<snakehead::str, std::variant<snakehead::bytes, snakehead::str>> d =
-            snakehead::dict<snakehead::str, std::variant<snakehead::bytes, snakehead::str>>{
-            {"s", std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "x"}},
-            {"b", std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"x">()}}};  SNK_KEEP(d); SNK_GC();
+    dict<str, std::variant<bytes, str>> d =
+            dict<str, std::variant<bytes, str>>{
+            {"s", std::variant<bytes, str>{std::in_place_index<1>, "x"}},
+            {"b", std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"x">()}}};
+            SNK_KEEP(d); SNK_GC();
     // L114: print(d, d["b"])
-    std::variant<snakehead::bytes, snakehead::str> item_2{};
+    std::variant<bytes, str> item_2{};
     SNK_REQUIRE(d.item("b", item_2), 114);  SNK_KEEP(item_2); SNK_DROP(b);
-    snakehead::print(d, ::snk::bytes_unions::union_text_(item_2));
+    py::print(d, bytes_unions::union_text_(item_2));
             SNK_KEEP(d); SNK_DROP(d, item_2); SNK_CHECK_GC(114);
 }
 
@@ -410,21 +358,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::bytes_unions::main();  SNK_CHECK_GC(117);
+    bytes_unions::main();  SNK_CHECK_GC(117);
 }
 
 // The module's initialisation (bytes_unions.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -433,14 +381,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bytes_unions::snk_h_init();  SNK_CHECK(117);
+    bytes_unions::snk_h_init();  SNK_CHECK(117);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

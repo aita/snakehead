@@ -16,69 +16,65 @@ import snakehead;
 
 namespace snk::callable_unions {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "callable_unions.py";
+
 // L25: def __init__(self, by: int) -> None:
-SNK_SMALL void Adder::init_(snakehead::Int by)
+SNK_SMALL void Adder::init_(Int by)
 {
     SNK_DEF("__init__", 25, void);
 
-    this->by = snakehead::stored<snakehead::Int>(this, by);
-    show =
-            snakehead::stored<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-            snakehead::str>>(this,
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, ::snk::callable_unions::hexa});
+    this->by = py::stored<Int>(this, by);
+    this->show = py::stored<std::variant<fn<str(Int)>, str>>(this,
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa});
 }
 
 // L29: def text(self, n: int) -> str:
-SNK_SMALL snakehead::str Adder::text(snakehead::Int n)
+SNK_SMALL str Adder::text(Int n)
 {
-    SNK_DEF("text", 29, snakehead::str);  SNK_ROOTS(this, n, (snakehead::str) value_1);
+    SNK_DEF("text", 29, str);  SNK_ROOTS(this, n, (str) value_1);
 
     // L30: return "m" + str(n + self.by)
-    snakehead::str value_1 = snakehead::format("m", n + by);
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(30);
+    str value_1 = py::format("m", n + this->by);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(30);
     return value_1;
 }
 
 // L32: def shown(self, n: int) -> str:
-SNK_SMALL snakehead::str Adder::shown(snakehead::Int n)
+SNK_SMALL str Adder::shown(Int n)
 {
-    SNK_DEF("shown", 32, snakehead::str);
+    SNK_DEF("shown", 32, str);
 
-    std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> show = this->show;
+    std::variant<fn<str(Int)>, str> show = this->show;
     // L34: return show + "!" if isinstance(show, str) else show(n)
-    snakehead::str value_1;  SNK_ROOTS(this, n, show, value_1, (snakehead::str) result_1);
+    str value_1;  SNK_ROOTS(this, n, show, value_1, (str) result_1);
     if (show.index() == 1) {
         value_1 = *std::get_if<1>(&show) + "!";  SNK_KEEP(value_1, show); SNK_GC();
     } else {
-        snakehead::str result_1 = (*std::get_if<0>(&show))(n);
-                SNK_KEEP(result_1, show, n); SNK_CHECK_GC(34);
+        str result_1 = (*std::get_if<0>(&show))(n);  SNK_KEEP(result_1, show, n); SNK_CHECK_GC(34);
         value_1 = result_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::str Holder<snakehead::str>::put(
-        std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str> r)
+template <> str Holder<str>::put(std::variant<fn<str(Holder<str>*)>, str> r)
 {
-    SNK_DEF("put", 41, snakehead::str);  SNK_ROOTS(this, r, (snakehead::str) result_1);
+    SNK_DEF("put", 41, str);  SNK_ROOTS(this, r, (str) result_1);
 
     if (r.index() == 1) {
         return *std::get_if<1>(&r);
     }
     // L44: return r(self)
-    snakehead::str result_1 = (*std::get_if<0>(&r))(this);
+    str result_1 = (*std::get_if<0>(&r))(this);
             SNK_KEEP(result_1, r); SNK_DROP(r); SNK_CHECK_GC(44);
     return result_1;
 }
 
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::bytes Holder<snakehead::bytes>::put(
-        std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-        snakehead::bytes> r)
+template <> bytes Holder<bytes>::put(std::variant<fn<bytes(Holder<bytes>*)>, bytes> r)
 {
-    SNK_DEF("put", 41, snakehead::bytes);  SNK_ROOTS(this, r);
+    SNK_DEF("put", 41, bytes);  SNK_ROOTS(this, r);
 
     if (r.index() == 1) {
         return *std::get_if<1>(&r);
@@ -87,114 +83,106 @@ template <> snakehead::bytes Holder<snakehead::bytes>::put(
 }
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL snakehead::str sub(
-        std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> repl,
-        snakehead::Int n)
+SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n)
 {
-    SNK_DEF("sub", 6, snakehead::str);  SNK_ROOTS(repl, n, (snakehead::str) result_1);
+    SNK_DEF("sub", 6, str);  SNK_ROOTS(repl, n, (str) result_1);
 
     if (repl.index() == 1) {
         return *std::get_if<1>(&repl);
     }
     // L9: return repl(n)
-    snakehead::str result_1 = (*std::get_if<0>(&repl))(n);
+    str result_1 = (*std::get_if<0>(&repl))(n);
             SNK_KEEP(result_1, repl, n); SNK_DROP(n, repl); SNK_CHECK_GC(9);
     return result_1;
 }
 
 // L12: def opt(f: str | Callable[[int], str] | None = None) -> str:
-SNK_SMALL snakehead::str opt(
-        std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-        std::monostate> f)
+SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f)
 {
-    SNK_DEF("opt", 12, snakehead::str);
+    SNK_DEF("opt", 12, str);
 
-    if (f == snakehead::none) {
+    if (f == none) {
         return "none";
     }
-            SNK_ROOTS(f, (snakehead::str) result_1);
+            SNK_ROOTS(f, (str) result_1);
     if (f.index() == 1) {
         return *std::get_if<1>(&f);
     }
     // L17: return f(9)
-    snakehead::str result_1 = (*std::get_if<0>(&f))(snakehead::Int(9));
+    str result_1 = (*std::get_if<0>(&f))(Int(9));
             SNK_KEEP(result_1, f); SNK_DROP(f); SNK_CHECK_GC(17);
     return result_1;
 }
 
 // L20: def hexa(n: int) -> str:
-SNK_SMALL snakehead::str hexa(snakehead::Int n)
+SNK_SMALL str hexa(Int n)
 {
-    SNK_DEF("hexa", 20, snakehead::str);  SNK_ROOTS(n);
+    SNK_DEF("hexa", 20, str);  SNK_ROOTS(n);
 
-    return snakehead::format(snakehead::format_int(n, "#x"));
+    return py::format(py::format_int(n, "#x"));
 }
 
 // L47: def twice(h: Holder[str]) -> str:
-SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h)
+SNK_SMALL str twice(Holder<str>* h)
 {
-    SNK_DEF_LEAF("twice", 47, snakehead::str);
+    SNK_DEF_LEAF("twice", 47, str);
 
     // L48: return h.s * 2
-    snakehead::str value_1 = h->s * 2;  SNK_CHECK(48);
+    str value_1 = h->s * 2;  SNK_CHECK(48);
     return value_1;
 }
 
-snakehead::str lambda_closure_0::operator()(snakehead::Int i)
+str lambda_closure_0::operator()(Int i)
 {
-    SNK_DEF("<lambda>", 53, snakehead::str);  SNK_ROOTS(i, (snakehead::str) tmp_1);
+    SNK_DEF("<lambda>", 53, str);  SNK_ROOTS(i, (str) tmp_1);
 
     // L53: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
-    snakehead::str tmp_1 = snakehead::to_str(i + k);
-            SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(53);
+    str tmp_1 = py::to_str(i + k);  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(53);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_1::operator()(snakehead::Int snk_h_shorter_arg0)
+str lambda_closure_1::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 53, snakehead::str);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("<lambda>", 53, str);  SNK_ROOTS((str) tmp_1);
 
     // L53: str, 8))
-    snakehead::str tmp_1 = snakehead::to_str(snk_h_shorter_arg0);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_2::operator()(snakehead::Int snk_h_shorter_arg0)
+str lambda_closure_2::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 58, snakehead::str);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("<lambda>", 58, str);  SNK_ROOTS((str) tmp_1);
 
     // L58: str), opt(lambda n: "l"))
-    snakehead::str tmp_1 = snakehead::to_str(snk_h_shorter_arg0);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_3::operator()(snakehead::Int n)
+str lambda_closure_3::operator()(Int n)
 {
     return "l";
 }
 
-snakehead::str lambda_closure_4::operator()(snakehead::Int n)
+str lambda_closure_4::operator()(Int n)
 {
-    SNK_DEF("<lambda>", 65, snakehead::str);  SNK_ROOTS(n, (snakehead::str) tmp_1);
+    SNK_DEF("<lambda>", 65, str);  SNK_ROOTS(n, (str) tmp_1);
 
     // L65: str(n * k), hexa]
-    snakehead::str tmp_1 = snakehead::to_str(n * k);
-            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
+    str tmp_1 = py::to_str(n * k);  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_5::operator()(Holder<snakehead::str>* h)
+str lambda_closure_5::operator()(Holder<str>* h)
 {
     return h->s + "!";
 }
 
-snakehead::bytes lambda_closure_6::operator()(Holder<snakehead::bytes>* h)
+bytes lambda_closure_6::operator()(Holder<bytes>* h)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), h);
+    SNK_ROOTS_IN(py::ctx(), h);
 
-    return h->s + snakehead::bytes_literal<"!">();
+    return h->s + py::bytes_literal<"!">();
 }
 
 // L51: def main() -> None:
@@ -203,145 +191,116 @@ void main()
     SNK_DEF("main", 51, void);
 
     std::int64_t k = 5;
-            SNK_ROOTS((snakehead::str) sub_1, (snakehead::str) sub_2, (snakehead::str) sub_3,
-                    (Adder*) adder_1, (snakehead::str) sub_4, (snakehead::str) sub_5,
-                    (std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>) f,
-                    (snakehead::str) sub_6, (snakehead::str) sub_7, (snakehead::str) opt_1,
-                    (snakehead::str) opt_2, (snakehead::str) opt_3, (snakehead::str) opt_4,
-                    (snakehead::str) opt_5, (Adder*) a, (snakehead::str) shown_1,
-                    (snakehead::str) shown_2,
-                    (
-                    snakehead::list<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                    snakehead::str>>) xs, (snakehead::list<snakehead::str>) snk_h_comp_66_10,
-                    (
-                    std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                    snakehead::str>) snk_h_v_x_66_10, (snakehead::str) put_1,
-                    (snakehead::str) put_2, (snakehead::bytes) put_4, (snakehead::bytes) put_5);
+            SNK_ROOTS((str) sub_1, (str) sub_2, (str) sub_3, (Adder*) adder_1, (str) sub_4,
+                    (str) sub_5, (std::variant<fn<str(Int)>, str>) f, (str) sub_6, (str) sub_7,
+                    (str) opt_1, (str) opt_2, (str) opt_3, (str) opt_4, (str) opt_5, (Adder*) a,
+                    (str) shown_1, (str) shown_2, (list<std::variant<fn<str(Int)>, str>>) xs,
+                    (list<str>) comp, (std::variant<fn<str(Int)>, str>) x, (str) put_1, (str) put_2,
+                    (bytes) put_4, (bytes) put_5);
     // L53: print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3),
     //         sub(str, 8))
-    snakehead::str sub_1 = ::snk::callable_unions::sub(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<1>, "x"}, 1);  SNK_KEEP(sub_1); SNK_CHECK_GC(53);
-    snakehead::str sub_2 = ::snk::callable_unions::sub(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, lambda_closure_0{k}}, 1);  SNK_KEEP(sub_2); SNK_CHECK(53);
-    snakehead::str sub_3 = ::snk::callable_unions::sub(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, ::snk::callable_unions::hexa}, 255);
+    str sub_1 = callable_unions::sub(std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "x"},
+            1);  SNK_KEEP(sub_1); SNK_CHECK_GC(53);
+    str sub_2 = callable_unions::sub(
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, lambda_closure_0{k}}, 1);
+            SNK_KEEP(sub_2); SNK_CHECK(53);
+    str sub_3 = callable_unions::sub(
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa}, 255);
             SNK_KEEP(sub_3); SNK_CHECK(53);
-    Adder* adder_1 = snakehead::init_rooted(snakehead::make<Adder>(), 4);
-            SNK_KEEP(adder_1); SNK_CHECK_GC(53);
-    snakehead::str sub_4 = ::snk::callable_unions::sub(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, snakehead::bind_method(adder_1, &Adder::text)}, 3);
+    Adder* adder_1 = py::init_rooted(py::make<Adder>(), 4);  SNK_KEEP(adder_1); SNK_CHECK_GC(53);
+    str sub_4 = callable_unions::sub(
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>,
+            py::bind_method(adder_1, &Adder::text)}, 3);
             SNK_KEEP(sub_4, adder_1); SNK_CHECK_GC(53);
-    snakehead::str sub_5 = ::snk::callable_unions::sub(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, lambda_closure_1{}}, 8);  SNK_KEEP(sub_5); SNK_CHECK(53);
-    snakehead::print(sub_1, sub_2, sub_3, sub_4, sub_5);
+    str sub_5 = callable_unions::sub(
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, lambda_closure_1{}}, 8);
+            SNK_KEEP(sub_5); SNK_CHECK(53);
+    py::print(sub_1, sub_2, sub_3, sub_4, sub_5);
             SNK_KEEP(sub_1, sub_2, sub_3, sub_4, sub_5); SNK_CHECK_GC(53);
-    std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> f =
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, ::snk::callable_unions::hexa};  SNK_KEEP(f);
+    std::variant<fn<str(Int)>, str> f =
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa};
+            SNK_KEEP(f);
     // L55: print(sub(f, 17))
-    snakehead::str sub_6 = ::snk::callable_unions::sub(f, 17);  SNK_KEEP(sub_6); SNK_CHECK(55);
-    snakehead::print(sub_6);  SNK_KEEP(sub_6); SNK_CHECK_GC(55);
-    f = std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<1>, "now"};  SNK_KEEP(f);
+    str sub_6 = callable_unions::sub(f, 17);  SNK_KEEP(sub_6); SNK_CHECK(55);
+    py::print(sub_6);  SNK_KEEP(sub_6); SNK_CHECK_GC(55);
+    f = std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "now"};  SNK_KEEP(f);
     // L57: print(sub(f, 17))
-    snakehead::str sub_7 = ::snk::callable_unions::sub(f, 17);  SNK_KEEP(sub_7); SNK_CHECK(57);
-    snakehead::print(sub_7);  SNK_KEEP(sub_7); SNK_CHECK_GC(57);
+    str sub_7 = callable_unions::sub(f, 17);  SNK_KEEP(sub_7); SNK_CHECK(57);
+    py::print(sub_7);  SNK_KEEP(sub_7); SNK_CHECK_GC(57);
     // L58: print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
-    snakehead::str opt_1 = ::snk::callable_unions::opt(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-            std::monostate>{std::in_place_index<2>});  SNK_KEEP(opt_1); SNK_CHECK(58);
-    snakehead::str opt_2 = ::snk::callable_unions::opt(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-            std::monostate>{std::in_place_index<1>, "s"});  SNK_KEEP(opt_2); SNK_CHECK(58);
-    snakehead::str opt_3 = ::snk::callable_unions::opt(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-            std::monostate>{std::in_place_index<0>, ::snk::callable_unions::hexa});
-            SNK_KEEP(opt_3); SNK_CHECK(58);
-    snakehead::str opt_4 = ::snk::callable_unions::opt(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-            std::monostate>{std::in_place_index<0>, lambda_closure_2{}});
-            SNK_KEEP(opt_4); SNK_CHECK(58);
-    snakehead::str opt_5 = ::snk::callable_unions::opt(
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-            std::monostate>{std::in_place_index<0>, lambda_closure_3{}});
-            SNK_KEEP(opt_5); SNK_CHECK(58);
-    snakehead::print(opt_1, opt_2, opt_3, opt_4, opt_5);
+    str opt_1 = callable_unions::opt(
+            std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<2>});
+            SNK_KEEP(opt_1); SNK_CHECK(58);
+    str opt_2 = callable_unions::opt(
+            std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<1>, "s"});
+            SNK_KEEP(opt_2); SNK_CHECK(58);
+    str opt_3 = callable_unions::opt(
+            std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<0>,
+            callable_unions::hexa});  SNK_KEEP(opt_3); SNK_CHECK(58);
+    str opt_4 = callable_unions::opt(
+            std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<0>,
+            lambda_closure_2{}});  SNK_KEEP(opt_4); SNK_CHECK(58);
+    str opt_5 = callable_unions::opt(
+            std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<0>,
+            lambda_closure_3{}});  SNK_KEEP(opt_5); SNK_CHECK(58);
+    py::print(opt_1, opt_2, opt_3, opt_4, opt_5);
             SNK_KEEP(opt_1, opt_2, opt_3, opt_4, opt_5); SNK_CHECK_GC(58);
-    Adder* a = snakehead::init_rooted(snakehead::make<Adder>(), 1);  SNK_KEEP(a); SNK_CHECK_GC(59);
+    Adder* a = py::init_rooted(py::make<Adder>(), 1);  SNK_KEEP(a); SNK_CHECK_GC(59);
     // L60: print(a.shown(10))
-    snakehead::str shown_1 = a->shown(10);  SNK_KEEP(shown_1); SNK_CHECK(60);
-    snakehead::print(shown_1);  SNK_KEEP(shown_1); SNK_CHECK_GC(60);
-    a->show =
-            snakehead::stored<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-            snakehead::str>>(a,
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<1>, "text"});
+    str shown_1 = a->shown(10);  SNK_KEEP(shown_1); SNK_CHECK(60);
+    py::print(shown_1);  SNK_KEEP(shown_1); SNK_CHECK_GC(60);
+    a->show = py::stored<std::variant<fn<str(Int)>, str>>(a,
+            std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "text"});
     // L62: print(a.shown(10))
-    snakehead::str shown_2 = a->shown(10);  SNK_KEEP(shown_2); SNK_CHECK(62);
-    snakehead::print(shown_2);  SNK_KEEP(shown_2); SNK_CHECK_GC(62);
-    a->show =
-            snakehead::stored<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-            snakehead::str>>(a,
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, snakehead::bind_method(a, &Adder::text)});
+    str shown_2 = a->shown(10);  SNK_KEEP(shown_2); SNK_CHECK(62);
+    py::print(shown_2);  SNK_KEEP(shown_2); SNK_CHECK_GC(62);
+    a->show = py::stored<std::variant<fn<str(Int)>, str>>(a,
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>,
+            py::bind_method(a, &Adder::text)});
             SNK_KEEP(a); SNK_DROP(adder_1, f, opt_1, opt_2, opt_3, opt_4, opt_5, shown_1);
             SNK_DROP(shown_2, sub_1, sub_2, sub_3, sub_4, sub_5, sub_6, sub_7); SNK_GC();
     // L64: print(a.shown(10))
-    snakehead::str shown_3 = a->shown(10);  SNK_CHECK(64);
-    snakehead::print(shown_3);  SNK_CHECK_GC(64);
+    str shown_3 = a->shown(10);  SNK_CHECK(64);
+    py::print(shown_3);  SNK_CHECK_GC(64);
     // L65: xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
-    std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> tmp_1 =
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, lambda_closure_4{k}};
-    snakehead::list<std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>> xs{
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<1>, "a"}, tmp_1,
-            std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str>{
-            std::in_place_index<0>, ::snk::callable_unions::hexa}};  SNK_KEEP(xs);
+    std::variant<fn<str(Int)>, str> tmp_1 =
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, lambda_closure_4{k}};
+    list<std::variant<fn<str(Int)>, str>> xs{
+            std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "a"}, tmp_1,
+            std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa}};
+            SNK_KEEP(xs);
     // L66: print([sub(x, 6) for x in xs])
-    snakehead::list<snakehead::str> snk_h_comp_66_10;  SNK_KEEP(snk_h_comp_66_10);
-    for (std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> snk_h_v_x_66_10
-            : xs) {  SNK_KEEP(snk_h_v_x_66_10); SNK_GC_POLL(66);
+    list<str> comp;  SNK_KEEP(comp);
+    for (std::variant<fn<str(Int)>, str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(66);
         // L66: [sub(x, 6) for x in xs])
-        snakehead::str sub_8 = ::snk::callable_unions::sub(snk_h_v_x_66_10, 6);  SNK_CHECK(66);
-        snk_h_comp_66_10.append(sub_8);
+        str sub_8 = callable_unions::sub(x, 6);  SNK_CHECK(66);
+        comp.append(sub_8);
     }
             SNK_DROP(xs);
-    snakehead::print(snk_h_comp_66_10);
-            SNK_KEEP(snk_h_comp_66_10); SNK_DROP(snk_h_comp_66_10); SNK_CHECK_GC(66);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(66);
     // L67: print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"),
     //         Holder("a").put(twice))
-    snakehead::str put_1 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-            "a")->put(
-            std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{
-            std::in_place_index<1>, "b"});  SNK_KEEP(put_1); SNK_CHECK(67);
-    snakehead::str put_2 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-            "a")->put(
-            std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{
-            std::in_place_index<0>, lambda_closure_5{}});  SNK_KEEP(put_2); SNK_CHECK(67);
-    snakehead::str put_3 = snakehead::init(snakehead::make<Holder<snakehead::str>>(),
-            "a")->put(
-            std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>, snakehead::str>{
-            std::in_place_index<0>, ::snk::callable_unions::twice});  SNK_CHECK(67);
-    snakehead::print(put_1, put_2, put_3);
+    str put_1 = py::init(py::make<Holder<str>>(),
+            "a")->put(std::variant<fn<str(Holder<str>*)>, str>{std::in_place_index<1>, "b"});
+            SNK_KEEP(put_1); SNK_CHECK(67);
+    str put_2 = py::init(py::make<Holder<str>>(),
+            "a")->put(std::variant<fn<str(Holder<str>*)>, str>{std::in_place_index<0>,
+            lambda_closure_5{}});  SNK_KEEP(put_2); SNK_CHECK(67);
+    str put_3 = py::init(py::make<Holder<str>>(),
+            "a")->put(std::variant<fn<str(Holder<str>*)>, str>{std::in_place_index<0>,
+            callable_unions::twice});  SNK_CHECK(67);
+    py::print(put_1, put_2, put_3);
             SNK_KEEP(put_1, put_2); SNK_DROP(put_1, put_2); SNK_CHECK_GC(67);
     // L68: print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-    snakehead::bytes put_4 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-            snakehead::bytes_literal<"a">())->put(
-            std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-            snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"b">()});
-            SNK_KEEP(put_4); SNK_CHECK_GC(68);
-    snakehead::bytes put_5 = snakehead::init(snakehead::make<Holder<snakehead::bytes>>(),
-            snakehead::bytes_literal<"a">())->put(
-            std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-            snakehead::bytes>{std::in_place_index<0>, lambda_closure_6{}});
-            SNK_KEEP(put_5); SNK_DROP(a); SNK_CHECK_GC(68);
-    snakehead::print(put_4, put_5);  SNK_KEEP(put_4, put_5); SNK_DROP(put_4, put_5); SNK_GC();
+    bytes put_4 = py::init(py::make<Holder<bytes>>(),
+            py::bytes_literal<"a">())->put(
+            std::variant<fn<bytes(Holder<bytes>*)>, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"b">()});  SNK_KEEP(put_4); SNK_CHECK_GC(68);
+    bytes put_5 = py::init(py::make<Holder<bytes>>(),
+            py::bytes_literal<"a">())->put(
+            std::variant<fn<bytes(Holder<bytes>*)>, bytes>{std::in_place_index<0>,
+            lambda_closure_6{}});  SNK_KEEP(put_5); SNK_DROP(a); SNK_CHECK_GC(68);
+    py::print(put_4, put_5);  SNK_KEEP(put_4, put_5); SNK_DROP(put_4, put_5); SNK_GC();
 }
 
 // callable_unions.py's top, which the initialisation runs.
@@ -349,21 +308,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::callable_unions::main();  SNK_CHECK_GC(71);
+    callable_unions::main();  SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (callable_unions.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -372,37 +331,37 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::callable_unions::snk_h_init();  SNK_CHECK(71);
+    callable_unions::snk_h_init();  SNK_CHECK(71);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Adder::trace_fields(snakehead::Tracer& t) const
+void Adder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->by);
-    snakehead::trace(t, this->show);
+    py::trace(t, this->by);
+    py::trace(t, this->show);
 }
 
 SNK_CLASS_TABLES(Adder, "Adder", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::callable_unions

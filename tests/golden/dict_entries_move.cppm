@@ -16,47 +16,50 @@ export module dict_entries_move;
 
 import snakehead;
 
+namespace snk::dict_entries_move {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+}  // namespace snk::dict_entries_move
+
 export namespace snk::dict_entries_move {
 
-inline constexpr const char* snk_file_ = "dict_entries_move.py";
-
-inline snakehead::Int size{};
+inline Int size{};
 inline bool snk_h_set_size{};
-inline snakehead::Int times{};
+inline Int times{};
 inline bool snk_h_set_times{};
-inline snakehead::dict<snakehead::Int, snakehead::Int> base =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int i{};
+inline dict<Int, Int> base = dict<Int, Int>::of_object(nullptr);
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::dict<snakehead::Int, snakehead::Int> one =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int _{};
+inline dict<Int, Int> one = dict<Int, Int>::of_object(nullptr);
+inline Int _{};
 inline bool snk_h_set_Zu{};
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::Int a{};
-inline snakehead::Int b{};
+inline Int a{};
+inline Int b{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 
 // L5: def churn(d: dict[int, int], n: int) -> None:
-void churn(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int n);
+void churn(dict<Int, Int> d, Int n);
 
 // L19: def again(d: dict[str, int], times: int) -> None:
-void again(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::Int times);
+void again(dict<str, Int> d, Int times);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, size);
-    snakehead::trace(snk_h_tracer, times);
-    snakehead::trace(snk_h_tracer, base);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, one);
-    snakehead::trace(snk_h_tracer, _);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, size);
+    py::trace(tracer, times);
+    py::trace(tracer, base);
+    py::trace(tracer, i);
+    py::trace(tracer, one);
+    py::trace(tracer, _);
+    py::trace(tracer, k);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
 }
 
 // dict_entries_move.py's top, which the initialisation runs.

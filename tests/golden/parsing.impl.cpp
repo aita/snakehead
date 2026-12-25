@@ -17,20 +17,24 @@ import snakehead;
 
 namespace snk::parsing {
 
+using py::none;
+
+constexpr const char* snk_file_ = "parsing.py";
+
 // L8: def __init__(self, v: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int v)
+SNK_SMALL void Box::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
-Box* biggest(snakehead::list<Box*> boxes)
+Box* biggest(list<Box*> boxes)
 {
     SNK_DEF("biggest", 12, Box*);
 
     Box* best = nullptr;
     for (Box* b : boxes) {  SNK_POLL(14);
-        if (best == snakehead::none || b->v > best->v) {
+        if (best == none || b->v > best->v) {
             best = b;
         }
     }
@@ -38,17 +42,16 @@ Box* biggest(snakehead::list<Box*> boxes)
 }
 
 // L20: def describe(b: Box | None) -> str:
-SNK_SMALL snakehead::str describe(Box* b)
+SNK_SMALL str describe(Box* b)
 {
-    SNK_DEF("describe", 20, snakehead::str);
+    SNK_DEF("describe", 20, str);
 
-    if (b == snakehead::none || b->v < 0) {
+    if (b == none || b->v < 0) {
         return "none or negative";
     }
-            SNK_ROOTS(b, (snakehead::str) value_1);
+            SNK_ROOTS(b, (str) value_1);
     // L23: return "box " + str(b.v)
-    snakehead::str value_1 = snakehead::format("box ", b->v);
-            SNK_KEEP(value_1); SNK_DROP(b); SNK_CHECK_GC(23);
+    str value_1 = py::format("box ", b->v);  SNK_KEEP(value_1); SNK_DROP(b); SNK_CHECK_GC(23);
     return value_1;
 }
 
@@ -56,19 +59,16 @@ SNK_SMALL snakehead::str describe(Box* b)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((snakehead::stack<Box>) box_obj, (snakehead::str) s,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) s_item_1,
-            (snakehead::str) snk_u, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::str) s_item_2, (snakehead::str) snk_u_1, (snakehead::str) describe_1,
-            (snakehead::str) describe_2, (snakehead::str) describe_3,
-            (snakehead::list<snakehead::str>) words, (snakehead::Int) tmp_3, (snakehead::Int) tmp_4,
-            (snakehead::Int) tmp_5);
+    SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (py::shadow::ErasedWide) held, (str) s_item_1,
+            (str) snk_u, (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1,
+            (str) describe_1, (str) describe_2, (str) describe_3, (list<str>) words, (Int) tmp_3,
+            (Int) tmp_4, (Int) tmp_5);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    snakehead::str s;  SNK_KEEP(s);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    str s;  SNK_KEEP(s);
     {
-        auto&& snk_held_1 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "42",
                 " -7 ",
                 "+3",
@@ -80,59 +80,54 @@ void main()
                 "-9223372036854775808",
                 "\t5\n",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_1);
-        for (snakehead::str s_item_1 : snk_held_1) {  SNK_KEEP(s_item_1); SNK_GC();
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(27);
             // L28: print(repr(s), int(s))
-            snakehead::str snk_u = snakehead::repr(s);  SNK_KEEP(snk_u, s);
-            snakehead::Int tmp_1 = snakehead::parse_int(s);  SNK_KEEP(s); SNK_CHECK(28);
-            snakehead::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(28);
+            str snk_u = py::repr(s);  SNK_KEEP(snk_u, s);
+            Int tmp_1 = py::parse_int(s);  SNK_KEEP(s); SNK_CHECK(28);
+            py::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(28);
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"1.5", " -2e3 ", "1_0.2_5", "inf",
-                "-Infinity", ".5", "5."};  SNK_KEEP(snk_held_2);
-        for (snakehead::str s_item_2 : snk_held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        auto&& held_2 = list<str>{"1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."};
+                SNK_KEEP(held_2);
+        for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(29);
             // L30: print(repr(s), float(s))
-            snakehead::str snk_u_1 = snakehead::repr(s);  SNK_KEEP(snk_u_1, s);
-            double tmp_2 = snakehead::parse_float(s);  SNK_KEEP(s); SNK_CHECK(30);
-            snakehead::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(30);
+            str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1, s);
+            double tmp_2 = py::parse_float(s);  SNK_KEEP(s); SNK_CHECK(30);
+            py::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(30);
         }
     }
             SNK_DROP(s);
-    Box* b = ::snk::parsing::biggest(
-            snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
-            snakehead::init(snakehead::make<Box>(), 9),
-            snakehead::init(snakehead::make<Box>(), 4)});  SNK_CHECK(31);
+    Box* b =
+            parsing::biggest(list<Box*>{py::init(py::make<Box>(), 3), py::init(py::make<Box>(), 9),
+            py::init(py::make<Box>(), 4)});  SNK_CHECK(31);
     // L32: print(describe(b), describe(None), describe(Box(-1)))
-    snakehead::str describe_1 = ::snk::parsing::describe(b);
-            SNK_KEEP(describe_1); SNK_CHECK_GC(32);
-    snakehead::str describe_2 = ::snk::parsing::describe(nullptr);
-            SNK_KEEP(describe_2); SNK_CHECK(32);
-    snakehead::str describe_3 = ::snk::parsing::describe(snakehead::init(box_obj.make(), -1));
+    str describe_1 = parsing::describe(b);  SNK_KEEP(describe_1); SNK_CHECK_GC(32);
+    str describe_2 = parsing::describe(nullptr);  SNK_KEEP(describe_2); SNK_CHECK(32);
+    str describe_3 = parsing::describe(py::init(box_obj.make(), -1));
             SNK_KEEP(describe_3); SNK_CHECK_GC(32);
-    snakehead::print(describe_1, describe_2, describe_3);
+    py::print(describe_1, describe_2, describe_3);
             SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(32);
-    snakehead::list<snakehead::str> words{"12", "x", "34"};  SNK_KEEP(words);
+    list<str> words{"12", "x", "34"};  SNK_KEEP(words);
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-    snakehead::Int tmp_3 = snakehead::parse_int(words.unchecked(0));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
-    snakehead::Int tmp_4 = snakehead::parse_int(words.unchecked(2));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    snakehead::str item_1{};
-    SNK_REQUIRE(words.item(snakehead::len(snakehead::sys::argv), item_1), 34);  SNK_DROP(words);
-    snakehead::Int tmp_5 = snakehead::parse_int(item_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
-    snakehead::print(tmp_3 + tmp_4, tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
+    Int tmp_3 = py::parse_int(words.unchecked(0));  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    Int tmp_4 = py::parse_int(words.unchecked(2));  SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
+    str item_1{};
+    SNK_REQUIRE(words.item(py::len(py::sys::argv), item_1), 34);  SNK_DROP(words);
+    Int tmp_5 = py::parse_int(item_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
+    py::print(tmp_3 + tmp_4, tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

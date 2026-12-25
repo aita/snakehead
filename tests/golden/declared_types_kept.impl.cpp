@@ -18,345 +18,282 @@ import snakehead;
 
 namespace snk::declared_types_kept {
 
+using py::operator*;
+
+constexpr const char* snk_file_ = "declared_types_kept.py";
+
 // L5: def __init__(self, w: int, h: int) -> None:
-void Grid::init_(snakehead::Int w, snakehead::Int h)
+void Grid::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 5, void);
 
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_6_37;
+    list<list<Int>> comp;
     // L6: [[] for _ in range(h)]
-    snakehead::Int snk_h_v_ZuZu6_37_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_ZuZu6_37_to_1 = h;
-    std::int64_t snk_h_v_ZuZu6_37_a_1 = 0;
-    std::int64_t snk_h_v_ZuZu6_37_b_1 = 0;
-    bool snk_h_v_ZuZu6_37_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_ZuZu6_37_from_1, snk_h_v_ZuZu6_37_to_1, 1, snk_h_v_ZuZu6_37_a_1,
-            snk_h_v_ZuZu6_37_b_1, nullptr, &snk_h_v_ZuZu6_37_cut_1);
-            SNK_ROOTS(this, w, snk_h_comp_6_37, snk_h_v_ZuZu6_37_from_1, snk_h_v_ZuZu6_37_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_ZuZu6_37_range_1,
-                    (snakehead::Int) snk_h_v_ZuZu6_37_big_1);
-    if (snk_h_v_ZuZu6_37_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_ZuZu6_37_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_ZuZu6_37_from_1, snk_h_v_ZuZu6_37_to_1, 1);
-                SNK_KEEP(snk_h_v_ZuZu6_37_range_1, snk_h_v_ZuZu6_37_from_1, snk_h_v_ZuZu6_37_to_1);
-                SNK_GC();
-        snakehead::Int snk_h_v_ZuZu6_37_big_1;  SNK_KEEP(snk_h_v_ZuZu6_37_big_1);
-        for (; snk_h_v_ZuZu6_37_range_1.next(snk_h_v_ZuZu6_37_big_1); ) {
-                    SNK_KEEP(snk_h_v_ZuZu6_37_big_1); SNK_KEEP_MOVED(snk_h_v_ZuZu6_37_range_1);
-                    SNK_GC_POLL(6);
-            snk_h_comp_6_37.append(snakehead::list<snakehead::Int>());
+    Int ZuZu6_37_from_1 = Int(0);
+    Int ZuZu6_37_to_1 = h;
+    std::int64_t ZuZu6_37_a_1 = 0;
+    std::int64_t ZuZu6_37_b_1 = 0;
+    bool ZuZu6_37_cut_1 = false;
+    py::range_bounds(ZuZu6_37_from_1, ZuZu6_37_to_1, 1, ZuZu6_37_a_1, ZuZu6_37_b_1, nullptr,
+            &ZuZu6_37_cut_1);
+            SNK_ROOTS(this, w, comp, ZuZu6_37_from_1, ZuZu6_37_to_1,
+                    (py::RangeLoop<true>) ZuZu6_37_range_1, (Int) ZuZu6_37_big_1);
+    if (ZuZu6_37_cut_1) {
+        py::RangeLoop<true> ZuZu6_37_range_1 =
+                py::RangeLoop<true>(ZuZu6_37_from_1, ZuZu6_37_to_1, 1);
+                SNK_KEEP(ZuZu6_37_range_1, ZuZu6_37_from_1, ZuZu6_37_to_1); SNK_GC();
+        Int ZuZu6_37_big_1;  SNK_KEEP(ZuZu6_37_big_1);
+        for (; ZuZu6_37_range_1.next(ZuZu6_37_big_1); ) {
+                    SNK_KEEP(ZuZu6_37_big_1); SNK_KEEP_MOVED(ZuZu6_37_range_1); SNK_GC_POLL(6);
+            comp.append(list<Int>());
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_ZuZu6_37 = snk_h_v_ZuZu6_37_a_1;
-                snk_h_v_ZuZu6_37 < snk_h_v_ZuZu6_37_b_1; ) {  SNK_GC_POLL(6);
-            const std::int64_t snk_h_v_ZuZu6_37_end_1 =
-                    snakehead::range_block_end(snk_h_v_ZuZu6_37, snk_h_v_ZuZu6_37_b_1, 1);
-            for (; snk_h_v_ZuZu6_37 < snk_h_v_ZuZu6_37_end_1; snk_h_v_ZuZu6_37++) {  SNK_GC();
-                snk_h_comp_6_37.append(snakehead::list<snakehead::Int>());
+        for (std::int64_t ZuZu6_37 = ZuZu6_37_a_1; ZuZu6_37 < ZuZu6_37_b_1; ) {  SNK_GC_POLL(6);
+            const std::int64_t ZuZu6_37_end_1 = py::range_block_end(ZuZu6_37, ZuZu6_37_b_1, 1);
+            for (; ZuZu6_37 < ZuZu6_37_end_1; ZuZu6_37++) {  SNK_GC();
+                comp.append(list<Int>());
             }
         }
     }
-    rows = snakehead::stored<snakehead::list<snakehead::list<snakehead::Int>>>(this,
-            snk_h_comp_6_37);  SNK_DROP(snk_h_comp_6_37);
-    by = snakehead::stored<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>(this,
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>());  SNK_GC();
-    fs = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>());  SNK_GC();
-    opt = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
-    sets = snakehead::stored<snakehead::list<snakehead::set<snakehead::Int>>>(this,
-            snakehead::list<snakehead::set<snakehead::Int>>());  SNK_GC();
-    this->w = snakehead::stored<snakehead::Int>(this, w);
+    this->rows = py::stored<list<list<Int>>>(this, comp);  SNK_DROP(comp);
+    this->by = py::stored<dict<str, list<Int>>>(this, dict<str, list<Int>>());  SNK_GC();
+    this->fs = py::stored<list<double>>(this, list<double>());  SNK_GC();
+    this->opt = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::nothing});
+    this->sets = py::stored<list<set<Int>>>(this, list<set<Int>>());  SNK_GC();
+    this->w = py::stored<Int>(this, w);
 }
 
 // L13: def reset(self, n: int) -> None:
-void Grid::reset(snakehead::Int n)
+void Grid::reset(Int n)
 {
     SNK_DEF("reset", 13, void);
 
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_14_20;
+    list<list<Int>> comp;
     // L14: [[] for _ in range(n)]
-    snakehead::Int snk_h_v_ZuZu14_20_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_ZuZu14_20_to_1 = n;
-    std::int64_t snk_h_v_ZuZu14_20_a_1 = 0;
-    std::int64_t snk_h_v_ZuZu14_20_b_1 = 0;
-    bool snk_h_v_ZuZu14_20_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_ZuZu14_20_from_1, snk_h_v_ZuZu14_20_to_1, 1,
-            snk_h_v_ZuZu14_20_a_1, snk_h_v_ZuZu14_20_b_1, nullptr, &snk_h_v_ZuZu14_20_cut_1);
-            SNK_ROOTS(this, n, snk_h_comp_14_20, snk_h_v_ZuZu14_20_from_1, snk_h_v_ZuZu14_20_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_ZuZu14_20_range_1,
-                    (snakehead::Int) snk_h_v_ZuZu14_20_big_1,
-                    (
-                    snakehead::dict<snakehead::str,
-                    snakehead::list<snakehead::Int>>) snk_h_comp_15_18,
-                    (snakehead::Int) snk_h_v_i_15_18_from_1, (snakehead::Int) snk_h_v_i_15_18_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_15_18_range_1,
-                    (snakehead::Int) snk_h_v_i_15_18_big_1, (snakehead::str) tmp_1,
-                    (snakehead::list<double>) snk_h_comp_16_18,
-                    (snakehead::Int) snk_h_v_i_16_18_from_1, (snakehead::Int) snk_h_v_i_16_18_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_16_18_range_1,
-                    (snakehead::Int) snk_h_v_i_16_18_big_1,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_17_19,
-                    (snakehead::Int) snk_h_v_i_17_19_from_1, (snakehead::Int) snk_h_v_i_17_19_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_17_19_range_1,
-                    (snakehead::Int) snk_h_v_i_17_19_big_1,
-                    (snakehead::list<snakehead::set<snakehead::Int>>) snk_h_comp_18_20,
-                    (snakehead::Int) snk_h_v_ZuZu18_20_from_1,
-                    (snakehead::Int) snk_h_v_ZuZu18_20_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_ZuZu18_20_range_1,
-                    (snakehead::Int) snk_h_v_ZuZu18_20_big_1);
-    if (snk_h_v_ZuZu14_20_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_ZuZu14_20_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_ZuZu14_20_from_1, snk_h_v_ZuZu14_20_to_1, 1);
-                SNK_KEEP(snk_h_v_ZuZu14_20_range_1, snk_h_v_ZuZu14_20_from_1);
-                SNK_KEEP(snk_h_v_ZuZu14_20_to_1); SNK_GC();
-        snakehead::Int snk_h_v_ZuZu14_20_big_1;  SNK_KEEP(snk_h_v_ZuZu14_20_big_1);
-        for (; snk_h_v_ZuZu14_20_range_1.next(snk_h_v_ZuZu14_20_big_1); ) {
-                    SNK_KEEP(snk_h_v_ZuZu14_20_big_1); SNK_KEEP_MOVED(snk_h_v_ZuZu14_20_range_1);
+    Int ZuZu14_20_from_1 = Int(0);
+    Int ZuZu14_20_to_1 = n;
+    std::int64_t ZuZu14_20_a_1 = 0;
+    std::int64_t ZuZu14_20_b_1 = 0;
+    bool ZuZu14_20_cut_1 = false;
+    py::range_bounds(ZuZu14_20_from_1, ZuZu14_20_to_1, 1, ZuZu14_20_a_1, ZuZu14_20_b_1, nullptr,
+            &ZuZu14_20_cut_1);
+            SNK_ROOTS(this, n, comp, ZuZu14_20_from_1, ZuZu14_20_to_1,
+                    (py::RangeLoop<true>) ZuZu14_20_range_1, (Int) ZuZu14_20_big_1,
+                    (dict<str, list<Int>>) comp_2, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
+                    (list<double>) comp_3, (Int) i_from_1_2, (Int) i_to_1_2,
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) comp_4,
+                    (Int) i_from_1_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
+                    (Int) i_big_1_3, (list<set<Int>>) comp_5, (Int) ZuZu18_20_from_1,
+                    (Int) ZuZu18_20_to_1, (py::RangeLoop<true>) ZuZu18_20_range_1,
+                    (Int) ZuZu18_20_big_1);
+    if (ZuZu14_20_cut_1) {
+        py::RangeLoop<true> ZuZu14_20_range_1 =
+                py::RangeLoop<true>(ZuZu14_20_from_1, ZuZu14_20_to_1, 1);
+                SNK_KEEP(ZuZu14_20_range_1, ZuZu14_20_from_1, ZuZu14_20_to_1); SNK_GC();
+        Int ZuZu14_20_big_1;  SNK_KEEP(ZuZu14_20_big_1);
+        for (; ZuZu14_20_range_1.next(ZuZu14_20_big_1); ) {
+                    SNK_KEEP(ZuZu14_20_big_1); SNK_KEEP_MOVED(ZuZu14_20_range_1); SNK_GC_POLL(14);
+            comp.append(list<Int>());
+        }
+                SNK_GC();
+    } else {
+        for (std::int64_t ZuZu14_20 = ZuZu14_20_a_1; ZuZu14_20 < ZuZu14_20_b_1; ) {
                     SNK_GC_POLL(14);
-            snk_h_comp_14_20.append(snakehead::list<snakehead::Int>());
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t snk_h_v_ZuZu14_20 = snk_h_v_ZuZu14_20_a_1;
-                snk_h_v_ZuZu14_20 < snk_h_v_ZuZu14_20_b_1; ) {  SNK_GC_POLL(14);
-            const std::int64_t snk_h_v_ZuZu14_20_end_1 =
-                    snakehead::range_block_end(snk_h_v_ZuZu14_20, snk_h_v_ZuZu14_20_b_1, 1);
-            for (; snk_h_v_ZuZu14_20 < snk_h_v_ZuZu14_20_end_1; snk_h_v_ZuZu14_20++) {  SNK_GC();
-                snk_h_comp_14_20.append(snakehead::list<snakehead::Int>());
+            const std::int64_t ZuZu14_20_end_1 = py::range_block_end(ZuZu14_20, ZuZu14_20_b_1, 1);
+            for (; ZuZu14_20 < ZuZu14_20_end_1; ZuZu14_20++) {  SNK_GC();
+                comp.append(list<Int>());
             }
         }
     }
-    rows = snakehead::stored<snakehead::list<snakehead::list<snakehead::Int>>>(this,
-            snk_h_comp_14_20);  SNK_DROP(snk_h_comp_14_20);
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_comp_15_18;
-            SNK_KEEP(snk_h_comp_15_18);
+    this->rows = py::stored<list<list<Int>>>(this, comp);  SNK_DROP(comp);
+    dict<str, list<Int>> comp_2;  SNK_KEEP(comp_2);
     // L15: {str(i): [] for i in range(n)}
-    snakehead::Int snk_h_v_i_15_18_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_15_18_from_1);
-    snakehead::Int snk_h_v_i_15_18_to_1 = n;  SNK_KEEP(snk_h_v_i_15_18_to_1);
-    std::int64_t snk_h_v_i_15_18_a_1 = 0;
-    std::int64_t snk_h_v_i_15_18_b_1 = 0;
-    bool snk_h_v_i_15_18_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_15_18_from_1, snk_h_v_i_15_18_to_1, 1, snk_h_v_i_15_18_a_1,
-            snk_h_v_i_15_18_b_1, nullptr, &snk_h_v_i_15_18_cut_1);
-            SNK_KEEP(snk_h_v_i_15_18_from_1, snk_h_v_i_15_18_to_1);
-    if (snk_h_v_i_15_18_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_15_18_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_15_18_from_1, snk_h_v_i_15_18_to_1, 1);
-                SNK_KEEP(snk_h_v_i_15_18_range_1, snk_h_v_i_15_18_from_1, snk_h_v_i_15_18_to_1);
-                SNK_GC();
-        snakehead::Int snk_h_v_i_15_18_big_1;  SNK_KEEP(snk_h_v_i_15_18_big_1);
-        for (; snk_h_v_i_15_18_range_1.next(snk_h_v_i_15_18_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_15_18_big_1); SNK_KEEP_MOVED(snk_h_v_i_15_18_range_1);
-                    SNK_GC_POLL(15);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             // L15: {str(i): [] for i in range(n)}
-            snakehead::str tmp_1 = snakehead::to_str(snk_h_v_i_15_18_big_1);
-                    SNK_KEEP(tmp_1, snk_h_v_i_15_18_big_1); SNK_CHECK(15);
-            snk_h_comp_15_18.set(tmp_1, snakehead::list<snakehead::Int>());  SNK_DROP(tmp_1);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(15);
+            comp_2.set(tmp_1, list<Int>());  SNK_DROP(tmp_1);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_i_15_18 = snk_h_v_i_15_18_a_1;
-                snk_h_v_i_15_18 < snk_h_v_i_15_18_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t snk_h_v_i_15_18_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_15_18, snk_h_v_i_15_18_b_1, 1);
-            for (; snk_h_v_i_15_18 < snk_h_v_i_15_18_end_1; snk_h_v_i_15_18++) {  SNK_GC();
-                snk_h_comp_15_18.set(snakehead::to_str(snakehead::Int(snk_h_v_i_15_18)),
-                        snakehead::list<snakehead::Int>());
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
+                comp_2.set(py::to_str(Int(i)), list<Int>());
             }
         }
     }
-    by = snakehead::stored<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>(this,
-            snk_h_comp_15_18);  SNK_DROP(snk_h_comp_15_18);
-    snakehead::list<double> snk_h_comp_16_18;  SNK_KEEP(snk_h_comp_16_18);
+    this->by = py::stored<dict<str, list<Int>>>(this, comp_2);  SNK_DROP(comp_2);
+    list<double> comp_3;  SNK_KEEP(comp_3);
     // L16: [i * 0.5 for i in range(n)]
-    snakehead::Int snk_h_v_i_16_18_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_16_18_from_1);
-    snakehead::Int snk_h_v_i_16_18_to_1 = n;  SNK_KEEP(snk_h_v_i_16_18_to_1);
-    std::int64_t snk_h_v_i_16_18_a_1 = 0;
-    std::int64_t snk_h_v_i_16_18_b_1 = 0;
-    bool snk_h_v_i_16_18_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_16_18_from_1, snk_h_v_i_16_18_to_1, 1, snk_h_v_i_16_18_a_1,
-            snk_h_v_i_16_18_b_1, nullptr, &snk_h_v_i_16_18_cut_1);
-            SNK_KEEP(snk_h_v_i_16_18_from_1, snk_h_v_i_16_18_to_1);
-    if (snk_h_v_i_16_18_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_16_18_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_16_18_from_1, snk_h_v_i_16_18_to_1, 1);
-                SNK_KEEP(snk_h_v_i_16_18_range_1, snk_h_v_i_16_18_from_1, snk_h_v_i_16_18_to_1);
-                SNK_GC();
-        snakehead::Int snk_h_v_i_16_18_big_1;  SNK_KEEP(snk_h_v_i_16_18_big_1);
-        for (; snk_h_v_i_16_18_range_1.next(snk_h_v_i_16_18_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_16_18_big_1); SNK_KEEP_MOVED(snk_h_v_i_16_18_range_1);
-                    SNK_GC_POLL(16);
+    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+    std::int64_t i_a_1_2 = 0;
+    std::int64_t i_b_1_2 = 0;
+    bool i_cut_1_2 = false;
+    py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
+            SNK_KEEP(i_from_1_2, i_to_1_2);
+    if (i_cut_1_2) {
+        py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
+                SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2); SNK_GC();
+        Int i_big_1_2;  SNK_KEEP(i_big_1_2);
+        for (; i_range_1_2.next(i_big_1_2); ) {
+                    SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(16);
             // L16: [i * 0.5 for i in range(n)]
             double value_1{};
-            SNK_REQUIRE(snakehead::to_float(snk_h_v_i_16_18_big_1, value_1), 16);
-            snk_h_comp_16_18.append(value_1 * 0.5);
+            SNK_REQUIRE(py::to_float(i_big_1_2, value_1), 16);
+            comp_3.append(value_1 * 0.5);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_i_16_18 = snk_h_v_i_16_18_a_1;
-                snk_h_v_i_16_18 < snk_h_v_i_16_18_b_1; ) {  SNK_GC_POLL(16);
-            const std::int64_t snk_h_v_i_16_18_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_16_18, snk_h_v_i_16_18_b_1, 1);
-            for (; snk_h_v_i_16_18 < snk_h_v_i_16_18_end_1; snk_h_v_i_16_18++) {  SNK_GC();
-                snk_h_comp_16_18.append(static_cast<double>(snk_h_v_i_16_18) * 0.5);
+        for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {  SNK_GC_POLL(16);
+            const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
+            for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                comp_3.append(static_cast<double>(i_2) * 0.5);
             }
         }
     }
-    fs = snakehead::stored<snakehead::list<double>>(this, snk_h_comp_16_18);
-            SNK_DROP(snk_h_comp_16_18);
-    snakehead::list<snakehead::Int> snk_h_comp_17_19;  SNK_KEEP(snk_h_comp_17_19);
+    this->fs = py::stored<list<double>>(this, comp_3);  SNK_DROP(comp_3);
+    list<Int> comp_4;  SNK_KEEP(comp_4);
     // L17: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_17_19_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_17_19_from_1);
-    snakehead::Int snk_h_v_i_17_19_to_1 = n;  SNK_KEEP(snk_h_v_i_17_19_to_1);
-    std::int64_t snk_h_v_i_17_19_a_1 = 0;
-    std::int64_t snk_h_v_i_17_19_b_1 = 0;
-    bool snk_h_v_i_17_19_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_17_19_from_1, snk_h_v_i_17_19_to_1, 1, snk_h_v_i_17_19_a_1,
-            snk_h_v_i_17_19_b_1, nullptr, &snk_h_v_i_17_19_cut_1);
-            SNK_KEEP(snk_h_v_i_17_19_from_1, snk_h_v_i_17_19_to_1);
-    if (snk_h_v_i_17_19_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_17_19_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_17_19_from_1, snk_h_v_i_17_19_to_1, 1);
-                SNK_KEEP(snk_h_v_i_17_19_range_1, snk_h_v_i_17_19_from_1, snk_h_v_i_17_19_to_1);
-                SNK_GC();
-        snakehead::Int snk_h_v_i_17_19_big_1;  SNK_KEEP(snk_h_v_i_17_19_big_1);
-        for (; snk_h_v_i_17_19_range_1.next(snk_h_v_i_17_19_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_17_19_big_1); SNK_KEEP_MOVED(snk_h_v_i_17_19_range_1);
-                    SNK_GC_POLL(17);
-            snk_h_comp_17_19.append(snk_h_v_i_17_19_big_1);
+    Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
+    Int i_to_1_3 = n;  SNK_KEEP(i_to_1_3);
+    std::int64_t i_a_1_3 = 0;
+    std::int64_t i_b_1_3 = 0;
+    bool i_cut_1_3 = false;
+    py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
+            SNK_KEEP(i_from_1_3, i_to_1_3);
+    if (i_cut_1_3) {
+        py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
+                SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3); SNK_GC();
+        Int i_big_1_3;  SNK_KEEP(i_big_1_3);
+        for (; i_range_1_3.next(i_big_1_3); ) {
+                    SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(17);
+            comp_4.append(i_big_1_3);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_i_17_19 = snk_h_v_i_17_19_a_1;
-                snk_h_v_i_17_19 < snk_h_v_i_17_19_b_1; ) {  SNK_GC_POLL(17);
-            const std::int64_t snk_h_v_i_17_19_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_17_19, snk_h_v_i_17_19_b_1, 1);
-            for (; snk_h_v_i_17_19 < snk_h_v_i_17_19_end_1; snk_h_v_i_17_19++) {  SNK_GC();
-                snk_h_comp_17_19.append(snk_h_v_i_17_19);
+        for (std::int64_t i_3 = i_a_1_3; i_3 < i_b_1_3; ) {  SNK_GC_POLL(17);
+            const std::int64_t i_end_1_3 = py::range_block_end(i_3, i_b_1_3, 1);
+            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+                comp_4.append(i_3);
             }
         }
     }
-    opt = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snk_h_comp_17_19});  SNK_DROP(snk_h_comp_17_19);
-    snakehead::list<snakehead::set<snakehead::Int>> snk_h_comp_18_20;  SNK_KEEP(snk_h_comp_18_20);
+    this->opt = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, comp_4});
+            SNK_DROP(comp_4);
+    list<set<Int>> comp_5;  SNK_KEEP(comp_5);
     // L18: [set() for _ in range(n)]
-    snakehead::Int snk_h_v_ZuZu18_20_from_1 = snakehead::Int(0);
-            SNK_KEEP(snk_h_v_ZuZu18_20_from_1);
-    snakehead::Int snk_h_v_ZuZu18_20_to_1 = n;  SNK_KEEP(snk_h_v_ZuZu18_20_to_1); SNK_DROP(n);
-    std::int64_t snk_h_v_ZuZu18_20_a_1 = 0;
-    std::int64_t snk_h_v_ZuZu18_20_b_1 = 0;
-    bool snk_h_v_ZuZu18_20_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_ZuZu18_20_from_1, snk_h_v_ZuZu18_20_to_1, 1,
-            snk_h_v_ZuZu18_20_a_1, snk_h_v_ZuZu18_20_b_1, nullptr, &snk_h_v_ZuZu18_20_cut_1);
-            SNK_KEEP(snk_h_v_ZuZu18_20_from_1, snk_h_v_ZuZu18_20_to_1);
-    if (snk_h_v_ZuZu18_20_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_ZuZu18_20_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_ZuZu18_20_from_1, snk_h_v_ZuZu18_20_to_1, 1);
-                SNK_KEEP(snk_h_v_ZuZu18_20_range_1, snk_h_v_ZuZu18_20_from_1);
-                SNK_KEEP(snk_h_v_ZuZu18_20_to_1); SNK_GC();
-        snakehead::Int snk_h_v_ZuZu18_20_big_1;  SNK_KEEP(snk_h_v_ZuZu18_20_big_1);
-        for (; snk_h_v_ZuZu18_20_range_1.next(snk_h_v_ZuZu18_20_big_1); ) {
-                    SNK_KEEP(snk_h_v_ZuZu18_20_big_1); SNK_KEEP_MOVED(snk_h_v_ZuZu18_20_range_1);
-                    SNK_GC_POLL(18);
-            snk_h_comp_18_20.append(snakehead::set<snakehead::Int>());
+    Int ZuZu18_20_from_1 = Int(0);  SNK_KEEP(ZuZu18_20_from_1);
+    Int ZuZu18_20_to_1 = n;  SNK_KEEP(ZuZu18_20_to_1); SNK_DROP(n);
+    std::int64_t ZuZu18_20_a_1 = 0;
+    std::int64_t ZuZu18_20_b_1 = 0;
+    bool ZuZu18_20_cut_1 = false;
+    py::range_bounds(ZuZu18_20_from_1, ZuZu18_20_to_1, 1, ZuZu18_20_a_1, ZuZu18_20_b_1, nullptr,
+            &ZuZu18_20_cut_1);  SNK_KEEP(ZuZu18_20_from_1, ZuZu18_20_to_1);
+    if (ZuZu18_20_cut_1) {
+        py::RangeLoop<true> ZuZu18_20_range_1 =
+                py::RangeLoop<true>(ZuZu18_20_from_1, ZuZu18_20_to_1, 1);
+                SNK_KEEP(ZuZu18_20_range_1, ZuZu18_20_from_1, ZuZu18_20_to_1); SNK_GC();
+        Int ZuZu18_20_big_1;  SNK_KEEP(ZuZu18_20_big_1);
+        for (; ZuZu18_20_range_1.next(ZuZu18_20_big_1); ) {
+                    SNK_KEEP(ZuZu18_20_big_1); SNK_KEEP_MOVED(ZuZu18_20_range_1); SNK_GC_POLL(18);
+            comp_5.append(set<Int>());
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_v_ZuZu18_20 = snk_h_v_ZuZu18_20_a_1;
-                snk_h_v_ZuZu18_20 < snk_h_v_ZuZu18_20_b_1; ) {  SNK_GC_POLL(18);
-            const std::int64_t snk_h_v_ZuZu18_20_end_1 =
-                    snakehead::range_block_end(snk_h_v_ZuZu18_20, snk_h_v_ZuZu18_20_b_1, 1);
-            for (; snk_h_v_ZuZu18_20 < snk_h_v_ZuZu18_20_end_1; snk_h_v_ZuZu18_20++) {  SNK_GC();
-                snk_h_comp_18_20.append(snakehead::set<snakehead::Int>());
+        for (std::int64_t ZuZu18_20 = ZuZu18_20_a_1; ZuZu18_20 < ZuZu18_20_b_1; ) {
+                    SNK_GC_POLL(18);
+            const std::int64_t ZuZu18_20_end_1 = py::range_block_end(ZuZu18_20, ZuZu18_20_b_1, 1);
+            for (; ZuZu18_20 < ZuZu18_20_end_1; ZuZu18_20++) {  SNK_GC();
+                comp_5.append(set<Int>());
             }
         }
     }
-    sets = snakehead::stored<snakehead::list<snakehead::set<snakehead::Int>>>(this,
-            snk_h_comp_18_20);
+    this->sets = py::stored<list<set<Int>>>(this, comp_5);
 }
 
 // L26: def area(self) -> int:
-SNK_SMALL snakehead::Int Sq::area()
+SNK_SMALL Int Sq::area()
 {
     return 4;
 }
 
 // L30: def loops(v: str | None, x: int | str, s: Shape) -> None:
-void loops(snakehead::Optional<snakehead::str> v, std::variant<snakehead::Int, snakehead::str> x,
-        Shape* s)
+void loops(Optional<str> v, std::variant<Int, str> x, Shape* s)
 {
     SNK_DEF("loops", 30, void);
-    SNK_ROOTS(v, x, s, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) snk_h_item31_8,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) snk_h_item36_8,
-            (snakehead::shadow::ErasedWide) snk_held_3, (Sq*) snk_h_item41_8,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) snk_h_item43_8,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) snk_h_item44_12);
+    SNK_ROOTS(v, x, s, (py::shadow::ErasedWide) held, (str) item31_8,
+            (py::shadow::ErasedWide) held_2, (Int) item36_8, (py::shadow::ErasedWide) held_3,
+            (Sq*) item41_8, (py::shadow::ErasedWide) held_4, (str) item43_8,
+            (py::shadow::ErasedWide) held_5, (str) item44_12);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b"};  SNK_KEEP(snk_held_1);
-        for (snakehead::str snk_h_item31_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item31_8); SNK_GC_POLL(31);
-            v = snakehead::Optional<snakehead::str>{snakehead::some, snk_h_item31_8};  SNK_KEEP(v);
+        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
+        for (str item31_8 : held) {  SNK_KEEP(item31_8); SNK_GC_POLL(31);
+            v = Optional<str>{py::some, item31_8};  SNK_KEEP(v);
             if (*v == "a") {  SNK_KEEP(v);
                 continue;
             } else {  SNK_KEEP(v);
             }
-            snakehead::print((*v).upper());  SNK_KEEP(v); SNK_CHECK(34);
+            py::print((*v).upper());  SNK_KEEP(v); SNK_CHECK(34);
         }
     }
-    snakehead::print(::snk::declared_types_kept::union_text_(v));  SNK_CHECK_GC(35);
+    py::print(declared_types_kept::union_text_(v));  SNK_CHECK_GC(35);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int snk_h_item36_8 : snk_held_2) {
-                    SNK_KEEP(snk_h_item36_8); SNK_GC_POLL(36);
-            x = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                    snk_h_item36_8};  SNK_KEEP(x);
-            snakehead::print(*std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_CHECK(37);
+        auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
+        for (Int item36_8 : held_2) {  SNK_KEEP(item36_8); SNK_GC_POLL(36);
+            x = std::variant<Int, str>{std::in_place_index<0>, item36_8};  SNK_KEEP(x);
+            py::print(*std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_CHECK(37);
             if (*std::get_if<0>(&x) == 2) {  SNK_KEEP(x);
                 break;
             } else {  SNK_KEEP(x);
             }
         }
     }
-    snakehead::print(::snk::declared_types_kept::union_text_(x));  SNK_CHECK_GC(40);
+    py::print(declared_types_kept::union_text_(x));  SNK_CHECK_GC(40);
     {
-        auto&& snk_held_3 = snakehead::list<Sq*>{snakehead::make<Sq>(), snakehead::make<Sq>()};
-                SNK_KEEP(snk_held_3);
-        for (Sq* snk_h_item41_8 : snk_held_3) {  SNK_KEEP(snk_h_item41_8); SNK_GC_POLL(41);
-            s = snk_h_item41_8;  SNK_KEEP(s);
-            snakehead::print(snakehead::is<Sq>(s));
+        auto&& held_3 = list<Sq*>{py::make<Sq>(), py::make<Sq>()};  SNK_KEEP(held_3);
+        for (Sq* item41_8 : held_3) {  SNK_KEEP(item41_8); SNK_GC_POLL(41);
+            s = item41_8;  SNK_KEEP(s);
+            py::print(py::is<Sq>(s));
         }
     }
             SNK_DROP(s);
     {
-        auto&& snk_held_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"k", 1}};
-                SNK_KEEP(snk_held_4);
-        for (snakehead::str snk_h_item43_8 : snk_held_4) {
-                    SNK_KEEP(snk_h_item43_8); SNK_GC_POLL(43);
-            v = snakehead::Optional<snakehead::str>{snakehead::some, snk_h_item43_8};  SNK_KEEP(v);
+        auto&& held_4 = dict<str, Int>{{"k", 1}};  SNK_KEEP(held_4);
+        for (str item43_8 : held_4) {  SNK_KEEP(item43_8); SNK_GC_POLL(43);
+            v = Optional<str>{py::some, item43_8};  SNK_KEEP(v);
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::str>{"in"};  SNK_KEEP(snk_held_5);
-                for (snakehead::str snk_h_item44_12 : snk_held_5) {
-                            SNK_KEEP(snk_h_item44_12); SNK_GC_POLL(44);
-                    v = snakehead::Optional<snakehead::str>{snakehead::some, snk_h_item44_12};
-                            SNK_KEEP(v);
-                    v = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(v);
+                auto&& held_5 = list<str>{"in"};  SNK_KEEP(held_5);
+                for (str item44_12 : held_5) {  SNK_KEEP(item44_12); SNK_GC_POLL(44);
+                    v = Optional<str>{py::some, item44_12};  SNK_KEEP(v);
+                    v = Optional<str>{py::nothing};  SNK_KEEP(v);
                 }
             }
-            snakehead::print(::snk::declared_types_kept::union_text_(v));  SNK_CHECK(46);
+            py::print(declared_types_kept::union_text_(v));  SNK_CHECK(46);
         }
     }
             SNK_DROP(v);
-    for (std::int64_t snk_h_item47_8 = 0; snk_h_item47_8 < 2; snk_h_item47_8++) {  SNK_GC();
-        x = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, snk_h_item47_8};
-                SNK_KEEP(x);
+    for (std::int64_t item47_8 = 0; item47_8 < 2; item47_8++) {  SNK_GC();
+        x = std::variant<Int, str>{std::in_place_index<0>, item47_8};  SNK_KEEP(x);
         // L48: x = str(x)
-        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x));  SNK_KEEP(x); SNK_CHECK(48);
-        x = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, tmp_1};
-                SNK_KEEP(x);
-        snakehead::print(*std::get_if<1>(&x) + "!");  SNK_KEEP(x); SNK_CHECK(49);
+        str tmp_1 = py::to_str(*std::get_if<0>(&x));  SNK_KEEP(x); SNK_CHECK(48);
+        x = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(x);
+        py::print(*std::get_if<1>(&x) + "!");  SNK_KEEP(x); SNK_CHECK(49);
     }
 }
 
@@ -364,60 +301,55 @@ void loops(snakehead::Optional<snakehead::str> v, std::variant<snakehead::Int, s
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Shape>) shape_obj, (Grid*) grid_1,
-            (snakehead::set<snakehead::Int>) item_4);
+    SNK_ROOTS((py::stack<Shape>) shape_obj, (Grid*) grid_1, (set<Int>) item_4);
 
-    snakehead::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
 
     // L52: g = Grid(1, 2)
-    Grid* grid_1 = snakehead::init_rooted(snakehead::make<Grid>(), 1, 2);
-            SNK_KEEP(grid_1); SNK_CHECK_GC(52);
-    ::snk::declared_types_kept::g = snakehead::stored_global<Grid*>(grid_1);
-            SNK_DROP(grid_1); SNK_CHECK(52);
+    Grid* grid_1 = py::init_rooted(py::make<Grid>(), 1, 2);  SNK_KEEP(grid_1); SNK_CHECK_GC(52);
+    declared_types_kept::g = py::stored_global<Grid*>(grid_1);  SNK_DROP(grid_1); SNK_CHECK(52);
     // L53: g.rows[0].append(5)
-    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(::snk::declared_types_kept::g->rows.item(0, item_1), 53);
+    list<Int> item_1 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(declared_types_kept::g->rows.item(0, item_1), 53);
     item_1.append(5);
-    snakehead::print(::snk::declared_types_kept::g->rows);  SNK_CHECK_GC(54);
-    ::snk::declared_types_kept::g->reset(3);  SNK_CHECK(55);
+    py::print(declared_types_kept::g->rows);  SNK_CHECK_GC(54);
+    declared_types_kept::g->reset(3);  SNK_CHECK(55);
     // L56: g.rows[1].append(6)
-    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(::snk::declared_types_kept::g->rows.item(1, item_2), 56);
+    list<Int> item_2 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(declared_types_kept::g->rows.item(1, item_2), 56);
     item_2.append(6);
     // L57: g.by["2"].append(7)
-    snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(::snk::declared_types_kept::g->by.item("2", item_3), 57);
+    list<Int> item_3 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(declared_types_kept::g->by.item("2", item_3), 57);
     item_3.append(7);
     // L58: g.sets[0].add(1)
-    snakehead::set<snakehead::Int> item_4 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
-    SNK_REQUIRE(::snk::declared_types_kept::g->sets.item(0, item_4), 58);  SNK_KEEP(item_4);
+    set<Int> item_4 = py::unfilled<set<Int>>();
+    SNK_REQUIRE(declared_types_kept::g->sets.item(0, item_4), 58);  SNK_KEEP(item_4);
     item_4.add(1);  SNK_DROP(item_4); SNK_GC();
-    snakehead::print(::snk::declared_types_kept::g->rows, ::snk::declared_types_kept::g->by,
-            ::snk::declared_types_kept::g->fs,
-            ::snk::declared_types_kept::union_text_(::snk::declared_types_kept::g->opt),
-            ::snk::declared_types_kept::g->sets);  SNK_CHECK_GC(59);
-    ::snk::declared_types_kept::loops(snakehead::Optional<snakehead::str>{snakehead::nothing},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5},
-            shape_obj.make());  SNK_CHECK_GC(60);
+    py::print(declared_types_kept::g->rows, declared_types_kept::g->by, declared_types_kept::g->fs,
+            declared_types_kept::union_text_(declared_types_kept::g->opt),
+            declared_types_kept::g->sets);  SNK_CHECK_GC(59);
+    declared_types_kept::loops(Optional<str>{py::nothing},
+            std::variant<Int, str>{std::in_place_index<0>, 5}, shape_obj.make());  SNK_CHECK_GC(60);
 }
 
 // The module's initialisation (declared_types_kept.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -428,40 +360,38 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::declared_types_kept::snk_h_init();  SNK_CHECK(52);
+    declared_types_kept::snk_h_init();  SNK_CHECK(52);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Grid::trace_fields(snakehead::Tracer& t) const
+void Grid::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->rows);
-    snakehead::trace(t, this->by);
-    snakehead::trace(t, this->fs);
-    snakehead::trace(t, this->opt);
-    snakehead::trace(t, this->sets);
-    snakehead::trace(t, this->w);
+    py::trace(t, this->rows);
+    py::trace(t, this->by);
+    py::trace(t, this->fs);
+    py::trace(t, this->opt);
+    py::trace(t, this->sets);
+    py::trace(t, this->w);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
 
-void Shape::trace_fields(snakehead::Tracer&) const {}
+void Shape::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
-        &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape>};
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
-void Sq::trace_fields(snakehead::Tracer& t) const
+void Sq::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Sq::gc_type{sizeof(Sq), nullptr, Shape::gc_type.finalize, false, 0,
+const py::GcType Sq::gc_type{sizeof(Sq), nullptr, Shape::gc_type.finalize, false, 0,
         &Sq::descriptor};
-const snakehead::Descriptor Sq::descriptor{"Sq", &Shape::descriptor, &Sq::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sq"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sq>, 1, snakehead::ancestors<Shape>};
+const py::Descriptor Sq::descriptor{"Sq", &Shape::descriptor, &Sq::gc_type, "__main__",
+        py::type_id("__main__", "Sq"), py::Kind::Class, 0, py::object_offset_of<Sq>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::declared_types_kept

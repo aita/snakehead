@@ -12,62 +12,67 @@ export module function_values_in_comprehension;
 
 import snakehead;
 
+namespace snk::function_values_in_comprehension {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::function_values_in_comprehension
+
 export namespace snk::function_values_in_comprehension {
 
-inline constexpr const char* snk_file_ = "function_values_in_comprehension.py";
-
 // L16: class Task:
-struct Task : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int()> work{};
+struct Task : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<Int()> work{};
 
     // L17: def __init__(self, work: Callable[[], int]) -> None:
-    SNK_SMALL void init_(snakehead::fn<snakehead::Int()> work);
+    SNK_SMALL void init_(fn<Int()> work);
 
     // L20: def run(self) -> int:
-    SNK_SMALL snakehead::Int run();
+    SNK_SMALL Int run();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def index(xs: list[int], n: int) -> int:
-SNK_SMALL snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+SNK_SMALL Int index(list<Int> xs, Int n);
 
 // L12: def parse(text: str) -> int:
-SNK_SMALL snakehead::Int parse(snakehead::str text);
+SNK_SMALL Int parse(str text);
 
 // L24: def result(task: Task) -> str:
-snakehead::str result(Task* task);
+str result(Task* task);
 
 // L35: lambda:
 struct lambda_closure_0 {
-    snakehead::list<snakehead::Int> xs;
-    snakehead::Int operator()();
+    list<Int> xs;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: lambda:
 struct lambda_closure_1 {
-    snakehead::list<snakehead::Int> xs;
-    snakehead::Int operator()();
+    list<Int> xs;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: lambda:
 struct lambda_closure_2 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L36: lambda:
 struct lambda_closure_3 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L33: def main() -> None:

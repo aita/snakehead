@@ -18,38 +18,42 @@ import snakehead;
 
 namespace snk::exit_returns_int {
 
+using py::KeyError, py::OSError, py::ValueError, py::none;
+
+constexpr const char* snk_file_ = "exit_returns_int.py";
+
 // L5: def __init__(self, left: int) -> None:
-SNK_SMALL void Tries::init_(snakehead::Int left)
+SNK_SMALL void Tries::init_(Int left)
 {
-    this->left = snakehead::stored<snakehead::Int>(this, left);
+    this->left = py::stored<Int>(this, left);
 }
 
 // L8: def __enter__(self) -> int:
-SNK_SMALL snakehead::Int Tries::enter_()
+SNK_SMALL Int Tries::enter_()
 {
-    return left;
+    return this->left;
 }
 
 // L11: def __exit__(self, t: object, v: object, tb: object) -> int:
-SNK_SMALL snakehead::Int Tries::exit_(snakehead::BaseException*)
+SNK_SMALL Int Tries::exit_(BaseException*)
 {
-    left -= 1;
-    return left;
+    this->left -= 1;
+    return this->left;
 }
 
 // L17: def __init__(self, s: str) -> None:
-SNK_SMALL void Text::init_(snakehead::str s)
+SNK_SMALL void Text::init_(str s)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
+    this->s = py::stored<str>(this, s);
 }
 
 // L20: def __enter__(self) -> None:
 SNK_SMALL void Text::enter_() {}
 
 // L23: def __exit__(self, t: object, v: object, tb: object) -> str:
-SNK_SMALL snakehead::str Text::exit_(snakehead::BaseException*)
+SNK_SMALL str Text::exit_(BaseException*)
 {
-    return s;
+    return this->s;
 }
 
 // L28: def __init__(self) -> None:
@@ -57,42 +61,40 @@ SNK_SMALL void Items::init_()
 {
     SNK_DEF("__init__", 28, void);  SNK_ROOTS(this);
 
-    seen = snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>());  SNK_GC();
+    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC();
 }
 
 // L31: def __enter__(self) -> None:
 SNK_SMALL void Items::enter_() {}
 
 // L34: def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> Items::exit_(snakehead::BaseException* v)
+SNK_SMALL list<str> Items::exit_(BaseException* v)
 {
-    SNK_DEF("__exit__", 34, snakehead::list<snakehead::str>);
+    SNK_DEF("__exit__", 34, list<str>);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS(this, (snakehead::list<snakehead::str>) snk_u, (snakehead::str) tmp_1);
-    if (v != snakehead::none && snakehead::len(seen) != 0) {
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) snk_u, (str) tmp_1);
+    if (v != none && py::len(this->seen) != 0) {
         // L36: self.seen.append(str(v))
-        snakehead::list<snakehead::str> snk_u = seen;  SNK_KEEP(snk_u);
-        snakehead::str tmp_1 = snakehead::exception_str(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+        list<str> snk_u = this->seen;  SNK_KEEP(snk_u);
+        str tmp_1 = py::exception_str(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
         snk_u.append(tmp_1);
     }
-    return seen;
+    return this->seen;
 }
 
 // L40: def tries(t: Tries) -> int:
-snakehead::Int tries(Tries* t)
+Int tries(Tries* t)
 {
-    SNK_DEF("tries", 40, snakehead::Int);
+    SNK_DEF("tries", 40, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
-    snakehead::Int n = -1;  SNK_ROOTS(t, result, n, (snakehead::Int) k, (snakehead::Int) tmp_1);
-    SNK_WITH_ASKED(t, 42, snakehead::Int k) {
+    Int n = -1;  SNK_ROOTS(t, result, n, (Int) k, (Int) tmp_1);
+    SNK_WITH_ASKED(t, 42, Int k) {
                 SNK_KEEP(k);
         n = k;  SNK_KEEP(n);
         // L44: n = int("a")
-        snakehead::Int tmp_1 = snakehead::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+        Int tmp_1 = py::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
         n = tmp_1;  SNK_KEEP(n);
         result = 5;  SNK_KEEP(result);
         returning = true;
@@ -106,17 +108,17 @@ snakehead::Int tries(Tries* t)
 }
 
 // L49: def text(s: str) -> str:
-snakehead::str text(snakehead::str s)
+str text(str s)
 {
-    SNK_DEF("text", 49, snakehead::str);
-    SNK_ROOTS(s, (snakehead::stack<Text>) text_obj, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_DEF("text", 49, str);
+    SNK_ROOTS(s, (py::stack<Text>) text_obj, (py::shadow::ErasedWide) held);
 
-    snakehead::stack<Text> text_obj;  SNK_KEEP(text_obj);
+    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
     {
-        auto&& snk_held_1 = snakehead::init(text_obj.make(), s);  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH(snk_held_1, 50, void) {
+        auto&& held = py::init(text_obj.make(), s);  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 50, void) {
             // L51: raise KeyError(s)
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(s)), 51);
+            SNK_RAISE(py::exception_with<KeyError>(py::box(s)), 51);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -128,72 +130,66 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::exit_returns_int::t = snakehead::stored_global<Tries*>(
-            snakehead::init(snakehead::make<Tries>(), 3));
-            SNK_ROOTS((snakehead::str) text_1, (snakehead::str) tmp_2, (Items*) items_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2);
+    exit_returns_int::t = py::stored_global<Tries*>(py::init(py::make<Tries>(), 3));
+            SNK_ROOTS((str) text_1, (str) tmp_2, (Items*) items_1, (py::shadow::ErasedWide) held);
     for (std::int64_t _i_1 = 0; _i_1 < 4; ) {  SNK_GC_POLL(56);
-        const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, 4, 1);
+        const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 4, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
-            ::snk::exit_returns_int::_ = _i_1;
-            ::snk::exit_returns_int::snk_h_set_Zu = true;
+            exit_returns_int::_ = _i_1;
+            exit_returns_int::snk_h_set_Zu = true;
             SNK_TRY {
                 // L58: print(tries(t))
-                snakehead::Int tries_1 = ::snk::exit_returns_int::tries(::snk::exit_returns_int::t);
-                        SNK_CHECK(58);
-                snakehead::print(tries_1);  SNK_CHECK(58);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                Int tries_1 = exit_returns_int::tries(exit_returns_int::t);  SNK_CHECK(58);
+                py::print(tries_1);  SNK_CHECK(58);
+            } SNK_EXCEPT(ValueError, e) {
                 // L60: print("out", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(60);
-                snakehead::print("out", tmp_1);  SNK_CHECK(60);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(60);
+                py::print("out", tmp_1);  SNK_CHECK(60);
             } SNK_END_TRY
         }
     }
     // L61: print(text("x"))
-    snakehead::str text_1 = ::snk::exit_returns_int::text("x");  SNK_KEEP(text_1); SNK_CHECK_GC(61);
-    snakehead::print(text_1);  SNK_KEEP(text_1); SNK_DROP(text_1); SNK_CHECK_GC(61);
+    str text_1 = exit_returns_int::text("x");  SNK_KEEP(text_1); SNK_CHECK_GC(61);
+    py::print(text_1);  SNK_KEEP(text_1); SNK_DROP(text_1); SNK_CHECK_GC(61);
     SNK_TRY {
-        ::snk::exit_returns_int::text("");  SNK_CHECK(63);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        exit_returns_int::text("");  SNK_CHECK(63);
+    } SNK_EXCEPT(KeyError, e) {
         // L65: print("out", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-        snakehead::print("out", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
+        py::print("out", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(65);
     } SNK_END_TRY
     // L66: items = Items()
-    Items* items_1 = snakehead::init_rooted(snakehead::make<Items>());
-            SNK_KEEP(items_1); SNK_CHECK_GC(66);
-    ::snk::exit_returns_int::items = snakehead::stored_global<Items*>(items_1);
-            SNK_DROP(items_1); SNK_CHECK(66);
-    ::snk::exit_returns_int::items->seen.append("first");
+    Items* items_1 = py::init_rooted(py::make<Items>());  SNK_KEEP(items_1); SNK_CHECK_GC(66);
+    exit_returns_int::items = py::stored_global<Items*>(items_1);  SNK_DROP(items_1); SNK_CHECK(66);
+    exit_returns_int::items->seen.append("first");
     {
-        auto&& snk_held_2 = ::snk::exit_returns_int::items;  SNK_KEEP(snk_held_2);
-        SNK_WITH(snk_held_2, 68, void) {
+        auto&& held = exit_returns_int::items;  SNK_KEEP(held);
+        SNK_WITH(held, 68, void) {
             // L69: raise OSError("second")
-            SNK_RAISE(snakehead::exception_with<snakehead::OSError>(
-                    snakehead::box(snakehead::str("second"))), 69);
+            SNK_RAISE(py::exception_with<OSError>(py::box(str("second"))), 69);
         } SNK_END_WITH
     }
             SNK_PASS();
-    snakehead::print(::snk::exit_returns_int::items->seen);  SNK_CHECK_GC(70);
+    py::print(exit_returns_int::items->seen);  SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (exit_returns_int.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -202,28 +198,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exit_returns_int::snk_h_init();  SNK_CHECK(55);
+    exit_returns_int::snk_h_init();  SNK_CHECK(55);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tries::trace_fields(snakehead::Tracer& t) const
+void Tries::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
+    py::trace(t, this->left);
 }
 
 SNK_CLASS_TABLES(Tries, "Tries", "__main__");
 
-void Text::trace_fields(snakehead::Tracer& t) const
+void Text::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(Text, "Text", "__main__");
 
-void Items::trace_fields(snakehead::Tracer& t) const
+void Items::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->seen);
+    py::trace(t, this->seen);
 }
 
 SNK_CLASS_TABLES(Items, "Items", "__main__");

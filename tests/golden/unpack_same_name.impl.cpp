@@ -19,28 +19,31 @@ import snakehead;
 
 namespace snk::unpack_same_name {
 
+using py::dict, py::list;
+
+constexpr const char* snk_file_ = "unpack_same_name.py";
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Noisy::init_(snakehead::str name)
+SNK_SMALL void Noisy::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L10: def three(n: int) -> tuple[int, str, float]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::str, double> three(snakehead::Int n)
+SNK_SMALL std::tuple<Int, str, double> three(Int n)
 {
-    SNK_DEF("three", 10, std::tuple<snakehead::Int, snakehead::str, double>);
-    SNK_ROOTS(n, (snakehead::str) tmp_1);
+    SNK_DEF("three", 10, std::tuple<Int, str, double>);  SNK_ROOTS(n, (str) tmp_1);
 
-    snakehead::print("three", n);  SNK_KEEP(n); SNK_CHECK_GC(11);
+    py::print("three", n);  SNK_KEEP(n); SNK_CHECK_GC(11);
     // L12: return n, str(n), n / 2
-    snakehead::str tmp_1 = snakehead::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(12);
+    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(12);
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 12);
+    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 12);
     return {n, tmp_1, truediv_1};
 }
 
 // L15: def ints() -> tuple[int, int, int]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> ints()
+SNK_SMALL std::tuple<Int, Int, Int> ints()
 {
     return {1, 2, 3};
 }
@@ -50,28 +53,25 @@ void locals_()
 {
     SNK_DEF("locals_", 25, void);
 
-    auto snk_held_1 = ::snk::unpack_same_name::ints();
-    auto& [snk_h_unpacked26_4_0, b, a] = snk_held_1;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) values_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
-            SNK_KEEP(snk_held_1);
-    snakehead::print(a, b);  SNK_CHECK_GC(27);
+    auto held = unpack_same_name::ints();
+    auto& [unpacked26, b, a] = held;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (std::tuple<Int, Int, Int>) values_1,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
+            SNK_KEEP(held);
+    py::print(a, b);  SNK_CHECK_GC(27);
     // L28: a, b, a = b, a, a + 10
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b, a, a + 10};
+    std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, a, a + 10};
             SNK_KEEP(values_1);
-    snakehead::Int snk_h_unpacked28_4_0 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
-    b = std::get<1>(values_1);  SNK_KEEP(snk_held_1, values_1); SNK_GC();
-    a = std::get<2>(values_1);  SNK_KEEP(snk_held_1, values_1); SNK_DROP(values_1); SNK_GC();
-    snakehead::print(a, b);  SNK_CHECK_GC(29);
-    auto snk_held_2 = ::snk::unpack_same_name::three(4);  SNK_KEEP(snk_held_2);
-    auto& [snk_h_unpacked30_4_0, name, _] = snk_held_2;  SNK_CHECK(30);
-    snakehead::print(name, _);  SNK_CHECK_GC(31);
-    auto snk_held_3 = std::pair<snakehead::Int, snakehead::Int>{7, 8};  SNK_KEEP(snk_held_3);
-    auto& [snk_h_unpacked32_4_0, q] = snk_held_3;
-    snakehead::print(q);  SNK_CHECK_GC(33);
+    Int unpacked28 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
+    b = std::get<1>(values_1);  SNK_KEEP(held, values_1); SNK_GC();
+    a = std::get<2>(values_1);  SNK_KEEP(held, values_1); SNK_DROP(values_1); SNK_GC();
+    py::print(a, b);  SNK_CHECK_GC(29);
+    auto held_2 = unpack_same_name::three(4);  SNK_KEEP(held_2);
+    auto& [unpacked30, name, _] = held_2;  SNK_CHECK(30);
+    py::print(name, _);  SNK_CHECK_GC(31);
+    auto held_3 = std::pair<Int, Int>{7, 8};  SNK_KEEP(held_3);
+    auto& [unpacked32, q] = held_3;
+    py::print(q);  SNK_CHECK_GC(33);
 }
 
 // L36: def loops() -> None:
@@ -79,120 +79,88 @@ void loops()
 {
     SNK_DEF("loops", 36, void);
 
-    snakehead::Int total = 0;
-    snakehead::Int _;
-            SNK_ROOTS(total, _, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) snk_h_item38_8,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) values_1,
-                    (snakehead::Int) a, (snakehead::shadow::ErasedWide) snk_held_5,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) snk_h_counted41_24,
-                    (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::Int) i,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) values_2,
-                    (snakehead::Int) n, (snakehead::list<snakehead::Int>) snk_h_comp_43_10,
-                    (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::dict<snakehead::Int, snakehead::Int>) snk_h_comp_44_10,
-                    (snakehead::shadow::ErasedWide) snk_held_10,
-                    (snakehead::shadow::ErasedWide) snk_held_9,
-                    (snakehead::Int) snk_h_sum_of_comp_45_13,
-                    (snakehead::shadow::ErasedWide) snk_held_12,
-                    (snakehead::shadow::ErasedWide) snk_held_11,
-                    (snakehead::shadow::ErasedWide) snk_held_14,
-                    (snakehead::shadow::ErasedWide) snk_held_13);
+    Int total = 0;
+    Int _;
+            SNK_ROOTS(total, _, (py::shadow::ErasedWide) held, (std::tuple<Int, Int, Int>) item38_8,
+                    (std::tuple<Int, Int, Int>) values_1, (Int) a, (py::shadow::ErasedWide) held_2,
+                    (std::tuple<Int, Int, Int>) counted41_24, (py::shadow::ErasedWide) held_3,
+                    (Int) i, (std::tuple<Int, Int, Int>) values_2, (Int) n, (list<Int>) comp,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (dict<Int, Int>) comp_2, (py::shadow::ErasedWide) held_6,
+                    (py::shadow::ErasedWide) held_7, (Int) sum_of_comp,
+                    (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
+                    (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11);
     {
-        auto&& snk_held_4 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-                ::snk::unpack_same_name::ints(),
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{4, 5, 6}};
-                SNK_KEEP(snk_held_4);
-        for (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_item38_8
-                : snk_held_4) {  SNK_KEEP(snk_h_item38_8); SNK_GC_POLL(38);
+        auto&& held = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+                std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held);
+        for (std::tuple<Int, Int, Int> item38_8 : held) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
             // L38: for a, _, _ in [ints(), (4, 5, 6)]:
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = snk_h_item38_8;
-                    SNK_KEEP(values_1);
-            snakehead::Int a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
-            snakehead::Int snk_h_unpacked38_11_1 = std::get<1>(values_1);  SNK_KEEP(values_1);
+            std::tuple<Int, Int, Int> values_1 = item38_8;  SNK_KEEP(values_1);
+            Int a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
+            Int unpacked38 = std::get<1>(values_1);  SNK_KEEP(values_1);
             _ = std::get<2>(values_1);  SNK_KEEP(_, values_1); SNK_DROP(values_1);
             total += a + _;  SNK_KEEP(total);
         }
     }
-    snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(40);
-    std::int64_t snk_h_count41_24 = 0;
+    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(40);
+    std::int64_t count41_24 = 0;
     {
-        auto&& snk_held_5 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-                ::snk::unpack_same_name::ints(),
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{4, 5, 6}};
-                SNK_KEEP(snk_held_5);
-        for (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_counted41_24
-                : snk_held_5) {  SNK_KEEP(snk_h_counted41_24); SNK_GC_POLL(41);
-            auto snk_held_6 =
-                    std::pair<snakehead::Int,
-                    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{snk_h_count41_24,
-                    snk_h_counted41_24};  SNK_KEEP(snk_held_6);
-            auto& [snk_h_unpacked41_8_0, snk_h_unpacked41_11_1] = snk_held_6;
-            snakehead::Int i = snk_h_unpacked41_8_0;  SNK_KEEP(i);
+        auto&& held_2 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+                std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_2);
+        for (std::tuple<Int, Int, Int> counted41_24 : held_2) {
+                    SNK_KEEP(counted41_24); SNK_GC_POLL(41);
+            auto held_3 = std::pair<Int, std::tuple<Int, Int, Int>>{count41_24, counted41_24};
+                    SNK_KEEP(held_3);
+            auto& [unpacked41, unpacked41_2] = held_3;
+            Int i = unpacked41;  SNK_KEEP(i);
             // L41: for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_2 =
-                    snk_h_unpacked41_11_1;  SNK_KEEP(values_2);
-            snakehead::Int n = std::get<0>(values_2);  SNK_KEEP(n, values_2);
-            snakehead::Int snk_h_unpacked41_15_1 = std::get<1>(values_2);  SNK_KEEP(values_2);
+            std::tuple<Int, Int, Int> values_2 = unpacked41_2;  SNK_KEEP(values_2);
+            Int n = std::get<0>(values_2);  SNK_KEEP(n, values_2);
+            Int unpacked41_3 = std::get<1>(values_2);  SNK_KEEP(values_2);
             _ = std::get<2>(values_2);  SNK_KEEP(_, values_2); SNK_DROP(values_2);
-            snk_h_count41_24 += 1;
-            snakehead::print(i, n, _);  SNK_KEEP(_, i, n); SNK_CHECK(42);
+            count41_24 += 1;
+            py::print(i, n, _);  SNK_KEEP(_, i, n); SNK_CHECK(42);
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
-    snakehead::list<snakehead::Int> snk_h_comp_43_10;  SNK_KEEP(snk_h_comp_43_10);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_8 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-                ::snk::unpack_same_name::ints(),
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{4, 5, 6}};
-                SNK_KEEP(snk_held_8);
-        for (auto snk_held_7 : snk_held_8) {  SNK_KEEP(snk_held_7); SNK_GC();
-            auto& [snk_h_unpacked43_17_0_43_10, snk_h_v_m_43_10, snk_h_v_ZuZu43_10] = snk_held_7;
-                    SNK_POLL(43);
-            snk_h_comp_43_10.append(snk_h_v_m_43_10);
+        auto&& held_4 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+                std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_4);
+        for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();
+            auto& [unpacked43_17_0, m, ZuZu43_10] = held_5;  SNK_POLL(43);
+            comp.append(m);
         }
     }
-    snakehead::print(snk_h_comp_43_10);
-            SNK_KEEP(snk_h_comp_43_10); SNK_DROP(snk_h_comp_43_10); SNK_CHECK_GC(43);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(43);
     // L44: print({k: k for _, _, k in [ints(), (4, 5, 6)]})
-    snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_44_10;  SNK_KEEP(snk_h_comp_44_10);
+    dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_10 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-                ::snk::unpack_same_name::ints(),
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{4, 5, 6}};
-                SNK_KEEP(snk_held_10);
-        for (auto snk_held_9 : snk_held_10) {  SNK_KEEP(snk_held_9); SNK_GC();
-            auto& [snk_h_unpacked44_20_0_44_10, snk_h_v_ZuZu44_10, snk_h_v_k_44_10] = snk_held_9;
-                    SNK_POLL(44);
-            snk_h_comp_44_10.set(snk_h_v_k_44_10, snk_h_v_k_44_10);
+        auto&& held_6 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+                std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_6);
+        for (auto held_7 : held_6) {  SNK_KEEP(held_7); SNK_GC();
+            auto& [unpacked44_20_0, ZuZu44_10, k] = held_7;  SNK_POLL(44);
+            comp_2.set(k, k);
         }
     }
-    snakehead::print(snk_h_comp_44_10);
-            SNK_KEEP(snk_h_comp_44_10); SNK_DROP(snk_h_comp_44_10); SNK_CHECK_GC(44);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(44);
     // L45: print(sum(m for _, m, _ in [ints()]))
-    snakehead::Int snk_h_sum_of_comp_45_13 = 0;  SNK_KEEP(snk_h_sum_of_comp_45_13);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
-        auto&& snk_held_12 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-                ::snk::unpack_same_name::ints()};  SNK_KEEP(snk_held_12);
-        for (auto snk_held_11 : snk_held_12) {  SNK_KEEP(snk_held_11); SNK_GC();
-            auto& [snk_h_unpacked45_20_0_45_13, snk_h_v_m_45_13, snk_h_v_ZuZu45_13] = snk_held_11;
-                    SNK_POLL(45);
-            snk_h_sum_of_comp_45_13 += snk_h_v_m_45_13;  SNK_KEEP(snk_h_sum_of_comp_45_13);
+        auto&& held_8 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints()};
+                SNK_KEEP(held_8);
+        for (auto held_9 : held_8) {  SNK_KEEP(held_9); SNK_GC();
+            auto& [unpacked45_20_0, m_2, ZuZu45_13] = held_9;  SNK_POLL(45);
+            sum_of_comp += m_2;  SNK_KEEP(sum_of_comp);
         }
     }
-    snakehead::print(snk_h_sum_of_comp_45_13);  SNK_KEEP(snk_h_sum_of_comp_45_13); SNK_CHECK_GC(45);
+    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(45);
     {
-        auto&& snk_held_14 = snakehead::dict<snakehead::str, snakehead::str>{{"a", "b"},
-                {"c", "d"}}.items();  SNK_KEEP(snk_held_14); SNK_GC();
-        for (auto snk_held_13 : snk_held_14) {  SNK_KEEP(snk_held_13); SNK_GC();
-            auto& [snk_h_unpacked46_8_0, w] = snk_held_13;  SNK_POLL(46);
-            snakehead::print(w);  SNK_CHECK(47);
+        auto&& held_10 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();
+                SNK_KEEP(held_10); SNK_GC();
+        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+            auto& [unpacked46, w] = held_11;  SNK_POLL(46);
+            py::print(w);  SNK_CHECK(47);
         }
     }
 }
@@ -202,24 +170,21 @@ SNK_SMALL void nested()
 {
     SNK_DEF("nested", 50, void);
 
-    auto snk_held_15 =
-            std::tuple<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{1,
-            std::pair<snakehead::Int, snakehead::Int>{2, 3}, 4};
-    auto& [snk_h_unpacked51_4_0, snk_h_unpacked51_7_1, snk_h_unpacked51_15_2] = snk_held_15;
-    snakehead::Int k = snk_h_unpacked51_4_0;
+    auto held = std::tuple<Int, std::pair<Int, Int>, Int>{1, std::pair<Int, Int>{2, 3}, 4};
+    auto& [unpacked51, unpacked51_2, unpacked51_3] = held;
+    Int k = unpacked51;
     // L51: k, (k, m), k = 1, (2, 3), 4
-    std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_unpacked51_7_1;
+    std::pair<Int, Int> values_1 = unpacked51_2;
     k = values_1.first;
-    snakehead::Int m = values_1.second;
-    k = snk_h_unpacked51_15_2;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_15, (snakehead::Int) k,
-                    (snakehead::shadow::ErasedWide) snk_held_16);
-            SNK_KEEP(snk_held_15, k);
-    snakehead::print(k, m);  SNK_KEEP(k); SNK_CHECK_GC(52);
-    auto snk_held_16 = std::pair<Noisy*, Noisy*>{snakehead::init(snakehead::make<Noisy>(), "one"),
-            snakehead::init(snakehead::make<Noisy>(), "two")};  SNK_KEEP(snk_held_16);
-    auto& [snk_h_unpacked53_4_0, o] = snk_held_16;
-    snakehead::print(o->name);  SNK_CHECK_GC(54);
+    Int m = values_1.second;
+    k = unpacked51_3;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k, (py::shadow::ErasedWide) held_2);
+            SNK_KEEP(held, k);
+    py::print(k, m);  SNK_KEEP(k); SNK_CHECK_GC(52);
+    auto held_2 = std::pair<Noisy*, Noisy*>{py::init(py::make<Noisy>(), "one"),
+            py::init(py::make<Noisy>(), "two")};  SNK_KEEP(held_2);
+    auto& [unpacked53, o] = held_2;
+    py::print(o->name);  SNK_CHECK_GC(54);
 }
 
 // unpack_same_name.py's top, which the initialisation runs.
@@ -228,43 +193,41 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L19: _, x, _ = ints()
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 =
-            ::snk::unpack_same_name::ints();  SNK_ROOTS(values_1);
-    snakehead::Int snk_h_unpacked19_0_0 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
-    ::snk::unpack_same_name::x = snakehead::stored_global<snakehead::Int>(std::get<1>(values_1));
+    std::tuple<Int, Int, Int> values_1 = unpack_same_name::ints();  SNK_ROOTS(values_1);
+    Int unpacked19 = std::get<0>(values_1);  SNK_KEEP(values_1); SNK_GC();
+    unpack_same_name::x = py::stored_global<Int>(std::get<1>(values_1));
             SNK_KEEP(values_1); SNK_GC();
-    ::snk::unpack_same_name::_ = snakehead::stored_global<snakehead::Int>(std::get<2>(values_1));
+    unpack_same_name::_ = py::stored_global<Int>(std::get<2>(values_1));
             SNK_KEEP(values_1); SNK_DROP(values_1); SNK_GC();
-    snakehead::print(::snk::unpack_same_name::x, ::snk::unpack_same_name::_);  SNK_CHECK_GC(20);
+    py::print(unpack_same_name::x, unpack_same_name::_);  SNK_CHECK_GC(20);
     // L21: first, first = "a", "b"
-    std::pair<snakehead::str, snakehead::str> values_2 =
-            std::pair<snakehead::str, snakehead::str>{"a", "b"};
-    snakehead::str snk_h_unpacked21_0_0 = values_2.first;
-    ::snk::unpack_same_name::first = snakehead::stored_global<snakehead::str>(values_2.second);
-    snakehead::print(::snk::unpack_same_name::first);  SNK_CHECK_GC(22);
+    std::pair<str, str> values_2 = std::pair<str, str>{"a", "b"};
+    str unpacked21 = values_2.first;
+    unpack_same_name::first = py::stored_global<str>(values_2.second);
+    py::print(unpack_same_name::first);  SNK_CHECK_GC(22);
 
-    ::snk::unpack_same_name::locals_();  SNK_CHECK(57);
-    ::snk::unpack_same_name::loops();  SNK_CHECK(58);
-    ::snk::unpack_same_name::nested();  SNK_CHECK(59);
+    unpack_same_name::locals_();  SNK_CHECK(57);
+    unpack_same_name::loops();  SNK_CHECK(58);
+    unpack_same_name::nested();  SNK_CHECK(59);
 }
 
 // The module's initialisation (unpack_same_name.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -273,14 +236,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::unpack_same_name::snk_h_init();  SNK_CHECK(19);
+    unpack_same_name::snk_h_init();  SNK_CHECK(19);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Noisy::trace_fields(snakehead::Tracer& t) const
+void Noisy::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Noisy, "Noisy", "__main__");

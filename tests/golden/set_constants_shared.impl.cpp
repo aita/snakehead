@@ -20,14 +20,17 @@ import snakehead;
 
 namespace snk::set_constants_shared {
 
+using py::Iterator, py::fn;
+
+constexpr const char* snk_file_ = "set_constants_shared.py";
+
 // L27: def m(self) -> str:
-SNK_SMALL snakehead::str C::m()
+SNK_SMALL str C::m()
 {
-    SNK_DEF("m", 27, snakehead::str);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("m", 27, str);  SNK_ROOTS((str) tmp_1);
 
     // L28: return str({135, 71, 7})
-    snakehead::str tmp_1 = snakehead::str(
-            repr_text(snakehead::set_constant<snakehead::Int>({135, 71, 7})));
+    str tmp_1 = str(repr_text(py::set_constant<Int>({135, 71, 7})));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     return tmp_1;
 }
@@ -37,15 +40,15 @@ SNK_SMALL void f()
 {
     SNK_DEF("f", 4, void);
 
-    snakehead::print(snakehead::set_constant<snakehead::Int>({17, 9, 1}),
-            snakehead::set_constant<snakehead::Int>({17, 9, 1}));  SNK_CHECK_GC(5);
+    py::print(py::set_constant<Int>({17, 9, 1}), py::set_constant<Int>({17, 9, 1}));
+            SNK_CHECK_GC(5);
 }
 
 void h_closure_1::operator()()
 {
     SNK_DEF("h", 9, void);
 
-    snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));  SNK_CHECK_GC(10);
+    py::print(py::set_constant<Int>({33, 1, 65}));  SNK_CHECK_GC(10);
 }
 
 // L8: def g() -> None:
@@ -53,200 +56,160 @@ void g()
 {
     SNK_DEF("g", 8, void);
 
-    snakehead::fn<void()> h = h_closure_1{};
-            SNK_ROOTS(h, (snakehead::set<snakehead::Int>) snk_u,
-                    (snakehead::list<snakehead::set<snakehead::Int>>) snk_h_comp_14_24);
+    fn<void()> h = h_closure_1{};  SNK_ROOTS(h, (set<Int>) snk_u, (list<set<Int>>) comp);
 
-    snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));  SNK_CHECK_GC(12);
+    py::print(py::set_constant<Int>({33, 1, 65}));  SNK_CHECK_GC(12);
     h();  SNK_DROP(h); SNK_CHECK_GC(13);
     // L14: print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
-    snakehead::set<snakehead::Int> snk_u = snakehead::set_constant<snakehead::Int>({4, 68, 100});
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<snakehead::set<snakehead::Int>> snk_h_comp_14_24;  SNK_KEEP(snk_h_comp_14_24);
-    for (std::int64_t snk_h_v_ZuZu14_24 = 0; snk_h_v_ZuZu14_24 < 1; snk_h_v_ZuZu14_24++) {
-                SNK_GC();
-        snk_h_comp_14_24.append(snakehead::set_constant<snakehead::Int>({8, 72, 136}));
+    set<Int> snk_u = py::set_constant<Int>({4, 68, 100});  SNK_KEEP(snk_u); SNK_GC();
+    list<set<Int>> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu14_24 = 0; ZuZu14_24 < 1; ZuZu14_24++) {  SNK_GC();
+        comp.append(py::set_constant<Int>({8, 72, 136}));
     }
-    snakehead::print(snk_u, snk_h_comp_14_24,
-            snakehead::set_constant<snakehead::Int>({8, 72, 136}));
-            SNK_KEEP(snk_h_comp_14_24, snk_u); SNK_DROP(snk_h_comp_14_24, snk_u); SNK_CHECK_GC(14);
+    py::print(snk_u, comp, py::set_constant<Int>({8, 72, 136}));
+            SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(14);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
+Int lambda_closure_0::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 17, snakehead::Int);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 17, Int);  SNK_ROOTS(x);
 
-    return snakehead::small(snakehead::len(snakehead::set<snakehead::Int>{x, 0}).value() +
-            snakehead::len(snakehead::set_constant<snakehead::Int>({4, 68, 100})).value());
+    return py::small(py::len(set<Int>{x, 0}).value() +
+            py::len(py::set_constant<Int>({4, 68, 100})).value());
 }
 
 // set_constants_shared.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<C>) c_obj, (snakehead::list<snakehead::Int>) snk_h_comp_17_20,
-            (snakehead::Int) snk_h_elt_17_20, (snakehead::fn<snakehead::Int(snakehead::Int)>) snk_u,
-            (snakehead::Iterator<snakehead::Int>*) tmp_1,
-            (snakehead::Iterator<snakehead::Int>*) generator_1, (snakehead::str) m_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::set<snakehead::Int>) q_item_1,
-            (snakehead::set<double>) tmp_2, (snakehead::set<double>) tmp_3,
-            (snakehead::set<double>) tmp_4, (snakehead::set<double>) tmp_5,
-            (snakehead::set<double>) tmp_6, (snakehead::set<double>) tmp_7,
-            (snakehead::set<double>) tmp_8, (snakehead::set<double>) tmp_9,
-            (snakehead::set<double>) tmp_10, (snakehead::set<double>) tmp_11,
-            (snakehead::set<double>) tmp_12, (snakehead::set<snakehead::str>) snk_u_1,
-            (snakehead::set<snakehead::str>) snk_u_2, (snakehead::str) item_1,
-            (snakehead::set<snakehead::str>) snk_u_3, (snakehead::str) item_2,
-            (snakehead::Int) item_3, (snakehead::set<snakehead::Int>) snk_u_4,
-            (snakehead::Int) item_4, (snakehead::set<snakehead::Int>) snk_u_5,
-            (snakehead::str) item_5, (snakehead::set<snakehead::str>) snk_u_7,
-            (snakehead::str) item_6, (snakehead::set<snakehead::str>) snk_u_8,
-            (snakehead::set<snakehead::str>) snk_u_9, (snakehead::set<snakehead::str>) snk_u_10,
-            (snakehead::str) tmp_13, (snakehead::set<snakehead::str>) snk_u_11,
-            (snakehead::str) tmp_14, (snakehead::set<snakehead::str>) snk_u_12,
-            (snakehead::set<snakehead::str>) snk_u_13, (snakehead::str) item_7,
-            (snakehead::set<snakehead::str>) snk_u_14, (snakehead::str) item_8,
-            (snakehead::set<snakehead::Int>) snk_u_15, (snakehead::set<snakehead::Int>) snk_u_16,
-            (snakehead::set<double>) tmp_15, (snakehead::set<double>) tmp_16);
+    SNK_ROOTS((py::stack<C>) c_obj, (list<Int>) comp, (Int) elt, (fn<Int(Int)>) snk_u,
+            (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1, (str) m_1,
+            (py::shadow::ErasedWide) held, (set<Int>) q_item_1, (set<double>) tmp_2,
+            (set<double>) tmp_3, (set<double>) tmp_4, (set<double>) tmp_5, (set<double>) tmp_6,
+            (set<double>) tmp_7, (set<double>) tmp_8, (set<double>) tmp_9, (set<double>) tmp_10,
+            (set<double>) tmp_11, (set<double>) tmp_12, (set<str>) snk_u_1, (set<str>) snk_u_2,
+            (str) item_1, (set<str>) snk_u_3, (str) item_2, (Int) item_3, (set<Int>) snk_u_4,
+            (Int) item_4, (set<Int>) snk_u_5, (str) item_5, (set<str>) snk_u_7, (str) item_6,
+            (set<str>) snk_u_8, (set<str>) snk_u_9, (set<str>) snk_u_10, (str) tmp_13,
+            (set<str>) snk_u_11, (str) tmp_14, (set<str>) snk_u_12, (set<str>) snk_u_13,
+            (str) item_7, (set<str>) snk_u_14, (str) item_8, (set<Int>) snk_u_15,
+            (set<Int>) snk_u_16, (set<double>) tmp_15, (set<double>) tmp_16);
 
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
 
     // L17: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    snakehead::list<snakehead::Int> snk_h_comp_17_20;  SNK_KEEP(snk_h_comp_17_20);
+    list<Int> comp;  SNK_KEEP(comp);
 
-    snakehead::Int snk_h_elt_17_20;  SNK_KEEP(snk_h_elt_17_20);
+    Int elt;  SNK_KEEP(elt);
 
     // L17: map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
-    snakehead::Iterator<snakehead::Int>* tmp_1 =
-            snakehead::map_iter(snk_u, snakehead::iter_list(snakehead::list<snakehead::Int>{1}));
+    fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
+    Iterator<Int>* tmp_1 = py::map_iter(snk_u, py::iter_list(list<Int>{1}));
             SNK_KEEP(tmp_1, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(17);
-    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_1;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(snk_h_elt_17_20)) {  SNK_KEEP(snk_h_elt_17_20); SNK_GC_POLL(17);
+    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(17);
 
 
-        snk_h_comp_17_20.append(snk_h_elt_17_20);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_17_20); SNK_DROP(generator_1); SNK_CHECK(17);
-    ::snk::set_constants_shared::k =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_17_20);
-            SNK_DROP(snk_h_comp_17_20);
-    snakehead::print(::snk::set_constants_shared::k,
-            snakehead::set_constant<snakehead::Int>({4, 68, 100}));  SNK_CHECK_GC(18);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({17, 9, 1}));  SNK_CHECK_GC(19);
-    ::snk::set_constants_shared::f();  SNK_CHECK(20);
-    ::snk::set_constants_shared::g();  SNK_CHECK(21);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}),
-            snakehead::set_constant<snakehead::Int>({17, 9, 1}));  SNK_CHECK_GC(22);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({40, 8, 1 + 23}),
-            snakehead::set_constant<snakehead::Int>({40, 8, 1 + 23}));  SNK_CHECK_GC(23);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(17);
+    set_constants_shared::k = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
+    py::print(set_constants_shared::k, py::set_constant<Int>({4, 68, 100}));  SNK_CHECK_GC(18);
+    py::print(py::set_constant<Int>({17, 9, 1}));  SNK_CHECK_GC(19);
+    set_constants_shared::f();  SNK_CHECK(20);
+    set_constants_shared::g();  SNK_CHECK(21);
+    py::print(py::set_constant<Int>({33, 1, 65}), py::set_constant<Int>({17, 9, 1}));
+            SNK_CHECK_GC(22);
+    py::print(py::set_constant<Int>({40, 8, 1 + 23}), py::set_constant<Int>({40, 8, 1 + 23}));
+            SNK_CHECK_GC(23);
 
     // L31: print(C().m(), {71, 7, 135})
-    snakehead::str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
-    snakehead::print(m_1, snakehead::set_constant<snakehead::Int>({135, 71, 7}));
+    str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
+    py::print(m_1, py::set_constant<Int>({135, 71, 7}));
             SNK_KEEP(m_1); SNK_DROP(m_1); SNK_CHECK_GC(31);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({3, 11, 19}).contains(3),
-            snakehead::set_constant<snakehead::Int>({3, 11, 19}));  SNK_CHECK_GC(32);
+    py::print(py::set_constant<Int>({3, 11, 19}).contains(3), py::set_constant<Int>({3, 11, 19}));
+            SNK_CHECK_GC(32);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::set<snakehead::Int>>{
-                snakehead::set_constant<snakehead::Int>({5, 13, 21}),
-                snakehead::set_constant<snakehead::Int>({5, 13, 21})};
-                SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::set<snakehead::Int> q_item_1 : snk_held_1) {  SNK_KEEP(q_item_1); SNK_GC();
-            ::snk::set_constants_shared::q = q_item_1;  SNK_POLL(33);
-            ::snk::set_constants_shared::snk_h_set_q = true;
+        auto&& held = list<set<Int>>{py::set_constant<Int>({5, 13, 21}),
+                py::set_constant<Int>({5, 13, 21})};  SNK_KEEP(held); SNK_GC();
+        for (set<Int> q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
+            set_constants_shared::q = q_item_1;  SNK_POLL(33);
+            set_constants_shared::snk_h_set_q = true;
             // L34: print(q)
-            snakehead::set<snakehead::Int> q_1 = ::snk::set_constants_shared::q;
-            snakehead::print(q_1);  SNK_CHECK(34);
+            set<Int> q_1 = set_constants_shared::q;
+            py::print(q_1);  SNK_CHECK(34);
         }
     }
     // L36: print({0.0, -0.0, 1.0}, {-0.0, 0.0, 1.0}, {1.0, 0.0, 0.0})
-    snakehead::set<double> tmp_2 = snakehead::set_constant<double>({0.0, 1.0, -0.0});
+    set<double> tmp_2 = py::set_constant<double>({0.0, 1.0, -0.0});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-    snakehead::set<double> tmp_3 = snakehead::set_constant<double>({-0.0, 1.0, 0.0});
+    set<double> tmp_3 = py::set_constant<double>({-0.0, 1.0, 0.0});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
-    snakehead::set<double> tmp_4 = snakehead::set_constant<double>({0.0, 1.0, 0.0});
+    set<double> tmp_4 = py::set_constant<double>({0.0, 1.0, 0.0});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    snakehead::print(tmp_2, tmp_3, tmp_4);
+    py::print(tmp_2, tmp_3, tmp_4);
             SNK_KEEP(tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(36);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}),
-            snakehead::set_constant<snakehead::Int>({8, 16, 0}));  SNK_CHECK_GC(38);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({-4, 1, 12}),
-            snakehead::set_constant<snakehead::Int>({-4, 1, 12}),
-            snakehead::set_constant<snakehead::Int>({17, 9, 1}),
-            snakehead::set_constant<snakehead::Int>({17, 9, 1}));  SNK_CHECK_GC(47);
+    py::print(py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
+            py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
+            py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
+            py::set_constant<Int>({8, 16, 0}));  SNK_CHECK_GC(38);
+    py::print(py::set_constant<Int>({-4, 1, 12}), py::set_constant<Int>({-4, 1, 12}),
+            py::set_constant<Int>({17, 9, 1}), py::set_constant<Int>({17, 9, 1}));
+            SNK_CHECK_GC(47);
     // L48: print({1 / 2, 8.0, 16.0}, {16.0, 8.0, 0.5}, {2.0**3, 0.5, 16.0}, {2**-1, 16.0, 8.0})
-    snakehead::set<double> tmp_5 = snakehead::set_constant<double>(
-            {snakehead::truediv(1, 2), 8.0, 16.0});  SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
-    snakehead::set<double> tmp_6 = snakehead::set_constant<double>(
-            {snakehead::truediv(1, 2), 8.0, 16.0});  SNK_KEEP(tmp_6); SNK_CHECK_GC(48);
-    snakehead::set<double> tmp_7 = snakehead::set_constant<double>(
-            {snakehead::truediv(1, 2), 8.0, 16.0});  SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
-    snakehead::set<double> tmp_8 = snakehead::set_constant<double>(
-            {snakehead::truediv(1, 2), 8.0, 16.0});  SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
-    snakehead::print(tmp_5, tmp_6, tmp_7, tmp_8);
+    set<double> tmp_5 = py::set_constant<double>({py::truediv(1, 2), 8.0, 16.0});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
+    set<double> tmp_6 = py::set_constant<double>({py::truediv(1, 2), 8.0, 16.0});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(48);
+    set<double> tmp_7 = py::set_constant<double>({py::truediv(1, 2), 8.0, 16.0});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
+    set<double> tmp_8 = py::set_constant<double>({py::truediv(1, 2), 8.0, 16.0});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
+    py::print(tmp_5, tmp_6, tmp_7, tmp_8);
             SNK_KEEP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8);
             SNK_CHECK_GC(48);
-    snakehead::print(snakehead::set_constant<snakehead::str>(
-            {snakehead::str("a") + snakehead::str("b"), "c", "d"}),
-            snakehead::set_constant<snakehead::str>(
-            {snakehead::str("a") + snakehead::str("b"), "c", "d"}));  SNK_CHECK_GC(49);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65, 33, 1}),
-            snakehead::set_constant<snakehead::Int>({33, 1, 65}),
-            snakehead::set_constant<snakehead::Int>({33, 1, 65, 65}));  SNK_CHECK_GC(50);
-    snakehead::print(snakehead::set_constant<snakehead::Int>(
-            {1, 33, 65, snakehead::int_constant<std::int64_t{4611686018427387904}>()}),
-            snakehead::set_constant<snakehead::Int>(
-            {1, 33, 65, snakehead::int_constant<std::int64_t{4611686018427387904}>()}));
-            SNK_CHECK_GC(51);
-    snakehead::print(snakehead::set<snakehead::Int>{
+    py::print(py::set_constant<str>({str("a") + str("b"), "c", "d"}),
+            py::set_constant<str>({str("a") + str("b"), "c", "d"}));  SNK_CHECK_GC(49);
+    py::print(py::set_constant<Int>({33, 1, 65, 33, 1}), py::set_constant<Int>({33, 1, 65}),
+            py::set_constant<Int>({33, 1, 65, 65}));  SNK_CHECK_GC(50);
+    py::print(py::set_constant<Int>(
+            {1, 33, 65, py::int_constant<std::int64_t{4611686018427387904}>()}),
+            py::set_constant<Int>({1, 33, 65,
+            py::int_constant<std::int64_t{4611686018427387904}>()}));  SNK_CHECK_GC(51);
+    py::print(
+            set<Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8},
-            snakehead::set<snakehead::Int>{8, 16,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 16, 8},
+            set<Int>{8, 16,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }())},
-            snakehead::set<snakehead::Int>{
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())},
+            set<Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<5> k{
-            &snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8},
-            snakehead::set<snakehead::Int>{8, 16,
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }()), 16, 8},
+            set<Int>{8, 16,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<5> k{
-            &snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}};
-            return snakehead::bigint::constant_int(k); }())});  SNK_CHECK_GC(52);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296}, 9, 17}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296}, 9, 17}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{10000000000000000}, 9, 1}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{10000000000000000}, 9, 1}));
-            SNK_CHECK_GC(54);
-    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{1099511627776}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{1099511627776}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296000000000}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296000000000}, 8, 16}));
-            SNK_CHECK_GC(55);
-    snakehead::print(snakehead::set_constant<snakehead::Int>(
-            {snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), 8, 16}),
-            snakehead::set_constant<snakehead::Int>(
-            {snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{-2305843009213693952}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{-2305843009213693952}, 8, 16}));
-            SNK_CHECK_GC(61);
-    snakehead::print(snakehead::set_constant<snakehead::Int>(
-            {std::int64_t{9223372036854775807}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}),
-            snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}));
-            SNK_CHECK_GC(67);
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }())});
+            SNK_CHECK_GC(52);
+    py::print(py::set_constant<Int>({std::int64_t{4294967296}, 9, 17}),
+            py::set_constant<Int>({std::int64_t{4294967296}, 9, 17}),
+            py::set_constant<Int>({std::int64_t{10000000000000000}, 9, 1}),
+            py::set_constant<Int>({std::int64_t{10000000000000000}, 9, 1}));  SNK_CHECK_GC(54);
+    py::print(py::set_constant<Int>({std::int64_t{1099511627776}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{1099511627776}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{4294967296000000000}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{4294967296000000000}, 8, 16}));  SNK_CHECK_GC(55);
+    py::print(py::set_constant<Int>(
+            {py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), 8, 16}),
+            py::set_constant<Int>({py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), 8,
+            16}), py::set_constant<Int>({std::int64_t{-2305843009213693952}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{-2305843009213693952}, 8, 16}));  SNK_CHECK_GC(61);
+    py::print(py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}),
+            py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}));  SNK_CHECK_GC(67);
     // L72: print(
     //          {2**60 + 1.0, 8.0, 16.0},
     //          {16.0, 8.0, 1152921504606846976.0},
@@ -254,29 +217,28 @@ void snk_h_top()
     //          {16.0, 8.0, 4503599627370496.0},
     //      )
     double value_1 = static_cast<double>(std::int64_t{1152921504606846976});
-    snakehead::set<double> tmp_9 = snakehead::set_constant<double>({
+    set<double> tmp_9 = py::set_constant<double>({
             value_1 + 1.0, 8.0, 16.0});  SNK_KEEP(tmp_9); SNK_CHECK_GC(73);
     double value_2 = static_cast<double>(std::int64_t{1152921504606846976});
-    snakehead::set<double> tmp_10 = snakehead::set_constant<double>({value_2 + 1.0, 8.0, 16.0});
+    set<double> tmp_10 = py::set_constant<double>({value_2 + 1.0, 8.0, 16.0});
             SNK_KEEP(tmp_10); SNK_CHECK_GC(73);
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_1), 75);
-    snakehead::set<double> tmp_11 = snakehead::set_constant<double>({
+    SNK_REQUIRE(py::truediv(std::int64_t{9007199254740992}, 2, truediv_1), 75);
+    set<double> tmp_11 = py::set_constant<double>({
             truediv_1, 8.0, 16.0});  SNK_KEEP(tmp_11); SNK_CHECK_GC(75);
     double truediv_2{};
-    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_2), 76);
-    snakehead::set<double> tmp_12 = snakehead::set_constant<double>({
+    SNK_REQUIRE(py::truediv(std::int64_t{9007199254740992}, 2, truediv_2), 76);
+    set<double> tmp_12 = py::set_constant<double>({
             truediv_2, 8.0, 16.0});  SNK_KEEP(tmp_12); SNK_CHECK_GC(76);
-    snakehead::print(tmp_9, tmp_10, tmp_11, tmp_12);
+    py::print(tmp_9, tmp_10, tmp_11, tmp_12);
             SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_9); SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_9);
             SNK_CHECK_GC(76);
-    snakehead::print(snakehead::set_constant<snakehead::str>({snakehead::str("a") * 3, "b", "c"}),
-            snakehead::set_constant<snakehead::str>({snakehead::str("a") * 3, "b", "c"}),
-            snakehead::set_constant<snakehead::str>({snakehead::format("a"), "b", "c"}),
-            snakehead::set_constant<snakehead::str>({snakehead::format("a"), "b", "c"}),
-            snakehead::set_constant<snakehead::str>({snakehead::str("a") * 0, "b", "c"}),
-            snakehead::set_constant<snakehead::str>({snakehead::str("a") * 0, "b", "c"}));
-            SNK_CHECK_GC(78);
+    py::print(py::set_constant<str>({str("a") * 3, "b", "c"}),
+            py::set_constant<str>({str("a") * 3, "b", "c"}),
+            py::set_constant<str>({py::format("a"), "b", "c"}),
+            py::set_constant<str>({py::format("a"), "b", "c"}),
+            py::set_constant<str>({str("a") * 0, "b", "c"}),
+            py::set_constant<str>({str("a") * 0, "b", "c"}));  SNK_CHECK_GC(78);
     // L86: print(
     //          {"abc"[0:2], "x", "y"},
     //          {"y", "x", "ab"},
@@ -285,40 +247,31 @@ void snk_h_top()
     //          {"abc"[1:], "x", "y"},
     //          {"y", "x", "bc"},
     //      )
-    snakehead::set<snakehead::str> snk_u_1 =
-            snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(0, 2), "x", "y"});
+    set<str> snk_u_1 = py::set_constant<str>({str("abc").slice(0, 2), "x", "y"});
             SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_2 =
-            snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(0, 2), "x", "y"});
+    set<str> snk_u_2 = py::set_constant<str>({str("abc").slice(0, 2), "x", "y"});
             SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::str item_1{};
-    SNK_REQUIRE(snakehead::str("abc").item(-1, item_1), 89);  SNK_KEEP(item_1); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_3 = snakehead::set_constant<snakehead::str>({
+    str item_1{};
+    SNK_REQUIRE(str("abc").item(-1, item_1), 89);  SNK_KEEP(item_1); SNK_GC();
+    set<str> snk_u_3 = py::set_constant<str>({
             item_1, "x", "y"});  SNK_KEEP(snk_u_3); SNK_DROP(item_1); SNK_GC();
-    snakehead::str item_2{};
-    SNK_REQUIRE(snakehead::str("abc").item(-1, item_2), 90);  SNK_KEEP(item_2); SNK_GC();
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snakehead::set_constant<snakehead::str>({
+    str item_2{};
+    SNK_REQUIRE(str("abc").item(-1, item_2), 90);  SNK_KEEP(item_2); SNK_GC();
+    py::print(snk_u_1, snk_u_2, snk_u_3, py::set_constant<str>({
             item_2, "x", "y"}),
-                    snakehead::set_constant<snakehead::str>(
-                    {snakehead::str("abc").slice(1, snakehead::len("abc")), "x", "y"}),
-                    snakehead::set_constant<snakehead::str>(
-                    {snakehead::str("abc").slice(1, snakehead::len("abc")), "x", "y"}));
+                    py::set_constant<str>({str("abc").slice(1, py::len("abc")), "x", "y"}),
+                    py::set_constant<str>({str("abc").slice(1, py::len("abc")), "x", "y"}));
             SNK_KEEP(snk_u_1, snk_u_2, snk_u_3); SNK_DROP(item_2, snk_u_1, snk_u_2, snk_u_3);
             SNK_CHECK_GC(90);
-    snakehead::print(snakehead::set_constant<std::pair<snakehead::Int, snakehead::Int>>(
-            {snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
-            std::pair<snakehead::Int, snakehead::Int>{3, 4},
-            std::pair<snakehead::Int, snakehead::Int>{5, 6}}),
-            snakehead::set_constant<std::pair<snakehead::Int, snakehead::Int>>(
-            {snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
-            std::pair<snakehead::Int, snakehead::Int>{3, 4},
-            std::pair<snakehead::Int, snakehead::Int>{5, 6}}),
-            snakehead::set_constant<snakehead::Int>(
-            {std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4,
-            5}),
-            snakehead::set_constant<snakehead::Int>(
-            {std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4,
-            5}));  SNK_CHECK_GC(94);
+    py::print(py::set_constant<std::pair<Int, Int>>(
+            {py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}), std::pair<Int, Int>{3, 4},
+            std::pair<Int, Int>{5, 6}}),
+            py::set_constant<std::pair<Int, Int>>(
+            {py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}), std::pair<Int, Int>{3, 4},
+            std::pair<Int, Int>{5, 6}}),
+            py::set_constant<Int>({std::get<1>(std::tuple<Int, Int, Int>{1, 2, 3}), 4, 5}),
+            py::set_constant<Int>({std::get<1>(std::tuple<Int, Int, Int>{1, 2, 3}), 4, 5}));
+            SNK_CHECK_GC(94);
     // L100: print(
     //           {b"ab"[0], 8, 16},
     //           {16, 8, 97},
@@ -326,24 +279,22 @@ void snk_h_top()
     //           {"éa"[0], "b", "c"},
     //           {"éa"[0:1], "b", "c"},
     //       )
-    snakehead::Int item_3{};
-    SNK_REQUIRE(snakehead::bytes_literal<"ab">().item(0, item_3), 101);  SNK_KEEP(item_3); SNK_GC();
-    snakehead::set<snakehead::Int> snk_u_4 = snakehead::set_constant<snakehead::Int>({
+    Int item_3{};
+    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_3), 101);  SNK_KEEP(item_3); SNK_GC();
+    set<Int> snk_u_4 = py::set_constant<Int>({
             item_3, 8, 16});  SNK_KEEP(snk_u_4); SNK_GC();
-    snakehead::Int item_4{};
-    SNK_REQUIRE(snakehead::bytes_literal<"ab">().item(0, item_4), 102);  SNK_KEEP(item_4); SNK_GC();
-    snakehead::set<snakehead::Int> snk_u_5 = snakehead::set_constant<snakehead::Int>({
+    Int item_4{};
+    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_4), 102);  SNK_KEEP(item_4); SNK_GC();
+    set<Int> snk_u_5 = py::set_constant<Int>({
             item_4, 8, 16});  SNK_KEEP(snk_u_5); SNK_GC();
-    bool snk_u_6 = snakehead::py_eq(
-            snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"},
-            snakehead::set<snakehead::str>{"c", "b"});  SNK_GC();
-    snakehead::str item_5{};
-    SNK_REQUIRE(snakehead::str("éa").item(0, item_5), 104);  SNK_KEEP(item_5); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_7 = snakehead::set_constant<snakehead::str>({
+    bool snk_u_6 = py::py_eq(set<str>{str("a") * 5000, "b", "c"}, set<str>{"c", "b"});  SNK_GC();
+    str item_5{};
+    SNK_REQUIRE(str("éa").item(0, item_5), 104);  SNK_KEEP(item_5); SNK_GC();
+    set<str> snk_u_7 = py::set_constant<str>({
             item_5, "b", "c"});  SNK_KEEP(snk_u_7); SNK_DROP(item_5); SNK_GC();
-    snakehead::str item_6{};
-    SNK_REQUIRE(snakehead::str("éa").item(0, item_6), 105);  SNK_KEEP(item_6); SNK_GC();
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snakehead::set_constant<snakehead::str>({
+    str item_6{};
+    SNK_REQUIRE(str("éa").item(0, item_6), 105);  SNK_KEEP(item_6); SNK_GC();
+    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, py::set_constant<str>({
             item_6, "b", "c"}));
             SNK_KEEP(snk_u_4, snk_u_5, snk_u_7); SNK_DROP(item_6, snk_u_4, snk_u_5, snk_u_7);
             SNK_CHECK_GC(105);
@@ -354,24 +305,17 @@ void snk_h_top()
     //           {"abc"[0:3:2], "x", "z"},
     //           {"z", "x", "ac"},
     //       )
-    snakehead::set<snakehead::str> snk_u_8 =
-            snakehead::set<snakehead::str>{snakehead::str("abc").slice(-2, snakehead::len("abc")),
-            "x", "y"};  SNK_KEEP(snk_u_8); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_9 =
-            snakehead::set_constant<snakehead::str>(
-            {snakehead::str("abc").slice(1, snakehead::len("abc")), "x", "y"});
+    set<str> snk_u_8 = set<str>{str("abc").slice(-2, py::len("abc")), "x", "y"};
+            SNK_KEEP(snk_u_8); SNK_GC();
+    set<str> snk_u_9 = py::set_constant<str>({str("abc").slice(1, py::len("abc")), "x", "y"});
             SNK_KEEP(snk_u_9); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_10 =
-            snakehead::set<snakehead::str>{
-            snakehead::str("abc").slice(0 + 1, snakehead::len("abc")), "x", "z"};
+    set<str> snk_u_10 = set<str>{str("abc").slice(0 + 1, py::len("abc")), "x", "z"};
             SNK_KEEP(snk_u_10); SNK_GC();
-    snakehead::str tmp_13 = snakehead::str("abc").slice(0, 3, 2);
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(112);
-    snakehead::set<snakehead::str> snk_u_11 = snakehead::set_constant<snakehead::str>({
+    str tmp_13 = str("abc").slice(0, 3, 2);  SNK_KEEP(tmp_13); SNK_CHECK_GC(112);
+    set<str> snk_u_11 = py::set_constant<str>({
             tmp_13, "x", "z"});  SNK_KEEP(snk_u_11); SNK_DROP(tmp_13); SNK_GC();
-    snakehead::str tmp_14 = snakehead::str("abc").slice(0, 3, 2);
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(113);
-    snakehead::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, snakehead::set_constant<snakehead::str>({
+    str tmp_14 = str("abc").slice(0, 3, 2);  SNK_KEEP(tmp_14); SNK_CHECK_GC(113);
+    py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, py::set_constant<str>({
             tmp_14, "x", "z"}));
             SNK_KEEP(snk_u_10, snk_u_11, snk_u_8, snk_u_9);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_8, snk_u_9, tmp_14); SNK_CHECK_GC(113);
@@ -381,21 +325,17 @@ void snk_h_top()
     //           {"h\u00e9"[1], "x", "y"},
     //           {"y", "x", "\u00e9"},
     //       )
-    snakehead::set<snakehead::str> snk_u_12 =
-            snakehead::set_constant<snakehead::str>(
-            {snakehead::str("héé").slice(1, snakehead::len("héé")), "x", "y"});
+    set<str> snk_u_12 = py::set_constant<str>({str("héé").slice(1, py::len("héé")), "x", "y"});
             SNK_KEEP(snk_u_12); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_13 =
-            snakehead::set_constant<snakehead::str>(
-            {snakehead::str("héé").slice(1, snakehead::len("héé")), "x", "y"});
+    set<str> snk_u_13 = py::set_constant<str>({str("héé").slice(1, py::len("héé")), "x", "y"});
             SNK_KEEP(snk_u_13); SNK_GC();
-    snakehead::str item_7{};
-    SNK_REQUIRE(snakehead::str("hé").item(1, item_7), 118);  SNK_KEEP(item_7); SNK_GC();
-    snakehead::set<snakehead::str> snk_u_14 = snakehead::set_constant<snakehead::str>({
+    str item_7{};
+    SNK_REQUIRE(str("hé").item(1, item_7), 118);  SNK_KEEP(item_7); SNK_GC();
+    set<str> snk_u_14 = py::set_constant<str>({
             item_7, "x", "y"});  SNK_KEEP(snk_u_14); SNK_DROP(item_7); SNK_GC();
-    snakehead::str item_8{};
-    SNK_REQUIRE(snakehead::str("hé").item(1, item_8), 119);  SNK_KEEP(item_8); SNK_GC();
-    snakehead::print(snk_u_12, snk_u_13, snk_u_14, snakehead::set_constant<snakehead::str>({
+    str item_8{};
+    SNK_REQUIRE(str("hé").item(1, item_8), 119);  SNK_KEEP(item_8); SNK_GC();
+    py::print(snk_u_12, snk_u_13, snk_u_14, py::set_constant<str>({
             item_8, "x", "y"}));
             SNK_KEEP(snk_u_12, snk_u_13, snk_u_14); SNK_DROP(item_8, snk_u_12, snk_u_13, snk_u_14);
             SNK_CHECK_GC(119);
@@ -405,81 +345,76 @@ void snk_h_top()
     //           {2**64 * 1.0, 16.0, 8.0},
     //           {16.0, 8.0, 18446744073709551616.0},
     //       )
-    snakehead::set<snakehead::Int> snk_u_15 =
-            snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603}, 16, 8});
+    set<Int> snk_u_15 = py::set_constant<Int>({std::int64_t{-3074457345618258603}, 16, 8});
             SNK_KEEP(snk_u_15); SNK_GC();
-    snakehead::set<snakehead::Int> snk_u_16 =
-            snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603}, 16, 8});
+    set<Int> snk_u_16 = py::set_constant<Int>({std::int64_t{-3074457345618258603}, 16, 8});
             SNK_KEEP(snk_u_16); SNK_GC();
     double value_3{};
-    SNK_REQUIRE(snakehead::to_float(
+    SNK_REQUIRE(
+            py::to_float(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()), value_3), 124);
-    snakehead::set<double> tmp_15 = snakehead::set_constant<double>({
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()), value_3), 124);
+    set<double> tmp_15 = py::set_constant<double>({
             value_3 * 1.0, 16.0, 8.0});  SNK_KEEP(tmp_15); SNK_CHECK_GC(124);
     double value_4{};
-    SNK_REQUIRE(snakehead::to_float(
+    SNK_REQUIRE(
+            py::to_float(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()), value_4), 124);
-    snakehead::set<double> tmp_16 = snakehead::set_constant<double>({value_4 * 1.0, 16.0, 8.0});
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()), value_4), 124);
+    set<double> tmp_16 = py::set_constant<double>({value_4 * 1.0, 16.0, 8.0});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(124);
-    snakehead::print(snk_u_15, snk_u_16, tmp_15, tmp_16);
+    py::print(snk_u_15, snk_u_16, tmp_15, tmp_16);
             SNK_KEEP(snk_u_15, snk_u_16, tmp_15, tmp_16);
             SNK_DROP(snk_u_15, snk_u_16, tmp_15, tmp_16); SNK_CHECK_GC(124);
-    snakehead::print(snakehead::set_constant<snakehead::Int>(
+    py::print(py::set_constant<Int>(
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<5> k{
-            &snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8}),
-            snakehead::set<snakehead::Int>{1, 16, 8},
-            snakehead::set_constant<snakehead::Int>(
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }()), 16, 8}),
+            set<Int>{1, 16, 8},
+            py::set_constant<Int>(
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8}),
-            snakehead::set_constant<snakehead::Int>(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {1u, 0u, 16u}}; return py::bigint::constant_int(k); }()), 16, 8}),
+            py::set_constant<Int>(
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8}));  SNK_CHECK_GC(127);
-    snakehead::print(snakehead::set_constant<snakehead::Int>(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {1u, 0u, 16u}}; return py::bigint::constant_int(k); }()), 16, 8}));
+            SNK_CHECK_GC(127);
+    py::print(py::set_constant<Int>(
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<5> k{
-            &snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 64u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8}),
-            snakehead::set_constant<snakehead::Int>(
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 64u}}; return py::bigint::constant_int(k); }()), 16, 8}),
+            py::set_constant<Int>(
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<5> k{
-            &snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 64u}};
-            return snakehead::bigint::constant_int(k); }()), 16, 8}));  SNK_CHECK_GC(133);
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 64u}}; return py::bigint::constant_int(k); }()), 16, 8}));
+            SNK_CHECK_GC(133);
 }
 
 // The module's initialisation (set_constants_shared.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -488,20 +423,19 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::set_constants_shared::snk_h_init();  SNK_CHECK(17);
+    set_constants_shared::snk_h_init();  SNK_CHECK(17);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer&) const {}
+void C::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
-void h_closure_1::trace_fields(snakehead::Tracer&) const {}
+void h_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::set_constants_shared

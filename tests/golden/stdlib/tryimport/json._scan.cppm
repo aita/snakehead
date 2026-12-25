@@ -32,7 +32,10 @@ import snakehead;
 
 namespace snk::json::_scan {
 
-snakehead::Int _hex_digit(snakehead::Int c);
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object, py::bytes, py::dict, py::list, py::str;
+
+Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan
 
@@ -41,83 +44,83 @@ export namespace snk::json::_scan {
 // L36: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
-struct ScanError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str msg{};
-    snakehead::Int pos{};
+struct ScanError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str msg{};
+    Int pos{};
 
     // L40: def __init__(self, msg: str, pos: int) -> None:
-    SNK_SMALL void init_(snakehead::str msg, snakehead::Int pos);
+    SNK_SMALL void init_(str msg, Int pos);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: class Scanner:
-struct Scanner : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
-    snakehead::bytes data{};
+struct Scanner : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
+    bytes data{};
     bool strict{};
     bool ascii{};
-    snakehead::Int size{};
-    snakehead::dict<snakehead::str, snakehead::str> keys{};
-    snakehead::Int end{};
+    Int size{};
+    dict<str, str> keys{};
+    Int end{};
 
-    void init_(snakehead::str text, bool strict);
+    void init_(str text, bool strict);
 
-    snakehead::Int place(snakehead::Int pos);
+    Int place(Int pos);
 
-    snakehead::Int byte_at(snakehead::Int place);
+    Int byte_at(Int place);
 
-    SNK_SMALL snakehead::str slice(snakehead::Int start, snakehead::Int stop);
+    SNK_SMALL str slice(Int start, Int stop);
 
-    snakehead::Int space(snakehead::Int pos);
+    Int space(Int pos);
 
-    snakehead::Any value(snakehead::Int pos, snakehead::str missing = "");
+    Any value(Int pos, str missing = "");
 
-    snakehead::Int digits(snakehead::Int pos);
+    Int digits(Int pos);
 
-    snakehead::Any number(snakehead::Int start, snakehead::str missing);
+    Any number(Int start, str missing);
 
-    snakehead::str string(snakehead::Int pos);
+    str string(Int pos);
 
-    snakehead::Int plain(snakehead::Int pos, snakehead::Int begin);
+    Int plain(Int pos, Int begin);
 
-    snakehead::str escaped(snakehead::Int start, snakehead::Int stop);
+    str escaped(Int start, Int stop);
 
-    snakehead::str escape(snakehead::Int pos, snakehead::Int begin);
+    str escape(Int pos, Int begin);
 
-    snakehead::Int hex4(snakehead::Int pos);
+    Int hex4(Int pos);
 
-    snakehead::list<snakehead::Any> array(snakehead::Int pos);
+    list<Any> array(Int pos);
 
-    snakehead::dict<snakehead::str, snakehead::Any> object(snakehead::Int pos);
+    dict<str, Any> object(Int pos);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int DIGITS_{};
+inline Int DIGITS_{};
 
 }  // namespace snk::json::_scan
 
 namespace snk::json::_scan {
 
 // L33: def _part_of(s: str, a: i64, b: i64, /) -> str:
-SNK_SMALL snakehead::str _part_of(snakehead::str s, std::int64_t a, std::int64_t b);
+SNK_SMALL str _part_of(str s, std::int64_t a, std::int64_t b);
 
 // L46: def _hex_digit(c: int) -> int:
-SNK_SMALL snakehead::Int _hex_digit(snakehead::Int c);
+SNK_SMALL Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan
 
 export namespace snk::json::_scan {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DIGITS_);
+    py::trace(tracer, DIGITS_);
 }
 
 // ../../../stdlib/json/_scan.py's top, which the initialisation runs.
@@ -128,195 +131,137 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class ScanError for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_ScanError_fields_[] = {
-    {"msg",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<ScanError*>(o)->msg); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<ScanError*>(o)->msg = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"pos",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<ScanError*>(o)->pos); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<ScanError*>(o)->pos = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_ScanError_fields_[] = {
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<ScanError*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<ScanError*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<ScanError*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<ScanError*>(o)->pos = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_ScanError_init_[] =
-        {{"msg", 0, false}, {"pos", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_ScanError_{&ScanError::descriptor,
+inline const py::dyn::Param snk_dyn_ScanError_init_[] = {{"msg", 0, false}, {"pos", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_ScanError_{&ScanError::descriptor,
         snk_dyn_ScanError_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_ScanError_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<ScanError>(), a0_, a1_))); }, "ScanError.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<ScanError>};
-inline const bool snk_dyn_ScanError_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_ScanError_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<ScanError>(), a0_, a1_))); },
+        "ScanError.__init__", 0, nullptr, 0, &py::dyn::clone_object<ScanError>};
+inline const bool snk_dyn_ScanError_registered_ = py::dyn::register_class(&snk_dyn_ScanError_);
 
 // the names of class Scanner for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Scanner_fields_[] = {
-    {"text",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->text); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Scanner*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"data",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->data); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Scanner*>(o)->data = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"strict",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->strict); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_Scanner_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Scanner*>(o)->text = py::stored<str>(o, x); }, true},
+    {"data", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Scanner*>(o)->data = py::stored<bytes>(o, x); }, true},
+    {"strict", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->strict); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Scanner*>(o)->strict = x; }, true},
-    {"ascii",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->ascii); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+    {"ascii", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->ascii); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Scanner*>(o)->ascii = x; }, true},
-    {"size",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->size); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Scanner*>(o)->size = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"size", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Scanner*>(o)->size = py::stored<Int>(o, x); }, true},
     {"keys",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'keys' of a 'Scanner'"),
-        snakehead::Any(); }, nullptr},
-    {"end",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Scanner*>(o)->end); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Scanner*>(o)->end = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'keys' of a 'Scanner'"), Any(); }, nullptr},
+    {"end", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->end); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Scanner*>(o)->end = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Scanner_params0_[] =
-        {{"text", 0, false}, {"strict", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params1_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params2_[] = {{"place", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params3_[] =
-        {{"start", 0, false}, {"stop", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params4_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params5_[] =
-        {{"pos", 0, false}, {"missing", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params6_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params7_[] =
+inline const py::dyn::Param snk_dyn_Scanner_params0_[] = {{"text", 0, false}, {"strict", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params1_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params2_[] = {{"place", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params3_[] = {{"start", 0, false}, {"stop", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params4_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params5_[] = {{"pos", 0, false}, {"missing", 0, true}};
+inline const py::dyn::Param snk_dyn_Scanner_params6_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params7_[] =
         {{"start", 0, false}, {"missing", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params8_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params9_[] =
-        {{"pos", 0, false}, {"begin", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params10_[] =
-        {{"start", 0, false}, {"stop", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params11_[] =
-        {{"pos", 0, false}, {"begin", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params12_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params13_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params14_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Scanner_methods_[] = {
+inline const py::dyn::Param snk_dyn_Scanner_params8_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params9_[] = {{"pos", 0, false}, {"begin", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params10_[] = {{"start", 0, false}, {"stop", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params11_[] = {{"pos", 0, false}, {"begin", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params12_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params13_[] = {{"pos", 0, false}};
+inline const py::dyn::Param snk_dyn_Scanner_params14_[] = {{"pos", 0, false}};
+inline const py::dyn::Method snk_dyn_Scanner_methods_[] = {
     {"__init__", snk_dyn_Scanner_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Scanner*>(o)->init_(a0_, a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        if (py::raised()) return Any(); static_cast<Scanner*>(o)->init_(a0_, a1_); return Any(); }},
     {"place", snk_dyn_Scanner_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->place(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->place(a0_)); }},
     {"byte_at", snk_dyn_Scanner_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->byte_at(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->byte_at(a0_)); }},
     {"slice", snk_dyn_Scanner_params3_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->slice(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Scanner*>(o)->slice(a0_, a1_));
+        }},
     {"space", snk_dyn_Scanner_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->space(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->space(a0_)); }},
     {"value", snk_dyn_Scanner_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("")
-        : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return static_cast<Scanner*>(o)->value(a0_, a1_); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any(); return static_cast<Scanner*>(o)->value(a0_, a1_); }},
     {"digits", snk_dyn_Scanner_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->digits(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->digits(a0_)); }},
     {"number", snk_dyn_Scanner_params7_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return static_cast<Scanner*>(o)->number(a0_, a1_); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any(); return static_cast<Scanner*>(o)->number(a0_, a1_); }},
     {"string", snk_dyn_Scanner_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->string(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->string(a0_)); }},
     {"plain", snk_dyn_Scanner_params9_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->plain(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Scanner*>(o)->plain(a0_, a1_));
+        }},
     {"escaped", snk_dyn_Scanner_params10_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->escaped(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Scanner*>(o)->escaped(a0_, a1_));
+        }},
     {"escape", snk_dyn_Scanner_params11_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->escape(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Scanner*>(o)->escape(a0_, a1_));
+        }},
     {"hex4", snk_dyn_Scanner_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->hex4(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->hex4(a0_)); }},
     {"array", snk_dyn_Scanner_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->array(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->array(a0_)); }},
     {"object", snk_dyn_Scanner_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Scanner*>(o)->object(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Scanner*>(o)->object(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Scanner_init_[] =
-        {{"text", 0, false}, {"strict", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor,
-        snk_dyn_Scanner_fields_, 7, snk_dyn_Scanner_methods_, 15, nullptr, 0, nullptr,
-        snk_dyn_Scanner_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Scanner>(), a0_, a1_))); }, "Scanner.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Scanner>};
-inline const bool snk_dyn_Scanner_registered_ = snakehead::dyn::register_class(&snk_dyn_Scanner_);
+inline const py::dyn::Param snk_dyn_Scanner_init_[] = {{"text", 0, false}, {"strict", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_Scanner_fields_, 7,
+        snk_dyn_Scanner_methods_, 15, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Scanner>(), a0_, a1_))); },
+        "Scanner.__init__", 0, nullptr, 0, &py::dyn::clone_object<Scanner>};
+inline const bool snk_dyn_Scanner_registered_ = py::dyn::register_class(&snk_dyn_Scanner_);
 
 }  // namespace snk::json::_scan

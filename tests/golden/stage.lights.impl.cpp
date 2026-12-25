@@ -14,6 +14,8 @@ import stage;
 
 namespace snk::stage::lights {
 
+constexpr const char* snk_file_ = "stage/lights.py";
+
 // stage/lights.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -22,27 +24,26 @@ void snk_h_top()
     ::snk::stage::snk_h_init();  SNK_CHECK_GC(1);
 
     ::snk::stage::OPENED_AT.append("lights");
-    ::snk::stage::lights::BRIGHT = snakehead::stored_global<snakehead::Int>(
-            snakehead::len(::snk::stage::OPENED_AT));
+    lights::BRIGHT = py::stored_global<Int>(py::len(::snk::stage::OPENED_AT));
 }
 
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

@@ -16,9 +16,13 @@ export module std_difflib;
 
 import snakehead;
 
-export namespace snk::std_difflib {
+namespace snk::std_difflib {
 
-inline constexpr const char* snk_file_ = "std_difflib.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_difflib
+
+export namespace snk::std_difflib {
 
 // L7: def main() -> None:
 void main();

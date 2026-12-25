@@ -13,31 +13,36 @@ export module dynamic_bytes_basics;
 
 import snakehead;
 
+namespace snk::dynamic_bytes_basics {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::bytearray, py::bytes;
+
+}  // namespace snk::dynamic_bytes_basics
+
 export namespace snk::dynamic_bytes_basics {
 
-inline constexpr const char* snk_file_ = "dynamic_bytes_basics.py";
-
-inline snakehead::Any name{};
-inline snakehead::Any ba{};
-inline snakehead::Any d{};
-inline snakehead::Any c{};
+inline Any name{};
+inline Any ba{};
+inline Any d{};
+inline Any c{};
 inline bool snk_h_set_c{};
-inline snakehead::bytes e{};
+inline bytes e{};
 
 // L22: def f(x: bytes) -> int:
-SNK_SMALL snakehead::Int f(snakehead::bytes x);
+SNK_SMALL Int f(bytes x);
 
 // L26: def g(x: bytearray) -> None:
-SNK_SMALL void g(snakehead::bytearray x);
+SNK_SMALL void g(bytearray x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, name);
-    snakehead::trace(snk_h_tracer, ba);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, e);
+    py::trace(tracer, name);
+    py::trace(tracer, ba);
+    py::trace(tracer, d);
+    py::trace(tracer, c);
+    py::trace(tracer, e);
 }
 
 // dynamic_bytes_basics.py's top, which the initialisation runs.

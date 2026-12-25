@@ -9,3 +9,9 @@
 export module urllib;
 
 import snakehead;
+
+namespace snk::urllib {
+
+namespace py = snakehead;
+
+}  // namespace snk::urllib

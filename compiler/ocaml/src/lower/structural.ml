@@ -33,7 +33,7 @@ let nt_order_methods (c : cls) : C.member list =
             c.fields
           @ [ C.s (C.Return (Some (C.Id all_equal))) ] in
         Some (C.MFunc { comment = [ "(tuple order: the first field that differs decides)" ]; ret = "bool"; name;
-                        params = [ nt_param c ^ " " ^ other ]; qual = " const"; inits = []; body; fsrc = None; prefix = "" }))
+                        params = [ nt_param c ^ " " ^ other ]; qual = " const"; inits = []; body; fields = []; fsrc = None; prefix = "" }))
       [ ("lt_", "<", "false"); ("le_", "<=", "true"); ("gt_", ">", "false"); ("ge_", ">=", "true") ]
 
 (* Its fields as a tuple (unpacking, a tuple expected), and as a dict key or set element: by
@@ -63,7 +63,7 @@ let td_ctor (c : cls) : C.func =
   { C.comment = [ "(made from a dict literal or keyword arguments: the keys given, in the order given)" ]; ret = ""; name = Semantic.Names.type_cpp c.cname;
     params = (keys_ty c ^ " " ^ hidden_cpp "keys") :: List.map (fun f -> param_ty f.fty ^ " " ^ fname f) c.fields; qual = "";
     inits = List.map (fun f -> (fname f, C.Id (fname f))) c.fields @ [ ("keys_", C.Id (hidden_cpp "keys")) ];
-    body = []; fsrc = None; prefix = "" }
+    body = []; fields = []; fsrc = None; prefix = "" }
 
 (* A constructor call's arguments: the keys in the order the call evaluates them (Python's
    order of the literal), then the fields, a missing one's empty. *)
@@ -100,7 +100,7 @@ let td_repr (c : cls) : C.member =
             body = [ C.s (C.Decl ("snakehead::str", text, C.Eq (C.Call (C.Id "snakehead::str", [ C.Id "\"{\"" ]))));
                      C.s loop;
                      C.s (C.Return (Some (C.Call (C.Id "snakehead::format", [ C.Id text; C.Id "\"}\"" ])))) ];
-            fsrc = None; prefix = "" }
+            fields = []; fsrc = None; prefix = "" }
 
 (* == of dicts: the same keys, each with an equal value *)
 let td_eq (c : cls) : C.member =
@@ -117,7 +117,7 @@ let td_eq (c : cls) : C.member =
   let all = List.fold_left (fun acc x -> C.Bin ("&&", acc, x)) (C.Call (C.Id "keys_.same_keys", [ C.Arrow (C.Id other, "keys_") ])) (List.mapi field_eq c.fields) in
   C.MFunc { comment = [ "(== of dicts: the same keys, with equal values)" ]; ret = "bool"; name = "eq_";
             params = [ "const " ^ cls_cpp c ^ "* " ^ other ]; qual = " const"; inits = [];
-            body = [ C.s (C.Return (Some (C.Bin ("||", C.Bin ("==", C.Id "this", C.Id other), all)))) ]; fsrc = None; prefix = "" }
+            body = [ C.s (C.Return (Some (C.Bin ("||", C.Bin ("==", C.Id "this", C.Id other), all)))) ]; fields = []; fsrc = None; prefix = "" }
 
 (* -- every structural class -------------------------------------------------------- *)
 

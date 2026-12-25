@@ -20,57 +20,58 @@ export module csv._writer;
 import snakehead;
 import csv._core;
 
+namespace snk::csv::_writer {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::csv::_writer
+
 export namespace snk::csv::_writer {
 
 // L17: class Writer:
 // Writes CSV rows to an object with write().
-struct Writer : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any _file{};
-    snakehead::Any _dialect{};
-    snakehead::Any dyn_attrs_{};
+struct Writer : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _file{};
+    Any _dialect{};
+    Any dyn_attrs_{};
 
     // L20: def __init__(self, f: Any, dialect: Dialect) -> None:
-    SNK_SMALL void init_(snakehead::Any f, ::snk::csv::_core::Dialect* dialect);
+    SNK_SMALL void init_(Any f, ::snk::csv::_core::Dialect* dialect);
 
     // L24: def writerow(self, row: Any) -> Any:
-    snakehead::Any writerow(snakehead::Any row);
+    Any writerow(Any row);
 
     // L51: def writerows(self, rows: list[list[str]]) -> None:
-    void writerows(snakehead::list<snakehead::list<snakehead::str>> rows);
+    void writerows(list<list<str>> rows);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline Any snk_u_ZuZuall_Zu{};
 
 // L59: def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
 //         quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None,
 //         skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int |
 //         None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
-SNK_SMALL Writer* writer(snakehead::Any f,
-        std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect =
-        std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>, "excel"},
-        snakehead::Optional<snakehead::str> delimiter =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> quotechar =
-        snakehead::Optional<snakehead::str>{snakehead::some, ""},
-        snakehead::Optional<snakehead::str> escapechar =
-        snakehead::Optional<snakehead::str>{snakehead::some, ""},
-        snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
-        snakehead::Optional<bool> skipinitialspace = snakehead::Optional<bool>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> lineterminator =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::Int> quoting =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing},
-        snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
+SNK_SMALL Writer* writer(Any f, std::variant<::snk::csv::_core::Dialect*, str> dialect =
+        std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
+        Optional<str> delimiter = Optional<str>{py::nothing},
+        Optional<str> quotechar = Optional<str>{py::some, ""},
+        Optional<str> escapechar = Optional<str>{py::some, ""},
+        Optional<bool> doublequote = Optional<bool>{py::nothing},
+        Optional<bool> skipinitialspace = Optional<bool>{py::nothing},
+        Optional<str> lineterminator = Optional<str>{py::nothing},
+        Optional<Int> quoting = Optional<Int>{py::nothing},
+        Optional<bool> strict = Optional<bool>{py::nothing});
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, snk_u_ZuZuall_Zu);
 }
 
 // ../../stdlib/csv/_writer.py's top, which the initialisation runs.
@@ -81,47 +82,40 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Writer for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Writer_fields_[] = {
-    snakehead::dyn::any_field("_file",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->_file; }),
-    snakehead::dyn::any_field("_dialect",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->_dialect; }),
+inline const py::dyn::Field snk_dyn_Writer_fields_[] = {
+    py::dyn::any_field("_file", [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_file; }),
+    py::dyn::any_field("_dialect",
+        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_dialect; }),
 };
-inline const snakehead::dyn::Param snk_dyn_Writer_params0_[] =
-        {{"f", 0, false}, {"dialect", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_params1_[] = {{"row", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_params2_[] = {{"rows", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Writer_methods_[] = {
+inline const py::dyn::Param snk_dyn_Writer_params0_[] = {{"f", 0, false}, {"dialect", 0, false}};
+inline const py::dyn::Param snk_dyn_Writer_params1_[] = {{"row", 0, false}};
+inline const py::dyn::Param snk_dyn_Writer_params2_[] = {{"rows", 0, false}};
+inline const py::dyn::Method snk_dyn_Writer_methods_[] = {
     {"__init__", snk_dyn_Writer_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Writer*>(o)->init_(a[0], a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
+        if (py::raised()) return Any(); static_cast<Writer*>(o)->init_(a[0], a1_); return Any(); }},
     {"writerow", snk_dyn_Writer_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Writer*>(o)->writerow(a[0]); }},
     {"writerows", snk_dyn_Writer_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::list<snakehead::str>> {
-         return snakehead::dyn::to_list_by<snakehead::list<snakehead::str>>(v, "list[list[str]]",
-        [](const snakehead::Any& x) -> snakehead::list<snakehead::str> {
-         return snakehead::dyn::to_list_str(x); }); });
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Writer*>(o)->writerows(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<list<str>> {
+         return py::dyn::to_list_by<list<str>>(v, "list[list[str]]",
+        [](const Any& x) -> list<str> { return py::dyn::to_list_str(x); }); });
+        if (py::raised()) return Any(); static_cast<Writer*>(o)->writerows(a0_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Writer_init_[] =
-        {{"f", 0, false}, {"dialect", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Writer_fields_,
-        2, snk_dyn_Writer_methods_, 3, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer*>(o)->dyn_attrs_;
-        }, snk_dyn_Writer_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Writer>(), a[0], a1_))); }, "Writer.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Writer>};
-inline const bool snk_dyn_Writer_registered_ = snakehead::dyn::register_class(&snk_dyn_Writer_);
+inline const py::dyn::Param snk_dyn_Writer_init_[] = {{"f", 0, false}, {"dialect", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Writer_fields_, 2,
+        snk_dyn_Writer_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->dyn_attrs_; },
+        snk_dyn_Writer_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Writer>(), a[0], a1_))); },
+        "Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer>};
+inline const bool snk_dyn_Writer_registered_ = py::dyn::register_class(&snk_dyn_Writer_);
 
 }  // namespace snk::csv::_writer

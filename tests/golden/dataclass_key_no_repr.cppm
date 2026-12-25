@@ -14,53 +14,57 @@ export module dataclass_key_no_repr;
 
 import snakehead;
 
+namespace snk::dataclass_key_no_repr {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::dataclass_key_no_repr
+
 export namespace snk::dataclass_key_no_repr {
 
-inline constexpr const char* snk_file_ = "dataclass_key_no_repr.py";
-
 // L5: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // L6: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     // L9: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L12: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(K* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L16: @dataclass(frozen=True)
 // L17: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<K> k{};
-    snakehead::Int n{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<K> k{};
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(K* k, snakehead::Int n);
+    void init_(K* k, Int n);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(P* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->k, o->n); }
-inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->k, o->n); }
-inline bool key_equal(P* a, P* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(P* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->k, o->n); }
+inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->k, o->n); }
+inline bool key_equal(P* a, P* b) { return py::py_eq(a, b); }
 
 // L22: def main() -> None:
 void main();

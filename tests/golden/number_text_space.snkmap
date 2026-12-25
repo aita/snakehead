@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file number_text_space.cppm number_text_space.py
 file number_text_space.impl.cpp number_text_space.py
-20 3 def f(s: str) -> None:
-25 4 r = ""
-30 5 for ch in s:
-34 6 r += str(ord(ch)) + " "
-39 7 try:
-41 8 r += f"int {int(s)} "
-l 40 46
-47 10 r += "int - "
-l 47 48
-49 11 try:
-51 12 r += f"int8 {int(s, 8)} "
-l 50 57
-58 14 r += "int8 - "
-l 58 59
-60 15 try:
-62 16 r += f"float {float(s)} "
-l 61 65
-66 18 r += "float - "
-l 66 67
-68 19 print(r)
-f 21 69 3 f
-72 22 def main() -> None:
-77 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
-83 24 f(c + "12")
-84 25 f("12" + c)
-85 26 f("\xa0" + c + "12")
-87 27 f(c + "\xa0" + "12")
-88 28 f("12" + c + "\xa0")
-90 29 f(c + "٣")
-91 30 f("+" + c + "3")
-93 31 f("٣" + c)
-94 32 f(c)
-f 73 97 22 main
-100 35 main()
-f 101 105 1 <module>
+24 3 def f(s: str) -> None:
+29 4 r = ""
+33 5 for ch in s:
+37 6 r += str(ord(ch)) + " "
+41 7 try:
+43 8 r += f"int {int(s)} "
+l 42 47
+48 10 r += "int - "
+l 48 49
+50 11 try:
+52 12 r += f"int8 {int(s, 8)} "
+l 51 56
+57 14 r += "int8 - "
+l 57 58
+59 15 try:
+61 16 r += f"float {float(s)} "
+l 60 63
+64 18 r += "float - "
+l 64 65
+66 19 print(r)
+f 25 67 3 f
+70 22 def main() -> None:
+74 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
+79 24 f(c + "12")
+80 25 f("12" + c)
+81 26 f("\xa0" + c + "12")
+82 27 f(c + "\xa0" + "12")
+83 28 f("12" + c + "\xa0")
+84 29 f(c + "٣")
+85 30 f("+" + c + "3")
+86 31 f("٣" + c)
+87 32 f(c)
+f 71 90 22 main
+93 35 main()
+f 94 98 1 <module>

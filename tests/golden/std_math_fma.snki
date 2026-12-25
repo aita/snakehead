@@ -4,4 +4,4 @@ imports math
 def main() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; noalloc
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError, ZeroDivisionError; noalloc
-cpp-interface 59b2df97ba53eddcd08e6c079ebc7850
+cpp-interface 8d005982d1119ec21ce71acc91586f4b

@@ -19,65 +19,64 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed_lazily {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn;
 
 }  // namespace snk::nonlocal_narrowed_lazily
 
 export namespace snk::nonlocal_narrowed_lazily {
 
-inline constexpr const char* snk_file_ = "nonlocal_narrowed_lazily.py";
-
-inline snakehead::fn<snakehead::Int()> h{};
+inline fn<Int()> h{};
 inline bool snk_h_set_h{};
 
 // L6: def f() -> int:
 struct f_closure_0 {
-    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
-    snakehead::Int operator()();
+    py::Cell<Optional<Int>>* x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def outer(x: int | None) -> int:
-snakehead::Int outer(snakehead::Optional<snakehead::Int> x_arg);
+Int outer(Optional<Int> x_arg);
 
 // L21: def f() -> int:
 struct f_closure_1 {
-    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
-    snakehead::Int operator()();
+    py::Cell<Optional<Int>>* x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def two(x: int | None) -> int:
-snakehead::Int two(snakehead::Optional<snakehead::Int> x_arg);
+Int two(Optional<Int> x_arg);
 
 // L37: def clear() -> None:
 struct clear_closure_2 {
-    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
+    py::Cell<Optional<Int>>* x;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def f() -> int:
-snakehead::Int f();
+Int f();
 
 // L51: def clear() -> None:
 struct clear_closure_3 {
-    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
+    py::Cell<Optional<Int>>* x;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def g() -> int:
-snakehead::Int g();
+Int g();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, h);
+    py::trace(tracer, h);
 }
 
 // nonlocal_narrowed_lazily.py's top, which the initialisation runs.

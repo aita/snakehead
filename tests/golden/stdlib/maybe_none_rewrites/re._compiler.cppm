@@ -32,18 +32,18 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::bytearray, py::list, py::set, py::str;
 
-snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
-void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
-        snakehead::list<snakehead::Int> code);
-std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
-        snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int mode);
-snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits);
+Int _category_code(Int ch, Int flags);
+void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<Int> code);
+std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
+        list<::snk::re::_parser::Item*> charset, Int mode);
+list<Int> _mk_bitmap(bytearray bits);
 bool _simple(::snk::re::_parser::SubPattern* p);
-snakehead::Int _ignore_mode(snakehead::Int flags);
-snakehead::str _hex_code(snakehead::list<snakehead::Int> code);
-snakehead::str _count(snakehead::Int n);
+Int _ignore_mode(Int flags);
+str _hex_code(list<Int> code);
+str _count(Int n);
 
 }  // namespace snk::re::_compiler
 
@@ -60,42 +60,42 @@ namespace snk::re::_compiler {
 // L517: class _Prefix:
 // A pattern's literal prefix, how much of it precedes the first group (-1: there is no
 // group), and whether it is the whole pattern.
-struct Prefix_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> prefix{};
-    snakehead::Int skip{};
+struct Prefix_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> prefix{};
+    Int skip{};
     bool got_all{};
 
     // L521: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L680: class _Dis:
 // What dis() prints with: the code, the labels met so far, the depth.
-struct Dis_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> code{};
-    snakehead::set<snakehead::Int> labels{};
-    snakehead::Int level{};
-    snakehead::Int offset_width{};
+struct Dis_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> code{};
+    set<Int> labels{};
+    Int level{};
+    Int offset_width{};
 
     // L683: def __init__(self, code: list[int]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> code);
+    SNK_SMALL void init_(list<Int> code);
 
     // L689: def line(self, start: int, text: str, to: int = -1) -> None:
-    void line(snakehead::Int start, snakehead::str text, snakehead::Int to = -1);
+    void line(Int start, str text, Int to = -1);
 
     // L696: def more(self, text: str) -> None:
-    SNK_SMALL void more(snakehead::str text);
+    SNK_SMALL void more(str text);
 
     // L699: def dis(self, start: int, end: int) -> None:
-    void dis(snakehead::Int start, snakehead::Int end);
+    void dis(Int start, Int end);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_compiler
@@ -103,70 +103,63 @@ struct Dis_ : snakehead::Object {
 export namespace snk::re::_compiler {
 
 // L34: def unicode_tolower(c: int, /) -> int:
-SNK_SMALL snakehead::Int unicode_tolower(snakehead::Int c);
+SNK_SMALL Int unicode_tolower(Int c);
 
 // L38: def unicode_iscased(c: int, /) -> bool:
-SNK_SMALL bool unicode_iscased(snakehead::Int c);
+SNK_SMALL bool unicode_iscased(Int c);
 
 }  // namespace snk::re::_compiler
 
 namespace snk::re::_compiler {
 
 // L41: def _tolower(mode: int, c: int) -> int:
-SNK_SMALL snakehead::Int snk_u_Zutolower(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL Int snk_u_Zutolower(Int mode, Int c);
 
 // L47: def _iscased(mode: int, c: int) -> bool:
-SNK_SMALL bool _iscased(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL bool _iscased(Int mode, Int c);
 
 // L53: def _case_mode(flags: int) -> int:
-SNK_SMALL snakehead::Int _case_mode(snakehead::Int flags);
+SNK_SMALL Int _case_mode(Int flags);
 
 // L60: def _is_charset_all(charset: list[Item]) -> bool:
-SNK_SMALL bool _is_charset_all(snakehead::list<::snk::re::_parser::Item*> charset);
+SNK_SMALL bool _is_charset_all(list<::snk::re::_parser::Item*> charset);
 
 // L64: def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
-SNK_SMALL snakehead::Int _combine_flags(snakehead::Int flags, snakehead::Int add_flags,
-        snakehead::Int del_flags);
+SNK_SMALL Int _combine_flags(Int flags, Int add_flags, Int del_flags);
 
 // L70: def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
-void _compile_literal(snakehead::list<snakehead::Int> code, snakehead::Int op, snakehead::Int av,
-        snakehead::Int flags, snakehead::Int mode);
+void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode);
 
 // L103: def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
-void _compile_in(snakehead::list<snakehead::Int> code,
-        snakehead::list<::snk::re::_parser::Item*> items, snakehead::Int flags,
-        snakehead::Int mode);
+void _compile_in(list<Int> code, list<::snk::re::_parser::Item*> items, Int flags, Int mode);
 
 // L124: def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
-void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPattern* pattern,
-        snakehead::Int flags);
+void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L255: def _category_code(ch: int, flags: int) -> int:
-SNK_SMALL snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
+SNK_SMALL Int _category_code(Int ch, Int flags);
 
 // L263: def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
-void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
-        snakehead::list<snakehead::Int> code);
+void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<Int> code);
 
 // L284: def _put(charmap: bytearray, c: int, mode: int) -> None:
-void _put(snakehead::bytearray charmap, snakehead::Int c, snakehead::Int mode);
+void _put(bytearray charmap, Int c, Int mode);
 
 // L293: def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
-bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int hi,
-        snakehead::Int mode);
+bool _put_range(bytearray charmap, Int lo, Int hi, Int mode);
 
 // L313: def _range_iscased(mode: int, lo: int, hi: int) -> bool:
-bool _range_iscased(snakehead::Int mode, snakehead::Int lo, snakehead::Int hi);
+bool _range_iscased(Int mode, Int lo, Int hi);
 
 // L320: def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
-bool _in_map(snakehead::bytearray charmap, snakehead::Int c, snakehead::Int mode);
+bool _in_map(bytearray charmap, Int c, Int mode);
 
 // L332: def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
-std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
-        snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int mode);
+std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
+        list<::snk::re::_parser::Item*> charset, Int mode);
 
 // L473: def _mk_bitmap(bits: bytearray) -> list[int]:
-snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits);
+list<Int> _mk_bitmap(bytearray bits);
 
 // L484: def _simple(p: SubPattern) -> bool:
 bool _simple(::snk::re::_parser::SubPattern* p);
@@ -178,21 +171,20 @@ bool _simple(::snk::re::_parser::SubPattern* p);
 // - if overlap[i] == 0, prefix[i:] can't overlap prefix[0:...]
 // - if overlap[i] == k with 0 < k <= i, prefix[i-k+1:i+1] overlaps with
 // prefix[0:k]
-snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehead::Int> prefix);
+list<Int> _generate_overlap_table(list<Int> prefix);
 
 // L527: def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
-Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
+Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L556: def _ignore_mode(flags: int) -> int:
-SNK_SMALL snakehead::Int _ignore_mode(snakehead::Int flags);
+SNK_SMALL Int _ignore_mode(Int flags);
 
 // L563: def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>> _get_charset_prefix(
-        ::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
+Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
+        ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L607: def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
-void _compile_info(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPattern* pattern,
-        snakehead::Int flags);
+void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 }  // namespace snk::re::_compiler
 
@@ -200,25 +192,24 @@ export namespace snk::re::_compiler {
 
 // L660: def make_code(p: SubPattern, flags: int) -> list[int]:
 // The code of a pattern (CPython's _code).
-SNK_SMALL snakehead::list<snakehead::Int> make_code(::snk::re::_parser::SubPattern* p,
-        snakehead::Int flags);
+SNK_SMALL list<Int> make_code(::snk::re::_parser::SubPattern* p, Int flags);
 
 }  // namespace snk::re::_compiler
 
 namespace snk::re::_compiler {
 
 // L676: def _hex_code(code: list[int]) -> str:
-snakehead::str _hex_code(snakehead::list<snakehead::Int> code);
+str _hex_code(list<Int> code);
 
 // L819: def _count(n: int) -> str:
-SNK_SMALL snakehead::str _count(snakehead::Int n);
+SNK_SMALL str _count(Int n);
 
 }  // namespace snk::re::_compiler
 
 export namespace snk::re::_compiler {
 
 // L823: def dis(code: list[int]) -> None:
-SNK_SMALL void dis(snakehead::list<snakehead::Int> code);
+SNK_SMALL void dis(list<Int> code);
 
 // ../../stdlib/re/_compiler.py's top, which the initialisation runs.
 void snk_h_top();

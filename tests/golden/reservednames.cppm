@@ -15,9 +15,13 @@ export module reservednames;
 
 import snakehead;
 
-export namespace snk::reservednames {
+namespace snk::reservednames {
 
-inline constexpr const char* snk_file_ = "reservednames.py";
+namespace py = snakehead;
+
+}  // namespace snk::reservednames
+
+export namespace snk::reservednames {
 
 // reservednames.py's top, which the initialisation runs.
 void snk_h_top();

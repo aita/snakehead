@@ -12,15 +12,20 @@ export module new_types_dynamic;
 
 import snakehead;
 
+namespace snk::new_types_dynamic {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::new_types_dynamic
+
 export namespace snk::new_types_dynamic {
 
-inline constexpr const char* snk_file_ = "new_types_dynamic.py";
-
 // L7: def f(u):
-SNK_SMALL snakehead::Int f(snakehead::Int u);
+SNK_SMALL Int f(Int u);
 
 // L11: def g(u: UserId) -> UserId:
-snakehead::Int g(snakehead::Int u);
+Int g(Int u);
 
 // new_types_dynamic.py's top, which the initialisation runs.
 void snk_h_top();

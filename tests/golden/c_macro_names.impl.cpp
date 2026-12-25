@@ -18,23 +18,25 @@ import snakehead;
 
 namespace snk::c_macro_names {
 
+constexpr const char* snk_file_ = "c_macro_names.py";
+
 // L22: def __init__(self, EPERM: int) -> None:
-SNK_SMALL void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
+SNK_SMALL void CLOCK_REALTIME_::init_(Int EPERM_)
 {
-    EACCES_ = snakehead::stored<snakehead::Int>(this, EPERM_ + 1);
-    M_E_ = 2.71;
+    this->EACCES_ = py::stored<Int>(this, EPERM_ + 1);
+    this->M_E_ = 2.71;
 }
 
 // L26: def stdout(self, R_OK: int) -> int:
-SNK_SMALL snakehead::Int CLOCK_REALTIME_::stdout_(snakehead::Int R_OK_)
+SNK_SMALL Int CLOCK_REALTIME_::stdout_(Int R_OK_)
 {
-    return EACCES_ + R_OK_;
+    return this->EACCES_ + R_OK_;
 }
 
 // L31: def __init__(self) -> None:
 SNK_SMALL void snk_u_PATH_MAX_::init_()
 {
-    LC_ALL_ = 3;
+    this->LC_ALL_ = 3;
 }
 
 }  // namespace snk::c_macro_names
@@ -42,25 +44,24 @@ SNK_SMALL void snk_u_PATH_MAX_::init_()
 namespace snk::c_macro_names {
 
 // L46: def __init__(self, _super: int) -> None:
-SNK_SMALL void Based_::init_(snakehead::Int snk_u_Zusuper)
+SNK_SMALL void Based_::init_(Int snk_u_Zusuper)
 {
     SNK_DEF("__init__", 46, void);
 
-    snk_u_Zuasm = snakehead::stored<snakehead::Int>(this, snk_u_Zusuper);
-    snk_u_Zuexcept = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{snk_u_Zusuper});
+    this->snk_u_Zuasm = py::stored<Int>(this, snk_u_Zusuper);
+    this->snk_u_Zuexcept = py::stored<list<Int>>(this, list<Int>{snk_u_Zusuper});
 }
 
 // L50: def _raise(self, _inline: int) -> int:
-SNK_SMALL snakehead::Int Based_::snk_u_Zuraise(snakehead::Int snk_u_Zuinline)
+SNK_SMALL Int Based_::snk_u_Zuraise(Int snk_u_Zuinline)
 {
-    SNK_DEF_LEAF("_raise", 50, snakehead::Int);
+    SNK_DEF_LEAF("_raise", 50, Int);
 
     // L51: return self._asm + _inline + self._except[0]
-    snakehead::Int tmp_1 = snk_u_Zuasm + snk_u_Zuinline;
-    snakehead::Int item_1{};
-    SNK_REQUIRE(snk_u_Zuexcept.item(0, item_1), 51);
-    return snakehead::own::add<1>(tmp_1, item_1);
+    Int tmp_1 = this->snk_u_Zuasm + snk_u_Zuinline;
+    Int item_1{};
+    SNK_REQUIRE(this->snk_u_Zuexcept.item(0, item_1), 51);
+    return py::own::add<1>(tmp_1, item_1);
 }
 
 }  // namespace snk::c_macro_names
@@ -68,14 +69,14 @@ SNK_SMALL snakehead::Int Based_::snk_u_Zuraise(snakehead::Int snk_u_Zuinline)
 namespace snk::c_macro_names {
 
 // L12: def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_)
+SNK_SMALL Int FLT_MAX_(Int EOF_, Int NULL_)
 {
-    snakehead::Int ULONG_MAX_ = EOF_ + NULL_;
+    Int ULONG_MAX_ = EOF_ + NULL_;
     return ULONG_MAX_;
 }
 
 // L17: def errno(stdin: int) -> int:
-SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_)
+SNK_SMALL Int errno_(Int stdin_)
 {
     return stdin_ * 2;
 }
@@ -85,9 +86,9 @@ SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_)
 namespace snk::c_macro_names {
 
 // L40: def _leave(_try: int, _finally: int = 2) -> int:
-SNK_SMALL snakehead::Int snk_u_Zuleave(snakehead::Int snk_u_Zutry, snakehead::Int snk_u_Zufinally)
+SNK_SMALL Int snk_u_Zuleave(Int snk_u_Zutry, Int snk_u_Zufinally)
 {
-    snakehead::Int snk_u_Zuint64 = snk_u_Zutry + snk_u_Zufinally;
+    Int snk_u_Zuint64 = snk_u_Zutry + snk_u_Zufinally;
     return snk_u_Zuint64;
 }
 
@@ -99,78 +100,70 @@ namespace snk::c_macro_names {
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((snakehead::stack<Based_>) _based_obj,
-            (snakehead::stack<CLOCK_REALTIME_>) clock_realtime_obj,
-            (snakehead::stack<INTPTR_MAX_>) intptr_max_obj,
-            (snakehead::stack<snk_u_PATH_MAX_>) path_max_obj, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (Based_*) _based_1, (CLOCK_REALTIME_*) c, (INTPTR_MAX_*) d,
-            (snakehead::list<snakehead::Int>) STDIN_FILENO_,
-            (snakehead::list<snakehead::Int>) snk_h_comp_66_24);
+    SNK_ROOTS((py::stack<Based_>) _based_obj, (py::stack<CLOCK_REALTIME_>) clock_realtime_obj,
+            (py::stack<INTPTR_MAX_>) intptr_max_obj, (py::stack<snk_u_PATH_MAX_>) path_max_obj,
+            (Int) snk_u, (Int) snk_u_1, (Based_*) _based_1, (CLOCK_REALTIME_*) c, (INTPTR_MAX_*) d,
+            (list<Int>) STDIN_FILENO_, (list<Int>) comp);
 
-    snakehead::stack<Based_> _based_obj;  SNK_KEEP(_based_obj);
-    snakehead::stack<CLOCK_REALTIME_> clock_realtime_obj;  SNK_KEEP(clock_realtime_obj);
-    snakehead::stack<INTPTR_MAX_> intptr_max_obj;  SNK_KEEP(intptr_max_obj);
-    snakehead::stack<snk_u_PATH_MAX_> path_max_obj;  SNK_KEEP(path_max_obj);
+    py::stack<Based_> _based_obj;  SNK_KEEP(_based_obj);
+    py::stack<CLOCK_REALTIME_> clock_realtime_obj;  SNK_KEEP(clock_realtime_obj);
+    py::stack<INTPTR_MAX_> intptr_max_obj;  SNK_KEEP(intptr_max_obj);
+    py::stack<snk_u_PATH_MAX_> path_max_obj;  SNK_KEEP(path_max_obj);
     // L55: print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
-    snakehead::Int snk_u = ::snk::c_macro_names::snk_u_Zuleave(1, 2);  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::c_macro_names::snk_u_Zuleave(1, 5);  SNK_KEEP(snk_u_1);
-    Based_* _based_1 = snakehead::init_rooted(_based_obj.make(), 3);
-            SNK_KEEP(_based_1); SNK_CHECK_GC(55);
-    snakehead::Int _raise_1 = _based_1->snk_u_Zuraise(4);  SNK_DROP(_based_1); SNK_CHECK(55);
-    snakehead::print(snk_u, snk_u_1, _raise_1);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(55);
-    snakehead::print(::snk::c_macro_names::M_PI_, ::snk::c_macro_names::DBL_MAX_,
-            ::snk::c_macro_names::EINVAL_, ::snk::c_macro_names::SEEK_SET_,
-            ::snk::c_macro_names::PATH_MAX_);  SNK_CHECK_GC(56);
-    snakehead::print(::snk::c_macro_names::FLT_MAX_(1, 7), ::snk::c_macro_names::FLT_MAX_(1, 2),
-            ::snk::c_macro_names::errno_(21));  SNK_CHECK_GC(57);
-    CLOCK_REALTIME_* c = snakehead::init(clock_realtime_obj.make(), 5);  SNK_KEEP(c); SNK_GC();
-    snakehead::print(c->EACCES_, c->M_E_, c->stdout_(10));  SNK_DROP(c); SNK_CHECK_GC(59);
-    INTPTR_MAX_* d = snakehead::init(intptr_max_obj.make(), 1);  SNK_KEEP(d); SNK_GC();
-    snakehead::print(d->EACCES_, snakehead::init(path_max_obj.make())->LC_ALL_);
-            SNK_DROP(d); SNK_CHECK_GC(61);
+    Int snk_u = c_macro_names::snk_u_Zuleave(1, 2);  SNK_KEEP(snk_u);
+    Int snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);  SNK_KEEP(snk_u_1);
+    Based_* _based_1 = py::init_rooted(_based_obj.make(), 3);  SNK_KEEP(_based_1); SNK_CHECK_GC(55);
+    Int _raise_1 = _based_1->snk_u_Zuraise(4);  SNK_DROP(_based_1); SNK_CHECK(55);
+    py::print(snk_u, snk_u_1, _raise_1);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(55);
+    py::print(c_macro_names::M_PI_, c_macro_names::DBL_MAX_, c_macro_names::EINVAL_,
+            c_macro_names::SEEK_SET_, c_macro_names::PATH_MAX_);  SNK_CHECK_GC(56);
+    py::print(c_macro_names::FLT_MAX_(1, 7), c_macro_names::FLT_MAX_(1, 2),
+            c_macro_names::errno_(21));  SNK_CHECK_GC(57);
+    CLOCK_REALTIME_* c = py::init(clock_realtime_obj.make(), 5);  SNK_KEEP(c); SNK_GC();
+    py::print(c->EACCES_, c->M_E_, c->stdout_(10));  SNK_DROP(c); SNK_CHECK_GC(59);
+    INTPTR_MAX_* d = py::init(intptr_max_obj.make(), 1);  SNK_KEEP(d); SNK_GC();
+    py::print(d->EACCES_, py::init(path_max_obj.make())->LC_ALL_);  SNK_DROP(d); SNK_CHECK_GC(61);
     std::int64_t snk_u_Zuenviron = 1;
     std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
-    snakehead::print(snk_u_Zuenviron, snk_u_Zudoserrno);  SNK_GC();
-    snakehead::list<snakehead::Int> STDIN_FILENO_{::snk::c_macro_names::EINVAL_,
-            ::snk::c_macro_names::SEEK_SET_};  SNK_KEEP(STDIN_FILENO_);
+    py::print(snk_u_Zuenviron, snk_u_Zudoserrno);  SNK_GC();
+    list<Int> STDIN_FILENO_{c_macro_names::EINVAL_, c_macro_names::SEEK_SET_};
+            SNK_KEEP(STDIN_FILENO_);
     // L66: print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-    snakehead::list<snakehead::Int> snk_h_comp_66_24;  SNK_KEEP(snk_h_comp_66_24);
-    for (std::int64_t snk_h_v_M_PI_Zu66_24 = 0; snk_h_v_M_PI_Zu66_24 < 3; snk_h_v_M_PI_Zu66_24++) {
-                SNK_GC();
-        snk_h_comp_66_24.append(snakehead::small(snk_h_v_M_PI_Zu66_24));
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t M_PI_Zu66_24 = 0; M_PI_Zu66_24 < 3; M_PI_Zu66_24++) {  SNK_GC();
+        comp.append(py::small(M_PI_Zu66_24));
     }
-    snakehead::print(STDIN_FILENO_, snk_h_comp_66_24);
-            SNK_KEEP(STDIN_FILENO_, snk_h_comp_66_24); SNK_DROP(STDIN_FILENO_, snk_h_comp_66_24);
-            SNK_CHECK_GC(66);
+    py::print(STDIN_FILENO_, comp);
+            SNK_KEEP(STDIN_FILENO_, comp); SNK_DROP(STDIN_FILENO_, comp); SNK_CHECK_GC(66);
 }
 
 // c_macro_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::c_macro_names::M_PI_ = 3.14159;
-    ::snk::c_macro_names::DBL_MAX_ = 1.5;
-    ::snk::c_macro_names::EINVAL_ = 22;
-    ::snk::c_macro_names::SEEK_SET_ = 0;
-    ::snk::c_macro_names::PATH_MAX_ = 4096;
+    c_macro_names::M_PI_ = 3.14159;
+    c_macro_names::DBL_MAX_ = 1.5;
+    c_macro_names::EINVAL_ = 22;
+    c_macro_names::SEEK_SET_ = 0;
+    c_macro_names::PATH_MAX_ = 4096;
 }
 
 // The module's initialisation (c_macro_names.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -179,44 +172,42 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::c_macro_names::snk_h_init();
-    ::snk::c_macro_names::main();  SNK_CHECK(70);
+    c_macro_names::snk_h_init();
+    c_macro_names::main();  SNK_CHECK(70);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void CLOCK_REALTIME_::trace_fields(snakehead::Tracer& t) const
+void CLOCK_REALTIME_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->EACCES_);
-    snakehead::trace(t, this->M_E_);
+    py::trace(t, this->EACCES_);
+    py::trace(t, this->M_E_);
 }
 
 SNK_CLASS_TABLES(CLOCK_REALTIME_, "CLOCK_REALTIME", "__main__");
 
-void snk_u_PATH_MAX_::trace_fields(snakehead::Tracer& t) const
+void snk_u_PATH_MAX_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->LC_ALL_);
+    py::trace(t, this->LC_ALL_);
 }
 
 SNK_CLASS_TABLES(snk_u_PATH_MAX_, "PATH_MAX_", "__main__");
 
-void INTPTR_MAX_::trace_fields(snakehead::Tracer& t) const
+void INTPTR_MAX_::trace_fields(py::Tracer& t) const
 {
     CLOCK_REALTIME_::trace_fields(t);
 }
 
-const snakehead::GcType INTPTR_MAX_::gc_type{sizeof(INTPTR_MAX_),
-        &snakehead::trace_object<INTPTR_MAX_>, CLOCK_REALTIME_::gc_type.finalize, false, 0,
-        &INTPTR_MAX_::descriptor};
-const snakehead::Descriptor INTPTR_MAX_::descriptor{"INTPTR_MAX", &CLOCK_REALTIME_::descriptor,
-        &INTPTR_MAX_::gc_type, "__main__", snakehead::type_id("__main__", "INTPTR_MAX"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<INTPTR_MAX_>, 1,
-        snakehead::ancestors<CLOCK_REALTIME_>};
+const py::GcType INTPTR_MAX_::gc_type{sizeof(INTPTR_MAX_), &py::trace_object<INTPTR_MAX_>,
+        CLOCK_REALTIME_::gc_type.finalize, false, 0, &INTPTR_MAX_::descriptor};
+const py::Descriptor INTPTR_MAX_::descriptor{"INTPTR_MAX", &CLOCK_REALTIME_::descriptor,
+        &INTPTR_MAX_::gc_type, "__main__", py::type_id("__main__", "INTPTR_MAX"), py::Kind::Class,
+        0, py::object_offset_of<INTPTR_MAX_>, 1, py::ancestors<CLOCK_REALTIME_>};
 
-void Based_::trace_fields(snakehead::Tracer& t) const
+void Based_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_Zuasm);
-    snakehead::trace(t, this->snk_u_Zuexcept);
+    py::trace(t, this->snk_u_Zuasm);
+    py::trace(t, this->snk_u_Zuexcept);
 }
 
 SNK_CLASS_TABLES(Based_, "_Based", "__main__");

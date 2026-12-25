@@ -12,4 +12,4 @@ class Settings: heap dataclass
   field level: int
   dataclass eq repr; init(level: int = 1)
 def $init() -> None: noalloc
-cpp-interface f76e69c38e1d0fbb732f640ddfb9faaf
+cpp-interface 3bb15b23c1059167612f3c8d358e0f99

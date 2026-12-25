@@ -35,43 +35,45 @@ import snakehead_files;
 
 namespace snk::bz2 {
 
+using py::OSError, py::TypeError, py::ValueError, py::none;
+
 // L30: def __init__(self) -> None:
 SNK_SMALL void Bz2Decoder_::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L31: self._stream = BZ2Decompressor()
     ::snk::_bz2::BZ2Decompressor* bz2decompressor_1 =
-            snakehead::init_rooted(snakehead::make<::snk::_bz2::BZ2Decompressor>());  SNK_CHECK(31);
-    _stream = bz2decompressor_1;
+            py::init_rooted(py::make<::snk::_bz2::BZ2Decompressor>());  SNK_CHECK(31);
+    this->_stream = bz2decompressor_1;
 }
 
 // L33: def decompress(self, data: bytes, max_length: int) -> bytes:
-SNK_SMALL snakehead::bytes Bz2Decoder_::decompress(snakehead::bytes data, snakehead::Int max_length)
+SNK_SMALL bytes Bz2Decoder_::decompress(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L34: return self._stream.decompress(data, max_length)
-    snakehead::bytes decompress_1 = _stream->decompress(data, max_length);  SNK_CHECK(34);
+    bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(34);
     return decompress_1;
 }
 
 // L36: def ended(self) -> bool:
 SNK_SMALL bool Bz2Decoder_::ended()
 {
-    return _stream->eof;
+    return this->_stream->eof;
 }
 
 // L39: def needs_input(self) -> bool:
 SNK_SMALL bool Bz2Decoder_::needs_input()
 {
-    return _stream->needs_input;
+    return this->_stream->needs_input;
 }
 
 // L42: def unused_data(self) -> bytes:
-SNK_SMALL snakehead::bytes Bz2Decoder_::unused_data()
+SNK_SMALL bytes Bz2Decoder_::unused_data()
 {
-    return _stream->unused_data;
+    return this->_stream->unused_data;
 }
 
 // L45: def another(self) -> Decoder:
@@ -80,26 +82,22 @@ SNK_SMALL ::snk::compression::_streams::Decoder* Bz2Decoder_::another()
     SNK_LIB_FRAME(::snk::compression::_streams::Decoder*);
 
     // L46: return _Bz2Decoder()
-    Bz2Decoder_* _bz2decoder_1 = snakehead::init_rooted(snakehead::make<Bz2Decoder_>());
-            SNK_CHECK(46);
+    Bz2Decoder_* _bz2decoder_1 = py::init_rooted(py::make<Bz2Decoder_>());  SNK_CHECK(46);
     return _bz2decoder_1;
 }
 
 // L48: def follows(self, data: bytes, max_length: int) -> bytes | None:
-snakehead::Optional<snakehead::bytes> Bz2Decoder_::follows(snakehead::bytes data,
-        snakehead::Int max_length)
+Optional<bytes> Bz2Decoder_::follows(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::bytes>);
+    SNK_LIB_FRAME(Optional<bytes>);
 
-    snakehead::Optional<snakehead::bytes> result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, data, max_length, result);
+    Optional<bytes> result = {};  SNK_ROOTS_IN(py::ctx(), this, data, max_length, result);
     SNK_TRY {
         // L50: return self._stream.decompress(data, max_length)
-        snakehead::bytes decompress_1 = _stream->decompress(data, max_length);  SNK_CHECK(50);
-        result = snakehead::Optional<snakehead::bytes>{snakehead::some, decompress_1};
-                SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OSError) {
-        result = snakehead::Optional<snakehead::bytes>{snakehead::nothing};  SNK_KEEP(result);
+        bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(50);
+        result = Optional<bytes>{py::some, decompress_1};  SNK_KEEP(result);
+    } SNK_EXCEPT(OSError) {
+        result = Optional<bytes>{py::nothing};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -127,49 +125,46 @@ namespace snk::bz2 {
 // If mode is 'r', the input file may be the concatenation of
 // multiple compressed streams.
 void BZ2File::init_(
-        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> filename, snakehead::str mode, snakehead::Int compresslevel)
+        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> filename,
+        str mode, Int compresslevel)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, filename, mode, compresslevel,
-            (snakehead::str) snk_h_part_chosen_87_47, (::snk::io::BinaryBase_*) underlying_1,
-            (::snk::io::BinaryBase_*) fp);
+    SNK_ROOTS_IN(py::ctx(), this, filename, mode, compresslevel, (str) part_chosen,
+            (::snk::io::BinaryBase_*) underlying_1, (::snk::io::BinaryBase_*) fp);
 
     if (!(1 <= compresslevel && compresslevel <= 9)) {
         // L84: raise ValueError("compresslevel must be between 1 and 9")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("compresslevel must be between 1 and 9"))), 84);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("compresslevel must be between 1 and 9"))), 84);
     }
     if (mode != "" && mode != "r" && mode != "rb" && mode != "w" && mode != "wb" && mode != "x" &&
             mode != "xb" && mode != "a" && mode != "ab") {
         // L86: raise ValueError(f"Invalid mode: {mode!r}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Invalid mode: ", snakehead::repr(mode)))), 86);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("Invalid mode: ", py::repr(mode)))), 86);
     }
     // L87: super().__init__(underlying(filename, (mode[:1] or "r") + "b"), not isinstance(filename,
     //         _BinaryBase))
-    snakehead::str snk_h_part_operand_87_47 = mode.slice(0, 1);
-    snakehead::str snk_h_part_chosen_87_47 = snakehead::len(snk_h_part_operand_87_47) != 0
-            ? snk_h_part_operand_87_47 : "r";  SNK_KEEP(snk_h_part_chosen_87_47);
+    str part_operand = mode.slice(0, 1);
+    str part_chosen = py::len(part_operand) != 0 ? part_operand : "r";  SNK_KEEP(part_chosen);
     ::snk::io::BinaryBase_* underlying_1 =
-            ::snk::compression::_streams::underlying(filename, snk_h_part_chosen_87_47 + "b");
-            SNK_KEEP(underlying_1); SNK_DROP(snk_h_part_chosen_87_47); SNK_CHECK(87);
+            ::snk::compression::_streams::underlying(filename, part_chosen + "b");
+            SNK_KEEP(underlying_1); SNK_DROP(part_chosen); SNK_CHECK(87);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(filename.index() == 1));
             SNK_DROP(underlying_1);
-    _compressor = nullptr;
+    this->_compressor = nullptr;
     if (mode == "" || mode == "r" || mode == "rb") {
         // L90: self._reader = DecompressReader(self._fp, _Bz2Decoder())
-        ::snk::io::BinaryBase_* fp = _fp;  SNK_KEEP(fp);
-        Bz2Decoder_* _bz2decoder_1 = snakehead::init_rooted(snakehead::make<Bz2Decoder_>());
-                SNK_CHECK(90);
-        _reader = snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(),
-                fp, _bz2decoder_1);
+        ::snk::io::BinaryBase_* fp = this->_fp;  SNK_KEEP(fp);
+        Bz2Decoder_* _bz2decoder_1 = py::init_rooted(py::make<Bz2Decoder_>());  SNK_CHECK(90);
+        this->_reader = py::init(py::make<::snk::compression::_streams::DecompressReader>(), fp,
+                _bz2decoder_1);
     } else {
         // L92: self._compressor = BZ2Compressor(compresslevel)
         ::snk::_bz2::BZ2Compressor* bz2compressor_1 =
-                snakehead::init_rooted(snakehead::make<::snk::_bz2::BZ2Compressor>(),
-                compresslevel);  SNK_CHECK(92);
-        _compressor = bz2compressor_1;
+                py::init_rooted(py::make<::snk::_bz2::BZ2Compressor>(), compresslevel);
+                SNK_CHECK(92);
+        this->_compressor = bz2compressor_1;
     }
 }
 
@@ -183,35 +178,34 @@ SNK_SMALL BZ2File* BZ2File::enter_()
 }
 
 // L98: def _packed(self, data: bytes) -> bytes:
-SNK_SMALL snakehead::bytes BZ2File::_packed(snakehead::bytes data)
+SNK_SMALL bytes BZ2File::_packed(bytes data)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L99: return b"" if self._compressor is None else self._compressor.compress(data)
-    snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, data, value_1);
-    if (_compressor == snakehead::none) {
-        value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
+    if (this->_compressor == none) {
+        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 99);
-        snakehead::bytes compress_1 = snakehead::not_none(_compressor)->compress(data);
-                SNK_CHECK(99);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 99);
+        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(99);
         value_1 = compress_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L101: def _rest(self) -> bytes:
-SNK_SMALL snakehead::bytes BZ2File::_rest()
+SNK_SMALL bytes BZ2File::_rest()
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L102: return b"" if self._compressor is None else self._compressor.flush()
-    snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, value_1);
-    if (_compressor == snakehead::none) {
-        value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    if (this->_compressor == none) {
+        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "flush"), 102);
-        snakehead::bytes flush_1 = snakehead::not_none(_compressor)->flush();  SNK_CHECK(102);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 102);
+        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(102);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -223,17 +217,16 @@ SNK_SMALL snakehead::bytes BZ2File::_rest()
 // The terminating newline (if present) is retained. If size is
 // non-negative, no more than size bytes will be read (in which
 // case the line may be incomplete). Returns b'' if already at EOF.
-snakehead::bytes BZ2File::readline(snakehead::Optional<snakehead::Int> size)
+bytes BZ2File::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size);
 
-    if (size == snakehead::none) {
+    if (size == none) {
         // L112: raise TypeError("Integer argument expected")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("Integer argument expected"))), 112);
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 112);
     }
     // L113: return super().readline(size)
-    snakehead::bytes readline_1 = ::snk::compression::_streams::CompressedFile::readline(size);
+    bytes readline_1 = ::snk::compression::_streams::CompressedFile::readline(size);
             SNK_CHECK(113);
     return readline_1;
 }
@@ -244,18 +237,16 @@ snakehead::bytes BZ2File::readline(snakehead::Optional<snakehead::Int> size)
 // size can be specified to control the number of lines read: no
 // further lines will be read once the total size of the lines read
 // so far equals or exceeds size.
-snakehead::list<snakehead::bytes> BZ2File::readlines(snakehead::Optional<snakehead::Int> size)
+list<bytes> BZ2File::readlines(Optional<Int> size)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::bytes>);  SNK_ROOTS_IN(snakehead::ctx(), size);
+    SNK_LIB_FRAME(list<bytes>);  SNK_ROOTS_IN(py::ctx(), size);
 
-    if (size == snakehead::none) {
+    if (size == none) {
         // L123: raise TypeError("Integer argument expected")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("Integer argument expected"))), 123);
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 123);
     }
     // L124: return super().readlines(size)
-    snakehead::list<snakehead::bytes> readlines_1 = ::snk::io::BinaryBase_::readlines(size);
-            SNK_CHECK(124);
+    list<bytes> readlines_1 = ::snk::io::BinaryBase_::readlines(size);  SNK_CHECK(124);
     return readlines_1;
 }
 
@@ -280,20 +271,18 @@ snakehead::list<snakehead::bytes> BZ2File::readlines(snakehead::Optional<snakehe
 // io.TextIOWrapper instance with the specified encoding, error
 // handling behavior, and line ending(s).
 SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
-        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> filename, snakehead::str mode, snakehead::Int compresslevel,
-        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
-        snakehead::Optional<snakehead::str> newline)
+        std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> filename,
+        str mode, Int compresslevel, Optional<str> encoding, Optional<str> errors,
+        Optional<str> newline)
 {
     SNK_LIB_FRAME(std::variant<BZ2File*, ::snk::io::TextIOWrapper*>);
 
     bool text = ::snk::compression::_streams::check_text(mode, encoding, errors, newline, "'");
             SNK_CHECK(157);
-            SNK_ROOTS_IN(snakehead::ctx(), filename, mode, compresslevel, encoding, errors, newline,
+            SNK_ROOTS_IN(py::ctx(), filename, mode, compresslevel, encoding, errors, newline,
                     (BZ2File*) file);
-    BZ2File* file = snakehead::init_rooted(snakehead::make<BZ2File>(), filename,
-            mode.replace("t", ""), compresslevel);
-            SNK_KEEP(file); SNK_DROP(compresslevel, mode); SNK_CHECK(158);
+    BZ2File* file = py::init_rooted(py::make<BZ2File>(), filename, mode.replace("t", ""),
+            compresslevel);  SNK_KEEP(file); SNK_DROP(compresslevel, mode); SNK_CHECK(158);
     if (text) {
         // L160: return as_text(file, encoding, errors, newline)
         ::snk::io::TextIOWrapper* as_text_1 =
@@ -315,49 +304,46 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bz2Decoder_::trace_fields(snakehead::Tracer& t) const
+void Bz2Decoder_::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::Decoder::trace_fields(t);
-    snakehead::trace(t, this->_stream);
+    py::trace(t, this->_stream);
 }
 
-const snakehead::GcType Bz2Decoder_::gc_type{sizeof(Bz2Decoder_),
-        &snakehead::trace_object<Bz2Decoder_>,
+const py::GcType Bz2Decoder_::gc_type{sizeof(Bz2Decoder_), &py::trace_object<Bz2Decoder_>,
         ::snk::compression::_streams::Decoder::gc_type.finalize, false, 0,
         &Bz2Decoder_::descriptor};
-const snakehead::Descriptor Bz2Decoder_::descriptor{"bz2._Bz2Decoder",
+const py::Descriptor Bz2Decoder_::descriptor{"bz2._Bz2Decoder",
         &::snk::compression::_streams::Decoder::descriptor, &Bz2Decoder_::gc_type, "bz2",
-        snakehead::type_id("bz2", "_Bz2Decoder"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Bz2Decoder_>, 1,
-        snakehead::ancestors<::snk::compression::_streams::Decoder>};
+        py::type_id("bz2", "_Bz2Decoder"), py::Kind::Class, 0, py::object_offset_of<Bz2Decoder_>, 1,
+        py::ancestors<::snk::compression::_streams::Decoder>};
 
-void BZ2File::trace_fields(snakehead::Tracer& t) const
+void BZ2File::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::CompressedFile::trace_fields(t);
-    snakehead::trace(t, this->_compressor);
+    py::trace(t, this->_compressor);
 }
 
-const snakehead::GcType BZ2File::gc_type{sizeof(BZ2File), &snakehead::trace_object<BZ2File>,
+const py::GcType BZ2File::gc_type{sizeof(BZ2File), &py::trace_object<BZ2File>,
         ::snk::compression::_streams::CompressedFile::gc_type.finalize, false, 0,
         &BZ2File::descriptor};
-const snakehead::Descriptor BZ2File::descriptor{"bz2.BZ2File",
+const py::Descriptor BZ2File::descriptor{"bz2.BZ2File",
         &::snk::compression::_streams::CompressedFile::descriptor, &BZ2File::gc_type, "bz2",
-        snakehead::type_id("bz2", "BZ2File"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<BZ2File>, 4,
-        snakehead::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
+        py::type_id("bz2", "BZ2File"), py::Kind::Class, 0, py::object_offset_of<BZ2File>, 4,
+        py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
 
 }  // namespace snk::bz2

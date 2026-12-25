@@ -17,17 +17,22 @@ export module int_base;
 
 import snakehead;
 
-export namespace snk::int_base {
+namespace snk::int_base {
 
-inline constexpr const char* snk_file_ = "int_base.py";
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::int_base
+
+export namespace snk::int_base {
 
 constexpr std::int64_t BASE = 16;
 
 // L10: def base_zero(s: str) -> int:
-SNK_SMALL snakehead::Int base_zero(snakehead::str s);
+SNK_SMALL Int base_zero(str s);
 
 // L14: def parse(s: str, base: int) -> int:
-SNK_SMALL snakehead::Int parse(snakehead::str s, snakehead::Int base);
+SNK_SMALL Int parse(str s, Int base);
 
 // L18: def main() -> None:
 void main();

@@ -6,4 +6,4 @@ def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes 
 def split(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
 def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 511373d8563a91a9d3cffc6442beb399
+cpp-interface e077fe4b6cb9525dea54ae522a5e1b30

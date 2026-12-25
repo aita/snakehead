@@ -16,6 +16,12 @@ export module generic_constrained_bool_int;
 
 import snakehead;
 
+namespace snk::generic_constrained_bool_int {
+
+namespace py = snakehead;
+
+}  // namespace snk::generic_constrained_bool_int
+
 export namespace snk::generic_constrained_bool_int {
 
 inline constexpr const char* snk_file_ = "generic_constrained_bool_int.py";

@@ -20,60 +20,59 @@ import snakehead;
 
 namespace snk::enumerate_big_start {
 
-// L5: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n)
-{
-    SNK_DEF("churn", 5, snakehead::Int);
+using py::Iterator, py::list, py::str;
 
-    snakehead::Int total = 0;
+constexpr const char* snk_file_ = "enumerate_big_start.py";
+
+// L5: def churn(n: int) -> int:
+Int churn(Int n)
+{
+    SNK_DEF("churn", 5, Int);
+
+    Int total = 0;
     // L7: for i in range(n):
     //         total += len([str(i), str(i + 1)])
     //         total += ((1 << 90) + i) % 7
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1, (snakehead::str) tmp_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
             // L8: total += len([str(i), str(i + 1)])
-            snakehead::str tmp_1 = snakehead::to_str(i_big_1);
-                    SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(8);
-            snakehead::str tmp_2 = snakehead::to_str(i_big_1 + 1);  SNK_CHECK(8);
-            total = snakehead::own::add<1>(total,
-                    snakehead::len(snakehead::list<snakehead::str>{tmp_1, tmp_2}));
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(8);
+            str tmp_2 = py::to_str(i_big_1 + 1);  SNK_CHECK(8);
+            total = py::own::add<1>(total, py::len(list<str>{tmp_1, tmp_2}));
                     SNK_KEEP(total); SNK_DROP(tmp_1);
-            total = snakehead::own::add<3>(total,
-                    snakehead::own::mod<1>(
+            total = py::own::add<3>(total,
+                    py::own::mod<1>(
                     (
-                    []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                    &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                    return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(7)));
-                    SNK_KEEP(total);
+                    []() noexcept { static constexpr py::bigint::Constant<4> k{
+                    &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                    return py::bigint::constant_int(k); }()) + i_big_1, Int(7)));  SNK_KEEP(total);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(7);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                total = snakehead::own::add<1>(total,
-                        snakehead::len(snakehead::list<snakehead::str>{
-                        snakehead::to_str(snakehead::Int(i)),
-                        snakehead::to_str(snakehead::Int(i) + 1)}));  SNK_KEEP(total);
-                total = snakehead::own::add<3>(total,
-                        snakehead::own::mod<1>(
-                        (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                        &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                        return snakehead::bigint::constant_int(k); }()) + i, snakehead::Int(7)));
+                total = py::own::add<1>(total,
+                        py::len(list<str>{py::to_str(Int(i)), py::to_str(Int(i) + 1)}));
                         SNK_KEEP(total);
+                total = py::own::add<3>(total,
+                        py::own::mod<1>(
+                        (
+                        []() noexcept { static constexpr py::bigint::Constant<4> k{
+                        &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                        return py::bigint::constant_int(k); }()) + i, Int(7)));  SNK_KEEP(total);
             }
         }
     }
@@ -84,30 +83,28 @@ snakehead::Int churn(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>*) it,
-            (snakehead::Int) total, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_ROOTS((Iterator<std::pair<Int, str>>*) it, (Int) total, (py::shadow::ErasedWide) held);
 
-    snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>* it =
-            snakehead::enumerate_iter(snakehead::iter_list(
-            snakehead::list<snakehead::str>{"a", "b", "c", "d"}),
+    Iterator<std::pair<Int, str>>* it =
+            py::enumerate_iter(py::iter_list(list<str>{"a", "b", "c", "d"}),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(it); SNK_GC();
-    snakehead::Int total = 0;  SNK_KEEP(total);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {5u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(it); SNK_GC();
+    Int total = 0;  SNK_KEEP(total);
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(16);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            auto snk_held_1 = snakehead::next_or_stop(it);  SNK_KEEP(snk_held_1, it);
-            auto& [n, x] = snk_held_1;  SNK_CHECK(17);
+            auto held = py::next_or_stop(it);  SNK_KEEP(held, it);
+            auto& [n, x] = held;  SNK_CHECK(17);
             // L18: total += churn(30)
-            snakehead::Int churn_1 = ::snk::enumerate_big_start::churn(30);  SNK_CHECK(18);
-            total = snakehead::own::add<1>(total, churn_1);  SNK_KEEP(total);
-            snakehead::print(n, x);  SNK_CHECK(19);
+            Int churn_1 = enumerate_big_start::churn(30);  SNK_CHECK(18);
+            total = py::own::add<1>(total, churn_1);  SNK_KEEP(total);
+            py::print(n, x);  SNK_CHECK(19);
         }
     }
             SNK_DROP(it);
-    snakehead::print(total > 0);  SNK_GC();
+    py::print(total > 0);  SNK_GC();
 }
 
 // enumerate_big_start.py's top, which the initialisation runs.
@@ -115,21 +112,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::enumerate_big_start::main();  SNK_CHECK_GC(23);
+    enumerate_big_start::main();  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (enumerate_big_start.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -138,7 +135,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::enumerate_big_start::snk_h_init();  SNK_CHECK(23);
+    enumerate_big_start::snk_h_init();  SNK_CHECK(23);
 }
 
 }  // namespace snk::enumerate_big_start

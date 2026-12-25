@@ -25,6 +25,9 @@ import snakehead;
 
 namespace snk::gc {
 
+namespace py = snakehead;
+using py::Int;
+
 // L19: def _collect() -> None:
 SNK_SMALL void _collect();
 
@@ -52,6 +55,6 @@ SNK_SMALL bool isenabled();
 
 // L45: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.
-void collect(snakehead::Int generation = 2);
+void collect(Int generation = 2);
 
 }  // namespace snk::gc

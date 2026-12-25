@@ -20,78 +20,78 @@ import threading;
 
 namespace snk::threads_dynamic {
 
+using py::Optional, py::fn;
+
+constexpr const char* snk_file_ = "threads_dynamic.py";
+
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
 
-    snakehead::store(this, value, snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::Int(0))));  SNK_GC();
-    snakehead::store(this, items, snakehead::stored<snakehead::list<snakehead::Any>>(this,
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)),
-            snakehead::box(snakehead::str("one"))}));  SNK_GC();
-    snakehead::store(this, table,
-            snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(this,
-            snakehead::dict<snakehead::str, snakehead::Any>()));  SNK_GC();
-    snakehead::store(this, name, snakehead::stored<snakehead::str>(this, "n0"));
+    py::store(this, this->value, py::stored<Any>(this, py::box(Int(0))));  SNK_GC();
+    py::store(this, this->items, py::stored<list<Any>>(this,
+            list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(Int(2)), py::box(str("one"))}));
+            SNK_GC();
+    py::store(this, this->table, py::stored<dict<str, Any>>(this, dict<str, Any>()));  SNK_GC();
+    py::store(this, this->name, py::stored<str>(this, "n0"));
 }
 
 // L15: def whole(v: Any) -> bool:
 // What one of the writers stored, not a mixture of two.
-bool whole(snakehead::Any v)
+bool whole(Any v)
 {
     SNK_DEF("whole", 15, bool);
 
     if (v.is_none()) {
         return true;
     }
-    if (snakehead::any_is_str(v)) {
+    if (py::any_is_str(v)) {
         // L20: return v in ("one", "two")
-        snakehead::str tmp_1 = snakehead::unbox_str(v, nullptr);  SNK_CHECK(20);
+        str tmp_1 = py::unbox_str(v, nullptr);  SNK_CHECK(20);
         bool or_1 = tmp_1 == "one";
         if (!or_1) {
-            snakehead::str tmp_2 = snakehead::unbox_str(v, nullptr);  SNK_CHECK(20);
+            str tmp_2 = py::unbox_str(v, nullptr);  SNK_CHECK(20);
             or_1 = tmp_2 == "two";
         }
         return or_1;
     }
-    if (snakehead::any_is_list(v)) {
+    if (py::any_is_list(v)) {
         // L22: a, b = v[0], v[1]
-        snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(v, nullptr);  SNK_CHECK(22);
-        snakehead::Any item_1{};
+        list<Any> tmp_3 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
+        Any item_1{};
         SNK_REQUIRE(tmp_3.item(0, item_1), 22);
-        snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_list(v, nullptr);  SNK_CHECK(22);
-        snakehead::Any item_2{};
+        list<Any> tmp_4 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
+        Any item_2{};
         SNK_REQUIRE(tmp_4.item(1, item_2), 22);
-        auto [a, b] = std::pair<snakehead::Any, snakehead::Any>{item_1, item_2};
+        auto [a, b] = std::pair<Any, Any>{item_1, item_2};
         // L23: return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
-        snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_list(v, nullptr);  SNK_CHECK(23);
-        bool and_1 = snakehead::len(tmp_5) == 2;
+        list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(23);
+        bool and_1 = py::len(tmp_5) == 2;
         if (and_1) {
-            and_1 = snakehead::any_is_int(a);
+            and_1 = py::any_is_int(a);
         }
         if (and_1) {
-            and_1 = snakehead::any_is_int(b);
+            and_1 = py::any_is_int(b);
         }
         if (and_1) {
-            snakehead::Int tmp_6 = snakehead::unbox_int(a, nullptr);  SNK_CHECK(23);
-            snakehead::Int tmp_7 = snakehead::unbox_int(b, nullptr);  SNK_CHECK(23);
+            Int tmp_6 = py::unbox_int(a, nullptr);  SNK_CHECK(23);
+            Int tmp_7 = py::unbox_int(b, nullptr);  SNK_CHECK(23);
             and_1 = tmp_6 == tmp_7;
         }
         return and_1;
     }
     // L24: return isinstance(v, int) and v in (0, 1, 2)
-    bool and_2 = snakehead::any_is_int(v);
+    bool and_2 = py::any_is_int(v);
     if (and_2) {
-        snakehead::Int tmp_8 = snakehead::unbox_int(v, nullptr);  SNK_CHECK(24);
+        Int tmp_8 = py::unbox_int(v, nullptr);  SNK_CHECK(24);
         bool or_2 = tmp_8 == 0;
         if (!or_2) {
-            snakehead::Int tmp_9 = snakehead::unbox_int(v, nullptr);  SNK_CHECK(24);
+            Int tmp_9 = py::unbox_int(v, nullptr);  SNK_CHECK(24);
             or_2 = tmp_9 == 1;
         }
         if (!or_2) {
-            snakehead::Int tmp_10 = snakehead::unbox_int(v, nullptr);  SNK_CHECK(24);
+            Int tmp_10 = py::unbox_int(v, nullptr);  SNK_CHECK(24);
             or_2 = tmp_10 == 2;
         }
         and_2 = or_2;
@@ -100,57 +100,54 @@ bool whole(snakehead::Any v)
 }
 
 // L27: def write(b: Box, who: int) -> None:
-void write(Box* b, snakehead::Int who)
+void write(Box* b, Int who)
 {
-    SNK_DEF("write", 27, void);  SNK_ROOTS(b, who, (snakehead::Any) v);
+    SNK_DEF("write", 27, void);  SNK_ROOTS(b, who, (Any) v);
 
     for (std::int64_t i = 0; i < 1500; i++) {  SNK_GC();
-        snakehead::Any v = snakehead::mod64(i, 3) == 0 ? snakehead::box(who)
-                : snakehead::mod64(i, 3) == 1
-                ? snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(who),
-                snakehead::box(who)}) : snakehead::box(who == 1 ? snakehead::str("one")
-                : snakehead::str("two"));  SNK_KEEP(v, who);
-        snakehead::store(b, b->value, snakehead::stored<snakehead::Any>(b, v));
-        SNK_REQUIRE(snakehead::load(b->items).put(snakehead::mod64(i, 4), v), 31);
-        snakehead::load(b->table).set(snakehead::format("k", snakehead::mod64(i, 10)), v);
-                SNK_DROP(v);
+        Any v = py::mod64(i, 3) == 0 ? py::box(who) : py::mod64(i, 3) == 1
+                ? py::box(list<Any>{py::box(who), py::box(who)})
+                : py::box(who == 1 ? str("one") : str("two"));  SNK_KEEP(v, who);
+        py::store(b, b->value, py::stored<Any>(b, v));
+        SNK_REQUIRE(py::load(b->items).put(py::mod64(i, 4), v), 31);
+        py::load(b->table).set(py::format("k", py::mod64(i, 10)), v);  SNK_DROP(v);
         // L33: setattr(b, "name", f"n{who}")
-        snakehead::str value_1 = snakehead::format("n", who);  SNK_KEEP(who); SNK_CHECK(33);
-        snakehead::store(b, b->name, snakehead::stored<snakehead::str>(b, value_1));
+        str value_1 = py::format("n", who);  SNK_KEEP(who); SNK_CHECK(33);
+        py::store(b, b->name, py::stored<str>(b, value_1));
     }
 }
 
 // L36: def read(b: Box, bad: list[str]) -> None:
-void read(Box* b, snakehead::list<snakehead::str> bad)
+void read(Box* b, list<str> bad)
 {
     SNK_DEF("read", 36, void);  SNK_ROOTS(b, bad);
 
     for (std::int64_t i = 0; i < 1500; ) {  SNK_GC_POLL(37);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 1500, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 1500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L38: if not whole(b.value):
             //          bad.append("value")
-            bool whole_1 = ::snk::threads_dynamic::whole(snakehead::load(b->value));  SNK_CHECK(38);
+            bool whole_1 = threads_dynamic::whole(py::load(b->value));  SNK_CHECK(38);
             if (!whole_1) {
                 bad.append("value");
             }
             // L40: if not whole(b.items[i % 4]):
             //          bad.append("items")
-            snakehead::Any item_1{};
-            SNK_REQUIRE(snakehead::load(b->items).item(snakehead::mod64(i, 4), item_1), 40);
-            bool whole_2 = ::snk::threads_dynamic::whole(item_1);  SNK_CHECK(40);
+            Any item_1{};
+            SNK_REQUIRE(py::load(b->items).item(py::mod64(i, 4), item_1), 40);
+            bool whole_2 = threads_dynamic::whole(item_1);  SNK_CHECK(40);
             if (!whole_2) {
                 bad.append("items");
             }
             // L42: if not whole(b.table.get(f"k{i % 10}", 0)):
             //          bad.append("table")
-            bool whole_3 = ::snk::threads_dynamic::whole(
-                    snakehead::load(b->table).get(snakehead::format("k", snakehead::mod64(i, 10)),
-                    snakehead::box(snakehead::Int(0))));  SNK_CHECK(42);
+            bool whole_3 = threads_dynamic::whole(
+                    py::load(b->table).get(py::format("k", py::mod64(i, 10)), py::box(Int(0))));
+                    SNK_CHECK(42);
             if (!whole_3) {
                 bad.append("table");
             }
-            snakehead::str name = snakehead::load(b->name);
+            str name = py::load(b->name);
             if (!(name == "n0" || name == "n1" || name == "n2")) {
                 bad.append("name");
             }
@@ -162,54 +159,45 @@ void read(Box* b, snakehead::list<snakehead::str> bad)
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((Box*) b, (snakehead::list<snakehead::str>) bad,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_52_9,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) snk_h_v_w_52_9,
-            (snakehead::fn<void()>) _call2_1,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_52_63,
-            (snakehead::fn<void()>) _call2_2, (snakehead::list<::snk::threading::Thread*>) ts,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2);
+    SNK_ROOTS((Box*) b, (list<str>) bad, (list<::snk::threading::Thread*>) comp,
+            (py::shadow::ErasedWide) held, (Int) w, (fn<void()>) _call2_1,
+            (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_2,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
 
-    Box* b = snakehead::init_rooted(snakehead::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(50);
-    snakehead::list<snakehead::str> bad;  SNK_KEEP(bad);
+    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(50);
+    list<str> bad;  SNK_KEEP(bad);
     // L52: ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b,
     //         bad)) for _ in range(2)]
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_52_9;  SNK_KEEP(snk_h_comp_52_9);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     {
-        auto snk_held_2 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int snk_h_v_w_52_9 : snk_held_2) {
-                    SNK_KEEP(snk_h_v_w_52_9); SNK_GC_POLL(52);
+        auto held = list<Int>{1, 2};  SNK_KEEP(held);
+        for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(52);
             // L52: [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read,
             //         args=(b, bad)) for _ in range(2)]
-            snakehead::fn<void()> _call2_1 =
-                    ::snk::threading::_call2<Box*, snakehead::Int>(::snk::threads_dynamic::write, b,
-                    snk_h_v_w_52_9);  SNK_KEEP(_call2_1);
+            fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_dynamic::write, b, w);
+                    SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "write");
-                    SNK_DROP(_call2_1); SNK_CHECK(52);
-            snk_h_comp_52_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
+                    Optional<str>{py::nothing}, "write");  SNK_DROP(_call2_1); SNK_CHECK(52);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_52_63;  SNK_KEEP(snk_h_comp_52_63);
-    for (std::int64_t snk_h_v_ZuZu52_63 = 0; snk_h_v_ZuZu52_63 < 2; ) {  SNK_GC_POLL(52);
-        const std::int64_t snk_h_v_ZuZu52_63_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu52_63, 2, 1);
-        for (; snk_h_v_ZuZu52_63 < snk_h_v_ZuZu52_63_end_1; snk_h_v_ZuZu52_63++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t ZuZu52_63 = 0; ZuZu52_63 < 2; ) {  SNK_GC_POLL(52);
+        const std::int64_t ZuZu52_63_end_1 = py::range_block_end(ZuZu52_63, 2, 1);
+        for (; ZuZu52_63 < ZuZu52_63_end_1; ZuZu52_63++) {  SNK_GC();
             // L52: [Thread(target=read, args=(b, bad)) for _ in range(2)]
-            snakehead::fn<void()> _call2_2 =
-                    ::snk::threading::_call2<Box*, snakehead::list<snakehead::str>>(
-                    ::snk::threads_dynamic::read, b, bad);  SNK_KEEP(_call2_2);
+            fn<void()> _call2_2 = ::snk::threading::_call2<Box*, list<str>>(threads_dynamic::read,
+                    b, bad);  SNK_KEEP(_call2_2);
             ::snk::threading::Thread* thread_2 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
-                    SNK_DROP(_call2_2); SNK_CHECK(52);
-            snk_h_comp_52_63.append(thread_2);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_2,
+                    Optional<str>{py::nothing}, "read");  SNK_DROP(_call2_2); SNK_CHECK(52);
+            comp_2.append(thread_2);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_52_9 + snk_h_comp_52_63;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_52_63, snk_h_comp_52_9); SNK_GC();
+    list<::snk::threading::Thread*> ts = comp + comp_2;
+            SNK_KEEP(ts); SNK_DROP(comp_2, comp); SNK_GC();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(53);
@@ -217,12 +205,11 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(55);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(56);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(56);
     }
             SNK_DROP(t, ts);
-    snakehead::print(bad, snakehead::len(snakehead::load(b->table)),
-            snakehead::len(snakehead::load(b->items)),
-            snakehead::load(b->name) == "n1" || snakehead::load(b->name) == "n2");
+    py::print(bad, py::len(py::load(b->table)), py::len(py::load(b->items)),
+            py::load(b->name) == "n1" || py::load(b->name) == "n2");
             SNK_KEEP(bad); SNK_DROP(b, bad); SNK_CHECK_GC(57);
 }
 
@@ -238,12 +225,12 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L49: def main() -> None:
@@ -251,18 +238,18 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_dynamic::snk_h_init();  SNK_CHECK(49);
-    ::snk::threads_dynamic::main();  SNK_CHECK(61);
+    threads_dynamic::snk_h_init();  SNK_CHECK(49);
+    threads_dynamic::main();  SNK_CHECK(61);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->table);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->value);
+    py::trace(t, this->items);
+    py::trace(t, this->table);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

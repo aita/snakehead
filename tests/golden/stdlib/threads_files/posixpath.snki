@@ -10,4 +10,4 @@ def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, Key
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 38dca40f4f80b1972bfa6f059b2f09a6
+cpp-interface b26ec29bce5dbf9cb722712af3adc8f1

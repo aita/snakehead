@@ -16,23 +16,28 @@ export module exception_reraise;
 
 import snakehead;
 
+namespace snk::exception_reraise {
+
+namespace py = snakehead;
+using py::Exception, py::str;
+
+}  // namespace snk::exception_reraise
+
 export namespace snk::exception_reraise {
 
-inline constexpr const char* snk_file_ = "exception_reraise.py";
-
 // L16: class Note(Exception):
-struct Note : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Note : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L7: def again() -> None:
 void again();
 
 // L11: def handled() -> str:
-SNK_SMALL snakehead::str handled();
+SNK_SMALL str handled();
 
 // L20: def main() -> None:
 void main();

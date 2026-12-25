@@ -25,12 +25,16 @@ import snakehead;
 
 namespace snk::reflect_late_field_vars {
 
+using py::Any, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "reflect_late_field_vars.py";
+
 // L11: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
     SNK_DEF("__init__", 11, void);
 
-    ready = true;  SNK_ROOTS(this);
+    this->ready = true;  SNK_ROOTS(this);
     announce();  SNK_CHECK_GC(13);
 }
 
@@ -40,9 +44,8 @@ void Base::announce()
     SNK_DEF("announce", 15, void);  SNK_ROOTS(this);
 
     // L16: print("ready", hasattr(self, ["ready"][0]))
-    bool tmp_1 = snakehead::reflect::hasattr(this,
-            snakehead::list<snakehead::str>{"ready"}.unchecked(0));  SNK_CHECK_GC(16);
-    snakehead::print("ready", tmp_1);  SNK_GC();
+    bool tmp_1 = py::reflect::hasattr(this, list<str>{"ready"}.unchecked(0));  SNK_CHECK_GC(16);
+    py::print("ready", tmp_1);  SNK_GC();
 }
 
 // L20: def __init__(self) -> None:
@@ -52,29 +55,27 @@ SNK_SMALL void Child::init_()
 
     this->fields_order_.mark_each({0});  SNK_GC();
     Base::init_();  SNK_CHECK_GC(21);
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
+    py::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
 }
 
 // L24: def announce(self) -> None:
 void Child::announce()
 {
     SNK_DEF("announce", 24, void);
-    SNK_ROOTS(this, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_2,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_ROOTS(this, (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
     // L25: print("late", hasattr(self, ["late"][0]))
-    bool tmp_1 = snakehead::reflect::hasattr(this,
-            snakehead::list<snakehead::str>{"late"}.unchecked(0));  SNK_CHECK_GC(25);
-    snakehead::print("late", tmp_1);  SNK_GC();
+    bool tmp_1 = py::reflect::hasattr(this, list<str>{"late"}.unchecked(0));  SNK_CHECK_GC(25);
+    py::print("late", tmp_1);  SNK_GC();
     // L26: for k, v in vars(self).items():
     //          print(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    dict<str, Any> tmp_2 = py::reflect::vars(this);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
     {
-        auto&& snk_held_2 = tmp_2.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(26);
-            snakehead::print(k);  SNK_CHECK(27);
+        auto&& held = tmp_2.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(26);
+            py::print(k);  SNK_CHECK(27);
         }
     }
 }
@@ -83,48 +84,46 @@ void Child::announce()
 void main()
 {
     SNK_DEF("main", 30, void);
-    SNK_ROOTS((Child*) c, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::shadow::ErasedWide) snk_held_3);
+    SNK_ROOTS((Child*) c, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
-    snakehead::init_rooted(snakehead::make<Base>());  SNK_CHECK_GC(31);
-    Child* c = snakehead::init_rooted(snakehead::make<Child>());  SNK_KEEP(c); SNK_CHECK_GC(32);
+    py::init_rooted(py::make<Base>());  SNK_CHECK_GC(31);
+    Child* c = py::init_rooted(py::make<Child>());  SNK_KEEP(c); SNK_CHECK_GC(32);
     // L33: for k, v in vars(c).items():
     //          print(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(c);
-            SNK_KEEP(tmp_1, c); SNK_DROP(c); SNK_CHECK_GC(33);
+    dict<str, Any> tmp_1 = py::reflect::vars(c);  SNK_KEEP(tmp_1, c); SNK_DROP(c); SNK_CHECK_GC(33);
     {
-        auto&& snk_held_4 = tmp_1.items();  SNK_KEEP(snk_held_4); SNK_GC();
-        for (auto snk_held_3 : snk_held_4) {  SNK_KEEP(snk_held_3); SNK_GC();
-            auto& [k, v] = snk_held_3;  SNK_POLL(33);
-            snakehead::print(k);  SNK_CHECK(34);
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(33);
+            py::print(k);  SNK_CHECK(34);
         }
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->ready);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Base>, 0, nullptr, &Base_table_};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
+        &Base_table_};
 
-void Child::trace_fields(snakehead::Tracer& t) const
+void Child::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->late);
+    py::trace(t, this->late);
 }
 
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-        Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-        "__main__", snakehead::type_id("__main__", "Child"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Child>, 1,
-        snakehead::ancestors<Base>, &Child_table_};
+const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
+        false, 0, &Child::descriptor};
+const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>, &Child_table_};
 
 }  // namespace snk::reflect_late_field_vars

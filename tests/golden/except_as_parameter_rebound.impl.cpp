@@ -18,51 +18,55 @@ import snakehead;
 
 namespace snk::except_as_parameter_rebound {
 
-// L6: def parse(e: str) -> int:
-snakehead::Int parse(snakehead::str e)
-{
-    SNK_DEF("parse", 6, snakehead::Int);
+using py::ValueError;
 
-    snakehead::Int n = -1;  SNK_ROOTS(e, n, (snakehead::Int) tmp_1, (snakehead::str) tmp_2);
+constexpr const char* snk_file_ = "except_as_parameter_rebound.py";
+
+// L6: def parse(e: str) -> int:
+Int parse(str e)
+{
+    SNK_DEF("parse", 6, Int);
+
+    Int n = -1;  SNK_ROOTS(e, n, (Int) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L9: n = int(e)
-        snakehead::Int tmp_1 = snakehead::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(9);
+        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(9);
         n = tmp_1;  SNK_KEEP(n);
-    } SNK_EXCEPT(snakehead::ValueError, err) {
+    } SNK_EXCEPT(ValueError, err) {
         // L11: print("bad", str(err))
-        snakehead::str tmp_2 = snakehead::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        snakehead::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        py::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
     e = "fallback";  SNK_KEEP(e);
-    snakehead::print("then", e);  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(13);
+    py::print("then", e);  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(13);
     return n;
 }
 
 // L17: def first(words: list[str]) -> str:
-snakehead::str first(snakehead::list<snakehead::str> words)
+str first(list<str> words)
 {
-    SNK_DEF("first", 17, snakehead::str);
+    SNK_DEF("first", 17, str);
 
-    snakehead::str result = {};
+    str result = {};
     bool returning = false;
-    snakehead::str w = "none";  SNK_ROOTS(words, result, w, (snakehead::str) x);
-    for (snakehead::str x : words) {  SNK_KEEP(x); SNK_GC_POLL(19);
+    str w = "none";  SNK_ROOTS(words, result, w, (str) x);
+    for (str x : words) {  SNK_KEEP(x); SNK_GC_POLL(19);
         SNK_TRY {
             // L21: return str(int(x))
-            snakehead::Int tmp_1 = snakehead::parse_int(x);  SNK_KEEP(x); SNK_CHECK(21);
-            snakehead::str tmp_2 = snakehead::to_str(tmp_1);  SNK_CHECK(21);
+            Int tmp_1 = py::parse_int(x);  SNK_KEEP(x); SNK_CHECK(21);
+            str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(21);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
-        } SNK_EXCEPT(snakehead::ValueError, err) {
+        } SNK_EXCEPT(ValueError, err) {
             returning = false;
             // L23: print("skip", x, str(err))
-            snakehead::str tmp_3 = snakehead::exception_str(err);  SNK_CHECK(23);
-            snakehead::print("skip", x, tmp_3);  SNK_KEEP(x); SNK_CHECK(23);
+            str tmp_3 = py::exception_str(err);  SNK_CHECK(23);
+            py::print("skip", x, tmp_3);  SNK_KEEP(x); SNK_CHECK(23);
         } SNK_END_TRY
         if (returning)
             return result;
         w = "after " + x;  SNK_KEEP(w);
-        snakehead::print("last", w);  SNK_KEEP(w); SNK_CHECK(25);
+        py::print("last", w);  SNK_KEEP(w); SNK_CHECK(25);
     }
     return "none";
 }
@@ -70,17 +74,15 @@ snakehead::str first(snakehead::list<snakehead::str> words)
 // L29: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 29, void);  SNK_ROOTS((snakehead::Int) parse_1);
+    SNK_DEF("main", 29, void);  SNK_ROOTS((Int) parse_1);
 
     // L30: print(parse("3"), parse("x"))
-    snakehead::Int parse_1 = ::snk::except_as_parameter_rebound::parse("3");
-            SNK_KEEP(parse_1); SNK_CHECK_GC(30);
-    snakehead::Int parse_2 = ::snk::except_as_parameter_rebound::parse("x");  SNK_CHECK(30);
-    snakehead::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
+    Int parse_1 = except_as_parameter_rebound::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
+    Int parse_2 = except_as_parameter_rebound::parse("x");  SNK_CHECK(30);
+    py::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
     // L31: print(first(["a", "b", "7"]))
-    snakehead::str first_1 = ::snk::except_as_parameter_rebound::first(
-            snakehead::list<snakehead::str>{"a", "b", "7"});  SNK_CHECK(31);
-    snakehead::print(first_1);  SNK_CHECK_GC(31);
+    str first_1 = except_as_parameter_rebound::first(list<str>{"a", "b", "7"});  SNK_CHECK(31);
+    py::print(first_1);  SNK_CHECK_GC(31);
 }
 
 // except_as_parameter_rebound.py's top, which the initialisation runs.
@@ -88,21 +90,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::except_as_parameter_rebound::main();  SNK_CHECK_GC(34);
+    except_as_parameter_rebound::main();  SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (except_as_parameter_rebound.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -111,7 +113,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::except_as_parameter_rebound::snk_h_init();  SNK_CHECK(34);
+    except_as_parameter_rebound::snk_h_init();  SNK_CHECK(34);
 }
 
 }  // namespace snk::except_as_parameter_rebound

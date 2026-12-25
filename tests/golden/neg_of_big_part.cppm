@@ -11,12 +11,17 @@ export module neg_of_big_part;
 
 import snakehead;
 
+namespace snk::neg_of_big_part {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::neg_of_big_part
+
 export namespace snk::neg_of_big_part {
 
-inline constexpr const char* snk_file_ = "neg_of_big_part.py";
-
 // L2: def two(n: int) -> int:
-SNK_SMALL snakehead::Int two(snakehead::Int n);
+SNK_SMALL Int two(Int n);
 
 // L6: def main() -> None:
 void main();

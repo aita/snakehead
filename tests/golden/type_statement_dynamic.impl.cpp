@@ -14,44 +14,45 @@ import snakehead;
 
 namespace snk::type_statement_dynamic {
 
+constexpr const char* snk_file_ = "type_statement_dynamic.py";
+
 // L6: def f(x: Num, ys: Names) -> Num:
-SNK_SMALL snakehead::Int f(snakehead::Int x, snakehead::list<snakehead::str> ys)
+SNK_SMALL Int f(Int x, list<str> ys)
 {
-    return x + snakehead::len(ys);
+    return x + py::len(ys);
 }
 
 // L10: def g(x):
-SNK_SMALL snakehead::Int g(snakehead::Int x)
+SNK_SMALL Int g(Int x)
 {
-    SNK_DEF("g", 10, snakehead::Int);
+    SNK_DEF("g", 10, Int);
 
-    return ::snk::type_statement_dynamic::f(x, snakehead::list<snakehead::str>{"a", "b"});
+    return type_statement_dynamic::f(x, list<str>{"a", "b"});
 }
 
 // type_statement_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::Int) g_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) g_1);
 
     // L14: print(g(1), f(2, []))
 
-    snakehead::Int g_1 = ::snk::type_statement_dynamic::g(1);  SNK_KEEP(g_1); SNK_CHECK_GC(14);
-    snakehead::print(g_1, ::snk::type_statement_dynamic::f(2, snakehead::list<snakehead::str>()));
-            SNK_KEEP(g_1); SNK_CHECK_GC(14);
+    Int g_1 = type_statement_dynamic::g(1);  SNK_KEEP(g_1); SNK_CHECK_GC(14);
+    py::print(g_1, type_statement_dynamic::f(2, list<str>()));  SNK_KEEP(g_1); SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (type_statement_dynamic.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -60,7 +61,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::type_statement_dynamic::snk_h_init();  SNK_CHECK(14);
+    type_statement_dynamic::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::type_statement_dynamic

@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-45 712 def _bit_length(n: int) -> int:
-47 714 return n.bit_length()
-56 717 def isqrt(n: int, /) -> int:
+47 712 def _bit_length(n: int) -> int:
+49 714 return n.bit_length()
+58 717 def isqrt(n: int, /) -> int:
 64 719 if n < 0:
 66 720 raise ValueError("isqrt() argument must be nonnegative")
 69 721 if n == 0:
 70 722 return 0
 72 723 c = (_bit_length(n) - 1) // 2
-74 724 a = 1
-75 725 d = 0
-81 726 for s in reversed(range(_bit_length(c))):
-92 727 prev = d
-94 728 d = c >> s
-96 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-112 727 prev = d
-114 728 d = c >> s
-116 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-129 731 return a - 1 if a > n // a else a
-135 46 inf: Final = float("inf")
-143 47 nan: Final = float("nan")
-149 46 inf: Final = float("inf")
+73 724 a = 1
+74 725 d = 0
+80 726 for s in reversed(range(_bit_length(c))):
+91 727 prev = d
+93 728 d = c >> s
+95 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+110 727 prev = d
+112 728 d = c >> s
+114 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+126 731 return a - 1 if a > n // a else a
+132 46 inf: Final = float("inf")
+140 47 nan: Final = float("nan")
+146 46 inf: Final = float("inf")
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
-23 9 def bits(x: int) -> int:
-27 10 return x.bit_length()
-f 24 28 9 bits
-31 13 def main() -> None:
-38 14 for x in [0, 1, -1, 7, 8, -8, 255, 256, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, -(2**63), 2**63, 2**64, -(2**64), 10**40, -(10**40)]:
+27 9 def bits(x: int) -> int:
+31 10 return x.bit_length()
+f 28 32 9 bits
+35 13 def main() -> None:
+41 14 for x in [0, 1, -1, 7, 8, -8, 255, 256, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63 - 1, -(2**63), 2**63, 2**64, -(2**64), 10**40, -(10**40)]:
 69 15 print(x, bits(x), x.bit_length())
-74 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
-77 17 big = 3**5000
-122 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
-133 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
-f 32 151 13 main
-154 4 import math
-160 6 HUGE = -(2**70)
-166 22 main()
-f 155 167 1 <module>
-171 4 import math
+73 16 print(True.bit_length(), False.bit_length(), (5).bit_length())
+75 17 big = 3**5000
+119 18 print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
+129 19 print(HUGE, HUGE // 7, HUGE % 7, -HUGE, HUGE.bit_length(), -(2**100) + 1, [-(2**65), -(10**30)])
+f 36 143 13 main
+146 4 import math
+152 6 HUGE = -(2**70)
+157 22 main()
+f 147 158 1 <module>
+162 4 import math

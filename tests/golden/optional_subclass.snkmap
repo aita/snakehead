@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file optional_subclass.cppm optional_subclass.py
-22 4 class Base:
-30 8 class Sub(Base):
+27 4 class Base:
+35 8 class Sub(Base):
 file optional_subclass.impl.cpp optional_subclass.py
-20 12 def to_base(s: Sub | None) -> Base | None:
-22 13 return s
-26 16 def main() -> None:
-30 17 b = to_base(Sub())
-31 18 print(b is not None, to_base(None) is None)
-f 27 33 16 main
-36 21 main()
-f 37 41 1 <module>
+24 12 def to_base(s: Sub | None) -> Base | None:
+26 13 return s
+30 16 def main() -> None:
+34 17 b = to_base(Sub())
+35 18 print(b is not None, to_base(None) is None)
+f 31 36 16 main
+39 21 main()
+f 40 44 1 <module>

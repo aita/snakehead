@@ -19,29 +19,36 @@ export module features_generics_unions;
 
 import snakehead;
 
+namespace snk::features_generics_unions {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::features_generics_unions
+
 export namespace snk::features_generics_unions {
 
 inline constexpr const char* snk_file_ = "features_generics_unions.py";
 
 // L9: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L13: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double side{};
 
     // L18: def __init__(self, side: float) -> None:
@@ -50,14 +57,14 @@ struct Square : Shape {
     // L22: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T item{};
 
     // L27: def __init__(self, item: T) -> None:
@@ -66,39 +73,39 @@ struct Box : snakehead::Object {
     // L30: def get(self) -> T:
     T get();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    this->item = snakehead::stored<T>(this, item);
+    this->item = py::stored<T>(this, item);
 }
 
 // L30: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    return item;
+    return this->item;
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 // L34: def first[T](xs: list[T]) -> T:
-template <class T> T first(snakehead::list<T> xs)
+template <class T> T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 34, T);
 
     // L35: return xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 35);
     return item_1;
 }
@@ -118,32 +125,30 @@ template <class T> T double_(T x)
 }
 
 // L46: def describe[T: Shape](s: T) -> str:
-template <class T> snakehead::str describe(T s)
+template <class T> str describe(T s)
 {
-    SNK_DEF("describe", 46, snakehead::str);
+    SNK_DEF("describe", 46, str);
 
     // L47: return s.name + ":" + str(s.area())
-    snakehead::str tmp_1 = s->name;
+    str tmp_1 = s->name;
     double area_1 = s->area();
-    return snakehead::format(tmp_1, ":", area_1);
+    return py::format(tmp_1, ":", area_1);
 }
 
 // L56: def norm(p: Vec) -> float:
 SNK_SMALL double norm(std::pair<double, double> p);
 
 // L60: def show(v: Score) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL str show(std::variant<Int, str> v);
 
 // L66: def maybe_area(s: Maybe) -> float:
 SNK_SMALL double maybe_area(Shape* s);
 
 // L72: def kind(v: int | str | None) -> str:
-SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
+SNK_SMALL str kind(std::variant<Int, str, std::monostate> v);
 
 // L80: def lookup(d: dict[int | str, str], k: int | str) -> str:
-SNK_SMALL snakehead::str lookup(
-        snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str> d,
-        std::variant<snakehead::Int, snakehead::str> k);
+SNK_SMALL str lookup(dict<std::variant<Int, str>, str> d, std::variant<Int, str> k);
 
 // L84: def main() -> None:
 void main();

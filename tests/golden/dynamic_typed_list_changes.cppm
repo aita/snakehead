@@ -16,39 +16,45 @@ export module dynamic_typed_list_changes;
 
 import snakehead;
 
+namespace snk::dynamic_typed_list_changes {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
+        py::str, py::tuple_of;
+
+}  // namespace snk::dynamic_typed_list_changes
+
 export namespace snk::dynamic_typed_list_changes {
 
-inline constexpr const char* snk_file_ = "dynamic_typed_list_changes.py";
-
 // L6: class T:
-struct T : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::list<double> fs{};
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> ps{};
-    snakehead::Any dyn_attrs_{};
+struct T : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+    list<double> fs{};
+    list<std::pair<Int, str>> ps{};
+    Any dyn_attrs_{};
 
     // L7: def __init__(self):
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class I:
-struct I : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct I : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L14: def __index__(self):
-    SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
+    SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline T* t{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 
 }  // namespace snk::dynamic_typed_list_changes
 
@@ -58,39 +64,38 @@ namespace snk::dynamic_typed_list_changes {
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_47_12_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_47_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    explicit _genexpr_47_12_gen(snakehead::Any _gen_iter);
+    explicit _genexpr_47_12_gen(Any _gen_iter);
 
     // L47: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::dynamic_typed_list_changes
@@ -98,31 +103,31 @@ struct _genexpr_47_12_gen final
 export namespace snk::dynamic_typed_list_changes {
 
 // L18: def tries(f, *a):
-void tries(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a);
+void tries(Any f, tuple_of<Any> _dyn_a);
 
 // L47: (x for x in [n]) l.extend({n: 1}) l += l l += (n,) print(l) tries(l.pop, 99) tries(l.pop,
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
 struct _genexpr_47_12_closure_0 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter);
+    Iterator<Any>* operator()(Any _gen_iter);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: def change(l, n):
-void change(snakehead::Any l, snakehead::Any n);
+void change(Any l, Any n);
 
 // L61: def steps(l):
-SNK_SMALL void steps(snakehead::Any l);
+SNK_SMALL void steps(Any l);
 
 // L65: def ends(l):
-void ends(snakehead::list<std::pair<snakehead::Int, snakehead::str>> l);
+void ends(list<std::pair<Int, str>> l);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, t);
+    py::trace(tracer, xs);
 }
 
 // dynamic_typed_list_changes.py's top, which the initialisation runs.
@@ -137,75 +142,60 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return;
-        static_cast<T*>(o)->xs = snakehead::stored<snakehead::list<snakehead::Int>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
-    {"fs",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<T*>(o)->fs, "list[float]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<double> {
-         return snakehead::dyn::to_list_float(v); }); if (snakehead::raised()) return;
-        static_cast<T*>(o)->fs = snakehead::stored<snakehead::list<double>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
+inline const py::dyn::Field snk_dyn_T_fields_[] = {
+    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    {"fs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->fs, "list[float]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
+        if (py::raised()) return; static_cast<T*>(o)->fs = py::stored<list<double>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
     {"ps",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<T*>(o)->ps, "list[tuple[int, str]]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<std::pair<snakehead::Int, snakehead::str>> {
-         return snakehead::dyn::to_list_by<std::pair<snakehead::Int, snakehead::str>>(v,
-        "list[tuple[int, str]]",
-        [](const snakehead::Any& x) -> std::pair<snakehead::Int, snakehead::str> {
-         return [](const snakehead::Any& t) {
-         return std::pair<snakehead::Int, snakehead::str>{
-        snakehead::dyn::to_int(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(x, 2, "tuple[int, str]")); }); });
-        if (snakehead::raised()) return;
-        static_cast<T*>(o)->ps =
-        snakehead::stored<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->ps, set, fill); }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->ps,
+        "list[tuple[int, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<Int, str>> {
+         return py::dyn::to_list_by<std::pair<Int, str>>(v, "list[tuple[int, str]]",
+        [](const Any& x) -> std::pair<Int, str> {
+         return [](const Any& t) { return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, str]")); });
+        }); if (py::raised()) return; static_cast<T*>(o)->ps =
+        py::stored<list<std::pair<Int, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->ps, set, fill); }},
 };
-inline const snakehead::dyn::Method snk_dyn_T_methods_[] = {
+inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<T*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<T*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3,
+inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3,
         snk_dyn_T_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<T*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<T>()))); }, "T.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = snakehead::dyn::register_class(&snk_dyn_T_);
+        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<T>()))); }, "T.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<T>};
+inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_I_methods_[] = {
+inline const py::dyn::Method snk_dyn_I_methods_[] = {
     {"__index__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_,
-        1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<I*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<I>())); }, "I",
-        0, nullptr, 0, &snakehead::dyn::clone_object<I>};
-inline const bool snk_dyn_I_registered_ = snakehead::dyn::register_class(&snk_dyn_I_);
+inline const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
+        &py::dyn::clone_object<I>};
+inline const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
 
 }  // namespace snk::dynamic_typed_list_changes

@@ -17,39 +17,37 @@ import snakehead;
 
 namespace snk::object_annotation {
 
+constexpr const char* snk_file_ = "object_annotation.py";
+
 // L7: def __enter__(self) -> int:
-SNK_SMALL snakehead::Int N::enter_()
+SNK_SMALL Int N::enter_()
 {
     return 1;
 }
 
 // L10: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) ->
 //         None:
-SNK_SMALL bool N::exit_(snakehead::BaseException*)
+SNK_SMALL bool N::exit_(BaseException*)
 {
     return false;
 }
 
 // L14: def f(x: object) -> str:
-SNK_SMALL snakehead::str f(snakehead::Any x)
+SNK_SMALL str f(Any x)
 {
-    SNK_DEF("f", 14, snakehead::str);
-    SNK_ROOTS(x, (snakehead::Int) tmp_1, (snakehead::str) value_1, (snakehead::str) tmp_2);
+    SNK_DEF("f", 14, str);  SNK_ROOTS(x, (Int) tmp_1, (str) value_1, (str) tmp_2);
 
-    if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {  SNK_KEEP(x);
         // L16: return "int " + str(x + 1)
-        snakehead::Int tmp_1 = snakehead::unbox_int(x, nullptr);
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(16);
-        snakehead::str value_1 = snakehead::format("int ", tmp_1 + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(16);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(16);
+        str value_1 = py::format("int ", tmp_1 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
         return value_1;
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_str(x)) {  SNK_KEEP(x);
+    if (py::any_is_str(x)) {  SNK_KEEP(x);
         // L18: return "str " + x
-        snakehead::str tmp_2 = snakehead::unbox_str(x, nullptr);
-                SNK_KEEP(tmp_2, x); SNK_CHECK_GC(18);
+        str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(18);
         return "str " + tmp_2;
     } else {  SNK_KEEP(x);
     }
@@ -58,13 +56,13 @@ SNK_SMALL snakehead::str f(snakehead::Any x)
 }
 
 // L22: def g(xs: list[object]) -> int:
-SNK_SMALL snakehead::Int g(snakehead::list<snakehead::Any> xs)
+SNK_SMALL Int g(list<Any> xs)
 {
-    return snakehead::len(xs);
+    return py::len(xs);
 }
 
 // L26: def h(a: Any) -> object:
-SNK_SMALL snakehead::Any h(snakehead::Any a)
+SNK_SMALL Any h(Any a)
 {
     return a;
 }
@@ -73,38 +71,31 @@ SNK_SMALL snakehead::Any h(snakehead::Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<N>) n_obj, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Int) n_1, (snakehead::str) f_1, (snakehead::str) f_2, (snakehead::str) f_3,
-            (snakehead::Int) snk_u, (snakehead::str) f_4);
+    SNK_ROOTS((py::stack<N>) n_obj, (py::shadow::ErasedWide) held, (Int) n_1, (str) f_1, (str) f_2,
+            (str) f_3, (Int) snk_u, (str) f_4);
 
-    snakehead::stack<N> n_obj;  SNK_KEEP(n_obj);
+    py::stack<N> n_obj;  SNK_KEEP(n_obj);
 
-    ::snk::object_annotation::y = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::Int(3)));  SNK_GC();
+    object_annotation::y = py::stored_global<Any>(py::box(Int(3)));  SNK_GC();
     {
-        auto&& snk_held_1 = n_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH(snk_held_1, 31, snakehead::Int n_1) {
+        auto&& held = n_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 31, Int n_1) {
                     SNK_KEEP(n_1);
-            ::snk::object_annotation::n = snakehead::stored_global<snakehead::Int>(n_1);
-            snakehead::print(::snk::object_annotation::n);  SNK_CHECK_GC(32);
+            object_annotation::n = py::stored_global<Int>(n_1);
+            py::print(object_annotation::n);  SNK_CHECK_GC(32);
         } SNK_END_WITH
     }
             SNK_PASS();
     // L33: print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-    snakehead::str f_1 = ::snk::object_annotation::f(snakehead::box(snakehead::Int(1)));
-            SNK_KEEP(f_1); SNK_CHECK_GC(33);
-    snakehead::str f_2 = ::snk::object_annotation::f(snakehead::box(snakehead::str("a")));
-            SNK_KEEP(f_2); SNK_CHECK_GC(33);
-    snakehead::str f_3 = ::snk::object_annotation::f(snakehead::box(1.5));
-            SNK_KEEP(f_3); SNK_CHECK_GC(33);
-    snakehead::Int snk_u = ::snk::object_annotation::g(
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::str("b"))});  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str f_4 = ::snk::object_annotation::f(
-            ::snk::object_annotation::h(snakehead::box(snakehead::Int(4))));
+    str f_1 = object_annotation::f(py::box(Int(1)));  SNK_KEEP(f_1); SNK_CHECK_GC(33);
+    str f_2 = object_annotation::f(py::box(str("a")));  SNK_KEEP(f_2); SNK_CHECK_GC(33);
+    str f_3 = object_annotation::f(py::box(1.5));  SNK_KEEP(f_3); SNK_CHECK_GC(33);
+    Int snk_u = object_annotation::g(list<Any>{py::box(Int(1)), py::box(str("b"))});
+            SNK_KEEP(snk_u); SNK_GC();
+    str f_4 = object_annotation::f(object_annotation::h(py::box(Int(4))));
             SNK_KEEP(f_4); SNK_CHECK_GC(33);
-    snakehead::str f_5 = ::snk::object_annotation::f(::snk::object_annotation::y);  SNK_CHECK(33);
-    snakehead::print(f_1, f_2, f_3, snk_u, f_4, f_5);
+    str f_5 = object_annotation::f(object_annotation::y);  SNK_CHECK(33);
+    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);
             SNK_KEEP(f_1, f_2, f_3, f_4, snk_u); SNK_DROP(f_1, f_2, f_3, f_4); SNK_CHECK_GC(33);
 }
 
@@ -112,19 +103,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -133,16 +124,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::object_annotation::snk_h_init();  SNK_CHECK(30);
+    object_annotation::snk_h_init();  SNK_CHECK(30);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N::trace_fields(snakehead::Tracer&) const {}
+void N::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType N::gc_type{sizeof(N), nullptr, nullptr, false, 0, &N::descriptor};
-const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
-        snakehead::type_id("__main__", "N"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<N>};
+const py::GcType N::gc_type{sizeof(N), nullptr, nullptr, false, 0, &N::descriptor};
+const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
+        py::type_id("__main__", "N"), py::Kind::Class, 0, py::object_offset_of<N>};
 
 }  // namespace snk::object_annotation

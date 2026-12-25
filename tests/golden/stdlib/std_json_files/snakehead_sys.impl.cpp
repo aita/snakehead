@@ -27,35 +27,35 @@ namespace snk::snakehead_sys {
 // L36: def __init__(self) -> None:
 SNK_SMALL void float_info::init_()
 {
-    max = 1.7976931348623157e308;
-    max_exp = 1024;
-    max_10_exp = 308;
-    min = 2.2250738585072014e-308;
-    min_exp = snakehead::stored<snakehead::Int>(this, -1021);
-    min_10_exp = snakehead::stored<snakehead::Int>(this, -307);
-    dig = 15;
-    mant_dig = 53;
-    epsilon = 2.220446049250313e-16;
-    radix = 2;
-    rounds = 1;
+    this->max = 1.7976931348623157e308;
+    this->max_exp = 1024;
+    this->max_10_exp = 308;
+    this->min = 2.2250738585072014e-308;
+    this->min_exp = py::stored<Int>(this, -1021);
+    this->min_10_exp = py::stored<Int>(this, -307);
+    this->dig = 15;
+    this->mant_dig = 53;
+    this->epsilon = 2.220446049250313e-16;
+    this->radix = 2;
+    this->rounds = 1;
 }
 
 // L49: def __repr__(self) -> str:
-SNK_SMALL snakehead::str float_info::repr_()
+SNK_SMALL str float_info::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L50: return (f"sys.float_info(max={self.max}, max_exp={self.max_exp},
     //         max_10_exp={self.max_10_exp}, min={self.min}, "
     //              f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig},
     //         mant_dig={self.mant_dig}, "
     //              f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-    snakehead::str value_1 = snakehead::format("sys.float_info(max=", max, ", max_exp=", max_exp,
-            ", max_10_exp=", max_10_exp, ", min=", min, ", min_exp=",
-            snakehead::line_arg(min_exp), ", min_10_exp=", min_10_exp, ", dig=", dig, ", mant_dig=",
-                    mant_dig, ", epsilon=",
-            snakehead::line_arg(epsilon), ", radix=", radix, ", rounds=", rounds, ")");
+    str value_1 = py::format("sys.float_info(max=", this->max, ", max_exp=", this->max_exp,
+            ", max_10_exp=", this->max_10_exp, ", min=", this->min, ", min_exp=",
+            py::line_arg(this->min_exp), ", min_10_exp=", this->min_10_exp, ", dig=", this->dig,
+                    ", mant_dig=", this->mant_dig, ", epsilon=",
+            py::line_arg(this->epsilon), ", radix=", this->radix, ", rounds=", this->rounds, ")");
             SNK_CHECK(52);
     return value_1;
 }
@@ -65,9 +65,9 @@ SNK_SMALL snakehead::str float_info::repr_()
 namespace snk::snakehead_sys {
 
 // L21: def _platform() -> str:
-SNK_SMALL snakehead::str _platform()
+SNK_SMALL str _platform()
 {
-    return snakehead::sys_platform();
+    return py::sys_platform();
 }
 
 }  // namespace snk::snakehead_sys
@@ -77,60 +77,58 @@ namespace snk::snakehead_sys {
 // ../../stdlib/snakehead_sys.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::snakehead_sys::_sys_platform =
-            snakehead::stored_global<snakehead::str>(snakehead::sys_platform());
-    ::snk::snakehead_sys::_sys_byteorder = snakehead::stored_global<snakehead::str>("little");
-    ::snk::snakehead_sys::_sys_maxunicode = 1114111;
+    snakehead_sys::_sys_platform = py::stored_global<str>(py::sys_platform());
+    snakehead_sys::_sys_byteorder = py::stored_global<str>("little");
+    snakehead_sys::_sys_maxunicode = 1114111;
 
-    ::snk::snakehead_sys::_sys_float_info =
-            snakehead::stored_global<float_info*>(snakehead::init(snakehead::make<float_info>()));
+    snakehead_sys::_sys_float_info =
+            py::stored_global<float_info*>(py::init(py::make<float_info>()));
 }
 
 // The module's initialisation (../../stdlib/snakehead_sys.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void float_info::trace_fields(snakehead::Tracer& t) const
+void float_info::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->max);
-    snakehead::trace(t, this->max_exp);
-    snakehead::trace(t, this->max_10_exp);
-    snakehead::trace(t, this->min);
-    snakehead::trace(t, this->min_exp);
-    snakehead::trace(t, this->min_10_exp);
-    snakehead::trace(t, this->dig);
-    snakehead::trace(t, this->mant_dig);
-    snakehead::trace(t, this->epsilon);
-    snakehead::trace(t, this->radix);
-    snakehead::trace(t, this->rounds);
+    py::trace(t, this->max);
+    py::trace(t, this->max_exp);
+    py::trace(t, this->max_10_exp);
+    py::trace(t, this->min);
+    py::trace(t, this->min_exp);
+    py::trace(t, this->min_10_exp);
+    py::trace(t, this->dig);
+    py::trace(t, this->mant_dig);
+    py::trace(t, this->epsilon);
+    py::trace(t, this->radix);
+    py::trace(t, this->rounds);
 }
 
-const snakehead::GcType float_info::gc_type{sizeof(float_info),
-        &snakehead::trace_object<float_info>, nullptr, false, 0, &float_info::descriptor};
-const snakehead::Descriptor float_info::descriptor{"snakehead_sys.float_info", nullptr,
-        &float_info::gc_type, "snakehead_sys", snakehead::type_id("snakehead_sys", "float_info"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<float_info>};
+const py::GcType float_info::gc_type{sizeof(float_info), &py::trace_object<float_info>, nullptr,
+        false, 0, &float_info::descriptor};
+const py::Descriptor float_info::descriptor{"snakehead_sys.float_info", nullptr,
+        &float_info::gc_type, "snakehead_sys", py::type_id("snakehead_sys", "float_info"),
+        py::Kind::Class, 0, py::object_offset_of<float_info>};
 static const bool float_info_repr_registered_ =
-        snakehead::register_object_repr(&float_info::descriptor,
-        [](snakehead::Object* o) -> snakehead::str { return static_cast<float_info*>(o)->repr_();
-        });
+        py::register_object_repr(&float_info::descriptor,
+        [](Object* o) -> str { return static_cast<float_info*>(o)->repr_(); });
 
 }  // namespace snk::snakehead_sys

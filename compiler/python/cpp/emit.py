@@ -30,6 +30,8 @@ from base.chars import (
 )
 from base.md5 import md5_hex
 from cpp.cpp import (
+    MARK_NONE,
+    MARK_OPTIONAL,
     Arrow,
     Bin,
     Blank,
@@ -70,6 +72,7 @@ from cpp.cpp import (
     MField,
     MFunc,
     MText,
+    Names,
     NoInit,
     Post,
     Return,
@@ -87,6 +90,7 @@ from cpp.cpp import (
     While,
     WithGuard,
 )
+from cpp.spelling import in_force, local, name_locals, respell
 
 
 def byte_len(s: str) -> int:
@@ -181,6 +185,9 @@ def root_store(e: Expr) -> RootStore | None:
             return None
 
 
+# The fields of its object that the method being printed names alone (Func.fields).
+fields: set[str] = set()
+
 # The names of the slots of the function being printed: each its local's.
 slot_names: dict[int, str] = {}
 
@@ -203,89 +210,6 @@ def is_int(text: str) -> bool:
 
 
 # -- the program's own spellings ----------------------------------------------------------------
-
-# The marks of the lowering's that say what the types do (cpp.ml): on a None (a null pointer, or the number of the member in a
-# test of a union's index()), and on the read of the value of an Optional.
-MARK_NONE: Final = -9
-MARK_OPTIONAL: Final = -10
-
-OPTIONAL_OPEN: Final = "std::variant<"
-
-
-@dataclass
-class TypeArgs:
-    """The end of a type's argument list, and its commas."""
-
-    close: int
-    commas: list[int]
-
-
-def type_args(text: str, start: int) -> TypeArgs | None:
-    depth = 0
-    commas: list[int] = []
-    before = ""
-    for i in range(start, len(text)):
-        c = text[i]
-        if c == "<" or c == "(" or c == "[" or c == "{":
-            depth += 1
-        elif c == ">" and before == "-":
-            pass
-        elif c == ">" and depth == 0:
-            return TypeArgs(i, commas)
-        elif c == ">" or c == ")" or c == "]" or c == "}":
-            depth -= 1
-        elif c == "," and depth == 0:
-            commas.append(i)
-        before = c
-    return None
-
-
-def respell(text: str) -> str:
-    """A type T | None as snakehead::Optional<T>, and how one is made, in a line of C++ or a part of one; what
-    stands in a string literal or behind // is left."""
-    if OPTIONAL_OPEN not in text:
-        return text
-    out: list[str] = []
-    respell_part(text, 0, len(text), out)
-    return "".join(out)
-
-
-def respell_part(text: str, i: int, stop: int, out: list[str]) -> None:
-    quote = False
-    start = i  # what is not yet in out
-    while i < stop:
-        c = text[i]
-        if quote:
-            if c == "\\":
-                i += 1
-            elif c == '"':
-                quote = False
-        elif c == '"':
-            quote = True
-        elif c == " " and text.startswith(" // ", i):
-            break
-        elif c == "s" and text.startswith(OPTIONAL_OPEN, i):
-            args = type_args(text, i + len(OPTIONAL_OPEN))
-            if args is not None and len(args.commas) == 1 and args.close < stop:
-                comma = args.commas[0]
-                if text[comma : args.close] == ", std::monostate":
-                    out.append(text[start:i] + "snakehead::Optional<")
-                    respell_part(text, i + len(OPTIONAL_OPEN), comma, out)
-                    i = args.close + 1
-                    if text.startswith("{std::in_place_index<0>", i):
-                        out.append(">{snakehead::some")
-                        i += len("{std::in_place_index<0>")
-                    elif text.startswith("{std::in_place_index<1>", i):
-                        out.append(">{snakehead::nothing")
-                        i += len("{std::in_place_index<1>")
-                    else:
-                        out.append(">")
-                    start = i
-                    continue
-            i += len(OPTIONAL_OPEN) - 1
-        i += 1
-    out.append(text[start:stop])
-
 
 def unmarked(e: Expr) -> Expr:
     while isinstance(e, Lined) and e.id < 0:
@@ -415,7 +339,7 @@ def expr(e: Expr) -> str:
     e = shown(e)
     match e:
         case Id(text):
-            return text
+            return "this->" + text if text in fields else text
         case Line(line):
             return str(source_line(line))
         case Call(func, args):
@@ -895,8 +819,8 @@ def shadow_words(e: Expr, f: str, args: list[Expr]) -> list[Word] | None:
     if r is not None:
         name = slot_name(r.slot)
         match r.value:
-            case Id(v) if v == name:
-                return [Keep(v)]
+            case Id(v) if local(v) == name:
+                return [Keep(name)]
             case Call(Id("snakehead::Int"), []):
                 return [Drop(name)]
             case Bin(op, Id(_), _) if assigns(op):
@@ -909,8 +833,8 @@ def shadow_words(e: Expr, f: str, args: list[Expr]) -> list[Word] | None:
     k = slot_of("root_moved", f)
     if k is not None and len(args) == 2:
         match args[1]:
-            case Id(v) if v == slot_name(k):
-                return [Other("SNK_KEEP_MOVED(" + v + ")")]
+            case Id(v) if local(v) == slot_name(k):
+                return [Other("SNK_KEEP_MOVED(" + local(v) + ")")]
             case _:
                 pass
     what = f[len(SHADOW_NS) :]
@@ -1071,7 +995,7 @@ def roots_of(body: list[Stmt], at: int) -> RootsAt | None:
         if r is None or types[r.slot].startswith(SHADOW_NS + "Erased"):
             break
         match r.value:
-            case Id(v) if v == slot_name(r.slot):
+            case Id(v) if local(v) == slot_name(r.slot):
                 bare.add(r.slot)
             case _:
                 break
@@ -1098,6 +1022,7 @@ class SlotNames:
     def name(self, k: int, v: str) -> None:
         if k in self.names or not is_name(v):
             return
+        v = local(v)
         n = v
         i = 1
         while n in self.taken:
@@ -1481,6 +1406,7 @@ def assigned_word(r: RootStore) -> Word:
     name = slot_name(r.slot)
     match r.value:
         case Bin(_, Id(v), _):
+            v = local(v)
             return Keep(v) if v == name else Other("SNK_KEEP_AS(" + name + ", " + v + ")")
         case _:
             return Keep(name)
@@ -1597,6 +1523,16 @@ def signature(f: Func) -> str:
 
 
 def func(o: Out, ind: int, inline: bool, f: Func) -> None:
+    """A function (its locals' names and its fields in force while it is printed)."""
+    global fields
+    in_force.locals = name_locals(f)
+    fields = set(f.fields)
+    func_text(o, ind, inline, f)
+    in_force.locals = {}
+    fields = set()
+
+
+def func_text(o: Out, ind: int, inline: bool, f: Func) -> None:
     o.comment(ind, f.comment)
     o.record(f.src)
     sig = respell(f.prefix + signature(f))
@@ -1682,6 +1618,10 @@ def decls_in(o: Out, ind: int, ds: list[Decl]) -> None:
         decl(o, ind, d)
 
 
+# The short names of the file being printed.
+file_names: list[Names] = []
+
+
 def decl(o: Out, ind: int, d: Decl) -> None:
     match d:
         case DComment(lines):
@@ -1695,10 +1635,17 @@ def decl(o: Out, ind: int, d: Decl) -> None:
         case DStruct():
             struct(o, ind, d)
         case DNamespace(name, exported, decls):
+            outer = in_force.names
             o.put_line(ind, ("export " if exported else "") + "namespace " + name + " {")
+            in_force.names = None
+            for s in file_names:
+                if s.ns == name:
+                    in_force.names = s
+                    break
             o.put_line(0, "")
             decls_in(o, ind, decls)
             o.put_line(0, "")
+            in_force.names = outer
             o.put_line(ind, "}  // namespace " + name)
 
 
@@ -1752,6 +1699,8 @@ def includes(o: Out, f: File, blank_between: bool) -> None:
 def print_file(f: File, implementation: bool = False) -> Printed:
     """implementation: the file is a module implementation unit (`module m;`, split_module), not
     the module's interface unit (`export module m;`)."""
+    global file_names
+    file_names = f.names
     o = Out()
     o.comment(0, f.header)
     module_name = f.module_name
@@ -1775,6 +1724,7 @@ def print_file(f: File, implementation: bool = False) -> Printed:
     for d in f.decls:
         o.put_line(0, "")
         decl(o, 0, d)
+    file_names = []
     return Printed(o.text(), o.records)
 
 

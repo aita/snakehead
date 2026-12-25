@@ -17,12 +17,14 @@ import snakehead;
 
 namespace snk::long_line_string_brackets {
 
+constexpr const char* snk_file_ = "long_line_string_brackets.py";
+
 // L5: def show(a: str, b: str) -> None:
-SNK_SMALL void show(snakehead::str a, snakehead::str b)
+SNK_SMALL void show(str a, str b)
 {
     SNK_DEF("show", 5, void);  SNK_ROOTS(a, b);
 
-    snakehead::print(a + b);  SNK_DROP(a, b); SNK_CHECK_GC(6);
+    py::print(a + b);  SNK_DROP(a, b); SNK_CHECK_GC(6);
 }
 
 // L9: def main() -> None:
@@ -30,19 +32,19 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 9, void);
 
-    snakehead::print(
+    py::print(
             "a message long enough to pass the C++ line width of one hundred columns (here, say)");
             SNK_GC();
-    snakehead::print(
+    py::print(
             "a message long enough to pass the C++ line width of one hundred columns {here, say} ok");
             SNK_GC();
-    snakehead::print(
+    py::print(
             "a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok");
             SNK_GC();
-    ::snk::long_line_string_brackets::show(
+    long_line_string_brackets::show(
             "a message long enough to pass the C++ line width of one hundred (here, say, so)",
             "(x, y)");  SNK_CHECK_GC(13);
-    ::snk::long_line_string_brackets::show(
+    long_line_string_brackets::show(
             "a message long enough to pass the C++ line width of one hundred columns ((here, say)",
             ")");  SNK_CHECK_GC(14);
 }

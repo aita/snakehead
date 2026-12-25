@@ -13,72 +13,74 @@ export module closures_assign_set_fields;
 
 import snakehead;
 
+namespace snk::closures_assign_set_fields {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::set;
+
+}  // namespace snk::closures_assign_set_fields
+
 export namespace snk::closures_assign_set_fields {
 
-inline constexpr const char* snk_file_ = "closures_assign_set_fields.py";
-
 // L7: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // L8: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(K* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(K* a, K* b) { return a == b; }
 
 // L12: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::set<K*> s{};
-    snakehead::dict<K*, snakehead::Int> d{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    set<K*> s{};
+    dict<K*, Int> d{};
 
     // L13: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::fn<void()>> ACT =
-        snakehead::list<snakehead::fn<void()>>::of_object(nullptr);
-inline snakehead::list<snakehead::set<K*>> G =
-        snakehead::list<snakehead::set<K*>>::of_object(nullptr);
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
+inline list<set<K*>> G = list<set<K*>>::of_object(nullptr);
 
 // L25: def act() -> None:
 struct act_closure_0 {
     H* h;
-    snakehead::set<K*> o;
+    set<K*> o;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def f(op: int) -> None:
-void f(snakehead::Int op);
+void f(Int op);
 
 // L36: def act() -> None:
 struct act_closure_1 {
     H* h;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def j() -> None:
 void j();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ACT);
-    snakehead::trace(snk_h_tracer, G);
+    py::trace(tracer, ACT);
+    py::trace(tracer, G);
 }
 
 // closures_assign_set_fields.py's top, which the initialisation runs.

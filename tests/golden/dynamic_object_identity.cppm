@@ -15,9 +15,13 @@ export module dynamic_object_identity;
 
 import snakehead;
 
-export namespace snk::dynamic_object_identity {
+namespace snk::dynamic_object_identity {
 
-inline constexpr const char* snk_file_ = "dynamic_object_identity.py";
+namespace py = snakehead;
+
+}  // namespace snk::dynamic_object_identity
+
+export namespace snk::dynamic_object_identity {
 
 // L5: def f():
 void f();

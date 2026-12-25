@@ -15,102 +15,101 @@ import snakehead;
 
 namespace snk::str_padding_huge {
 
-// L3: def run(k: int, w: int) -> str:
-snakehead::str run(snakehead::Int k, snakehead::Int w)
-{
-    SNK_DEF("run", 3, snakehead::str);
+using py::Exception, py::MemoryError, py::OverflowError, py::ValueError, py::list;
 
-    snakehead::str s = "ab";
-            SNK_ROOTS(k, w, s, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::str) tmp_3, (snakehead::str) tmp_4, (snakehead::str) value_1,
-                    (snakehead::str) tmp_5, (snakehead::str) value_2, (snakehead::str) tmp_6,
-                    (snakehead::str) value_3, (snakehead::str) tmp_7, (snakehead::str) value_4,
-                    (snakehead::str) tmp_8, (snakehead::str) tmp_9, (snakehead::str) tmp_10,
-                    (snakehead::str) tmp_11, (snakehead::str) value_5, (snakehead::str) tmp_12,
-                    (snakehead::str) tmp_13, (snakehead::str) tmp_14, (snakehead::str) tmp_15);
+constexpr const char* snk_file_ = "str_padding_huge.py";
+
+// L3: def run(k: int, w: int) -> str:
+str run(Int k, Int w)
+{
+    SNK_DEF("run", 3, str);
+
+    str s = "ab";
+            SNK_ROOTS(k, w, s, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1,
+                    (str) tmp_5, (str) value_2, (str) tmp_6, (str) value_3, (str) tmp_7,
+                    (str) value_4, (str) tmp_8, (str) tmp_9, (str) tmp_10, (str) tmp_11,
+                    (str) value_5, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15);
     if (k == 0) {
         // L5: return s.ljust(w)
-        snakehead::str tmp_1 = s.ljust(w);  SNK_KEEP(tmp_1, w); SNK_CHECK_GC(5);
+        str tmp_1 = s.ljust(w);  SNK_KEEP(tmp_1, w); SNK_CHECK_GC(5);
         return tmp_1;
     }
     if (k == 1) {
         // L6: return s.rjust(w, "é")
-        snakehead::str tmp_2 = s.rjust(w, "é");  SNK_KEEP(tmp_2, w); SNK_CHECK_GC(6);
+        str tmp_2 = s.rjust(w, "é");  SNK_KEEP(tmp_2, w); SNK_CHECK_GC(6);
         return tmp_2;
     }
     if (k == 2) {
         // L7: return s.center(w)
-        snakehead::str tmp_3 = s.center(w);  SNK_KEEP(tmp_3, w); SNK_CHECK_GC(7);
+        str tmp_3 = s.center(w);  SNK_KEEP(tmp_3, w); SNK_CHECK_GC(7);
         return tmp_3;
     }
     if (k == 3) {
         // L8: return s.zfill(w)
-        snakehead::str tmp_4 = s.zfill(w);  SNK_KEEP(tmp_4, w); SNK_CHECK_GC(8);
+        str tmp_4 = s.zfill(w);  SNK_KEEP(tmp_4, w); SNK_CHECK_GC(8);
         return tmp_4;
     }
     if (k == 8) {
         // L9: return f"{s:{w}}"
-        snakehead::str value_1 = snakehead::format(w);  SNK_KEEP(value_1, w); SNK_CHECK_GC(9);
-        snakehead::str tmp_5 = snakehead::format_str(s, value_1);
+        str value_1 = py::format(w);  SNK_KEEP(value_1, w); SNK_CHECK_GC(9);
+        str tmp_5 = py::format_str(s, value_1);
                 SNK_KEEP(tmp_5, s, value_1); SNK_DROP(value_1); SNK_CHECK_GC(9);
-        return snakehead::format(tmp_5);
+        return py::format(tmp_5);
     }
     if (k == 9) {
         // L10: return f"{5:{w}}"
-        snakehead::str value_2 = snakehead::format(w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(10);
-        snakehead::str tmp_6 = snakehead::format_int(5, value_2);
+        str value_2 = py::format(w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(10);
+        str tmp_6 = py::format_int(5, value_2);
                 SNK_KEEP(tmp_6, value_2); SNK_DROP(value_2); SNK_CHECK_GC(10);
-        return snakehead::format(tmp_6);
+        return py::format(tmp_6);
     }
     if (k == 10) {
         // L11: return f"{1.5:0{w}}"
-        snakehead::str value_3 = snakehead::format("0", w);  SNK_KEEP(value_3, w); SNK_CHECK_GC(11);
-        snakehead::str tmp_7 = snakehead::format_float(1.5, value_3);
+        str value_3 = py::format("0", w);  SNK_KEEP(value_3, w); SNK_CHECK_GC(11);
+        str tmp_7 = py::format_float(1.5, value_3);
                 SNK_KEEP(tmp_7, value_3); SNK_DROP(value_3); SNK_CHECK_GC(11);
-        return snakehead::format(tmp_7);
+        return py::format(tmp_7);
     }
     if (k == 11) {
         // L12: return f"{1.5:.{w}f}"
-        snakehead::str value_4 = snakehead::format(".", w, "f");
-                SNK_KEEP(value_4, w); SNK_CHECK_GC(12);
-        snakehead::str tmp_8 = snakehead::format_float(1.5, value_4);
+        str value_4 = py::format(".", w, "f");  SNK_KEEP(value_4, w); SNK_CHECK_GC(12);
+        str tmp_8 = py::format_float(1.5, value_4);
                 SNK_KEEP(tmp_8, value_4); SNK_DROP(value_4); SNK_CHECK_GC(12);
-        return snakehead::format(tmp_8);
+        return py::format(tmp_8);
     }
     if (k == 12) {
         // L13: return "%*d" % (w, 5)
-        snakehead::str tmp_9 = snakehead::percent_spec("", "d", "d", w, false, 0);
+        str tmp_9 = py::percent_spec("", "d", "d", w, false, 0);
                 SNK_KEEP(tmp_9, w); SNK_CHECK_GC(13);
-        snakehead::str tmp_10 = snakehead::format_int(5, snakehead::format(tmp_9));
+        str tmp_10 = py::format_int(5, py::format(tmp_9));
                 SNK_KEEP(tmp_10, tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(13);
-        return snakehead::format(tmp_10);
+        return py::format(tmp_10);
     }
     if (k == 13) {
         // L14: return s.expandtabs(w)
-        snakehead::str tmp_11 = s.expandtabs(w);  SNK_KEEP(tmp_11, w); SNK_CHECK_GC(14);
+        str tmp_11 = s.expandtabs(w);  SNK_KEEP(tmp_11, w); SNK_CHECK_GC(14);
         return tmp_11;
     }
     if (k == 15) {
         // L15: return f"{s:.{w}}"
-        snakehead::str value_5 = snakehead::format(".", w);  SNK_KEEP(value_5, w); SNK_CHECK_GC(15);
-        snakehead::str tmp_12 = snakehead::format_str(s, value_5);
+        str value_5 = py::format(".", w);  SNK_KEEP(value_5, w); SNK_CHECK_GC(15);
+        str tmp_12 = py::format_str(s, value_5);
                 SNK_KEEP(tmp_12, s, value_5); SNK_DROP(value_5); SNK_CHECK_GC(15);
-        return snakehead::format(tmp_12);
+        return py::format(tmp_12);
     }
             SNK_DROP(s);
     if (k == 16) {
         // L16: return ("a\tb").expandtabs(w)
-        snakehead::str tmp_13 = snakehead::str("a\tb").expandtabs(w);
-                SNK_KEEP(tmp_13, w); SNK_CHECK_GC(16);
+        str tmp_13 = str("a\tb").expandtabs(w);  SNK_KEEP(tmp_13, w); SNK_CHECK_GC(16);
         return tmp_13;
     }
     if (k == 17) {
         // L17: return "%.*f" % (w, 1.5)
-        snakehead::str tmp_14 = snakehead::percent_spec("", "f", "f", 0, true, w);
+        str tmp_14 = py::percent_spec("", "f", "f", 0, true, w);
                 SNK_KEEP(tmp_14, w); SNK_CHECK_GC(17);
-        snakehead::str tmp_15 = snakehead::format_float(1.5, snakehead::format(tmp_14));
+        str tmp_15 = py::format_float(1.5, py::format(tmp_14));
                 SNK_KEEP(tmp_15, tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(17);
-        return snakehead::format(tmp_15);
+        return py::format(tmp_15);
     }
     return "?";
 }
@@ -119,30 +118,29 @@ snakehead::str run(snakehead::Int k, snakehead::Int w)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) w,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) k, (snakehead::str) r,
-            (snakehead::str) snk_u);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w, (py::shadow::ErasedWide) held_2, (Int) k,
+            (str) r, (str) snk_u);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{
-                (-std::int64_t{9223372036854775807} - 1), -std::int64_t{4611686018427387904},
+        auto&& held = list<Int>{(-std::int64_t{9223372036854775807} - 1),
+                -std::int64_t{4611686018427387904},
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }()), 0, 5,
-                snakehead::int_constant<std::int64_t{4611686018427387904}>(),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }()), 0, 5,
+                py::int_constant<std::int64_t{4611686018427387904}>(),
                 std::int64_t{9223372036854775807}, std::int64_t{9223372036854775768},
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-                return snakehead::bigint::constant_int(k); }()),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }())};  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::Int w : snk_held_1) {  SNK_KEEP(w); SNK_GC_POLL(22);
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+        for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(22);
             {
-                auto&& snk_held_2 = [] {
+                auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {
                         0,
                         1,
@@ -158,9 +156,9 @@ void main()
                         16,
                         17,
                     };
-                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-                }();  SNK_KEEP(snk_held_2);
-                for (snakehead::Int k : snk_held_2) {  SNK_KEEP(k); SNK_GC_POLL(23);
+                    return py::of_rows<list<Int>>(snk_rows_);
+                }();  SNK_KEEP(held_2);
+                for (Int k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(23);
                     if (k == 8 && w < -std::int64_t{4611686018427387904}) {
                         continue;
                     }
@@ -168,18 +166,13 @@ void main()
                         continue;
                     }
                     SNK_TRY {
-                        snakehead::str r = ::snk::str_padding_huge::run(k, w);
-                                SNK_KEEP(r); SNK_CHECK(29);
-                        snakehead::print(k, w, snakehead::len(r), r.slice(0, 20));
-                                SNK_KEEP(k, w); SNK_CHECK(30);
-                    } SNK_EXCEPT_OF(snakehead::Exception,
-                            (snakehead::OverflowError, snakehead::MemoryError,
-                            snakehead::ValueError), e) {
+                        str r = str_padding_huge::run(k, w);  SNK_KEEP(r); SNK_CHECK(29);
+                        py::print(k, w, py::len(r), r.slice(0, 20));  SNK_KEEP(k, w); SNK_CHECK(30);
+                    } SNK_EXCEPT_OF(Exception, (OverflowError, MemoryError, ValueError), e) {
                         // L32: print(k, w, type(e).__name__, str(e))
-                        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                                SNK_KEEP(snk_u);
-                        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(32);
-                        snakehead::print(k, w, snk_u, tmp_1);  SNK_KEEP(k, snk_u, w); SNK_CHECK(32);
+                        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                        str tmp_1 = py::exception_str(e);  SNK_CHECK(32);
+                        py::print(k, w, snk_u, tmp_1);  SNK_KEEP(k, snk_u, w); SNK_CHECK(32);
                     } SNK_END_TRY
                 }
             }
@@ -192,21 +185,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::str_padding_huge::main();  SNK_CHECK_GC(35);
+    str_padding_huge::main();  SNK_CHECK_GC(35);
 }
 
 // The module's initialisation (str_padding_huge.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -215,7 +208,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::str_padding_huge::snk_h_init();  SNK_CHECK(35);
+    str_padding_huge::snk_h_init();  SNK_CHECK(35);
 }
 
 }  // namespace snk::str_padding_huge

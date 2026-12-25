@@ -20,41 +20,42 @@ import snakehead;
 
 namespace snk::union_methods {
 
+using py::none;
+
+constexpr const char* snk_file_ = "union_methods.py";
+
 // L6: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    n = 1;
-    tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
+    this->n = 1;
+    this->tag = py::stored<std::variant<Int, str>>(this,
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
 }
 
 // L10: def m(self, k: int) -> int:
-SNK_SMALL snakehead::Int A::m(snakehead::Int k)
+SNK_SMALL Int A::m(Int k)
 {
     return k;
 }
 
 // L13: def show(self, *xs: int, sep: str = "-") -> None:
-void A::show(snakehead::tuple_of<snakehead::Int> xs, snakehead::str sep)
+void A::show(tuple_of<Int> xs, str sep)
 {
     SNK_DEF("show", 13, void);
 
     // L14: print("A", sep.join([str(x) for x in xs]))
-    snakehead::list<snakehead::str> snk_h_comp_14_28;
-            SNK_ROOTS(xs, sep, snk_h_comp_14_28, (snakehead::Int) snk_h_v_x_14_28);
-    for (snakehead::Int snk_h_v_x_14_28 : xs) {  SNK_KEEP(snk_h_v_x_14_28); SNK_GC_POLL(14);
+    list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(14);
         // L14: [str(x) for x in xs]))
-        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_14_28);
-                SNK_KEEP(snk_h_v_x_14_28); SNK_CHECK(14);
-        snk_h_comp_14_28.append(tmp_1);
+        str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(14);
+        comp.append(tmp_1);
     }
             SNK_DROP(xs);
-    snakehead::print("A", sep.join(snk_h_comp_14_28));
-            SNK_KEEP(snk_h_comp_14_28); SNK_DROP(sep, snk_h_comp_14_28); SNK_CHECK_GC(14);
+    py::print("A", sep.join(comp));  SNK_KEEP(comp); SNK_DROP(sep, comp); SNK_CHECK_GC(14);
 }
 
 // L16: def kind(self) -> str:
-SNK_SMALL snakehead::str A::kind()
+SNK_SMALL str A::kind()
 {
     return "A";
 }
@@ -62,45 +63,42 @@ SNK_SMALL snakehead::str A::kind()
 // L21: def __init__(self) -> None:
 SNK_SMALL void B::init_()
 {
-    n = 2;
-    tag = 5;
+    this->n = 2;
+    this->tag = 5;
 }
 
 // L25: def m(self, k: int, times: int = 2) -> int:
-SNK_SMALL snakehead::Int B::m(snakehead::Int k, snakehead::Int times)
+SNK_SMALL Int B::m(Int k, Int times)
 {
     return k * times;
 }
 
 // L28: def show(self, *xs: int, sep: str = "+") -> None:
-void B::show(snakehead::tuple_of<snakehead::Int> xs, snakehead::str sep)
+void B::show(tuple_of<Int> xs, str sep)
 {
     SNK_DEF("show", 28, void);
 
     // L29: print("B", sep.join([str(x) for x in xs]))
-    snakehead::list<snakehead::str> snk_h_comp_29_28;
-            SNK_ROOTS(xs, sep, snk_h_comp_29_28, (snakehead::Int) snk_h_v_x_29_28);
-    for (snakehead::Int snk_h_v_x_29_28 : xs) {  SNK_KEEP(snk_h_v_x_29_28); SNK_GC_POLL(29);
+    list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(29);
         // L29: [str(x) for x in xs]))
-        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_29_28);
-                SNK_KEEP(snk_h_v_x_29_28); SNK_CHECK(29);
-        snk_h_comp_29_28.append(tmp_1);
+        str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(29);
+        comp.append(tmp_1);
     }
             SNK_DROP(xs);
-    snakehead::print("B", sep.join(snk_h_comp_29_28));
-            SNK_KEEP(snk_h_comp_29_28); SNK_DROP(sep, snk_h_comp_29_28); SNK_CHECK_GC(29);
+    py::print("B", sep.join(comp));  SNK_KEEP(comp); SNK_DROP(sep, comp); SNK_CHECK_GC(29);
 }
 
 // L31: def kind(self) -> int:
-SNK_SMALL snakehead::Int B::kind()
+SNK_SMALL Int B::kind()
 {
     return 7;
 }
 
 // (the __init__ @dataclass generates)
-void C::init_(snakehead::Int n)
+void C::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L39: def kind(self) -> float:
@@ -112,99 +110,84 @@ SNK_SMALL double C::kind()
 // L111: def __init__(self, left: A | B) -> None:
 SNK_SMALL void Pair::init_(std::variant<A*, B*> left)
 {
-    this->left = snakehead::stored<std::variant<A*, B*>>(this, left);
+    this->left = py::stored<std::variant<A*, B*>>(this, left);
 }
 
 // L114: def step(self) -> int:
-snakehead::Int Pair::step()
+Int Pair::step()
 {
-    SNK_DEF("step", 114, snakehead::Int);
+    SNK_DEF("step", 114, Int);
 
-    std::variant<A*, B*> snk_h_part_union_object_115_8 = left;
-            SNK_ROOTS(this, snk_h_part_union_object_115_8, (A*) snk_h_part_union_member0_115_8,
-                    (B*) snk_h_part_union_member1_115_8,
-                    (std::variant<A*, B*>) snk_h_part_union_116_8,
-                    (std::variant<A*, B*>) snk_h_part_union_116_23,
-                    (snakehead::Int) snk_h_part_union_result_116_23,
-                    (std::variant<A*, B*>) snk_h_part_union2_116_23,
-                    (snakehead::Int) snk_h_part_union2_result_116_23,
-                    (std::variant<A*, B*>) snk_h_part_union_117_15, (snakehead::Int) value_1,
-                    (std::variant<A*, B*>) snk_h_part_union_117_27,
-                    (snakehead::Int) snk_h_part_union_result_117_27,
-                    (std::variant<A*, B*>) snk_h_part_union2_117_27,
-                    (snakehead::Int) snk_h_part_union2_result_117_27);
-    if (snk_h_part_union_object_115_8.index() == 0) {
-        A* snk_h_part_union_member0_115_8 = *std::get_if<0>(&snk_h_part_union_object_115_8);
-                SNK_KEEP(snk_h_part_union_member0_115_8, snk_h_part_union_object_115_8); SNK_GC();
-        snk_h_part_union_member0_115_8->n += 1;  SNK_DROP(snk_h_part_union_member0_115_8);
+    std::variant<A*, B*> part_union_object = this->left;
+            SNK_ROOTS(this, part_union_object, (A*) part_union_member0, (B*) part_union_member1,
+                    (std::variant<A*, B*>) part_union, (std::variant<A*, B*>) part_union_2,
+                    (Int) part_union_result, (std::variant<A*, B*>) part_union2,
+                    (Int) part_union2_result, (std::variant<A*, B*>) part_union_3, (Int) value_1,
+                    (std::variant<A*, B*>) part_union_4, (Int) part_union_result_3,
+                    (std::variant<A*, B*>) part_union2_2, (Int) part_union2_result_2);
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);
+                SNK_KEEP(part_union_member0, part_union_object); SNK_GC();
+        part_union_member0->n += 1;  SNK_DROP(part_union_member0);
     } else {
-        B* snk_h_part_union_member1_115_8 = *std::get_if<1>(&snk_h_part_union_object_115_8);
-                SNK_KEEP(snk_h_part_union_member1_115_8, snk_h_part_union_object_115_8); SNK_GC();
-        snk_h_part_union_member1_115_8->n += 1;  SNK_DROP(snk_h_part_union_member1_115_8);
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);
+                SNK_KEEP(part_union_member1, part_union_object); SNK_GC();
+        part_union_member1->n += 1;  SNK_DROP(part_union_member1);
     }
-            SNK_DROP(snk_h_part_union_object_115_8);
+            SNK_DROP(part_union_object);
     // L116: self.left.show(self.left.n)
-    std::variant<A*, B*> snk_h_part_union_116_8 = left;  SNK_KEEP(snk_h_part_union_116_8);
+    std::variant<A*, B*> part_union = this->left;  SNK_KEEP(part_union);
     // L116: self.left.show(self.left.n)
-    if (snk_h_part_union_116_8.index() == 0) {
+    if (part_union.index() == 0) {
         // L116: self.left.show(self.left.n)
-        std::variant<A*, B*> snk_h_part_union_116_23 = left;  SNK_KEEP(snk_h_part_union_116_23);
-        snakehead::Int snk_h_part_union_result_116_23 = snk_h_part_union_116_23.index() == 0
-                ? (*std::get_if<0>(&snk_h_part_union_116_23))->n
-                : (*std::get_if<1>(&snk_h_part_union_116_23))->n;
-                SNK_KEEP(snk_h_part_union_result_116_23, snk_h_part_union_116_23);
-                SNK_DROP(snk_h_part_union_116_23); SNK_GC();
-        (*std::get_if<0>(&snk_h_part_union_116_8))->show(
-                snakehead::tuple_of<snakehead::Int>{snk_h_part_union_result_116_23}, "-");
-                SNK_KEEP(snk_h_part_union_116_8); SNK_CHECK_GC(116);
+        std::variant<A*, B*> part_union_2 = this->left;  SNK_KEEP(part_union_2);
+        Int part_union_result = part_union_2.index() == 0 ? (*std::get_if<0>(&part_union_2))->n
+                : (*std::get_if<1>(&part_union_2))->n;
+                SNK_KEEP(part_union_result, part_union_2); SNK_DROP(part_union_2); SNK_GC();
+        (*std::get_if<0>(&part_union))->show(tuple_of<Int>{part_union_result}, "-");
+                SNK_KEEP(part_union); SNK_CHECK_GC(116);
     } else {
         // L116: self.left.show(self.left.n)
-        std::variant<A*, B*> snk_h_part_union2_116_23 = left;  SNK_KEEP(snk_h_part_union2_116_23);
-        snakehead::Int snk_h_part_union2_result_116_23 = snk_h_part_union2_116_23.index() == 0
-                ? (*std::get_if<0>(&snk_h_part_union2_116_23))->n
-                : (*std::get_if<1>(&snk_h_part_union2_116_23))->n;
-                SNK_KEEP(snk_h_part_union2_result_116_23, snk_h_part_union2_116_23);
-                SNK_DROP(snk_h_part_union2_116_23); SNK_GC();
-        (*std::get_if<1>(&snk_h_part_union_116_8))->show(
-                snakehead::tuple_of<snakehead::Int>{snk_h_part_union2_result_116_23}, "+");
-                SNK_KEEP(snk_h_part_union_116_8); SNK_CHECK_GC(116);
+        std::variant<A*, B*> part_union2 = this->left;  SNK_KEEP(part_union2);
+        Int part_union2_result = part_union2.index() == 0 ? (*std::get_if<0>(&part_union2))->n
+                : (*std::get_if<1>(&part_union2))->n;
+                SNK_KEEP(part_union2_result, part_union2); SNK_DROP(part_union2); SNK_GC();
+        (*std::get_if<1>(&part_union))->show(tuple_of<Int>{part_union2_result}, "+");
+                SNK_KEEP(part_union); SNK_CHECK_GC(116);
     }
-            SNK_DROP(snk_h_part_union_116_8);
-    snakehead::NoneType snk_h_part_union_none_116_8 = nullptr;
-    snakehead::NoneType snk_h_part_union_result_116_8 = nullptr;
+            SNK_DROP(part_union);
+    py::NoneType part_union_none = nullptr;
+    py::NoneType part_union_result_2 = nullptr;
     // L117: return self.left.m(self.left.m(2))
-    std::variant<A*, B*> snk_h_part_union_117_15 = left;  SNK_KEEP(snk_h_part_union_117_15);
+    std::variant<A*, B*> part_union_3 = this->left;  SNK_KEEP(part_union_3);
     // L117: self.left.m(self.left.m(2))
-    snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (snk_h_part_union_117_15.index() == 0) {
-        std::variant<A*, B*> snk_h_part_union_117_27 = left;  SNK_KEEP(snk_h_part_union_117_27);
-        snakehead::Int snk_h_part_union_result_117_27 = snk_h_part_union_117_27.index() == 0
-                ? (*std::get_if<0>(&snk_h_part_union_117_27))->m(2)
-                : (*std::get_if<1>(&snk_h_part_union_117_27))->m(2, 2);
-                SNK_KEEP(snk_h_part_union_result_117_27, snk_h_part_union_117_27);
-                SNK_DROP(snk_h_part_union_117_27); SNK_GC();
-        value_1 = (*std::get_if<0>(&snk_h_part_union_117_15))->m(snk_h_part_union_result_117_27);
-                SNK_KEEP(value_1, snk_h_part_union_117_15); SNK_GC();
+    Int value_1;  SNK_KEEP(value_1);
+    if (part_union_3.index() == 0) {
+        std::variant<A*, B*> part_union_4 = this->left;  SNK_KEEP(part_union_4);
+        Int part_union_result_3 = part_union_4.index() == 0 ? (*std::get_if<0>(&part_union_4))->m(2)
+                : (*std::get_if<1>(&part_union_4))->m(2, 2);
+                SNK_KEEP(part_union_result_3, part_union_4); SNK_DROP(part_union_4); SNK_GC();
+        value_1 = (*std::get_if<0>(&part_union_3))->m(part_union_result_3);
+                SNK_KEEP(value_1, part_union_3); SNK_GC();
     } else {
-        std::variant<A*, B*> snk_h_part_union2_117_27 = left;  SNK_KEEP(snk_h_part_union2_117_27);
-        snakehead::Int snk_h_part_union2_result_117_27 = snk_h_part_union2_117_27.index() == 0
-                ? (*std::get_if<0>(&snk_h_part_union2_117_27))->m(2)
-                : (*std::get_if<1>(&snk_h_part_union2_117_27))->m(2, 2);
-                SNK_KEEP(snk_h_part_union2_result_117_27, snk_h_part_union2_117_27);
-                SNK_DROP(snk_h_part_union2_117_27); SNK_GC();
-        value_1 = (*std::get_if<1>(&snk_h_part_union_117_15))->m(snk_h_part_union2_result_117_27,
-                2);  SNK_KEEP(value_1, snk_h_part_union_117_15); SNK_GC();
+        std::variant<A*, B*> part_union2_2 = this->left;  SNK_KEEP(part_union2_2);
+        Int part_union2_result_2 = part_union2_2.index() == 0
+                ? (*std::get_if<0>(&part_union2_2))->m(2)
+                : (*std::get_if<1>(&part_union2_2))->m(2, 2);
+                SNK_KEEP(part_union2_result_2, part_union2_2); SNK_DROP(part_union2_2); SNK_GC();
+        value_1 = (*std::get_if<1>(&part_union_3))->m(part_union2_result_2, 2);
+                SNK_KEEP(value_1, part_union_3); SNK_GC();
     }
-    snakehead::Int snk_h_part_union_result_117_15 = value_1;
-    return snk_h_part_union_result_117_15;
+    Int part_union_result_4 = value_1;
+    return part_union_result_4;
 }
 
 // L43: def noisy(k: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int k)
+SNK_SMALL Int noisy(Int k)
 {
-    SNK_DEF("noisy", 43, snakehead::Int);
+    SNK_DEF("noisy", 43, Int);
 
-    snakehead::print("arg", k);  SNK_CHECK(44);
+    py::print("arg", k);  SNK_CHECK(44);
     return k;
 }
 
@@ -213,186 +196,163 @@ SNK_SMALL std::variant<A*, B*> make(bool b)
 {
     SNK_DEF("make", 48, std::variant<A*, B*>);
 
-    snakehead::print("make");  SNK_GC();
-    return b ? std::variant<A*, B*>{std::in_place_index<1>, snakehead::init(snakehead::make<B>())}
-            : std::variant<A*, B*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>())};
+    py::print("make");  SNK_GC();
+    return b ? std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>())}
+            : std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>())};
 }
 
 // L53: def f(x: A | B) -> int:
-snakehead::Int f(std::variant<A*, B*> x)
+Int f(std::variant<A*, B*> x)
 {
-    SNK_DEF("f", 53, snakehead::Int);
+    SNK_DEF("f", 53, Int);
 
-    std::variant<A*, B*> snk_h_part_union_object_54_4 = x;
-            SNK_ROOTS(x, snk_h_part_union_object_54_4, (A*) snk_h_part_union_member0_54_4,
-                    (B*) snk_h_part_union_member1_54_4, (snakehead::Int) snk_h_held_value55_10,
-                    (std::variant<A*, B*>) snk_h_part_union_object_55_4,
-                    (A*) snk_h_part_union_member0_55_4, (B*) snk_h_part_union_member1_55_4,
-                    (snakehead::Int) snk_h_held_value56_12,
-                    (std::variant<A*, B*>) snk_h_part_union_object_56_4,
-                    (A*) snk_h_part_union_member0_56_4, (B*) snk_h_part_union_member1_56_4,
-                    (snakehead::Int) noisy_1, (snakehead::Int) noisy_2);
-    if (snk_h_part_union_object_54_4.index() == 0) {
-        A* snk_h_part_union_member0_54_4 = *std::get_if<0>(&snk_h_part_union_object_54_4);
-                SNK_KEEP(snk_h_part_union_member0_54_4, snk_h_part_union_object_54_4); SNK_GC();
-        snk_h_part_union_member0_54_4->n += 1;  SNK_DROP(snk_h_part_union_member0_54_4);
+    std::variant<A*, B*> part_union_object = x;
+            SNK_ROOTS(x, part_union_object, (A*) part_union_member0, (B*) part_union_member1,
+                    (Int) held_value55_10, (std::variant<A*, B*>) part_union_object_2,
+                    (A*) part_union_member0_2, (B*) part_union_member1_2, (Int) held_value56_12,
+                    (std::variant<A*, B*>) part_union_object_3, (A*) part_union_member0_3,
+                    (B*) part_union_member1_3, (Int) noisy_1, (Int) noisy_2);
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);
+                SNK_KEEP(part_union_member0, part_union_object); SNK_GC();
+        part_union_member0->n += 1;  SNK_DROP(part_union_member0);
     } else {
-        B* snk_h_part_union_member1_54_4 = *std::get_if<1>(&snk_h_part_union_object_54_4);
-                SNK_KEEP(snk_h_part_union_member1_54_4, snk_h_part_union_object_54_4); SNK_GC();
-        snk_h_part_union_member1_54_4->n += 1;  SNK_DROP(snk_h_part_union_member1_54_4);
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);
+                SNK_KEEP(part_union_member1, part_union_object); SNK_GC();
+        part_union_member1->n += 1;  SNK_DROP(part_union_member1);
     }
-            SNK_DROP(snk_h_part_union_object_54_4);
-    snakehead::Int snk_h_held_value55_10 =
-            (x.index() == 0 ? (*std::get_if<0>(&x))->n : (*std::get_if<1>(&x))->n) * 10;
-            SNK_KEEP(snk_h_held_value55_10, x); SNK_GC();
-    std::variant<A*, B*> snk_h_part_union_object_55_4 = x;  SNK_KEEP(snk_h_part_union_object_55_4);
-    if (snk_h_part_union_object_55_4.index() == 0) {
-        A* snk_h_part_union_member0_55_4 = *std::get_if<0>(&snk_h_part_union_object_55_4);
-                SNK_KEEP(snk_h_part_union_member0_55_4, snk_h_part_union_object_55_4); SNK_GC();
-        snk_h_part_union_member0_55_4->n =
-                snakehead::stored<snakehead::Int>(snk_h_part_union_member0_55_4,
-                snk_h_held_value55_10);  SNK_DROP(snk_h_part_union_member0_55_4);
+            SNK_DROP(part_union_object);
+    Int held_value55_10 = (x.index() == 0 ? (*std::get_if<0>(&x))->n : (*std::get_if<1>(&x))->n) *
+            10;  SNK_KEEP(held_value55_10, x); SNK_GC();
+    std::variant<A*, B*> part_union_object_2 = x;  SNK_KEEP(part_union_object_2);
+    if (part_union_object_2.index() == 0) {
+        A* part_union_member0_2 = *std::get_if<0>(&part_union_object_2);
+                SNK_KEEP(part_union_member0_2, part_union_object_2); SNK_GC();
+        part_union_member0_2->n = py::stored<Int>(part_union_member0_2, held_value55_10);
+                SNK_DROP(part_union_member0_2);
     } else {
-        B* snk_h_part_union_member1_55_4 = *std::get_if<1>(&snk_h_part_union_object_55_4);
-                SNK_KEEP(snk_h_part_union_member1_55_4, snk_h_part_union_object_55_4); SNK_GC();
-        snk_h_part_union_member1_55_4->n =
-                snakehead::stored<snakehead::Int>(snk_h_part_union_member1_55_4,
-                snk_h_held_value55_10);  SNK_DROP(snk_h_part_union_member1_55_4);
+        B* part_union_member1_2 = *std::get_if<1>(&part_union_object_2);
+                SNK_KEEP(part_union_member1_2, part_union_object_2); SNK_GC();
+        part_union_member1_2->n = py::stored<Int>(part_union_member1_2, held_value55_10);
+                SNK_DROP(part_union_member1_2);
     }
-            SNK_DROP(snk_h_part_union_object_55_4);
-    snakehead::Int snk_h_held_value56_12 = x.index() == 0 ? (*std::get_if<0>(&x))->n
-            : (*std::get_if<1>(&x))->n;  SNK_KEEP(snk_h_held_value56_12, x); SNK_GC();
-    std::variant<A*, B*> snk_h_part_union_object_56_4 = x;  SNK_KEEP(snk_h_part_union_object_56_4);
-    if (snk_h_part_union_object_56_4.index() == 0) {
-        A* snk_h_part_union_member0_56_4 = *std::get_if<0>(&snk_h_part_union_object_56_4);
-                SNK_KEEP(snk_h_part_union_member0_56_4, snk_h_part_union_object_56_4); SNK_GC();
-        snk_h_part_union_member0_56_4->tag =
-                snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(
-                snk_h_part_union_member0_56_4,
-                std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                snk_h_held_value56_12});  SNK_DROP(snk_h_part_union_member0_56_4);
+            SNK_DROP(part_union_object_2);
+    Int held_value56_12 = x.index() == 0 ? (*std::get_if<0>(&x))->n : (*std::get_if<1>(&x))->n;
+            SNK_KEEP(held_value56_12, x); SNK_GC();
+    std::variant<A*, B*> part_union_object_3 = x;  SNK_KEEP(part_union_object_3);
+    if (part_union_object_3.index() == 0) {
+        A* part_union_member0_3 = *std::get_if<0>(&part_union_object_3);
+                SNK_KEEP(part_union_member0_3, part_union_object_3); SNK_GC();
+        part_union_member0_3->tag = py::stored<std::variant<Int, str>>(part_union_member0_3,
+                std::variant<Int, str>{std::in_place_index<0>, held_value56_12});
+                SNK_DROP(part_union_member0_3);
     } else {
-        B* snk_h_part_union_member1_56_4 = *std::get_if<1>(&snk_h_part_union_object_56_4);
-                SNK_KEEP(snk_h_part_union_member1_56_4, snk_h_part_union_object_56_4); SNK_GC();
-        snk_h_part_union_member1_56_4->tag =
-                snakehead::stored<snakehead::Int>(snk_h_part_union_member1_56_4,
-                snk_h_held_value56_12);  SNK_DROP(snk_h_part_union_member1_56_4);
+        B* part_union_member1_3 = *std::get_if<1>(&part_union_object_3);
+                SNK_KEEP(part_union_member1_3, part_union_object_3); SNK_GC();
+        part_union_member1_3->tag = py::stored<Int>(part_union_member1_3, held_value56_12);
+                SNK_DROP(part_union_member1_3);
     }
-            SNK_DROP(snk_h_part_union_object_56_4);
+            SNK_DROP(part_union_object_3);
     // L57: x.show(1, noisy(2), sep="/")
     if (x.index() == 0) {
         // L57: x.show(1, noisy(2), sep="/")
-        snakehead::Int noisy_1 = ::snk::union_methods::noisy(2);  SNK_KEEP(noisy_1); SNK_CHECK(57);
-        (*std::get_if<0>(&x))->show(snakehead::tuple_of<snakehead::Int>{1, noisy_1}, "/");
-                SNK_KEEP(x); SNK_CHECK_GC(57);
+        Int noisy_1 = union_methods::noisy(2);  SNK_KEEP(noisy_1); SNK_CHECK(57);
+        (*std::get_if<0>(&x))->show(tuple_of<Int>{1, noisy_1}, "/");  SNK_KEEP(x); SNK_CHECK_GC(57);
     } else {
         // L57: x.show(1, noisy(2), sep="/")
-        snakehead::Int noisy_2 = ::snk::union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(57);
-        (*std::get_if<1>(&x))->show(snakehead::tuple_of<snakehead::Int>{1, noisy_2}, "/");
-                SNK_KEEP(x); SNK_CHECK_GC(57);
+        Int noisy_2 = union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(57);
+        (*std::get_if<1>(&x))->show(tuple_of<Int>{1, noisy_2}, "/");  SNK_KEEP(x); SNK_CHECK_GC(57);
     }
-    snakehead::NoneType snk_h_part_union_none_57_4 = nullptr;
+    py::NoneType part_union_none = nullptr;
     return (x.index() == 0 ? (*std::get_if<0>(&x))->m(4) : (*std::get_if<1>(&x))->m(4, 2)) +
             (x.index() == 0 ? (*std::get_if<0>(&x))->n : (*std::get_if<1>(&x))->n);
 }
 
 // L61: def kinds(xs: list[A | B | C]) -> None:
-void kinds(snakehead::list<std::variant<A*, B*, C*>> xs)
+void kinds(list<std::variant<A*, B*, C*>> xs)
 {
     SNK_DEF("kinds", 61, void);
-    SNK_ROOTS(xs, (std::variant<A*, B*, C*>) x,
-            (std::variant<double, snakehead::Int, snakehead::str>) k,
-            (std::variant<A*, B*, C*>) snk_h_part_union_object_68_12);
+    SNK_ROOTS(xs, (std::variant<A*, B*, C*>) x, (std::variant<double, Int, str>) k,
+            (std::variant<A*, B*, C*>) part_union_object);
 
     for (std::variant<A*, B*, C*> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(62);
-        std::variant<double, snakehead::Int, snakehead::str> k = x.index() == 0
-                ? std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>,
+        std::variant<double, Int, str> k = x.index() == 0
+                ? std::variant<double, Int, str>{std::in_place_index<2>,
                 (*std::get_if<0>(&x))->kind()} : x.index() == 1
-                ? std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>,
+                ? std::variant<double, Int, str>{std::in_place_index<1>,
                 (*std::get_if<1>(&x))->kind()}
-                : std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<0>,
+                : std::variant<double, Int, str>{std::in_place_index<0>,
                 (*std::get_if<2>(&x))->kind()};  SNK_KEEP(k, x);
-        snakehead::print(::snk::union_methods::union_text_(k),
+        py::print(union_methods::union_text_(k),
                 x.index() == 0 ? (*std::get_if<0>(&x))->n : x.index() == 1
                 ? (*std::get_if<1>(&x))->n : (*std::get_if<2>(&x))->n);
                 SNK_KEEP(x); SNK_DROP(k); SNK_CHECK(64);
         if (x.index() == 0 || x.index() == 1) {
-            snakehead::print(x.index() == 0 ? (*std::get_if<0>(&x))->m(3)
-                    : (*std::get_if<1>(&x))->m(3, 2),
-                    ::snk::union_methods::union_text_(x.index() == 0 ? (*std::get_if<0>(&x))->tag
-                    : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                    (*std::get_if<1>(&x))->tag}));  SNK_KEEP(x); SNK_CHECK(66);
+            py::print(x.index() == 0 ? (*std::get_if<0>(&x))->m(3) : (*std::get_if<1>(&x))->m(3, 2),
+                    union_methods::union_text_(x.index() == 0 ? (*std::get_if<0>(&x))->tag
+                    : std::variant<Int, str>{std::in_place_index<0>, (*std::get_if<1>(&x))->tag}));
+                    SNK_KEEP(x); SNK_CHECK(66);
         }
         if (!(x.index() == 0)) {
-            std::variant<A*, B*, C*> snk_h_part_union_object_68_12 = x;
-                    SNK_KEEP(snk_h_part_union_object_68_12);
-            if (snk_h_part_union_object_68_12.index() == 1) {
-                B* snk_h_part_union_member1_68_12 = *std::get_if<1>(&snk_h_part_union_object_68_12);
-                        SNK_KEEP(snk_h_part_union_object_68_12);
-                snk_h_part_union_member1_68_12->n -= 5;
+            std::variant<A*, B*, C*> part_union_object = x;  SNK_KEEP(part_union_object);
+            if (part_union_object.index() == 1) {
+                B* part_union_member1 = *std::get_if<1>(&part_union_object);
+                        SNK_KEEP(part_union_object);
+                part_union_member1->n -= 5;
             } else {
-                C* snk_h_part_union_member2_68_12 = *std::get_if<2>(&snk_h_part_union_object_68_12);
-                        SNK_KEEP(snk_h_part_union_object_68_12);
-                snk_h_part_union_member2_68_12->n -= 5;
+                C* part_union_member2 = *std::get_if<2>(&part_union_object);
+                        SNK_KEEP(part_union_object);
+                part_union_member2->n -= 5;
             }
-                    SNK_DROP(snk_h_part_union_object_68_12);
-            snakehead::print(x.index() == 1 ? (*std::get_if<1>(&x))->n : (*std::get_if<2>(&x))->n);
+                    SNK_DROP(part_union_object);
+            py::print(x.index() == 1 ? (*std::get_if<1>(&x))->n : (*std::get_if<2>(&x))->n);
                     SNK_KEEP(x); SNK_CHECK(69);
         }
     }
 }
 
 // L72: def text(x: str | bytes) -> bool:
-SNK_SMALL bool text(std::variant<snakehead::bytes, snakehead::str> x)
+SNK_SMALL bool text(std::variant<bytes, str> x)
 {
     SNK_DEF("text", 72, bool);
 
     return x.index() == 1 ? (*std::get_if<1>(&x)).startswith("a")
-            : (*std::get_if<0>(&x)).startswith(snakehead::bytes_literal<"a">());
+            : (*std::get_if<0>(&x)).startswith(py::bytes_literal<"a">());
 }
 
 // L76: def both(x: str | bytes) -> str:
-snakehead::str both(std::variant<snakehead::bytes, snakehead::str> x)
+str both(std::variant<bytes, str> x)
 {
-    SNK_DEF("both", 76, snakehead::str);
-    SNK_ROOTS(x, (std::variant<snakehead::bytes, snakehead::str>) snk_h_part_union_77_8,
-            (std::variant<snakehead::bytes, snakehead::str>) snk_h_part_union_result_77_8,
-            (std::variant<snakehead::bytes, snakehead::str>) y, (snakehead::str) value_1,
-            (snakehead::str) tmp_1);
+    SNK_DEF("both", 76, str);
+    SNK_ROOTS(x, (std::variant<bytes, str>) part_union,
+            (std::variant<bytes, str>) part_union_result, (std::variant<bytes, str>) y,
+            (str) value_1, (str) tmp_1);
 
     // L77: y = x.strip().upper()
-    std::variant<snakehead::bytes, snakehead::str> snk_h_part_union_77_8 = x.index() == 0
-            ? std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            (*std::get_if<0>(&x)).strip()}
-            : std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-            (*std::get_if<1>(&x)).strip()};
-            SNK_KEEP(snk_h_part_union_77_8, x); SNK_DROP(x); SNK_GC();
-    std::variant<snakehead::bytes, snakehead::str> snk_h_part_union_result_77_8 =
-            snk_h_part_union_77_8.index() == 0
-            ? std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            (*std::get_if<0>(&snk_h_part_union_77_8)).upper()}
-            : std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-            (*std::get_if<1>(&snk_h_part_union_77_8)).upper()};
-            SNK_KEEP(snk_h_part_union_result_77_8, snk_h_part_union_77_8);
-            SNK_DROP(snk_h_part_union_77_8); SNK_GC();
-    std::variant<snakehead::bytes, snakehead::str> y = snk_h_part_union_result_77_8;
-            SNK_KEEP(y); SNK_DROP(snk_h_part_union_result_77_8);
+    std::variant<bytes, str> part_union = x.index() == 0
+            ? std::variant<bytes, str>{std::in_place_index<0>, (*std::get_if<0>(&x)).strip()}
+            : std::variant<bytes, str>{std::in_place_index<1>, (*std::get_if<1>(&x)).strip()};
+            SNK_KEEP(part_union, x); SNK_DROP(x); SNK_GC();
+    std::variant<bytes, str> part_union_result = part_union.index() == 0
+            ? std::variant<bytes, str>{std::in_place_index<0>,
+            (*std::get_if<0>(&part_union)).upper()}
+            : std::variant<bytes, str>{std::in_place_index<1>,
+            (*std::get_if<1>(&part_union)).upper()};
+            SNK_KEEP(part_union_result, part_union); SNK_DROP(part_union); SNK_GC();
+    std::variant<bytes, str> y = part_union_result;  SNK_KEEP(y); SNK_DROP(part_union_result);
     // L78: return y if isinstance(y, str) else y.decode()
-    snakehead::str value_1;  SNK_KEEP(value_1);
+    str value_1;  SNK_KEEP(value_1);
     if (y.index() == 1) {
         value_1 = *std::get_if<1>(&y);  SNK_KEEP(value_1, y); SNK_GC();
     } else {
-        snakehead::str tmp_1 = (*std::get_if<0>(&y)).decode_utf8();
-                SNK_KEEP(tmp_1, y); SNK_CHECK_GC(78);
+        str tmp_1 = (*std::get_if<0>(&y)).decode_utf8();  SNK_KEEP(tmp_1, y); SNK_CHECK_GC(78);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L81: def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
-bool emptied(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::list<snakehead::Int>, snakehead::set<snakehead::Int>> x)
+bool emptied(std::variant<dict<str, Int>, list<Int>, set<Int>> x)
 {
     SNK_DEF("emptied", 81, bool);  SNK_ROOTS(x);
 
@@ -404,45 +364,43 @@ bool emptied(
     } else {
         (*std::get_if<2>(&x)).clear();  SNK_KEEP(x); SNK_GC();
     }
-    snakehead::NoneType snk_h_part_union_none_82_4 = nullptr;
-    return !(x.index() == 1) || snakehead::len(*std::get_if<1>(&x)) == 0;
+    py::NoneType part_union_none = nullptr;
+    return !(x.index() == 1) || py::len(*std::get_if<1>(&x)) == 0;
 }
 
 // L86: def last(x: dict[int, str] | list[str]) -> str:
-SNK_SMALL snakehead::str last(
-        std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-        snakehead::list<snakehead::str>> x)
+SNK_SMALL str last(std::variant<dict<Int, str>, list<str>> x)
 {
-    SNK_DEF("last", 86, snakehead::str);
+    SNK_DEF("last", 86, str);
 
     // L87: return x.pop(0)
-    snakehead::str value_1;
+    str value_1;
     if (x.index() == 0) {
-        snakehead::str tmp_1 = (*std::get_if<0>(&x)).pop(0);  SNK_CHECK(87);
+        str tmp_1 = (*std::get_if<0>(&x)).pop(0);  SNK_CHECK(87);
         value_1 = tmp_1;
     } else {
-        snakehead::str tmp_2 = (*std::get_if<1>(&x)).pop(0);  SNK_CHECK(87);
+        str tmp_2 = (*std::get_if<1>(&x)).pop(0);  SNK_CHECK(87);
         value_1 = tmp_2;
     }
     return value_1;
 }
 
 // L90: def one(x: A | B | None) -> int:
-snakehead::Int one(std::variant<A*, B*, std::monostate> x)
+Int one(std::variant<A*, B*, std::monostate> x)
 {
-    SNK_DEF("one", 90, snakehead::Int);
+    SNK_DEF("one", 90, Int);
 
-    if (x == snakehead::none) {
+    if (x == none) {
         return 0;
     }
-    std::int64_t snk_h_held_value93_10 = 3;
-    std::variant<A*, B*, std::monostate> snk_h_part_union_object_93_4 = x;
-    if (snk_h_part_union_object_93_4.index() == 0) {
-        A* snk_h_part_union_member0_93_4 = *std::get_if<0>(&snk_h_part_union_object_93_4);
-        snk_h_part_union_member0_93_4->n = snakehead::small(snk_h_held_value93_10);
+    std::int64_t held_value93_10 = 3;
+    std::variant<A*, B*, std::monostate> part_union_object = x;
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);
+        part_union_member0->n = py::small(held_value93_10);
     } else {
-        B* snk_h_part_union_member1_93_4 = *std::get_if<1>(&snk_h_part_union_object_93_4);
-        snk_h_part_union_member1_93_4->n = snakehead::small(snk_h_held_value93_10);
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);
+        part_union_member1->n = py::small(held_value93_10);
     }
     return (x.index() == 0 ? (*std::get_if<0>(&x))->n : (*std::get_if<1>(&x))->n) +
             (x.index() == 0 ? (*std::get_if<0>(&x))->m(1) : (*std::get_if<1>(&x))->m(1, 2));
@@ -452,197 +410,172 @@ snakehead::Int one(std::variant<A*, B*, std::monostate> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<B>) b_obj, (snakehead::stack<B>) b_obj_1, (snakehead::Int) f_1,
-            (snakehead::Int) f_2, (std::variant<A*, B*>) snk_h_part_union_98_0,
-            (snakehead::Int) noisy_1, (snakehead::Int) noisy_2, (snakehead::Int) noisy_3,
-            (snakehead::Int) noisy_4, (std::variant<A*, B*>) snk_h_part_union_99_6,
-            (snakehead::Int) value_1, (snakehead::Int) noisy_5, (snakehead::Int) noisy_6,
-            (snakehead::Int) snk_h_held_value100_15,
-            (std::variant<A*, B*>) snk_h_part_union_object_100_0,
-            (A*) snk_h_part_union_member0_100_0, (B*) snk_h_part_union_member1_100_0,
-            (snakehead::str) both_1, (snakehead::str) both_2,
-            (std::variant<A*, B*>) snk_h_part_union_object_104_0,
-            (A*) snk_h_part_union_member0_104_0, (B*) snk_h_part_union_member1_104_0,
-            (snakehead::Int) one_1, (snakehead::Int) one_2, (snakehead::Int) one_3,
-            (snakehead::Int) step_1);
+    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) f_1, (Int) f_2,
+            (std::variant<A*, B*>) part_union, (Int) noisy_1, (Int) noisy_2, (Int) noisy_3,
+            (Int) noisy_4, (std::variant<A*, B*>) part_union_2, (Int) value_1, (Int) noisy_5,
+            (Int) noisy_6, (Int) held_value100_15, (std::variant<A*, B*>) part_union_object,
+            (A*) part_union_member0, (B*) part_union_member1, (str) both_1, (str) both_2,
+            (std::variant<A*, B*>) part_union_object_2, (A*) part_union_member0_2,
+            (B*) part_union_member1_2, (Int) one_1, (Int) one_2, (Int) one_3, (Int) step_1);
 
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
 
     // L97: print(f(A()), f(B()))
-    snakehead::Int f_1 = ::snk::union_methods::f(
-            std::variant<A*, B*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>())});
+    Int f_1 =
+            union_methods::f(std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>())});
             SNK_KEEP(f_1); SNK_CHECK_GC(97);
-    snakehead::Int f_2 = ::snk::union_methods::f(
-            std::variant<A*, B*>{std::in_place_index<1>, snakehead::init(b_obj.make())});
+    Int f_2 =
+            union_methods::f(std::variant<A*, B*>{std::in_place_index<1>, py::init(b_obj.make())});
             SNK_KEEP(f_2); SNK_CHECK_GC(97);
-    snakehead::print(f_1, f_2);  SNK_KEEP(f_1, f_2); SNK_CHECK_GC(97);
+    py::print(f_1, f_2);  SNK_KEEP(f_1, f_2); SNK_CHECK_GC(97);
     // L98: make(True).show(noisy(1), noisy(2))
-    std::variant<A*, B*> snk_h_part_union_98_0 = ::snk::union_methods::make(true);
-            SNK_KEEP(snk_h_part_union_98_0); SNK_CHECK(98);
+    std::variant<A*, B*> part_union = union_methods::make(true);
+            SNK_KEEP(part_union); SNK_CHECK(98);
     // L98: make(True).show(noisy(1), noisy(2))
-    if (snk_h_part_union_98_0.index() == 0) {
+    if (part_union.index() == 0) {
         // L98: make(True).show(noisy(1), noisy(2))
-        snakehead::Int noisy_1 = ::snk::union_methods::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(98);
-        snakehead::Int noisy_2 = ::snk::union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(98);
-        (*std::get_if<0>(&snk_h_part_union_98_0))->show(
-                snakehead::tuple_of<snakehead::Int>{noisy_1, noisy_2}, "-");
-                SNK_KEEP(snk_h_part_union_98_0); SNK_CHECK_GC(98);
+        Int noisy_1 = union_methods::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(98);
+        Int noisy_2 = union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(98);
+        (*std::get_if<0>(&part_union))->show(tuple_of<Int>{noisy_1, noisy_2}, "-");
+                SNK_KEEP(part_union); SNK_CHECK_GC(98);
     } else {
         // L98: make(True).show(noisy(1), noisy(2))
-        snakehead::Int noisy_3 = ::snk::union_methods::noisy(1);  SNK_KEEP(noisy_3); SNK_CHECK(98);
-        snakehead::Int noisy_4 = ::snk::union_methods::noisy(2);  SNK_KEEP(noisy_4); SNK_CHECK(98);
-        (*std::get_if<1>(&snk_h_part_union_98_0))->show(
-                snakehead::tuple_of<snakehead::Int>{noisy_3, noisy_4}, "+");
-                SNK_KEEP(snk_h_part_union_98_0); SNK_CHECK_GC(98);
+        Int noisy_3 = union_methods::noisy(1);  SNK_KEEP(noisy_3); SNK_CHECK(98);
+        Int noisy_4 = union_methods::noisy(2);  SNK_KEEP(noisy_4); SNK_CHECK(98);
+        (*std::get_if<1>(&part_union))->show(tuple_of<Int>{noisy_3, noisy_4}, "+");
+                SNK_KEEP(part_union); SNK_CHECK_GC(98);
     }
-            SNK_DROP(snk_h_part_union_98_0);
-    snakehead::NoneType snk_h_part_union_none_98_0 = nullptr;
-    snakehead::NoneType snk_h_part_union_result_98_0 = nullptr;
+            SNK_DROP(part_union);
+    py::NoneType part_union_none = nullptr;
+    py::NoneType part_union_result = nullptr;
     // L99: print(make(False).m(noisy(3)))
-    std::variant<A*, B*> snk_h_part_union_99_6 = ::snk::union_methods::make(false);
-            SNK_KEEP(snk_h_part_union_99_6); SNK_CHECK(99);
+    std::variant<A*, B*> part_union_2 = union_methods::make(false);
+            SNK_KEEP(part_union_2); SNK_CHECK(99);
     // L99: make(False).m(noisy(3)))
-    snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (snk_h_part_union_99_6.index() == 0) {
-        snakehead::Int noisy_5 = ::snk::union_methods::noisy(3);  SNK_KEEP(noisy_5); SNK_CHECK(99);
-        value_1 = (*std::get_if<0>(&snk_h_part_union_99_6))->m(noisy_5);
-                SNK_KEEP(value_1, snk_h_part_union_99_6); SNK_GC();
+    Int value_1;  SNK_KEEP(value_1);
+    if (part_union_2.index() == 0) {
+        Int noisy_5 = union_methods::noisy(3);  SNK_KEEP(noisy_5); SNK_CHECK(99);
+        value_1 = (*std::get_if<0>(&part_union_2))->m(noisy_5);
+                SNK_KEEP(value_1, part_union_2); SNK_GC();
     } else {
-        snakehead::Int noisy_6 = ::snk::union_methods::noisy(3);  SNK_KEEP(noisy_6); SNK_CHECK(99);
-        value_1 = (*std::get_if<1>(&snk_h_part_union_99_6))->m(noisy_6, 2);
-                SNK_KEEP(value_1, snk_h_part_union_99_6); SNK_GC();
+        Int noisy_6 = union_methods::noisy(3);  SNK_KEEP(noisy_6); SNK_CHECK(99);
+        value_1 = (*std::get_if<1>(&part_union_2))->m(noisy_6, 2);
+                SNK_KEEP(value_1, part_union_2); SNK_GC();
     }
-            SNK_DROP(snk_h_part_union_99_6);
-    snakehead::Int snk_h_part_union_result_99_6 = value_1;
-    snakehead::print(snk_h_part_union_result_99_6);  SNK_CHECK_GC(99);
-    snakehead::Int snk_h_held_value100_15 = ::snk::union_methods::noisy(9);
-            SNK_KEEP(snk_h_held_value100_15); SNK_CHECK(100);
-    std::variant<A*, B*> snk_h_part_union_object_100_0 = ::snk::union_methods::make(true);
-            SNK_KEEP(snk_h_part_union_object_100_0); SNK_CHECK(100);
-    if (snk_h_part_union_object_100_0.index() == 0) {
-        A* snk_h_part_union_member0_100_0 = *std::get_if<0>(&snk_h_part_union_object_100_0);
-                SNK_KEEP(snk_h_part_union_member0_100_0, snk_h_part_union_object_100_0); SNK_GC();
-        snk_h_part_union_member0_100_0->n =
-                snakehead::stored<snakehead::Int>(snk_h_part_union_member0_100_0,
-                snk_h_held_value100_15);  SNK_DROP(snk_h_part_union_member0_100_0);
+            SNK_DROP(part_union_2);
+    Int part_union_result_2 = value_1;
+    py::print(part_union_result_2);  SNK_CHECK_GC(99);
+    Int held_value100_15 = union_methods::noisy(9);  SNK_KEEP(held_value100_15); SNK_CHECK(100);
+    std::variant<A*, B*> part_union_object = union_methods::make(true);
+            SNK_KEEP(part_union_object); SNK_CHECK(100);
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);
+                SNK_KEEP(part_union_member0, part_union_object); SNK_GC();
+        part_union_member0->n = py::stored<Int>(part_union_member0, held_value100_15);
+                SNK_DROP(part_union_member0);
     } else {
-        B* snk_h_part_union_member1_100_0 = *std::get_if<1>(&snk_h_part_union_object_100_0);
-                SNK_KEEP(snk_h_part_union_member1_100_0, snk_h_part_union_object_100_0); SNK_GC();
-        snk_h_part_union_member1_100_0->n =
-                snakehead::stored<snakehead::Int>(snk_h_part_union_member1_100_0,
-                snk_h_held_value100_15);  SNK_DROP(snk_h_part_union_member1_100_0);
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);
+                SNK_KEEP(part_union_member1, part_union_object); SNK_GC();
+        part_union_member1->n = py::stored<Int>(part_union_member1, held_value100_15);
+                SNK_DROP(part_union_member1);
     }
-            SNK_DROP(snk_h_part_union_object_100_0);
-    ::snk::union_methods::kinds(snakehead::list<std::variant<A*, B*, C*>>{
-            std::variant<A*, B*, C*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>())},
-            std::variant<A*, B*, C*>{std::in_place_index<1>, snakehead::init(snakehead::make<B>())},
-            std::variant<A*, B*, C*>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<C>(), 9)}});  SNK_CHECK_GC(101);
+            SNK_DROP(part_union_object);
+    union_methods::kinds(list<std::variant<A*, B*, C*>>{
+            std::variant<A*, B*, C*>{std::in_place_index<0>, py::init(py::make<A>())},
+            std::variant<A*, B*, C*>{std::in_place_index<1>, py::init(py::make<B>())},
+            std::variant<A*, B*, C*>{std::in_place_index<2>, py::init_rooted(py::make<C>(), 9)}});
+            SNK_CHECK_GC(101);
     // L102: print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}),
     //         emptied([1, 2]), emptied({1, 2, 3}))
-    bool text_1 = ::snk::union_methods::text(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "abc"});
+    bool text_1 = union_methods::text(std::variant<bytes, str>{std::in_place_index<1>, "abc"});
             SNK_CHECK(102);
-    bool text_2 = ::snk::union_methods::text(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<"b">()});  SNK_CHECK_GC(102);
-    snakehead::str both_1 = ::snk::union_methods::both(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, " ab c "});
+    bool text_2 = union_methods::text(
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"b">()});
+            SNK_CHECK_GC(102);
+    str both_1 = union_methods::both(std::variant<bytes, str>{std::in_place_index<1>, " ab c "});
             SNK_KEEP(both_1); SNK_CHECK(102);
-    snakehead::str both_2 = ::snk::union_methods::both(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-            snakehead::bytes_literal<" x ">()});  SNK_KEEP(both_2); SNK_CHECK_GC(102);
-    bool emptied_1 = ::snk::union_methods::emptied(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            snakehead::set<snakehead::Int>>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});  SNK_CHECK(102);
-    bool emptied_2 = ::snk::union_methods::emptied(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::list<snakehead::Int>{1, 2}});  SNK_CHECK(102);
-    bool emptied_3 = ::snk::union_methods::emptied(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            snakehead::set<snakehead::Int>>{std::in_place_index<2>,
-            snakehead::set_constant<snakehead::Int>({1, 2, 3})});  SNK_CHECK_GC(102);
-    snakehead::print(text_1, text_2, both_1, both_2, emptied_1, emptied_2, emptied_3);
+    str both_2 = union_methods::both(
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<" x ">()});
+            SNK_KEEP(both_2); SNK_CHECK_GC(102);
+    bool emptied_1 = union_methods::emptied(
+            std::variant<dict<str, Int>, list<Int>, set<Int>>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}}});  SNK_CHECK(102);
+    bool emptied_2 = union_methods::emptied(
+            std::variant<dict<str, Int>, list<Int>, set<Int>>{std::in_place_index<1>,
+            list<Int>{1, 2}});  SNK_CHECK(102);
+    bool emptied_3 = union_methods::emptied(
+            std::variant<dict<str, Int>, list<Int>, set<Int>>{std::in_place_index<2>,
+            py::set_constant<Int>({1, 2, 3})});  SNK_CHECK_GC(102);
+    py::print(text_1, text_2, both_1, both_2, emptied_1, emptied_2, emptied_3);
             SNK_KEEP(both_1, both_2); SNK_DROP(both_1, both_2); SNK_CHECK_GC(102);
     // L103: top: A | B = make(True)
-    std::variant<A*, B*> make_1 = ::snk::union_methods::make(true);  SNK_CHECK(103);
-    ::snk::union_methods::top = snakehead::stored_global<std::variant<A*, B*>>(make_1);
-            SNK_CHECK(103);
-    std::variant<A*, B*> snk_h_part_union_object_104_0 = ::snk::union_methods::top;
-            SNK_KEEP(snk_h_part_union_object_104_0);
-    if (snk_h_part_union_object_104_0.index() == 0) {
-        A* snk_h_part_union_member0_104_0 = *std::get_if<0>(&snk_h_part_union_object_104_0);
-                SNK_KEEP(snk_h_part_union_member0_104_0, snk_h_part_union_object_104_0); SNK_GC();
-        snk_h_part_union_member0_104_0->n += 5;  SNK_DROP(snk_h_part_union_member0_104_0);
+    std::variant<A*, B*> make_1 = union_methods::make(true);  SNK_CHECK(103);
+    union_methods::top = py::stored_global<std::variant<A*, B*>>(make_1);  SNK_CHECK(103);
+    std::variant<A*, B*> part_union_object_2 = union_methods::top;  SNK_KEEP(part_union_object_2);
+    if (part_union_object_2.index() == 0) {
+        A* part_union_member0_2 = *std::get_if<0>(&part_union_object_2);
+                SNK_KEEP(part_union_member0_2, part_union_object_2); SNK_GC();
+        part_union_member0_2->n += 5;  SNK_DROP(part_union_member0_2);
     } else {
-        B* snk_h_part_union_member1_104_0 = *std::get_if<1>(&snk_h_part_union_object_104_0);
-                SNK_KEEP(snk_h_part_union_member1_104_0, snk_h_part_union_object_104_0); SNK_GC();
-        snk_h_part_union_member1_104_0->n += 5;  SNK_DROP(snk_h_part_union_member1_104_0);
+        B* part_union_member1_2 = *std::get_if<1>(&part_union_object_2);
+                SNK_KEEP(part_union_member1_2, part_union_object_2); SNK_GC();
+        part_union_member1_2->n += 5;  SNK_DROP(part_union_member1_2);
     }
-            SNK_DROP(snk_h_part_union_object_104_0);
-    snakehead::print(::snk::union_methods::top.index() == 0
-            ? (*std::get_if<0>(&::snk::union_methods::top))->n
-            : (*std::get_if<1>(&::snk::union_methods::top))->n,
-            ::snk::union_methods::union_text_(::snk::union_methods::top.index() == 0
-            ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-            (*std::get_if<0>(&::snk::union_methods::top))->kind()}
-            : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-            (*std::get_if<1>(&::snk::union_methods::top))->kind()}));  SNK_CHECK_GC(105);
+            SNK_DROP(part_union_object_2);
+    py::print(union_methods::top.index() == 0 ? (*std::get_if<0>(&union_methods::top))->n
+            : (*std::get_if<1>(&union_methods::top))->n,
+            union_methods::union_text_(union_methods::top.index() == 0
+            ? std::variant<Int, str>{std::in_place_index<1>,
+            (*std::get_if<0>(&union_methods::top))->kind()}
+            : std::variant<Int, str>{std::in_place_index<0>,
+            (*std::get_if<1>(&union_methods::top))->kind()}));  SNK_CHECK_GC(105);
     // L106: print(last({0: "d"}), last(["l", "m"]))
-    snakehead::str last_1 = ::snk::union_methods::last(
-            std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            snakehead::list<snakehead::str>>{std::in_place_index<0>,
-            snakehead::dict<snakehead::Int, snakehead::str>{{0, "d"}}});  SNK_CHECK(106);
-    snakehead::str last_2 = ::snk::union_methods::last(
-            std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            snakehead::list<snakehead::str>>{std::in_place_index<1>,
-            snakehead::list<snakehead::str>{"l", "m"}});  SNK_CHECK(106);
-    snakehead::print(last_1, last_2);  SNK_CHECK_GC(106);
+    str last_1 = union_methods::last(
+            std::variant<dict<Int, str>, list<str>>{std::in_place_index<0>,
+            dict<Int, str>{{0, "d"}}});  SNK_CHECK(106);
+    str last_2 = union_methods::last(
+            std::variant<dict<Int, str>, list<str>>{std::in_place_index<1>, list<str>{"l", "m"}});
+            SNK_CHECK(106);
+    py::print(last_1, last_2);  SNK_CHECK_GC(106);
     // L107: print(one(None), one(A()), one(B()))
-    snakehead::Int one_1 = ::snk::union_methods::one(
-            std::variant<A*, B*, std::monostate>{std::in_place_index<2>});
+    Int one_1 = union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(one_1); SNK_CHECK(107);
-    snakehead::Int one_2 = ::snk::union_methods::one(
-            std::variant<A*, B*, std::monostate>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<A>())});  SNK_KEEP(one_2); SNK_CHECK(107);
-    snakehead::Int one_3 = ::snk::union_methods::one(
-            std::variant<A*, B*, std::monostate>{std::in_place_index<1>,
-            snakehead::init(b_obj_1.make())});  SNK_KEEP(one_3); SNK_CHECK_GC(107);
-    snakehead::print(one_1, one_2, one_3);  SNK_KEEP(one_1, one_2, one_3); SNK_CHECK_GC(107);
+    Int one_2 =
+            union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<0>,
+            py::init(py::make<A>())});  SNK_KEEP(one_2); SNK_CHECK(107);
+    Int one_3 =
+            union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<1>,
+            py::init(b_obj_1.make())});  SNK_KEEP(one_3); SNK_CHECK_GC(107);
+    py::print(one_1, one_2, one_3);  SNK_KEEP(one_1, one_2, one_3); SNK_CHECK_GC(107);
 
     // L120: print(Pair(A()).step(), Pair(B()).step())
-    snakehead::Int step_1 = snakehead::init(snakehead::make<Pair>(),
-            std::variant<A*, B*>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<A>())})->step();  SNK_KEEP(step_1); SNK_CHECK(120);
-    snakehead::Int step_2 = snakehead::init(snakehead::make<Pair>(),
-            std::variant<A*, B*>{std::in_place_index<1>,
-            snakehead::init(snakehead::make<B>())})->step();  SNK_CHECK(120);
-    snakehead::print(step_1, step_2);  SNK_KEEP(step_1); SNK_CHECK_GC(120);
+    Int step_1 = py::init(py::make<Pair>(),
+            std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>())})->step();
+            SNK_KEEP(step_1); SNK_CHECK(120);
+    Int step_2 = py::init(py::make<Pair>(),
+            std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>())})->step();
+            SNK_CHECK(120);
+    py::print(step_1, step_2);  SNK_KEEP(step_1); SNK_CHECK_GC(120);
 }
 
 // The module's initialisation (union_methods.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -653,37 +586,37 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::union_methods::snk_h_init();  SNK_CHECK(97);
+    union_methods::snk_h_init();  SNK_CHECK(97);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->n);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->n);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void Pair::trace_fields(snakehead::Tracer& t) const
+void Pair::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
+    py::trace(t, this->left);
 }
 
 SNK_CLASS_TABLES(Pair, "Pair", "__main__");

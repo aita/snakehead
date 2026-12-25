@@ -1,87 +1,87 @@
 snakehead-sourcemap 1
 file reflect_errors.cppm reflect_errors.py
 0 124 main()
-41 13 class Packed:
-85 26 class Plain:
-132 37 class Label:
-171 46 class Drone:
+38 13 class Packed:
+82 26 class Plain:
+127 37 class Label:
+166 46 class Drone:
 file reflect_errors.impl.cpp reflect_errors.py
 0 124 main()
-33 18 def __post_init__(self, scale: float) -> None:
-38 19 self.n *= int(scale)
-f 34 40 18 __post_init__
-43 21 def bump(self) -> None:
-45 22 self.n += 1
-57 32 def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-60 33 self.n += raw
-71 41 def show(self) -> str:
-73 42 return self.name
-86 53 def report(what: str, e: Exception) -> None:
-92 54 print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
-f 87 97 53 report
+37 18 def __post_init__(self, scale: float) -> None:
+42 19 self.n *= int(scale)
+f 38 44 18 __post_init__
+47 21 def bump(self) -> None:
+49 22 self.n += 1
+60 32 def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
+62 33 self.n += raw
+73 41 def show(self) -> str:
+75 42 return self.name
+88 53 def report(what: str, e: Exception) -> None:
+93 54 print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
+f 89 97 53 report
 100 57 def text(v: Any) -> str:
-105 58 if isinstance(v, bool):
-107 59 return "bool " + str(v)
-112 60 if isinstance(v, int):
-114 61 return "int " + str(v)
-122 62 if isinstance(v, float):
-124 63 return "float " + str(v)
-129 64 if isinstance(v, str):
-131 65 return "str " + v
-137 66 if v is None:
-138 67 return "None"
-141 68 return "other"
-f 101 142 57 text
-145 71 def main() -> None:
-158 72 p = Packed()
-160 73 d = Drone()
-162 74 lab = Label()
-163 75 pl = Plain()
-166 77 for n in ["n", "nope", "__dict__", "scale"]:
-171 78 try:
-172 79 v: Any = getattr(p, n)
-175 80 print("getattr", n, text(v))
-l 172 177
-178 82 report("getattr " + n, e)
-l 178 179
-182 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
-188 84 print("hasattr", n, hasattr(p, n))
-192 86 for n in ["tag", "count", "raw"]:
-197 87 iv: Any = getattr(pl, n)
-199 88 print("initvar", n, text(iv), hasattr(pl, n))
-207 90 value: Any = 5
-208 91 for n in ["nope", "LIMIT", "bump", "scale"]:
-213 92 try:
-214 93 setattr(p, n, value)
-215 94 print("set", n)
-l 214 216
-217 96 report("setattr " + n, e)
-l 217 218
-221 98 for n in ["name", "size", "nope", "show"]:
-226 99 try:
-227 100 setattr(lab, n, value)
-l 227 229
-230 102 report("frozen " + n, e)
-l 230 231
-235 103 try:
-236 104 reflect.set(lab, "size", 2)
-l 236 238
-239 106 report("reflect.set frozen", e)
-l 239 240
-241 108 try:
-242 109 reflect.set(d, "small", 1e300)
-l 242 243
-245 111 print("reflect.set", type(e).__name__, str(e))
-l 244 250
-251 112 try:
-252 113 reflect.set(d, "hp", "x")
-l 252 254
-256 115 print("reflect.set", type(e).__name__, str(e))
-l 255 261
-262 116 try:
-263 117 reflect.set(d, "owner", lab)
-l 263 265
-267 119 print("reflect.set", type(e).__name__, str(e))
-l 266 272
-273 120 print(d.hp, d.speed, d.small, p.n)
-f 146 275 71 main
+104 58 if isinstance(v, bool):
+106 59 return "bool " + str(v)
+111 60 if isinstance(v, int):
+113 61 return "int " + str(v)
+119 62 if isinstance(v, float):
+121 63 return "float " + str(v)
+126 64 if isinstance(v, str):
+128 65 return "str " + v
+133 66 if v is None:
+134 67 return "None"
+137 68 return "other"
+f 101 138 57 text
+141 71 def main() -> None:
+151 72 p = Packed()
+152 73 d = Drone()
+154 74 lab = Label()
+155 75 pl = Plain()
+158 77 for n in ["n", "nope", "__dict__", "scale"]:
+162 78 try:
+163 79 v: Any = getattr(p, n)
+165 80 print("getattr", n, text(v))
+l 163 167
+168 82 report("getattr " + n, e)
+l 168 169
+172 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
+177 84 print("hasattr", n, hasattr(p, n))
+181 86 for n in ["tag", "count", "raw"]:
+185 87 iv: Any = getattr(pl, n)
+187 88 print("initvar", n, text(iv), hasattr(pl, n))
+194 90 value: Any = 5
+195 91 for n in ["nope", "LIMIT", "bump", "scale"]:
+199 92 try:
+200 93 setattr(p, n, value)
+201 94 print("set", n)
+l 200 202
+203 96 report("setattr " + n, e)
+l 203 204
+207 98 for n in ["name", "size", "nope", "show"]:
+211 99 try:
+212 100 setattr(lab, n, value)
+l 212 213
+214 102 report("frozen " + n, e)
+l 214 215
+219 103 try:
+220 104 reflect.set(lab, "size", 2)
+l 220 221
+222 106 report("reflect.set frozen", e)
+l 222 223
+224 108 try:
+225 109 reflect.set(d, "small", 1e300)
+l 225 226
+228 111 print("reflect.set", type(e).__name__, str(e))
+l 227 232
+233 112 try:
+234 113 reflect.set(d, "hp", "x")
+l 234 235
+237 115 print("reflect.set", type(e).__name__, str(e))
+l 236 241
+242 116 try:
+243 117 reflect.set(d, "owner", lab)
+l 243 244
+246 119 print("reflect.set", type(e).__name__, str(e))
+l 245 250
+251 120 print(d.hp, d.speed, d.small, p.n)
+f 142 253 71 main

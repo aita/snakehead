@@ -123,65 +123,58 @@ import json.encoder;
 
 namespace snk::json {
 
+using py::Iterator, py::fn;
+
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,
 //         separators: Any = None, default: Any = None, sort_keys: bool = False, **kw: Any) -> None:
-void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_ascii,
-        bool check_circular, bool allow_nan, snakehead::Any cls, snakehead::Any indent,
-        snakehead::Any separators, snakehead::Any default_, bool sort_keys,
-        snakehead::dict<snakehead::str, snakehead::Any> kw)
+void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular, bool allow_nan,
+        Any cls, Any indent, Any separators, Any default_, bool sort_keys, dict<str, Any> kw)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_iterencode_1{"iterencode"};
-    static constinit const snakehead::dyn::Site site_iterencode_2{"iterencode"};
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    snakehead::Any iterable = snakehead::dyn::unbound();  SNK_CHECK(130);
-    snakehead::Any chunk = snakehead::dyn::unbound();  SNK_CHECK(130);
-            SNK_ROOTS_IN(snakehead::ctx(), obj, fp, cls, indent, separators, default_, kw, iterable,
-                    chunk, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::Any) _dyn_chunk_188_4,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+    static constinit const py::dyn::Site site_iterencode_1{"iterencode"};
+    static constinit const py::dyn::Site site_iterencode_2{"iterencode"};
+    static constinit const py::dyn::Site site_write_1{"write"};
+    Any iterable = py::dyn::unbound();  SNK_CHECK(130);
+    Any chunk = py::dyn::unbound();  SNK_CHECK(130);
+            SNK_ROOTS_IN(py::ctx(), obj, fp, cls, indent, separators, default_, kw, iterable, chunk,
+                    (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (Iterator<Any>*) generator_1);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
-            snakehead::len(kw) == 0) {
-        iterable = snakehead::dyn::callmethod(site_iterencode_1, ::snk::json::_default_encoder,
-                {obj});  SNK_KEEP(iterable); SNK_CHECK(178);
+            py::len(kw) == 0) {
+        iterable = py::dyn::callmethod(site_iterencode_1, json::_default_encoder, {obj});
+                SNK_KEEP(iterable); SNK_CHECK(178);
     } else {
         if (cls.is_none()) {
-            cls = snakehead::box(&::snk::json::encoder::JSONEncoder::descriptor);  SNK_KEEP(cls);
+            cls = py::box(&json::encoder::JSONEncoder::descriptor);  SNK_KEEP(cls);
         }
         // L182: iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
         //           check_circular=check_circular, allow_nan=allow_nan, indent=indent,
         //           separators=separators,
         //           default=default, sort_keys=sort_keys, **kw).iterencode(obj)
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
-                SNK_KEEP(tmp_1); SNK_CHECK(182);
-        snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*000000001",
-                {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys),
-                snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii),
-                snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular),
-                snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan),
-                snakehead::box(snakehead::str("indent")), indent,
-                snakehead::box(snakehead::str("separators")), separators,
-                snakehead::box(snakehead::str("default")), default_,
-                snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys),
-                snakehead::box(kw)});  SNK_KEEP(tmp_2, kw); SNK_CHECK(182);
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
-                {cls, tmp_1, tmp_2});  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(182);
-        iterable = snakehead::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK(182);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*000000001",
+                {py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
+                py::box(ensure_ascii), py::box(str("check_circular")), py::box(check_circular),
+                py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
+                py::box(str("separators")), separators, py::box(str("default")), default_,
+                py::box(str("sort_keys")), py::box(sort_keys), py::box(kw)});
+                SNK_KEEP(tmp_2, kw); SNK_CHECK(182);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(182);
+        iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
                 SNK_KEEP(iterable); SNK_CHECK(182);
     }
-    snakehead::Any _dyn_chunk_188_4;  SNK_KEEP(_dyn_chunk_188_4);
+    Any _dyn_chunk_188_4;  SNK_KEEP(_dyn_chunk_188_4);
     // L188: for chunk in iterable:
     //           fp.write(chunk)
-    snakehead::Iterator<snakehead::Any>* tmp_4 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {iterable}));
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));
             SNK_CHECK(188);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_chunk_188_4)) {  SNK_KEEP(_dyn_chunk_188_4);
         chunk = _dyn_chunk_188_4;  SNK_KEEP(chunk);
-        snakehead::dyn::callmethod(site_write_1, fp, {chunk});  SNK_CHECK(189);
+        py::dyn::callmethod(site_write_1, fp, {chunk});  SNK_CHECK(189);
     }
             SNK_KEEP(_dyn_chunk_188_4); SNK_CHECK(188);
 }
@@ -229,49 +222,44 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
 // To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
 // ``.default()`` method to serialize additional types), specify it with
 // the ``cls`` kwarg; otherwise ``JSONEncoder`` is used.
-snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool check_circular,
-        bool allow_nan, snakehead::Any cls, snakehead::Any indent, snakehead::Any separators,
-        snakehead::Any default_, bool sort_keys, snakehead::dict<snakehead::str, snakehead::Any> kw)
+str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool allow_nan, Any cls,
+        Any indent, Any separators, Any default_, bool sort_keys, dict<str, Any> kw)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_encode_1{"encode"};
-    static constinit const snakehead::dyn::Site site_encode_2{"encode"};
-            SNK_ROOTS_IN(snakehead::ctx(), obj, cls, indent, separators, default_, kw,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_4);
+    static constinit const py::dyn::Site site_encode_1{"encode"};
+    static constinit const py::dyn::Site site_encode_2{"encode"};
+            SNK_ROOTS_IN(py::ctx(), obj, cls, indent, separators, default_, kw, (Any) tmp_3,
+                    (Any) tmp_4);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
-            snakehead::len(kw) == 0) {
+            py::len(kw) == 0) {
         // L242: return _default_encoder.encode(obj)
-        snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
-                ::snk::json::_default_encoder, {obj});  SNK_CHECK(242);
-        snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);  SNK_CHECK(242);
+        Any tmp_1 = py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
+                SNK_CHECK(242);
+        str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(242);
         return tmp_2;
     }
     if (cls.is_none()) {
-        cls = snakehead::box(&::snk::json::encoder::JSONEncoder::descriptor);  SNK_KEEP(cls);
+        cls = py::box(&json::encoder::JSONEncoder::descriptor);  SNK_KEEP(cls);
     }
     // L245: text: str = cls(
     //           skipkeys=skipkeys, ensure_ascii=ensure_ascii,
     //           check_circular=check_circular, allow_nan=allow_nan, indent=indent,
     //           separators=separators, default=default, sort_keys=sort_keys,
     //           **kw).encode(obj)
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
-            SNK_KEEP(tmp_3); SNK_CHECK(245);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*000000001",
-            {snakehead::box(snakehead::str("skipkeys")), snakehead::box(skipkeys),
-            snakehead::box(snakehead::str("ensure_ascii")), snakehead::box(ensure_ascii),
-            snakehead::box(snakehead::str("check_circular")), snakehead::box(check_circular),
-            snakehead::box(snakehead::str("allow_nan")), snakehead::box(allow_nan),
-            snakehead::box(snakehead::str("indent")), indent,
-            snakehead::box(snakehead::str("separators")), separators,
-            snakehead::box(snakehead::str("default")), default_,
-            snakehead::box(snakehead::str("sort_keys")), snakehead::box(sort_keys),
-            snakehead::box(kw)});  SNK_KEEP(tmp_4, kw); SNK_CHECK(245);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_3); SNK_CHECK(245);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*000000001",
+            {py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
+            py::box(ensure_ascii), py::box(str("check_circular")), py::box(check_circular),
+            py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
+            py::box(str("separators")), separators, py::box(str("default")), default_,
+            py::box(str("sort_keys")), py::box(sort_keys), py::box(kw)});
+            SNK_KEEP(tmp_4, kw); SNK_CHECK(245);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK(245);
-    snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_CHECK(245);
-    snakehead::str text = snakehead::dyn::to_str(tmp_6);  SNK_CHECK(245);
+    Any tmp_6 = py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_CHECK(245);
+    str text = py::dyn::to_str(tmp_6);  SNK_CHECK(245);
     return text;
 }
 
@@ -295,66 +283,47 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
 //
 // To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
 // kwarg; otherwise ``JSONDecoder`` is used.
-snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object_hook,
-        snakehead::Any parse_float, snakehead::Any parse_int, snakehead::Any parse_constant,
-        snakehead::Any object_pairs_hook, snakehead::dict<snakehead::str, snakehead::Any> kw)
+Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
+        Any object_pairs_hook, dict<str, Any> kw)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_read_1{"read"};
-            SNK_ROOTS_IN(snakehead::ctx(), fp, cls, object_hook, parse_float, parse_int,
-                    parse_constant, object_pairs_hook, kw, (snakehead::Any) tmp_1,
-                    (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::Any) tmp_4);
+    static constinit const py::dyn::Site site_read_1{"read"};
+            SNK_ROOTS_IN(py::ctx(), fp, cls, object_hook, parse_float, parse_int, parse_constant,
+                    object_pairs_hook, kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L273: return loads(fp.read(),
     //           cls=cls, object_hook=object_hook,
     //           parse_float=parse_float, parse_int=parse_int,
     //           parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-    snakehead::Any tmp_1 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::loads>,
-            snakehead::fn<snakehead::Any(snakehead::str, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::dict<snakehead::str, snakehead::Any>)>>(::snk::json::loads,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] =
+    Any tmp_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&json::loads>,
+            fn<Any(str, Any, Any, Any, Any, Any, Any, dict<str, Any>)>>(json::loads,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
             {{"s", 0, false}, {"cls", 2, true}, {"object_hook", 2, true}, {"parse_float", 2, true},
             {"parse_int", 2, true}, {"parse_constant", 2, true}, {"object_pairs_hook", 2, true},
-            {"kw", 4, false}}; static constexpr snakehead::dyn::FuncInfo info{"loads", ps, 8};
+            {"kw", 4, false}}; static constexpr py::dyn::FuncInfo info{"loads", ps, 8};
             return &info; }(),
             [](
-            const snakehead::fn<snakehead::Any(snakehead::str, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::dict<snakehead::str,
-            snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a0_ = snakehead::dyn::to_str(a[0]);
-            const auto a1_ = (snakehead::dyn::missing(a[1])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]);
-            const auto a2_ = (snakehead::dyn::missing(a[2])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]);
-            const auto a3_ = (snakehead::dyn::missing(a[3])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]);
-            const auto a4_ = (snakehead::dyn::missing(a[4])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]);
-            const auto a5_ = (snakehead::dyn::missing(a[5])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]);
-            const auto a6_ = (snakehead::dyn::missing(a[6])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]);
-            const auto a7_ = snakehead::dyn::to_dict(a[7]);
-            if (snakehead::raised()) return snakehead::Any();
+            const fn<Any(str, Any, Any, Any, Any, Any, Any,
+            dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(Any()) : a[4]);
+            const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]);
+            const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Any>(Any()) : a[6]);
+            const auto a7_ = py::dyn::to_dict(a[7]); if (py::raised()) return Any();
             return f(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_); });  SNK_KEEP(tmp_1); SNK_CHECK(273);
-    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_read_1, fp, {});
-            SNK_KEEP(tmp_2); SNK_CHECK(273);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*0", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK(273);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*0000001",
-            {snakehead::box(snakehead::str("cls")), cls,
-            snakehead::box(snakehead::str("object_hook")), object_hook,
-            snakehead::box(snakehead::str("parse_float")), parse_float,
-            snakehead::box(snakehead::str("parse_int")), parse_int,
-            snakehead::box(snakehead::str("parse_constant")), parse_constant,
-            snakehead::box(snakehead::str("object_pairs_hook")), object_pairs_hook,
-            snakehead::box(kw)});  SNK_KEEP(tmp_4, kw); SNK_CHECK(273);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});
-            SNK_CHECK(273);
+    Any tmp_2 = py::dyn::callmethod(site_read_1, fp, {});  SNK_KEEP(tmp_2); SNK_CHECK(273);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*0", {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK(273);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*0000001",
+            {py::box(str("cls")), cls, py::box(str("object_hook")), object_hook,
+            py::box(str("parse_float")), parse_float, py::box(str("parse_int")), parse_int,
+            py::box(str("parse_constant")), parse_constant, py::box(str("object_pairs_hook")),
+            object_pairs_hook, py::box(kw)});  SNK_KEEP(tmp_4, kw); SNK_CHECK(273);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});  SNK_CHECK(273);
     return tmp_5;
 }
 
@@ -393,35 +362,33 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
 //
 // To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
 // kwarg; otherwise ``JSONDecoder`` is used.
-snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object_hook,
-        snakehead::Any parse_float, snakehead::Any parse_int, snakehead::Any parse_constant,
-        snakehead::Any object_pairs_hook, snakehead::dict<snakehead::str, snakehead::Any> kw)
+Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
+        Any object_pairs_hook, dict<str, Any> kw)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
-    static constinit const snakehead::dyn::Site site_decode_2{"decode"};
-            SNK_ROOTS_IN(snakehead::ctx(), s, cls, object_hook, parse_float, parse_int,
-                    parse_constant, object_pairs_hook, kw, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_4);
+    static constinit const py::dyn::Site site_decode_1{"decode"};
+    static constinit const py::dyn::Site site_decode_2{"decode"};
+            SNK_ROOTS_IN(py::ctx(), s, cls, object_hook, parse_float, parse_int, parse_constant,
+                    object_pairs_hook, kw, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     if (s.startswith("﻿")) {
         // L315: raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
         //                             s, 0)
-        ::snk::json::decoder::JSONDecodeError* jsondecodeerror_1 =
-                snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecodeError>(),
+        json::decoder::JSONDecodeError* jsondecodeerror_1 =
+                py::init_rooted(py::make<json::decoder::JSONDecodeError>(),
                 "Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0);  SNK_CHECK(315);
         SNK_RAISE(jsondecodeerror_1, 315);
     }
 
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() &&
-            parse_constant.is_none() && object_pairs_hook.is_none() && snakehead::len(kw) == 0) {
+            parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
-        snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1,
-                ::snk::json::_default_decoder, {snakehead::box(s)});  SNK_KEEP(s); SNK_CHECK(321);
+        Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
+                SNK_KEEP(s); SNK_CHECK(321);
         return tmp_1;
     }
     if (cls.is_none()) {
-        cls = snakehead::box(&::snk::json::decoder::JSONDecoder::descriptor);  SNK_KEEP(cls);
+        cls = py::box(&json::decoder::JSONDecoder::descriptor);  SNK_KEEP(cls);
     }
     if (!object_hook.is_none()) {
         kw.set("object_hook", object_hook);
@@ -439,13 +406,12 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
         kw.set("parse_constant", parse_constant);
     }
     // L334: return cls(**kw).decode(s)
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
-            SNK_KEEP(tmp_2); SNK_CHECK(334);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1",
-            {snakehead::box(kw)});  SNK_KEEP(tmp_3, kw); SNK_CHECK(334);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(334);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kw)});
+            SNK_KEEP(tmp_3, kw); SNK_CHECK(334);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(334);
-    snakehead::Any tmp_5 = snakehead::dyn::callmethod(site_decode_2, tmp_4, {snakehead::box(s)});
+    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});
             SNK_KEEP(s); SNK_CHECK(334);
     return tmp_5;
 }
@@ -454,57 +420,53 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), (::snk::json::encoder::JSONEncoder*) jsonencoder_1,
-            (::snk::json::decoder::JSONDecoder*) jsondecoder_1);
+    SNK_ROOTS_IN(py::ctx(), (json::encoder::JSONEncoder*) jsonencoder_1,
+            (json::decoder::JSONDecoder*) jsondecoder_1);
 
-    ::snk::json::decoder::snk_h_init();  SNK_CHECK(112);
-    ::snk::json::encoder::snk_h_init();
-    ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    json::decoder::snk_h_init();  SNK_CHECK(112);
+    json::encoder::snk_h_init();
+    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(Any());
+    json::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(Any());
+    json::_default_encoder = py::stored_global<Any>(Any());
+    json::_default_decoder = py::stored_global<Any>(Any());
 
-    ::snk::json::snk_u_ZuZuversion_Zu =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("2.0.9")));
+    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::box(str("2.0.9")));
 
-    ::snk::json::snk_u_ZuZuauthor_Zu =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::str("Bob Ippolito <bob@redivi.com>")));
+    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(
+            py::box(str("Bob Ippolito <bob@redivi.com>")));
 
     // L123: _default_encoder = JSONEncoder()
-    ::snk::json::encoder::JSONEncoder* jsonencoder_1 =
-            snakehead::init_rooted(snakehead::make<::snk::json::encoder::JSONEncoder>(), false,
-            true, true, true, false, snakehead::Any(), snakehead::Any(), snakehead::Any());
-            SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
-    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(jsonencoder_1));  SNK_KEEP(jsonencoder_1); SNK_DROP(jsonencoder_1);
+    json::encoder::JSONEncoder* jsonencoder_1 =
+            py::init_rooted(py::make<json::encoder::JSONEncoder>(), false, true, true, true, false,
+            Any(), Any(), Any());  SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
+    json::_default_encoder = py::stored_global<Any>(py::box(jsonencoder_1));
+            SNK_KEEP(jsonencoder_1); SNK_DROP(jsonencoder_1);
     // L124: _default_decoder = JSONDecoder()
-    ::snk::json::decoder::JSONDecoder* jsondecoder_1 =
-            snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecoder>(),
-            snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(), true,
-            snakehead::Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
-    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(jsondecoder_1));  SNK_KEEP(jsondecoder_1);
+    json::decoder::JSONDecoder* jsondecoder_1 =
+            py::init_rooted(py::make<json::decoder::JSONDecoder>(), Any(), Any(), Any(), Any(),
+            true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
+    json::_default_decoder = py::stored_global<Any>(py::box(jsondecoder_1));
+            SNK_KEEP(jsondecoder_1);
 }
 
 // The module's initialisation (../../stdlib/json/__init__.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

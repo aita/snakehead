@@ -16,34 +16,37 @@ import snakehead;
 
 namespace snk::bound_method_of_field {
 
+using py::Iterator, py::str;
+
+constexpr const char* snk_file_ = "bound_method_of_field.py";
+
 // L9: def __init__(self, limit: int) -> None:
-SNK_SMALL void Inner::init_(snakehead::Int limit)
+SNK_SMALL void Inner::init_(Int limit)
 {
     SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, limit);
 
-    seen = snakehead::stored<snakehead::dict<snakehead::Int, bool>>(this,
-            snakehead::dict<snakehead::Int, bool>());  SNK_GC();
-    this->limit = snakehead::stored<snakehead::Int>(this, limit);
+    this->seen = py::stored<dict<Int, bool>>(this, dict<Int, bool>());  SNK_GC();
+    this->limit = py::stored<Int>(this, limit);
 }
 
 // L13: def ask(self, n: int) -> bool:
-bool Inner::ask(snakehead::Int n)
+bool Inner::ask(Int n)
 {
     SNK_DEF("ask", 13, bool);  SNK_ROOTS(this, n);
 
-    if (seen.contains(n)) {  SNK_KEEP(n);
+    if (this->seen.contains(n)) {  SNK_KEEP(n);
         return false;
     } else {  SNK_KEEP(n);
     }
             SNK_GC();
-    seen.set(n, true);
-    return n > limit;
+    this->seen.set(n, true);
+    return n > this->limit;
 }
 
 // L21: def ask(self, n: int) -> bool:
-SNK_SMALL bool Quiet::ask(snakehead::Int n)
+SNK_SMALL bool Quiet::ask(Int n)
 {
-    return n <= limit;
+    return n <= this->limit;
 }
 
 // L26: def __init__(self, inner: Inner) -> None:
@@ -53,32 +56,29 @@ SNK_SMALL void Outer::init_(Inner* inner)
 }
 
 // L29: def count(self, xs: list[int]) -> int:
-snakehead::Int Outer::count(snakehead::list<snakehead::Int> xs)
+Int Outer::count(list<Int> xs)
 {
-    SNK_DEF("count", 29, snakehead::Int);
-    SNK_ROOTS(this, xs, (snakehead::fn<bool(snakehead::Int)>) ask,
-            (snakehead::Int) snk_h_v_x_31_19);
+    SNK_DEF("count", 29, Int);  SNK_ROOTS(this, xs, (fn<bool(Int)>) ask, (Int) x);
 
-    snakehead::fn<bool(snakehead::Int)> ask = snakehead::bind_method(inner, &Inner::ask);
-            SNK_KEEP(ask); SNK_GC();
+    fn<bool(Int)> ask = py::bind_method(this->inner, &Inner::ask);  SNK_KEEP(ask); SNK_GC();
     // L31: return len([x for x in xs if ask(x)])
-    std::int64_t snk_h_len_of_comp_31_19 = 0;
-    for (snakehead::Int snk_h_v_x_31_19 : xs) {  SNK_KEEP(snk_h_v_x_31_19); SNK_GC_POLL(31);
+    std::int64_t len_of_comp = 0;
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(31);
         // L31: [x for x in xs if ask(x)])
-        bool result_1 = ask(snk_h_v_x_31_19);  SNK_KEEP(snk_h_v_x_31_19); SNK_CHECK(31);
+        bool result_1 = ask(x);  SNK_KEEP(x); SNK_CHECK(31);
         if (result_1) {
-            snk_h_len_of_comp_31_19 += 1;
+            len_of_comp += 1;
         }
     }
-    return snakehead::small(snk_h_len_of_comp_31_19);
+    return py::small(len_of_comp);
 }
 
 // L33: def test(self) -> Callable[[int], bool]:
-SNK_SMALL snakehead::fn<bool(snakehead::Int)> Outer::test()
+SNK_SMALL fn<bool(Int)> Outer::test()
 {
-    SNK_DEF("test", 33, snakehead::fn<bool(snakehead::Int)>);  SNK_ROOTS(this);
+    SNK_DEF("test", 33, fn<bool(Int)>);  SNK_ROOTS(this);
 
-    return snakehead::bind_method(inner, &Inner::ask);
+    return py::bind_method(this->inner, &Inner::ask);
 }
 
 // L38: def __init__(self, outer: Outer) -> None:
@@ -91,16 +91,14 @@ SNK_SMALL void Around::init_(Outer* outer)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((snakehead::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Inner*) inner, (Around*) around,
-            (snakehead::fn<bool(snakehead::Int)>) ask, (snakehead::fn<bool(snakehead::Int)>) test_1,
-            (Inner*) inner_3, (Quiet*) quiet_2, (snakehead::list<Inner*>) inners, (Inner*) inner_4,
-            (snakehead::dict<snakehead::str, Inner*>) named,
-            (snakehead::fn<bool(snakehead::Int)>) tmp_1, (Inner*) item_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::list<bool>) snk_h_comp_53_40,
-            (snakehead::Iterator<bool>*) tmp_2, (snakehead::Iterator<bool>*) generator_1);
+    SNK_ROOTS((py::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
+            (py::shadow::ErasedWide) held, (Inner*) inner, (Around*) around, (fn<bool(Int)>) ask,
+            (fn<bool(Int)>) test_1, (Inner*) inner_3, (Quiet*) quiet_2, (list<Inner*>) inners,
+            (Inner*) inner_4, (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
+            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (Iterator<bool>*) tmp_2,
+            (Iterator<bool>*) generator_1);
 
-    snakehead::stack<Around> around_obj;  SNK_KEEP(around_obj);
+    py::stack<Around> around_obj;  SNK_KEEP(around_obj);
     // L43: for inner in (Inner(2), Quiet(2)):
     //          around = Around(Outer(inner))
     //          print(around.outer.count([1, 3, 4, 3]))
@@ -108,72 +106,60 @@ void main()
     //          # the object is read when the value is made
     //          around.outer.inner = Inner(100)
     //          print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-    Inner* inner_1 = snakehead::init_rooted(snakehead::make<Inner>(), 2);
-            SNK_KEEP(inner_1); SNK_CHECK_GC(43);
-    Quiet* quiet_1 = snakehead::init_rooted(snakehead::make<Quiet>(), 2);
-            SNK_KEEP(quiet_1); SNK_CHECK_GC(43);
+    Inner* inner_1 = py::init_rooted(py::make<Inner>(), 2);  SNK_KEEP(inner_1); SNK_CHECK_GC(43);
+    Quiet* quiet_1 = py::init_rooted(py::make<Quiet>(), 2);  SNK_KEEP(quiet_1); SNK_CHECK_GC(43);
     {
-        auto&& snk_held_1 = snakehead::list<Inner*>{inner_1, quiet_1};  SNK_KEEP(snk_held_1);
-        for (Inner* inner : snk_held_1) {  SNK_KEEP(inner); SNK_GC_POLL(43);
-            Around* around = snakehead::init(around_obj.make(),
-                    snakehead::init(snakehead::make<Outer>(), inner));  SNK_KEEP(around);
+        auto&& held = list<Inner*>{inner_1, quiet_1};  SNK_KEEP(held);
+        for (Inner* inner : held) {  SNK_KEEP(inner); SNK_GC_POLL(43);
+            Around* around = py::init(around_obj.make(), py::init(py::make<Outer>(), inner));
+                    SNK_KEEP(around);
             // L45: print(around.outer.count([1, 3, 4, 3]))
-            snakehead::Int count_1 = around->outer->count(
-                    snakehead::list<snakehead::Int>{1, 3, 4, 3});  SNK_CHECK(45);
-            snakehead::print(count_1);  SNK_CHECK(45);
-            snakehead::fn<bool(snakehead::Int)> ask =
-                    snakehead::bind_method(around->outer->inner, &Inner::ask);  SNK_KEEP(ask);
+            Int count_1 = around->outer->count(list<Int>{1, 3, 4, 3});  SNK_CHECK(45);
+            py::print(count_1);  SNK_CHECK(45);
+            fn<bool(Int)> ask = py::bind_method(around->outer->inner, &Inner::ask);  SNK_KEEP(ask);
             // L48: around.outer.inner = Inner(100)
-            Inner* inner_2 = snakehead::init_rooted(snakehead::make<Inner>(), 100);  SNK_CHECK(48);
+            Inner* inner_2 = py::init_rooted(py::make<Inner>(), 100);  SNK_CHECK(48);
             around->outer->inner = inner_2;
             // L49: print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-            bool result_1 = ask(snakehead::Int(9));  SNK_DROP(ask); SNK_CHECK(49);
-            snakehead::fn<bool(snakehead::Int)> test_1 = around->outer->test();
-                    SNK_KEEP(test_1); SNK_CHECK(49);
-            bool result_2 = test_1(snakehead::Int(9));  SNK_DROP(test_1); SNK_CHECK(49);
+            bool result_1 = ask(Int(9));  SNK_DROP(ask); SNK_CHECK(49);
+            fn<bool(Int)> test_1 = around->outer->test();  SNK_KEEP(test_1); SNK_CHECK(49);
+            bool result_2 = test_1(Int(9));  SNK_DROP(test_1); SNK_CHECK(49);
             bool ask_1 = around->outer->inner->ask(101);  SNK_DROP(around); SNK_CHECK(49);
-            snakehead::print(result_1, result_2, ask_1);
+            py::print(result_1, result_2, ask_1);
         }
     }
     // L50: inners = [Inner(0), Quiet(0)]
-    Inner* inner_3 = snakehead::init_rooted(snakehead::make<Inner>(), 0);
-            SNK_KEEP(inner_3); SNK_CHECK_GC(50);
-    Quiet* quiet_2 = snakehead::init_rooted(snakehead::make<Quiet>(), 0);
-            SNK_KEEP(quiet_2); SNK_CHECK_GC(50);
-    snakehead::list<Inner*> inners{inner_3, quiet_2};  SNK_KEEP(inners); SNK_DROP(inner_3, quiet_2);
+    Inner* inner_3 = py::init_rooted(py::make<Inner>(), 0);  SNK_KEEP(inner_3); SNK_CHECK_GC(50);
+    Quiet* quiet_2 = py::init_rooted(py::make<Quiet>(), 0);  SNK_KEEP(quiet_2); SNK_CHECK_GC(50);
+    list<Inner*> inners{inner_3, quiet_2};  SNK_KEEP(inners); SNK_DROP(inner_3, quiet_2);
     // L51: named = {"a": Inner(1)}
-    Inner* inner_4 = snakehead::init_rooted(snakehead::make<Inner>(), 1);
-            SNK_KEEP(inner_4); SNK_CHECK_GC(51);
-    snakehead::dict<snakehead::str, Inner*> named =
-            snakehead::dict<snakehead::str, Inner*>{{"a", inner_4}};
+    Inner* inner_4 = py::init_rooted(py::make<Inner>(), 1);  SNK_KEEP(inner_4); SNK_CHECK_GC(51);
+    dict<str, Inner*> named = dict<str, Inner*>{{"a", inner_4}};
             SNK_KEEP(named); SNK_DROP(inner_4);
     // L52: of_item, of_value = inners[1].ask, named["a"].ask
-    snakehead::fn<bool(snakehead::Int)> tmp_1 =
-            snakehead::bind_method(inners.unchecked(1), &Inner::ask);  SNK_KEEP(tmp_1); SNK_GC();
+    fn<bool(Int)> tmp_1 = py::bind_method(inners.unchecked(1), &Inner::ask);
+            SNK_KEEP(tmp_1); SNK_GC();
     Inner* item_1 = nullptr;
     SNK_REQUIRE(named.item("a", item_1), 52);  SNK_KEEP(item_1); SNK_DROP(named);
-    auto snk_held_2 =
-            std::pair<snakehead::fn<bool(snakehead::Int)>, snakehead::fn<bool(snakehead::Int)>>{
-            tmp_1, snakehead::bind_method(item_1, &Inner::ask)};
-            SNK_KEEP(snk_held_2, item_1); SNK_DROP(item_1, tmp_1); SNK_GC();
-    auto& [of_item, of_value] = snk_held_2;
+    auto held_2 = std::pair<fn<bool(Int)>, fn<bool(Int)>>{tmp_1,
+            py::bind_method(item_1, &Inner::ask)};
+            SNK_KEEP(held_2, item_1); SNK_DROP(item_1, tmp_1); SNK_GC();
+    auto& [of_item, of_value] = held_2;
     // L53: print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-    bool result_3 = of_item(snakehead::Int(5));  SNK_CHECK_GC(53);
-    bool result_4 = of_value(snakehead::Int(5));  SNK_CHECK_GC(53);
-    snakehead::list<bool> snk_h_comp_53_40;  SNK_KEEP(snk_h_comp_53_40);
-    bool snk_h_elt_53_40;
+    bool result_3 = of_item(Int(5));  SNK_CHECK_GC(53);
+    bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
+    list<bool> comp;  SNK_KEEP(comp);
+    bool elt;
     // L53: map(inners[0].ask, [0, 1, 1])))
-    snakehead::Iterator<bool>* tmp_2 =
-            snakehead::map_iter(snakehead::bind_method(inners.unchecked(0), &Inner::ask),
-            snakehead::iter_list(snakehead::list<snakehead::Int>{0, 1, 1}));
+    Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
+            py::iter_list(list<Int>{0, 1, 1}));
             SNK_KEEP(tmp_2); SNK_DROP(inners); SNK_CHECK_GC(53);
-    snakehead::Iterator<bool>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(snk_h_elt_53_40)) {  SNK_GC_POLL(53);
-        snk_h_comp_53_40.append(snk_h_elt_53_40);
+    Iterator<bool>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    while (generator_1->next(elt)) {  SNK_GC_POLL(53);
+        comp.append(elt);
     }
             SNK_DROP(generator_1); SNK_CHECK(53);
-    snakehead::print(result_3, result_4, snk_h_comp_53_40);
-            SNK_KEEP(snk_h_comp_53_40); SNK_DROP(snk_h_comp_53_40); SNK_GC();
+    py::print(result_3, result_4, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
 }
 
 // bound_method_of_field.py's top, which the initialisation runs.
@@ -181,21 +167,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::bound_method_of_field::main();  SNK_CHECK_GC(56);
+    bound_method_of_field::main();  SNK_CHECK_GC(56);
 }
 
 // The module's initialisation (bound_method_of_field.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -204,40 +190,40 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bound_method_of_field::snk_h_init();  SNK_CHECK(56);
+    bound_method_of_field::snk_h_init();  SNK_CHECK(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Inner::trace_fields(snakehead::Tracer& t) const
+void Inner::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->seen);
-    snakehead::trace(t, this->limit);
+    py::trace(t, this->seen);
+    py::trace(t, this->limit);
 }
 
 SNK_CLASS_TABLES(Inner, "Inner", "__main__");
 
-void Quiet::trace_fields(snakehead::Tracer& t) const
+void Quiet::trace_fields(py::Tracer& t) const
 {
     Inner::trace_fields(t);
 }
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>,
-        Inner::gc_type.finalize, false, 0, &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", &Inner::descriptor, &Quiet::gc_type,
-        "__main__", snakehead::type_id("__main__", "Quiet"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Quiet>, 1, snakehead::ancestors<Inner>};
+const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Inner::gc_type.finalize,
+        false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", &Inner::descriptor, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 1,
+        py::ancestors<Inner>};
 
-void Outer::trace_fields(snakehead::Tracer& t) const
+void Outer::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->inner);
+    py::trace(t, this->inner);
 }
 
 SNK_CLASS_TABLES(Outer, "Outer", "__main__");
 
-void Around::trace_fields(snakehead::Tracer& t) const
+void Around::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->outer);
+    py::trace(t, this->outer);
 }
 
 SNK_CLASS_TABLES(Around, "Around", "__main__");

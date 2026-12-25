@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file dynamic_exception_in_args.cppm dynamic_exception_in_args.py
-21 2 class L(Exception):
-g 51
-52 2 class L(Exception):
-g 54
-55 2 class L(Exception):
+26 2 class L(Exception):
+g 56
+57 2 class L(Exception):
+g 59
+60 2 class L(Exception):
 file dynamic_exception_in_args.impl.cpp dynamic_exception_in_args.py
-19 3 def __str__(self):
-21 4 return "loud"
-25 6 def __repr__(self):
-27 7 return "L!"
-31 10 def f(x):
-39 11 try:
-41 12 raise ValueError(x)
-l 40 42
-44 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
-l 43 68
-f 32 69 10 f
-72 17 f(L("a"))
-81 18 f([L("a"), 1])
-85 19 f((L("a"), 1))
-89 20 f(KeyError(L("b")))
-94 21 print(L("c"), [L("c")], repr(L("c")))
-f 73 108 1 <module>
-112 17 f(L("a"))
+23 3 def __str__(self):
+25 4 return "loud"
+29 6 def __repr__(self):
+31 7 return "L!"
+35 10 def f(x):
+41 11 try:
+43 12 raise ValueError(x)
+l 42 44
+46 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
+l 45 59
+f 36 60 10 f
+63 17 f(L("a"))
+69 18 f([L("a"), 1])
+72 19 f((L("a"), 1))
+75 20 f(KeyError(L("b")))
+79 21 print(L("c"), [L("c")], repr(L("c")))
+f 64 87 1 <module>
+91 17 f(L("a"))

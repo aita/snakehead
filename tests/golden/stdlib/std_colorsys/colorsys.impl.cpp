@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::colorsys {
 
+using py::AssertionError, py::Int;
+
 // L45: def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]:
 SNK_SMALL std::tuple<double, double, double> rgb_to_yiq(double r, double g, double b)
 {
@@ -81,8 +83,8 @@ std::tuple<double, double, double> rgb_to_hls(double r, double g, double b)
 {
     SNK_LIB_FRAME(std::tuple<double, double, double>);
 
-    double maxc = snakehead::max_of<double>(snakehead::max_of<double>(r, g), b);
-    double minc = snakehead::min_of<double>(snakehead::min_of<double>(r, g), b);
+    double maxc = py::max_of<double>(py::max_of<double>(r, g), b);
+    double minc = py::min_of<double>(py::min_of<double>(r, g), b);
     double sumc = maxc + minc;
     double rangec = maxc - minc;
     double l = sumc / 2.0;
@@ -93,25 +95,25 @@ std::tuple<double, double, double> rgb_to_hls(double r, double g, double b)
     if (l <= 0.5) {
         // L89: s = rangec / sumc
         double div_1{};
-        SNK_REQUIRE(snakehead::div(rangec, sumc, div_1), 89);
+        SNK_REQUIRE(py::div(rangec, sumc, div_1), 89);
         s = div_1;
     } else {
         // L91: s = rangec / (2.0-maxc-minc)  # Not always 2.0-sumc: gh-106498.
         double div_2{};
-        SNK_REQUIRE(snakehead::div(rangec, 2.0 - maxc - minc, div_2), 91);
+        SNK_REQUIRE(py::div(rangec, 2.0 - maxc - minc, div_2), 91);
         s = div_2;
     }
     // L92: rc = (maxc-r) / rangec
     double div_3{};
-    SNK_REQUIRE(snakehead::div(maxc - r, rangec, div_3), 92);
+    SNK_REQUIRE(py::div(maxc - r, rangec, div_3), 92);
     double rc = div_3;
     // L93: gc = (maxc-g) / rangec
     double div_4{};
-    SNK_REQUIRE(snakehead::div(maxc - g, rangec, div_4), 93);
+    SNK_REQUIRE(py::div(maxc - g, rangec, div_4), 93);
     double gc = div_4;
     // L94: bc = (maxc-b) / rangec
     double div_5{};
-    SNK_REQUIRE(snakehead::div(maxc - b, rangec, div_5), 94);
+    SNK_REQUIRE(py::div(maxc - b, rangec, div_5), 94);
     double bc = div_5;
     double h;
     if (r == maxc) {
@@ -121,7 +123,7 @@ std::tuple<double, double, double> rgb_to_hls(double r, double g, double b)
     } else {
         h = 4.0 + gc - rc;
     }
-    h = snakehead::mod(h / 6.0, 1.0);
+    h = py::mod(h / 6.0, 1.0);
     return {h, l, s};
 }
 
@@ -138,8 +140,8 @@ std::tuple<double, double, double> hls_to_rgb(double h, double l, double s)
         m2 = l + s - l * s;
     }
     double m1 = 2.0 * l - m2;
-    return {::snk::colorsys::_v(m1, m2, h + ONE_THIRD), ::snk::colorsys::_v(m1, m2, h),
-            ::snk::colorsys::_v(m1, m2, h - ONE_THIRD)};
+    return {colorsys::_v(m1, m2, h + ONE_THIRD), colorsys::_v(m1, m2, h),
+            colorsys::_v(m1, m2, h - ONE_THIRD)};
 }
 
 }  // namespace snk::colorsys
@@ -149,7 +151,7 @@ namespace snk::colorsys {
 // L114: def _v(m1: float, m2: float, hue: float) -> float:
 SNK_SMALL double _v(double m1, double m2, double hue)
 {
-    hue = snakehead::mod(hue, 1.0);
+    hue = py::mod(hue, 1.0);
     if (hue < ONE_SIXTH) {
         return m1 + (m2 - m1) * hue * 6.0;
     }
@@ -171,8 +173,8 @@ std::tuple<double, double, double> rgb_to_hsv(double r, double g, double b)
 {
     SNK_LIB_FRAME(std::tuple<double, double, double>);
 
-    double maxc = snakehead::max_of<double>(snakehead::max_of<double>(r, g), b);
-    double minc = snakehead::min_of<double>(snakehead::min_of<double>(r, g), b);
+    double maxc = py::max_of<double>(py::max_of<double>(r, g), b);
+    double minc = py::min_of<double>(py::min_of<double>(r, g), b);
     double rangec = maxc - minc;
     double v = maxc;
     if (minc == maxc) {
@@ -180,19 +182,19 @@ std::tuple<double, double, double> rgb_to_hsv(double r, double g, double b)
     }
     // L137: s = rangec / maxc
     double div_1{};
-    SNK_REQUIRE(snakehead::div(rangec, maxc, div_1), 137);
+    SNK_REQUIRE(py::div(rangec, maxc, div_1), 137);
     double s = div_1;
     // L138: rc = (maxc-r) / rangec
     double div_2{};
-    SNK_REQUIRE(snakehead::div(maxc - r, rangec, div_2), 138);
+    SNK_REQUIRE(py::div(maxc - r, rangec, div_2), 138);
     double rc = div_2;
     // L139: gc = (maxc-g) / rangec
     double div_3{};
-    SNK_REQUIRE(snakehead::div(maxc - g, rangec, div_3), 139);
+    SNK_REQUIRE(py::div(maxc - g, rangec, div_3), 139);
     double gc = div_3;
     // L140: bc = (maxc-b) / rangec
     double div_4{};
-    SNK_REQUIRE(snakehead::div(maxc - b, rangec, div_4), 140);
+    SNK_REQUIRE(py::div(maxc - b, rangec, div_4), 140);
     double bc = div_4;
     double h;
     if (r == maxc) {
@@ -202,7 +204,7 @@ std::tuple<double, double, double> rgb_to_hsv(double r, double g, double b)
     } else {
         h = 4.0 + gc - rc;
     }
-    h = snakehead::mod(h / 6.0, 1.0);
+    h = py::mod(h / 6.0, 1.0);
     return {h, s, v};
 }
 
@@ -214,10 +216,10 @@ std::tuple<double, double, double> hsv_to_rgb(double h, double s, double v)
     if (s == 0.0) {
         return {v, v, v};
     }
-    snakehead::Int i = snakehead::to_int(h * 6.0);  SNK_CHECK(153);
+    Int i = py::to_int(h * 6.0);  SNK_CHECK(153);
     // L154: f = (h*6.0) - i
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(i, value_1), 154);
+    SNK_REQUIRE(py::to_float(i, value_1), 154);
     double f = h * 6.0 - value_1;
     double p = v * (1.0 - s);
     double q = v * (1.0 - s * f);
@@ -242,7 +244,7 @@ std::tuple<double, double, double> hsv_to_rgb(double h, double s, double v)
         return {v, p, q};
     }
     // L171: raise AssertionError  # (i % 6 is one of the above)
-    SNK_RAISE(snakehead::exception_with<snakehead::AssertionError>(), 171);
+    SNK_RAISE(py::exception_with<AssertionError>(), 171);
 }
 
 }  // namespace snk::colorsys

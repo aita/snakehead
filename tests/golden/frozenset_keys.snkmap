@@ -3,10 +3,10 @@ file frozenset_keys.cppm frozenset_keys.py
 0 15 main()
 file frozenset_keys.impl.cpp frozenset_keys.py
 0 15 main()
-22 6 def main() -> None:
-35 7 a = frozenset([((1, 2), 3), ((0, 1), 2)])
-42 8 b = frozenset([((0, 1), 2), ((1, 2), 3)])
-49 9 print(a == b, [a] == [b], {a: 1} == {b: 1}, len(a))
-61 10 keys = {i32(3): "x", i32(-1): "y"}
-65 11 print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
-f 23 75 6 main
+26 6 def main() -> None:
+33 7 a = frozenset([((1, 2), 3), ((0, 1), 2)])
+38 8 b = frozenset([((0, 1), 2), ((1, 2), 3)])
+43 9 print(a == b, [a] == [b], {a: 1} == {b: 1}, len(a))
+48 10 keys = {i32(3): "x", i32(-1): "y"}
+51 11 print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
+f 27 59 6 main

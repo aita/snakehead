@@ -16,19 +16,24 @@ export module value_aug_operator;
 
 import snakehead;
 
-export namespace snk::value_aug_operator {
+namespace snk::value_aug_operator {
 
-inline constexpr const char* snk_file_ = "value_aug_operator.py";
+namespace py = snakehead;
+using py::Object, py::str;
+
+}  // namespace snk::value_aug_operator
+
+export namespace snk::value_aug_operator {
 
 // L8: @dataclass(frozen=True)
 // L9: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // L13: def __add__(self, o: "Vec") -> "Vec":
     SNK_SMALL Vec operator+(const Vec& o) const;
@@ -39,13 +44,13 @@ struct Vec {
     // L19: def __mul__(self, k: float) -> "Vec":
     SNK_SMALL Vec operator*(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Body:
-struct Body : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Body : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Vec pos{};
     Vec vel{};
 
@@ -55,7 +60,7 @@ struct Body : snakehead::Object {
     // L28: def step(self) -> None:
     void step();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def main() -> None:

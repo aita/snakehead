@@ -19,31 +19,36 @@ export module threads_first_start_repr;
 import snakehead;
 import threading;
 
-export namespace snk::threads_first_start_repr {
+namespace snk::threads_first_start_repr {
 
-inline constexpr const char* snk_file_ = "threads_first_start_repr.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_first_start_repr
+
+export namespace snk::threads_first_start_repr {
 
 void start();
 
 // L26: class W:
-struct W : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct W : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L27: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L30: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> TABLE = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<bool> STOP = snakehead::list<bool>::of_object(nullptr);
-inline snakehead::list<::snk::threading::Thread*> STARTED =
-        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline list<Int> TABLE = list<Int>::of_object(nullptr);
+inline list<bool> STOP = list<bool>::of_object(nullptr);
+inline list<::snk::threading::Thread*> STARTED =
+        list<::snk::threading::Thread*>::of_object(nullptr);
 
 // L12: def grow() -> None:
 void grow();
@@ -52,17 +57,17 @@ void grow();
 SNK_SMALL void start();
 
 // L35: def work(ws: list[W]) -> int:
-snakehead::Int work(snakehead::list<W*> ws);
+Int work(list<W*> ws);
 
 // L47: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TABLE);
-    snakehead::trace(snk_h_tracer, STOP);
-    snakehead::trace(snk_h_tracer, STARTED);
+    py::trace(tracer, TABLE);
+    py::trace(tracer, STOP);
+    py::trace(tracer, STARTED);
 }
 
 // threads_first_start_repr.py's top, which the initialisation runs.

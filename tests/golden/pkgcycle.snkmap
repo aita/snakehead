@@ -2,46 +2,46 @@ snakehead-sourcemap 1
 file pc.cppm pc/__init__.py
 file pc.impl.cpp pc/__init__.py
 file pc.b.impl.cpp pc/b.py
-20 7 def load() -> int:
-24 8 from pc.a import LIMIT
-42 9 return LIMIT
-f 21 43 7 load
-46 12 def read() -> int:
-51 13 return a.LIMIT
-f 47 60 12 read
-63 2 from pc import a
-69 4 print("b: start")
-71 16 try:
-73 17 print(load())
-l 72 75
-76 19 print("b: ImportError caught")
-l 76 77
-78 20 try:
-80 21 print(read())
+24 7 def load() -> int:
+28 8 from pc.a import LIMIT
+48 9 return LIMIT
+f 25 49 7 load
+52 12 def read() -> int:
+57 13 return a.LIMIT
+f 53 67 12 read
+70 2 from pc import a
+76 4 print("b: start")
+78 16 try:
+80 17 print(load())
 l 79 82
-83 23 print("b: AttributeError caught")
+83 19 print("b: ImportError caught")
 l 83 84
-85 24 print("b: end")
-f 64 86 1 <module>
-90 2 from pc import a
+85 20 try:
+87 21 print(read())
+l 86 89
+90 23 print("b: AttributeError caught")
+l 90 91
+92 24 print("b: end")
+f 71 93 1 <module>
+97 2 from pc import a
 file pc.a.impl.cpp pc/a.py
-21 2 from pc import b
-28 4 LIMIT: int = 7
-31 5 print("a: end", b.load(), b.read())
-f 22 37 1 <module>
-41 2 from pc import b
+23 2 from pc import b
+30 4 LIMIT: int = 7
+33 5 print("a: end", b.load(), b.read())
+f 24 39 1 <module>
+43 2 from pc import b
 file pkgcycle.cppm pkgcycle.py
 0 14 main()
 file pkgcycle.impl.cpp pkgcycle.py
 0 14 main()
-25 9 def main() -> None:
-30 10 print("main", pc.a.LIMIT, b.load(), b.read())
-f 26 34 9 main
-37 5 import pc.a
-42 6 from pc import b
-f 38 43 1 <module>
-47 5 import pc.a
-61 9 def main() -> None:
-66 14 main()
+29 9 def main() -> None:
+34 10 print("main", pc.a.LIMIT, b.load(), b.read())
+f 30 37 9 main
+40 5 import pc.a
+45 6 from pc import b
+f 41 46 1 <module>
+50 5 import pc.a
+64 9 def main() -> None:
+69 14 main()
 file pc.b.cycle_.cppm pc/b.py
 file pc.b.cycle_.cppm pc/a.py

@@ -19,50 +19,51 @@ import snakehead;
 
 namespace snk::dataclass_hash_no_union {
 
+using py::dict;
+
+constexpr const char* snk_file_ = "dataclass_hash_no_union.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int a, snakehead::Int b)
+void P::init_(Int a, Int b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(a=", a, ", b=", b, ")");
+    return py::format("P(a=", a, ", b=", b, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || a == snk_h_other->a && b == snk_h_other->b;
+    return this == other || a == other->a && b == other->b;
 }
 
 // L12: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 12, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::dict<P*, snakehead::Int>) d,
-            (snakehead::Int) item_1);
+    SNK_DEF("main", 12, void);  SNK_ROOTS((py::stack<P>) p_obj, (dict<P*, Int>) d, (Int) item_1);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::dict<P*, snakehead::Int> d =
-            snakehead::dict<P*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<P>(), 1, 2), 3}};  SNK_KEEP(d); SNK_GC();
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    dict<P*, Int> d = dict<P*, Int>{{py::init_rooted(py::make<P>(), 1, 2), 3}};
+            SNK_KEEP(d); SNK_GC();
     // L14: print(P(1, 2) in d, d[P(1, 2)])
-    bool snk_u = d.contains(snakehead::init_rooted(p_obj.make(), 1, 2));  SNK_GC();
-    snakehead::Int item_1{};
-    SNK_REQUIRE(d.item(snakehead::init_rooted(snakehead::make<P>(), 1, 2), item_1), 14);
+    bool snk_u = d.contains(py::init_rooted(p_obj.make(), 1, 2));  SNK_GC();
+    Int item_1{};
+    SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), 1, 2), item_1), 14);
             SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
-    snakehead::print(snk_u, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(14);
+    py::print(snk_u, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(14);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

@@ -7,4 +7,4 @@ class _GeneratorContextManager: heap
   def __enter__() -> T: may raise RecursionError, ValueError, RuntimeError; may allocate
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError; may allocate; escapes value, traceback
   def _finish() -> bool: may raise RecursionError, ValueError, RuntimeError; may allocate
-cpp-interface 1625373d4deda9cd1f3a69127f5d133e
+cpp-interface 431d9b53e99844bc6a74dea7c907d73e

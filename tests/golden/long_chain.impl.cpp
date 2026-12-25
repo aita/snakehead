@@ -17,10 +17,12 @@ import snakehead;
 
 namespace snk::long_chain {
 
+constexpr const char* snk_file_ = "long_chain.py";
+
 // L5: def ints(n: int, m: int) -> int:
-snakehead::Int ints(snakehead::Int n, snakehead::Int m)
+Int ints(Int n, Int m)
 {
-    SNK_DEF("ints", 5, snakehead::Int);
+    SNK_DEF("ints", 5, Int);
 
     // L6: return (
     //         n
@@ -424,231 +426,231 @@ snakehead::Int ints(snakehead::Int n, snakehead::Int m)
     //         + n
     //         + m
     //     )
-    snakehead::Int part_1 = snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(n + m, n), m), n), m), n), m), n), m), n),
+    Int part_1 =
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(py::own::add<1>(n + m, n), m), n), m), n), m), n), m),
+            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
+            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
+            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
+            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
+            n), m), n);
+    Int part_2 =
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(py::own::add<1>(py::own::add<1>(part_1, m), n), m), n),
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
-            m), n);
-    snakehead::Int part_2 = snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(part_1, m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n);
-    snakehead::Int part_3 = snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(part_2, m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n);
-    return snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(part_3, m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m),
-            n), m), n), m), n), m), n), m);
+            m), n), m), n), m), n), m), n);
+    Int part_3 =
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(py::own::add<1>(py::own::add<1>(part_2, m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n);
+    return py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(py::own::add<1>(part_3, m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
+            m), n), m);
 }
 
 // L410: def mixed(n: int) -> int:
-snakehead::Int mixed(snakehead::Int n)
+Int mixed(Int n)
 {
-    SNK_DEF("mixed", 410, snakehead::Int);
+    SNK_DEF("mixed", 410, Int);
 
     // L411: return (
     //           n * 3
@@ -1053,341 +1055,289 @@ snakehead::Int mixed(snakehead::Int n)
     //           - n * 2 * 3
     //           - n
     //       )
-    snakehead::Int part_1 = snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(n * 3, n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3)));
-    snakehead::Int part_2 = snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(snakehead::own::sub<1>(part_1, n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n);
-    snakehead::Int part_3 = snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(part_2, snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1)),
-            snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n), snakehead::Int(1));
-    snakehead::Int part_4 = snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(snakehead::own::add<1>(
-            snakehead::own::sub<1>(snakehead::own::sub<3>(
-            snakehead::own::add<1>(snakehead::own::sub<1>(
-            snakehead::own::sub<3>(part_3, snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3))), n),
-            snakehead::Int(1)), snakehead::own::mul<1>(n * 2, snakehead::Int(3)));
-    return snakehead::own::sub<1>(part_4, n);
+    Int part_1 =
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(py::own::sub<1>(n * 3, n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3)));
+    Int part_2 =
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(py::own::add<1>(py::own::sub<1>(part_1, n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n);
+    Int part_3 =
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(part_2, Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1));
+    Int part_4 =
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(
+            py::own::add<1>(py::own::sub<1>(
+            py::own::sub<3>(py::own::add<1>(
+            py::own::sub<1>(py::own::sub<3>(part_3, py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))),
+            n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n), Int(1)),
+            py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
+            Int(1)), py::own::mul<1>(n * 2, Int(3)));
+    return py::own::sub<1>(part_4, n);
 }
 
 // L816: def floats(x: float) -> float:
@@ -1417,29 +1367,29 @@ double floats(double x)
 }
 
 // L1221: def strs(s: str) -> str:
-snakehead::str strs(snakehead::str s)
+str strs(str s)
 {
-    SNK_DEF("strs", 1221, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("strs", 1221, str);  SNK_ROOTS(s);
 
-    return snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s) + snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s,
-            s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s) +
-            snakehead::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s);
+    return py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s) + py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+            s, s, s, s, s, s, s, s, s, s, s, s, s) +
+            py::format(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s);
 }
 
 // L1626: def main() -> None:
@@ -1448,41 +1398,36 @@ void main()
     SNK_DEF("main", 1626, void);
 
     // L1627: print(ints(1, 2), ints(2**62, -(2**70)), mixed(7), mixed(2**64))
-    snakehead::Int ints_1 = ::snk::long_chain::ints(1, 2);  SNK_CHECK(1627);
-    snakehead::Int ints_2 = ::snk::long_chain::ints(
-            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
+    Int ints_1 = long_chain::ints(1, 2);  SNK_CHECK(1627);
+    Int ints_2 = long_chain::ints(py::int_constant<std::int64_t{4611686018427387904}>(),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(1627);
-    snakehead::Int mixed_1 = ::snk::long_chain::mixed(7);  SNK_CHECK(1627);
-    snakehead::Int mixed_2 = ::snk::long_chain::mixed(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(1627);
+    Int mixed_1 = long_chain::mixed(7);  SNK_CHECK(1627);
+    Int mixed_2 = long_chain::mixed(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(1627);
-            SNK_ROOTS((snakehead::str) strs_1, (snakehead::Int) big, (snakehead::Int) total);
-    snakehead::print(ints_1, ints_2, mixed_1, mixed_2);  SNK_CHECK_GC(1627);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(1627);
+            SNK_ROOTS((str) strs_1, (Int) big, (Int) total);
+    py::print(ints_1, ints_2, mixed_1, mixed_2);  SNK_CHECK_GC(1627);
     // L1628: print(floats(0.5), len(strs("ab")))
-    double floats_1 = ::snk::long_chain::floats(0.5);  SNK_CHECK(1628);
-    snakehead::str strs_1 = ::snk::long_chain::strs("ab");  SNK_KEEP(strs_1); SNK_CHECK(1628);
-    snakehead::print(floats_1, snakehead::len(strs_1));  SNK_DROP(strs_1); SNK_GC();
-    snakehead::Int big =
+    double floats_1 = long_chain::floats(0.5);  SNK_CHECK(1628);
+    str strs_1 = long_chain::strs("ab");  SNK_KEEP(strs_1); SNK_CHECK(1628);
+    py::print(floats_1, py::len(strs_1));  SNK_DROP(strs_1); SNK_GC();
+    Int big =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }());  SNK_KEEP(big);
-    snakehead::Int total = 0;  SNK_KEEP(total);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());  SNK_KEEP(big);
+    Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(1631);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L1632: total += ints(big + i, i)
-            snakehead::Int ints_3 = ::snk::long_chain::ints(big + snakehead::small(i),
-                    snakehead::small(i));  SNK_CHECK(1632);
+            Int ints_3 = long_chain::ints(big + py::small(i), py::small(i));  SNK_CHECK(1632);
             total += ints_3;  SNK_KEEP(total);
         }
     }
-    snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(1633);
+    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(1633);
 }
 
 }  // namespace snk::long_chain

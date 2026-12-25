@@ -15,52 +15,50 @@ import snakehead;
 namespace snk::protocol_name_hidden {
 
 // (the attributes: references to the object's own fields)
-snk_h_type_Named::snk_h_type_Named(snakehead::str& Named) : Named(Named) {}
+snk_h_type_Named::snk_h_type_Named(str& Named) : Named(Named) {}
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    Named = snakehead::stored<snakehead::str>(this, "sq");
+    this->n = py::stored<Int>(this, n);
+    this->Named = py::stored<str>(this, "sq");
 }
 
 // L17: def area(self) -> int:
-SNK_SMALL snakehead::Int Sq::area()
+SNK_SMALL Int Sq::area()
 {
-    return n * n;
+    return this->n * this->n;
 }
 
 // L22: def __init__(self) -> None:
 SNK_SMALL void Other::init_()
 {
-    Shape = 4;
+    this->Shape = 4;
 }
 
 // L26: def tot(xs: list[Shape]) -> int:
-snakehead::Int tot(snakehead::list<snk_h_type_Shape*> xs)
+Int tot(list<snk_h_type_Shape*> xs)
 {
-    SNK_DEF("tot", 26, snakehead::Int);
+    SNK_DEF("tot", 26, Int);
 
     // L27: return sum(x.area() for x in xs)
-    snakehead::Int snk_h_sum_of_comp_27_14 = 0;
-    for (snk_h_type_Shape* snk_h_v_x_27_14 : xs) {
-                SNK_GC_WITH(xs, snk_h_sum_of_comp_27_14, snk_h_v_x_27_14); SNK_POLL(27);
+    Int sum_of_comp = 0;
+    for (snk_h_type_Shape* x : xs) {  SNK_GC_WITH(xs, sum_of_comp, x); SNK_POLL(27);
         // L27: x.area() for x in xs)
-        snakehead::Int area_1 = snk_h_v_x_27_14->area();  SNK_CHECK(27);
-        snk_h_sum_of_comp_27_14 += area_1;
+        Int area_1 = x->area();  SNK_CHECK(27);
+        sum_of_comp += area_1;
     }
-    return snk_h_sum_of_comp_27_14;
+    return sum_of_comp;
 }
 
 // L30: def loc(Shape: int) -> int:
-SNK_SMALL snakehead::Int loc(snakehead::Int Shape)
+SNK_SMALL Int loc(Int Shape)
 {
-    SNK_DEF("loc", 30, snakehead::Int);  SNK_ROOTS(Shape, (snakehead::Int) tot_1);
+    SNK_DEF("loc", 30, Int);  SNK_ROOTS(Shape, (Int) tot_1);
 
     // L31: return tot([Sq(Shape)])
-    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(
-            snakehead::list<snk_h_type_Shape*>{
-            snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), Shape))});
+    Int tot_1 = protocol_name_hidden::tot(
+            list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), Shape))});
             SNK_KEEP(tot_1); SNK_DROP(Shape); SNK_CHECK_GC(31);
     return tot_1;
 }
@@ -69,24 +67,22 @@ SNK_SMALL snakehead::Int loc(snakehead::Int Shape)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Other>) other_obj, (snakehead::stack<Sq>) sq_obj,
-            (snakehead::Int) tot_1, (snakehead::Int) snk_u, (snakehead::Int) loc_1,
-            (snakehead::str) name_1);
+    SNK_ROOTS((py::stack<Other>) other_obj, (py::stack<Sq>) sq_obj, (Int) tot_1, (Int) snk_u,
+            (Int) loc_1, (str) name_1);
 
-    snakehead::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    snakehead::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
+    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
+    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
 
     // L38: print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-    snakehead::Int tot_1 = ::snk::protocol_name_hidden::tot(
-            snakehead::list<snk_h_type_Shape*>{
-            snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 2)),
-            snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 3))});
+    Int tot_1 = protocol_name_hidden::tot(
+            list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 2)),
+            py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))});
             SNK_KEEP(tot_1); SNK_CHECK_GC(38);
-    snakehead::Int snk_u = snakehead::init(other_obj.make())->Shape;  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int loc_1 = ::snk::protocol_name_hidden::loc(5);  SNK_KEEP(loc_1); SNK_CHECK(38);
-    snakehead::str name_1 = ::snk::protocol_name_hidden::name<Sq*>(
-            snakehead::init(sq_obj.make(), 1));  SNK_KEEP(name_1); SNK_CHECK_GC(38);
-    snakehead::print(tot_1, snk_u, loc_1, name_1);
+    Int snk_u = py::init(other_obj.make())->Shape;  SNK_KEEP(snk_u); SNK_GC();
+    Int loc_1 = protocol_name_hidden::loc(5);  SNK_KEEP(loc_1); SNK_CHECK(38);
+    str name_1 = protocol_name_hidden::name<Sq*>(py::init(sq_obj.make(), 1));
+            SNK_KEEP(name_1); SNK_CHECK_GC(38);
+    py::print(tot_1, snk_u, loc_1, name_1);
             SNK_KEEP(loc_1, name_1, snk_u, tot_1); SNK_DROP(name_1); SNK_CHECK_GC(38);
 }
 
@@ -94,14 +90,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -110,22 +106,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_name_hidden::snk_h_init();  SNK_CHECK(38);
+    protocol_name_hidden::snk_h_init();  SNK_CHECK(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Sq::trace_fields(snakehead::Tracer& t) const
+void Sq::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->Named);
+    py::trace(t, this->n);
+    py::trace(t, this->Named);
 }
 
 SNK_CLASS_TABLES(Sq, "Sq", "__main__");
 
-void Other::trace_fields(snakehead::Tracer& t) const
+void Other::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->Shape);
+    py::trace(t, this->Shape);
 }
 
 SNK_CLASS_TABLES(Other, "Other", "__main__");

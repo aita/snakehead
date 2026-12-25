@@ -16,9 +16,13 @@ export module nan_sign_formats;
 
 import snakehead;
 
-export namespace snk::nan_sign_formats {
+namespace snk::nan_sign_formats {
 
-inline constexpr const char* snk_file_ = "nan_sign_formats.py";
+namespace py = snakehead;
+
+}  // namespace snk::nan_sign_formats
+
+export namespace snk::nan_sign_formats {
 
 inline double inf{};
 inline double neg{};

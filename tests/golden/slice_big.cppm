@@ -16,11 +16,16 @@ export module slice_big;
 
 import snakehead;
 
+namespace snk::slice_big {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::slice_big
+
 export namespace snk::slice_big {
 
-inline constexpr const char* snk_file_ = "slice_big.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L4: def main() -> None:
@@ -30,12 +35,12 @@ void main();
 void more();
 
 // L63: def index(k: int) -> None:
-void index(snakehead::Int k);
+void index(Int k);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // slice_big.py's top, which the initialisation runs.

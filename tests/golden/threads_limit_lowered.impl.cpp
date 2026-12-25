@@ -19,55 +19,56 @@ import threading;
 
 namespace snk::threads_limit_lowered {
 
+using py::Optional, py::RecursionError, py::fn;
+
+constexpr const char* snk_file_ = "threads_limit_lowered.py";
+
 // L8: def __init__(self) -> None:
 SNK_SMALL void Flag::init_()
 {
-    snakehead::store(on, false);
+    py::store(this->on, false);
 }
 
 // L12: def leaf(n: int) -> int:
-SNK_SMALL snakehead::Int leaf(snakehead::Int n)
+SNK_SMALL Int leaf(Int n)
 {
     return n + 1;
 }
 
 // L16: def step(n: int) -> int:
-SNK_SMALL snakehead::Int step(snakehead::Int n)
+SNK_SMALL Int step(Int n)
 {
-    SNK_DEF("step", 16, snakehead::Int);
+    SNK_DEF("step", 16, Int);
 
-    return ::snk::threads_limit_lowered::leaf(n) + 1;
+    return threads_limit_lowered::leaf(n) + 1;
 }
 
 // L20: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
-        snakehead::list<snakehead::str> out_)
+void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
 {
     SNK_DEF_RECURSIVE("wait_deep", 20, void);
-    SNK_ROOTS(n, deep, told, out_, (snakehead::Int) step_1, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS(n, deep, told, out_, (Int) step_1, (str) tmp_1, (str) tmp_2);
 
     if (n > 0) {
-        ::snk::threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_CHECK_GC(22);
+        threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_CHECK_GC(22);
         return;
     }
             SNK_DROP(n);
     // L24: out.append(str(step(1)))
-    snakehead::Int step_1 = ::snk::threads_limit_lowered::step(1);
-            SNK_KEEP(step_1); SNK_CHECK_GC(24);
-    snakehead::str tmp_1 = snakehead::to_str(step_1);  SNK_KEEP(tmp_1, step_1); SNK_CHECK_GC(24);
+    Int step_1 = threads_limit_lowered::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(24);
+    str tmp_1 = py::to_str(step_1);  SNK_KEEP(tmp_1, step_1); SNK_CHECK_GC(24);
     out_.append(tmp_1);  SNK_DROP(tmp_1);
     deep->set();  SNK_DROP(deep); SNK_CHECK(25);
-    while (!snakehead::load(told->on)) {  SNK_POLL(26);
+    while (!py::load(told->on)) {  SNK_POLL(26);
     }
             SNK_DROP(told);
     SNK_TRY {
         // L30: out.append(str(step(2)))
-        snakehead::Int step_2 = ::snk::threads_limit_lowered::step(2);  SNK_CHECK(30);
-        snakehead::str tmp_2 = snakehead::to_str(step_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
+        Int step_2 = threads_limit_lowered::step(2);  SNK_CHECK(30);
+        str tmp_2 = py::to_str(step_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
         out_.append(tmp_2);
-    } SNK_EXCEPT(snakehead::RecursionError, e) {
-        out_.append(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_GC();
+    } SNK_EXCEPT(RecursionError, e) {
+        out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
     } SNK_END_TRY
 }
 
@@ -75,29 +76,26 @@ void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_5, (snakehead::list<snakehead::str>) out_,
-            (snakehead::fn<void()>) _call4_1, (::snk::threading::Thread*) t);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) out_, (fn<void()>) _call4_1,
+            (::snk::threading::Thread*) t);
 
-    auto snk_held_5 = std::pair<::snk::threading::Event*, Flag*>{
-            snakehead::init_rooted(snakehead::make<::snk::threading::Event>()),
-            snakehead::init(snakehead::make<Flag>())};  SNK_KEEP(snk_held_5); SNK_GC();
-    auto& [deep, told] = snk_held_5;
-    snakehead::list<snakehead::str> out_;  SNK_KEEP(out_);
+    auto held = std::pair<::snk::threading::Event*, Flag*>{
+            py::init_rooted(py::make<::snk::threading::Event>()), py::init(py::make<Flag>())};
+            SNK_KEEP(held); SNK_GC();
+    auto& [deep, told] = held;
+    list<str> out_;  SNK_KEEP(out_);
     // L38: t = Thread(target=wait_deep, args=(400, deep, told, out))
-    snakehead::fn<void()> _call4_1 =
-            ::snk::threading::_call4<snakehead::Int, ::snk::threading::Event*, Flag*,
-            snakehead::list<snakehead::str>>(::snk::threads_limit_lowered::wait_deep, 400, deep,
-            told, out_);  SNK_KEEP(_call4_1);
-    ::snk::threading::Thread* t = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Thread>(), _call4_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "wait_deep");
+    fn<void()> _call4_1 = ::snk::threading::_call4<Int, ::snk::threading::Event*, Flag*, list<str>>(
+            threads_limit_lowered::wait_deep, 400, deep, told, out_);  SNK_KEEP(_call4_1);
+    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
+            Optional<str>{py::nothing}, "wait_deep");
             SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK_GC(38);
     t->start();  SNK_CHECK(39);
-    deep->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(40);
-    snakehead::sys::setrecursionlimit(300);  SNK_CHECK_GC(41);
-    snakehead::store(told->on, true);
-    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(43);
-    snakehead::print(out_, snakehead::sys::getrecursionlimit());
+    deep->wait(Optional<double>{py::nothing});  SNK_CHECK(40);
+    py::sys::setrecursionlimit(300);  SNK_CHECK_GC(41);
+    py::store(told->on, true);
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(43);
+    py::print(out_, py::sys::getrecursionlimit());
             SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(44);
 }
 
@@ -108,19 +106,19 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    ::snk::threads_limit_lowered::main();  SNK_CHECK(47);
+    threads_limit_lowered::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (threads_limit_lowered.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """A limit that one thread lowers holds in another for the next call, whatever its depth
@@ -129,19 +127,18 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_limit_lowered::snk_h_init();  SNK_CHECK(2);
+    threads_limit_lowered::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Flag::trace_fields(snakehead::Tracer& t) const
+void Flag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->on);
+    py::trace(t, this->on);
 }
 
-const snakehead::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
-const snakehead::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
-        snakehead::type_id("__main__", "Flag"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Flag>};
+const py::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
+const py::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
+        py::type_id("__main__", "Flag"), py::Kind::Class, 0, py::object_offset_of<Flag>};
 
 }  // namespace snk::threads_limit_lowered

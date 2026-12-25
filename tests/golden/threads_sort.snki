@@ -17,4 +17,4 @@ def own(shelf: Shelf, rounds: int) -> None: may raise RecursionError, KeyboardIn
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError, UnicodeEncodeError; may allocate
-cpp-interface 33a2b5b59121c3c32f633d0264caccc5
+cpp-interface bc43593a8c6404dc677d6bd431fbd8df

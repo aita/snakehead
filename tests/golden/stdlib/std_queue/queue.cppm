@@ -29,7 +29,9 @@ import threading;
 
 namespace snk::queue {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::Optional, py::ValueError, py::list, py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::queue
 
@@ -37,29 +39,29 @@ export namespace snk::queue {
 
 // L23: class Empty(Exception):
 // Exception raised by Queue.get(block=0)/get_nowait().
-struct Empty : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Empty : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: class Full(Exception):
 // Exception raised by Queue.put(block=0)/put_nowait().
-struct Full : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Full : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L31: class ShutDown(Exception):
 // Raised when put/get with shut-down queue.
-struct ShutDown : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct ShutDown : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: class Queue[T]:
@@ -67,23 +69,23 @@ struct ShutDown : snakehead::Exception {
 //
 // If maxsize is <= 0, the queue size is infinite.
 template <class T>
-struct Queue : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int maxsize{};
-    snakehead::member<::snk::collections::deque<T>> queue{};
-    snakehead::member<::snk::threading::Lock> mutex{};
-    snakehead::member<::snk::threading::Condition> not_empty{};
-    snakehead::member<::snk::threading::Condition> not_full{};
-    snakehead::member<::snk::threading::Condition> all_tasks_done{};
-    snakehead::Int unfinished_tasks{};
+struct Queue : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int maxsize{};
+    py::member<::snk::collections::deque<T>> queue{};
+    py::member<::snk::threading::Lock> mutex{};
+    py::member<::snk::threading::Condition> not_empty{};
+    py::member<::snk::threading::Condition> not_full{};
+    py::member<::snk::threading::Condition> all_tasks_done{};
+    Int unfinished_tasks{};
     bool is_shutdown{};
 
     // L41: def __init__(self, maxsize: int = 0) -> None:
-    void init_(snakehead::Int maxsize = 0);
+    void init_(Int maxsize = 0);
 
     // L51: def _qsize(self) -> int:
-    snakehead::Int _qsize();
+    Int _qsize();
 
     // L54: def _put(self, item: T) -> None:
     void _put(T item);
@@ -108,7 +110,7 @@ struct Queue : snakehead::Object {
 
     // L84: def qsize(self) -> int:
     // Return the approximate size of the queue (not reliable!).
-    snakehead::Int qsize();
+    Int qsize();
 
     // L89: def empty(self) -> bool:
     // Return True if the queue is empty, False otherwise (not reliable!).
@@ -130,8 +132,7 @@ struct Queue : snakehead::Object {
     // is ignored in that case).
     //
     // Raises ShutDown if the queue has been shut down.
-    void put(T item, bool block = true,
-            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L139: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -146,8 +147,7 @@ struct Queue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, snakehead::Optional<double> timeout =
-            snakehead::Optional<double>{snakehead::nothing});
+    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L179: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -166,59 +166,57 @@ struct Queue : snakehead::Object {
     // All blocked callers of put() and get() will be unblocked.
     void shutdown(bool immediate = false);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def __init__(self, maxsize: int = 0) -> None:
-template <class T> void Queue<T>::init_(snakehead::Int maxsize)
+template <class T> void Queue<T>::init_(Int maxsize)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::store(this, this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
-            SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::store(this, this->maxsize, py::stored<Int>(this, maxsize));  SNK_ROOTS_IN(py::ctx(), this);
     // L43: self.queue: deque[T] = deque()
     ::snk::collections::deque<T>* deque_1 =
-            snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(), nullptr,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(43);
-    snakehead::store(this, queue, deque_1);
-    snakehead::store(this, mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-    snakehead::store(this, not_empty,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            py::init_rooted(py::make<::snk::collections::deque<T>>(), nullptr,
+            Optional<Int>{py::nothing});  SNK_CHECK(43);
+    py::store(this, this->queue, deque_1);
+    py::store(this, this->mutex, py::init(py::make<::snk::threading::Lock>()));
+    py::store(this, this->not_empty,
+            py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, not_full,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->not_full, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, all_tasks_done,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->all_tasks_done,
+            py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, unfinished_tasks, 0);
-    snakehead::store(is_shutdown, false);
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->unfinished_tasks, 0);
+    py::store(this->is_shutdown, false);
 }
 
 // L51: def _qsize(self) -> int:
-template <class T> snakehead::Int Queue<T>::_qsize()
+template <class T> Int Queue<T>::_qsize()
 {
-    return snakehead::load(queue)->snk_u_ZuZulen_Zu();
+    return py::load(this->queue)->snk_u_ZuZulen_Zu();
 }
 
 // L54: def _put(self, item: T) -> None:
 template <class T> void Queue<T>::_put(T item)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::load(queue)->append(item);  SNK_CHECK(55);
+    py::load(this->queue)->append(item);  SNK_CHECK(55);
 }
 
 // L57: def _get(self) -> T:
 template <class T> T Queue<T>::_get()
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L58: return self.queue.popleft()
-    T popleft_1 = snakehead::load(queue)->popleft();  SNK_CHECK(58);
+    T popleft_1 = py::load(this->queue)->popleft();  SNK_CHECK(58);
     return popleft_1;
 }
 
@@ -234,25 +232,21 @@ template <class T> T Queue<T>::_get()
 template <class T> void Queue<T>::task_done()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Int) unfinished);
+    SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) unfinished);
 
     {
-        auto snk_held_2 = snakehead::load(all_tasks_done);  SNK_KEEP(snk_held_2);
-        SNK_WITH(snk_held_2, 70, bool) {
-            snakehead::Int unfinished = snakehead::load(unfinished_tasks) - 1;
-                    SNK_KEEP(unfinished);
+        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        SNK_WITH(held, 70, bool) {
+            Int unfinished = py::load(this->unfinished_tasks) - 1;  SNK_KEEP(unfinished);
             if (unfinished <= 0) {
                 if (unfinished < 0) {
                     // L74: raise ValueError("task_done() called too many times")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str("task_done() called too many times"))),
-                            74);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(str("task_done() called too many times"))), 74);
                 }
-                snakehead::load(all_tasks_done)->notify_all();  SNK_CHECK(75);
+                py::load(this->all_tasks_done)->notify_all();  SNK_CHECK(75);
             }
-            snakehead::store(this, unfinished_tasks,
-                    snakehead::stored<snakehead::Int>(this, unfinished));
+            py::store(this, this->unfinished_tasks, py::stored<Int>(this, unfinished));
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -262,15 +256,13 @@ template <class T> void Queue<T>::task_done()
 // Blocks until all items in the Queue have been gotten and processed.
 template <class T> void Queue<T>::join()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_3);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_3 = snakehead::load(all_tasks_done);  SNK_KEEP(snk_held_3);
-        SNK_WITH(snk_held_3, 80, bool) {
-            while (snakehead::load(unfinished_tasks) != 0) {
-                snakehead::load(all_tasks_done)->wait(
-                        snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(82);
+        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        SNK_WITH(held, 80, bool) {
+            while (py::load(this->unfinished_tasks) != 0) {
+                py::load(this->all_tasks_done)->wait(Optional<double>{py::nothing});  SNK_CHECK(82);
             }
         } SNK_END_WITH
     }
@@ -279,16 +271,14 @@ template <class T> void Queue<T>::join()
 
 // L84: def qsize(self) -> int:
 // Return the approximate size of the queue (not reliable!).
-template <class T> snakehead::Int Queue<T>::qsize()
+template <class T> Int Queue<T>::qsize()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int result = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_4);
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_4 = snakehead::load(mutex);  SNK_KEEP(snk_held_4);
-        SNK_WITH(snk_held_4, 86, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 86, bool) {
             result = _qsize();  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -302,11 +292,10 @@ template <class T> bool Queue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_5);
+    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_5 = snakehead::load(mutex);  SNK_KEEP(snk_held_5);
-        SNK_WITH(snk_held_5, 91, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 91, bool) {
             result = !(_qsize() != 0);
         } SNK_END_WITH
     }
@@ -320,13 +309,12 @@ template <class T> bool Queue<T>::full()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_6);
+    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_6 = snakehead::load(mutex);  SNK_KEEP(snk_held_6);
-        SNK_WITH(snk_held_6, 96, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 96, bool) {
             // L97: return 0 < self.maxsize <= self._qsize()
-            snakehead::Int tmp_1 = snakehead::load(maxsize);
+            Int tmp_1 = py::load(this->maxsize);
             result = 0 < tmp_1 && tmp_1 <= _qsize();
         } SNK_END_WITH
     }
@@ -346,60 +334,57 @@ template <class T> bool Queue<T>::full()
 // is ignored in that case).
 //
 // Raises ShutDown if the queue has been shut down.
-template <class T> void Queue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
+template <class T> void Queue<T>::put(T item, bool block, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_7);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, item, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_7 = snakehead::load(not_full);  SNK_KEEP(snk_held_7);
-        SNK_WITH(snk_held_7, 112, bool) {
-            if (snakehead::load(is_shutdown)) {
+        auto held = py::load(this->not_full);  SNK_KEEP(held);
+        SNK_WITH(held, 112, bool) {
+            if (py::load(this->is_shutdown)) {
                 // L114: raise ShutDown
-                SNK_RAISE(snakehead::make<ShutDown>(), 114);
+                SNK_RAISE(py::make<ShutDown>(), 114);
             }
-            if (snakehead::load(maxsize) > 0) {
+            if (py::load(this->maxsize) > 0) {
                 if (!block) {
-                    if (_qsize() >= snakehead::load(maxsize)) {
+                    if (_qsize() >= py::load(this->maxsize)) {
                         // L118: raise Full
-                        SNK_RAISE(snakehead::make<Full>(), 118);
+                        SNK_RAISE(py::make<Full>(), 118);
                     }
-                } else if (timeout == snakehead::none) {
-                    while (_qsize() >= snakehead::load(maxsize)) {
-                        snakehead::load(not_full)->wait(
-                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(121);
-                        if (snakehead::load(is_shutdown)) {
+                } else if (timeout == none) {
+                    while (_qsize() >= py::load(this->maxsize)) {
+                        py::load(this->not_full)->wait(Optional<double>{py::nothing});
+                                SNK_CHECK(121);
+                        if (py::load(this->is_shutdown)) {
                             // L123: raise ShutDown
-                            SNK_RAISE(snakehead::make<ShutDown>(), 123);
+                            SNK_RAISE(py::make<ShutDown>(), 123);
                         }
                     }
                 } else if (*timeout < 0) {
                     // L125: raise ValueError("'timeout' must be a non-negative number")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str(
-                            "'timeout' must be a non-negative number"))), 125);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(str("'timeout' must be a non-negative number"))), 125);
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *timeout;
-                    while (_qsize() >= snakehead::load(maxsize)) {
-                        double remaining = endtime - snakehead::time::perf_counter();
+                    double endtime = py::time::perf_counter() + *timeout;
+                    while (_qsize() >= py::load(this->maxsize)) {
+                        double remaining = endtime - py::time::perf_counter();
                         if (remaining <= 0.0) {
                             // L131: raise Full
-                            SNK_RAISE(snakehead::make<Full>(), 131);
+                            SNK_RAISE(py::make<Full>(), 131);
                         }
-                        snakehead::load(not_full)->wait(
-                                snakehead::Optional<double>{snakehead::some, remaining});
+                        py::load(this->not_full)->wait(Optional<double>{py::some, remaining});
                                 SNK_CHECK(132);
-                        if (snakehead::load(is_shutdown)) {
+                        if (py::load(this->is_shutdown)) {
                             // L134: raise ShutDown
-                            SNK_RAISE(snakehead::make<ShutDown>(), 134);
+                            SNK_RAISE(py::make<ShutDown>(), 134);
                         }
                     }
                 }
             }
             _put(item);  SNK_CHECK(135);
-            snakehead::store(this, unfinished_tasks,
-                    snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) + 1));
-            snakehead::load(not_empty)->notify(1);  SNK_CHECK(137);
+            py::store(this, this->unfinished_tasks,
+                    py::stored<Int>(this, py::load(this->unfinished_tasks) + 1));
+            py::load(this->not_empty)->notify(1);  SNK_CHECK(137);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -418,58 +403,53 @@ template <class T> void Queue<T>::put(T item, bool block, snakehead::Optional<do
 //
 // Raises ShutDown if the queue has been shut down and is empty,
 // or if the queue has been shut down immediately.
-template <class T> T Queue<T>::get(bool block, snakehead::Optional<double> timeout)
+template <class T> T Queue<T>::get(bool block, Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
-    T result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, result, (snakehead::shadow::ErasedWide) snk_held_8,
-                    (T) item);
+    T result = {};  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held, (T) item);
     {
-        auto snk_held_8 = snakehead::load(not_empty);  SNK_KEEP(snk_held_8);
-        SNK_WITH(snk_held_8, 153, bool) {
-            if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+        auto held = py::load(this->not_empty);  SNK_KEEP(held);
+        SNK_WITH(held, 153, bool) {
+            if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                 // L155: raise ShutDown
-                SNK_RAISE(snakehead::make<ShutDown>(), 155);
+                SNK_RAISE(py::make<ShutDown>(), 155);
             }
             if (!block) {
                 if (!(_qsize() != 0)) {
                     // L158: raise Empty
-                    SNK_RAISE(snakehead::make<Empty>(), 158);
+                    SNK_RAISE(py::make<Empty>(), 158);
                 }
-            } else if (timeout == snakehead::none) {
+            } else if (timeout == none) {
                 while (!(_qsize() != 0)) {
-                    snakehead::load(not_empty)->wait(
-                            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(161);
-                    if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+                    py::load(this->not_empty)->wait(Optional<double>{py::nothing});  SNK_CHECK(161);
+                    if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                         // L163: raise ShutDown
-                        SNK_RAISE(snakehead::make<ShutDown>(), 163);
+                        SNK_RAISE(py::make<ShutDown>(), 163);
                     }
                 }
             } else if (*timeout < 0) {
                 // L165: raise ValueError("'timeout' must be a non-negative number")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
-                        165);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(str("'timeout' must be a non-negative number"))), 165);
             } else {
-                double endtime = snakehead::time::perf_counter() + *timeout;
+                double endtime = py::time::perf_counter() + *timeout;
                 while (!(_qsize() != 0)) {
-                    double remaining = endtime - snakehead::time::perf_counter();
+                    double remaining = endtime - py::time::perf_counter();
                     if (remaining <= 0.0) {
                         // L171: raise Empty
-                        SNK_RAISE(snakehead::make<Empty>(), 171);
+                        SNK_RAISE(py::make<Empty>(), 171);
                     }
-                    snakehead::load(not_empty)->wait(
-                            snakehead::Optional<double>{snakehead::some, remaining});
+                    py::load(this->not_empty)->wait(Optional<double>{py::some, remaining});
                             SNK_CHECK(172);
-                    if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+                    if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                         // L174: raise ShutDown
-                        SNK_RAISE(snakehead::make<ShutDown>(), 174);
+                        SNK_RAISE(py::make<ShutDown>(), 174);
                     }
                 }
             }
             T item = _get();  SNK_KEEP(item); SNK_CHECK(175);
-            snakehead::load(not_full)->notify(1);  SNK_CHECK(176);
+            py::load(this->not_full)->notify(1);  SNK_CHECK(176);
             result = item;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -481,19 +461,19 @@ template <class T> T Queue<T>::get(bool block, snakehead::Optional<double> timeo
 // Put an item into the queue without blocking.
 template <class T> void Queue<T>::put_nowait(T item)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(181);
+    put(item, false, Optional<double>{py::nothing});  SNK_CHECK(181);
 }
 
 // L183: def get_nowait(self) -> T:
 // Remove and return an item from the queue without blocking.
 template <class T> T Queue<T>::get_nowait()
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L185: return self.get(False)
-    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(185);
+    T get_1 = get(false, Optional<double>{py::nothing});  SNK_CHECK(185);
     return get_1;
 }
 
@@ -506,69 +486,67 @@ template <class T> T Queue<T>::get_nowait()
 // All blocked callers of put() and get() will be unblocked.
 template <class T> void Queue<T>::shutdown(bool immediate)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_9);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_9 = snakehead::load(mutex);  SNK_KEEP(snk_held_9);
-        SNK_WITH(snk_held_9, 195, bool) {
-            snakehead::store(is_shutdown, true);
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 195, bool) {
+            py::store(this->is_shutdown, true);
             if (immediate) {
                 while (_qsize() != 0) {
                     _get();  SNK_CHECK(199);
-                    if (snakehead::load(unfinished_tasks) > 0) {
-                        snakehead::store(this, unfinished_tasks,
-                                snakehead::stored<snakehead::Int>(this,
-                                snakehead::load(unfinished_tasks) - 1));
+                    if (py::load(this->unfinished_tasks) > 0) {
+                        py::store(this, this->unfinished_tasks,
+                                py::stored<Int>(this, py::load(this->unfinished_tasks) - 1));
                     }
                 }
-                snakehead::load(all_tasks_done)->notify_all();  SNK_CHECK(202);
+                py::load(this->all_tasks_done)->notify_all();  SNK_CHECK(202);
             }
-            snakehead::load(not_empty)->notify_all();  SNK_CHECK(203);
-            snakehead::load(not_full)->notify_all();  SNK_CHECK(204);
+            py::load(this->not_empty)->notify_all();  SNK_CHECK(203);
+            py::load(this->not_full)->notify_all();  SNK_CHECK(204);
         } SNK_END_WITH
     }
             SNK_PASS();
 }
 
-template <class T> void Queue<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Queue<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->maxsize);
-    snakehead::trace(t, this->queue);
-    snakehead::trace(t, this->mutex);
-    snakehead::trace(t, this->not_empty);
-    snakehead::trace(t, this->not_full);
-    snakehead::trace(t, this->all_tasks_done);
-    snakehead::trace(t, this->unfinished_tasks);
-    snakehead::trace(t, this->is_shutdown);
+    py::trace(t, this->maxsize);
+    py::trace(t, this->queue);
+    py::trace(t, this->mutex);
+    py::trace(t, this->not_empty);
+    py::trace(t, this->not_full);
+    py::trace(t, this->all_tasks_done);
+    py::trace(t, this->unfinished_tasks);
+    py::trace(t, this->is_shutdown);
 }
 
-template <class T> const snakehead::GcType Queue<T>::gc_type{sizeof(Queue<T>),
-        &snakehead::trace_object<Queue<T>>, nullptr, false, 0, &Queue<T>::descriptor};
-template <class T> const snakehead::Descriptor Queue<T>::descriptor{"queue.Queue", nullptr,
-        &Queue<T>::gc_type, "queue", snakehead::type_id("queue", "Queue"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Queue<T>>};
+template <class T> const py::GcType Queue<T>::gc_type{sizeof(Queue<T>), &py::trace_object<Queue<T>>,
+        nullptr, false, 0, &Queue<T>::descriptor};
+template <class T> const py::Descriptor Queue<T>::descriptor{"queue.Queue", nullptr,
+        &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class, 0,
+        py::object_offset_of<Queue<T>>};
 
 // L207: class LifoQueue[T]:
 // Variant of Queue that retrieves most recently added entries first.
 template <class T>
-struct LifoQueue : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int maxsize{};
-    snakehead::list<T> queue{};
-    snakehead::member<::snk::threading::Lock> mutex{};
-    snakehead::member<::snk::threading::Condition> not_empty{};
-    snakehead::member<::snk::threading::Condition> not_full{};
-    snakehead::member<::snk::threading::Condition> all_tasks_done{};
-    snakehead::Int unfinished_tasks{};
+struct LifoQueue : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int maxsize{};
+    list<T> queue{};
+    py::member<::snk::threading::Lock> mutex{};
+    py::member<::snk::threading::Condition> not_empty{};
+    py::member<::snk::threading::Condition> not_full{};
+    py::member<::snk::threading::Condition> all_tasks_done{};
+    Int unfinished_tasks{};
     bool is_shutdown{};
 
     // L210: def __init__(self, maxsize: int = 0) -> None:
-    void init_(snakehead::Int maxsize = 0);
+    void init_(Int maxsize = 0);
 
     // L220: def _qsize(self) -> int:
-    snakehead::Int _qsize();
+    Int _qsize();
 
     // L223: def _put(self, item: T) -> None:
     void _put(T item);
@@ -593,7 +571,7 @@ struct LifoQueue : snakehead::Object {
 
     // L253: def qsize(self) -> int:
     // Return the approximate size of the queue (not reliable!).
-    snakehead::Int qsize();
+    Int qsize();
 
     // L258: def empty(self) -> bool:
     // Return True if the queue is empty, False otherwise (not reliable!).
@@ -615,8 +593,7 @@ struct LifoQueue : snakehead::Object {
     // is ignored in that case).
     //
     // Raises ShutDown if the queue has been shut down.
-    void put(T item, bool block = true,
-            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L308: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -631,8 +608,7 @@ struct LifoQueue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, snakehead::Optional<double> timeout =
-            snakehead::Optional<double>{snakehead::nothing});
+    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L348: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -651,43 +627,40 @@ struct LifoQueue : snakehead::Object {
     // All blocked callers of put() and get() will be unblocked.
     void shutdown(bool immediate = false);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L210: def __init__(self, maxsize: int = 0) -> None:
-template <class T> void LifoQueue<T>::init_(snakehead::Int maxsize)
+template <class T> void LifoQueue<T>::init_(Int maxsize)
 {
-    snakehead::store(this, this->maxsize, snakehead::stored<snakehead::Int>(this, maxsize));
-            SNK_ROOTS_IN(snakehead::ctx(), this);
-    snakehead::store(this, queue, snakehead::stored<snakehead::list<T>>(this,
-            snakehead::list<T>()));
-    snakehead::store(this, mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-    snakehead::store(this, not_empty,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+    py::store(this, this->maxsize, py::stored<Int>(this, maxsize));  SNK_ROOTS_IN(py::ctx(), this);
+    py::store(this, this->queue, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->mutex, py::init(py::make<::snk::threading::Lock>()));
+    py::store(this, this->not_empty,
+            py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, not_full,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->not_full, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, all_tasks_done,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->all_tasks_done,
+            py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::load(mutex)}));
-    snakehead::store(this, unfinished_tasks, 0);
-    snakehead::store(is_shutdown, false);
+            std::in_place_index<0>, py::load(this->mutex)}));
+    py::store(this, this->unfinished_tasks, 0);
+    py::store(this->is_shutdown, false);
 }
 
 // L220: def _qsize(self) -> int:
-template <class T> snakehead::Int LifoQueue<T>::_qsize()
+template <class T> Int LifoQueue<T>::_qsize()
 {
-    return snakehead::len(snakehead::load(queue));
+    return py::len(py::load(this->queue));
 }
 
 // L223: def _put(self, item: T) -> None:
 template <class T> void LifoQueue<T>::_put(T item)
 {
-    snakehead::load(queue).append(item);
+    py::load(this->queue).append(item);
 }
 
 // L226: def _get(self) -> T:
@@ -696,7 +669,7 @@ template <class T> T LifoQueue<T>::_get()
     SNK_LIB_FRAME(T);
 
     // L227: return self.queue.pop()
-    T tmp_1 = snakehead::load(queue).pop();  SNK_CHECK(227);
+    T tmp_1 = py::load(this->queue).pop();  SNK_CHECK(227);
     return tmp_1;
 }
 
@@ -712,25 +685,21 @@ template <class T> T LifoQueue<T>::_get()
 template <class T> void LifoQueue<T>::task_done()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_10,
-            (snakehead::Int) unfinished);
+    SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) unfinished);
 
     {
-        auto snk_held_10 = snakehead::load(all_tasks_done);  SNK_KEEP(snk_held_10);
-        SNK_WITH(snk_held_10, 239, bool) {
-            snakehead::Int unfinished = snakehead::load(unfinished_tasks) - 1;
-                    SNK_KEEP(unfinished);
+        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        SNK_WITH(held, 239, bool) {
+            Int unfinished = py::load(this->unfinished_tasks) - 1;  SNK_KEEP(unfinished);
             if (unfinished <= 0) {
                 if (unfinished < 0) {
                     // L243: raise ValueError("task_done() called too many times")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str("task_done() called too many times"))),
-                            243);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(str("task_done() called too many times"))), 243);
                 }
-                snakehead::load(all_tasks_done)->notify_all();  SNK_CHECK(244);
+                py::load(this->all_tasks_done)->notify_all();  SNK_CHECK(244);
             }
-            snakehead::store(this, unfinished_tasks,
-                    snakehead::stored<snakehead::Int>(this, unfinished));
+            py::store(this, this->unfinished_tasks, py::stored<Int>(this, unfinished));
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -740,15 +709,14 @@ template <class T> void LifoQueue<T>::task_done()
 // Blocks until all items in the Queue have been gotten and processed.
 template <class T> void LifoQueue<T>::join()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_11);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_11 = snakehead::load(all_tasks_done);  SNK_KEEP(snk_held_11);
-        SNK_WITH(snk_held_11, 249, bool) {
-            while (snakehead::load(unfinished_tasks) != 0) {
-                snakehead::load(all_tasks_done)->wait(
-                        snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(251);
+        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        SNK_WITH(held, 249, bool) {
+            while (py::load(this->unfinished_tasks) != 0) {
+                py::load(this->all_tasks_done)->wait(Optional<double>{py::nothing});
+                        SNK_CHECK(251);
             }
         } SNK_END_WITH
     }
@@ -757,16 +725,14 @@ template <class T> void LifoQueue<T>::join()
 
 // L253: def qsize(self) -> int:
 // Return the approximate size of the queue (not reliable!).
-template <class T> snakehead::Int LifoQueue<T>::qsize()
+template <class T> Int LifoQueue<T>::qsize()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int result = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_12);
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_12 = snakehead::load(mutex);  SNK_KEEP(snk_held_12);
-        SNK_WITH(snk_held_12, 255, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 255, bool) {
             result = _qsize();  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -780,11 +746,10 @@ template <class T> bool LifoQueue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_13);
+    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_13 = snakehead::load(mutex);  SNK_KEEP(snk_held_13);
-        SNK_WITH(snk_held_13, 260, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 260, bool) {
             result = !(_qsize() != 0);
         } SNK_END_WITH
     }
@@ -798,13 +763,12 @@ template <class T> bool LifoQueue<T>::full()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_14);
+    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_14 = snakehead::load(mutex);  SNK_KEEP(snk_held_14);
-        SNK_WITH(snk_held_14, 265, bool) {
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 265, bool) {
             // L266: return 0 < self.maxsize <= self._qsize()
-            snakehead::Int tmp_1 = snakehead::load(maxsize);
+            Int tmp_1 = py::load(this->maxsize);
             result = 0 < tmp_1 && tmp_1 <= _qsize();
         } SNK_END_WITH
     }
@@ -824,60 +788,57 @@ template <class T> bool LifoQueue<T>::full()
 // is ignored in that case).
 //
 // Raises ShutDown if the queue has been shut down.
-template <class T> void LifoQueue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
+template <class T> void LifoQueue<T>::put(T item, bool block, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_15);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, item, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_15 = snakehead::load(not_full);  SNK_KEEP(snk_held_15);
-        SNK_WITH(snk_held_15, 281, bool) {
-            if (snakehead::load(is_shutdown)) {
+        auto held = py::load(this->not_full);  SNK_KEEP(held);
+        SNK_WITH(held, 281, bool) {
+            if (py::load(this->is_shutdown)) {
                 // L283: raise ShutDown
-                SNK_RAISE(snakehead::make<ShutDown>(), 283);
+                SNK_RAISE(py::make<ShutDown>(), 283);
             }
-            if (snakehead::load(maxsize) > 0) {
+            if (py::load(this->maxsize) > 0) {
                 if (!block) {
-                    if (_qsize() >= snakehead::load(maxsize)) {
+                    if (_qsize() >= py::load(this->maxsize)) {
                         // L287: raise Full
-                        SNK_RAISE(snakehead::make<Full>(), 287);
+                        SNK_RAISE(py::make<Full>(), 287);
                     }
-                } else if (timeout == snakehead::none) {
-                    while (_qsize() >= snakehead::load(maxsize)) {
-                        snakehead::load(not_full)->wait(
-                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(290);
-                        if (snakehead::load(is_shutdown)) {
+                } else if (timeout == none) {
+                    while (_qsize() >= py::load(this->maxsize)) {
+                        py::load(this->not_full)->wait(Optional<double>{py::nothing});
+                                SNK_CHECK(290);
+                        if (py::load(this->is_shutdown)) {
                             // L292: raise ShutDown
-                            SNK_RAISE(snakehead::make<ShutDown>(), 292);
+                            SNK_RAISE(py::make<ShutDown>(), 292);
                         }
                     }
                 } else if (*timeout < 0) {
                     // L294: raise ValueError("'timeout' must be a non-negative number")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str(
-                            "'timeout' must be a non-negative number"))), 294);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(str("'timeout' must be a non-negative number"))), 294);
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *timeout;
-                    while (_qsize() >= snakehead::load(maxsize)) {
-                        double remaining = endtime - snakehead::time::perf_counter();
+                    double endtime = py::time::perf_counter() + *timeout;
+                    while (_qsize() >= py::load(this->maxsize)) {
+                        double remaining = endtime - py::time::perf_counter();
                         if (remaining <= 0.0) {
                             // L300: raise Full
-                            SNK_RAISE(snakehead::make<Full>(), 300);
+                            SNK_RAISE(py::make<Full>(), 300);
                         }
-                        snakehead::load(not_full)->wait(
-                                snakehead::Optional<double>{snakehead::some, remaining});
+                        py::load(this->not_full)->wait(Optional<double>{py::some, remaining});
                                 SNK_CHECK(301);
-                        if (snakehead::load(is_shutdown)) {
+                        if (py::load(this->is_shutdown)) {
                             // L303: raise ShutDown
-                            SNK_RAISE(snakehead::make<ShutDown>(), 303);
+                            SNK_RAISE(py::make<ShutDown>(), 303);
                         }
                     }
                 }
             }
             _put(item);
-            snakehead::store(this, unfinished_tasks,
-                    snakehead::stored<snakehead::Int>(this, snakehead::load(unfinished_tasks) + 1));
-            snakehead::load(not_empty)->notify(1);  SNK_CHECK(306);
+            py::store(this, this->unfinished_tasks,
+                    py::stored<Int>(this, py::load(this->unfinished_tasks) + 1));
+            py::load(this->not_empty)->notify(1);  SNK_CHECK(306);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -896,58 +857,53 @@ template <class T> void LifoQueue<T>::put(T item, bool block, snakehead::Optiona
 //
 // Raises ShutDown if the queue has been shut down and is empty,
 // or if the queue has been shut down immediately.
-template <class T> T LifoQueue<T>::get(bool block, snakehead::Optional<double> timeout)
+template <class T> T LifoQueue<T>::get(bool block, Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
-    T result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_16, (T) item);
+    T result = {};  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held, (T) item);
     {
-        auto snk_held_16 = snakehead::load(not_empty);  SNK_KEEP(snk_held_16);
-        SNK_WITH(snk_held_16, 322, bool) {
-            if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+        auto held = py::load(this->not_empty);  SNK_KEEP(held);
+        SNK_WITH(held, 322, bool) {
+            if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                 // L324: raise ShutDown
-                SNK_RAISE(snakehead::make<ShutDown>(), 324);
+                SNK_RAISE(py::make<ShutDown>(), 324);
             }
             if (!block) {
                 if (!(_qsize() != 0)) {
                     // L327: raise Empty
-                    SNK_RAISE(snakehead::make<Empty>(), 327);
+                    SNK_RAISE(py::make<Empty>(), 327);
                 }
-            } else if (timeout == snakehead::none) {
+            } else if (timeout == none) {
                 while (!(_qsize() != 0)) {
-                    snakehead::load(not_empty)->wait(
-                            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(330);
-                    if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+                    py::load(this->not_empty)->wait(Optional<double>{py::nothing});  SNK_CHECK(330);
+                    if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                         // L332: raise ShutDown
-                        SNK_RAISE(snakehead::make<ShutDown>(), 332);
+                        SNK_RAISE(py::make<ShutDown>(), 332);
                     }
                 }
             } else if (*timeout < 0) {
                 // L334: raise ValueError("'timeout' must be a non-negative number")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
-                        334);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(str("'timeout' must be a non-negative number"))), 334);
             } else {
-                double endtime = snakehead::time::perf_counter() + *timeout;
+                double endtime = py::time::perf_counter() + *timeout;
                 while (!(_qsize() != 0)) {
-                    double remaining = endtime - snakehead::time::perf_counter();
+                    double remaining = endtime - py::time::perf_counter();
                     if (remaining <= 0.0) {
                         // L340: raise Empty
-                        SNK_RAISE(snakehead::make<Empty>(), 340);
+                        SNK_RAISE(py::make<Empty>(), 340);
                     }
-                    snakehead::load(not_empty)->wait(
-                            snakehead::Optional<double>{snakehead::some, remaining});
+                    py::load(this->not_empty)->wait(Optional<double>{py::some, remaining});
                             SNK_CHECK(341);
-                    if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
+                    if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                         // L343: raise ShutDown
-                        SNK_RAISE(snakehead::make<ShutDown>(), 343);
+                        SNK_RAISE(py::make<ShutDown>(), 343);
                     }
                 }
             }
             T item = _get();  SNK_KEEP(item); SNK_CHECK(344);
-            snakehead::load(not_full)->notify(1);  SNK_CHECK(345);
+            py::load(this->not_full)->notify(1);  SNK_CHECK(345);
             result = item;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -959,19 +915,19 @@ template <class T> T LifoQueue<T>::get(bool block, snakehead::Optional<double> t
 // Put an item into the queue without blocking.
 template <class T> void LifoQueue<T>::put_nowait(T item)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(350);
+    put(item, false, Optional<double>{py::nothing});  SNK_CHECK(350);
 }
 
 // L352: def get_nowait(self) -> T:
 // Remove and return an item from the queue without blocking.
 template <class T> T LifoQueue<T>::get_nowait()
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L354: return self.get(False)
-    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(354);
+    T get_1 = get(false, Optional<double>{py::nothing});  SNK_CHECK(354);
     return get_1;
 }
 
@@ -984,57 +940,55 @@ template <class T> T LifoQueue<T>::get_nowait()
 // All blocked callers of put() and get() will be unblocked.
 template <class T> void LifoQueue<T>::shutdown(bool immediate)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_17);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_17 = snakehead::load(mutex);  SNK_KEEP(snk_held_17);
-        SNK_WITH(snk_held_17, 364, bool) {
-            snakehead::store(is_shutdown, true);
+        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        SNK_WITH(held, 364, bool) {
+            py::store(this->is_shutdown, true);
             if (immediate) {
                 while (_qsize() != 0) {
                     _get();  SNK_CHECK(368);
-                    if (snakehead::load(unfinished_tasks) > 0) {
-                        snakehead::store(this, unfinished_tasks,
-                                snakehead::stored<snakehead::Int>(this,
-                                snakehead::load(unfinished_tasks) - 1));
+                    if (py::load(this->unfinished_tasks) > 0) {
+                        py::store(this, this->unfinished_tasks,
+                                py::stored<Int>(this, py::load(this->unfinished_tasks) - 1));
                     }
                 }
-                snakehead::load(all_tasks_done)->notify_all();  SNK_CHECK(371);
+                py::load(this->all_tasks_done)->notify_all();  SNK_CHECK(371);
             }
-            snakehead::load(not_empty)->notify_all();  SNK_CHECK(372);
-            snakehead::load(not_full)->notify_all();  SNK_CHECK(373);
+            py::load(this->not_empty)->notify_all();  SNK_CHECK(372);
+            py::load(this->not_full)->notify_all();  SNK_CHECK(373);
         } SNK_END_WITH
     }
             SNK_PASS();
 }
 
-template <class T> void LifoQueue<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void LifoQueue<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->maxsize);
-    snakehead::trace(t, this->queue);
-    snakehead::trace(t, this->mutex);
-    snakehead::trace(t, this->not_empty);
-    snakehead::trace(t, this->not_full);
-    snakehead::trace(t, this->all_tasks_done);
-    snakehead::trace(t, this->unfinished_tasks);
-    snakehead::trace(t, this->is_shutdown);
+    py::trace(t, this->maxsize);
+    py::trace(t, this->queue);
+    py::trace(t, this->mutex);
+    py::trace(t, this->not_empty);
+    py::trace(t, this->not_full);
+    py::trace(t, this->all_tasks_done);
+    py::trace(t, this->unfinished_tasks);
+    py::trace(t, this->is_shutdown);
 }
 
-template <class T> const snakehead::GcType LifoQueue<T>::gc_type{sizeof(LifoQueue<T>),
-        &snakehead::trace_object<LifoQueue<T>>, nullptr, false, 0, &LifoQueue<T>::descriptor};
-template <class T> const snakehead::Descriptor LifoQueue<T>::descriptor{"queue.LifoQueue", nullptr,
-        &LifoQueue<T>::gc_type, "queue", snakehead::type_id("queue", "LifoQueue"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<LifoQueue<T>>};
+template <class T> const py::GcType LifoQueue<T>::gc_type{sizeof(LifoQueue<T>),
+        &py::trace_object<LifoQueue<T>>, nullptr, false, 0, &LifoQueue<T>::descriptor};
+template <class T> const py::Descriptor LifoQueue<T>::descriptor{"queue.LifoQueue", nullptr,
+        &LifoQueue<T>::gc_type, "queue", py::type_id("queue", "LifoQueue"), py::Kind::Class, 0,
+        py::object_offset_of<LifoQueue<T>>};
 
 // L376: class SimpleQueue[T]:
 // Simple, unbounded FIFO queue.
 template <class T>
-struct SimpleQueue : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::collections::deque<T>> _queue{};
-    snakehead::member<::snk::threading::Condition> _ready{};
+struct SimpleQueue : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::collections::deque<T>> _queue{};
+    py::member<::snk::threading::Condition> _ready{};
 
     // L379: def __init__(self) -> None:
     void init_();
@@ -1044,8 +998,7 @@ struct SimpleQueue : snakehead::Object {
     //
     // The optional 'block' and 'timeout' arguments are ignored, as this method
     // never blocks.
-    void put(T item, bool block = true,
-            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L393: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -1057,8 +1010,7 @@ struct SimpleQueue : snakehead::Object {
     // Otherwise ('block' is false), return an item if one is immediately
     // available, else raise the Empty exception ('timeout' is ignored
     // in that case).
-    T get(bool block = true, snakehead::Optional<double> timeout =
-            snakehead::Optional<double>{snakehead::nothing});
+    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
 
     // L423: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -1074,25 +1026,24 @@ struct SimpleQueue : snakehead::Object {
 
     // L435: def qsize(self) -> int:
     // Return the approximate size of the queue (not reliable!).
-    snakehead::Int qsize();
+    Int qsize();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L379: def __init__(self) -> None:
 template <class T> void SimpleQueue<T>::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L380: self._queue: deque[T] = deque()
     ::snk::collections::deque<T>* deque_1 =
-            snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(), nullptr,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(380);
-    snakehead::store(this, _queue, deque_1);
-    snakehead::store(this, _ready,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            py::init_rooted(py::make<::snk::collections::deque<T>>(), nullptr,
+            Optional<Int>{py::nothing});  SNK_CHECK(380);
+    py::store(this, this->_queue, deque_1);
+    py::store(this, this->_ready, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::init(snakehead::make<::snk::threading::Lock>())}));
+            std::in_place_index<0>, py::init(py::make<::snk::threading::Lock>())}));
 }
 
 // L383: def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
@@ -1100,16 +1051,15 @@ template <class T> void SimpleQueue<T>::init_()
 //
 // The optional 'block' and 'timeout' arguments are ignored, as this method
 // never blocks.
-template <class T> void SimpleQueue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
+template <class T> void SimpleQueue<T>::put(T item, bool block, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_18);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, item, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_18 = snakehead::load(_ready);  SNK_KEEP(snk_held_18);
-        SNK_WITH(snk_held_18, 389, bool) {
-            snakehead::load(_queue)->append(item);  SNK_CHECK(390);
-            snakehead::load(_ready)->notify(1);  SNK_CHECK(391);
+        auto held = py::load(this->_ready);  SNK_KEEP(held);
+        SNK_WITH(held, 389, bool) {
+            py::load(this->_queue)->append(item);  SNK_CHECK(390);
+            py::load(this->_ready)->notify(1);  SNK_CHECK(391);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -1125,46 +1075,43 @@ template <class T> void SimpleQueue<T>::put(T item, bool block, snakehead::Optio
 // Otherwise ('block' is false), return an item if one is immediately
 // available, else raise the Empty exception ('timeout' is ignored
 // in that case).
-template <class T> T SimpleQueue<T>::get(bool block, snakehead::Optional<double> timeout)
+template <class T> T SimpleQueue<T>::get(bool block, Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
-    T result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_19);
-    if (block && timeout != snakehead::none && *timeout < 0) {
+    T result = {};  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+    if (block && timeout != none && *timeout < 0) {
         // L406: raise ValueError("'timeout' must be a non-negative number")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("'timeout' must be a non-negative number"))), 406);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("'timeout' must be a non-negative number"))), 406);
     }
     {
-        auto snk_held_19 = snakehead::load(_ready);  SNK_KEEP(snk_held_19);
-        SNK_WITH(snk_held_19, 407, bool) {
+        auto held = py::load(this->_ready);  SNK_KEEP(held);
+        SNK_WITH(held, 407, bool) {
             if (block) {
-                if (timeout == snakehead::none) {
-                    while (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
-                        snakehead::load(_ready)->wait(
-                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(411);
+                if (timeout == none) {
+                    while (!(py::load(this->_queue)->snk_u_ZuZulen_Zu() != 0)) {
+                        py::load(this->_ready)->wait(Optional<double>{py::nothing});
+                                SNK_CHECK(411);
                     }
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *timeout;
-                    while (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
-                        double remaining = endtime - snakehead::time::perf_counter();
+                    double endtime = py::time::perf_counter() + *timeout;
+                    while (!(py::load(this->_queue)->snk_u_ZuZulen_Zu() != 0)) {
+                        double remaining = endtime - py::time::perf_counter();
                         if (remaining <= 0.0) {
                             break;
                         }
-                        snakehead::load(_ready)->wait(
-                                snakehead::Optional<double>{snakehead::some, remaining});
+                        py::load(this->_ready)->wait(Optional<double>{py::some, remaining});
                                 SNK_CHECK(418);
                     }
                 }
             }
-            if (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
+            if (!(py::load(this->_queue)->snk_u_ZuZulen_Zu() != 0)) {
                 // L420: raise Empty
-                SNK_RAISE(snakehead::make<Empty>(), 420);
+                SNK_RAISE(py::make<Empty>(), 420);
             }
             // L421: return self._queue.popleft()
-            T popleft_1 = snakehead::load(_queue)->popleft();  SNK_CHECK(421);
+            T popleft_1 = py::load(this->_queue)->popleft();  SNK_CHECK(421);
             result = popleft_1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -1176,19 +1123,19 @@ template <class T> T SimpleQueue<T>::get(bool block, snakehead::Optional<double>
 // Put an item into the queue without blocking.
 template <class T> void SimpleQueue<T>::put_nowait(T item)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(425);
+    put(item, false, Optional<double>{py::nothing});  SNK_CHECK(425);
 }
 
 // L427: def get_nowait(self) -> T:
 // Remove and return an item from the queue without blocking.
 template <class T> T SimpleQueue<T>::get_nowait()
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L429: return self.get(False)
-    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(429);
+    T get_1 = get(false, Optional<double>{py::nothing});  SNK_CHECK(429);
     return get_1;
 }
 
@@ -1196,27 +1143,27 @@ template <class T> T SimpleQueue<T>::get_nowait()
 // Return True if the queue is empty, False otherwise (not reliable!).
 template <class T> bool SimpleQueue<T>::empty()
 {
-    return snakehead::load(_queue)->snk_u_ZuZulen_Zu() == 0;
+    return py::load(this->_queue)->snk_u_ZuZulen_Zu() == 0;
 }
 
 // L435: def qsize(self) -> int:
 // Return the approximate size of the queue (not reliable!).
-template <class T> snakehead::Int SimpleQueue<T>::qsize()
+template <class T> Int SimpleQueue<T>::qsize()
 {
-    return snakehead::load(_queue)->snk_u_ZuZulen_Zu();
+    return py::load(this->_queue)->snk_u_ZuZulen_Zu();
 }
 
-template <class T> void SimpleQueue<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void SimpleQueue<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_queue);
-    snakehead::trace(t, this->_ready);
+    py::trace(t, this->_queue);
+    py::trace(t, this->_ready);
 }
 
-template <class T> const snakehead::GcType SimpleQueue<T>::gc_type{sizeof(SimpleQueue<T>),
-        &snakehead::trace_object<SimpleQueue<T>>, nullptr, false, 0, &SimpleQueue<T>::descriptor};
-template <class T> const snakehead::Descriptor SimpleQueue<T>::descriptor{"queue.SimpleQueue",
-        nullptr, &SimpleQueue<T>::gc_type, "queue", snakehead::type_id("queue", "SimpleQueue"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<SimpleQueue<T>>};
+template <class T> const py::GcType SimpleQueue<T>::gc_type{sizeof(SimpleQueue<T>),
+        &py::trace_object<SimpleQueue<T>>, nullptr, false, 0, &SimpleQueue<T>::descriptor};
+template <class T> const py::Descriptor SimpleQueue<T>::descriptor{"queue.SimpleQueue", nullptr,
+        &SimpleQueue<T>::gc_type, "queue", py::type_id("queue", "SimpleQueue"), py::Kind::Class, 0,
+        py::object_offset_of<SimpleQueue<T>>};
 
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top();

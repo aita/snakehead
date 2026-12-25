@@ -19,37 +19,34 @@ import snakehead;
 
 namespace snk::generic_constrained_ops {
 
+using py::Int;
+
 // L31: def main() -> None:
 void main()
 {
     SNK_DEF("main", 31, void);
 
     // L32: print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
-    double ratio_1 = ::snk::generic_constrained_ops::ratio<snakehead::Int>(7, 2);  SNK_CHECK(32);
-    double ratio_2 = ::snk::generic_constrained_ops::ratio<double>(7.5, 2.5);  SNK_CHECK(32);
-    double ratio_3 = ::snk::generic_constrained_ops::ratio<snakehead::Int>(-7, 2);  SNK_CHECK(32);
-    snakehead::print(ratio_1, ratio_2, ratio_3);  SNK_GC();
+    double ratio_1 = generic_constrained_ops::ratio<Int>(7, 2);  SNK_CHECK(32);
+    double ratio_2 = generic_constrained_ops::ratio<double>(7.5, 2.5);  SNK_CHECK(32);
+    double ratio_3 = generic_constrained_ops::ratio<Int>(-7, 2);  SNK_CHECK(32);
+    py::print(ratio_1, ratio_2, ratio_3);  SNK_GC();
     // L33: print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-    std::pair<snakehead::Int, snakehead::Int> split_1 =
-            ::snk::generic_constrained_ops::split<snakehead::Int>(7, 2);  SNK_CHECK(33);
-    std::pair<snakehead::Int, snakehead::Int> split_2 =
-            ::snk::generic_constrained_ops::split<snakehead::Int>(-7, 2);  SNK_CHECK(33);
-    std::pair<double, double> split_3 = ::snk::generic_constrained_ops::split<double>(7.5, 2.0);
+    std::pair<Int, Int> split_1 = generic_constrained_ops::split<Int>(7, 2);  SNK_CHECK(33);
+    std::pair<Int, Int> split_2 = generic_constrained_ops::split<Int>(-7, 2);  SNK_CHECK(33);
+    std::pair<double, double> split_3 = generic_constrained_ops::split<double>(7.5, 2.0);
             SNK_CHECK(33);
-    std::pair<double, double> split_4 = ::snk::generic_constrained_ops::split<double>(-7.5, 2.0);
+    std::pair<double, double> split_4 = generic_constrained_ops::split<double>(-7.5, 2.0);
             SNK_CHECK(33);
-    snakehead::print(split_1, split_2, split_3, split_4);  SNK_CHECK_GC(33);
+    py::print(split_1, split_2, split_3, split_4);  SNK_CHECK_GC(33);
     // L34: print(negated(3), negated(-2.5))
-    snakehead::Int negated_1 = ::snk::generic_constrained_ops::negated<snakehead::Int>(3);
-            SNK_CHECK(34);
-    double negated_2 = ::snk::generic_constrained_ops::negated<double>(-2.5);  SNK_CHECK(34);
-    snakehead::print(negated_1, negated_2);  SNK_CHECK_GC(34);
+    Int negated_1 = generic_constrained_ops::negated<Int>(3);  SNK_CHECK(34);
+    double negated_2 = generic_constrained_ops::negated<double>(-2.5);  SNK_CHECK(34);
+    py::print(negated_1, negated_2);  SNK_CHECK_GC(34);
     // L35: print(mean([1, 2, 4]), mean([0.5, 1.5]))
-    double mean_1 = ::snk::generic_constrained_ops::mean<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2, 4});  SNK_CHECK(35);
-    double mean_2 = ::snk::generic_constrained_ops::mean<double>(snakehead::list<double>{0.5, 1.5});
-            SNK_CHECK(35);
-    snakehead::print(mean_1, mean_2);  SNK_GC();
+    double mean_1 = generic_constrained_ops::mean<Int>(list<Int>{1, 2, 4});  SNK_CHECK(35);
+    double mean_2 = generic_constrained_ops::mean<double>(list<double>{0.5, 1.5});  SNK_CHECK(35);
+    py::print(mean_1, mean_2);  SNK_GC();
 }
 
 }  // namespace snk::generic_constrained_ops

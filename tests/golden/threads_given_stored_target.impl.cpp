@@ -18,26 +18,29 @@ import threading;
 
 namespace snk::threads_given_stored_target {
 
+using py::Optional;
+
+constexpr const char* snk_file_ = "threads_given_stored_target.py";
+
 // L20: def __init__(self, f: Callable[[], None]) -> None:
-SNK_SMALL void Own::init_(snakehead::fn<void()> f)
+SNK_SMALL void Own::init_(fn<void()> f)
 {
     SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, f);
 
-    ::snk::threading::Thread::init_(nullptr,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(21);
-    snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, f));
+    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(21);
+    py::store(this, this->_target, py::stored<fn<void()>>(this, f));
 }
 
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_stored_target::SEEN).append("touched");
+    py::load_global(threads_given_stored_target::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_stored_target::SEEN).append("other");
+    py::load_global(threads_given_stored_target::SEEN).append("other");
 }
 
 // threads_given_stored_target.py's top, which the initialisation runs.
@@ -47,42 +50,39 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_stored_target::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_stored_target::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_stored_target::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_stored_target::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
     // L25: t = Own(touch)
-    Own* own_1 = snakehead::init_rooted(snakehead::make<Own>(),
-            ::snk::threads_given_stored_target::touch);  SNK_KEEP(own_1); SNK_CHECK_GC(25);
-    snakehead::store_global(::snk::threads_given_stored_target::t,
-            snakehead::stored_own_global<Own*>(own_1));  SNK_DROP(own_1); SNK_CHECK(25);
-    snakehead::load_own_global(::snk::threads_given_stored_target::t)->start();  SNK_CHECK(26);
-    snakehead::load_own_global(::snk::threads_given_stored_target::t)->join(
-            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(27);
-    snakehead::print(snakehead::load_global(::snk::threads_given_stored_target::SEEN),
-            snakehead::load_own_global(::snk::threads_given_stored_target::MINE));
-            SNK_CHECK_GC(28);
+    Own* own_1 = py::init_rooted(py::make<Own>(), threads_given_stored_target::touch);
+            SNK_KEEP(own_1); SNK_CHECK_GC(25);
+    py::store_global(threads_given_stored_target::t, py::stored_own_global<Own*>(own_1));
+            SNK_DROP(own_1); SNK_CHECK(25);
+    py::load_own_global(threads_given_stored_target::t)->start();  SNK_CHECK(26);
+    py::load_own_global(threads_given_stored_target::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(27);
+    py::print(py::load_global(threads_given_stored_target::SEEN),
+            py::load_own_global(threads_given_stored_target::MINE));  SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (threads_given_stored_target.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L5: from threading import Thread SEEN:
@@ -90,20 +90,20 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_stored_target::snk_h_init();  SNK_CHECK(5);
+    threads_given_stored_target::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Own::trace_fields(snakehead::Tracer& t) const
+void Own::trace_fields(py::Tracer& t) const
 {
     ::snk::threading::Thread::trace_fields(t);
 }
 
-const snakehead::GcType Own::gc_type{sizeof(Own), &snakehead::trace_object<Own>,
+const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Own::descriptor};
-const snakehead::Descriptor Own::descriptor{"Own", &::snk::threading::Thread::descriptor,
-        &Own::gc_type, "__main__", snakehead::type_id("__main__", "Own"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Own>, 1, snakehead::ancestors<::snk::threading::Thread>};
+const py::Descriptor Own::descriptor{"Own", &::snk::threading::Thread::descriptor, &Own::gc_type,
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>,
+        1, py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_given_stored_target

@@ -25,4 +25,4 @@ class Spot: value dataclass frozen
   dataclass eq repr; init(x: int, y: int)
 def tricks_of(a: Animal) -> int: noalloc
 def kind(a: Animal) -> str: may raise RecursionError; may allocate
-cpp-interface 593af1306f15974263d6174264d85ee0
+cpp-interface 5a0b04424d98fdf2a1926b1702ba51d5

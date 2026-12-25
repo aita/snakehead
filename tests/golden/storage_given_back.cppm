@@ -14,33 +14,38 @@ export module storage_given_back;
 
 import snakehead;
 
+namespace snk::storage_given_back {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::storage_given_back
+
 export namespace snk::storage_given_back {
 
-inline constexpr const char* snk_file_ = "storage_given_back.py";
-
 // L4: def strs(z: str, one: int, zero: int) -> None:
-void strs(snakehead::str z, snakehead::Int one, snakehead::Int zero);
+void strs(str z, Int one, Int zero);
 
 // L65: def one_char(z: str) -> None:
-void one_char(snakehead::str z);
+void one_char(str z);
 
 // L78: def loops(xs: list[str], z: str) -> list[str]:
-snakehead::list<snakehead::str> loops(snakehead::list<snakehead::str> xs, snakehead::str z);
+list<str> loops(list<str> xs, str z);
 
 // L107: def raising(xs: list[str], z: str) -> str:
-snakehead::str raising(snakehead::list<snakehead::str> xs, snakehead::str z);
+str raising(list<str> xs, str z);
 
 // L121: def ints(a: int, n1: int, n0: int) -> None:
-void ints(snakehead::Int a, snakehead::Int n1, snakehead::Int n0);
+void ints(Int a, Int n1, Int n0);
 
 // L149: def int_errors(a: int, zero: int) -> None:
-void int_errors(snakehead::Int a, snakehead::Int zero);
+void int_errors(Int a, Int zero);
 
 // L168: def fibs(n: int) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> fibs(snakehead::Int n);
+std::pair<Int, Int> fibs(Int n);
 
 // L182: def moves(n: int) -> int:
-snakehead::Int moves(snakehead::Int n);
+Int moves(Int n);
 
 // L201: def main() -> None:
 void main();

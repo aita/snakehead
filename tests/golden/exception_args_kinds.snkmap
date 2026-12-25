@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file exception_args_kinds.cppm exception_args_kinds.py
 0 46 main()
-23 6 class Odd(Exception):
+28 6 class Odd(Exception):
 file exception_args_kinds.impl.cpp exception_args_kinds.py
 0 46 main()
-22 10 def fail(k: int) -> None:
-26 11 if k == 0:
-28 12 raise KeyError("a")
-31 13 if k == 1:
-33 14 raise ValueError(5)
-36 15 if k == 2:
-38 16 raise ValueError("a", 1)
-41 17 if k == 3:
-43 18 raise KeyError(2, 3)
+26 10 def fail(k: int) -> None:
+30 11 if k == 0:
+32 12 raise KeyError("a")
+34 13 if k == 1:
+36 14 raise ValueError(5)
+38 15 if k == 2:
+40 16 raise ValueError("a", 1)
+42 17 if k == 3:
+44 18 raise KeyError(2, 3)
 46 19 if k == 4:
 48 20 raise Odd(1.5, None)
 50 21 if k == 5:
 52 22 print({"x": 1}["it's"])
-58 23 if k == 6:
-60 24 print({1: 1}[2])
-64 25 if k == 7:
-66 26 raise KeyError(4)
-69 27 if k == 8:
-70 28 d: dict[int, int] = {}
-71 29 d.popitem()
-73 30 if k == 9:
-75 31 raise ValueError("")
-78 32 if k == 10:
-80 33 raise KeyError("")
-f 23 83 10 fail
-86 36 def main() -> None:
-90 37 for k in range(11):
-93 38 try:
-94 39 fail(k)
-l 94 95
-97 41 print(k, str(e), repr(e))
-l 96 100
-104 42 raise KeyError("last", 1)
-f 87 106 36 main
+56 23 if k == 6:
+58 24 print({1: 1}[2])
+62 25 if k == 7:
+64 26 raise KeyError(4)
+66 27 if k == 8:
+67 28 d: dict[int, int] = {}
+68 29 d.popitem()
+70 30 if k == 9:
+72 31 raise ValueError("")
+74 32 if k == 10:
+76 33 raise KeyError("")
+f 27 78 10 fail
+81 36 def main() -> None:
+85 37 for k in range(11):
+88 38 try:
+89 39 fail(k)
+l 89 90
+92 41 print(k, str(e), repr(e))
+l 91 95
+99 42 raise KeyError("last", 1)
+f 82 100 36 main

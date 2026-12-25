@@ -18,21 +18,22 @@ import snakehead;
 
 namespace snk::generic_key_raises {
 
+using py::Exception, py::KeyError, py::OverflowError, py::ValueError, py::list, py::str;
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Key::init_(snakehead::Int n)
+SNK_SMALL void Key::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L9: def __hash__(self) -> int:
-snakehead::Int Key::hash_()
+Int Key::hash_()
 {
-    SNK_DEF("__hash__", 9, snakehead::Int);
+    SNK_DEF("__hash__", 9, Int);
 
-    if (n == 4) {
+    if (this->n == 4) {
         // L11: raise KeyError("four")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("four"))), 11);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("four"))), 11);
     }
     return 1;
 }
@@ -42,12 +43,11 @@ bool Key::eq_(Key* o)
 {
     SNK_DEF("__eq__", 14, bool);
 
-    if (n == 3) {
+    if (this->n == 3) {
         // L16: raise OverflowError("three")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("three"))), 16);
+        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("three"))), 16);
     }
-    return n == o->n;
+    return this->n == o->n;
 }
 
 // L32: def quiet(k: Key) -> bool:
@@ -59,15 +59,13 @@ bool quiet(Key* k)
     bool r = false;  SNK_ROOTS(k);
     SNK_TRY {
         // L36: r = holds({Key(3): 1}, k)
-        snakehead::dict<Key*, snakehead::Int> tmp_1 =
-                snakehead::dict<Key*, snakehead::Int>{
-                {snakehead::init(snakehead::make<Key>(), 3), 1}};  SNK_CHECK(36);
-        bool holds_1 = ::snk::generic_key_raises::holds<Key*>(tmp_1, k);  SNK_CHECK(36);
+        dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 3), 1}};  SNK_CHECK(36);
+        bool holds_1 = generic_key_raises::holds<Key*>(tmp_1, k);  SNK_CHECK(36);
         r = holds_1;
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("value");  SNK_GC();
+    } SNK_EXCEPT(ValueError) {
+        py::print("value");  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
-    snakehead::print("done");  SNK_GC();
+    py::print("done");  SNK_GC();
     return r;
 }
 
@@ -75,84 +73,79 @@ bool quiet(Key* k)
 void main()
 {
     SNK_DEF("main", 43, void);
-    SNK_ROOTS((snakehead::stack<Key>) key_obj, (snakehead::stack<Key>) key_obj_1,
-            (snakehead::stack<Key>) key_obj_2, (snakehead::Int) n,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) n_item_1,
-            (snakehead::dict<Key*, snakehead::Int>) d, (snakehead::set<Key*>) s,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) n_item_2);
+    SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1, (py::stack<Key>) key_obj_2,
+            (Int) n, (py::shadow::ErasedWide) held, (Int) n_item_1, (dict<Key*, Int>) d,
+            (set<Key*>) s, (py::shadow::ErasedWide) held_2, (Int) n_item_2);
 
-    snakehead::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    snakehead::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    snakehead::stack<Key> key_obj_2;  SNK_KEEP(key_obj_2);
-    snakehead::Int n;  SNK_KEEP(n);
+    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
+    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
+    py::stack<Key> key_obj_2;  SNK_KEEP(key_obj_2);
+    Int n;  SNK_KEEP(n);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 4};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int n_item_1 : snk_held_1) {  SNK_KEEP(n_item_1); SNK_GC();
+        auto&& held = list<Int>{1, 4};  SNK_KEEP(held);
+        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(44);
             SNK_TRY {
                 // L46: print(quiet(Key(n)))
-                bool quiet_1 = ::snk::generic_key_raises::quiet(snakehead::init(key_obj.make(), n));
+                bool quiet_1 = generic_key_raises::quiet(py::init(key_obj.make(), n));
                         SNK_CHECK(46);
-                snakehead::print(quiet_1);
-            } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::OverflowError, snakehead::KeyError),
-                    e) {
+                py::print(quiet_1);
+            } SNK_EXCEPT_OF(Exception, (OverflowError, KeyError), e) {
                 // L48: print("passed on", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(48);
-                snakehead::print("passed on", tmp_1);  SNK_CHECK(48);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(48);
+                py::print("passed on", tmp_1);  SNK_CHECK(48);
             } SNK_END_TRY
         }
     }
-    snakehead::dict<Key*, snakehead::Int> d =
-            snakehead::dict<Key*, snakehead::Int>{{snakehead::init(snakehead::make<Key>(), 3), 1}};
+    dict<Key*, Int> d = dict<Key*, Int>{{py::init(py::make<Key>(), 3), 1}};
             SNK_KEEP(d); SNK_CHECK(49);
-    snakehead::set<Key*> s = snakehead::set<Key*>{snakehead::init(snakehead::make<Key>(), 1),
-            snakehead::init(snakehead::make<Key>(), 2)};  SNK_KEEP(s); SNK_CHECK(50);
+    set<Key*> s = set<Key*>{py::init(py::make<Key>(), 1), py::init(py::make<Key>(), 2)};
+            SNK_KEEP(s); SNK_CHECK(50);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 3, 4};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int n_item_2 : snk_held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        auto&& held_2 = list<Int>{1, 3, 4};  SNK_KEEP(held_2);
+        for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(51);
             SNK_TRY {
                 // L53: print(holds(d, Key(n)))
-                bool holds_1 = ::snk::generic_key_raises::holds<Key*>(d,
-                        snakehead::init(key_obj_1.make(), n));  SNK_CHECK(53);
-                snakehead::print(holds_1);
-            } SNK_EXCEPT(snakehead::OverflowError, e) {
+                bool holds_1 = generic_key_raises::holds<Key*>(d, py::init(key_obj_1.make(), n));
+                        SNK_CHECK(53);
+                py::print(holds_1);
+            } SNK_EXCEPT(OverflowError, e) {
                 // L55: print("overflow", e)
-                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(55);
-                snakehead::print("overflow", tmp_2);  SNK_CHECK(55);
-            } SNK_EXCEPT(snakehead::KeyError, e) {
+                str tmp_2 = py::exception_str(e);  SNK_CHECK(55);
+                py::print("overflow", tmp_2);  SNK_CHECK(55);
+            } SNK_EXCEPT(KeyError, e) {
                 // L57: print("key", e)
-                snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_CHECK(57);
-                snakehead::print("key", tmp_3);  SNK_CHECK(57);
+                str tmp_3 = py::exception_str(e);  SNK_CHECK(57);
+                py::print("key", tmp_3);  SNK_CHECK(57);
             } SNK_END_TRY
             SNK_TRY {
                 // L59: print(member(s, Key(n)))
-                bool member_1 = ::snk::generic_key_raises::member<Key*>(s,
-                        snakehead::init(key_obj_2.make(), n));  SNK_CHECK(59);
-                snakehead::print(member_1);
-            } SNK_EXCEPT(snakehead::KeyError, e) {
+                bool member_1 = generic_key_raises::member<Key*>(s, py::init(key_obj_2.make(), n));
+                        SNK_CHECK(59);
+                py::print(member_1);
+            } SNK_EXCEPT(KeyError, e) {
                 // L61: print("key", e)
-                snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(61);
-                snakehead::print("key", tmp_4);  SNK_CHECK(61);
-            } SNK_EXCEPT(snakehead::OverflowError, e) {
+                str tmp_4 = py::exception_str(e);  SNK_CHECK(61);
+                py::print("key", tmp_4);  SNK_CHECK(61);
+            } SNK_EXCEPT(OverflowError, e) {
                 // L63: print("overflow", e)
-                snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_CHECK(63);
-                snakehead::print("overflow", tmp_5);  SNK_CHECK(63);
+                str tmp_5 = py::exception_str(e);  SNK_CHECK(63);
+                py::print("overflow", tmp_5);  SNK_CHECK(63);
             } SNK_END_TRY
         }
     }
             SNK_DROP(d, s);
     // L64: print(holds({"a": 1}, "a"))
-    bool holds_2 = ::snk::generic_key_raises::holds<snakehead::str>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}, "a");  SNK_CHECK(64);
-    snakehead::print(holds_2);  SNK_GC();
+    bool holds_2 = generic_key_raises::holds<str>(dict<str, Int>{{"a", 1}}, "a");  SNK_CHECK(64);
+    py::print(holds_2);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Key::trace_fields(snakehead::Tracer& t) const
+void Key::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Key, "Key", "__main__");

@@ -15,113 +15,118 @@ export module hashable_listed;
 
 import snakehead;
 
+namespace snk::hashable_listed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::str;
+
+}  // namespace snk::hashable_listed
+
 export namespace snk::hashable_listed {
 
 inline constexpr const char* snk_file_ = "hashable_listed.py";
 
 // L2: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     // L3: def __init__(self, x: T) -> None:
     void init_(T x);
 
     // L6: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L9: def code(self) -> int:
-    snakehead::Int code();
+    Int code();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L3: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    this->x = snakehead::stored<T>(this, x);
+    this->x = py::stored<T>(this, x);
 }
 
 // L6: def __hash__(self) -> int:
-template <class T> snakehead::Int Box<T>::hash_()
+template <class T> Int Box<T>::hash_()
 {
-    SNK_DEF("__hash__", 6, snakehead::Int);
+    SNK_DEF("__hash__", 6, Int);
 
     // L7: return hash(self.x)
-    snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_CHECK(7);
+    Int tmp_1 = py::hash_param(this->x);  SNK_CHECK(7);
     return tmp_1;
 }
 
 // L9: def code(self) -> int:
-template <class T> snakehead::Int Box<T>::code()
+template <class T> Int Box<T>::code()
 {
-    SNK_DEF("code", 9, snakehead::Int);
+    SNK_DEF("code", 9, Int);
 
     // L10: return hash(self.x)
-    snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_CHECK(10);
+    Int tmp_1 = py::hash_param(this->x);  SNK_CHECK(10);
     return tmp_1;
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
-template <class T> inline std::uint64_t hash_key(Box<T>* o) {
-         return snakehead::hash_key(o->hash_()); }
-template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return snakehead::py_eq(a, b); }
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
+template <class T> inline std::uint64_t hash_key(Box<T>* o) { return py::hash_key(o->hash_()); }
+template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return py::py_eq(a, b); }
 
 // L13: class Two[A: (str, bytes)]:
 template <class A>
-struct Two : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Two : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     A x{};
 
     // L14: def __init__(self, x: A) -> None:
     void init_(A x);
 
-    snakehead::Int hash_();
+    Int hash_();
 
-    snakehead::Int code();
+    Int code();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def __init__(self, x: A) -> None:
 template <class A> void Two<A>::init_(A x)
 {
-    this->x = snakehead::stored<A>(this, x);
+    this->x = py::stored<A>(this, x);
 }
 
-template <class A> void Two<A>::trace_fields(snakehead::Tracer& t) const
+template <class A> void Two<A>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class A> const snakehead::GcType Two<A>::gc_type{sizeof(Two<A>),
-        &snakehead::trace_object<Two<A>>, nullptr, false, 0, &Two<A>::descriptor};
-template <class A> const snakehead::Descriptor Two<A>::descriptor{"Two", nullptr, &Two<A>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Two"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Two<A>>};
-template <class A> inline std::uint64_t hash_key(Two<A>* o) {
-         return snakehead::hash_key(o->hash_()); }
-template <class A> inline bool key_equal(Two<A>* a, Two<A>* b) { return snakehead::py_eq(a, b); }
+template <class A> const py::GcType Two<A>::gc_type{sizeof(Two<A>), &py::trace_object<Two<A>>,
+        nullptr, false, 0, &Two<A>::descriptor};
+template <class A> const py::Descriptor Two<A>::descriptor{"Two", nullptr, &Two<A>::gc_type,
+        "__main__", py::type_id("__main__", "Two"), py::Kind::Class, 0,
+        py::object_offset_of<Two<A>>};
+template <class A> inline std::uint64_t hash_key(Two<A>* o) { return py::hash_key(o->hash_()); }
+template <class A> inline bool key_equal(Two<A>* a, Two<A>* b) { return py::py_eq(a, b); }
 // L17: def __hash__(self) -> int:
-template <> snakehead::Int Two<snakehead::str>::hash_();
+template <> Int Two<str>::hash_();
 // L17: def __hash__(self) -> int:
-template <> snakehead::Int Two<snakehead::bytes>::hash_();
+template <> Int Two<bytes>::hash_();
 // L20: def code(self) -> int:
-template <> snakehead::Int Two<snakehead::str>::code();
+template <> Int Two<str>::code();
 // L20: def code(self) -> int:
-template <> snakehead::Int Two<snakehead::bytes>::code();
+template <> Int Two<bytes>::code();
 
 // hashable_listed.py's top, which the initialisation runs.
 void snk_h_top();

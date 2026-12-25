@@ -14,18 +14,23 @@ export module int_huge_positions;
 
 import snakehead;
 
+namespace snk::int_huge_positions {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::int_huge_positions
+
 export namespace snk::int_huge_positions {
 
-inline constexpr const char* snk_file_ = "int_huge_positions.py";
-
 // L7: def big(sign: int) -> int:
-SNK_SMALL snakehead::Int big(snakehead::Int sign);
+SNK_SMALL Int big(Int sign);
 
 // L11: def bounds(n: int) -> None:
-void bounds(snakehead::Int n);
+void bounds(Int n);
 
 // L35: def attempt(k: int, n: int) -> None:
-void attempt(snakehead::Int k, snakehead::Int n);
+void attempt(Int k, Int n);
 
 // L143: def main() -> None:
 void main();

@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file member_spellings.cppm member_spellings.py
 0 64 run()
-25 10 class W:
-54 34 def f() -> int:
-62 27 class K:
-77 39 class NoInit:
-89 45 class P:
+30 10 class W:
+59 34 def f() -> int:
+67 27 class K:
+82 39 class NoInit:
+94 45 class P:
 file member_spellings.impl.cpp member_spellings.py
 0 64 run()
-g 24
-30 11 def __init__(self) -> None:
-32 12 self.gc_type = 4
-33 13 self.trace_fields = 5
-34 14 self.init_ = 6
-35 15 self.descriptor = 7
-39 17 def __repr__(self) -> str:
-41 18 return "W()"
-45 20 def repr_(self) -> str:
-47 21 return "own repr_"
-51 23 def str_(self) -> str:
-53 24 return "own str_"
-57 28 def __init__(self) -> None:
-59 29 self.n = 3
-63 31 def make(self) -> Callable[[], int]:
-67 32 self_ = 10
-69 34 def f() -> int:
-70 36 return f
-f 64 71 31 make
-74 40 def init_(self) -> str:
-76 41 return "own init_"
-g 88
-g 95
-102 50 def format_(self) -> str:
-104 51 return "own format_"
-108 34 def f() -> int:
-110 35 return self.n + self_
-114 54 def run() -> None:
+g 26
+32 11 def __init__(self) -> None:
+34 12 self.gc_type = 4
+35 13 self.trace_fields = 5
+36 14 self.init_ = 6
+37 15 self.descriptor = 7
+41 17 def __repr__(self) -> str:
+43 18 return "W()"
+47 20 def repr_(self) -> str:
+49 21 return "own repr_"
+53 23 def str_(self) -> str:
+55 24 return "own str_"
+59 28 def __init__(self) -> None:
+61 29 self.n = 3
+65 31 def make(self) -> Callable[[], int]:
+69 32 self_ = 10
+71 34 def f() -> int:
+72 36 return f
+f 66 73 31 make
+76 40 def init_(self) -> str:
+78 41 return "own init_"
+g 90
+g 97
+104 50 def format_(self) -> str:
+106 51 return "own format_"
+110 34 def f() -> int:
+112 35 return self.n + self_
+116 54 def run() -> None:
 126 55 w = W()
 127 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-129 57 print(repr(w), str(w), w.repr_(), w.str_())
-132 58 print(NoInit().init_(), K().make()())
-137 59 p = P(1, 2)
-138 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 115 141 54 run
+128 57 print(repr(w), str(w), w.repr_(), w.str_())
+131 58 print(NoInit().init_(), K().make()())
+135 59 p = P(1, 2)
+136 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 117 138 54 run

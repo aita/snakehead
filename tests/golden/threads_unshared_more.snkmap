@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-55 92 class Lock:
-95 577 class Thread:
-199 658 def run() -> None:
-212 659 function(a)
-222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-224 658 def run() -> None:
-225 660 return run
+56 92 class Lock:
+96 577 class Thread:
+197 658 def run() -> None:
+210 659 function(a)
+220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+222 658 def run() -> None:
+223 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
-43 97 def __init__(self) -> None:
-45 98 self._state: int = 0
-52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-56 105 _check_timeout(blocking, timeout)
-58 106 return _lock_acquire(self, blocking, timeout)
-66 108 def release(self) -> None:
-70 113 _lock_release(self)
-75 115 def locked(self) -> bool:
-77 117 return _lock_locked(self)
-81 119 def __enter__(self) -> bool:
-86 120 return _lock_acquire(self, True, -1.0)
-92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-96 123 _lock_release(self)
-107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-112 593 self._target = target
-114 595 self.name = _newname(_target_name) if name is None or name == "" else name
-122 596 self._ident: int = 0  # set before the thread runs
-123 597 self._started: int = 0
-124 598 self._done: int = 0
-132 600 def start(self) -> None:
-136 606 _thread_start(self, self.name, self.run)
-146 608 def run(self) -> None:
-150 615 target = self._target
-151 616 if target is not None:
-152 617 target()
-162 619 def join(self, timeout: float | None = None) -> None:
-166 626 if self._started == 0:
-168 627 raise RuntimeError("cannot join thread before it is started")
-171 628 if self._ident == get_ident():
-173 629 raise RuntimeError("cannot join current thread")
-176 630 if timeout is None:
-177 631 _thread_join(self, -1.0)
-179 633 _check_range(timeout)
-180 634 _thread_join(self, max(timeout, 0.0))
-187 637 def ident(self) -> int | None:
-189 639 ident = self._ident
-190 640 return ident if ident != 0 else None
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+114 593 self._target = target
+116 595 self.name = _newname(_target_name) if name is None or name == "" else name
+124 596 self._ident: int = 0  # set before the thread runs
+125 597 self._started: int = 0
+126 598 self._done: int = 0
+134 600 def start(self) -> None:
+138 606 _thread_start(self, self.name, self.run)
+148 608 def run(self) -> None:
+152 615 target = self._target
+153 616 if target is not None:
+154 617 target()
+164 619 def join(self, timeout: float | None = None) -> None:
+168 626 if self._started == 0:
+170 627 raise RuntimeError("cannot join thread before it is started")
+173 628 if self._ident == get_ident():
+175 629 raise RuntimeError("cannot join current thread")
+178 630 if timeout is None:
+179 631 _thread_join(self, -1.0)
+181 633 _check_range(timeout)
+182 634 _thread_join(self, max(timeout, 0.0))
+188 637 def ident(self) -> int | None:
+190 639 ident = self._ident
+191 640 return ident if ident != 0 else None
 196 642 def is_alive(self) -> bool:
 198 644 return self._started != 0 and not _thread_done(self)
 204 34 def get_ident() -> int:
@@ -64,59 +64,59 @@ file threading.impl.cpp ../../stdlib/threading.py
 290 85 _check_range(timeout)
 291 86 if not blocking and timeout != -1.0:
 293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-297 88 if timeout < 0 and timeout != -1.0:
-299 89 raise ValueError("timeout value must be a non-negative number")
-305 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-315 570 _counter += 1
-318 571 n = _counter
-l 314 319
-321 569 with _counter_lock:
-322 572 if target != "":
-324 573 return f"Thread-{n} ({target})"
-330 574 return f"Thread-{n}"
-339 30 TIMEOUT_MAX: float = 9223372036.0
-343 400 _counter_lock = Lock()
-345 401 _counter: int = 0
-350 30 TIMEOUT_MAX: float = 9223372036.0
+296 88 if timeout < 0 and timeout != -1.0:
+298 89 raise ValueError("timeout value must be a non-negative number")
+304 567 def _newname(target: str) -> str:
+309 569 with _counter_lock:
+312 570 _counter += 1
+314 571 n = _counter
+l 311 315
+317 569 with _counter_lock:
+318 572 if target != "":
+320 573 return f"Thread-{n} ({target})"
+326 574 return f"Thread-{n}"
+335 30 TIMEOUT_MAX: float = 9223372036.0
+339 400 _counter_lock = Lock()
+341 401 _counter: int = 0
+346 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared_more.cppm threads_unshared_more.py
-25 8 class C:
-38 14 class Free:
-50 19 class Base[T]:
-66 20 def __init__(self, t: T) -> None:
-68 21 self.t = t
-72 23 def look(self) -> int:
-74 24 return 0
-89 27 class Sub[T, U](Base[T]):
-106 28 def __init__(self, t: T, u: U, f: Callable[[U], int]) -> None:
-110 29 super().__init__(t)
-111 30 self.u = u
-112 31 self.f = f
-f 107 113 28 __init__
-116 33 def look(self) -> int:
-121 34 return self.f(self.u)
-f 117 124 33 look
+32 8 class C:
+45 14 class Free:
+57 19 class Base[T]:
+73 20 def __init__(self, t: T) -> None:
+75 21 self.t = t
+79 23 def look(self) -> int:
+81 24 return 0
+96 27 class Sub[T, U](Base[T]):
+113 28 def __init__(self, t: T, u: U, f: Callable[[U], int]) -> None:
+117 29 super().__init__(t)
+118 30 self.u = u
+119 31 self.f = f
+f 114 120 28 __init__
+123 33 def look(self) -> int:
+128 34 return self.f(self.u)
+f 124 130 33 look
 file threads_unshared_more.impl.cpp threads_unshared_more.py
-24 9 def __init__(self, n: int) -> None:
-26 10 self.n = n
-27 11 self.next: C | None = None
-31 15 def __init__(self, n: int) -> None:
-33 16 self.n = n
-37 37 def num(c: C) -> int:
-41 38 c.next = C(3)
-42 39 return c.n
-f 38 43 37 num
-46 42 def go(b: Base[int]) -> None:
-51 43 print(b.look())
-f 47 53 42 go
-56 46 def main() -> None:
-63 47 b: Base[int] = Sub(1, C(5), num)
-66 48 print(Free(1).n)
-68 49 t = Thread(target=go, args=(b,))
-75 50 t.start()
-76 51 t.join()
-f 57 77 46 main
-80 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
-86 54 main()
-f 81 87 1 <module>
-91 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
+26 9 def __init__(self, n: int) -> None:
+28 10 self.n = n
+29 11 self.next: C | None = None
+33 15 def __init__(self, n: int) -> None:
+35 16 self.n = n
+39 37 def num(c: C) -> int:
+43 38 c.next = C(3)
+44 39 return c.n
+f 40 45 37 num
+48 42 def go(b: Base[int]) -> None:
+53 43 print(b.look())
+f 49 55 42 go
+58 46 def main() -> None:
+65 47 b: Base[int] = Sub(1, C(5), num)
+67 48 print(Free(1).n)
+69 49 t = Thread(target=go, args=(b,))
+73 50 t.start()
+74 51 t.join()
+f 59 75 46 main
+78 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
+84 54 main()
+f 79 85 1 <module>
+89 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the

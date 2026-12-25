@@ -17,13 +17,18 @@ import _snakehead_log;
 
 namespace snk::log_pipe {
 
-// L7: def write(self, s: str, /) -> int:
-SNK_SMALL snakehead::Int Out::write(snakehead::str s)
-{
-    SNK_DEF("write", 7, snakehead::Int);
+using py::Any, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none, py::tuple_of;
+using py::operator*;
 
-    snakehead::print_with(" ", "", s);  SNK_CHECK(8);
-    return snakehead::len(s);
+constexpr const char* snk_file_ = "log_pipe.py";
+
+// L7: def write(self, s: str, /) -> int:
+SNK_SMALL Int Out::write(str s)
+{
+    SNK_DEF("write", 7, Int);
+
+    py::print_with(" ", "", s);  SNK_CHECK(8);
+    return py::len(s);
 }
 
 // L12: def unchanged(r: log.Record) -> log.Record | None:
@@ -31,8 +36,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* unchanged(::snk::_snakehead_log::Record
 {
     SNK_DEF("unchanged", 12, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r);
 
-    snakehead::print("seen", r->msg, snakehead::sorted(r->values.keys_view().list(), false));
-            SNK_CHECK_GC(13);
+    py::print("seen", r->msg, py::sorted(r->values.keys_view().list(), false));  SNK_CHECK_GC(13);
     return r;
 }
 
@@ -45,15 +49,12 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_heartbeat(::snk::_snakehead_log::Rec
 // L21: def adds(r: log.Record) -> log.Record | None:
 SNK_SMALL ::snk::_snakehead_log::Record* adds(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("adds", 21, ::snk::_snakehead_log::Record*);
-    SNK_ROOTS(r, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1);
+    SNK_DEF("adds", 21, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r, (dict<str, Any>) tmp_1);
 
     // L22: return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 =
-            snakehead::log::converted("password host items a", "added", "h1",
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2)),
-            snakehead::box(snakehead::Int(3))})}, 0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    dict<str, Any> tmp_1 = py::log::converted("password host items a", "added", "h1",
+            list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2)), py::box(Int(3))})}, 0);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(tmp_1);  SNK_CHECK(22);
     return _with_values_1;
 }
@@ -69,7 +70,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* 
     ::snk::_snakehead_log::Record* value_1;
     if (r->values.contains("peer")) {
         ::snk::_snakehead_log::Record* _with_values_1 =
-                r->_with_values(snakehead::log::converted("peer", "-"));
+                r->_with_values(py::log::converted("peer", "-"));
                 SNK_KEEP(_with_values_1); SNK_CHECK_GC(26);
         value_1 = _with_values_1;  SNK_KEEP(value_1); SNK_DROP(_with_values_1);
     } else {
@@ -86,28 +87,27 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* 
 
     if (r->values.contains("card")) {
         // L31: raise ValueError("cannot mask it")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("cannot mask it"))), 31);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("cannot mask it"))), 31);
     }
     return r;
 }
 
 // L35: def number(r: log.Record, key: str) -> int:
-SNK_SMALL snakehead::Int number(::snk::_snakehead_log::Record* r, snakehead::str key)
+SNK_SMALL Int number(::snk::_snakehead_log::Record* r, str key)
 {
-    SNK_DEF("number", 35, snakehead::Int);
+    SNK_DEF("number", 35, Int);
 
     // L36: v = r.values[key]
-    snakehead::Any item_1{};
+    Any item_1{};
     SNK_REQUIRE(r->values.item(key, item_1), 36);
-    snakehead::Any v = item_1;
+    Any v = item_1;
     // L37: return v if isinstance(v, int) else -1
-    snakehead::Int value_1;
-    if (snakehead::any_is_int(v)) {
-        snakehead::Int tmp_1 = snakehead::unbox_int(v, nullptr);  SNK_CHECK(37);
+    Int value_1;
+    if (py::any_is_int(v)) {
+        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(37);
         value_1 = tmp_1;
     } else {
-        value_1 = snakehead::Int(-1);
+        value_1 = Int(-1);
     }
     return value_1;
 }
@@ -116,159 +116,138 @@ SNK_SMALL snakehead::Int number(::snk::_snakehead_log::Record* r, snakehead::str
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((snakehead::fn<void(::snk::_snakehead_log::Record*)>) out_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_43_38_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_44_25_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_45_27_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_47_44_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_48_51_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_49_37_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_50_36_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_52_79_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_54_39_,
-            (::snk::_snakehead_log::Capture*) cap, (snakehead::shadow::ErasedWide) snk_held_11,
-            (::snk::_snakehead_log::Capture*) cap_1,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_56_34_,
-            (::snk::_snakehead_log::Record*) logger_57_44_,
-            (::snk::_snakehead_log::Record*) snk_h_part_log_made_57_44,
-            (::snk::_snakehead_log::Record*) r, (snakehead::list<snakehead::str>) snk_u,
-            (snakehead::Int) number_1, (snakehead::Int) number_2, (snakehead::Int) number_3);
+    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) out_,
+            (Optional<dict<str, Any>>) made_43_38_, (Optional<dict<str, Any>>) made_44_25_,
+            (Optional<dict<str, Any>>) made_45_27_, (Optional<dict<str, Any>>) made_47_44_,
+            (Optional<dict<str, Any>>) made_48_51_, (Optional<dict<str, Any>>) made_49_37_,
+            (Optional<dict<str, Any>>) made_50_36_, (Optional<dict<str, Any>>) made_52_79_,
+            (Optional<dict<str, Any>>) made_54_39_, (::snk::_snakehead_log::Capture*) cap,
+            (py::shadow::ErasedWide) held, (::snk::_snakehead_log::Capture*) cap_1,
+            (Optional<dict<str, Any>>) made_56_34_, (::snk::_snakehead_log::Record*) logger_57_44_,
+            (::snk::_snakehead_log::Record*) part_log_made, (::snk::_snakehead_log::Record*) r,
+            (list<str>) snk_u, (Int) number_1, (Int) number_2, (Int) number_3);
 
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> out_ =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::make<Out>()),
-            false, false);  SNK_KEEP(out_); SNK_CHECK_GC(41);
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
-            snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
-            ::snk::_snakehead_log::Record*)>>{::snk::log_pipe::unchanged,
-            ::snk::log_pipe::no_heartbeat, ::snk::log_pipe::adds, ::snk::log_pipe::unchanged}),
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_CHECK(42);
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_43_38_ =
-                snakehead::log::emit("log_pipe", 20, "first", "a secret", "log_pipe.py", 43, "main",
-                1, "s");  SNK_KEEP(made_43_38_); SNK_GC();
-        if (made_43_38_ != snakehead::none) {
+    fn<void(::snk::_snakehead_log::Record*)> out_ =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::make<Out>()), false, false);  SNK_KEEP(out_); SNK_CHECK_GC(41);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing},
+            ::snk::_snakehead_log::pipe(out_,
+            tuple_of<fn<::snk::_snakehead_log::Record*(::snk::_snakehead_log::Record*)>>{
+            log_pipe::unchanged, log_pipe::no_heartbeat, log_pipe::adds, log_pipe::unchanged}),
+            Optional<list<str>>{py::nothing}, Optional<dict<str, Any>>{py::nothing});
+            SNK_CHECK(42);
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_43_38_ =
+                py::log::emit("log_pipe", 20, "first", "a secret", "log_pipe.py", 43, "main", 1,
+                "s");  SNK_KEEP(made_43_38_); SNK_GC();
+        if (made_43_38_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_38_, "log_pipe", 20, "first", "log_pipe.py",
                     43, "main");  SNK_KEEP(made_43_38_); SNK_CHECK_GC(43);
         }
                 SNK_DROP(made_43_38_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_44_25_ =
-                snakehead::log::emit("log_pipe", 20, "heartbeat", "", "log_pipe.py", 44, "main");
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_44_25_ =
+                py::log::emit("log_pipe", 20, "heartbeat", "", "log_pipe.py", 44, "main");
                 SNK_KEEP(made_44_25_); SNK_GC();
-        if (made_44_25_ != snakehead::none) {
+        if (made_44_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_44_25_, "log_pipe", 20, "heartbeat",
                     "log_pipe.py", 44, "main");  SNK_KEEP(made_44_25_); SNK_CHECK_GC(44);
         }
                 SNK_DROP(made_44_25_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_pipe", 10>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_45_27_ =
-                snakehead::log::emit("log_pipe", 10, "not wanted", "", "log_pipe.py", 45, "main");
+    if (py::log::on<"log_pipe", 10>()) {
+        Optional<dict<str, Any>> made_45_27_ =
+                py::log::emit("log_pipe", 10, "not wanted", "", "log_pipe.py", 45, "main");
                 SNK_KEEP(made_45_27_); SNK_GC();
-        if (made_45_27_ != snakehead::none) {
+        if (made_45_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_27_, "log_pipe", 10, "not wanted",
                     "log_pipe.py", 45, "main");  SNK_KEEP(made_45_27_); SNK_CHECK_GC(45);
         }
                 SNK_DROP(made_45_27_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
-            snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
-            ::snk::_snakehead_log::Record*)>>{::snk::log_pipe::no_peer, ::snk::log_pipe::breaks}),
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_CHECK(46);
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_47_44_ =
-                snakehead::log::emit("log_pipe", 20, "masked", "peer b", "log_pipe.py", 47, "main",
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing},
+            ::snk::_snakehead_log::pipe(out_,
+            tuple_of<fn<::snk::_snakehead_log::Record*(::snk::_snakehead_log::Record*)>>{
+            log_pipe::no_peer, log_pipe::breaks}), Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(46);
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_47_44_ =
+                py::log::emit("log_pipe", 20, "masked", "peer b", "log_pipe.py", 47, "main",
                 "10.0.0.7", 2);  SNK_KEEP(made_47_44_); SNK_GC();
-        if (made_47_44_ != snakehead::none) {
+        if (made_47_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_47_44_, "log_pipe", 20, "masked", "log_pipe.py",
                     47, "main");  SNK_KEEP(made_47_44_); SNK_CHECK_GC(47);
         }
                 SNK_DROP(made_47_44_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_48_51_ =
-                snakehead::log::emit("log_pipe", 20, "never written unmasked", "card",
-                "log_pipe.py", 48, "main", "1234");  SNK_KEEP(made_48_51_); SNK_GC();
-        if (made_48_51_ != snakehead::none) {
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_48_51_ =
+                py::log::emit("log_pipe", 20, "never written unmasked", "card", "log_pipe.py", 48,
+                "main", "1234");  SNK_KEEP(made_48_51_); SNK_GC();
+        if (made_48_51_ != none) {
             ::snk::_snakehead_log::_deliver(*made_48_51_, "log_pipe", 20, "never written unmasked",
                     "log_pipe.py", 48, "main");  SNK_KEEP(made_48_51_); SNK_CHECK_GC(48);
         }
                 SNK_DROP(made_48_51_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_49_37_ =
-                snakehead::log::emit("log_pipe", 20, "nor this", "card", "log_pipe.py", 49, "main",
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_49_37_ =
+                py::log::emit("log_pipe", 20, "nor this", "card", "log_pipe.py", 49, "main",
                 "5678");  SNK_KEEP(made_49_37_); SNK_GC();
-        if (made_49_37_ != snakehead::none) {
+        if (made_49_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_49_37_, "log_pipe", 20, "nor this", "log_pipe.py",
                     49, "main");  SNK_KEEP(made_49_37_); SNK_CHECK_GC(49);
         }
                 SNK_DROP(made_49_37_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_50_36_ =
-                snakehead::log::emit("log_pipe", 20, "the next one is", "b", "log_pipe.py", 50,
-                "main", 3);  SNK_KEEP(made_50_36_); SNK_GC();
-        if (made_50_36_ != snakehead::none) {
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_50_36_ =
+                py::log::emit("log_pipe", 20, "the next one is", "b", "log_pipe.py", 50, "main", 3);
+                SNK_KEEP(made_50_36_); SNK_GC();
+        if (made_50_36_ != none) {
             ::snk::_snakehead_log::_deliver(*made_50_36_, "log_pipe", 20, "the next one is",
                     "log_pipe.py", 50, "main");  SNK_KEEP(made_50_36_); SNK_CHECK_GC(50);
         }
                 SNK_DROP(made_50_36_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
-            snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
-            ::snk::_snakehead_log::Record*)>>()),
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
-            snakehead::list<snakehead::str>{"B", "straße"}},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_DROP(out_); SNK_CHECK_GC(51);
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_52_79_ =
-                snakehead::log::emit("log_pipe", 20, "another list", "b password d", "log_pipe.py",
-                52, "main", 1, "p",
-                snakehead::dict<snakehead::str, snakehead::Any>{
-                {"STRAẞE", snakehead::box(snakehead::Int(1))},
-                {"B",
-                snakehead::box(snakehead::list<snakehead::Any>{
-                snakehead::box(snakehead::Int(2))})}});  SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
-        if (made_52_79_ != snakehead::none) {
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing},
+            ::snk::_snakehead_log::pipe(out_,
+            tuple_of<fn<::snk::_snakehead_log::Record*(::snk::_snakehead_log::Record*)>>()),
+            Optional<list<str>>{py::some, list<str>{"B", "straße"}},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(out_); SNK_CHECK_GC(51);
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_52_79_ =
+                py::log::emit("log_pipe", 20, "another list", "b password d", "log_pipe.py", 52,
+                "main", 1, "p", dict<str, Any>{{"STRAẞE", py::box(Int(1))},
+                {"B", py::box(list<Any>{py::box(Int(2))})}});
+                SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
+        if (made_52_79_ != none) {
             ::snk::_snakehead_log::_deliver(*made_52_79_, "log_pipe", 20, "another list",
                     "log_pipe.py", 52, "main");  SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
         }
                 SNK_DROP(made_52_79_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, nullptr,
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
-            snakehead::list<snakehead::str>()},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_CHECK_GC(53);
-    if (snakehead::log::on<"log_pipe", 20>()) {
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_54_39_ =
-                snakehead::log::emit("log_pipe", 20, "none", "b password", "log_pipe.py", 54,
-                "main", 1, "p");  SNK_KEEP(made_54_39_); SNK_GC();
-        if (made_54_39_ != snakehead::none) {
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, nullptr,
+            Optional<list<str>>{py::some, list<str>()}, Optional<dict<str, Any>>{py::nothing});
+            SNK_CHECK_GC(53);
+    if (py::log::on<"log_pipe", 20>()) {
+        Optional<dict<str, Any>> made_54_39_ =
+                py::log::emit("log_pipe", 20, "none", "b password", "log_pipe.py", 54, "main", 1,
+                "p");  SNK_KEEP(made_54_39_); SNK_GC();
+        if (made_54_39_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_39_, "log_pipe", 20, "none", "log_pipe.py", 54,
                     "main");  SNK_KEEP(made_54_39_); SNK_CHECK_GC(54);
         }
@@ -277,15 +256,15 @@ void main()
             SNK_GC();
     ::snk::_snakehead_log::Capture* cap;
     {
-        auto&& snk_held_11 = ::snk::_snakehead_log::capture();  SNK_KEEP(snk_held_11);
-        SNK_WITH(snk_held_11, 55, ::snk::_snakehead_log::Capture* cap_1) {
+        auto&& held = ::snk::_snakehead_log::capture();  SNK_KEEP(held);
+        SNK_WITH(held, 55, ::snk::_snakehead_log::Capture* cap_1) {
                     SNK_KEEP(cap_1);
             cap = cap_1;  SNK_KEEP(cap);
-            if (snakehead::log::on<"log_pipe", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_56_34_ =
-                        snakehead::log::emit("log_pipe", 20, "kept", "a b", "log_pipe.py", 56,
-                        "main", 1, 2);  SNK_KEEP(made_56_34_); SNK_GC();
-                if (made_56_34_ != snakehead::none) {
+            if (py::log::on<"log_pipe", 20>()) {
+                Optional<dict<str, Any>> made_56_34_ =
+                        py::log::emit("log_pipe", 20, "kept", "a b", "log_pipe.py", 56, "main", 1,
+                        2);  SNK_KEEP(made_56_34_); SNK_GC();
+                if (made_56_34_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_56_34_, "log_pipe", 20, "kept",
                             "log_pipe.py", 56, "main");  SNK_KEEP(made_56_34_); SNK_CHECK_GC(56);
                 }
@@ -300,22 +279,19 @@ void main()
     ::snk::_snakehead_log::Record* item_1 = nullptr;
     SNK_REQUIRE(cap->records.item(0, item_1), 57);
     ::snk::_snakehead_log::Record* logger_57_44_ = item_1;  SNK_KEEP(logger_57_44_);
-    ::snk::_snakehead_log::Record* snk_h_part_log_made_57_44 =
-            logger_57_44_->_with_values(snakehead::log::converted("b c", 3, 4));
-            SNK_KEEP(snk_h_part_log_made_57_44); SNK_DROP(logger_57_44_); SNK_CHECK_GC(57);
-    ::snk::_snakehead_log::Record* r = snk_h_part_log_made_57_44;
-            SNK_KEEP(r); SNK_DROP(snk_h_part_log_made_57_44);
+    ::snk::_snakehead_log::Record* part_log_made =
+            logger_57_44_->_with_values(py::log::converted("b c", 3, 4));
+            SNK_KEEP(part_log_made); SNK_DROP(logger_57_44_); SNK_CHECK_GC(57);
+    ::snk::_snakehead_log::Record* r = part_log_made;  SNK_KEEP(r); SNK_DROP(part_log_made);
     // L58: print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"),
     //         r.msg == "kept", r.line == cap.records[0].line)
-    snakehead::list<snakehead::str> snk_u = snakehead::sorted(r->values.keys_view().list(), false);
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int number_1 = ::snk::log_pipe::number(r, "a");  SNK_KEEP(number_1); SNK_CHECK(58);
-    snakehead::Int number_2 = ::snk::log_pipe::number(r, "b");  SNK_KEEP(number_2); SNK_CHECK(58);
+    list<str> snk_u = py::sorted(r->values.keys_view().list(), false);  SNK_KEEP(snk_u); SNK_GC();
+    Int number_1 = log_pipe::number(r, "a");  SNK_KEEP(number_1); SNK_CHECK(58);
+    Int number_2 = log_pipe::number(r, "b");  SNK_KEEP(number_2); SNK_CHECK(58);
     ::snk::_snakehead_log::Record* item_2 = nullptr;
     SNK_REQUIRE(cap->records.item(0, item_2), 58);
-    snakehead::Int number_3 = ::snk::log_pipe::number(item_2, "b");
-            SNK_KEEP(number_3); SNK_CHECK(58);
-    snakehead::print(snk_u, number_1, number_2, number_3, r->msg == "kept",
+    Int number_3 = log_pipe::number(item_2, "b");  SNK_KEEP(number_3); SNK_CHECK(58);
+    py::print(snk_u, number_1, number_2, number_3, r->msg == "kept",
             r->line == cap->records.unchecked(0)->line);
             SNK_KEEP(number_1, number_2, number_3, snk_u); SNK_DROP(cap, r, snk_u);
             SNK_CHECK_GC(58);
@@ -333,14 +309,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -349,17 +325,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::log_pipe::snk_h_init();  SNK_CHECK(40);
-    ::snk::log_pipe::main();  SNK_CHECK(62);
+    log_pipe::snk_h_init();  SNK_CHECK(40);
+    log_pipe::main();  SNK_CHECK(62);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Out::trace_fields(snakehead::Tracer&) const {}
+void Out::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
-const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-        snakehead::type_id("__main__", "Out"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Out>};
+const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
+const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
+        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
 
 }  // namespace snk::log_pipe

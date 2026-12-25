@@ -17,32 +17,37 @@ export module exception_text_deep;
 
 import snakehead;
 
+namespace snk::exception_text_deep {
+
+namespace py = snakehead;
+using py::Int, py::ValueError;
+
+}  // namespace snk::exception_text_deep
+
 export namespace snk::exception_text_deep {
 
-inline constexpr const char* snk_file_ = "exception_text_deep.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::ValueError* a{};
-inline snakehead::ValueError* b{};
+inline ValueError* a{};
+inline ValueError* b{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
-inline snakehead::Int w{};
+inline Int w{};
 inline bool snk_h_set_w{};
 
 // L7: def nest(k: int) -> ValueError:
-snakehead::ValueError* nest(snakehead::Int k);
+ValueError* nest(Int k);
 
 // L14: def nd(k: int) -> ValueError:
-snakehead::ValueError* nd(snakehead::Int k);
+ValueError* nd(Int k);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, w);
+    py::trace(tracer, k);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, w);
 }
 
 // exception_text_deep.py's top, which the initialisation runs.

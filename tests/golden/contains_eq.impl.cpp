@@ -16,11 +16,15 @@ import snakehead;
 
 namespace snk::contains_eq {
 
+using py::Int;
+
+constexpr const char* snk_file_ = "contains_eq.py";
+
 // L7: def __init__(self, name: str, log: list[str]) -> None:
-SNK_SMALL void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
+SNK_SMALL void Tag::init_(str name, list<str> log)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
+    this->name = py::stored<str>(this, name);
+    this->log = py::stored<list<str>>(this, log);
 }
 
 // L11: def __eq__(self, other: object) -> bool:
@@ -28,9 +32,9 @@ SNK_SMALL bool Tag::eq_(Tag* other)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    log.append(snakehead::format(name, "==", other->name));  SNK_GC();
-    return name.lower() == other->name.lower();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    this->log.append(py::format(this->name, "==", other->name));  SNK_GC();
+    return this->name.lower() == other->name.lower();
 }
 
 // L18: def main() -> None:
@@ -38,54 +42,49 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    snakehead::list<snakehead::str> log;
-    Tag* a = snakehead::init(snakehead::make<Tag>(), "a", log);
-    Tag* b = snakehead::init(snakehead::make<Tag>(), "b", log);
-    Tag* c = snakehead::init(snakehead::make<Tag>(), "c", log);
-    snakehead::list<Tag*> tags{a, b, c};
-            SNK_ROOTS(log, c, tags, (snakehead::Int) tmp_4, (snakehead::Int) tmp_5,
-                    (snakehead::list<snakehead::str>) snk_h_comp_33_10, (Tag*) snk_h_v_t_33_10);
+    list<str> log;
+    Tag* a = py::init(py::make<Tag>(), "a", log);
+    Tag* b = py::init(py::make<Tag>(), "b", log);
+    Tag* c = py::init(py::make<Tag>(), "c", log);
+    list<Tag*> tags{a, b, c};
+            SNK_ROOTS(log, c, tags, (Int) tmp_4, (Int) tmp_5, (list<str>) comp, (Tag*) t);
     // L24: print(Tag("B", log) in tags, log)
-    bool tmp_1 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
+    bool tmp_1 = py::py_contains(tags, py::init(py::make<Tag>(), "B", log));
             SNK_KEEP(tags); SNK_CHECK_GC(24);
-    snakehead::print(tmp_1, log);  SNK_KEEP(log); SNK_CHECK_GC(24);
+    py::print(tmp_1, log);  SNK_KEEP(log); SNK_CHECK_GC(24);
     log.clear();  SNK_GC();
     // L26: print(c in tags, log)
-    bool tmp_2 = snakehead::py_contains(tags, c);  SNK_KEEP(tags, c); SNK_DROP(c); SNK_CHECK_GC(26);
-    snakehead::print(tmp_2, log);  SNK_KEEP(log); SNK_CHECK_GC(26);
+    bool tmp_2 = py::py_contains(tags, c);  SNK_KEEP(tags, c); SNK_DROP(c); SNK_CHECK_GC(26);
+    py::print(tmp_2, log);  SNK_KEEP(log); SNK_CHECK_GC(26);
     log.clear();  SNK_GC();
     // L28: print(Tag("x", log) not in tags, log)
-    bool tmp_3 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log));
+    bool tmp_3 = py::py_contains(tags, py::init(py::make<Tag>(), "x", log));
             SNK_KEEP(tags); SNK_CHECK_GC(28);
-    snakehead::print(!tmp_3, log);  SNK_KEEP(log); SNK_CHECK_GC(28);
+    py::print(!tmp_3, log);  SNK_KEEP(log); SNK_CHECK_GC(28);
     log.clear();  SNK_GC();
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-    snakehead::Int tmp_4 = snakehead::py_index(tags,
-            snakehead::init(snakehead::make<Tag>(), "C", log));
+    Int tmp_4 = py::py_index(tags, py::init(py::make<Tag>(), "C", log));
             SNK_KEEP(tmp_4, tags); SNK_CHECK_GC(30);
-    snakehead::Int tmp_5 = snakehead::py_count(tags,
-            snakehead::init(snakehead::make<Tag>(), "A", log));
+    Int tmp_5 = py::py_count(tags, py::init(py::make<Tag>(), "A", log));
             SNK_KEEP(tmp_5, tags); SNK_CHECK_GC(30);
-    snakehead::print(tmp_4, tmp_5, log);  SNK_KEEP(log, tmp_4, tmp_5); SNK_CHECK_GC(30);
+    py::print(tmp_4, tmp_5, log);  SNK_KEEP(log, tmp_4, tmp_5); SNK_CHECK_GC(30);
     log.clear();  SNK_GC();
-    snakehead::py_remove(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
-            SNK_KEEP(tags); SNK_CHECK_GC(32);
+    py::py_remove(tags, py::init(py::make<Tag>(), "B", log));  SNK_KEEP(tags); SNK_CHECK_GC(32);
     // L33: print([t.name for t in tags], log)
-    snakehead::list<snakehead::str> snk_h_comp_33_10;  SNK_KEEP(snk_h_comp_33_10);
-    for (Tag* snk_h_v_t_33_10 : tags) {  SNK_KEEP(snk_h_v_t_33_10); SNK_GC_POLL(33);
-        snk_h_comp_33_10.append(snk_h_v_t_33_10->name);
+    list<str> comp;  SNK_KEEP(comp);
+    for (Tag* t : tags) {  SNK_KEEP(t); SNK_GC_POLL(33);
+        comp.append(t->name);
     }
             SNK_DROP(tags);
-    snakehead::print(snk_h_comp_33_10, log);
-            SNK_KEEP(log, snk_h_comp_33_10); SNK_DROP(log, snk_h_comp_33_10); SNK_CHECK_GC(33);
+    py::print(comp, log);  SNK_KEEP(log, comp); SNK_DROP(log, comp); SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tag::trace_fields(snakehead::Tracer& t) const
+void Tag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->log);
+    py::trace(t, this->name);
+    py::trace(t, this->log);
 }
 
 SNK_CLASS_TABLES(Tag, "Tag", "__main__");

@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (decided 2026-12-25): steps 1 and 2 of "The steps". For 0.4, and before the lowering is ported to Python.
+**Status: built in part** (decided 2026-12-25): steps 1 to 3 of "The steps". For 0.4, and before the lowering is ported to Python.
 
 SPEC.md 1 says that the output is readable C++. From the shadow stack (0.2) and the exceptions that are
 tested after each call (0.3) until 0.4 it was not: the management of roots, safe points and exceptions hid the program.
@@ -118,6 +118,22 @@ the tree that leaves `Shadow`, so no pass knows of them. What the text above doe
   2 of 6,894, by 83 fewer (one function of `bytes_unions`); GCC, 24 programs: 2 of 2,931, by 2 fewer. The module form: none of 657.
 - **The yardstick:** windows 35.7%; lines over 100 columns 1,406, more than after step 1: `snakehead::none` is longer than `nullptr` until step 3.
 
+**Step 3.** `cpp/spelling.ml` finds a module's short names, and the printer writes each line of the module's namespace with them. The passes write
+names in full, as before.
+
+- **Each file declares what it uses itself.** The header has the alias and the using-declarations of the types in it, the source those that
+  only its bodies use: an edit of a body changes no header. In the module form they are not exported.
+- **A type stands alone** (`str`, `Int`, `list`, the exceptions, `none`) unless the file has any name of its own spelled so, a local or a member too, or
+  a class it derives from has: then it is `py::str` in the whole file. Where the module has a type or a submodule `py` there is no alias.
+- **The module's own functions and variables** are `shop::total(...)`, not `::snk::shop::total(...)`. They are not bare for the reason that
+  `py::print` is not: an unqualified call also looks for the function by its arguments. Another module's stay `::snk::shop::total`.
+- **A local's name** loses the compiler's prefix and its place: `i`, `comp`, `print_text0`; a value the shadow stack holds is `held`. One that the
+  function has already gets a number. A member of a generator's machine keeps its name, as the machine is a class.
+- **`this->x`** is written for the fields of the method's class, its bases' too, not for a generator's locals.
+- **The object code is the same**, against step 2: 6,678 of 6,678 functions with clang (528,415 instructions), 2,880 of 2,880 with GCC (224,265), 467
+  of 467 in the module form.
+- **The yardstick:** windows 43.2%, lines over 100 columns 925.
+
 ## The steps
 
 Each is made in both printers at once (`cpp/emit.ml`, `compiler/python/cpp/emit.py`; `selfhost_test` compares them), and changes
@@ -133,7 +149,7 @@ the golden files.
    is right only where the body cannot put another dict in its place.
 
 **A test keeps it** (`tests/readability_test.py`, over the golden files): the share of windows of three statements that take at most six
-lines has a floor (14.9% before step 1, 35.4% after it), no management stands at a statement's indentation outside a head, and the number of
+lines has a floor (14.9% before step 1, 35.4% after it, 43.2% after step 3), no management stands at a statement's indentation outside a head, and the number of
 lines over 100 columns only falls.
 
 ## Two levels, one language

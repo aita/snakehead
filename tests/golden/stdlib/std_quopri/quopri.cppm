@@ -22,16 +22,22 @@ export module quopri;
 
 import snakehead;
 
+namespace snk::quopri {
+
+namespace py = snakehead;
+using py::bytes;
+
+}  // namespace snk::quopri
+
 export namespace snk::quopri {
 
 // L18: def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:
 // Encode the bytes s in quoted-printable.
-SNK_SMALL snakehead::bytes encodestring(snakehead::bytes s, bool quotetabs = false,
-        bool header = false);
+SNK_SMALL bytes encodestring(bytes s, bool quotetabs = false, bool header = false);
 
 // L23: def decodestring(s: bytes, header: bool = False) -> bytes:
 // Decode quoted-printable bytes.
-SNK_SMALL snakehead::bytes decodestring(snakehead::bytes s, bool header = false);
+SNK_SMALL bytes decodestring(bytes s, bool header = false);
 
 // ../../stdlib/quopri.py's top, which the initialisation runs.
 void snk_h_top();

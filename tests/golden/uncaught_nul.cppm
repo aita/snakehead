@@ -12,9 +12,13 @@ export module uncaught_nul;
 
 import snakehead;
 
-export namespace snk::uncaught_nul {
+namespace snk::uncaught_nul {
 
-inline constexpr const char* snk_file_ = "uncaught_nul.py";
+namespace py = snakehead;
+
+}  // namespace snk::uncaught_nul
+
+export namespace snk::uncaught_nul {
 
 // L2: def main() -> None:
 void main();

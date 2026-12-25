@@ -8,4 +8,4 @@ def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 4d6ee21836202ba080a73e015e003296
+cpp-interface 963fc0e5df9ea9767ed4ea13646c1b98

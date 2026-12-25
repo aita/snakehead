@@ -15,48 +15,46 @@ import snakehead;
 
 namespace snk::any_bytes {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::bytes, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::any_bytes
 
 export namespace snk::any_bytes {
 
-inline constexpr const char* snk_file_ = "any_bytes.py";
-
 // L61: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L65: class Sq(Shape):
 struct Sq : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L66: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def row(n: int) -> tuple[Any, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Any> row(snakehead::Int n);
+SNK_SMALL tuple_of<Any> row(Int n);
 
 // L12: def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
-snakehead::list<snakehead::tuple_of<snakehead::Any>> execute(snakehead::str sql,
-        snakehead::list<snakehead::Any> params);
+list<tuple_of<Any>> execute(str sql, list<Any> params);
 
 // L27: def main() -> None:
 void main();
 
 // L70: def more(n: int) -> None:
-void more(snakehead::Int n);
+void more(Int n);
 
 // L83: def f(b: bytes) -> None:
-SNK_SMALL void f(snakehead::bytes b);
+SNK_SMALL void f(bytes b);
 
 // any_bytes.py's top, which the initialisation runs.
 void snk_h_top();

@@ -4,65 +4,65 @@ file typing_names.cppm typing_names.py
 48 59 class Row(TypedDict):
 63 64 def numbers() -> Generator[int]:
 file typing_names.impl.cpp typing_names.py
-23 18 def __init__(self, text: str) -> None:
-25 19 self.text = text
-29 21 def fail(self, why: str) -> NoReturn:
-34 22 raise SyntaxError(why)
-f 30 35 21 fail
-38 24 def number(self) -> int:
-42 25 if self.text.isdigit():
-44 26 return int(self.text)
-48 27 self.fail(f"no number: {self.text}")
-f 39 52 24 number
-76 65 yield 1
-86 66 yield 2
-c 66 98 64 numbers
-125 8 def stop(why: str) -> Never:
-130 9 raise ValueError(why)
-f 126 131 8 stop
-134 12 def again(why: str) -> NoReturn:
-138 13 print("again")
-139 14 stop(why)
-f 135 142 12 again
-145 30 def positive(x: int | None) -> int:
-149 31 if x is None:
-150 32 stop("none")
-154 33 if x > 0:
-155 34 return x
-157 36 again("negative")
-f 146 162 30 positive
-166 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-180 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 170 200 39 old
-203 43 def literal(q: LiteralString) -> str:
-205 44 return q + "!"
-209 47 def kind(x: int | str | None | float) -> str:
-212 48 if isinstance(x, int | str):
-213 49 return "int or str"
-215 50 if isinstance(x, NoneType):
-216 51 return "none"
-218 52 return "float"
-222 55 def some(x: int | str | None) -> bool:
-224 56 return isinstance(x, int | None)
-228 69 def main() -> None:
-245 70 print(positive(3), Parser("12").number())
-251 71 for x in (None, -1):
-256 72 try:
-258 73 print(positive(x))
-l 257 260
-262 75 print("ValueError", e)
-l 261 264
-267 76 try:
-268 77 Parser("x").number()
-l 268 269
-271 79 print("SyntaxError", e)
-l 270 273
-275 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-288 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-306 82 n = assert_type(len("abc"), int)
-308 83 print(n, list(numbers()))
-318 84 row: Row = {"a": 1, "b": "x"}
-319 85 print(row["a"])
-f 229 320 69 main
-323 88 main()
-f 324 328 1 <module>
+28 18 def __init__(self, text: str) -> None:
+30 19 self.text = text
+34 21 def fail(self, why: str) -> NoReturn:
+39 22 raise SyntaxError(why)
+f 35 40 21 fail
+43 24 def number(self) -> int:
+47 25 if self.text.isdigit():
+49 26 return int(self.text)
+53 27 self.fail(f"no number: {self.text}")
+f 44 56 24 number
+75 65 yield 1
+85 66 yield 2
+c 65 97 64 numbers
+124 8 def stop(why: str) -> Never:
+129 9 raise ValueError(why)
+f 125 130 8 stop
+133 12 def again(why: str) -> NoReturn:
+137 13 print("again")
+138 14 stop(why)
+f 134 140 12 again
+143 30 def positive(x: int | None) -> int:
+147 31 if x is None:
+148 32 stop("none")
+151 33 if x > 0:
+152 34 return x
+154 36 again("negative")
+f 144 158 30 positive
+162 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
+172 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+f 164 192 39 old
+195 43 def literal(q: LiteralString) -> str:
+197 44 return q + "!"
+201 47 def kind(x: int | str | None | float) -> str:
+203 48 if isinstance(x, int | str):
+204 49 return "int or str"
+206 50 if isinstance(x, NoneType):
+207 51 return "none"
+209 52 return "float"
+213 55 def some(x: int | str | None) -> bool:
+215 56 return isinstance(x, int | None)
+219 69 def main() -> None:
+233 70 print(positive(3), Parser("12").number())
+238 71 for x in (None, -1):
+242 72 try:
+244 73 print(positive(x))
+l 243 246
+248 75 print("ValueError", e)
+l 247 250
+253 76 try:
+254 77 Parser("x").number()
+l 254 255
+257 79 print("SyntaxError", e)
+l 256 259
+261 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+270 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+283 82 n = assert_type(len("abc"), int)
+285 83 print(n, list(numbers()))
+293 84 row: Row = {"a": 1, "b": "x"}
+294 85 print(row["a"])
+f 220 295 69 main
+298 88 main()
+f 299 303 1 <module>

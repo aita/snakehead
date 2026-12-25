@@ -1,89 +1,89 @@
 snakehead-sourcemap 1
 file sequences.cppm sequences.py
 0 81 main()
-26 10 class Unit:
-46 48 words.sort(key=len)
-53 50 words.sort(key=lambda w: w[-1], reverse=True)
-60 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-67 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
-74 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-81 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-88 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-102 60 best = max(empty, key=lambda u: u.hp, default=None)
-109 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-123 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-137 74 zs.sort(key=lambda z: len(zs))
+31 10 class Unit:
+51 48 words.sort(key=len)
+58 50 words.sort(key=lambda w: w[-1], reverse=True)
+65 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
+72 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
+79 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
+86 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
+93 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
+107 60 best = max(empty, key=lambda u: u.hp, default=None)
+114 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+128 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+142 74 zs.sort(key=lambda z: len(zs))
 file sequences.impl.cpp sequences.py
 0 81 main()
-32 16 def score(u: Unit) -> int:
-36 17 print("score", u.name)
-37 18 return u.hp * 2
-f 33 38 16 score
-41 21 def by_len(s: str) -> int:
-43 22 return len(s)
-46 48 words.sort(key=len)
-51 50 words.sort(key=lambda w: w[-1], reverse=True)
-f 52 59 50 <lambda>
-61 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-66 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
-71 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-76 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-81 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-91 60 best = max(empty, key=lambda u: u.hp, default=None)
-96 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-106 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-116 74 zs.sort(key=lambda z: len(zs))
-122 25 def main() -> None:
-126 26 xs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-169 27 print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
-185 28 n = -2
-187 29 print(xs[::n], xs[2:8:n], xs[8:2:n])
-193 30 s = "héllo wörld"
-195 31 print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
-206 32 ys = list(xs)
-207 33 ys[2:5] = [20, 30]
-208 34 print(ys)
-209 35 ys[::3] = [-1, -2, -3]
-211 36 print(ys)
-212 37 ys[1:1] = [7, 7, 7]
-213 38 print(ys)
-214 39 ys[:] = ys
-215 40 ys[5:2] = [0]
-216 41 print(ys)
-217 42 del ys[::2]
-218 43 print(ys)
-219 44 del ys[1:3]
-220 45 del ys[::-3]
-221 46 print(ys)
-222 47 words = ["pear", "fig", "banana", "kiwi", "apple"]
-224 48 words.sort(key=len)
-225 49 print(words)
-226 50 words.sort(key=lambda w: w[-1], reverse=True)
-227 51 print(words)
-230 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-237 53 units = [Unit("a", 5, 1.5), Unit("b", 3, 2.5), Unit("c", 5, 0.5), Unit("d", 1, 2.5)]
-243 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
-254 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-265 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-273 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-280 58 empty: list[Unit] = []
-281 59 noints: list[int] = []
-282 60 best = max(empty, key=lambda u: u.hp, default=None)
-285 61 print(best is None, max(empty, default=units[0], key=score).name)
-293 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-304 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-308 64 fs = [0.1] * 10
-309 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
-317 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
-345 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
-355 68 k = 3
-357 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-374 70 for i in range(-1, 2):
-375 71 if i >= 0:
-377 72 print(2 ** i)
-383 73 zs = [5, 3]
-384 74 zs.sort(key=lambda z: len(zs))
-385 75 print(zs)
-386 76 if len(sys.argv) > 0:
-387 77 zs[::2] = [1, 2]
-f 123 389 25 main
+36 16 def score(u: Unit) -> int:
+40 17 print("score", u.name)
+41 18 return u.hp * 2
+f 37 42 16 score
+45 21 def by_len(s: str) -> int:
+47 22 return len(s)
+50 48 words.sort(key=len)
+55 50 words.sort(key=lambda w: w[-1], reverse=True)
+f 56 63 50 <lambda>
+65 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
+70 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
+75 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
+80 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
+85 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
+95 60 best = max(empty, key=lambda u: u.hp, default=None)
+100 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+110 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+120 74 zs.sort(key=lambda z: len(zs))
+126 25 def main() -> None:
+130 26 xs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+158 27 print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
+168 28 n = -2
+170 29 print(xs[::n], xs[2:8:n], xs[8:2:n])
+175 30 s = "héllo wörld"
+177 31 print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
+186 32 ys = list(xs)
+187 33 ys[2:5] = [20, 30]
+188 34 print(ys)
+189 35 ys[::3] = [-1, -2, -3]
+190 36 print(ys)
+191 37 ys[1:1] = [7, 7, 7]
+192 38 print(ys)
+193 39 ys[:] = ys
+194 40 ys[5:2] = [0]
+195 41 print(ys)
+196 42 del ys[::2]
+197 43 print(ys)
+198 44 del ys[1:3]
+199 45 del ys[::-3]
+200 46 print(ys)
+201 47 words = ["pear", "fig", "banana", "kiwi", "apple"]
+202 48 words.sort(key=len)
+203 49 print(words)
+204 50 words.sort(key=lambda w: w[-1], reverse=True)
+205 51 print(words)
+208 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
+214 53 units = [Unit("a", 5, 1.5), Unit("b", 3, 2.5), Unit("c", 5, 0.5), Unit("d", 1, 2.5)]
+219 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
+229 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
+239 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
+247 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
+254 58 empty: list[Unit] = []
+255 59 noints: list[int] = []
+256 60 best = max(empty, key=lambda u: u.hp, default=None)
+259 61 print(best is None, max(empty, default=units[0], key=score).name)
+266 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+276 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+279 64 fs = [0.1] * 10
+280 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
+286 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
+309 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+316 68 k = 3
+318 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+330 70 for i in range(-1, 2):
+331 71 if i >= 0:
+333 72 print(2 ** i)
+338 73 zs = [5, 3]
+339 74 zs.sort(key=lambda z: len(zs))
+340 75 print(zs)
+341 76 if len(sys.argv) > 0:
+342 77 zs[::2] = [1, 2]
+f 127 344 25 main

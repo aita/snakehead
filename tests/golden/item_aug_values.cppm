@@ -17,9 +17,13 @@ export module item_aug_values;
 
 import snakehead;
 
-export namespace snk::item_aug_values {
+namespace snk::item_aug_values {
 
-inline constexpr const char* snk_file_ = "item_aug_values.py";
+namespace py = snakehead;
+
+}  // namespace snk::item_aug_values
+
+export namespace snk::item_aug_values {
 
 // L7: def main() -> None:
 void main();

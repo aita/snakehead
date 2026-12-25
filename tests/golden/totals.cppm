@@ -14,24 +14,29 @@ export module totals;
 
 import snakehead;
 
+namespace snk::totals {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::totals
+
 export namespace snk::totals {
 
-inline constexpr const char* snk_file_ = "totals.py";
-
 // L5: class Tally:
-struct Tally : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int added{};
+struct Tally : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int added{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L10: def add_all(self, xs: list[int]) -> int:
-    snakehead::Int add_all(snakehead::list<snakehead::Int> xs);
+    Int add_all(list<Int> xs);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::totals

@@ -20,16 +20,16 @@ import snakehead;
 namespace snk::generic_protocol_bound {
 
 // L15: def __init__(self, name: str) -> None:
-SNK_SMALL void Resource_::init_(snakehead::str name)
+SNK_SMALL void Resource_::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    closed = false;
+    this->name = py::stored<str>(this, name);
+    this->closed = false;
 }
 
 // L19: def close(self) -> None:
 SNK_SMALL void Resource_::close()
 {
-    closed = true;
+    this->closed = true;
 }
 
 }  // namespace snk::generic_protocol_bound
@@ -40,32 +40,32 @@ namespace snk::generic_protocol_bound {
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((snakehead::stack<closing<Resource_*>>) closing_obj, (Resource_*) r,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Resource_*) same, (Resource_*) k);
+    SNK_ROOTS((py::stack<closing<Resource_*>>) closing_obj, (Resource_*) r,
+            (py::shadow::ErasedWide) held, (Resource_*) same, (Resource_*) k);
 
-    snakehead::stack<closing<Resource_*>> closing_obj;  SNK_KEEP(closing_obj);
-    Resource_* r = snakehead::init(snakehead::make<Resource_>(), "a");  SNK_KEEP(r);
+    py::stack<closing<Resource_*>> closing_obj;  SNK_KEEP(closing_obj);
+    Resource_* r = py::init(py::make<Resource_>(), "a");  SNK_KEEP(r);
     {
-        auto&& snk_held_1 = snakehead::init(closing_obj.make(), r);  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH(snk_held_1, 41, Resource_* same) {
+        auto&& held = py::init(closing_obj.make(), r);  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 41, Resource_* same) {
                     SNK_KEEP(same);
-            snakehead::print(same->name, snakehead::same_object(same, r));  SNK_CHECK_GC(42);
+            py::print(same->name, py::same_object(same, r));  SNK_CHECK_GC(42);
         } SNK_END_WITH
     }
             SNK_PASS();
-    snakehead::print(r->closed);  SNK_GC();
-    Resource_* k = ::snk::generic_protocol_bound::keep<Resource_*>(
-            snakehead::init(snakehead::make<Resource_>(), "b"));  SNK_KEEP(k);
+    py::print(r->closed);  SNK_GC();
+    Resource_* k = generic_protocol_bound::keep<Resource_*>(py::init(py::make<Resource_>(), "b"));
+            SNK_KEEP(k);
     k->close();
-    snakehead::print(k->name, k->closed);  SNK_DROP(k); SNK_CHECK_GC(46);
+    py::print(k->name, k->closed);  SNK_DROP(k); SNK_CHECK_GC(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Resource_::trace_fields(snakehead::Tracer& t) const
+void Resource_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->closed);
+    py::trace(t, this->name);
+    py::trace(t, this->closed);
 }
 
 SNK_CLASS_TABLES(Resource_, "_Resource", "__main__");

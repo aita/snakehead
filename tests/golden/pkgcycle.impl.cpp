@@ -21,16 +21,19 @@ import pc.b;
 
 namespace snk::pkgcycle {
 
+using py::Int;
+
+constexpr const char* snk_file_ = "pkgcycle.py";
+
 // L9: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 9, void);  SNK_ROOTS((snakehead::Int) load_1);
+    SNK_DEF("main", 9, void);  SNK_ROOTS((Int) load_1);
 
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
-    snakehead::Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK_GC(10);
-    snakehead::Int read_1 = ::snk::pc::b::read();  SNK_CHECK(10);
-    snakehead::print("main", ::snk::pc::a::LIMIT, load_1, read_1);
-            SNK_KEEP(load_1); SNK_CHECK_GC(10);
+    Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK_GC(10);
+    Int read_1 = ::snk::pc::b::read();  SNK_CHECK(10);
+    py::print("main", ::snk::pc::a::LIMIT, load_1, read_1);  SNK_KEEP(load_1); SNK_CHECK_GC(10);
 }
 
 // pkgcycle.py's top, which the initialisation runs.
@@ -46,14 +49,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -62,8 +65,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::pkgcycle::snk_h_init();  SNK_CHECK(9);
-    ::snk::pkgcycle::main();  SNK_CHECK(14);
+    pkgcycle::snk_h_init();  SNK_CHECK(9);
+    pkgcycle::main();  SNK_CHECK(14);
 }
 
 }  // namespace snk::pkgcycle

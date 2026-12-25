@@ -8,4 +8,4 @@ def ismount(path: PathLike | str) -> bool: may raise Exception, IndexError, Runt
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 1f0c001e671f82ad2059c1fae3d91e95
+cpp-interface 060de5fb1cad9047991f86828f577e4e

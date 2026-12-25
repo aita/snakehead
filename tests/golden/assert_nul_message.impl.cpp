@@ -17,22 +17,24 @@ import snakehead;
 
 namespace snk::assert_nul_message {
 
+using py::AssertionError, py::str;
+
+constexpr const char* snk_file_ = "assert_nul_message.py";
+
 // L5: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 5, void);  SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("main", 5, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
 
     SNK_TRY {
-        snakehead::raise_assertion(snakehead::str(snakehead::str(std::string_view("a\000b", 3))));
-                SNK_CHECK_GC(7);
-    } SNK_EXCEPT(snakehead::AssertionError, e) {
+        py::raise_assertion(str(str(std::string_view("a\000b", 3))));  SNK_CHECK_GC(7);
+    } SNK_EXCEPT(AssertionError, e) {
         // L9: print(repr(str(e)))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        snakehead::print(snakehead::repr(tmp_1));
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        py::print(py::repr(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
         // L10: print(len(str(e)))
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        snakehead::print(snakehead::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+        py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
     } SNK_END_TRY
 }
 

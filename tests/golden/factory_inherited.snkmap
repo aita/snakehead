@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file factory_inherited.cppm factory_inherited.py
-24 8 class A:
-43 13 class S(A):
-51 17 class T(S):
-63 23 class U(T):
+29 8 class A:
+48 13 class S(A):
+56 17 class T(S):
+68 23 class U(T):
 file factory_inherited.impl.cpp factory_inherited.py
-g 28
-g 34
-40 18 def total(self) -> int:
-44 19 return self.x + sum(self.s)
-f 41 45 18 total
-g 57
-63 27 s = S(2)
-80 28 s.s.append(4)
-82 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
-f 64 104 1 <module>
-108 27 s = S(2)
+g 30
+g 36
+42 18 def total(self) -> int:
+46 19 return self.x + sum(self.s)
+f 43 47 18 total
+g 58
+64 27 s = S(2)
+79 28 s.s.append(4)
+81 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
+f 65 94 1 <module>
+98 27 s = S(2)

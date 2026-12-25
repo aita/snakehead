@@ -18,32 +18,36 @@ import snakehead;
 
 namespace snk::while_true_assigns {
 
-// L4: def halve(n: int) -> int:
-snakehead::Int halve(snakehead::Int n)
-{
-    SNK_DEF("halve", 4, snakehead::Int);
+using py::IndexError, py::ZeroDivisionError;
 
-    snakehead::Int x;
+constexpr const char* snk_file_ = "while_true_assigns.py";
+
+// L4: def halve(n: int) -> int:
+Int halve(Int n)
+{
+    SNK_DEF("halve", 4, Int);
+
+    Int x;
     while (true) {  SNK_GC_WITH(n, x); SNK_POLL(5);
         x = n;
         if (n < 5) {
             break;
         }
-        n = snakehead::floordiv(n, snakehead::Int(2));
+        n = py::floordiv(n, Int(2));
     }
     return x;
 }
 
 // L13: def first_big(xs: list[int]) -> int | None:
-snakehead::Optional<snakehead::Int> first_big(snakehead::list<snakehead::Int> xs)
+Optional<Int> first_big(list<Int> xs)
 {
-    SNK_DEF("first_big", 13, snakehead::Optional<snakehead::Int>);
+    SNK_DEF("first_big", 13, Optional<Int>);
 
-    snakehead::Int x;
-    snakehead::str word;
+    Int x;
+    str word;
     while (true) {  SNK_POLL(14);
-        if (snakehead::len(xs) == 0) {
-            return snakehead::Optional<snakehead::Int>{snakehead::nothing};
+        if (py::len(xs) == 0) {
+            return Optional<Int>{py::nothing};
         }
         x = xs.pop();
         if (x > 5) {
@@ -55,33 +59,33 @@ snakehead::Optional<snakehead::Int> first_big(snakehead::list<snakehead::Int> xs
             break;
         }
     }
-    snakehead::print(word);  SNK_CHECK(24);
-    return snakehead::Optional<snakehead::Int>{snakehead::some, x};
+    py::print(word);  SNK_CHECK(24);
+    return Optional<Int>{py::some, x};
 }
 
 // L28: def nested(n: int) -> str:
-snakehead::str nested(snakehead::Int n)
+str nested(Int n)
 {
-    SNK_DEF("nested", 28, snakehead::str);
+    SNK_DEF("nested", 28, str);
 
-    snakehead::str text;
-            SNK_ROOTS(n, text, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-                    (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1);
+    str text;
+            SNK_ROOTS(n, text, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     while (true) {  SNK_GC_POLL(29);
         // L30: for i in range(n):
         //          if i == 3:
         //              break
-        snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-        snakehead::Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_to_1 = n;  SNK_KEEP(i_to_1);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
-            snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1, i_from_1, i_to_1);
-            snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+            Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                         SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
                 if (i_big_1 == 3) {
@@ -96,7 +100,7 @@ snakehead::str nested(snakehead::Int n)
             }
         }
         // L33: text = f"{n} rounds"
-        snakehead::str value_1 = snakehead::format(n, " rounds");  SNK_KEEP(n); SNK_CHECK(33);
+        str value_1 = py::format(n, " rounds");  SNK_KEEP(n); SNK_CHECK(33);
         text = value_1;  SNK_KEEP(text);
         while (n > 0) {  SNK_POLL(34);
             n -= 2;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
@@ -112,109 +116,98 @@ snakehead::str nested(snakehead::Int n)
 }
 
 // L43: def guarded(xs: list[int]) -> str:
-snakehead::str guarded(snakehead::list<snakehead::Int> xs)
+str guarded(list<Int> xs)
 {
-    SNK_DEF("guarded", 43, snakehead::str);
+    SNK_DEF("guarded", 43, str);
 
-    snakehead::Int i = 0;
+    Int i = 0;
     std::int64_t v;  SNK_ROOTS(xs, i);
     while (true) {  SNK_GC();
         bool breaking = false;  SNK_POLL(45);
         SNK_TRY {
             // L47: v = 10 // xs[i]
-            snakehead::Int item_1{};
+            Int item_1{};
             SNK_REQUIRE(xs.item(i, item_1), 47);
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), item_1, floordiv_1), 47);
+            Int floordiv_1{};
+            SNK_REQUIRE(py::floordiv(Int(10), item_1, floordiv_1), 47);
             v = floordiv_1.value();
             breaking = true;
-        } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        } SNK_EXCEPT(ZeroDivisionError, e) {
             breaking = false;
             // L50: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(50);
-            snakehead::print(tmp_1);  SNK_CHECK(50);
+            str tmp_1 = py::exception_str(e);  SNK_CHECK(50);
+            py::print(tmp_1);  SNK_CHECK(50);
             i += 1;  SNK_KEEP(i);
-        } SNK_EXCEPT(snakehead::IndexError) {
+        } SNK_EXCEPT(IndexError) {
             breaking = false;
             v = -1;
             breaking = true;
         } SNK_FINALLY {
-            snakehead::print("tried", i);  SNK_KEEP(i); SNK_CHECK(56);
+            py::print("tried", i);  SNK_KEEP(i); SNK_CHECK(56);
         } SNK_END_TRY
         if (breaking)
             break;
     }
             SNK_DROP(xs);
-    return snakehead::to_str(snakehead::Int(v));
+    return py::to_str(Int(v));
 }
 
 // while_true_assigns.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Optional<snakehead::Int>) first_big_1,
-            (snakehead::Optional<snakehead::Int>) first_big_2,
-            (snakehead::Optional<snakehead::Int>) first_big_3, (snakehead::str) nested_1,
-            (snakehead::str) guarded_1);
+    SNK_ROOTS((Optional<Int>) first_big_1, (Optional<Int>) first_big_2, (Optional<Int>) first_big_3,
+            (str) nested_1, (str) guarded_1);
 
     while (true) {  SNK_GC_POLL(60);
 
         // L61: top = halve(40)
-        snakehead::Int halve_1 = ::snk::while_true_assigns::halve(40);  SNK_CHECK(61);
-        ::snk::while_true_assigns::top = snakehead::stored_global<snakehead::Int>(halve_1);
-                SNK_CHECK(61);
-        if (::snk::while_true_assigns::top < 5) {
+        Int halve_1 = while_true_assigns::halve(40);  SNK_CHECK(61);
+        while_true_assigns::top = py::stored_global<Int>(halve_1);  SNK_CHECK(61);
+        if (while_true_assigns::top < 5) {
             break;
         }
     }
 
     // L65: print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-    snakehead::Optional<snakehead::Int> first_big_1 =
-            ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{7, 5, 1});
+    Optional<Int> first_big_1 = while_true_assigns::first_big(list<Int>{7, 5, 1});
             SNK_KEEP(first_big_1); SNK_CHECK(65);
-    snakehead::Optional<snakehead::Int> first_big_2 =
-            ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{9, 1});
+    Optional<Int> first_big_2 = while_true_assigns::first_big(list<Int>{9, 1});
             SNK_KEEP(first_big_2); SNK_CHECK(65);
-    snakehead::Optional<snakehead::Int> first_big_3 =
-            ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{1});
+    Optional<Int> first_big_3 = while_true_assigns::first_big(list<Int>{1});
             SNK_KEEP(first_big_3); SNK_CHECK(65);
-    snakehead::print(::snk::while_true_assigns::top,
-            ::snk::while_true_assigns::union_text_(first_big_1),
-            ::snk::while_true_assigns::union_text_(first_big_2),
-            ::snk::while_true_assigns::union_text_(first_big_3));
+    py::print(while_true_assigns::top, while_true_assigns::union_text_(first_big_1),
+            while_true_assigns::union_text_(first_big_2),
+            while_true_assigns::union_text_(first_big_3));
             SNK_DROP(first_big_1, first_big_2, first_big_3); SNK_CHECK_GC(65);
     // L66: print(nested(9), "/", nested(1))
-    snakehead::str nested_1 = ::snk::while_true_assigns::nested(9);
-            SNK_KEEP(nested_1); SNK_CHECK(66);
-    snakehead::str nested_2 = ::snk::while_true_assigns::nested(1);  SNK_CHECK(66);
-    snakehead::print(nested_1, "/", nested_2);
-            SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(66);
+    str nested_1 = while_true_assigns::nested(9);  SNK_KEEP(nested_1); SNK_CHECK(66);
+    str nested_2 = while_true_assigns::nested(1);  SNK_CHECK(66);
+    py::print(nested_1, "/", nested_2);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(66);
     // L67: print(guarded([0, 0, 5]), guarded([0]))
-    snakehead::str guarded_1 = ::snk::while_true_assigns::guarded(
-            snakehead::list<snakehead::Int>{0, 0, 5});  SNK_KEEP(guarded_1); SNK_CHECK(67);
-    snakehead::str guarded_2 = ::snk::while_true_assigns::guarded(
-            snakehead::list<snakehead::Int>{0});  SNK_CHECK(67);
-    snakehead::print(guarded_1, guarded_2);
-            SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(67);
+    str guarded_1 = while_true_assigns::guarded(list<Int>{0, 0, 5});
+            SNK_KEEP(guarded_1); SNK_CHECK(67);
+    str guarded_2 = while_true_assigns::guarded(list<Int>{0});  SNK_CHECK(67);
+    py::print(guarded_1, guarded_2);  SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (while_true_assigns.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -223,7 +216,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::while_true_assigns::snk_h_init();  SNK_CHECK(60);
+    while_true_assigns::snk_h_init();  SNK_CHECK(60);
 }
 
 }  // namespace snk::while_true_assigns

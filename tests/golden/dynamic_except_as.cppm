@@ -15,21 +15,26 @@ export module dynamic_except_as;
 
 import snakehead;
 
-export namespace snk::dynamic_except_as {
+namespace snk::dynamic_except_as {
 
-inline constexpr const char* snk_file_ = "dynamic_except_as.py";
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::dynamic_except_as
+
+export namespace snk::dynamic_except_as {
 
 // L6: def after_clause():
 void after_clause();
 
 // L18: def in_loop():
-snakehead::Any in_loop();
+Any in_loop();
 
 // L35: def left_by_raise():
 void left_by_raise();
 
 // L49: def not_run():
-snakehead::Any not_run();
+Any not_run();
 
 // dynamic_except_as.py's top, which the initialisation runs.
 void snk_h_top();

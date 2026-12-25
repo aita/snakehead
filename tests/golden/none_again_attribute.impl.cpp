@@ -18,16 +18,20 @@ import snakehead;
 
 namespace snk::none_again_attribute {
 
+using py::AttributeError, py::none;
+
+constexpr const char* snk_file_ = "none_again_attribute.py";
+
 // L7: def __init__(self, name: str) -> None:
-SNK_SMALL void Item::init_(snakehead::str name)
+SNK_SMALL void Item::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L10: def describe(self) -> str:
-SNK_SMALL snakehead::str Item::describe()
+SNK_SMALL str Item::describe()
 {
-    return "item " + name;
+    return "item " + this->name;
 }
 
 // L15: def __init__(self) -> None:
@@ -35,69 +39,67 @@ SNK_SMALL void Holder::init_()
 {
     SNK_DEF("__init__", 15, void);
 
-    item = snakehead::init(snakehead::make<Item>(), "a");
+    this->item = py::init(py::make<Item>(), "a");
 }
 
 // L18: def clear(self) -> None:
 SNK_SMALL void Holder::clear()
 {
-    item = nullptr;
+    this->item = nullptr;
 }
 
 // L22: def main() -> None:
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (Holder*) h, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2, (snakehead::str) tmp_3);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
-    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Holder* h = snakehead::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
-    if (h->item != snakehead::none) {
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
+    if (h->item != none) {
         // L25: print(h.item.name)
-        SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 25);
-        snakehead::print(snakehead::not_none(h->item)->name);  SNK_CHECK_GC(25);
+        SNK_REQUIRE(py::not_none_attr_ok(h->item, "name"), 25);
+        py::print(py::not_none(h->item)->name);  SNK_CHECK_GC(25);
         h->clear();
         SNK_TRY {
             // L28: print(h.item.name)
-            SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 28);
-            snakehead::print(snakehead::not_none(h->item)->name);  SNK_CHECK_GC(28);
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            SNK_REQUIRE(py::not_none_attr_ok(h->item, "name"), 28);
+            py::print(py::not_none(h->item)->name);  SNK_CHECK_GC(28);
+        } SNK_EXCEPT(AttributeError, e) {
             // L30: print("AttributeError:", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-            snakehead::print("AttributeError:", tmp_1);
+            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+            py::print("AttributeError:", tmp_1);
                     SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
         } SNK_END_TRY
     }
-    h->item = snakehead::init(snakehead::make<Item>(), "b");
-    if (h->item != snakehead::none) {
+    h->item = py::init(py::make<Item>(), "b");
+    if (h->item != none) {
         // L33: print(h.item.describe())
-        SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 33);
-        snakehead::print(snakehead::not_none(h->item)->describe());  SNK_CHECK_GC(33);
+        SNK_REQUIRE(py::not_none_attr_ok(h->item, "describe"), 33);
+        py::print(py::not_none(h->item)->describe());  SNK_CHECK_GC(33);
         h->clear();
         SNK_TRY {
             // L36: print(h.item.describe())
-            SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 36);
-            snakehead::print(snakehead::not_none(h->item)->describe());  SNK_CHECK_GC(36);
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            SNK_REQUIRE(py::not_none_attr_ok(h->item, "describe"), 36);
+            py::print(py::not_none(h->item)->describe());  SNK_CHECK_GC(36);
+        } SNK_EXCEPT(AttributeError, e) {
             // L38: print("AttributeError:", e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-            snakehead::print("AttributeError:", tmp_2);
+            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+            py::print("AttributeError:", tmp_2);
                     SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
-    h->item = snakehead::init(snakehead::make<Item>(), "c");
-    if (h->item != snakehead::none) {
+    h->item = py::init(py::make<Item>(), "c");
+    if (h->item != none) {
         h->clear();
         SNK_TRY {
             // L43: h.item.name = "d"
-            SNK_REQUIRE(snakehead::not_none_store_ok(h->item, "name"), 43);  SNK_GC();
-            snakehead::not_none(h->item)->name =
-                    snakehead::stored<snakehead::str>(snakehead::not_none(h->item), "d");
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            SNK_REQUIRE(py::not_none_store_ok(h->item, "name"), 43);  SNK_GC();
+            py::not_none(h->item)->name = py::stored<str>(py::not_none(h->item), "d");
+        } SNK_EXCEPT(AttributeError, e) {
             // L45: print("AttributeError:", e)
-            snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
-            snakehead::print("AttributeError:", tmp_3);
+            str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
+            py::print("AttributeError:", tmp_3);
                     SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(45);
         } SNK_END_TRY
     }
@@ -105,16 +107,16 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

@@ -32,11 +32,10 @@ namespace snk::abc {
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void ABC::trace_fields(snakehead::Tracer&) const {}
+void ABC::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType ABC::gc_type{sizeof(ABC), nullptr, nullptr, false, 0, &ABC::descriptor};
-const snakehead::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "abc",
-        snakehead::type_id("abc", "ABC"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<ABC>};
+const py::GcType ABC::gc_type{sizeof(ABC), nullptr, nullptr, false, 0, &ABC::descriptor};
+const py::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "abc",
+        py::type_id("abc", "ABC"), py::Kind::Class, 0, py::object_offset_of<ABC>};
 
 }  // namespace snk::abc

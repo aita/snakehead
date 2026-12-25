@@ -16,6 +16,13 @@ export module _snakehead_heap;
 
 import snakehead;
 
+namespace snk::_snakehead_heap {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::_snakehead_heap
+
 export namespace snk::_snakehead_heap {
 
 // L14: @dataclass(frozen=True)
@@ -23,16 +30,16 @@ export namespace snk::_snakehead_heap {
 // The calling thread's heap. A pause is one uninterrupted piece of the collector's work (a step,
 // a stop of all threads), not a whole collection.
 struct HeapInfo {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int live_bytes;
-    snakehead::Int used_bytes;
-    snakehead::Int collections;
-    snakehead::Int shared_bytes;
-    snakehead::Int shared_collections;
+    static const py::Descriptor descriptor;
+    Int live_bytes;
+    Int used_bytes;
+    Int collections;
+    Int shared_bytes;
+    Int shared_collections;
     double last_pause_us;
     double longest_pause_us;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::_snakehead_heap
@@ -40,19 +47,19 @@ struct HeapInfo {
 namespace snk::_snakehead_heap {
 
 // L29: def _live_bytes() -> int:
-SNK_SMALL snakehead::Int _live_bytes();
+SNK_SMALL Int _live_bytes();
 
 // L33: def _used_bytes() -> int:
-SNK_SMALL snakehead::Int _used_bytes();
+SNK_SMALL Int _used_bytes();
 
 // L37: def _collections() -> int:
-SNK_SMALL snakehead::Int _collections();
+SNK_SMALL Int _collections();
 
 // L41: def _shared_bytes() -> int:
-SNK_SMALL snakehead::Int _shared_bytes();
+SNK_SMALL Int _shared_bytes();
 
 // L45: def _shared_collections() -> int:
-SNK_SMALL snakehead::Int _shared_collections();
+SNK_SMALL Int _shared_collections();
 
 // L49: def _last_pause() -> float:
 SNK_SMALL double _last_pause();
@@ -74,6 +81,6 @@ SNK_SMALL HeapInfo heap_info();
 //         about
 // `us` microseconds at most; True when nothing was left to do as it ended. With
 // several threads it may take longer: a stop of them all waits until each comes to a safe point.
-SNK_SMALL bool collect_for(snakehead::Int us);
+SNK_SMALL bool collect_for(Int us);
 
 }  // namespace snk::_snakehead_heap

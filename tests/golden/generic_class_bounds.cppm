@@ -15,29 +15,36 @@ export module generic_class_bounds;
 
 import snakehead;
 
+namespace snk::generic_class_bounds {
+
+namespace py = snakehead;
+using py::Object, py::list, py::str;
+
+}  // namespace snk::generic_class_bounds
+
 export namespace snk::generic_class_bounds {
 
 inline constexpr const char* snk_file_ = "generic_class_bounds.py";
 
 // L5: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L9: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Rect(Shape):
 struct Rect : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double w{};
     double h{};
 
@@ -47,15 +54,15 @@ struct Rect : Shape {
     // L19: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Gallery[S: Shape]:
 template <class S>
-struct Gallery : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<S> items{};
+struct Gallery : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<S> items{};
 
     // L24: def __init__(self, first: S) -> None:
     void init_(S first);
@@ -67,12 +74,12 @@ struct Gallery : snakehead::Object {
     double total();
 
     // L36: def names(self) -> str:
-    snakehead::str names();
+    str names();
 
     // L39: def biggest(self) -> S:
     S biggest();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def __init__(self, first: S) -> None:
@@ -80,13 +87,13 @@ template <class S> void Gallery<S>::init_(S first)
 {
     SNK_DEF("__init__", 24, void);
 
-    items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
+    this->items = py::stored<list<S>>(this, list<S>{first});
 }
 
 // L27: def add(self, s: S) -> None:
 template <class S> void Gallery<S>::add(S s)
 {
-    items.append(s);
+    this->items.append(s);
 }
 
 // L30: def total(self) -> float:
@@ -95,7 +102,7 @@ template <class S> double Gallery<S>::total()
     SNK_DEF("total", 30, double);
 
     double t = 0.0;
-    for (S s : items) {  SNK_POLL(32);
+    for (S s : this->items) {  SNK_POLL(32);
         // L33: t += s.area()
         double area_1 = s->area();
         t += area_1;
@@ -104,17 +111,16 @@ template <class S> double Gallery<S>::total()
 }
 
 // L36: def names(self) -> str:
-template <class S> snakehead::str Gallery<S>::names()
+template <class S> str Gallery<S>::names()
 {
-    SNK_DEF("names", 36, snakehead::str);
+    SNK_DEF("names", 36, str);
 
     // L37: return ", ".join([s.name for s in self.items])
-    snakehead::list<snakehead::str> snk_h_comp_37_25;
-            SNK_ROOTS(this, snk_h_comp_37_25, (S) snk_h_v_s_37_25);
-    for (S snk_h_v_s_37_25 : items) {  SNK_KEEP(snk_h_v_s_37_25); SNK_GC_POLL(37);
-        snk_h_comp_37_25.append(snk_h_v_s_37_25->name);
+    list<str> comp;  SNK_ROOTS(this, comp, (S) s);
+    for (S s : this->items) {  SNK_KEEP(s); SNK_GC_POLL(37);
+        comp.append(s->name);
     }
-    return snakehead::str(", ").join(snk_h_comp_37_25);
+    return str(", ").join(comp);
 }
 
 // L39: def biggest(self) -> S:
@@ -123,10 +129,10 @@ template <class S> S Gallery<S>::biggest()
     SNK_DEF("biggest", 39, S);
 
     // L40: best = self.items[0]
-    S item_1 = snakehead::unfilled<S>();
-    SNK_REQUIRE(items.item(0, item_1), 40);
+    S item_1 = py::unfilled<S>();
+    SNK_REQUIRE(this->items.item(0, item_1), 40);
     S best = item_1;
-    for (S s : items) {  SNK_POLL(41);
+    for (S s : this->items) {  SNK_POLL(41);
         // L42: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
@@ -138,22 +144,22 @@ template <class S> S Gallery<S>::biggest()
     return best;
 }
 
-template <class S> void Gallery<S>::trace_fields(snakehead::Tracer& t) const
+template <class S> void Gallery<S>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
-template <class S> const snakehead::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
-        &snakehead::trace_object<Gallery<S>>, nullptr, false, 0, &Gallery<S>::descriptor};
-template <class S> const snakehead::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
-        &Gallery<S>::gc_type, "__main__", snakehead::type_id("__main__", "Gallery"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Gallery<S>>};
+template <class S> const py::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
+        &py::trace_object<Gallery<S>>, nullptr, false, 0, &Gallery<S>::descriptor};
+template <class S> const py::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
+        &Gallery<S>::gc_type, "__main__", py::type_id("__main__", "Gallery"), py::Kind::Class, 0,
+        py::object_offset_of<Gallery<S>>};
 
 // L47: class Tally[N: (int, float)]:
 template <class N>
-struct Tally : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tally : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     N total{};
 
     // L48: def __init__(self, start: N) -> None:
@@ -165,13 +171,13 @@ struct Tally : snakehead::Object {
     // L54: def over(self, limit: N) -> bool:
     bool over(N limit);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def __init__(self, start: N) -> None:
 template <class N> void Tally<N>::init_(N start)
 {
-    total = snakehead::stored<N>(this, start);
+    this->total = py::stored<N>(this, start);
 }
 
 // L51: def add(self, n: N) -> None:
@@ -179,7 +185,7 @@ template <class N> void Tally<N>::add(N n)
 {
     SNK_DEF("add", 51, void);
 
-    total = snakehead::stored<N>(this, total + n);
+    this->total = py::stored<N>(this, this->total + n);
 }
 
 // L54: def over(self, limit: N) -> bool:
@@ -187,19 +193,19 @@ template <class N> bool Tally<N>::over(N limit)
 {
     SNK_DEF("over", 54, bool);
 
-    return total > limit;
+    return this->total > limit;
 }
 
-template <class N> void Tally<N>::trace_fields(snakehead::Tracer& t) const
+template <class N> void Tally<N>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->total);
+    py::trace(t, this->total);
 }
 
-template <class N> const snakehead::GcType Tally<N>::gc_type{sizeof(Tally<N>),
-        &snakehead::trace_object<Tally<N>>, nullptr, false, 0, &Tally<N>::descriptor};
-template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nullptr,
-        &Tally<N>::gc_type, "__main__", snakehead::type_id("__main__", "Tally"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Tally<N>>};
+template <class N> const py::GcType Tally<N>::gc_type{sizeof(Tally<N>), &py::trace_object<Tally<N>>,
+        nullptr, false, 0, &Tally<N>::descriptor};
+template <class N> const py::Descriptor Tally<N>::descriptor{"Tally", nullptr, &Tally<N>::gc_type,
+        "__main__", py::type_id("__main__", "Tally"), py::Kind::Class, 0,
+        py::object_offset_of<Tally<N>>};
 
 // L58: def main() -> None:
 void main();

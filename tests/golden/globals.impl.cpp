@@ -17,44 +17,44 @@ import score;
 
 namespace snk::globals {
 
+constexpr const char* snk_file_ = "globals.py";
+
 // L9: def double() -> None:
 SNK_SMALL void double_()
 {
-    ::snk::globals::LOCAL = snakehead::stored_global<snakehead::Int>(::snk::globals::LOCAL * 2);
+    globals::LOCAL = py::stored_global<Int>(globals::LOCAL * 2);
 }
 
 // L14: def main() -> None:
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((snakehead::stack<::snk::score::Board>) board_obj,
-            (snakehead::list<snakehead::Int>) snk_h_comp_21_15, (snakehead::Int) snk_h_elt_21_15,
-            (::snk::score::ticker*) ticker_1, (snakehead::Int) snk_u);
+    SNK_ROOTS((py::stack<::snk::score::Board>) board_obj, (list<Int>) comp, (Int) elt,
+            (::snk::score::ticker*) ticker_1, (Int) snk_u);
 
-    snakehead::stack<::snk::score::Board> board_obj;  SNK_KEEP(board_obj);
+    py::stack<::snk::score::Board> board_obj;  SNK_KEEP(board_obj);
     ::snk::score::add(3);  SNK_GC();
     ::snk::score::add(4);
     ::snk::score::rename("hero");
-    snakehead::print(::snk::score::SCORE, ::snk::globals::SCORE, ::snk::score::HISTORY,
-            ::snk::globals::HISTORY, ::snk::score::NAME, ::snk::globals::NAME);  SNK_CHECK_GC(18);
+    py::print(::snk::score::SCORE, globals::SCORE, ::snk::score::HISTORY, globals::HISTORY,
+            ::snk::score::NAME, globals::NAME);  SNK_CHECK_GC(18);
     board_obj.make()->reset();  SNK_CHECK_GC(19);
-    snakehead::print(::snk::score::SCORE, ::snk::score::HISTORY, ::snk::globals::HISTORY);
-            SNK_CHECK_GC(20);
+    py::print(::snk::score::SCORE, ::snk::score::HISTORY, globals::HISTORY);  SNK_CHECK_GC(20);
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-    snakehead::list<snakehead::Int> snk_h_comp_21_15;  SNK_KEEP(snk_h_comp_21_15);
-    snakehead::Int snk_h_elt_21_15;  SNK_KEEP(snk_h_elt_21_15);
-    ::snk::score::ticker* ticker_1 = snakehead::make<::snk::score::ticker>(3);  SNK_KEEP(ticker_1);
-    while (ticker_1->snk_h_next(snk_h_elt_21_15)) {  SNK_KEEP(snk_h_elt_21_15); SNK_GC_POLL(21);
-        snk_h_comp_21_15.append(snk_h_elt_21_15);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    ::snk::score::ticker* ticker_1 = py::make<::snk::score::ticker>(3);  SNK_KEEP(ticker_1);
+    while (ticker_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_21_15); SNK_DROP(ticker_1); SNK_CHECK(21);
-    snakehead::Int snk_u = ::snk::score::TICKS;  SNK_KEEP(snk_u);
-    snakehead::Int counter_1 = ::snk::score::counter();  SNK_CHECK(21);
-    snakehead::print(snk_h_comp_21_15, snk_u, counter_1, ::snk::score::TICKS);
-            SNK_KEEP(snk_h_comp_21_15, snk_u); SNK_DROP(snk_h_comp_21_15); SNK_CHECK_GC(21);
-    ::snk::globals::double_();
-    ::snk::globals::double_();
-    snakehead::print(::snk::globals::LOCAL);  SNK_CHECK_GC(24);
+            SNK_KEEP(elt); SNK_DROP(ticker_1); SNK_CHECK(21);
+    Int snk_u = ::snk::score::TICKS;  SNK_KEEP(snk_u);
+    Int counter_1 = ::snk::score::counter();  SNK_CHECK(21);
+    py::print(comp, snk_u, counter_1, ::snk::score::TICKS);
+            SNK_KEEP(comp, snk_u); SNK_DROP(comp); SNK_CHECK_GC(21);
+    globals::double_();
+    globals::double_();
+    py::print(globals::LOCAL);  SNK_CHECK_GC(24);
 }
 
 // globals.py's top, which the initialisation runs.
@@ -63,31 +63,30 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::score::snk_h_init();  SNK_CHECK_GC(3);
-    ::snk::globals::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            ::snk::score::HISTORY);
-    ::snk::globals::NAME = snakehead::stored_global<snakehead::str>(::snk::score::NAME);
-    ::snk::globals::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
+    globals::HISTORY = py::stored_global<list<Int>>(::snk::score::HISTORY);
+    globals::NAME = py::stored_global<str>(::snk::score::NAME);
+    globals::SCORE = py::stored_global<Int>(::snk::score::SCORE);
 
-    ::snk::globals::LOCAL = 1;
+    globals::LOCAL = 1;
 }
 
 // The module's initialisation (globals.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -96,8 +95,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::globals::snk_h_init();  SNK_CHECK(14);
-    ::snk::globals::main();  SNK_CHECK(28);
+    globals::snk_h_init();  SNK_CHECK(14);
+    globals::main();  SNK_CHECK(28);
 }
 
 }  // namespace snk::globals

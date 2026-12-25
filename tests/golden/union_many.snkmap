@@ -1,73 +1,73 @@
 snakehead-sourcemap 1
 file union_many.cppm union_many.py
 0 141 main()
-83 8 class N0:
-118 14 class N1:
-153 20 class N2:
-188 26 class N3:
-223 32 class N4:
-258 38 class N5:
-293 44 class N6:
-328 50 class N7:
-363 56 class N8:
-398 62 class N9:
-433 68 class N10:
-468 74 class N11:
-503 80 class N12:
-538 86 class N13:
-573 92 class N14:
-608 98 class N15:
-643 104 class N16:
-678 110 class N17:
-713 116 class N18:
-748 122 class N19:
+76 8 class N0:
+110 14 class N1:
+144 20 class N2:
+178 26 class N3:
+212 32 class N4:
+246 38 class N5:
+280 44 class N6:
+314 50 class N7:
+348 56 class N8:
+382 62 class N9:
+416 68 class N10:
+450 74 class N11:
+484 80 class N12:
+518 86 class N13:
+552 92 class N14:
+586 98 class N15:
+620 104 class N16:
+654 110 class N17:
+688 116 class N18:
+722 122 class N19:
 file union_many.impl.cpp union_many.py
 0 141 main()
-g 39
-g 51
-g 76
-g 88
-g 113
-g 125
-g 150
-g 162
+g 43
+g 55
+g 79
+g 91
+g 115
+g 127
+g 151
+g 163
 g 187
 g 199
-g 224
-g 236
-g 261
-g 273
-g 298
-g 310
-g 335
-g 347
-g 372
-g 384
-g 409
-g 421
-g 446
-g 458
-g 483
-g 495
-g 520
-g 532
-g 557
-g 569
-g 594
-g 606
+g 223
+g 235
+g 259
+g 271
+g 295
+g 307
+g 331
+g 343
+g 367
+g 379
+g 403
+g 415
+g 439
+g 451
+g 475
+g 487
+g 511
+g 523
+g 547
+g 559
+g 583
+g 595
+g 619
 g 631
-g 643
-g 668
-g 680
-g 705
-g 717
-g 742
-g 754
-764 130 def same(a: Node, b: Node) -> bool:
-773 131 return a == b
-f 769 775 130 same
-778 134 def main() -> None:
-790 135 a: Node = N3(N7(None, None), None)
-806 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
-827 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
-f 779 875 134 main
+g 655
+g 667
+g 691
+g 703
+g 727
+g 739
+748 130 def same(a: Node, b: Node) -> bool:
+757 131 return a == b
+f 753 759 130 same
+762 134 def main() -> None:
+773 135 a: Node = N3(N7(None, None), None)
+789 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
+810 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
+f 763 858 134 main

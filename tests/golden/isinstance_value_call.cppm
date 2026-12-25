@@ -12,24 +12,29 @@ export module isinstance_value_call;
 
 import snakehead;
 
-export namespace snk::isinstance_value_call {
+namespace snk::isinstance_value_call {
 
-inline constexpr const char* snk_file_ = "isinstance_value_call.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::isinstance_value_call
+
+export namespace snk::isinstance_value_call {
 
 // L5: @dataclass(frozen=True)
 // L6: class F:
 struct F {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    static const py::Descriptor descriptor;
+    Int x;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def f() -> F:
 SNK_SMALL F f();
 
 // L18: def test(n: int) -> int:
-snakehead::Int test(snakehead::Int n);
+Int test(Int n);
 
 // isinstance_value_call.py's top, which the initialisation runs.
 void snk_h_top();

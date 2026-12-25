@@ -17,25 +17,25 @@ import decolib;
 
 namespace snk::decorated {
 
-// L20: def m(self, k: int) -> int:
-snakehead::Int K::m(snakehead::Int k)
-{
-    SNK_DEF("m", 20, snakehead::Int);
+constexpr const char* snk_file_ = "decorated.py";
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_local = _decorated_local_closure_0{k};
-            SNK_ROOTS((snakehead::fn<snakehead::Int(snakehead::Int)>) local,
-                    (snakehead::Int) result_1);
-    snakehead::fn<snakehead::Int(snakehead::Int)> local = ::snk::decolib::twice(_decorated_local);
+// L20: def m(self, k: int) -> int:
+Int K::m(Int k)
+{
+    SNK_DEF("m", 20, Int);
+
+    fn<Int(Int)> _decorated_local = _decorated_local_closure_0{k};
+            SNK_ROOTS((fn<Int(Int)>) local, (Int) result_1);
+    fn<Int(Int)> local = ::snk::decolib::twice(_decorated_local);
             SNK_KEEP(local); SNK_CHECK_GC(21);
 
     // L25: return local(0)
-    snakehead::Int result_1 = local(snakehead::Int(0));
-            SNK_KEEP(result_1); SNK_DROP(local); SNK_CHECK_GC(25);
+    Int result_1 = local(Int(0));  SNK_KEEP(result_1); SNK_DROP(local); SNK_CHECK_GC(25);
     return result_1;
 }
 
 // L21: @twice def local(x: int) -> int:
-snakehead::Int _decorated_local_closure_0::operator()(snakehead::Int x)
+Int _decorated_local_closure_0::operator()(Int x)
 {
     return x + k;
 }
@@ -45,13 +45,13 @@ snakehead::Int _decorated_local_closure_0::operator()(snakehead::Int x)
 namespace snk::decorated {
 
 // L8: @twice def a(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
+SNK_SMALL Int _decorated_a(Int x)
 {
     return x * 3;
 }
 
 // L13: @decolib.twice def b(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
+SNK_SMALL Int _decorated_b(Int x)
 {
     return x - 1;
 }
@@ -64,45 +64,36 @@ namespace snk::decorated {
 SNK_SMALL void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((snakehead::stack<K>) k_obj, (snakehead::Int) result_1, (snakehead::Int) result_2,
-            (snakehead::Int) result_3, (snakehead::Int) result_4, (snakehead::Int) m_1);
+    SNK_ROOTS((py::stack<K>) k_obj, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4,
+            (Int) m_1);
 
-    snakehead::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;  SNK_KEEP(k_obj);
     // L29: print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-    snakehead::Int result_1 = ::snk::decorated::a(snakehead::Int(1));
-            SNK_KEEP(result_1); SNK_CHECK_GC(29);
-    snakehead::Int result_2 = ::snk::decorated::b(snakehead::Int(1));
-            SNK_KEEP(result_2); SNK_CHECK(29);
-    snakehead::Int result_3 = ::snk::decolib::inc(snakehead::Int(1));
-            SNK_KEEP(result_3); SNK_CHECK(29);
-    snakehead::Int result_4 = ::snk::decolib::inc(snakehead::Int(5));
-            SNK_KEEP(result_4); SNK_CHECK(29);
-    snakehead::Int m_1 = k_obj.make()->m(4);  SNK_KEEP(m_1); SNK_CHECK_GC(29);
-    snakehead::print(::snk::classreg::names, result_1, result_2, result_3, result_4,
-            ::snk::decolib::log, m_1);
-            SNK_KEEP(m_1, result_1, result_2, result_3, result_4); SNK_CHECK_GC(29);
+    Int result_1 = decorated::a(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(29);
+    Int result_2 = decorated::b(Int(1));  SNK_KEEP(result_2); SNK_CHECK(29);
+    Int result_3 = ::snk::decolib::inc(Int(1));  SNK_KEEP(result_3); SNK_CHECK(29);
+    Int result_4 = ::snk::decolib::inc(Int(5));  SNK_KEEP(result_4); SNK_CHECK(29);
+    Int m_1 = k_obj.make()->m(4);  SNK_KEEP(m_1); SNK_CHECK_GC(29);
+    py::print(::snk::classreg::names, result_1, result_2, result_3, result_4, ::snk::decolib::log,
+            m_1);  SNK_KEEP(m_1, result_1, result_2, result_3, result_4); SNK_CHECK_GC(29);
 }
 
 // decorated.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<snakehead::Int(snakehead::Int)>) twice_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<Int(Int)>) twice_1);
 
     ::snk::decolib::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::classreg::snk_h_init();  SNK_CHECK(4);
 
     // L8: twice
-    snakehead::fn<snakehead::Int(snakehead::Int)> twice_1 =
-            ::snk::decolib::twice(::snk::decorated::_decorated_a);  SNK_KEEP(twice_1); SNK_CHECK(8);
-    ::snk::decorated::a = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            twice_1);  SNK_CHECK(8);
+    fn<Int(Int)> twice_1 = ::snk::decolib::twice(decorated::_decorated_a);
+            SNK_KEEP(twice_1); SNK_CHECK(8);
+    decorated::a = py::stored_global<fn<Int(Int)>>(twice_1);  SNK_CHECK(8);
 
     // L13: decolib.twice
-    snakehead::fn<snakehead::Int(snakehead::Int)> twice_2 =
-            ::snk::decolib::twice(::snk::decorated::_decorated_b);  SNK_CHECK(13);
-    ::snk::decorated::b = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            twice_2);  SNK_DROP(twice_1); SNK_CHECK(13);
+    fn<Int(Int)> twice_2 = ::snk::decolib::twice(decorated::_decorated_b);  SNK_CHECK(13);
+    decorated::b = py::stored_global<fn<Int(Int)>>(twice_2);  SNK_DROP(twice_1); SNK_CHECK(13);
 
     ::snk::classreg::register_<K*>(&K::descriptor);  SNK_CHECK(18);
 }
@@ -111,19 +102,19 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -132,22 +123,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorated::snk_h_init();  SNK_CHECK(28);
-    ::snk::decorated::main();  SNK_CHECK(33);
+    decorated::snk_h_init();  SNK_CHECK(28);
+    decorated::main();  SNK_CHECK(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void _decorated_local_closure_0::trace_fields(snakehead::Tracer& t) const
+void _decorated_local_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void K::trace_fields(snakehead::Tracer&) const {}
+void K::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
-const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        snakehead::type_id("__main__", "K"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<K>};
+const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 }  // namespace snk::decorated

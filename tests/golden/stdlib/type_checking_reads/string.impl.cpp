@@ -35,70 +35,71 @@ import snakehead;
 
 namespace snk::string {
 
+using py::ValueError, py::none;
+using py::operator*;
+
 // L77: def __init__(self, template: str) -> None:
-SNK_SMALL void Template::init_(snakehead::str template_)
+SNK_SMALL void Template::init_(str template_)
 {
-    this->template_ = snakehead::stored<snakehead::str>(this, template_);
+    this->template_ = py::stored<str>(this, template_);
 }
 
 // L80: def _invalid(self, i: int) -> None:
 // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
-void Template::_invalid(snakehead::Int i)
+void Template::_invalid(Int i)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, i, (snakehead::list<snakehead::str>) lines,
-            (snakehead::Int) colno, (snakehead::str) value_1);
+    SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno, (str) value_1);
 
-    snakehead::list<snakehead::str> lines = template_.slice(0, i).splitlines(true);
-            SNK_KEEP(lines, i);
-    snakehead::Int colno;  SNK_KEEP(colno);
+    list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines, i);
+    Int colno;  SNK_KEEP(colno);
     std::int64_t lineno;
-    if (snakehead::len(lines) == 0) {
+    if (py::len(lines) == 0) {
         colno = 1;  SNK_KEEP(colno);
         lineno = 1;
     } else {
-        colno = i - snakehead::len(snakehead::str("").join(lines.slice(0, -1)));  SNK_KEEP(colno);
-        lineno = snakehead::len(lines).value();
+        colno = i - py::len(str("").join(lines.slice(0, -1)));  SNK_KEEP(colno);
+        lineno = py::len(lines).value();
     }
             SNK_DROP(i, lines);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
-    snakehead::str value_1 = snakehead::format("Invalid placeholder in string: line ", lineno,
-            ", col ", colno);  SNK_KEEP(value_1, colno); SNK_CHECK(89);
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 89);
+    str value_1 = py::format("Invalid placeholder in string: line ", lineno, ", col ", colno);
+            SNK_KEEP(value_1, colno); SNK_CHECK(89);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 89);
 }
 
 // L91: def _match(self, i: int) -> tuple[str, str, int]:
 // What the pattern matches after a `$` at i - 1: (kind, id, index after the match).
 // kind is "escaped", "named", "braced" or "invalid" (which matches the empty string).
-std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snakehead::Int i)
+std::tuple<str, str, Int> Template::_match(Int i)
 {
-    SNK_LIB_FRAME(std::tuple<snakehead::str, snakehead::str, snakehead::Int>);
+    SNK_LIB_FRAME(std::tuple<str, str, Int>);
 
-    snakehead::str t = template_;
-    std::int64_t n = snakehead::len(t).value();
-    if (i >= snakehead::small(n)) {
+    str t = this->template_;
+    std::int64_t n = py::len(t).value();
+    if (i >= py::small(n)) {
         return {"invalid", "", i};
     }
     // L98: c = t[i]
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(t.item(i, item_1), 98);
-    snakehead::str c = item_1;
+    str c = item_1;
     if (c == "$") {
         return {"escaped", "", i.value() + 1};
     }
-    std::int64_t k;  SNK_ROOTS_IN(snakehead::ctx(), i, t, c);
-    if (::snk::string::_is_id_start(c)) {
+    std::int64_t k;  SNK_ROOTS_IN(py::ctx(), i, t, c);
+    if (string::_is_id_start(c)) {
         k = i.value() + 1;
-        while (k < n && ::snk::string::_is_id_cont(t[k])) {
+        while (k < n && string::_is_id_cont(t[k])) {
             k += 1;
         }
         return {"named", t.slice(i, k), k};
     }
     if (c == "{") {
         k = i.value() + 1;
-        if (k < n && ::snk::string::_is_id_start(t[k])) {
+        if (k < n && string::_is_id_start(t[k])) {
             std::int64_t m = k + 1;
-            while (m < n && ::snk::string::_is_id_cont(t[m])) {
+            while (m < n && string::_is_id_cont(t[m])) {
                 m += 1;
             }
             if (m < n && t.code_at(m) == U'}') {
@@ -112,87 +113,81 @@ std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snak
 // L116: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
 // The template substituted from mapping; when safe, a missing id and an invalid
 // placeholder stay as written, otherwise they are CPython's KeyError and ValueError.
-snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::str> mapping,
-        bool safe)
+str Template::_substitute(dict<str, str> mapping, bool safe)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::list<snakehead::str> out_;
-    snakehead::Int i = 0;
-    std::int64_t n = snakehead::len(template_).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, mapping, out_, i, (snakehead::Int) j,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
-    while (i < snakehead::small(n)) {
-        snakehead::Int j = template_.find("$", i);  SNK_KEEP(j, i);
+    list<str> out_;
+    Int i = 0;
+    std::int64_t n = py::len(this->template_).value();
+            SNK_ROOTS_IN(py::ctx(), this, mapping, out_, i, (Int) j, (py::shadow::ErasedWide) held);
+    while (i < py::small(n)) {
+        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
         if (j < 0) {
-            out_.append(template_.slice(i,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(i);
+            out_.append(this->template_.slice(i,
+                    py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(i);
             break;
         }
-        out_.append(template_.slice(i, j));  SNK_KEEP(i, j);
-        auto snk_held_1 = _match(snakehead::small(j.value() + 1));  SNK_KEEP(snk_held_1);
-        auto& [kind, name, k] = snk_held_1;  SNK_CHECK(128);
+        out_.append(this->template_.slice(i, j));  SNK_KEEP(i, j);
+        auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
+        auto& [kind, name, k] = held;  SNK_CHECK(128);
         if (kind == "escaped") {
             out_.append("$");
         } else if (kind == "invalid") {
             if (safe) {
                 out_.append("$");
             } else {
-                _invalid(snakehead::small(j.value() + 1));  SNK_CHECK(135);
+                _invalid(py::small(j.value() + 1));  SNK_CHECK(135);
             }
         } else if (mapping.contains(name)) {
             // L137: out.append(str(mapping[name]))
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(mapping.item(name, item_1), 137);
             out_.append(item_1);
         } else if (safe) {
-            out_.append(template_.slice(j, k));  SNK_KEEP(j);
+            out_.append(this->template_.slice(j, k));  SNK_KEEP(j);
         } else {
             // L141: out.append(str(mapping[name]))
-            snakehead::str item_2{};
+            str item_2{};
             SNK_REQUIRE(mapping.item(name, item_2), 141);
             out_.append(item_2);
         }
         i = k;  SNK_KEEP(i);
     }
             SNK_DROP(mapping);
-    return snakehead::str("").join(out_);
+    return str("").join(out_);
 }
 
 // L145: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 // The template with each $placeholder replaced by mapping[id]: a missing id is a
 // KeyError, an invalid placeholder a ValueError, as in CPython.
-SNK_SMALL snakehead::str Template::substitute(
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping)
+SNK_SMALL str Template::substitute(Optional<dict<str, str>> mapping)
 {
-    SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, mapping);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, mapping);
 
-    if (mapping == snakehead::none) {
+    if (mapping == none) {
         // L149: return self._substitute({}, False)
-        snakehead::str _substitute_1 = _substitute(
-                snakehead::dict<snakehead::str, snakehead::str>(), false);  SNK_CHECK(149);
+        str _substitute_1 = _substitute(dict<str, str>(), false);  SNK_CHECK(149);
         return _substitute_1;
     }
     // L150: return self._substitute(mapping, False)
-    snakehead::str _substitute_2 = _substitute(*mapping, false);  SNK_KEEP(mapping); SNK_CHECK(150);
+    str _substitute_2 = _substitute(*mapping, false);  SNK_KEEP(mapping); SNK_CHECK(150);
     return _substitute_2;
 }
 
 // L152: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 // As substitute(), but a missing id and an invalid placeholder stay as written.
-SNK_SMALL snakehead::str Template::safe_substitute(
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping)
+SNK_SMALL str Template::safe_substitute(Optional<dict<str, str>> mapping)
 {
-    SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, mapping);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, mapping);
 
-    if (mapping == snakehead::none) {
+    if (mapping == none) {
         // L155: return self._substitute({}, True)
-        snakehead::str _substitute_1 = _substitute(
-                snakehead::dict<snakehead::str, snakehead::str>(), true);  SNK_CHECK(155);
+        str _substitute_1 = _substitute(dict<str, str>(), true);  SNK_CHECK(155);
         return _substitute_1;
     }
     // L156: return self._substitute(mapping, True)
-    snakehead::str _substitute_2 = _substitute(*mapping, true);  SNK_KEEP(mapping); SNK_CHECK(156);
+    str _substitute_2 = _substitute(*mapping, true);  SNK_KEEP(mapping); SNK_CHECK(156);
     return _substitute_2;
 }
 
@@ -202,17 +197,16 @@ bool Template::is_valid()
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Int i = 0;
-    std::int64_t n = snakehead::len(template_).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, (snakehead::Int) j,
-                    (snakehead::shadow::ErasedWide) snk_held_2);
-    while (i < snakehead::small(n)) {
-        snakehead::Int j = template_.find("$", i);  SNK_KEEP(j, i);
+    Int i = 0;
+    std::int64_t n = py::len(this->template_).value();
+            SNK_ROOTS_IN(py::ctx(), this, i, (Int) j, (py::shadow::ErasedWide) held);
+    while (i < py::small(n)) {
+        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
         if (j < 0) {
             return true;
         }
-        auto snk_held_2 = _match(snakehead::small(j.value() + 1));  SNK_KEEP(snk_held_2);
-        auto& [kind, _name, k] = snk_held_2;  SNK_CHECK(166);
+        auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
+        auto& [kind, _name, k] = held;  SNK_CHECK(166);
         if (kind == "invalid") {
             return false;
         }
@@ -223,22 +217,21 @@ bool Template::is_valid()
 
 // L172: def get_identifiers(self) -> list[str]:
 // The ids the template names, each once, in the order they first appear.
-snakehead::list<snakehead::str> Template::get_identifiers()
+list<str> Template::get_identifiers()
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
-    snakehead::list<snakehead::str> ids;
-    snakehead::Int i = 0;
-    std::int64_t n = snakehead::len(template_).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, ids, i, (snakehead::Int) j,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
-    while (i < snakehead::small(n)) {
-        snakehead::Int j = template_.find("$", i);  SNK_KEEP(j, i);
+    list<str> ids;
+    Int i = 0;
+    std::int64_t n = py::len(this->template_).value();
+            SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j, (py::shadow::ErasedWide) held);
+    while (i < py::small(n)) {
+        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
         if (j < 0) {
             break;
         }
-        auto snk_held_3 = _match(snakehead::small(j.value() + 1));  SNK_KEEP(snk_held_3);
-        auto& [kind, name, k] = snk_held_3;  SNK_CHECK(181);
+        auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
+        auto& [kind, name, k] = held;  SNK_CHECK(181);
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);
         }
@@ -253,29 +246,28 @@ namespace snk::string {
 
 // L59: def _is_id_start(c: str) -> bool:
 // Whether c, one code point, starts an id: an ASCII letter or an underscore.
-SNK_SMALL bool _is_id_start(snakehead::str c)
+SNK_SMALL bool _is_id_start(str c)
 {
     return c == "_" || "a" <= c && c <= "z" || "A" <= c && c <= "Z";
 }
 
 // L64: def _is_id_cont(c: str) -> bool:
 // Whether c continues an id: a start's characters or an ASCII digit.
-SNK_SMALL bool _is_id_cont(snakehead::str c)
+SNK_SMALL bool _is_id_cont(str c)
 {
-    return ::snk::string::_is_id_start(c) || "0" <= c && c <= "9";
+    return string::_is_id_start(c) || "0" <= c && c <= "9";
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Template::trace_fields(snakehead::Tracer& t) const
+void Template::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->template_);
+    py::trace(t, this->template_);
 }
 
-const snakehead::GcType Template::gc_type{sizeof(Template), &snakehead::trace_object<Template>,
-        nullptr, false, 0, &Template::descriptor};
-const snakehead::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type,
-        "string", snakehead::type_id("string", "Template"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Template>};
+const py::GcType Template::gc_type{sizeof(Template), &py::trace_object<Template>, nullptr, false, 0,
+        &Template::descriptor};
+const py::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type, "string",
+        py::type_id("string", "Template"), py::Kind::Class, 0, py::object_offset_of<Template>};
 
 }  // namespace snk::string

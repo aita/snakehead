@@ -17,17 +17,22 @@ export module std_calendar;
 import snakehead;
 import calendar;
 
-export namespace snk::std_calendar {
+namespace snk::std_calendar {
 
-inline constexpr const char* snk_file_ = "std_calendar.py";
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::std_calendar
+
+export namespace snk::std_calendar {
 
 // L7: class Marked(calendar.TextCalendar):
 // A subclass of a dynamic module's class, in typed code
 struct Marked : ::snk::calendar::TextCalendar {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def main() -> None:
@@ -44,15 +49,14 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Marked for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Marked_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Marked_{&Marked::descriptor, nullptr, 0, nullptr, 0,
+inline const py::dyn::Param snk_dyn_Marked_init_[] = {{"firstweekday", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_Marked_{&Marked::descriptor, nullptr, 0, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_Marked_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Marked>(), a0_))); }, "Calendar.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Marked>};
-inline const bool snk_dyn_Marked_registered_ = snakehead::dyn::register_class(&snk_dyn_Marked_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Marked>(), a0_))); },
+        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<Marked>};
+inline const bool snk_dyn_Marked_registered_ = py::dyn::register_class(&snk_dyn_Marked_);
 
 }  // namespace snk::std_calendar

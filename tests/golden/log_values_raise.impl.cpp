@@ -21,96 +21,88 @@ import _snakehead_log;
 
 namespace snk::log_values_raise {
 
+using py::Iterator, py::Optional, py::SystemExit, py::TypeError, py::ValueError, py::dict, py::fn,
+        py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "log_values_raise.py";
+
 // L12: def __repr__(self) -> str:
-snakehead::str Leaves::repr_()
+str Leaves::repr_()
 {
-    SNK_DEF("__repr__", 12, snakehead::str);
+    SNK_DEF("__repr__", 12, str);
 
     // L13: raise SystemExit(3)
-    SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(snakehead::box(snakehead::Int(3))),
-            13);
+    SNK_RAISE(py::exception_with<SystemExit>(py::box(Int(3))), 13);
 }
 
 // L17: def __repr__(self) -> str:
-snakehead::str Fails::repr_()
+str Fails::repr_()
 {
-    SNK_DEF("__repr__", 17, snakehead::str);
+    SNK_DEF("__repr__", 17, str);
 
     // L18: raise ValueError("no text")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("no text"))), 18);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no text"))), 18);
 }
 
 // L21: def values(last):
-snakehead::Any values(Leaves* last)
+Any values(Leaves* last)
 {
-    SNK_DEF("values", 21, snakehead::Any);
-    SNK_ROOTS(last, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) snk_u,
-            (snakehead::Any) tmp_3, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5,
-            (snakehead::Any) tmp_6, (snakehead::Any) tmp_7, (snakehead::Any) tmp_8);
+    SNK_DEF("values", 21, Any);
+    SNK_ROOTS(last, (Any) tmp_1, (Any) tmp_2, (Any) snk_u, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
 
     // L22: return [1, {1, 2}, {"k": {3}}, {1: 2}, [{"a": 1}, {4}], last]
-    snakehead::Any tmp_1 = snakehead::box(snakehead::Int(1));  SNK_KEEP(tmp_1); SNK_GC();
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
-    snakehead::Any snk_u = snakehead::box(snakehead::str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {snakehead::box(snakehead::Int(3))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {snk_u, tmp_3});
+    Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(3))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, tmp_3});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {snakehead::box(snakehead::Int(4))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(4))});
             SNK_KEEP(tmp_7); SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(22);
-    snakehead::Any tmp_8 = snakehead::box(snakehead::list<snakehead::Any>{tmp_6, tmp_7});
+    Any tmp_8 = py::box(list<Any>{tmp_6, tmp_7});
             SNK_KEEP(tmp_8); SNK_DROP(tmp_6, tmp_7); SNK_GC();
-    return snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_4, tmp_5, tmp_8,
-            snakehead::box(last)});
+    return py::box(list<Any>{tmp_1, tmp_2, tmp_4, tmp_5, tmp_8, py::box(last)});
 }
 
 // L25: def after() -> str:
-SNK_SMALL snakehead::str after()
+SNK_SMALL str after()
 {
-    SNK_DEF("after", 25, snakehead::str);
+    SNK_DEF("after", 25, str);
 
-    snakehead::print("after");
+    py::print("after");
     return "x";
 }
 
 // L30: def one(k: int, held) -> None:
-void one(snakehead::Int k, snakehead::Any held)
+void one(Int k, Any held)
 {
     SNK_DEF("one", 30, void);
-    SNK_ROOTS(k, held, (snakehead::stack<Fails>) fails_obj, (Fails*) last_33_68_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_33_68_,
-            (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-            (::snk::_snakehead_log::Logger*) logger_35_50_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_35_50_,
-            (snakehead::Any) held_37_53_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_37_53_,
-            (snakehead::list<snakehead::Any>) items_39_77_,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_39_77_,
-            (snakehead::str) tmp_2, (snakehead::Any) tmp_3);
+    SNK_ROOTS(k, held, (py::stack<Fails>) fails_obj, (Fails*) last_33_68_,
+            (Optional<dict<str, Any>>) made_33_68_, (dict<str, Any>) tmp_1,
+            (::snk::_snakehead_log::Logger*) logger_35_50_, (Optional<dict<str, Any>>) made_35_50_,
+            (Any) held_37_53_, (Optional<dict<str, Any>>) made_37_53_, (list<Any>) items_39_77_,
+            (Optional<dict<str, Any>>) made_39_77_, (str) tmp_2, (Any) tmp_3);
 
-    snakehead::stack<Fails> fails_obj;  SNK_KEEP(fails_obj);
-    static constinit const snakehead::dyn::Site site_code_1{"code"};
+    py::stack<Fails> fails_obj;  SNK_KEEP(fails_obj);
+    static constinit const py::dyn::Site site_code_1{"code"};
     SNK_TRY {
         if (k == 0) {
             Fails* last_33_68_ = fails_obj.make();  SNK_KEEP(last_33_68_); SNK_GC();
-            if (snakehead::log::on<"log_values_raise", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_33_68_ =
-                        snakehead::log::emit("log_values_raise", 20, "typed", "first held last",
+            if (py::log::on<"log_values_raise", 20>()) {
+                Optional<dict<str, Any>> made_33_68_ =
+                        py::log::emit("log_values_raise", 20, "typed", "first held last",
                         "log_values_raise.py", 33, "one",
-                        snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                        snakehead::box(snakehead::Int(2))}, held, last_33_68_);
+                        list<Any>{py::box(Int(1)), py::box(Int(2))}, held, last_33_68_);
                         SNK_KEEP(made_33_68_, held, last_33_68_); SNK_CHECK_GC(33);
-                if (made_33_68_ != snakehead::none) {
+                if (made_33_68_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_33_68_, "log_values_raise", 20, "typed",
                             "log_values_raise.py", 33, "one");
                             SNK_KEEP(made_33_68_); SNK_CHECK_GC(33);
@@ -120,18 +112,17 @@ void one(snakehead::Int k, snakehead::Any held)
                     SNK_DROP(last_33_68_); SNK_GC();
         } else if (k == 1) {
             // L35: log.bind(held=held).info("bound", n=1)
-            snakehead::dict<snakehead::str, snakehead::Any> tmp_1 =
-                    snakehead::log::converted("held", held);
+            dict<str, Any> tmp_1 = py::log::converted("held", held);
                     SNK_KEEP(tmp_1, held); SNK_CHECK_GC(35);
             ::snk::_snakehead_log::Logger* logger_35_50_ =
                     ::snk::_snakehead_log::_logger("log_values_raise", tmp_1);
                     SNK_KEEP(logger_35_50_); SNK_DROP(tmp_1);
-            if (snakehead::log::on<"", 20>() && snakehead::log::wanted(logger_35_50_->_name, 20)) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_35_50_ =
-                        snakehead::log::emit_bound(logger_35_50_->_values, logger_35_50_->_name, 20,
+            if (py::log::on<"", 20>() && py::log::wanted(logger_35_50_->_name, 20)) {
+                Optional<dict<str, Any>> made_35_50_ =
+                        py::log::emit_bound(logger_35_50_->_values, logger_35_50_->_name, 20,
                         "bound", "n", "log_values_raise.py", 35, "one", 1);
                         SNK_KEEP(made_35_50_); SNK_CHECK_GC(35);
-                if (made_35_50_ != snakehead::none) {
+                if (made_35_50_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_35_50_, logger_35_50_->_name, 20, "bound",
                             "log_values_raise.py", 35, "one");
                             SNK_KEEP(made_35_50_); SNK_CHECK_GC(35);
@@ -140,17 +131,15 @@ void one(snakehead::Int k, snakehead::Any held)
             }
                     SNK_DROP(logger_35_50_); SNK_GC();
         } else if (k == 2) {
-            snakehead::Any held_37_53_ = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-                    {snakehead::box(snakehead::str("a")),
-                    snakehead::box(snakehead::list<snakehead::Any>{
-                    snakehead::box(snakehead::Int(1)), held})});
+            Any held_37_53_ = py::dyn::run(py::dyn::Op(49), "dict_of",
+                    {py::box(str("a")), py::box(list<Any>{py::box(Int(1)), held})});
                     SNK_KEEP(held_37_53_); SNK_CHECK_GC(37);
-            if (snakehead::log::on<"log_values_raise", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_37_53_ =
-                        snakehead::log::emit("log_values_raise", 20, "inside", "held",
+            if (py::log::on<"log_values_raise", 20>()) {
+                Optional<dict<str, Any>> made_37_53_ =
+                        py::log::emit("log_values_raise", 20, "inside", "held",
                         "log_values_raise.py", 37, "one", held_37_53_);
                         SNK_KEEP(made_37_53_, held_37_53_); SNK_CHECK_GC(37);
-                if (made_37_53_ != snakehead::none) {
+                if (made_37_53_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_37_53_, "log_values_raise", 20, "inside",
                             "log_values_raise.py", 37, "one");
                             SNK_KEEP(made_37_53_); SNK_CHECK_GC(37);
@@ -159,15 +148,14 @@ void one(snakehead::Int k, snakehead::Any held)
             }
                     SNK_DROP(held_37_53_); SNK_GC();
         } else {
-            snakehead::list<snakehead::Any> items_39_77_{snakehead::box(snakehead::make<Fails>()),
-                    snakehead::box(snakehead::make<Leaves>()),
-                    snakehead::box(snakehead::make<Fails>())};  SNK_KEEP(items_39_77_); SNK_GC();
-            if (snakehead::log::on<"log_values_raise", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_39_77_ =
-                        snakehead::log::emit("log_values_raise", 20, "leaves", "items held",
+            list<Any> items_39_77_{py::box(py::make<Fails>()), py::box(py::make<Leaves>()),
+                    py::box(py::make<Fails>())};  SNK_KEEP(items_39_77_); SNK_GC();
+            if (py::log::on<"log_values_raise", 20>()) {
+                Optional<dict<str, Any>> made_39_77_ =
+                        py::log::emit("log_values_raise", 20, "leaves", "items held",
                         "log_values_raise.py", 39, "one", items_39_77_, held);
                         SNK_KEEP(made_39_77_, items_39_77_, held); SNK_CHECK_GC(39);
-                if (made_39_77_ != snakehead::none) {
+                if (made_39_77_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_39_77_, "log_values_raise", 20, "leaves",
                             "log_values_raise.py", 39, "one");
                             SNK_KEEP(made_39_77_); SNK_CHECK_GC(39);
@@ -177,19 +165,16 @@ void one(snakehead::Int k, snakehead::Any held)
                     SNK_DROP(items_39_77_); SNK_GC();
         }
         // L40: print(k, "written", after())
-        snakehead::str after_1 = ::snk::log_values_raise::after();  SNK_CHECK(40);
-        snakehead::print(k, "written", after_1);  SNK_KEEP(k); SNK_CHECK_GC(40);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        str after_1 = log_values_raise::after();  SNK_CHECK(40);
+        py::print(k, "written", after_1);  SNK_KEEP(k); SNK_CHECK_GC(40);
+    } SNK_EXCEPT(TypeError, e) {
         // L42: print(k, "TypeError", e)
-        snakehead::str tmp_2 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-        snakehead::print(k, "TypeError", tmp_2);
-                SNK_KEEP(k, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(42);
-    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+        py::print(k, "TypeError", tmp_2);  SNK_KEEP(k, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(42);
+    } SNK_EXCEPT(SystemExit, e) {
         // L44: print(k, "SystemExit", e.code)
-        snakehead::Any tmp_3 = snakehead::dyn::getattr(site_code_1, snakehead::box(e));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
-        snakehead::print(k, "SystemExit", tmp_3);
-                SNK_KEEP(k, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(44);
+        Any tmp_3 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+        py::print(k, "SystemExit", tmp_3);  SNK_KEEP(k, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -197,35 +182,31 @@ void one(snakehead::Int k, snakehead::Any held)
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_1, (snakehead::Any) v,
-            (snakehead::Any) values_1, (snakehead::Iterator<snakehead::Any>*) generator_1);
+    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) v, (Any) values_1,
+            (Iterator<Any>*) generator_1);
 
     // L48: log.configure(sink=log.Text(sys.stdout, time=False))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
             SNK_KEEP(Text_1); SNK_CHECK_GC(48);
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, Text_1,
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_CHECK(48);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(48);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(49);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 4, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            snakehead::Any v;  SNK_KEEP(v);
+            Any v;  SNK_KEEP(v);
             // L50: for v in values(Leaves()):
             //          one(k, v)
-            snakehead::Any values_1 = ::snk::log_values_raise::values(snakehead::make<Leaves>());
+            Any values_1 = log_values_raise::values(py::make<Leaves>());
                     SNK_KEEP(values_1); SNK_CHECK(50);
-            snakehead::Iterator<snakehead::Any>* tmp_1 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {values_1}));  SNK_DROP(values_1); SNK_CHECK(50);
-            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+            Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {values_1}));
+                    SNK_DROP(values_1); SNK_CHECK(50);
+            Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
             while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(50);
-                ::snk::log_values_raise::one(snakehead::small(k), v);  SNK_CHECK(51);
+                log_values_raise::one(py::small(k), v);  SNK_CHECK(51);
             }
                     SNK_KEEP(v); SNK_DROP(generator_1, v); SNK_CHECK(50);
         }
@@ -244,14 +225,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -260,30 +241,30 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::log_values_raise::snk_h_init();  SNK_CHECK(47);
-    ::snk::log_values_raise::main();  SNK_CHECK(55);
+    log_values_raise::snk_h_init();  SNK_CHECK(47);
+    log_values_raise::main();  SNK_CHECK(55);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Leaves::trace_fields(snakehead::Tracer& t) const
+void Leaves::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Leaves, "Leaves", "__main__");
 static const bool Leaves_repr_registered_ =
-        snakehead::register_object_repr(&Leaves::descriptor,
-        [](snakehead::Object* o) -> snakehead::str { return static_cast<Leaves*>(o)->repr_(); });
+        py::register_object_repr(&Leaves::descriptor,
+        [](Object* o) -> str { return static_cast<Leaves*>(o)->repr_(); });
 
-void Fails::trace_fields(snakehead::Tracer& t) const
+void Fails::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Fails, "Fails", "__main__");
 static const bool Fails_repr_registered_ =
-        snakehead::register_object_repr(&Fails::descriptor,
-        [](snakehead::Object* o) -> snakehead::str { return static_cast<Fails*>(o)->repr_(); });
+        py::register_object_repr(&Fails::descriptor,
+        [](Object* o) -> str { return static_cast<Fails*>(o)->repr_(); });
 
 }  // namespace snk::log_values_raise

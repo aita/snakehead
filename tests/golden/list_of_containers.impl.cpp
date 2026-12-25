@@ -20,28 +20,32 @@ import snakehead;
 
 namespace snk::list_of_containers {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "list_of_containers.py";
+
 // L4: def __init__(self, v: int) -> None:
-SNK_SMALL void K::init_(snakehead::Int v)
+SNK_SMALL void K::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L7: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool K::eq_(K* o)
 {
-    return o->v == v;
+    return o->v == this->v;
 }
 
 // L10: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int K::hash_()
+SNK_SMALL Int K::hash_()
 {
-    return v;
+    return this->v;
 }
 
 // L51: def __init__(self, v: int) -> None:
-SNK_SMALL void N::init_(snakehead::Int v)
+SNK_SMALL void N::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L54: def __eq__(self, o: object) -> bool:
@@ -49,16 +53,16 @@ SNK_SMALL bool N::eq_(N* o)
 {
     SNK_DEF("__eq__", 54, bool);
 
-    snakehead::print("eq", v);  SNK_CHECK(55);
-    return o->v == v;
+    py::print("eq", this->v);  SNK_CHECK(55);
+    return o->v == this->v;
 }
 
 // L46: def among(*xs: list[int]) -> bool:
-SNK_SMALL bool among(snakehead::tuple_of<snakehead::list<snakehead::Int>> xs)
+SNK_SMALL bool among(tuple_of<list<Int>> xs)
 {
     SNK_DEF("among", 46, bool);
 
-    return snakehead::py_contains(xs, snakehead::list<snakehead::Int>{1});
+    return py::py_contains(xs, list<Int>{1});
 }
 
 // list_of_containers.py's top, which the initialisation runs.
@@ -66,385 +70,253 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::list_of_containers::a =
-            snakehead::stored_global<snakehead::list<snakehead::list<snakehead::Int>>>(
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
-            snakehead::list<snakehead::Int>{2, 3}, snakehead::list<snakehead::Int>{1}});
-            SNK_ROOTS((snakehead::Int) tmp_1, (snakehead::Int) tmp_2, (snakehead::Int) tmp_3,
-                    (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::Int) tmp_6,
-                    (snakehead::Int) tmp_7, (snakehead::Int) snk_u_10, (snakehead::Int) tmp_9,
-                    (snakehead::Int) tmp_11, (snakehead::frozenset<snakehead::Int>) tmp_12,
-                    (snakehead::frozenset<snakehead::Int>) tmp_13,
-                    (snakehead::frozenset<snakehead::Int>) tmp_14,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_comp_71_23,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::list<snakehead::Int>) snk_h_v_i_71_23, (snakehead::str) tmp_15,
-                    (snakehead::str) tmp_16, (snakehead::Int) tmp_17, (snakehead::Int) tmp_18,
-                    (snakehead::Int) tmp_19, (snakehead::Int) snk_u_17, (snakehead::Int) tmp_20);
+    list_of_containers::a = py::stored_global<list<list<Int>>>(
+            list<list<Int>>{list<Int>{1}, list<Int>{2, 3}, list<Int>{1}});
+            SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
+                    (Int) tmp_7, (Int) snk_u_10, (Int) tmp_9, (Int) tmp_11, (frozenset<Int>) tmp_12,
+                    (frozenset<Int>) tmp_13, (frozenset<Int>) tmp_14, (list<list<Int>>) comp,
+                    (py::shadow::ErasedWide) held, (list<Int>) i, (str) tmp_15, (str) tmp_16,
+                    (Int) tmp_17, (Int) tmp_18, (Int) tmp_19, (Int) snk_u_17, (Int) tmp_20);
     // L15: print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
-    bool snk_u = snakehead::py_contains(::snk::list_of_containers::a,
-            snakehead::list<snakehead::Int>{1});  SNK_GC();
-    bool snk_u_1 = snakehead::py_contains(::snk::list_of_containers::a,
-            snakehead::list<snakehead::Int>{9});  SNK_GC();
-    bool snk_u_2 = !snakehead::py_contains(::snk::list_of_containers::a,
-            snakehead::list<snakehead::Int>{9});  SNK_GC();
-    snakehead::Int tmp_1 = snakehead::py_index(::snk::list_of_containers::a,
-            snakehead::list<snakehead::Int>{2, 3});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1,
-            snakehead::py_count(::snk::list_of_containers::a, snakehead::list<snakehead::Int>{1}));
+    bool snk_u = py::py_contains(list_of_containers::a, list<Int>{1});  SNK_GC();
+    bool snk_u_1 = py::py_contains(list_of_containers::a, list<Int>{9});  SNK_GC();
+    bool snk_u_2 = !py::py_contains(list_of_containers::a, list<Int>{9});  SNK_GC();
+    Int tmp_1 = py::py_index(list_of_containers::a, list<Int>{2, 3});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    snakehead::py_remove(::snk::list_of_containers::a, snakehead::list<snakehead::Int>{1});
-            SNK_CHECK_GC(16);
-    snakehead::print(::snk::list_of_containers::a);  SNK_CHECK_GC(17);
-    ::snk::list_of_containers::d =
-            snakehead::stored_global<snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Int>>>(snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}},
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}}});
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, py::py_count(list_of_containers::a, list<Int>{1}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    py::py_remove(list_of_containers::a, list<Int>{1});  SNK_CHECK_GC(16);
+    py::print(list_of_containers::a);  SNK_CHECK_GC(17);
+    list_of_containers::d = py::stored_global<list<dict<str, Int>>>(
+            list<dict<str, Int>>{dict<str, Int>{{"a", 1}}, dict<str, Int>{{"b", 2}}});
     // L19: print({"b": 2} in d, d.index({"b": 2}), d.count({}))
-    bool snk_u_3 = snakehead::py_contains(::snk::list_of_containers::d,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}});  SNK_GC();
-    snakehead::Int tmp_2 = snakehead::py_index(::snk::list_of_containers::d,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}});
+    bool snk_u_3 = py::py_contains(list_of_containers::d, dict<str, Int>{{"b", 2}});  SNK_GC();
+    Int tmp_2 = py::py_index(list_of_containers::d, dict<str, Int>{{"b", 2}});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    snakehead::print(snk_u_3, tmp_2,
-            snakehead::py_count(::snk::list_of_containers::d,
-            snakehead::dict<snakehead::str, snakehead::Int>()));  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    snakehead::py_remove(::snk::list_of_containers::d,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}});  SNK_CHECK_GC(20);
-    snakehead::print(::snk::list_of_containers::d);  SNK_CHECK_GC(21);
-    ::snk::list_of_containers::s =
-            snakehead::stored_global<snakehead::list<snakehead::set<snakehead::Int>>>(
-            snakehead::list<snakehead::set<snakehead::Int>>{snakehead::set<snakehead::Int>{1, 2},
-            snakehead::set<snakehead::Int>{3}});
+    py::print(snk_u_3, tmp_2, py::py_count(list_of_containers::d, dict<str, Int>()));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+    py::py_remove(list_of_containers::d, dict<str, Int>{{"a", 1}});  SNK_CHECK_GC(20);
+    py::print(list_of_containers::d);  SNK_CHECK_GC(21);
+    list_of_containers::s = py::stored_global<list<set<Int>>>(
+            list<set<Int>>{set<Int>{1, 2}, set<Int>{3}});
     // L23: print({3} in s, s.index({3}), s.count({2, 1}))
-    bool snk_u_4 = snakehead::py_contains(::snk::list_of_containers::s,
-            snakehead::set<snakehead::Int>{3});  SNK_GC();
-    snakehead::Int tmp_3 = snakehead::py_index(::snk::list_of_containers::s,
-            snakehead::set<snakehead::Int>{3});  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    snakehead::print(snk_u_4, tmp_3,
-            snakehead::py_count(::snk::list_of_containers::s,
-            snakehead::set<snakehead::Int>{2, 1}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    snakehead::py_remove(::snk::list_of_containers::s, snakehead::set<snakehead::Int>{3});
-            SNK_CHECK_GC(24);
-    snakehead::print(snakehead::len(::snk::list_of_containers::s));  SNK_GC();
-    ::snk::list_of_containers::t =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
-            std::pair<snakehead::Int, snakehead::str>{1, "a"},
-            std::pair<snakehead::Int, snakehead::str>{2, "b"}});
+    bool snk_u_4 = py::py_contains(list_of_containers::s, set<Int>{3});  SNK_GC();
+    Int tmp_3 = py::py_index(list_of_containers::s, set<Int>{3});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    py::print(snk_u_4, tmp_3, py::py_count(list_of_containers::s, set<Int>{2, 1}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    py::py_remove(list_of_containers::s, set<Int>{3});  SNK_CHECK_GC(24);
+    py::print(py::len(list_of_containers::s));  SNK_GC();
+    list_of_containers::t = py::stored_global<list<std::pair<Int, str>>>(
+            list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}});
     // L27: print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
-    bool snk_u_5 = ::snk::list_of_containers::t.contains(
-            std::pair<snakehead::Int, snakehead::str>{2, "b"});  SNK_GC();
-    snakehead::Int tmp_4 = ::snk::list_of_containers::t.index(
-            std::pair<snakehead::Int, snakehead::str>{2, "b"});  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    snakehead::print(snk_u_5, tmp_4,
-            ::snk::list_of_containers::t.count(std::pair<snakehead::Int, snakehead::str>{1, "a"}));
+    bool snk_u_5 = list_of_containers::t.contains(std::pair<Int, str>{2, "b"});  SNK_GC();
+    Int tmp_4 = list_of_containers::t.index(std::pair<Int, str>{2, "b"});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    ::snk::list_of_containers::t.remove(std::pair<snakehead::Int, snakehead::str>{1, "a"});
-            SNK_CHECK_GC(28);
-    snakehead::print(::snk::list_of_containers::t);  SNK_CHECK_GC(29);
-    ::snk::list_of_containers::o =
-            snakehead::stored_global<snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>>(
-            snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>{
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{1}},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}});
+    py::print(snk_u_5, tmp_4, list_of_containers::t.count(std::pair<Int, str>{1, "a"}));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
+    list_of_containers::t.remove(std::pair<Int, str>{1, "a"});  SNK_CHECK_GC(28);
+    py::print(list_of_containers::t);  SNK_CHECK_GC(29);
+    list_of_containers::o = py::stored_global<list<Optional<list<Int>>>>(
+            list<Optional<list<Int>>>{Optional<list<Int>>{py::nothing},
+            Optional<list<Int>>{py::some, list<Int>{1}}, Optional<list<Int>>{py::nothing}});
     // L31: print(None in o, [1] in o, o.index([1]), o.count(None))
-    bool snk_u_6 = snakehead::py_contains(::snk::list_of_containers::o,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});  SNK_GC();
-    bool snk_u_7 = snakehead::py_contains(::snk::list_of_containers::o,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{1}});  SNK_GC();
-    snakehead::Int tmp_5 = snakehead::py_index(::snk::list_of_containers::o,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{1}});  SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    snakehead::print(snk_u_6, snk_u_7, tmp_5,
-            snakehead::py_count(::snk::list_of_containers::o,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+    bool snk_u_6 = py::py_contains(list_of_containers::o, Optional<list<Int>>{py::nothing});
+            SNK_GC();
+    bool snk_u_7 = py::py_contains(list_of_containers::o,
+            Optional<list<Int>>{py::some, list<Int>{1}});  SNK_GC();
+    Int tmp_5 = py::py_index(list_of_containers::o, Optional<list<Int>>{py::some, list<Int>{1}});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    snakehead::py_remove(::snk::list_of_containers::o,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
-            SNK_CHECK_GC(32);
-    snakehead::print(::snk::list_of_containers::o);  SNK_CHECK_GC(33);
-    ::snk::list_of_containers::n =
-            snakehead::stored_global<snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>>(
-            snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>{
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}},
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{2},
-            snakehead::list<snakehead::Int>()}});  SNK_GC();
+    py::print(snk_u_6, snk_u_7, tmp_5,
+            py::py_count(list_of_containers::o, Optional<list<Int>>{py::nothing}));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
+    py::py_remove(list_of_containers::o, Optional<list<Int>>{py::nothing});  SNK_CHECK_GC(32);
+    py::print(list_of_containers::o);  SNK_CHECK_GC(33);
+    list_of_containers::n = py::stored_global<list<list<list<Int>>>>(
+            list<list<list<Int>>>{list<list<Int>>{list<Int>{1}},
+            list<list<Int>>{list<Int>{2}, list<Int>()}});  SNK_GC();
     // L35: print([[2], []] in n, n.index([[1]]))
-    bool snk_u_8 = snakehead::py_contains(::snk::list_of_containers::n,
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{2},
-            snakehead::list<snakehead::Int>()});  SNK_GC();
-    snakehead::Int tmp_6 = snakehead::py_index(::snk::list_of_containers::n,
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}});
+    bool snk_u_8 = py::py_contains(list_of_containers::n,
+            list<list<Int>>{list<Int>{2}, list<Int>()});  SNK_GC();
+    Int tmp_6 = py::py_index(list_of_containers::n, list<list<Int>>{list<Int>{1}});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    snakehead::print(snk_u_8, tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    ::snk::list_of_containers::k = snakehead::stored_global<snakehead::list<snakehead::list<K*>>>(
-            snakehead::list<snakehead::list<K*>>{
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 1)},
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 2)}});
+    py::print(snk_u_8, tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
+    list_of_containers::k = py::stored_global<list<list<K*>>>(
+            list<list<K*>>{list<K*>{py::init(py::make<K>(), 1)},
+            list<K*>{py::init(py::make<K>(), 2)}});
     // L37: print([K(2)] in k, k.index([K(2)]), k.count([K(1)]))
-    bool snk_u_9 = snakehead::py_contains(::snk::list_of_containers::k,
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 2)});  SNK_GC();
-    snakehead::Int tmp_7 = snakehead::py_index(::snk::list_of_containers::k,
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 2)});
+    bool snk_u_9 = py::py_contains(list_of_containers::k, list<K*>{py::init(py::make<K>(), 2)});
+            SNK_GC();
+    Int tmp_7 = py::py_index(list_of_containers::k, list<K*>{py::init(py::make<K>(), 2)});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(37);
-    snakehead::Int snk_u_10 = snakehead::py_count(::snk::list_of_containers::k,
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 1)});
+    Int snk_u_10 = py::py_count(list_of_containers::k, list<K*>{py::init(py::make<K>(), 1)});
             SNK_KEEP(snk_u_10); SNK_GC();
-    snakehead::print(snk_u_9, tmp_7, snk_u_10);  SNK_KEEP(snk_u_10, tmp_7); SNK_CHECK_GC(37);
-    ::snk::list_of_containers::f =
-            snakehead::stored_global<snakehead::list<snakehead::list<double>>>(
-            snakehead::list<snakehead::list<double>>{snakehead::list<double>{1.5},
-            snakehead::list<double>{2.5}});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::f,
-            snakehead::list<double>{1.5}));  SNK_GC();
-    ::snk::list_of_containers::tt =
-            snakehead::stored_global<std::pair<snakehead::list<snakehead::Int>,
-            snakehead::list<snakehead::Int>>>(
-            std::pair<snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>>{
-            snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2}});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::tt,
-            snakehead::list<snakehead::Int>{2}));  SNK_GC();
-    ::snk::list_of_containers::dd =
-            snakehead::stored_global<snakehead::dict<snakehead::str,
-            snakehead::list<snakehead::Int>>>(
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{
-            {"x", snakehead::list<snakehead::Int>{1}}});
+    py::print(snk_u_9, tmp_7, snk_u_10);  SNK_KEEP(snk_u_10, tmp_7); SNK_CHECK_GC(37);
+    list_of_containers::f = py::stored_global<list<list<double>>>(
+            list<list<double>>{list<double>{1.5}, list<double>{2.5}});
+    py::print(py::py_contains(list_of_containers::f, list<double>{1.5}));  SNK_GC();
+    list_of_containers::tt = py::stored_global<std::pair<list<Int>, list<Int>>>(
+            std::pair<list<Int>, list<Int>>{list<Int>{1}, list<Int>{2}});
+    py::print(py::py_contains(list_of_containers::tt, list<Int>{2}));  SNK_GC();
+    list_of_containers::dd = py::stored_global<dict<str, list<Int>>>(
+            dict<str, list<Int>>{{"x", list<Int>{1}}});
     // L43: print([1] in dd.values(), ("x", [1]) in dd.items())
-    bool snk_u_11 = snakehead::py_contains(::snk::list_of_containers::dd.values_view().list(),
-            snakehead::list<snakehead::Int>{1});  SNK_GC();
-    bool tmp_8 = ::snk::list_of_containers::dd.items_view().contains(
-            std::pair<snakehead::str, snakehead::list<snakehead::Int>>{"x",
-            snakehead::list<snakehead::Int>{1}});  SNK_CHECK_GC(43);
-    snakehead::print(snk_u_11, tmp_8);  SNK_GC();
+    bool snk_u_11 = py::py_contains(list_of_containers::dd.values_view().list(), list<Int>{1});
+            SNK_GC();
+    bool tmp_8 = list_of_containers::dd.items_view().contains(
+            std::pair<str, list<Int>>{"x", list<Int>{1}});  SNK_CHECK_GC(43);
+    py::print(snk_u_11, tmp_8);  SNK_GC();
 
-    ::snk::list_of_containers::tl =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::Int,
-            snakehead::list<snakehead::Int>>>>(
-            snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>>{
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{1,
-            snakehead::list<snakehead::Int>{2}},
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}}});
+    list_of_containers::tl = py::stored_global<list<std::pair<Int, list<Int>>>>(
+            list<std::pair<Int, list<Int>>>{std::pair<Int, list<Int>>{1, list<Int>{2}},
+            std::pair<Int, list<Int>>{3, list<Int>{4}}});
     // L60: print((3, [4]) in tl, tl.index((3, [4])))
-    bool snk_u_12 = snakehead::py_contains(::snk::list_of_containers::tl,
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}});  SNK_GC();
-    snakehead::Int tmp_9 = snakehead::py_index(::snk::list_of_containers::tl,
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}});  SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
-    snakehead::print(snk_u_12, tmp_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
+    bool snk_u_12 = py::py_contains(list_of_containers::tl,
+            std::pair<Int, list<Int>>{3, list<Int>{4}});  SNK_GC();
+    Int tmp_9 = py::py_index(list_of_containers::tl, std::pair<Int, list<Int>>{3, list<Int>{4}});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
+    py::print(snk_u_12, tmp_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
     // L61: print(among([2], [1]), among())
-    bool among_1 = ::snk::list_of_containers::among(
-            snakehead::tuple_of<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{2},
-            snakehead::list<snakehead::Int>{1}});  SNK_CHECK(61);
-    bool among_2 = ::snk::list_of_containers::among(
-            snakehead::tuple_of<snakehead::list<snakehead::Int>>());  SNK_CHECK_GC(61);
-    snakehead::print(among_1, among_2);  SNK_GC();
-    ::snk::list_of_containers::kk = snakehead::stored_global<snakehead::list<snakehead::list<N*>>>(
-            snakehead::list<snakehead::list<N*>>{
-            snakehead::list<N*>{snakehead::init(snakehead::make<N>(), 1),
-            snakehead::init(snakehead::make<N>(), 2)},
-            snakehead::list<N*>{snakehead::init(snakehead::make<N>(), 3)}});
+    bool among_1 = list_of_containers::among(tuple_of<list<Int>>{list<Int>{2}, list<Int>{1}});
+            SNK_CHECK(61);
+    bool among_2 = list_of_containers::among(tuple_of<list<Int>>());  SNK_CHECK_GC(61);
+    py::print(among_1, among_2);  SNK_GC();
+    list_of_containers::kk = py::stored_global<list<list<N*>>>(
+            list<list<N*>>{list<N*>{py::init(py::make<N>(), 1), py::init(py::make<N>(), 2)},
+            list<N*>{py::init(py::make<N>(), 3)}});
     // L63: print([N(3)] in kk, kk.count([N(1), N(2)]))
-    bool tmp_10 = snakehead::py_contains(::snk::list_of_containers::kk,
-            snakehead::list<N*>{snakehead::init(snakehead::make<N>(), 3)});  SNK_CHECK_GC(63);
-    snakehead::Int tmp_11 = snakehead::py_count(::snk::list_of_containers::kk,
-            snakehead::list<N*>{snakehead::init(snakehead::make<N>(), 1),
-            snakehead::init(snakehead::make<N>(), 2)});  SNK_KEEP(tmp_11); SNK_CHECK_GC(63);
-    snakehead::print(tmp_10, tmp_11);  SNK_KEEP(tmp_11); SNK_CHECK_GC(63);
-    ::snk::list_of_containers::b = snakehead::stored_global<snakehead::list<snakehead::list<bool>>>(
-            snakehead::list<snakehead::list<bool>>{snakehead::list<bool>{true},
-            snakehead::list<bool>{false}});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::b,
-            snakehead::list<bool>{false}));  SNK_GC();
-    ::snk::list_of_containers::u =
-            snakehead::stored_global<snakehead::list<std::variant<snakehead::list<snakehead::Int>,
-            snakehead::str>>>(
-            snakehead::list<std::variant<snakehead::list<snakehead::Int>, snakehead::str>>{
-            std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<1>,
-            "a"},
-            std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
-            snakehead::list<snakehead::Int>{1}}});
-    snakehead::print(snakehead::len(::snk::list_of_containers::u));  SNK_GC();
+    bool tmp_10 = py::py_contains(list_of_containers::kk, list<N*>{py::init(py::make<N>(), 3)});
+            SNK_CHECK_GC(63);
+    Int tmp_11 = py::py_count(list_of_containers::kk,
+            list<N*>{py::init(py::make<N>(), 1), py::init(py::make<N>(), 2)});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(63);
+    py::print(tmp_10, tmp_11);  SNK_KEEP(tmp_11); SNK_CHECK_GC(63);
+    list_of_containers::b = py::stored_global<list<list<bool>>>(
+            list<list<bool>>{list<bool>{true}, list<bool>{false}});
+    py::print(py::py_contains(list_of_containers::b, list<bool>{false}));  SNK_GC();
+    list_of_containers::u = py::stored_global<list<std::variant<list<Int>, str>>>(
+            list<std::variant<list<Int>, str>>{
+            std::variant<list<Int>, str>{std::in_place_index<1>, "a"},
+            std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{1}}});
+    py::print(py::len(list_of_containers::u));  SNK_GC();
     // L68: fz = [frozenset({1}), frozenset({2, 3})]
-    snakehead::frozenset<snakehead::Int> tmp_12 =
-            snakehead::frozenset_of(snakehead::set<snakehead::Int>{1});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(68);
-    snakehead::frozenset<snakehead::Int> tmp_13 =
-            snakehead::frozenset_of(snakehead::set<snakehead::Int>{2, 3});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(68);
-    ::snk::list_of_containers::fz =
-            snakehead::stored_global<snakehead::list<snakehead::frozenset<snakehead::Int>>>(
-            snakehead::list<snakehead::frozenset<snakehead::Int>>{tmp_12, tmp_13});
-            SNK_DROP(tmp_12, tmp_13);
+    frozenset<Int> tmp_12 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_12); SNK_CHECK_GC(68);
+    frozenset<Int> tmp_13 = py::frozenset_of(set<Int>{2, 3});  SNK_KEEP(tmp_13); SNK_CHECK_GC(68);
+    list_of_containers::fz = py::stored_global<list<frozenset<Int>>>(
+            list<frozenset<Int>>{tmp_12, tmp_13});  SNK_DROP(tmp_12, tmp_13);
     // L69: print(frozenset({3, 2}) in fz)
-    snakehead::frozenset<snakehead::Int> tmp_14 =
-            snakehead::frozenset_of(snakehead::set<snakehead::Int>{3, 2});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(69);
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::fz, tmp_14));
+    frozenset<Int> tmp_14 = py::frozenset_of(set<Int>{3, 2});  SNK_KEEP(tmp_14); SNK_CHECK_GC(69);
+    py::print(py::py_contains(list_of_containers::fz, tmp_14));
             SNK_KEEP(tmp_14); SNK_DROP(tmp_14); SNK_GC();
-    ::snk::list_of_containers::x =
-            snakehead::stored_global<snakehead::list<snakehead::list<snakehead::Int>>>(
-            snakehead::list<snakehead::list<snakehead::Int>>{
-            snakehead::list<snakehead::Int>{1, 2}});
+    list_of_containers::x = py::stored_global<list<list<Int>>>(list<list<Int>>{list<Int>{1, 2}});
     // L71: print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
-    bool snk_u_13 = !snakehead::py_contains(::snk::list_of_containers::x,
-            snakehead::list<snakehead::Int>{1, 2});  SNK_GC();
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_71_23;  SNK_KEEP(snk_h_comp_71_23);
+    bool snk_u_13 = !py::py_contains(list_of_containers::x, list<Int>{1, 2});  SNK_GC();
+    list<list<Int>> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{
-                snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2}};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::list<snakehead::Int> snk_h_v_i_71_23 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_i_71_23); SNK_GC_POLL(71);
-            if (
-                    snakehead::py_contains(snakehead::list<snakehead::list<snakehead::Int>>{
-                    snakehead::list<snakehead::Int>{2}}, snk_h_v_i_71_23)) {
-                        SNK_KEEP(snk_h_v_i_71_23);
-                snk_h_comp_71_23.append(snk_h_v_i_71_23);
-            } else {  SNK_KEEP(snk_h_v_i_71_23);
+        auto&& held = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(held);
+        for (list<Int> i : held) {  SNK_KEEP(i); SNK_GC_POLL(71);
+            if (py::py_contains(list<list<Int>>{list<Int>{2}}, i)) {  SNK_KEEP(i);
+                comp.append(i);
+            } else {  SNK_KEEP(i);
             }
         }
     }
-    snakehead::print(snk_u_13, snk_h_comp_71_23);
-            SNK_KEEP(snk_h_comp_71_23); SNK_DROP(snk_h_comp_71_23); SNK_CHECK_GC(71);
+    py::print(snk_u_13, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(71);
     SNK_TRY {
-        snakehead::py_remove(::snk::list_of_containers::x, snakehead::list<snakehead::Int>{5});
-                SNK_CHECK_GC(73);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::py_remove(list_of_containers::x, list<Int>{5});  SNK_CHECK_GC(73);
+    } SNK_EXCEPT(ValueError, e) {
         // L75: print(e)
-        snakehead::str tmp_15 = snakehead::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(75);
-        snakehead::print(tmp_15);  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(75);
+        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(75);
+        py::print(tmp_15);  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::py_index(::snk::list_of_containers::x, snakehead::list<snakehead::Int>{5});
-                SNK_CHECK_GC(77);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::py_index(list_of_containers::x, list<Int>{5});  SNK_CHECK_GC(77);
+    } SNK_EXCEPT(ValueError, e) {
         // L79: print(e)
-        snakehead::str tmp_16 = snakehead::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(79);
-        snakehead::print(tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(79);
+        str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(79);
+        py::print(tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(79);
     } SNK_END_TRY
 
-    ::snk::list_of_containers::uv =
-            snakehead::stored_global<snakehead::list<std::variant<snakehead::Int,
-            snakehead::list<snakehead::Int>>>>(
-            snakehead::list<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>{
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>,
-            1},
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::list<snakehead::Int>{2}}});
+    list_of_containers::uv = py::stored_global<list<std::variant<Int, list<Int>>>>(
+            list<std::variant<Int, list<Int>>>{
+            std::variant<Int, list<Int>>{std::in_place_index<0>, 1},
+            std::variant<Int, list<Int>>{std::in_place_index<1>, list<Int>{2}}});
     // L84: print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
-    bool snk_u_14 = snakehead::py_contains(::snk::list_of_containers::uv,
-            ::snk::list_of_containers::uv.unchecked(1));  SNK_GC();
-    snakehead::Int tmp_17 = snakehead::py_index(::snk::list_of_containers::uv,
-            ::snk::list_of_containers::uv.unchecked(1));  SNK_KEEP(tmp_17); SNK_CHECK_GC(84);
-    snakehead::print(snk_u_14, tmp_17,
-            snakehead::py_count(::snk::list_of_containers::uv,
-            ::snk::list_of_containers::uv.unchecked(0)));  SNK_KEEP(tmp_17); SNK_CHECK_GC(84);
-    ::snk::list_of_containers::ux =
-            snakehead::stored_global<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>(
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::list<snakehead::Int>{2}});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::uv,
-            ::snk::list_of_containers::ux));  SNK_GC();
-    ::snk::list_of_containers::ux =
-            snakehead::stored_global<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>(
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>,
-            5});
-    snakehead::print(snakehead::py_contains(::snk::list_of_containers::uv,
-            ::snk::list_of_containers::ux),
-            !snakehead::py_contains(::snk::list_of_containers::uv, ::snk::list_of_containers::ux));
+    bool snk_u_14 = py::py_contains(list_of_containers::uv, list_of_containers::uv.unchecked(1));
             SNK_GC();
-    ::snk::list_of_containers::uw =
-            snakehead::stored_global<snakehead::list<std::variant<snakehead::dict<snakehead::str,
-            snakehead::Int>, snakehead::str,
-            std::monostate>>>(
-            snakehead::list<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::str,
-            std::monostate>>{
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str,
-            std::monostate>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str,
-            std::monostate>{std::in_place_index<2>}});
+    Int tmp_17 = py::py_index(list_of_containers::uv, list_of_containers::uv.unchecked(1));
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(84);
+    py::print(snk_u_14, tmp_17, py::py_count(list_of_containers::uv,
+            list_of_containers::uv.unchecked(0)));  SNK_KEEP(tmp_17); SNK_CHECK_GC(84);
+    list_of_containers::ux = py::stored_global<std::variant<Int, list<Int>>>(
+            std::variant<Int, list<Int>>{std::in_place_index<1>, list<Int>{2}});
+    py::print(py::py_contains(list_of_containers::uv, list_of_containers::ux));  SNK_GC();
+    list_of_containers::ux = py::stored_global<std::variant<Int, list<Int>>>(
+            std::variant<Int, list<Int>>{std::in_place_index<0>, 5});
+    py::print(py::py_contains(list_of_containers::uv, list_of_containers::ux),
+            !py::py_contains(list_of_containers::uv, list_of_containers::ux));  SNK_GC();
+    list_of_containers::uw =
+            py::stored_global<list<std::variant<dict<str, Int>, str, std::monostate>>>(
+            list<std::variant<dict<str, Int>, str, std::monostate>>{
+            std::variant<dict<str, Int>, str, std::monostate>{std::in_place_index<1>, "a"},
+            std::variant<dict<str, Int>, str, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"b", 1}}},
+            std::variant<dict<str, Int>, str, std::monostate>{std::in_place_index<2>}});
     // L90: print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
-    bool snk_u_15 = snakehead::py_contains(::snk::list_of_containers::uw,
-            ::snk::list_of_containers::uw.unchecked(1));  SNK_GC();
-    snakehead::Int tmp_18 = snakehead::py_index(::snk::list_of_containers::uw,
-            ::snk::list_of_containers::uw.unchecked(2));  SNK_KEEP(tmp_18); SNK_CHECK_GC(90);
-    snakehead::print(snk_u_15, tmp_18,
-            snakehead::py_count(::snk::list_of_containers::uw,
-            ::snk::list_of_containers::uw.unchecked(0)));  SNK_KEEP(tmp_18); SNK_CHECK_GC(90);
-    snakehead::py_remove(::snk::list_of_containers::uv, ::snk::list_of_containers::uv.unchecked(1));
-            SNK_CHECK_GC(91);
-    snakehead::print(snakehead::len(::snk::list_of_containers::uv));  SNK_GC();
-    ::snk::list_of_containers::one =
-            snakehead::stored_global<K*>(snakehead::init(snakehead::make<K>(), 1));
-    ::snk::list_of_containers::uk =
-            snakehead::stored_global<snakehead::list<std::variant<K*, snakehead::Int>>>(
-            snakehead::list<std::variant<K*, snakehead::Int>>{
-            std::variant<K*, snakehead::Int>{std::in_place_index<0>,
-            ::snk::list_of_containers::one},
-            std::variant<K*, snakehead::Int>{std::in_place_index<1>, 3},
-            std::variant<K*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<K>(), 1)}});
+    bool snk_u_15 = py::py_contains(list_of_containers::uw, list_of_containers::uw.unchecked(1));
+            SNK_GC();
+    Int tmp_18 = py::py_index(list_of_containers::uw, list_of_containers::uw.unchecked(2));
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(90);
+    py::print(snk_u_15, tmp_18, py::py_count(list_of_containers::uw,
+            list_of_containers::uw.unchecked(0)));  SNK_KEEP(tmp_18); SNK_CHECK_GC(90);
+    py::py_remove(list_of_containers::uv, list_of_containers::uv.unchecked(1));  SNK_CHECK_GC(91);
+    py::print(py::len(list_of_containers::uv));  SNK_GC();
+    list_of_containers::one = py::stored_global<K*>(py::init(py::make<K>(), 1));
+    list_of_containers::uk = py::stored_global<list<std::variant<K*, Int>>>(
+            list<std::variant<K*, Int>>{std::variant<K*, Int>{std::in_place_index<0>,
+            list_of_containers::one}, std::variant<K*, Int>{std::in_place_index<1>, 3},
+            std::variant<K*, Int>{std::in_place_index<0>, py::init(py::make<K>(), 1)}});
     // L95: print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-    bool snk_u_16 = snakehead::py_contains(::snk::list_of_containers::uk,
-            ::snk::list_of_containers::uk.unchecked(0));  SNK_GC();
-    std::variant<K*, snakehead::Int> item_1{};
-    SNK_REQUIRE(::snk::list_of_containers::uk.item(2, item_1), 95);
-    snakehead::Int tmp_19 = snakehead::py_index(::snk::list_of_containers::uk, item_1);
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(95);
-    std::variant<K*, snakehead::Int> item_2{};
-    SNK_REQUIRE(::snk::list_of_containers::uk.item(1, item_2), 95);
-    snakehead::Int snk_u_17 = snakehead::py_count(::snk::list_of_containers::uk, item_2);
-            SNK_KEEP(snk_u_17); SNK_GC();
-    snakehead::print(snk_u_16, tmp_19, snk_u_17);  SNK_KEEP(snk_u_17, tmp_19); SNK_CHECK_GC(95);
-    ::snk::list_of_containers::ut =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>>>(
-            snakehead::list<std::pair<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>>{
-            std::pair<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>{1,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>,
-            2}},
-            std::pair<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>{3,
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::list<snakehead::Int>{4}}}});
+    bool snk_u_16 = py::py_contains(list_of_containers::uk, list_of_containers::uk.unchecked(0));
+            SNK_GC();
+    std::variant<K*, Int> item_1{};
+    SNK_REQUIRE(list_of_containers::uk.item(2, item_1), 95);
+    Int tmp_19 = py::py_index(list_of_containers::uk, item_1);  SNK_KEEP(tmp_19); SNK_CHECK_GC(95);
+    std::variant<K*, Int> item_2{};
+    SNK_REQUIRE(list_of_containers::uk.item(1, item_2), 95);
+    Int snk_u_17 = py::py_count(list_of_containers::uk, item_2);  SNK_KEEP(snk_u_17); SNK_GC();
+    py::print(snk_u_16, tmp_19, snk_u_17);  SNK_KEEP(snk_u_17, tmp_19); SNK_CHECK_GC(95);
+    list_of_containers::ut = py::stored_global<list<std::pair<Int, std::variant<Int, list<Int>>>>>(
+            list<std::pair<Int, std::variant<Int, list<Int>>>>{
+            std::pair<Int, std::variant<Int, list<Int>>>{1,
+            std::variant<Int, list<Int>>{std::in_place_index<0>, 2}},
+            std::pair<Int, std::variant<Int, list<Int>>>{3,
+            std::variant<Int, list<Int>>{std::in_place_index<1>, list<Int>{4}}}});
     // L97: print(ut[1] in ut, ut.index(ut[1]))
-    bool snk_u_18 = snakehead::py_contains(::snk::list_of_containers::ut,
-            ::snk::list_of_containers::ut.unchecked(1));  SNK_GC();
-    snakehead::Int tmp_20 = snakehead::py_index(::snk::list_of_containers::ut,
-            ::snk::list_of_containers::ut.unchecked(1));  SNK_KEEP(tmp_20); SNK_CHECK_GC(97);
-    snakehead::print(snk_u_18, tmp_20);  SNK_KEEP(tmp_20); SNK_CHECK_GC(97);
+    bool snk_u_18 = py::py_contains(list_of_containers::ut, list_of_containers::ut.unchecked(1));
+            SNK_GC();
+    Int tmp_20 = py::py_index(list_of_containers::ut, list_of_containers::ut.unchecked(1));
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(97);
+    py::print(snk_u_18, tmp_20);  SNK_KEEP(tmp_20); SNK_CHECK_GC(97);
 }
 
 // The module's initialisation (list_of_containers.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -457,21 +329,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::list_of_containers::snk_h_init();  SNK_CHECK(14);
+    list_of_containers::snk_h_init();  SNK_CHECK(14);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");

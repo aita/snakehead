@@ -15,30 +15,29 @@ import snakehead;
 
 namespace snk::inplace_stores_back {
 
+constexpr const char* snk_file_ = "inplace_stores_back.py";
+
 // L19: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
     SNK_DEF("__init__", 19, void);
 
     // L20: self.s = {K(1), K(2)}
-    snakehead::set<K*> tmp_1 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2)};  SNK_CHECK(20);
-    s = snakehead::stored<snakehead::set<K*>>(this, tmp_1);
+    set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};  SNK_CHECK(20);
+    this->s = py::stored<set<K*>>(this, tmp_1);
     // L21: self.d = {K(1): 1}
-    snakehead::dict<K*, snakehead::Int> tmp_2 =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1}};
-            SNK_CHECK(21);
-    d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(this, tmp_2);
+    dict<K*, Int> tmp_2 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1}};  SNK_CHECK(21);
+    this->d = py::stored<dict<K*, Int>>(this, tmp_2);
 }
 
 // L6: def __init__(self, x: int) -> None:
-void K::init_(snakehead::Int x)
+void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L9: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
     return 1;
 }
@@ -48,11 +47,11 @@ bool K::eq_(K* o)
 {
     SNK_DEF_RECURSIVE("__eq__", 12, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, o);
-    if (snakehead::len(::snk::inplace_stores_back::ACT) != 0) {
-        ::snk::inplace_stores_back::ACT.pop()();  SNK_CHECK_GC(14);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o);
+    if (py::len(inplace_stores_back::ACT) != 0) {
+        inplace_stores_back::ACT.pop()();  SNK_CHECK_GC(14);
     }
-    return x == o->x;
+    return this->x == o->x;
 }
 
 // L28: def swap() -> None:
@@ -61,10 +60,8 @@ void swap()
     SNK_DEF_RECURSIVE("swap", 28, void);
 
     // L30: G = {K(9)}
-    snakehead::set<K*> tmp_1 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 9)};
-            SNK_CHECK(30);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(tmp_1);
-            SNK_CHECK(30);
+    set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 9)};  SNK_CHECK(30);
+    inplace_stores_back::G = py::stored_global<set<K*>>(tmp_1);  SNK_CHECK(30);
 }
 
 void field_closure_0::operator()()
@@ -72,109 +69,96 @@ void field_closure_0::operator()()
     SNK_DEF_RECURSIVE("field", 37, void);
 
     // L38: h.s = {K(9)}
-    snakehead::set<K*> tmp_1 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 9)};
-            SNK_CHECK(38);
-    h->s = snakehead::stored<snakehead::set<K*>>(h, tmp_1);
+    set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 9)};  SNK_CHECK(38);
+    h->s = py::stored<set<K*>>(h, tmp_1);
     // L39: h.d = {K(8): 8}
-    snakehead::dict<K*, snakehead::Int> tmp_2 =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 8), 8}};
-            SNK_CHECK(39);
-    h->d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(h, tmp_2);
+    dict<K*, Int> tmp_2 = dict<K*, Int>{{py::init(py::make<K>(), 8), 8}};  SNK_CHECK(39);
+    h->d = py::stored<dict<K*, Int>>(h, tmp_2);
 }
 
 // L33: def main() -> None:
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((H*) h, (snakehead::fn<void()>) field, (snakehead::set<K*>) old_1,
-            (snakehead::set<K*>) tmp_1, (snakehead::set<K*>) old_2, (snakehead::set<K*>) tmp_3,
-            (snakehead::set<K*>) old_3, (snakehead::set<K*>) tmp_5, (snakehead::set<K*>) old_4,
-            (snakehead::set<K*>) tmp_8, (snakehead::dict<K*, snakehead::Int>) snk_u,
-            (snakehead::set<K*>) old_5, (snakehead::set<K*>) tmp_12, (snakehead::set<K*>) old_6,
-            (snakehead::set<K*>) tmp_14);
+    SNK_ROOTS((H*) h, (fn<void()>) field, (set<K*>) old_1, (set<K*>) tmp_1, (set<K*>) old_2,
+            (set<K*>) tmp_3, (set<K*>) old_3, (set<K*>) tmp_5, (set<K*>) old_4, (set<K*>) tmp_8,
+            (dict<K*, Int>) snk_u, (set<K*>) old_5, (set<K*>) tmp_12, (set<K*>) old_6,
+            (set<K*>) tmp_14);
 
-    H* h = snakehead::init_rooted(snakehead::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(35);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(35);
 
-    snakehead::fn<void()> field = field_closure_0{h};  SNK_KEEP(field);
+    fn<void()> field = field_closure_0{h};  SNK_KEEP(field);
 
-    ::snk::inplace_stores_back::ACT.append(field);  SNK_CHECK(41);
+    inplace_stores_back::ACT.append(field);  SNK_CHECK(41);
     // L42: h.s |= {K(3)}
-    snakehead::set<K*> old_1 = h->s;  SNK_KEEP(old_1);
-    snakehead::set<K*> tmp_1 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)};
-            SNK_KEEP(tmp_1); SNK_CHECK(42);
+    set<K*> old_1 = h->s;  SNK_KEEP(old_1);
+    set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 3)};  SNK_KEEP(tmp_1); SNK_CHECK(42);
     old_1 |= tmp_1;  SNK_KEEP(old_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
     h->s = old_1;  SNK_DROP(old_1);
     // L43: print(len(h.s))
-    snakehead::Int tmp_2 = snakehead::len(h->s);  SNK_CHECK(43);
-    snakehead::print(tmp_2);  SNK_GC();
-    ::snk::inplace_stores_back::ACT.append(field);  SNK_CHECK(44);
+    Int tmp_2 = py::len(h->s);  SNK_CHECK(43);
+    py::print(tmp_2);  SNK_GC();
+    inplace_stores_back::ACT.append(field);  SNK_CHECK(44);
     // L45: h.s -= {K(3), K(1)}
-    snakehead::set<K*> old_2 = h->s;  SNK_KEEP(old_2);
-    snakehead::set<K*> tmp_3 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3),
-            snakehead::init(snakehead::make<K>(), 1)};  SNK_KEEP(tmp_3); SNK_CHECK(45);
+    set<K*> old_2 = h->s;  SNK_KEEP(old_2);
+    set<K*> tmp_3 = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 1)};
+            SNK_KEEP(tmp_3); SNK_CHECK(45);
     old_2 -= tmp_3;  SNK_KEEP(old_2); SNK_DROP(tmp_3); SNK_CHECK_GC(45);
     h->s = old_2;  SNK_DROP(old_2);
     // L46: print(len(h.s))
-    snakehead::Int tmp_4 = snakehead::len(h->s);  SNK_CHECK(46);
-    snakehead::print(tmp_4);  SNK_GC();
-    ::snk::inplace_stores_back::ACT.append(field);  SNK_CHECK(47);
+    Int tmp_4 = py::len(h->s);  SNK_CHECK(46);
+    py::print(tmp_4);  SNK_GC();
+    inplace_stores_back::ACT.append(field);  SNK_CHECK(47);
     // L48: h.s &= {K(3), K(1)}
-    snakehead::set<K*> old_3 = h->s;  SNK_KEEP(old_3);
-    snakehead::set<K*> tmp_5 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3),
-            snakehead::init(snakehead::make<K>(), 1)};  SNK_KEEP(tmp_5); SNK_CHECK(48);
+    set<K*> old_3 = h->s;  SNK_KEEP(old_3);
+    set<K*> tmp_5 = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 1)};
+            SNK_KEEP(tmp_5); SNK_CHECK(48);
     old_3 &= tmp_5;  SNK_KEEP(old_3); SNK_DROP(tmp_5); SNK_CHECK_GC(48);
     h->s = old_3;  SNK_DROP(old_3);
     // L49: print(len(h.s))
-    snakehead::Int tmp_6 = snakehead::len(h->s);  SNK_CHECK(49);
-    snakehead::print(tmp_6);  SNK_GC();
+    Int tmp_6 = py::len(h->s);  SNK_CHECK(49);
+    py::print(tmp_6);  SNK_GC();
     // L50: h.s = {K(1), K(4)}
-    snakehead::set<K*> tmp_7 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 4)};  SNK_CHECK(50);
-    h->s = snakehead::stored<snakehead::set<K*>>(h, tmp_7);
-    ::snk::inplace_stores_back::ACT.append(field);  SNK_CHECK(51);
+    set<K*> tmp_7 = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 4)};  SNK_CHECK(50);
+    h->s = py::stored<set<K*>>(h, tmp_7);
+    inplace_stores_back::ACT.append(field);  SNK_CHECK(51);
     // L52: h.s ^= {K(3), K(1)}
-    snakehead::set<K*> old_4 = h->s;  SNK_KEEP(old_4);
-    snakehead::set<K*> tmp_8 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3),
-            snakehead::init(snakehead::make<K>(), 1)};  SNK_KEEP(tmp_8); SNK_CHECK(52);
+    set<K*> old_4 = h->s;  SNK_KEEP(old_4);
+    set<K*> tmp_8 = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 1)};
+            SNK_KEEP(tmp_8); SNK_CHECK(52);
     old_4 ^= tmp_8;  SNK_KEEP(old_4); SNK_DROP(tmp_8); SNK_CHECK_GC(52);
     h->s = old_4;  SNK_DROP(old_4);
     // L53: print(len(h.s))
-    snakehead::Int tmp_9 = snakehead::len(h->s);  SNK_CHECK(53);
-    snakehead::print(tmp_9);  SNK_GC();
-    ::snk::inplace_stores_back::ACT.append(field);  SNK_DROP(field); SNK_CHECK(54);
+    Int tmp_9 = py::len(h->s);  SNK_CHECK(53);
+    py::print(tmp_9);  SNK_GC();
+    inplace_stores_back::ACT.append(field);  SNK_DROP(field); SNK_CHECK(54);
     // L55: h.d.update({K(3): 3})
-    snakehead::dict<K*, snakehead::Int> snk_u = h->d;  SNK_KEEP(snk_u);
-    snakehead::dict<K*, snakehead::Int> tmp_10 =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 3), 3}};
-            SNK_CHECK(55);
+    dict<K*, Int> snk_u = h->d;  SNK_KEEP(snk_u);
+    dict<K*, Int> tmp_10 = dict<K*, Int>{{py::init(py::make<K>(), 3), 3}};  SNK_CHECK(55);
     snk_u.update(tmp_10);  SNK_DROP(snk_u); SNK_CHECK_GC(55);
     // L56: print(len(h.d))
-    snakehead::Int tmp_11 = snakehead::len(h->d);  SNK_DROP(h); SNK_CHECK(56);
-    snakehead::print(tmp_11);  SNK_GC();
-    ::snk::inplace_stores_back::ACT.append(::snk::inplace_stores_back::swap);  SNK_CHECK(57);
+    Int tmp_11 = py::len(h->d);  SNK_DROP(h); SNK_CHECK(56);
+    py::print(tmp_11);  SNK_GC();
+    inplace_stores_back::ACT.append(inplace_stores_back::swap);  SNK_CHECK(57);
     // L58: G |= {K(3)}
-    snakehead::set<K*> old_5 = ::snk::inplace_stores_back::G;  SNK_KEEP(old_5);
-    snakehead::set<K*> tmp_12 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)};
-            SNK_KEEP(tmp_12); SNK_CHECK(58);
+    set<K*> old_5 = inplace_stores_back::G;  SNK_KEEP(old_5);
+    set<K*> tmp_12 = set<K*>{py::init(py::make<K>(), 3)};  SNK_KEEP(tmp_12); SNK_CHECK(58);
     old_5 |= tmp_12;  SNK_KEEP(old_5); SNK_DROP(tmp_12); SNK_CHECK_GC(58);
-    ::snk::inplace_stores_back::G = old_5;  SNK_DROP(old_5);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(
-            ::snk::inplace_stores_back::G);
+    inplace_stores_back::G = old_5;  SNK_DROP(old_5);
+    inplace_stores_back::G = py::stored_global<set<K*>>(inplace_stores_back::G);
     // L59: print(len(G))
-    snakehead::Int tmp_13 = snakehead::len(::snk::inplace_stores_back::G);  SNK_CHECK(59);
-    snakehead::print(tmp_13);  SNK_GC();
-    ::snk::inplace_stores_back::ACT.append(::snk::inplace_stores_back::swap);  SNK_CHECK(60);
+    Int tmp_13 = py::len(inplace_stores_back::G);  SNK_CHECK(59);
+    py::print(tmp_13);  SNK_GC();
+    inplace_stores_back::ACT.append(inplace_stores_back::swap);  SNK_CHECK(60);
     // L61: G -= {K(3)}
-    snakehead::set<K*> old_6 = ::snk::inplace_stores_back::G;  SNK_KEEP(old_6);
-    snakehead::set<K*> tmp_14 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3)};
-            SNK_KEEP(tmp_14); SNK_CHECK(61);
+    set<K*> old_6 = inplace_stores_back::G;  SNK_KEEP(old_6);
+    set<K*> tmp_14 = set<K*>{py::init(py::make<K>(), 3)};  SNK_KEEP(tmp_14); SNK_CHECK(61);
     old_6 -= tmp_14;  SNK_KEEP(old_6); SNK_DROP(tmp_14); SNK_CHECK_GC(61);
-    ::snk::inplace_stores_back::G = old_6;  SNK_DROP(old_6);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(
-            ::snk::inplace_stores_back::G);
+    inplace_stores_back::G = old_6;  SNK_DROP(old_6);
+    inplace_stores_back::G = py::stored_global<set<K*>>(inplace_stores_back::G);
     // L62: print(len(G))
-    snakehead::Int tmp_15 = snakehead::len(::snk::inplace_stores_back::G);  SNK_CHECK(62);
-    snakehead::print(tmp_15);  SNK_GC();
+    Int tmp_15 = py::len(inplace_stores_back::G);  SNK_CHECK(62);
+    py::print(tmp_15);  SNK_GC();
 }
 
 // inplace_stores_back.py's top, which the initialisation runs.
@@ -182,35 +166,31 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::inplace_stores_back::ACT =
-            snakehead::stored_global<snakehead::list<snakehead::fn<void()>>>(
-            snakehead::list<snakehead::fn<void()>>());  SNK_GC();
+    inplace_stores_back::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());  SNK_GC();
     // L25: G = {K(1), K(2)}
-    snakehead::set<K*> tmp_1 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2)};  SNK_CHECK(25);
-    ::snk::inplace_stores_back::G = snakehead::stored_global<snakehead::set<K*>>(tmp_1);
-            SNK_CHECK(25);
+    set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};  SNK_CHECK(25);
+    inplace_stores_back::G = py::stored_global<set<K*>>(tmp_1);  SNK_CHECK(25);
 
-    ::snk::inplace_stores_back::main();  SNK_CHECK(65);
+    inplace_stores_back::main();  SNK_CHECK(65);
 }
 
 // The module's initialisation (inplace_stores_back.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -219,29 +199,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::inplace_stores_back::snk_h_init();  SNK_CHECK(24);
+    inplace_stores_back::snk_h_init();  SNK_CHECK(24);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->s);
+    py::trace(t, this->d);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
 
-void field_closure_0::trace_fields(snakehead::Tracer& t) const
+void field_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->h);
+    py::trace(t, this->h);
 }
 
 }  // namespace snk::inplace_stores_back

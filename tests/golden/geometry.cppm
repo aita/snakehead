@@ -13,11 +13,16 @@ module;
 export module geometry;
 
 import snakehead;
-import geometry.vec;
+
+namespace snk::geometry {
+
+namespace py = snakehead;
+
+}  // namespace snk::geometry
 
 export namespace snk::geometry {
 
 // L7: def unit_x() -> Vec:
-SNK_SMALL ::snk::geometry::vec::Vec unit_x();
+SNK_SMALL geometry::vec::Vec unit_x();
 
 }  // namespace snk::geometry

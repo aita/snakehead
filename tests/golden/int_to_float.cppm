@@ -18,19 +18,16 @@ export module int_to_float;
 
 import snakehead;
 
-export namespace snk::int_to_float {
-
-inline constexpr const char* snk_file_ = "int_to_float.py";
-
-}  // namespace snk::int_to_float
-
 namespace snk::int_to_float {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,23 +53,22 @@ export namespace snk::int_to_float {
 
 // L5: @dataclass
 // L6: class Body:
-struct Body : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Body : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double mass{};
-    snakehead::Optional<double> drag{};
+    Optional<double> drag{};
 
     // (the __init__ @dataclass generates)
-    void init_(double mass = 1.0, snakehead::Optional<double> drag =
-            snakehead::Optional<double>{snakehead::nothing});
+    void init_(double mass = 1.0, Optional<double> drag = Optional<double>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Mover:
-struct Mover : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Mover : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double x{};
     double y{};
     double vx{};
@@ -83,17 +79,17 @@ struct Mover : snakehead::Object {
     // L17: def step(self, dt: float) -> None:
     SNK_SMALL void step(double dt);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def scale(v: float, k: float = 2) -> float:
 SNK_SMALL double scale(double v, double k = 2.0);
 
 // L26: def half(n: int) -> float:
-SNK_SMALL double half(snakehead::Int n);
+SNK_SMALL double half(Int n);
 
 // L32: def maybe(n: int) -> float | None:
-SNK_SMALL snakehead::Optional<double> maybe(snakehead::Int n);
+SNK_SMALL Optional<double> maybe(Int n);
 
 // L38: def main() -> None:
 void main();

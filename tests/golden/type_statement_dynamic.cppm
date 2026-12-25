@@ -12,15 +12,20 @@ export module type_statement_dynamic;
 
 import snakehead;
 
+namespace snk::type_statement_dynamic {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::type_statement_dynamic
+
 export namespace snk::type_statement_dynamic {
 
-inline constexpr const char* snk_file_ = "type_statement_dynamic.py";
-
 // L6: def f(x: Num, ys: Names) -> Num:
-SNK_SMALL snakehead::Int f(snakehead::Int x, snakehead::list<snakehead::str> ys);
+SNK_SMALL Int f(Int x, list<str> ys);
 
 // L10: def g(x):
-SNK_SMALL snakehead::Int g(snakehead::Int x);
+SNK_SMALL Int g(Int x);
 
 // type_statement_dynamic.py's top, which the initialisation runs.
 void snk_h_top();

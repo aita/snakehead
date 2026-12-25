@@ -18,41 +18,43 @@ import operator_;
 
 namespace snk::ordered_objects {
 
+using py::Optional, py::ValueError;
+
 // L14: def __init__(self, n: int, name: str = "") -> None:
-SNK_SMALL void Version::init_(snakehead::Int n, snakehead::str name)
+SNK_SMALL void Version::init_(Int n, str name)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->n = py::stored<Int>(this, n);
+    this->name = py::stored<str>(this, name);
 }
 
 // L18: def __lt__(self, other: "Version") -> bool:
 bool Version::snk_u_ZuZult_Zu(Version* other)
 {
-    return n < other->n;
+    return this->n < other->n;
 }
 
 // L21: def __le__(self, other: "Version") -> bool:
 SNK_SMALL bool Version::snk_u_ZuZule_Zu(Version* other)
 {
-    return n <= other->n;
+    return this->n <= other->n;
 }
 
 // L24: def __gt__(self, other: "Version") -> bool:
 bool Version::snk_u_ZuZugt_Zu(Version* other)
 {
-    return n > other->n;
+    return this->n > other->n;
 }
 
 // L27: def __ge__(self, other: "Version") -> bool:
 SNK_SMALL bool Version::snk_u_ZuZuge_Zu(Version* other)
 {
-    return n >= other->n;
+    return this->n >= other->n;
 }
 
 // L30: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Version::eq_(Version* other)
 {
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L35: def __lt__(self, other: Version) -> bool:
@@ -60,8 +62,8 @@ SNK_SMALL bool Beta::snk_u_ZuZult_Zu(Version* other)
 {
     SNK_DEF("__lt__", 35, bool);
 
-    snakehead::print_with(" ", " ", "Beta.lt");
-    return n <= other->n;
+    py::print_with(" ", " ", "Beta.lt");
+    return this->n <= other->n;
 }
 
 // L39: def __gt__(self, other: Version) -> bool:
@@ -69,14 +71,14 @@ SNK_SMALL bool Beta::snk_u_ZuZugt_Zu(Version* other)
 {
     SNK_DEF("__gt__", 39, bool);
 
-    snakehead::print_with(" ", " ", "Beta.gt");
-    return n >= other->n;
+    py::print_with(" ", " ", "Beta.gt");
+    return this->n >= other->n;
 }
 
 // L45: def __init__(self, n: int) -> None:
-SNK_SMALL void Strict::init_(snakehead::Int n)
+SNK_SMALL void Strict::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L48: def check(self, other: "Strict") -> None:
@@ -84,11 +86,10 @@ void Strict::check(Strict* other)
 {
     SNK_DEF("check", 48, void);
 
-    if (n < 0 || other->n < 0) {
+    if (this->n < 0 || other->n < 0) {
         // L50: raise ValueError(f"negative {min(self.n, other.n)}")
-        snakehead::str value_1 = snakehead::format("negative ",
-                snakehead::min_of<snakehead::Int>(n, other->n));  SNK_CHECK(50);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 50);
+        str value_1 = py::format("negative ", py::min_of<Int>(this->n, other->n));  SNK_CHECK(50);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 50);
     }
 }
 
@@ -98,7 +99,7 @@ SNK_SMALL bool Strict::snk_u_ZuZult_Zu(Strict* other)
     SNK_DEF("__lt__", 52, bool);
 
     check(other);  SNK_CHECK(53);
-    return n < other->n;
+    return this->n < other->n;
 }
 
 // L56: def __le__(self, other: "Strict") -> bool:
@@ -107,7 +108,7 @@ SNK_SMALL bool Strict::snk_u_ZuZule_Zu(Strict* other)
     SNK_DEF("__le__", 56, bool);
 
     check(other);  SNK_CHECK(57);
-    return n <= other->n;
+    return this->n <= other->n;
 }
 
 // L60: def __gt__(self, other: "Strict") -> bool:
@@ -116,7 +117,7 @@ SNK_SMALL bool Strict::snk_u_ZuZugt_Zu(Strict* other)
     SNK_DEF("__gt__", 60, bool);
 
     check(other);  SNK_CHECK(61);
-    return n > other->n;
+    return this->n > other->n;
 }
 
 // L64: def __ge__(self, other: "Strict") -> bool:
@@ -125,181 +126,181 @@ SNK_SMALL bool Strict::snk_u_ZuZuge_Zu(Strict* other)
     SNK_DEF("__ge__", 64, bool);
 
     check(other);  SNK_CHECK(65);
-    return n >= other->n;
+    return this->n >= other->n;
 }
 
 // (the __init__ @dataclass generates)
-void Card::init_(snakehead::Int rank, snakehead::str suit)
+void Card::init_(Int rank, str suit)
 {
-    this->rank = snakehead::stored<snakehead::Int>(this, rank);
-    this->suit = snakehead::stored<snakehead::str>(this, suit);
+    this->rank = py::stored<Int>(this, rank);
+    this->suit = py::stored<str>(this, suit);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Card::repr_() const
+str Card::repr_() const
 {
-    return snakehead::format("Card(rank=", rank, ", suit=", snakehead::repr(suit), ")");
+    return py::format("Card(rank=", rank, ", suit=", py::repr(suit), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Card::str_()
+str Card::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Card::eq_(const Card* snk_h_other) const
+bool Card::eq_(const Card* other) const
 {
-    return this == snk_h_other || rank == snk_h_other->rank && suit == snk_h_other->suit;
+    return this == other || rank == other->rank && suit == other->suit;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Card::lt_(const Card* snk_h_other) const
+bool Card::lt_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (rank != snk_h_other->rank) {
-        return rank < snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank < other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit < snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit < other->suit;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Card::le_(const Card* snk_h_other) const
+bool Card::le_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (rank != snk_h_other->rank) {
-        return rank <= snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank <= other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit <= snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit <= other->suit;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Card::gt_(const Card* snk_h_other) const
+bool Card::gt_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (rank != snk_h_other->rank) {
-        return rank > snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank > other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit > snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit > other->suit;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Card::ge_(const Card* snk_h_other) const
+bool Card::ge_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (rank != snk_h_other->rank) {
-        return rank >= snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank >= other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit >= snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit >= other->suit;
     }
     return true;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& snk_h_other) const
+bool Point::lt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x < snk_h_other.x;
+    if (x != other.x) {
+        return x < other.x;
     }
-    if (y != snk_h_other.y) {
-        return y < snk_h_other.y;
+    if (y != other.y) {
+        return y < other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::le_(const Point& snk_h_other) const
+bool Point::le_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x <= snk_h_other.x;
+    if (x != other.x) {
+        return x <= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y <= snk_h_other.y;
+    if (y != other.y) {
+        return y <= other.y;
     }
     return true;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::gt_(const Point& snk_h_other) const
+bool Point::gt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x > snk_h_other.x;
+    if (x != other.x) {
+        return x > other.x;
     }
-    if (y != snk_h_other.y) {
-        return y > snk_h_other.y;
+    if (y != other.y) {
+        return y > other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::ge_(const Point& snk_h_other) const
+bool Point::ge_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x >= snk_h_other.x;
+    if (x != other.x) {
+        return x >= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y >= snk_h_other.y;
+    if (y != other.y) {
+        return y >= other.y;
     }
     return true;
 }
 
-bool lambda_closure_1::operator()(Version* snk_h_left, Version* snk_h_right)
+bool lambda_closure_1::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
     // L148: isect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
     bool value_1;
-    if (snakehead::reflected_first(snk_h_left, snk_h_right)) {
-        bool _gt_1 = snk_h_right->snk_u_ZuZugt_Zu(snk_h_left);  SNK_CHECK(148);
+    if (py::reflected_first(left, right)) {
+        bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);
         value_1 = _gt_1;
     } else {
-        bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(148);
+        bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(148);
         value_1 = _lt_1;
     }
     return value_1;
 }
 
-bool lambda_closure_2::operator()(Version* snk_h_left, Version* snk_h_right)
+bool lambda_closure_2::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
     // L148: isect.bisect(vs, Version(3)))
     bool value_1;
-    if (snakehead::reflected_first(snk_h_left, snk_h_right)) {
-        bool _gt_1 = snk_h_right->snk_u_ZuZugt_Zu(snk_h_left);  SNK_CHECK(148);
+    if (py::reflected_first(left, right)) {
+        bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);
         value_1 = _gt_1;
     } else {
-        bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(148);
+        bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(148);
         value_1 = _lt_1;
     }
     return value_1;
@@ -309,185 +310,159 @@ bool lambda_closure_2::operator()(Version* snk_h_left, Version* snk_h_right)
 void main()
 {
     SNK_DEF("main", 133, void);
-    SNK_ROOTS((snakehead::stack<Version>) version_obj, (snakehead::stack<Version>) version_obj_1,
-            (snakehead::stack<Version>) version_obj_2, (snakehead::stack<Version>) version_obj_3,
-            (snakehead::stack<Card>) card_obj, (snakehead::stack<Card>) card_obj_1,
-            (snakehead::stack<Sorted<Version*>>) sorted_obj,
-            (snakehead::stack<Version>) version_obj_4, (snakehead::stack<Version>) version_obj_5,
-            (snakehead::stack<Version>) version_obj_6, (snakehead::stack<Version>) version_obj_7,
-            (snakehead::stack<Range<snakehead::Int>>) range_obj,
-            (snakehead::stack<Version>) version_obj_8,
-            (snakehead::stack<Range<Version*>>) range_obj_1, (snakehead::stack<Card>) card_obj_2,
-            (snakehead::stack<Range<Card*>>) range_obj_2, (snakehead::Int) snk_u,
-            (Card*) snk_h_print_arg0_136_4, (snakehead::Int) snk_u_2, (snakehead::Int) clamp_2,
-            (Card*) clamp_3, (std::pair<bool, bool>) same_1, (std::pair<bool, bool>) same_2,
-            (std::pair<bool, bool>) same_3, (snakehead::str) snk_u_3, (Sorted<Version*>*) s,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) n,
-            (snakehead::list<snakehead::Int>) snk_h_comp_144_10,
-            (snakehead::shadow::ErasedWide) snk_held_3, (Version*) snk_h_v_v_144_10,
-            (Version*) top_1, (snakehead::list<Version*>) vs,
-            (snakehead::Int) _bisect_left_objects_1, (snakehead::shadow::ErasedWide) snk_held_4,
-            (snakehead::list<Strict*>) xs, (Strict*) largest_6);
+    SNK_ROOTS((py::stack<Version>) version_obj, (py::stack<Version>) version_obj_1,
+            (py::stack<Version>) version_obj_2, (py::stack<Version>) version_obj_3,
+            (py::stack<Card>) card_obj, (py::stack<Card>) card_obj_1,
+            (py::stack<Sorted<Version*>>) sorted_obj, (py::stack<Version>) version_obj_4,
+            (py::stack<Version>) version_obj_5, (py::stack<Version>) version_obj_6,
+            (py::stack<Version>) version_obj_7, (py::stack<Range<Int>>) range_obj,
+            (py::stack<Version>) version_obj_8, (py::stack<Range<Version*>>) range_obj_1,
+            (py::stack<Card>) card_obj_2, (py::stack<Range<Card*>>) range_obj_2, (Int) snk_u,
+            (Card*) print_arg0, (Int) snk_u_2, (Int) clamp_2, (Card*) clamp_3,
+            (std::pair<bool, bool>) same_1, (std::pair<bool, bool>) same_2,
+            (std::pair<bool, bool>) same_3, (str) snk_u_3, (Sorted<Version*>*) s,
+            (py::shadow::ErasedWide) held, (Int) n, (list<Int>) comp,
+            (py::shadow::ErasedWide) held_2, (Version*) v, (Version*) top_1, (list<Version*>) vs,
+            (Int) _bisect_left_objects_1, (py::shadow::ErasedWide) held_3, (list<Strict*>) xs,
+            (Strict*) largest_6);
 
-    snakehead::stack<Version> version_obj;  SNK_KEEP(version_obj);
-    snakehead::stack<Version> version_obj_1;  SNK_KEEP(version_obj_1);
-    snakehead::stack<Version> version_obj_2;  SNK_KEEP(version_obj_2);
-    snakehead::stack<Version> version_obj_3;  SNK_KEEP(version_obj_3);
-    snakehead::stack<Card> card_obj;  SNK_KEEP(card_obj);
-    snakehead::stack<Card> card_obj_1;  SNK_KEEP(card_obj_1);
-    snakehead::stack<Sorted<Version*>> sorted_obj;  SNK_KEEP(sorted_obj);
-    snakehead::stack<Version> version_obj_4;  SNK_KEEP(version_obj_4);
-    snakehead::stack<Version> version_obj_5;  SNK_KEEP(version_obj_5);
-    snakehead::stack<Version> version_obj_6;  SNK_KEEP(version_obj_6);
-    snakehead::stack<Version> version_obj_7;  SNK_KEEP(version_obj_7);
-    snakehead::stack<Range<snakehead::Int>> range_obj;  SNK_KEEP(range_obj);
-    snakehead::stack<Version> version_obj_8;  SNK_KEEP(version_obj_8);
-    snakehead::stack<Range<Version*>> range_obj_1;  SNK_KEEP(range_obj_1);
-    snakehead::stack<Card> card_obj_2;  SNK_KEEP(card_obj_2);
-    snakehead::stack<Range<Card*>> range_obj_2;  SNK_KEEP(range_obj_2);
+    py::stack<Version> version_obj;  SNK_KEEP(version_obj);
+    py::stack<Version> version_obj_1;  SNK_KEEP(version_obj_1);
+    py::stack<Version> version_obj_2;  SNK_KEEP(version_obj_2);
+    py::stack<Version> version_obj_3;  SNK_KEEP(version_obj_3);
+    py::stack<Card> card_obj;  SNK_KEEP(card_obj);
+    py::stack<Card> card_obj_1;  SNK_KEEP(card_obj_1);
+    py::stack<Sorted<Version*>> sorted_obj;  SNK_KEEP(sorted_obj);
+    py::stack<Version> version_obj_4;  SNK_KEEP(version_obj_4);
+    py::stack<Version> version_obj_5;  SNK_KEEP(version_obj_5);
+    py::stack<Version> version_obj_6;  SNK_KEEP(version_obj_6);
+    py::stack<Version> version_obj_7;  SNK_KEEP(version_obj_7);
+    py::stack<Range<Int>> range_obj;  SNK_KEEP(range_obj);
+    py::stack<Version> version_obj_8;  SNK_KEEP(version_obj_8);
+    py::stack<Range<Version*>> range_obj_1;  SNK_KEEP(range_obj_1);
+    py::stack<Card> card_obj_2;  SNK_KEEP(card_obj_2);
+    py::stack<Range<Card*>> range_obj_2;  SNK_KEEP(range_obj_2);
     // L134: print(largest([1, 3, 2]), largest(["a", "c", "b"]), largest([1.5, 0.5]))
-    snakehead::Int largest_1 = ::snk::ordered_objects::largest<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 3, 2});  SNK_CHECK(134);
-    snakehead::str largest_2 = ::snk::ordered_objects::largest<snakehead::str>(
-            snakehead::list<snakehead::str>{"a", "c", "b"});  SNK_CHECK(134);
-    double largest_3 = ::snk::ordered_objects::largest<double>(snakehead::list<double>{1.5, 0.5});
-            SNK_CHECK(134);
-    snakehead::print(largest_1, largest_2, largest_3);  SNK_CHECK_GC(134);
+    Int largest_1 = ordered_objects::largest<Int>(list<Int>{1, 3, 2});  SNK_CHECK(134);
+    str largest_2 = ordered_objects::largest<str>(list<str>{"a", "c", "b"});  SNK_CHECK(134);
+    double largest_3 = ordered_objects::largest<double>(list<double>{1.5, 0.5});  SNK_CHECK(134);
+    py::print(largest_1, largest_2, largest_3);  SNK_CHECK_GC(134);
     // L135: print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4),
     //         Version(2)]).n)
-    Version* largest_4 = ::snk::ordered_objects::largest<Version*>(
-            snakehead::list<Version*>{snakehead::init(snakehead::make<Version>(), 1, ""),
-            snakehead::init(snakehead::make<Version>(), 5, ""),
-            snakehead::init(snakehead::make<Version>(), 3, "")});  SNK_CHECK(135);
-    snakehead::Int snk_u = largest_4->n;  SNK_KEEP(snk_u);
-    Version* smallest_1 = ::snk::ordered_objects::smallest<Version*>(
-            snakehead::list<Version*>{snakehead::init(snakehead::make<Version>(), 4, ""),
-            snakehead::init(snakehead::make<Version>(), 2, "")});  SNK_CHECK(135);
-    snakehead::Int snk_u_1 = smallest_1->n;
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(135);
+    Version* largest_4 = ordered_objects::largest<Version*>(
+            list<Version*>{py::init(py::make<Version>(), 1, ""),
+            py::init(py::make<Version>(), 5, ""), py::init(py::make<Version>(), 3, "")});
+            SNK_CHECK(135);
+    Int snk_u = largest_4->n;  SNK_KEEP(snk_u);
+    Version* smallest_1 = ordered_objects::smallest<Version*>(
+            list<Version*>{py::init(py::make<Version>(), 4, ""),
+            py::init(py::make<Version>(), 2, "")});  SNK_CHECK(135);
+    Int snk_u_1 = smallest_1->n;
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(135);
     // L136: print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
-    Card* snk_h_print_arg0_136_4 = ::snk::ordered_objects::largest<Card*>(
-            snakehead::list<Card*>{snakehead::init_rooted(snakehead::make<Card>(), 2, "h"),
-            snakehead::init_rooted(snakehead::make<Card>(), 2, "s")});
-            SNK_KEEP(snk_h_print_arg0_136_4); SNK_CHECK_GC(136);
-    Point snk_h_print_arg1_136_4 = ::snk::ordered_objects::largest<Point>(
-            snakehead::list<Point>{Point{1, 2}, Point{1, 9}});  SNK_CHECK(136);
-    snakehead::str snk_h_print_text0_136_4 = snk_h_print_arg0_136_4->str_();
-            SNK_DROP(snk_h_print_arg0_136_4); SNK_CHECK(136);
-    snakehead::print(snk_h_print_text0_136_4, snk_h_print_arg1_136_4);  SNK_CHECK_GC(136);
+    Card* print_arg0 = ordered_objects::largest<Card*>(
+            list<Card*>{py::init_rooted(py::make<Card>(), 2, "h"),
+            py::init_rooted(py::make<Card>(), 2, "s")});  SNK_KEEP(print_arg0); SNK_CHECK_GC(136);
+    Point print_arg1 = ordered_objects::largest<Point>(list<Point>{Point{1, 2}, Point{1, 9}});
+            SNK_CHECK(136);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(136);
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(136);
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
     //         Card(2, "a"), Card(3, "a")))
-    Version* clamp_1 = ::snk::ordered_objects::clamp<Version*>(
-            snakehead::init(snakehead::make<Version>(), 7, ""),
-            snakehead::init(snakehead::make<Version>(), 1, ""),
-            snakehead::init(snakehead::make<Version>(), 5, ""));  SNK_CHECK(137);
-    snakehead::Int snk_u_2 = clamp_1->n;  SNK_KEEP(snk_u_2);
-    snakehead::Int clamp_2 = ::snk::ordered_objects::clamp<snakehead::Int>(3, 1, 5);
-            SNK_KEEP(clamp_2); SNK_CHECK(137);
-    Card* clamp_3 = ::snk::ordered_objects::clamp<Card*>(
-            snakehead::init_rooted(snakehead::make<Card>(), 1, "a"),
-            snakehead::init_rooted(snakehead::make<Card>(), 2, "a"),
-            snakehead::init_rooted(snakehead::make<Card>(), 3, "a"));
+    Version* clamp_1 = ordered_objects::clamp<Version*>(py::init(py::make<Version>(), 7, ""),
+            py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 5, ""));
+            SNK_CHECK(137);
+    Int snk_u_2 = clamp_1->n;  SNK_KEEP(snk_u_2);
+    Int clamp_2 = ordered_objects::clamp<Int>(3, 1, 5);  SNK_KEEP(clamp_2); SNK_CHECK(137);
+    Card* clamp_3 = ordered_objects::clamp<Card*>(py::init_rooted(py::make<Card>(), 1, "a"),
+            py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 3, "a"));
             SNK_KEEP(clamp_3); SNK_CHECK_GC(137);
-    snakehead::str _str_1 = clamp_3->str_();  SNK_DROP(clamp_3); SNK_CHECK(137);
-    snakehead::print(snk_u_2, clamp_2, _str_1);  SNK_KEEP(clamp_2, snk_u_2); SNK_CHECK_GC(137);
+    str _str_1 = clamp_3->str_();  SNK_DROP(clamp_3); SNK_CHECK(137);
+    py::print(snk_u_2, clamp_2, _str_1);  SNK_KEEP(clamp_2, snk_u_2); SNK_CHECK_GC(137);
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"),
     //         Card(1, "a")), same(Point(1, 2), Point(1, 2)))
-    std::pair<bool, bool> same_1 = ::snk::ordered_objects::same<Version*>(
-            snakehead::init(version_obj.make(), 1, ""),
-            snakehead::init(version_obj_1.make(), 1, ""));  SNK_KEEP(same_1); SNK_CHECK_GC(138);
-    std::pair<bool, bool> same_2 = ::snk::ordered_objects::same<Version*>(
-            snakehead::init(version_obj_2.make(), 1, ""),
-            snakehead::init(version_obj_3.make(), 2, ""));  SNK_KEEP(same_2); SNK_CHECK_GC(138);
-    std::pair<bool, bool> same_3 = ::snk::ordered_objects::same<Card*>(
-            snakehead::init_rooted(card_obj.make(), 1, "a"),
-            snakehead::init_rooted(card_obj_1.make(), 1, "a"));
+    std::pair<bool, bool> same_1 = ordered_objects::same<Version*>(
+            py::init(version_obj.make(), 1, ""), py::init(version_obj_1.make(), 1, ""));
+            SNK_KEEP(same_1); SNK_CHECK_GC(138);
+    std::pair<bool, bool> same_2 = ordered_objects::same<Version*>(
+            py::init(version_obj_2.make(), 1, ""), py::init(version_obj_3.make(), 2, ""));
+            SNK_KEEP(same_2); SNK_CHECK_GC(138);
+    std::pair<bool, bool> same_3 = ordered_objects::same<Card*>(
+            py::init_rooted(card_obj.make(), 1, "a"), py::init_rooted(card_obj_1.make(), 1, "a"));
             SNK_KEEP(same_3); SNK_CHECK_GC(138);
-    std::pair<bool, bool> same_4 = ::snk::ordered_objects::same<Point>(Point{1, 2}, Point{1, 2});
+    std::pair<bool, bool> same_4 = ordered_objects::same<Point>(Point{1, 2}, Point{1, 2});
             SNK_CHECK(138);
-    snakehead::print(same_1, same_2, same_3, same_4);
+    py::print(same_1, same_2, same_3, same_4);
             SNK_KEEP(same_1, same_2, same_3); SNK_DROP(same_1, same_2, same_3); SNK_GC();
-    snakehead::list<Version*> mixed{snakehead::init(snakehead::make<Version>(), 2, "v"),
-            snakehead::init(snakehead::make<Beta>(), 2, "b"),
-            snakehead::init(snakehead::make<Version>(), 1, "w")};
+    list<Version*> mixed{py::init(py::make<Version>(), 2, "v"), py::init(py::make<Beta>(), 2, "b"),
+            py::init(py::make<Version>(), 1, "w")};
     // L140: print(largest(mixed).name, smallest(mixed).name)
-    Version* largest_5 = ::snk::ordered_objects::largest<Version*>(mixed);  SNK_CHECK(140);
-    snakehead::str snk_u_3 = largest_5->name;  SNK_KEEP(snk_u_3);
-    Version* smallest_2 = ::snk::ordered_objects::smallest<Version*>(mixed);  SNK_CHECK(140);
-    snakehead::str snk_u_4 = smallest_2->name;
-    snakehead::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_DROP(snk_u_3); SNK_CHECK_GC(140);
-    Sorted<Version*>* s = snakehead::init_rooted(sorted_obj.make());
-            SNK_KEEP(s); SNK_CHECK_GC(141);
+    Version* largest_5 = ordered_objects::largest<Version*>(mixed);  SNK_CHECK(140);
+    str snk_u_3 = largest_5->name;  SNK_KEEP(snk_u_3);
+    Version* smallest_2 = ordered_objects::smallest<Version*>(mixed);  SNK_CHECK(140);
+    str snk_u_4 = smallest_2->name;
+    py::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_DROP(snk_u_3); SNK_CHECK_GC(140);
+    Sorted<Version*>* s = py::init_rooted(sorted_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(141);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{3, 1, 2};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int n : snk_held_2) {  SNK_KEEP(n); SNK_GC_POLL(142);
-            s->add(snakehead::init(snakehead::make<Version>(), n, ""));  SNK_CHECK(143);
+        auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(142);
+            s->add(py::init(py::make<Version>(), n, ""));  SNK_CHECK(143);
         }
     }
     // L144: print([v.n for v in s.items], s.top().n)
-    snakehead::list<snakehead::Int> snk_h_comp_144_10;  SNK_KEEP(snk_h_comp_144_10);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_3 = s->items;  SNK_KEEP(snk_held_3);
-        for (Version* snk_h_v_v_144_10 : snk_held_3) {
-                    SNK_KEEP(snk_h_v_v_144_10); SNK_GC_POLL(144);
-            snk_h_comp_144_10.append(snk_h_v_v_144_10->n);
+        auto&& held_2 = s->items;  SNK_KEEP(held_2);
+        for (Version* v : held_2) {  SNK_KEEP(v); SNK_GC_POLL(144);
+            comp.append(v->n);
         }
     }
     Version* top_1 = s->top();  SNK_KEEP(top_1); SNK_CHECK(144);
-    snakehead::print(snk_h_comp_144_10, top_1->n);
-            SNK_KEEP(snk_h_comp_144_10); SNK_DROP(snk_h_comp_144_10, top_1); SNK_CHECK_GC(144);
+    py::print(comp, top_1->n);  SNK_KEEP(comp); SNK_DROP(comp, top_1); SNK_CHECK_GC(144);
     // L145: print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
-    bool lt_1 = ::snk::operator_::lt<Version*>(snakehead::init(version_obj_4.make(), 1, ""),
-            snakehead::init(version_obj_5.make(), 2, ""));  SNK_CHECK_GC(145);
-    bool ge_1 = ::snk::operator_::ge<Version*>(snakehead::init(version_obj_6.make(), 1, ""),
-            snakehead::init(version_obj_7.make(), 2, ""));  SNK_CHECK_GC(145);
-    snakehead::print(lt_1, ge_1);  SNK_GC();
+    bool lt_1 = ::snk::operator_::lt<Version*>(py::init(version_obj_4.make(), 1, ""),
+            py::init(version_obj_5.make(), 2, ""));  SNK_CHECK_GC(145);
+    bool ge_1 = ::snk::operator_::ge<Version*>(py::init(version_obj_6.make(), 1, ""),
+            py::init(version_obj_7.make(), 2, ""));  SNK_CHECK_GC(145);
+    py::print(lt_1, ge_1);  SNK_GC();
     // L146: print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1,
     //         "a"), Card(1, "c")).has(Card(1, "b")))
-    bool has_1 = snakehead::init(range_obj.make(), 1, 5)->has(5);  SNK_CHECK_GC(146);
-    bool has_2 = snakehead::init(range_obj_1.make(),
-            snakehead::init(snakehead::make<Version>(), 1, ""),
-            snakehead::init(snakehead::make<Version>(), 5, ""))->has(
-            snakehead::init(version_obj_8.make(), 3, ""));  SNK_CHECK_GC(146);
-    bool has_3 = snakehead::init(range_obj_2.make(),
-            snakehead::init_rooted(snakehead::make<Card>(), 1, "a"),
-            snakehead::init_rooted(snakehead::make<Card>(), 1, "c"))->has(
-            snakehead::init_rooted(card_obj_2.make(), 1, "b"));  SNK_CHECK_GC(146);
-    snakehead::print(has_1, has_2, has_3);  SNK_GC();
-    snakehead::list<Version*> vs{snakehead::init(snakehead::make<Version>(), 1, ""),
-            snakehead::init(snakehead::make<Version>(), 3, ""),
-            snakehead::init(snakehead::make<Version>(), 5, "")};  SNK_KEEP(vs);
+    bool has_1 = py::init(range_obj.make(), 1, 5)->has(5);  SNK_CHECK_GC(146);
+    bool has_2 = py::init(range_obj_1.make(), py::init(py::make<Version>(), 1, ""),
+            py::init(py::make<Version>(), 5, ""))->has(py::init(version_obj_8.make(), 3, ""));
+            SNK_CHECK_GC(146);
+    bool has_3 = py::init(range_obj_2.make(), py::init_rooted(py::make<Card>(), 1, "a"),
+            py::init_rooted(py::make<Card>(), 1, "c"))->has(
+            py::init_rooted(card_obj_2.make(), 1, "b"));  SNK_CHECK_GC(146);
+    py::print(has_1, has_2, has_3);  SNK_GC();
+    list<Version*> vs{py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 3, ""),
+            py::init(py::make<Version>(), 5, "")};  SNK_KEEP(vs);
     // L148: print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
-    Version* x = snakehead::init(snakehead::make<Version>(), 3, "");
-    snakehead::fn<bool(Version*, Version*)> less = lambda_closure_1{};
-    snakehead::Int _bisect_left_objects_1 =
-            ::snk::bisect::_bisect_left_objects<Version*>(vs, x, 0,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, less);
-            SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(148);
-    Version* x_1 = snakehead::init(snakehead::make<Version>(), 3, "");
-    snakehead::fn<bool(Version*, Version*)> less_1 = lambda_closure_2{};
-    snakehead::Int _bisect_right_objects_1 =
-            ::snk::bisect::_bisect_right_objects<Version*>(vs, x_1, 0,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, less_1);
-            SNK_DROP(vs); SNK_CHECK(148);
-    snakehead::print(_bisect_left_objects_1, _bisect_right_objects_1);
+    Version* x = py::init(py::make<Version>(), 3, "");
+    fn<bool(Version*, Version*)> less = lambda_closure_1{};
+    Int _bisect_left_objects_1 = ::snk::bisect::_bisect_left_objects<Version*>(vs, x, 0,
+            Optional<Int>{py::nothing}, less);  SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(148);
+    Version* x_1 = py::init(py::make<Version>(), 3, "");
+    fn<bool(Version*, Version*)> less_1 = lambda_closure_2{};
+    Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs, x_1, 0,
+            Optional<Int>{py::nothing}, less_1);  SNK_DROP(vs); SNK_CHECK(148);
+    py::print(_bisect_left_objects_1, _bisect_right_objects_1);
             SNK_KEEP(_bisect_left_objects_1); SNK_CHECK_GC(148);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::list<Strict*>>{
-                snakehead::list<Strict*>{snakehead::init(snakehead::make<Strict>(), 1),
-                snakehead::init(snakehead::make<Strict>(), 2)},
-                snakehead::list<Strict*>{snakehead::init(snakehead::make<Strict>(), 1),
-                snakehead::init(snakehead::make<Strict>(), -2)}};  SNK_KEEP(snk_held_4);
-        for (snakehead::list<Strict*> xs : snk_held_4) {  SNK_KEEP(xs); SNK_GC_POLL(149);
+        auto&& held_3 = list<list<Strict*>>{
+                list<Strict*>{py::init(py::make<Strict>(), 1), py::init(py::make<Strict>(), 2)},
+                list<Strict*>{py::init(py::make<Strict>(), 1), py::init(py::make<Strict>(), -2)}};
+                SNK_KEEP(held_3);
+        for (list<Strict*> xs : held_3) {  SNK_KEEP(xs); SNK_GC_POLL(149);
             SNK_TRY {
                 // L151: print(largest(xs).n)
-                Strict* largest_6 = ::snk::ordered_objects::largest<Strict*>(xs);
+                Strict* largest_6 = ordered_objects::largest<Strict*>(xs);
                         SNK_KEEP(largest_6); SNK_CHECK(151);
-                snakehead::print(largest_6->n);  SNK_DROP(largest_6); SNK_CHECK(151);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                py::print(largest_6->n);  SNK_DROP(largest_6); SNK_CHECK(151);
+            } SNK_EXCEPT(ValueError, e) {
                 // L153: print("raised", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(153);
-                snakehead::print("raised", tmp_1);  SNK_CHECK(153);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(153);
+                py::print("raised", tmp_1);  SNK_CHECK(153);
             } SNK_END_TRY
         }
     }
@@ -498,21 +473,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::ordered_objects::main();  SNK_CHECK_GC(156);
+    ordered_objects::main();  SNK_CHECK_GC(156);
 }
 
 // The module's initialisation (ordered_objects.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -523,56 +498,56 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::ordered_objects::snk_h_init();  SNK_CHECK(4);
+    ordered_objects::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Version::trace_fields(snakehead::Tracer& t) const
+void Version::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->n);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Version, "Version", "__main__");
 
-void Beta::trace_fields(snakehead::Tracer& t) const
+void Beta::trace_fields(py::Tracer& t) const
 {
     Version::trace_fields(t);
 }
 
-const snakehead::GcType Beta::gc_type{sizeof(Beta), &snakehead::trace_object<Beta>,
-        Version::gc_type.finalize, false, 0, &Beta::descriptor};
-const snakehead::Descriptor Beta::descriptor{"Beta", &Version::descriptor, &Beta::gc_type,
-        "__main__", snakehead::type_id("__main__", "Beta"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Beta>, 1, snakehead::ancestors<Version>};
+const py::GcType Beta::gc_type{sizeof(Beta), &py::trace_object<Beta>, Version::gc_type.finalize,
+        false, 0, &Beta::descriptor};
+const py::Descriptor Beta::descriptor{"Beta", &Version::descriptor, &Beta::gc_type, "__main__",
+        py::type_id("__main__", "Beta"), py::Kind::Class, 0, py::object_offset_of<Beta>, 1,
+        py::ancestors<Version>};
 
-void Strict::trace_fields(snakehead::Tracer& t) const
+void Strict::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Strict, "Strict", "__main__");
 
-void Card::trace_fields(snakehead::Tracer& t) const
+void Card::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->rank);
-    snakehead::trace(t, this->suit);
+    py::trace(t, this->rank);
+    py::trace(t, this->suit);
 }
 
 SNK_CLASS_TABLES(Card, "Card", "__main__");
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::ordered_objects

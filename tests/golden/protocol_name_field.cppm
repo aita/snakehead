@@ -12,151 +12,157 @@ export module protocol_name_field;
 
 import snakehead;
 
+namespace snk::protocol_name_field {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::protocol_name_field
+
 export namespace snk::protocol_name_field {
 
 inline constexpr const char* snk_file_ = "protocol_name_field.py";
 
 // L4: class Shape(Protocol):
-struct snk_h_type_Shape : snakehead::Object {
+struct snk_h_type_Shape : Object {
 
     // L5: def area(self) -> int:
-    virtual snakehead::Int area() = 0;
+    virtual Int area() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
 template <class T>
 struct snk_h_type_Shape_of final : snk_h_type_Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit snk_h_type_Shape_of(T obj);
 
-    snakehead::Int area() override;
+    Int area() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> snk_h_type_Shape_of<T>::snk_h_type_Shape_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int snk_h_type_Shape_of<T>::area()
+template <class T> Int snk_h_type_Shape_of<T>::area()
 {
     return obj->area();
 }
 
-template <class T> void snk_h_type_Shape_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void snk_h_type_Shape_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType snk_h_type_Shape_of<T>::gc_type{
-        sizeof(snk_h_type_Shape_of<T>), &snakehead::trace_object<snk_h_type_Shape_of<T>>, nullptr,
-        false, 0, &snk_h_type_Shape_of<T>::descriptor};
-template <class T> const snakehead::Descriptor snk_h_type_Shape_of<T>::descriptor{"Shape", nullptr,
-        &snk_h_type_Shape_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_h_type_Shape_of<T>>};
+template <class T> const py::GcType snk_h_type_Shape_of<T>::gc_type{sizeof(snk_h_type_Shape_of<T>),
+        &py::trace_object<snk_h_type_Shape_of<T>>, nullptr, false, 0,
+        &snk_h_type_Shape_of<T>::descriptor};
+template <class T> const py::Descriptor snk_h_type_Shape_of<T>::descriptor{"Shape", nullptr,
+        &snk_h_type_Shape_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<snk_h_type_Shape_of<T>>};
 
 // what Shape asks of a class (the checker has checked the types)
 template <class T>
 concept Shape_protocol = requires(T x) { x->area(); };
 
 // L8: class Size(Protocol):
-struct snk_h_type_Size : snakehead::Object {
-    snakehead::Int& size;
+struct snk_h_type_Size : Object {
+    Int& size;
 
     // (the attributes: references to the object's own fields)
-    explicit snk_h_type_Size(snakehead::Int& size);
+    explicit snk_h_type_Size(Int& size);
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Size, stored as a Size (type erasure): its functions call the object's
 template <class T>
 struct Size_of final : snk_h_type_Size {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Size_of(T obj);
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Size_of<T>::Size_of(T obj) : snk_h_type_Size(obj->size), obj(obj) {}
 
-template <class T> void Size_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Size_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Size_of<T>::gc_type{sizeof(Size_of<T>),
-        &snakehead::trace_object<Size_of<T>>, nullptr, false, 0, &Size_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Size_of<T>::descriptor{"Size", nullptr,
-        &Size_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Size_of<T>>};
+template <class T> const py::GcType Size_of<T>::gc_type{sizeof(Size_of<T>),
+        &py::trace_object<Size_of<T>>, nullptr, false, 0, &Size_of<T>::descriptor};
+template <class T> const py::Descriptor Size_of<T>::descriptor{"Size", nullptr,
+        &Size_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Size_of<T>>};
 
 // what Size asks of a class (the checker has checked the types)
 template <class T>
 concept Size_protocol = requires(T x) { x->size; };
 
 // L12: class Sq:
-struct Sq : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::Int size{};
+struct Sq : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Int size{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L17: def area(self) -> int:
-    SNK_SMALL snakehead::Int area();
+    SNK_SMALL Int area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<snk_h_type_Shape> Shape{};
-    snakehead::Int Shape_of{};
-    snakehead::Int Size{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<snk_h_type_Shape> Shape{};
+    Int Shape_of{};
+    Int Size{};
 
     // L22: def __init__(self, s: Shape) -> None:
     SNK_SMALL void init_(snk_h_type_Shape* s);
 
     // L27: def Shape_protocol(self) -> int:
-    SNK_SMALL snakehead::Int Shape_protocol();
+    SNK_SMALL Int Shape_protocol();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Holder* h{};
 
 // L31: def one[T: Shape](Shape: T, Size: int) -> int:
-template <class T> snakehead::Int one(T Shape, snakehead::Int Size)
+template <class T> Int one(T Shape, Int Size)
 {
-    SNK_DEF("one", 31, snakehead::Int);
+    SNK_DEF("one", 31, Int);
 
     // L32: return Shape.area() + Size
-    snakehead::Int area_1 = Shape->area();  SNK_CHECK(32);
+    Int area_1 = Shape->area();  SNK_CHECK(32);
     return area_1 + Size;
 }
 
 // L35: def big(xs: list[Size]) -> int:
-snakehead::Int big(snakehead::list<snk_h_type_Size*> xs);
+Int big(list<snk_h_type_Size*> xs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, h);
+    py::trace(tracer, h);
 }
 
 // protocol_name_field.py's top, which the initialisation runs.

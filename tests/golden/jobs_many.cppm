@@ -17,36 +17,41 @@ export module jobs_many;
 
 import snakehead;
 
+namespace snk::jobs_many {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::jobs_many
+
 export namespace snk::jobs_many {
 
-inline constexpr const char* snk_file_ = "jobs_many.py";
-
 // L8: class Odd(Exception):
-struct Odd : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Odd : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def label(i: int) -> str:
-snakehead::str label(snakehead::Int i);
+str label(Int i);
 
 // L19: def pair(i: int, name: str) -> tuple[str, int]:
-SNK_SMALL std::pair<snakehead::str, snakehead::Int> pair(snakehead::Int i, snakehead::str name);
+SNK_SMALL std::pair<str, Int> pair(Int i, str name);
 
 // L23: def grid(n: int) -> list[list[str]]:
-snakehead::list<snakehead::list<snakehead::str>> grid(snakehead::Int n);
+list<list<str>> grid(Int n);
 
 // L27: def even(i: int) -> int:
-snakehead::Int even(snakehead::Int i);
+Int even(Int i);
 
 // L33: def tick(i: int) -> None:
-SNK_SMALL void tick(snakehead::Int i);
+SNK_SMALL void tick(Int i);
 
 // L38: def main() -> None:
 void main();

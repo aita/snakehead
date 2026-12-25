@@ -18,139 +18,126 @@ import snakehead;
 
 namespace snk::any_bytes_tuples {
 
+using py::Optional, py::TypeError, py::bytearray, py::bytes, py::dict, py::tuple_of;
+
+constexpr const char* snk_file_ = "any_bytes_tuples.py";
+
 // L44: def __init__(self, v: Any) -> None:
-SNK_SMALL void Box::init_(snakehead::Any v)
+SNK_SMALL void Box::init_(Any v)
 {
-    this->v = snakehead::stored<snakehead::Any>(this, v);
+    this->v = py::stored<Any>(this, v);
 }
 
 // L47: def size(self) -> int:
-SNK_SMALL snakehead::Int Box::size()
+SNK_SMALL Int Box::size()
 {
-    SNK_DEF("size", 47, snakehead::Int);
-    SNK_ROOTS(this, (snakehead::list<snakehead::Any>) tmp_1, (snakehead::bytes) tmp_2);
+    SNK_DEF("size", 47, Int);  SNK_ROOTS(this, (list<Any>) tmp_1, (bytes) tmp_2);
 
-    if (snakehead::any_is_tuple(v)) {
+    if (py::any_is_tuple(this->v)) {
         // L49: return len(self.v)
-        snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_tuple(v, "field 'v' of 'Box'");
+        list<Any> tmp_1 = py::unbox_tuple(this->v, "field 'v' of 'Box'");
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-        return snakehead::len(tmp_1);
+        return py::len(tmp_1);
     }
             SNK_GC();
-    if (snakehead::any_is_bytes(v)) {
+    if (py::any_is_bytes(this->v)) {
         // L51: return -len(self.v)
-        snakehead::bytes tmp_2 = snakehead::unbox_bytes(v, "field 'v' of 'Box'");
+        bytes tmp_2 = py::unbox_bytes(this->v, "field 'v' of 'Box'");
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
-        return snakehead::small(-snakehead::len(tmp_2).value());
+        return py::small(-py::len(tmp_2).value());
     }
             SNK_GC();
     return 0;
 }
 
 // L7: def kind(x: Any) -> str:
-snakehead::str kind(snakehead::Any x)
+str kind(Any x)
 {
-    SNK_DEF_RECURSIVE("kind", 7, snakehead::str);
-    SNK_ROOTS(x, (snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2, (snakehead::bytearray) tmp_3,
-            (snakehead::bytearray) tmp_4, (snakehead::list<snakehead::Any>) tmp_5,
-            (snakehead::Int) tmp_6, (snakehead::list<snakehead::str>) snk_h_comp_14_50,
-            (snakehead::list<snakehead::Any>) tmp_7, (snakehead::Any) snk_h_v_y_14_50,
-            (snakehead::str) tmp_8, (snakehead::str) tmp_9, (snakehead::Int) tmp_10,
-            (snakehead::str) value_1);
+    SNK_DEF_RECURSIVE("kind", 7, str);
+    SNK_ROOTS(x, (bytes) tmp_1, (bytes) tmp_2, (bytearray) tmp_3, (bytearray) tmp_4,
+            (list<Any>) tmp_5, (Int) tmp_6, (list<str>) comp, (list<Any>) tmp_7, (Any) y,
+            (str) tmp_8, (str) tmp_9, (Int) tmp_10, (str) value_1);
 
-    if (snakehead::any_is_bytes(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytes(x)) {  SNK_KEEP(x);
         // L9: return f"bytes {x!r} {len(x)}"
-        snakehead::bytes tmp_1 = snakehead::unbox_bytes(x, nullptr);
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(9);
-        snakehead::bytes tmp_2 = snakehead::unbox_bytes(x, nullptr);
-                SNK_KEEP(tmp_2, x); SNK_CHECK_GC(9);
-        return snakehead::format("bytes ", tmp_1, " ", snakehead::len(tmp_2));
+        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(9);
+        bytes tmp_2 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(9);
+        return py::format("bytes ", tmp_1, " ", py::len(tmp_2));
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_bytearray(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytearray(x)) {  SNK_KEEP(x);
         // L11: x.append(33)
-        snakehead::bytearray tmp_3 = snakehead::unbox_bytearray(x, nullptr);
-                SNK_KEEP(tmp_3, x); SNK_CHECK_GC(11);
+        bytearray tmp_3 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_3, x); SNK_CHECK_GC(11);
         tmp_3.append(33);  SNK_DROP(tmp_3); SNK_CHECK(11);
         // L12: return f"bytearray {x!r}"
-        snakehead::bytearray tmp_4 = snakehead::unbox_bytearray(x, nullptr);
-                SNK_KEEP(tmp_4, x); SNK_CHECK_GC(12);
-        return snakehead::format("bytearray ", tmp_4);
+        bytearray tmp_4 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_4, x); SNK_CHECK_GC(12);
+        return py::format("bytearray ", tmp_4);
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_tuple(x)) {  SNK_KEEP(x);
+    if (py::any_is_tuple(x)) {  SNK_KEEP(x);
         // L14: return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
-        snakehead::list<snakehead::Any> tmp_5 = snakehead::unbox_tuple(x, nullptr);
-                SNK_KEEP(tmp_5, x); SNK_CHECK_GC(14);
-        snakehead::Int tmp_6 = snakehead::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
-        snakehead::list<snakehead::str> snk_h_comp_14_50;  SNK_KEEP(snk_h_comp_14_50);
+        list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_5, x); SNK_CHECK_GC(14);
+        Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
+        list<str> comp;  SNK_KEEP(comp);
         // L14: [kind(y) for y in x])
-        snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_tuple(x, nullptr);
-                SNK_KEEP(tmp_7, x); SNK_CHECK_GC(14);
-        for (snakehead::Any snk_h_v_y_14_50 : tmp_7) {  SNK_KEEP(snk_h_v_y_14_50); SNK_GC_POLL(14);
+        list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7, x); SNK_CHECK_GC(14);
+        for (Any y : tmp_7) {  SNK_KEEP(y); SNK_GC_POLL(14);
             // L14: [kind(y) for y in x])
-            snakehead::str kind_1 = ::snk::any_bytes_tuples::kind(snk_h_v_y_14_50);  SNK_CHECK(14);
-            snk_h_comp_14_50.append(kind_1);
+            str kind_1 = any_bytes_tuples::kind(y);  SNK_CHECK(14);
+            comp.append(kind_1);
         }
                 SNK_DROP(tmp_7);
-        snakehead::str tmp_8 = snakehead::str(", ").join(snk_h_comp_14_50);
-                SNK_KEEP(tmp_8, snk_h_comp_14_50); SNK_DROP(snk_h_comp_14_50); SNK_GC();
-        return snakehead::format("tuple of ", tmp_6, ": ", tmp_8);
+        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8, comp); SNK_DROP(comp); SNK_GC();
+        return py::format("tuple of ", tmp_6, ": ", tmp_8);
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_str(x)) {  SNK_KEEP(x);
+    if (py::any_is_str(x)) {  SNK_KEEP(x);
         // L16: return "str " + x
-        snakehead::str tmp_9 = snakehead::unbox_str(x, nullptr);
-                SNK_KEEP(tmp_9, x); SNK_CHECK_GC(16);
+        str tmp_9 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_9, x); SNK_CHECK_GC(16);
         return "str " + tmp_9;
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_bool(x)) {  SNK_KEEP(x);
+    if (py::any_is_bool(x)) {  SNK_KEEP(x);
         return "bool";
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {  SNK_KEEP(x);
         // L20: return f"int {x + 1}"
-        snakehead::Int tmp_10 = snakehead::unbox_int(x, nullptr);
-                SNK_KEEP(tmp_10, x); SNK_CHECK_GC(20);
-        snakehead::str value_1 = snakehead::format("int ", tmp_10 + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(20);
+        Int tmp_10 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_10, x); SNK_CHECK_GC(20);
+        str value_1 = py::format("int ", tmp_10 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
         return value_1;
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    return x.is_none() ? snakehead::str("None") : snakehead::str("other");
+    return x.is_none() ? str("None") : str("other");
 }
 
 // L24: def matched(x: Any) -> str:
-snakehead::str matched(snakehead::Any x)
+str matched(Any x)
 {
-    SNK_DEF("matched", 24, snakehead::str);
-    SNK_ROOTS(x, (snakehead::bytes) tmp_1, (snakehead::bytearray) tmp_2,
-            (snakehead::list<snakehead::Any>) tmp_3);
+    SNK_DEF("matched", 24, str);  SNK_ROOTS(x, (bytes) tmp_1, (bytearray) tmp_2, (list<Any>) tmp_3);
 
-    if (snakehead::any_is_bytes(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytes(x)) {  SNK_KEEP(x);
         // L27: return "b" + x.hex()
-        snakehead::bytes tmp_1 = snakehead::unbox_bytes(x, nullptr);
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(27);
+        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(27);
         return "b" + tmp_1.hex();
     } else {  SNK_KEEP(x);
-        if (snakehead::any_is_bytearray(x)) {  SNK_KEEP(x);
+        if (py::any_is_bytearray(x)) {  SNK_KEEP(x);
             // L29: return f"ba{len(x)}"
-            snakehead::bytearray tmp_2 = snakehead::unbox_bytearray(x, nullptr);
+            bytearray tmp_2 = py::unbox_bytearray(x, nullptr);
                     SNK_KEEP(tmp_2, x); SNK_CHECK_GC(29);
-            return snakehead::format("ba", snakehead::len(tmp_2));
+            return py::format("ba", py::len(tmp_2));
         } else {  SNK_KEEP(x);
-            if (snakehead::any_is_tuple(x)) {  SNK_KEEP(x);
+            if (py::any_is_tuple(x)) {  SNK_KEEP(x);
                 // L31: return f"t{len(x)}"
-                snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_tuple(x, nullptr);
+                list<Any> tmp_3 = py::unbox_tuple(x, nullptr);
                         SNK_KEEP(tmp_3, x); SNK_CHECK_GC(31);
-                return snakehead::format("t", snakehead::len(tmp_3));
+                return py::format("t", py::len(tmp_3));
             } else {  SNK_KEEP(x);
                 return "?";
             }
@@ -159,49 +146,42 @@ snakehead::str matched(snakehead::Any x)
 }
 
 // L36: def parts(n: int) -> list[Any]:
-snakehead::list<snakehead::Any> parts(snakehead::Int n)
+list<Any> parts(Int n)
 {
-    SNK_DEF("parts", 36, snakehead::list<snakehead::Any>);
+    SNK_DEF("parts", 36, list<Any>);
 
-    snakehead::list<snakehead::Any> out_;
+    list<Any> out_;
     // L38: for i in range(n):
     //          out.append((str(i), b"x" * i))
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1, (snakehead::str) tmp_1, (snakehead::bytes) value_1,
-                    (snakehead::str) tmp_2, (snakehead::bytes) value_2);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1, (bytes) value_1, (str) tmp_2, (bytes) value_2);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(38);
             // L39: out.append((str(i), b"x" * i))
-            snakehead::str tmp_1 = snakehead::to_str(i_big_1);
-                    SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(39);
-            snakehead::bytes value_1 = snakehead::bytes_literal<"x">() * i_big_1;
-                    SNK_KEEP(value_1); SNK_CHECK(39);
-            out_.append(
-                    snakehead::box(std::pair<snakehead::str, snakehead::bytes>{tmp_1, value_1}));
-                    SNK_DROP(tmp_1, value_1);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(39);
+            bytes value_1 = py::bytes_literal<"x">() * i_big_1;  SNK_KEEP(value_1); SNK_CHECK(39);
+            out_.append(py::box(std::pair<str, bytes>{tmp_1, value_1}));  SNK_DROP(tmp_1, value_1);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(38);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L39: out.append((str(i), b"x" * i))
-                snakehead::str tmp_2 = snakehead::to_str(snakehead::Int(i));  SNK_KEEP(tmp_2);
-                snakehead::bytes value_2 = snakehead::bytes_literal<"x">() * i;
-                        SNK_KEEP(value_2); SNK_CHECK(39);
-                out_.append(
-                        snakehead::box(std::pair<snakehead::str, snakehead::bytes>{tmp_2,
-                        value_2}));  SNK_DROP(tmp_2, value_2);
+                str tmp_2 = py::to_str(Int(i));  SNK_KEEP(tmp_2);
+                bytes value_2 = py::bytes_literal<"x">() * i;  SNK_KEEP(value_2); SNK_CHECK(39);
+                out_.append(py::box(std::pair<str, bytes>{tmp_2, value_2}));
+                        SNK_DROP(tmp_2, value_2);
             }
         }
     }
@@ -212,154 +192,121 @@ snakehead::list<snakehead::Any> parts(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((snakehead::stack<Box>) box_obj, (snakehead::stack<Box>) box_obj_1,
-            (snakehead::stack<Box>) box_obj_2, (snakehead::bytearray) ba,
-            (snakehead::tuple_of<snakehead::Int>) some,
-            (std::pair<snakehead::Optional<snakehead::str>, snakehead::Int>) maybe,
-            (snakehead::str) kind_1, (snakehead::str) kind_2, (snakehead::str) kind_3,
-            (snakehead::str) kind_4, (snakehead::str) kind_5, (snakehead::str) kind_6,
-            (snakehead::str) kind_7, (snakehead::str) kind_8, (snakehead::str) kind_9,
-            (snakehead::str) kind_10, (snakehead::str) kind_11, (snakehead::str) kind_12,
-            (snakehead::str) kind_13, (snakehead::str) matched_1, (snakehead::str) matched_2,
-            (snakehead::str) matched_3, (snakehead::str) matched_4,
-            (snakehead::list<snakehead::Any>) parts_1, (snakehead::Any) p, (snakehead::Any) item_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) kind_14,
-            (snakehead::Int) size_1, (snakehead::Int) size_2, (snakehead::Int) size_3,
-            (snakehead::dict<snakehead::str, snakehead::Any>) d, (snakehead::str) kind_16,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
+            (bytearray) ba, (tuple_of<Int>) some, (std::pair<Optional<str>, Int>) maybe,
+            (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4, (str) kind_5, (str) kind_6,
+            (str) kind_7, (str) kind_8, (str) kind_9, (str) kind_10, (str) kind_11, (str) kind_12,
+            (str) kind_13, (str) matched_1, (str) matched_2, (str) matched_3, (str) matched_4,
+            (list<Any>) parts_1, (Any) p, (Any) item_1, (py::shadow::ErasedWide) held,
+            (str) kind_14, (Int) size_1, (Int) size_2, (Int) size_3, (dict<str, Any>) d,
+            (str) kind_16, (str) tmp_3);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    snakehead::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"xy">());
-            SNK_KEEP(ba); SNK_GC();
-    snakehead::tuple_of<snakehead::Int> some = snakehead::tuple_of<snakehead::Int>{1, 2, 3};
-            SNK_KEEP(some);
-    std::pair<snakehead::Optional<snakehead::str>, snakehead::Int> maybe =
-            std::pair<snakehead::Optional<snakehead::str>, snakehead::Int>{
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, 4};  SNK_KEEP(maybe);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
+    bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
+    tuple_of<Int> some = tuple_of<Int>{1, 2, 3};  SNK_KEEP(some);
+    std::pair<Optional<str>, Int> maybe =
+            std::pair<Optional<str>, Int>{Optional<str>{py::nothing}, 4};  SNK_KEEP(maybe);
     // L59: print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
-    snakehead::str kind_1 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(snakehead::bytes_literal<"a\000">()));
+    str kind_1 = any_bytes_tuples::kind(py::box(py::bytes_literal<"a\000">()));
             SNK_KEEP(kind_1); SNK_CHECK_GC(59);
-    snakehead::str kind_2 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(snakehead::bytes_literal<"">()));  SNK_KEEP(kind_2); SNK_CHECK_GC(59);
-    snakehead::str kind_3 = ::snk::any_bytes_tuples::kind(snakehead::box(ba));
-            SNK_KEEP(kind_3, ba); SNK_CHECK_GC(59);
-    snakehead::print(kind_1, "|", kind_2, "|", kind_3, "|", ba);
+    str kind_2 = any_bytes_tuples::kind(py::box(py::bytes_literal<"">()));
+            SNK_KEEP(kind_2); SNK_CHECK_GC(59);
+    str kind_3 = any_bytes_tuples::kind(py::box(ba));  SNK_KEEP(kind_3, ba); SNK_CHECK_GC(59);
+    py::print(kind_1, "|", kind_2, "|", kind_3, "|", ba);
             SNK_KEEP(ba, kind_1, kind_2, kind_3); SNK_DROP(kind_1, kind_2, kind_3);
             SNK_CHECK_GC(59);
     // L60: print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|",
     //         kind(((1, 2), "z")))
-    snakehead::str kind_4 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(std::pair<snakehead::Int, snakehead::str>{1, "a"}));
+    str kind_4 = any_bytes_tuples::kind(py::box(std::pair<Int, str>{1, "a"}));
             SNK_KEEP(kind_4); SNK_CHECK_GC(60);
-    snakehead::str kind_5 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(std::pair<snakehead::str, snakehead::bytes>{"a",
-            snakehead::bytes_literal<"b">()}));  SNK_KEEP(kind_5); SNK_CHECK_GC(60);
-    snakehead::str kind_6 = ::snk::any_bytes_tuples::kind(snakehead::box(some));
+    str kind_5 = any_bytes_tuples::kind(
+            py::box(std::pair<str, bytes>{"a", py::bytes_literal<"b">()}));
+            SNK_KEEP(kind_5); SNK_CHECK_GC(60);
+    str kind_6 = any_bytes_tuples::kind(py::box(some));
             SNK_KEEP(kind_6, some); SNK_DROP(some); SNK_CHECK_GC(60);
-    snakehead::str kind_7 = ::snk::any_bytes_tuples::kind(snakehead::box(maybe));
+    str kind_7 = any_bytes_tuples::kind(py::box(maybe));
             SNK_KEEP(kind_7, maybe); SNK_DROP(maybe); SNK_CHECK_GC(60);
-    snakehead::str kind_8 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{
-            std::pair<snakehead::Int, snakehead::Int>{1, 2}, "z"}));
+    str kind_8 = any_bytes_tuples::kind(
+            py::box(std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{1, 2}, "z"}));
             SNK_KEEP(kind_8); SNK_CHECK_GC(60);
-    snakehead::print(kind_4, "|", kind_5, "|", kind_6, "|", kind_7, "|", kind_8);
+    py::print(kind_4, "|", kind_5, "|", kind_6, "|", kind_7, "|", kind_8);
             SNK_KEEP(kind_4, kind_5, kind_6, kind_7, kind_8);
             SNK_DROP(kind_4, kind_5, kind_6, kind_7, kind_8); SNK_CHECK_GC(60);
     // L61: print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
-    snakehead::str kind_9 = ::snk::any_bytes_tuples::kind(snakehead::box(snakehead::str("s")));
-            SNK_KEEP(kind_9); SNK_CHECK_GC(61);
-    snakehead::str kind_10 = ::snk::any_bytes_tuples::kind(snakehead::box(snakehead::Int(3)));
-            SNK_KEEP(kind_10); SNK_CHECK_GC(61);
-    snakehead::str kind_11 = ::snk::any_bytes_tuples::kind(snakehead::box(true));
-            SNK_KEEP(kind_11); SNK_CHECK_GC(61);
-    snakehead::str kind_12 = ::snk::any_bytes_tuples::kind(snakehead::Any());
-            SNK_KEEP(kind_12); SNK_CHECK_GC(61);
-    snakehead::str kind_13 = ::snk::any_bytes_tuples::kind(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(1.5)}));
+    str kind_9 = any_bytes_tuples::kind(py::box(str("s")));  SNK_KEEP(kind_9); SNK_CHECK_GC(61);
+    str kind_10 = any_bytes_tuples::kind(py::box(Int(3)));  SNK_KEEP(kind_10); SNK_CHECK_GC(61);
+    str kind_11 = any_bytes_tuples::kind(py::box(true));  SNK_KEEP(kind_11); SNK_CHECK_GC(61);
+    str kind_12 = any_bytes_tuples::kind(Any());  SNK_KEEP(kind_12); SNK_CHECK_GC(61);
+    str kind_13 = any_bytes_tuples::kind(py::box(list<Any>{py::box(1.5)}));
             SNK_KEEP(kind_13); SNK_CHECK_GC(61);
-    snakehead::print(kind_9, "|", kind_10, "|", kind_11, "|", kind_12, "|", kind_13);
+    py::print(kind_9, "|", kind_10, "|", kind_11, "|", kind_12, "|", kind_13);
             SNK_KEEP(kind_10, kind_11, kind_12, kind_13, kind_9);
             SNK_DROP(kind_10, kind_11, kind_12, kind_13, kind_9); SNK_CHECK_GC(61);
     // L62: print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
-    snakehead::str matched_1 = ::snk::any_bytes_tuples::matched(
-            snakehead::box(snakehead::bytes_literal<"az">()));
+    str matched_1 = any_bytes_tuples::matched(py::box(py::bytes_literal<"az">()));
             SNK_KEEP(matched_1); SNK_CHECK_GC(62);
-    snakehead::str matched_2 = ::snk::any_bytes_tuples::matched(snakehead::box(ba));
+    str matched_2 = any_bytes_tuples::matched(py::box(ba));
             SNK_KEEP(matched_2, ba); SNK_DROP(ba); SNK_CHECK_GC(62);
-    snakehead::str matched_3 = ::snk::any_bytes_tuples::matched(
-            snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2}));
+    str matched_3 = any_bytes_tuples::matched(py::box(std::pair<Int, Int>{1, 2}));
             SNK_KEEP(matched_3); SNK_CHECK_GC(62);
-    snakehead::str matched_4 = ::snk::any_bytes_tuples::matched(
-            snakehead::box(snakehead::str("t")));  SNK_KEEP(matched_4); SNK_CHECK_GC(62);
-    snakehead::print(matched_1, matched_2, matched_3, matched_4);
+    str matched_4 = any_bytes_tuples::matched(py::box(str("t")));
+            SNK_KEEP(matched_4); SNK_CHECK_GC(62);
+    py::print(matched_1, matched_2, matched_3, matched_4);
             SNK_KEEP(matched_1, matched_2, matched_3, matched_4);
             SNK_DROP(matched_1, matched_2, matched_3, matched_4); SNK_CHECK_GC(62);
     // L63: for p in parts(3):
     //          if isinstance(p, tuple):
     //              a, b = p[0], p[1]
     //              print(kind(a), kind(b))
-    snakehead::list<snakehead::Any> parts_1 = ::snk::any_bytes_tuples::parts(3);
-            SNK_KEEP(parts_1); SNK_CHECK(63);
-    for (snakehead::Any p : parts_1) {  SNK_KEEP(p); SNK_GC_POLL(63);
-        if (snakehead::any_is_tuple(p)) {  SNK_KEEP(p);
+    list<Any> parts_1 = any_bytes_tuples::parts(3);  SNK_KEEP(parts_1); SNK_CHECK(63);
+    for (Any p : parts_1) {  SNK_KEEP(p); SNK_GC_POLL(63);
+        if (py::any_is_tuple(p)) {  SNK_KEEP(p);
             // L65: a, b = p[0], p[1]
-            snakehead::tuple_of<snakehead::Any> tmp_1 = snakehead::unbox_tuple(p, nullptr);
-                    SNK_KEEP(p); SNK_CHECK(65);
-            snakehead::Any item_1{};
+            tuple_of<Any> tmp_1 = py::unbox_tuple(p, nullptr);  SNK_KEEP(p); SNK_CHECK(65);
+            Any item_1{};
             SNK_REQUIRE(tmp_1.item(0, item_1), 65);  SNK_KEEP(item_1);
-            snakehead::tuple_of<snakehead::Any> tmp_2 = snakehead::unbox_tuple(p, nullptr);
-                    SNK_KEEP(p); SNK_CHECK(65);
-            snakehead::Any item_2{};
+            tuple_of<Any> tmp_2 = py::unbox_tuple(p, nullptr);  SNK_KEEP(p); SNK_CHECK(65);
+            Any item_2{};
             SNK_REQUIRE(tmp_2.item(1, item_2), 65);
-            auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{item_1, item_2};
-                    SNK_KEEP(snk_held_1); SNK_DROP(item_1);
-            auto& [a, b] = snk_held_1;
+            auto held = std::pair<Any, Any>{item_1, item_2};  SNK_KEEP(held); SNK_DROP(item_1);
+            auto& [a, b] = held;
             // L66: print(kind(a), kind(b))
-            snakehead::str kind_14 = ::snk::any_bytes_tuples::kind(a);
-                    SNK_KEEP(kind_14); SNK_CHECK(66);
-            snakehead::str kind_15 = ::snk::any_bytes_tuples::kind(b);  SNK_CHECK(66);
-            snakehead::print(kind_14, kind_15);
-                    SNK_KEEP(kind_14); SNK_DROP(kind_14); SNK_CHECK(66);
+            str kind_14 = any_bytes_tuples::kind(a);  SNK_KEEP(kind_14); SNK_CHECK(66);
+            str kind_15 = any_bytes_tuples::kind(b);  SNK_CHECK(66);
+            py::print(kind_14, kind_15);  SNK_KEEP(kind_14); SNK_DROP(kind_14); SNK_CHECK(66);
         } else {  SNK_KEEP(p);
         }
     }
             SNK_DROP(parts_1);
     // L67: print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-    snakehead::Int size_1 = snakehead::init(box_obj.make(),
-            snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2}))->size();
+    Int size_1 = py::init(box_obj.make(), py::box(std::pair<Int, Int>{1, 2}))->size();
             SNK_KEEP(size_1); SNK_CHECK_GC(67);
-    snakehead::Int size_2 = snakehead::init(box_obj_1.make(),
-            snakehead::box(snakehead::bytes_literal<"abc">()))->size();
+    Int size_2 = py::init(box_obj_1.make(), py::box(py::bytes_literal<"abc">()))->size();
             SNK_KEEP(size_2); SNK_CHECK_GC(67);
-    snakehead::Int size_3 = snakehead::init(box_obj_2.make(),
-            snakehead::box(snakehead::str("x")))->size();  SNK_KEEP(size_3); SNK_CHECK_GC(67);
-    snakehead::print(size_1, size_2, size_3);  SNK_KEEP(size_1, size_2, size_3); SNK_CHECK_GC(67);
-    snakehead::dict<snakehead::str, snakehead::Any> d =
-            snakehead::dict<snakehead::str, snakehead::Any>{
-            {"b", snakehead::box(snakehead::bytes_literal<"1">())},
-            {"t", snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2})}};
-            SNK_KEEP(d); SNK_GC();
+    Int size_3 = py::init(box_obj_2.make(), py::box(str("x")))->size();
+            SNK_KEEP(size_3); SNK_CHECK_GC(67);
+    py::print(size_1, size_2, size_3);  SNK_KEEP(size_1, size_2, size_3); SNK_CHECK_GC(67);
+    dict<str, Any> d = dict<str, Any>{{"b", py::box(py::bytes_literal<"1">())},
+            {"t", py::box(std::pair<Int, Int>{1, 2})}};  SNK_KEEP(d); SNK_GC();
     // L69: print(kind(d["b"]), kind(d["t"]))
-    snakehead::Any item_3{};
+    Any item_3{};
     SNK_REQUIRE(d.item("b", item_3), 69);
-    snakehead::str kind_16 = ::snk::any_bytes_tuples::kind(item_3);
-            SNK_KEEP(kind_16); SNK_CHECK(69);
-    snakehead::Any item_4{};
+    str kind_16 = any_bytes_tuples::kind(item_3);  SNK_KEEP(kind_16); SNK_CHECK(69);
+    Any item_4{};
     SNK_REQUIRE(d.item("t", item_4), 69);
-    snakehead::str kind_17 = ::snk::any_bytes_tuples::kind(item_4);  SNK_CHECK(69);
-    snakehead::print(kind_16, kind_17);  SNK_KEEP(kind_16); SNK_DROP(kind_16); SNK_CHECK_GC(69);
+    str kind_17 = any_bytes_tuples::kind(item_4);  SNK_CHECK(69);
+    py::print(kind_16, kind_17);  SNK_KEEP(kind_16); SNK_DROP(kind_16); SNK_CHECK_GC(69);
     SNK_TRY {
         // L71: narrow(bytes, d["t"])
-        snakehead::Any item_5{};
+        Any item_5{};
         SNK_REQUIRE(d.item("t", item_5), 71);
-        snakehead::narrow_any_bytes(item_5);  SNK_CHECK_GC(71);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::narrow_any_bytes(item_5);  SNK_CHECK_GC(71);
+    } SNK_EXCEPT(TypeError, e) {
         // L73: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 
@@ -368,21 +315,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::any_bytes_tuples::main();  SNK_CHECK_GC(76);
+    any_bytes_tuples::main();  SNK_CHECK_GC(76);
 }
 
 // The module's initialisation (any_bytes_tuples.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -391,14 +338,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::any_bytes_tuples::snk_h_init();  SNK_CHECK(76);
+    any_bytes_tuples::snk_h_init();  SNK_CHECK(76);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

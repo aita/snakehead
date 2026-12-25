@@ -17,9 +17,13 @@ export module print_surrogate_pieces;
 
 import snakehead;
 
-export namespace snk::print_surrogate_pieces {
+namespace snk::print_surrogate_pieces {
 
-inline constexpr const char* snk_file_ = "print_surrogate_pieces.py";
+namespace py = snakehead;
+
+}  // namespace snk::print_surrogate_pieces
+
+export namespace snk::print_surrogate_pieces {
 
 // L8: def main() -> None:
 SNK_SMALL void main();

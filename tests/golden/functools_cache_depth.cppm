@@ -18,37 +18,41 @@ export module functools_cache_depth;
 import snakehead;
 import functools;
 
+namespace snk::functools_cache_depth {
+
+namespace py = snakehead;
+using py::Int, py::dict;
+
+}  // namespace snk::functools_cache_depth
+
 export namespace snk::functools_cache_depth {
 
-inline constexpr const char* snk_file_ = "functools_cache_depth.py";
+Int snk_h_cached_deep(Int snk_h_how, Int n);
 
-snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n);
-
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_deep =
-        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(
-        nullptr);
-inline snakehead::Int snk_h_hits_deep{};
-inline snakehead::Int snk_h_misses_deep{};
+inline dict<std::pair<Int, Int>, Int> snk_h_cache_deep =
+        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_deep{};
+inline Int snk_h_misses_deep{};
 
 }  // namespace snk::functools_cache_depth
 
 namespace snk::functools_cache_depth {
 
 // L7: @cache def deep(n: int) -> int:
-snakehead::Int _decorated_deep(snakehead::Int n);
+Int _decorated_deep(Int n);
 
 }  // namespace snk::functools_cache_depth
 
 export namespace snk::functools_cache_depth {
 
 // L7: e def deep(n: int) -> int:
-snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n);
+Int snk_h_cached_deep(Int snk_h_how, Int n);
 
 // L7: def deep(n: int) -> int:
-snakehead::Int snk_h_value_deep(snakehead::Int n);
+Int snk_h_value_deep(Int n);
 
 // L7: def deep(n: int) -> int:
-SNK_SMALL snakehead::Int deep(snakehead::Int n);
+SNK_SMALL Int deep(Int n);
 
 // L7: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep();
@@ -57,11 +61,11 @@ SNK_SMALL snakehead::Int deep(snakehead::Int n);
 void snk_h_clear_deep();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_deep);
-    snakehead::trace(snk_h_tracer, snk_h_hits_deep);
-    snakehead::trace(snk_h_tracer, snk_h_misses_deep);
+    py::trace(tracer, snk_h_cache_deep);
+    py::trace(tracer, snk_h_hits_deep);
+    py::trace(tracer, snk_h_misses_deep);
 }
 
 // functools_cache_depth.py's top, which the initialisation runs.

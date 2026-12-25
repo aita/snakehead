@@ -19,20 +19,22 @@ import snakehead;
 
 namespace snk::notices {
 
+using py::list, py::str;
+
+constexpr const char* snk_file_ = "notices.py";
+
 // L11: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 11, void);
-    SNK_ROOTS((snakehead::str) text, (snakehead::list<snakehead::str>) lines);
+    SNK_DEF("main", 11, void);  SNK_ROOTS((str) text, (list<str>) lines);
 
-    snakehead::str text = snakehead::third_party_notices();  SNK_KEEP(text); SNK_GC();
-    snakehead::list<snakehead::str> lines = text.split("\n");  SNK_KEEP(lines); SNK_CHECK_GC(13);
-    snakehead::print(lines.unchecked(0));  SNK_CHECK_GC(14);
-    snakehead::print(
-            text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
+    str text = py::third_party_notices();  SNK_KEEP(text); SNK_GC();
+    list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_CHECK_GC(13);
+    py::print(lines.unchecked(0));  SNK_CHECK_GC(14);
+    py::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
             SNK_DROP(lines); SNK_GC();
-    snakehead::print(text.contains("UNICODE LICENSE V3"));  SNK_GC();
-    snakehead::print(snakehead::len(text) > 1000);  SNK_DROP(text); SNK_GC();
+    py::print(text.contains("UNICODE LICENSE V3"));  SNK_GC();
+    py::print(py::len(text) > 1000);  SNK_DROP(text); SNK_GC();
 }
 
 }  // namespace snk::notices

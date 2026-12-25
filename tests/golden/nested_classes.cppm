@@ -18,14 +18,22 @@ export module nested_classes;
 
 import snakehead;
 
+namespace snk::nested_classes {
+
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::dict,
+        py::fn, py::list, py::str;
+
+}  // namespace snk::nested_classes
+
 export namespace snk::nested_classes {
 
 inline constexpr const char* snk_file_ = "nested_classes.py";
 
 // L55: class Kind(Enum):
 enum class snk_u_ShapeZpKind { ROUND, SQUARE };
-inline constexpr snakehead::Descriptor snk_u_ShapeZpKind_type_{"Shape.Kind", nullptr, nullptr,
-        "__main__", snakehead::type_id("__main__", "Shape.Kind"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor snk_u_ShapeZpKind_type_{"Shape.Kind", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Shape.Kind"), py::Kind::Enum};
 
 inline constexpr std::array<snk_u_ShapeZpKind, 2> enum_members_(snk_u_ShapeZpKind)
 {
@@ -38,14 +46,14 @@ inline const char* enum_name_(snk_u_ShapeZpKind c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::str enum_value_(snk_u_ShapeZpKind c)
+inline str enum_value_(snk_u_ShapeZpKind c)
 {
     constexpr const char* values[] = {"ro", "sq"};
     return values[static_cast<int>(c)];
 }
 
 // Shape.Kind(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(snk_u_ShapeZpKind, const snakehead::str& value)
+inline int enum_index_(snk_u_ShapeZpKind, const str& value)
 {
     for (snk_u_ShapeZpKind c : enum_members_(snk_u_ShapeZpKind{}))
         if (enum_value_(c) == value)
@@ -55,16 +63,15 @@ inline int enum_index_(snk_u_ShapeZpKind, const snakehead::str& value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpKind, const snakehead::str& value,
-        int)
+[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpKind, const str& value, int)
 {
     static std::string message;
-    message = snakehead::repr(value).text() + " is not a valid Shape.Kind";
+    message = py::repr(value).text() + " is not a valid Shape.Kind";
     return message.c_str();
 }
 
 // Shape.Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(snk_u_ShapeZpKind, const snakehead::str& name)
+inline int enum_name_index_(snk_u_ShapeZpKind, const str& name)
 {
     for (snk_u_ShapeZpKind c : enum_members_(snk_u_ShapeZpKind{}))
         if (name == enum_name_(c))
@@ -76,18 +83,17 @@ inline std::string to_text(snk_u_ShapeZpKind c) { return std::string("Kind.") + 
 
 inline std::string repr_text(snk_u_ShapeZpKind c)
 {
-    return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() +
-        ">";
+    return std::string("<Kind.") + enum_name_(c) + ": " + py::repr(enum_value_(c)).text() + ">";
 }
 
-inline std::uint64_t hash_key(snk_u_ShapeZpKind c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(snk_u_ShapeZpKind c) { return py::hash_key(Int(static_cast<int>(c)));
+        }
 inline bool key_equal(snk_u_ShapeZpKind a, snk_u_ShapeZpKind b) { return a == b; }
 
 // L62: class Level(IntEnum):
 enum class snk_u_ShapeZpLevel { LOW, HIGH };
-inline constexpr snakehead::Descriptor snk_u_ShapeZpLevel_type_{"Shape.Level", nullptr, nullptr,
-        "__main__", snakehead::type_id("__main__", "Shape.Level"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor snk_u_ShapeZpLevel_type_{"Shape.Level", nullptr, nullptr,
+        "__main__", py::type_id("__main__", "Shape.Level"), py::Kind::Enum};
 
 inline constexpr std::array<snk_u_ShapeZpLevel, 2> enum_members_(snk_u_ShapeZpLevel)
 {
@@ -100,14 +106,14 @@ inline const char* enum_name_(snk_u_ShapeZpLevel c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(snk_u_ShapeZpLevel c)
+inline Int enum_value_(snk_u_ShapeZpLevel c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Shape.Level(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(snk_u_ShapeZpLevel, snakehead::Int value)
+inline int enum_index_(snk_u_ShapeZpLevel, Int value)
 {
     for (snk_u_ShapeZpLevel c : enum_members_(snk_u_ShapeZpLevel{}))
         if (enum_value_(c) == value)
@@ -117,15 +123,15 @@ inline int enum_index_(snk_u_ShapeZpLevel, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpLevel, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpLevel, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Shape.Level";
+    message = py::to_text(value) + " is not a valid Shape.Level";
     return message.c_str();
 }
 
 // Shape.Level[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(snk_u_ShapeZpLevel, const snakehead::str& name)
+inline int enum_name_index_(snk_u_ShapeZpLevel, const str& name)
 {
     for (snk_u_ShapeZpLevel c : enum_members_(snk_u_ShapeZpLevel{}))
         if (name == enum_name_(c))
@@ -133,22 +139,22 @@ inline int enum_name_index_(snk_u_ShapeZpLevel, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(snk_u_ShapeZpLevel c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(snk_u_ShapeZpLevel c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(snk_u_ShapeZpLevel c)
 {
-    return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Level.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(snk_u_ShapeZpLevel c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(snk_u_ShapeZpLevel c) { return py::hash_key(Int(static_cast<int>(c)));
+        }
 inline bool key_equal(snk_u_ShapeZpLevel a, snk_u_ShapeZpLevel b) { return a == b; }
 
 // L66: class Opt(Flag):
 enum class snk_u_ShapeZpOpt : std::int64_t { A = 1, B = 2 };
-inline constexpr snakehead::Descriptor snk_u_ShapeZpOpt_type_{"Shape.Opt", nullptr, nullptr,
-        "__main__", snakehead::type_id("__main__", "Shape.Opt"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor snk_u_ShapeZpOpt_type_{"Shape.Opt", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Shape.Opt"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<snk_u_ShapeZpOpt, 2> enum_members_(snk_u_ShapeZpOpt)
@@ -156,37 +162,37 @@ inline constexpr std::array<snk_u_ShapeZpOpt, 2> enum_members_(snk_u_ShapeZpOpt)
     return {snk_u_ShapeZpOpt::A, snk_u_ShapeZpOpt::B};
 }
 
-inline snakehead::Int enum_value_(snk_u_ShapeZpOpt c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(snk_u_ShapeZpOpt c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(snk_u_ShapeZpOpt c)
 {
     constexpr std::int64_t values[] = {1, 2};
     constexpr const char* names[] = {"A", "B"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline snakehead::Optional<snakehead::str> enum_name_or_none_(snk_u_ShapeZpOpt c)
+inline Optional<str> enum_name_or_none_(snk_u_ShapeZpOpt c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
 // Shape.Opt(value): the value when its bits are members', -1 otherwise (then the caller raises
 //         ValueError)
-inline std::int64_t enum_index_(snk_u_ShapeZpOpt, snakehead::Int value)
+inline std::int64_t enum_index_(snk_u_ShapeZpOpt, Int value)
 {
     return (value.value() & ~std::int64_t{3}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpOpt, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(snk_u_ShapeZpOpt, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Opt'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Opt'> invalid value " + py::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
         for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
@@ -210,7 +216,7 @@ inline std::int64_t enum_index_(snk_u_ShapeZpOpt, snakehead::Int value)
 }
 
 // Shape.Opt[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(snk_u_ShapeZpOpt, const snakehead::str& name)
+inline std::int64_t enum_name_index_(snk_u_ShapeZpOpt, const str& name)
 {
     if (name == "A")
         return 1;
@@ -237,15 +243,15 @@ inline bool enum_contains_(snk_u_ShapeZpOpt whole,
         static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<snk_u_ShapeZpOpt> enum_value_members_(snk_u_ShapeZpOpt v)
+inline list<snk_u_ShapeZpOpt> enum_value_members_(snk_u_ShapeZpOpt v)
 {
-    snakehead::list<snk_u_ShapeZpOpt> out;
+    list<snk_u_ShapeZpOpt> out;
     for (snk_u_ShapeZpOpt c : enum_members_(snk_u_ShapeZpOpt{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(snk_u_ShapeZpOpt v)
+inline Int enum_bit_count_(snk_u_ShapeZpOpt v)
 {
     std::int64_t n = 0;
     for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
@@ -255,62 +261,61 @@ inline snakehead::Int enum_bit_count_(snk_u_ShapeZpOpt v)
 }
 
 inline std::string to_text(snk_u_ShapeZpOpt c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Opt(") + snakehead::to_text(enum_value_(c)) + ")"
+        return name.empty() ? std::string("Opt(") + py::to_text(enum_value_(c)) + ")"
         : std::string("Opt.") + name; }
 
 inline std::string repr_text(snk_u_ShapeZpOpt c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Opt") + (name.empty() ? "" : "." + name) + ": " +
-        snakehead::to_text(enum_value_(c)) + ">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
 inline std::uint64_t hash_key(snk_u_ShapeZpOpt c) {
-         return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+         return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(snk_u_ShapeZpOpt a, snk_u_ShapeZpOpt b) { return a == b; }
 struct Tree;
-snakehead::str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self);
+str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self);
 
 constexpr snk_u_ShapeZpKind snk_h_class_ShapeZd_DEFAULT = snk_u_ShapeZpKind::SQUARE;
 
 // L14: @dataclass
 // L15: class Node:
-struct snk_u_TreeZpNode : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<snk_u_TreeZpNode> left{};
-    snakehead::member<snk_u_TreeZpNode> right{};
+struct snk_u_TreeZpNode : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<snk_u_TreeZpNode> left{};
+    py::member<snk_u_TreeZpNode> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int value, snk_u_TreeZpNode* left = nullptr,
-            snk_u_TreeZpNode* right = nullptr);
+    void init_(Int value, snk_u_TreeZpNode* left = nullptr, snk_u_TreeZpNode* right = nullptr);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const snk_u_TreeZpNode* snk_h_other) const;
 
     // L20: def total(self) -> int:
-    snakehead::Int total();
+    Int total();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Error(Exception):
-struct snk_u_TreeZpError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int at{};
+struct snk_u_TreeZpError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int at{};
 
     // L29: def __init__(self, at: int) -> None:
-    SNK_SMALL void init_(snakehead::Int at);
+    SNK_SMALL void init_(Int at);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 struct Tree;
@@ -318,158 +323,158 @@ struct Tree;
 // L35: lambda v:
 struct lambda_closure_0 {
     Tree* self_;
-    snk_u_TreeZpNode* operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer& t) const;
+    snk_u_TreeZpNode* operator()(Int v);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Tree:
 // A tree of numbers.
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<snk_u_TreeZpNode> root{};
-    snakehead::fn<snk_u_TreeZpNode*(snakehead::Int)> make{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<snk_u_TreeZpNode> root{};
+    fn<snk_u_TreeZpNode*(Int)> make{};
 
     void init_();
 
-    snk_u_TreeZpNode* add(snakehead::Int v);
+    snk_u_TreeZpNode* add(Int v);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* values();
+    SNK_SMALL Iterator<Int>* values();
 
-    SNK_SMALL snk_u_TreeZpNode* single(snakehead::Int v);
+    SNK_SMALL snk_u_TreeZpNode* single(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L71: class Unit:
-struct snk_u_ShapeZpPointZpUnit : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct snk_u_ShapeZpPointZpUnit : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L71: class Unit:
-    SNK_SMALL snakehead::str snk_h_get0_NAME();
+    SNK_SMALL str snk_h_get0_NAME();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L70: class Point:
-struct snk_u_ShapeZpPoint : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::member<snk_u_ShapeZpPointZpUnit> unit{};
+struct snk_u_ShapeZpPoint : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    py::member<snk_u_ShapeZpPointZpUnit> unit{};
 
     // L74: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     // L78: def label(self) -> str:
-    SNK_SMALL snakehead::str label();
+    SNK_SMALL str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L81: class Named(Protocol):
-struct snk_u_ShapeZpNamed : snakehead::Object {
+struct snk_u_ShapeZpNamed : Object {
 
     // L82: def label(self) -> str:
-    virtual snakehead::str label() = 0;
+    virtual str label() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape.Named, stored as a Shape.Named (type erasure): its functions call the
 //         object's
 template <class T>
 struct snk_u_ShapeZpNamed_of final : snk_u_ShapeZpNamed {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit snk_u_ShapeZpNamed_of(T obj);
 
-    snakehead::str label() override;
+    str label() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> snk_u_ShapeZpNamed_of<T>::snk_u_ShapeZpNamed_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str snk_u_ShapeZpNamed_of<T>::label()
+template <class T> str snk_u_ShapeZpNamed_of<T>::label()
 {
     return obj->label();
 }
 
-template <class T> void snk_u_ShapeZpNamed_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void snk_u_ShapeZpNamed_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType snk_u_ShapeZpNamed_of<T>::gc_type{
-        sizeof(snk_u_ShapeZpNamed_of<T>), &snakehead::trace_object<snk_u_ShapeZpNamed_of<T>>,
-        nullptr, false, 0, &snk_u_ShapeZpNamed_of<T>::descriptor};
-template <class T> const snakehead::Descriptor snk_u_ShapeZpNamed_of<T>::descriptor{"Shape.Named",
-        nullptr, &snk_u_ShapeZpNamed_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_u_ShapeZpNamed_of<T>>};
+template <class T> const py::GcType snk_u_ShapeZpNamed_of<T>::gc_type{
+        sizeof(snk_u_ShapeZpNamed_of<T>), &py::trace_object<snk_u_ShapeZpNamed_of<T>>, nullptr,
+        false, 0, &snk_u_ShapeZpNamed_of<T>::descriptor};
+template <class T> const py::Descriptor snk_u_ShapeZpNamed_of<T>::descriptor{"Shape.Named", nullptr,
+        &snk_u_ShapeZpNamed_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<snk_u_ShapeZpNamed_of<T>>};
 
 // what Shape.Named asks of a class (the checker has checked the types)
 template <class T>
 concept snk_u_ShapeZpNamed_protocol = requires(T x) { x->label(); };
 
 // L84: class Row(TypedDict):
-struct snk_u_ShapeZpRow : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::KeyOrder<1> keys_;
+struct snk_u_ShapeZpRow : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    py::KeyOrder<1> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    snk_u_ShapeZpRow(snakehead::KeyOrder<1> snk_h_keys, snakehead::Int x);
+    snk_u_ShapeZpRow(py::KeyOrder<1> snk_h_keys, Int x);
 
     // (a dict's repr, in the order of its keys)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L87: class Box[T]:
 template <class T>
-struct snk_u_ShapeZpBox : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct snk_u_ShapeZpBox : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T item{};
 
     // L88: def __init__(self, item: T) -> None:
     void init_(T item);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L88: def __init__(self, item: T) -> None:
 template <class T> void snk_u_ShapeZpBox<T>::init_(T item)
 {
-    this->item = snakehead::stored<T>(this, item);
+    this->item = py::stored<T>(this, item);
 }
 
-template <class T> void snk_u_ShapeZpBox<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void snk_u_ShapeZpBox<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
-template <class T> const snakehead::GcType snk_u_ShapeZpBox<T>::gc_type{sizeof(snk_u_ShapeZpBox<T>),
-        &snakehead::trace_object<snk_u_ShapeZpBox<T>>, nullptr, false, 0,
+template <class T> const py::GcType snk_u_ShapeZpBox<T>::gc_type{sizeof(snk_u_ShapeZpBox<T>),
+        &py::trace_object<snk_u_ShapeZpBox<T>>, nullptr, false, 0,
         &snk_u_ShapeZpBox<T>::descriptor};
-template <class T> const snakehead::Descriptor snk_u_ShapeZpBox<T>::descriptor{"Shape.Box", nullptr,
-        &snk_u_ShapeZpBox<T>::gc_type, "__main__", snakehead::type_id("__main__", "Shape.Box"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<snk_u_ShapeZpBox<T>>};
+template <class T> const py::Descriptor snk_u_ShapeZpBox<T>::descriptor{"Shape.Box", nullptr,
+        &snk_u_ShapeZpBox<T>::gc_type, "__main__", py::type_id("__main__", "Shape.Box"),
+        py::Kind::Class, 0, py::object_offset_of<snk_u_ShapeZpBox<T>>};
 
 // L54: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     snk_u_ShapeZpKind kind{};
-    snakehead::member<snk_u_ShapeZpPoint> at{};
+    py::member<snk_u_ShapeZpPoint> at{};
 
     // L94: def __init__(self, kind: Kind = Kind.ROUND, at: Point | None = None) -> None:
     SNK_SMALL void init_(snk_u_ShapeZpKind kind = snk_u_ShapeZpKind::ROUND,
@@ -481,90 +486,87 @@ struct Shape : snakehead::Object {
     // L102: def origin() -> Point:
     SNK_SMALL static snk_u_ShapeZpPoint* origin();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L107: class Center(Shape.Point):
 struct snk_u_CircleZpCenter : snk_u_ShapeZpPoint {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L108: def far(self) -> bool:
     SNK_SMALL bool far_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L106: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L111: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L117: @dataclass(frozen=True)
 // L118: class Db:
-struct snk_u_ConfZpDb : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str host{};
-    snakehead::Int port{};
+struct snk_u_ConfZpDb : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str host{};
+    Int port{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str host = "h", snakehead::Int port = 1);
+    void init_(str host = "h", Int port = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const snk_u_ConfZpDb* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(snk_u_ConfZpDb* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->host, o->port); }
+         if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->host, o->port); }
 inline std::int64_t tuple_hash(snk_u_ConfZpDb* o) {
-         if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->host, o->port); }
-inline bool key_equal(snk_u_ConfZpDb* a, snk_u_ConfZpDb* b) { return snakehead::py_eq(a, b); }
+         if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->host, o->port); }
+inline bool key_equal(snk_u_ConfZpDb* a, snk_u_ConfZpDb* b) { return py::py_eq(a, b); }
 
 // L115: @dataclass(order=True)
 // L116: class Conf:
-struct Conf : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::member<snk_u_ConfZpDb> db{};
-    snakehead::dict<snakehead::str, snk_u_ConfZpDb*> more{};
+struct Conf : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    py::member<snk_u_ConfZpDb> db{};
+    dict<str, snk_u_ConfZpDb*> more{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snk_u_ConfZpDb* db,
-            snakehead::dict<snakehead::str, snk_u_ConfZpDb*> more);
+    void init_(str name, snk_u_ConfZpDb* db, dict<str, snk_u_ConfZpDb*> more);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_sizes =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> snk_h_class_ShapeZd_sizes = list<Int>::of_object(nullptr);
 
 // L43: def values(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Tree_values final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tree_values final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Tree* self = nullptr;
@@ -573,26 +575,25 @@ struct Tree_values final
     explicit Tree_values(Tree* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L127: def label(x: Shape.Named) -> str:
-template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> snakehead::str label(
-        snk_u_ShapeZpNamed_x x)
+template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> str label(snk_u_ShapeZpNamed_x x)
 {
-    SNK_DEF("label", 127, snakehead::str);  SNK_ROOTS(x, (snakehead::str) label_1);
+    SNK_DEF("label", 127, str);  SNK_ROOTS(x, (str) label_1);
 
     // L128: return x.label()
-    snakehead::str label_1 = x->label();  SNK_KEEP(label_1); SNK_DROP(x); SNK_CHECK_GC(128);
+    str label_1 = x->label();  SNK_KEEP(label_1); SNK_DROP(x); SNK_CHECK_GC(128);
     return label_1;
 }
 
@@ -600,12 +601,12 @@ template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> snakehead::str label
 void main();
 
 // L59: def label(self) -> str:
-SNK_SMALL snakehead::str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self);
+SNK_SMALL str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_sizes);
+    py::trace(tracer, snk_h_class_ShapeZd_sizes);
 }
 
 // nested_classes.py's top, which the initialisation runs.

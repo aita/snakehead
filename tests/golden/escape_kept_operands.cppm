@@ -13,53 +13,58 @@ export module escape_kept_operands;
 
 import snakehead;
 
+namespace snk::escape_kept_operands {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::escape_kept_operands
+
 export namespace snk::escape_kept_operands {
 
-inline constexpr const char* snk_file_ = "escape_kept_operands.py";
-
 // L12: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     bool eq_(Base* o);
 
-    snakehead::Int hash_();
+    Int hash_();
 
     SNK_SMALL bool snk_u_ZuZult_Zu(Base* o);
 
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
-    virtual snakehead::str str_();
+    virtual str str_();
 
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Base* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Base* a, Base* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Base* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Base* a, Base* b) { return py::py_eq(a, b); }
 
 // L41: class Derived(Base):
 struct Derived : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Base*> KEPT = snakehead::list<Base*>::of_object(nullptr);
+inline list<Base*> KEPT = list<Base*>::of_object(nullptr);
 
 // L7: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L51: def eq() -> bool:
 SNK_SMALL bool eq();
@@ -68,34 +73,34 @@ SNK_SMALL bool eq();
 SNK_SMALL bool ne();
 
 // L59: def hsh() -> int:
-SNK_SMALL snakehead::Int hsh();
+SNK_SMALL Int hsh();
 
 // L63: def lt() -> bool:
 SNK_SMALL bool lt();
 
 // L67: def fmt() -> str:
-SNK_SMALL snakehead::str fmt();
+SNK_SMALL str fmt();
 
 // L71: def fmt2() -> str:
-SNK_SMALL snakehead::str fmt2();
+SNK_SMALL str fmt2();
 
 // L76: def derived_str() -> str:
-SNK_SMALL snakehead::str derived_str();
+SNK_SMALL str derived_str();
 
 // L81: def derived_print() -> None:
 SNK_SMALL void derived_print();
 
 // L86: def derived_name() -> str:
-SNK_SMALL snakehead::str derived_name();
+SNK_SMALL str derived_name();
 
 // L91: def optional_str(k: int) -> str:
-SNK_SMALL snakehead::str optional_str(snakehead::Int k);
+SNK_SMALL str optional_str(Int k);
 
 // L96: def in_list() -> bool:
 SNK_SMALL bool in_list();
 
 // L101: def look_up() -> int:
-SNK_SMALL snakehead::Int look_up();
+SNK_SMALL Int look_up();
 
 // L106: def look_up_twice() -> None:
 SNK_SMALL void look_up_twice();
@@ -104,18 +109,18 @@ SNK_SMALL void look_up_twice();
 SNK_SMALL void remove();
 
 // L117: def key_of(i: int) -> str:
-snakehead::str key_of(snakehead::Int i);
+str key_of(Int i);
 
 // L133: def show(i: int) -> None:
-void show(snakehead::Int i);
+void show(Int i);
 
 // L138: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, KEPT);
+    py::trace(tracer, KEPT);
 }
 
 // escape_kept_operands.py's top, which the initialisation runs.

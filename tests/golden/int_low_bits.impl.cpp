@@ -22,80 +22,77 @@ import snakehead;
 
 namespace snk::int_low_bits {
 
+using py::ValueError, py::ZeroDivisionError, py::str;
+
+constexpr const char* snk_file_ = "int_low_bits.py";
+
 // L12: def __init__(self, seed: int) -> None:
-SNK_SMALL void Rng::init_(snakehead::Int seed)
+SNK_SMALL void Rng::init_(Int seed)
 {
-    state_ = snakehead::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
+    this->state_ = py::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
 }
 
 // L15: def below(self, n: int) -> int:
-SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
+SNK_SMALL Int Rng::below(Int n)
 {
-    SNK_DEF_LEAF("below", 15, snakehead::Int);
+    SNK_DEF_LEAF("below", 15, Int);
 
-    state_ =
-            snakehead::small(static_cast<std::int64_t>(state_.low_bits() * 1103515245ULL +
+    this->state_ =
+            py::small(static_cast<std::int64_t>(this->state_.low_bits() * 1103515245ULL +
             12345ULL & 2147483647ULL));
     // L17: return self.state % n
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(state_, n, mod_1), 17);
+    Int mod_1{};
+    SNK_REQUIRE(py::mod(this->state_, n, mod_1), 17);
     return mod_1;
 }
 
 // L20: def masked(a: int, b: int) -> list[int]:
-snakehead::list<snakehead::Int> masked(snakehead::Int a, snakehead::Int b)
+list<Int> masked(Int a, Int b)
 {
-    SNK_DEF("masked", 20, snakehead::list<snakehead::Int>);
+    SNK_DEF("masked", 20, list<Int>);
 
-    return snakehead::list<snakehead::Int>{
-            static_cast<std::int64_t>(a.low_bits() * b.low_bits() + 12345ULL & 2147483647ULL),
+    return list<Int>{static_cast<std::int64_t>(a.low_bits() * b.low_bits() +
+            12345ULL & 2147483647ULL),
             static_cast<std::int64_t>(a.low_bits() - b.low_bits() & 65535ULL),
-            snakehead::Int::from_u64(a.low_bits() * a.low_bits() * b.low_bits()),
+            Int::from_u64(a.low_bits() * a.low_bits() * b.low_bits()),
             static_cast<std::int64_t>(a.low_bits() * b.low_bits() & 9223372036854775807ULL),
-            snakehead::own::and_<1>(a * b,
+            py::own::and_<1>(a * b,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 31u}};
-            return snakehead::bigint::constant_int(k); }())),
-            snakehead::own::and_<1>(a * b, snakehead::Int(-256)),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 31u}}; return py::bigint::constant_int(k); }())),
+            py::own::and_<1>(a * b, Int(-256)),
             static_cast<std::int64_t>(
             (a.low_bits() ^ 18446744073709551615ULL ^ b.low_bits()) & 255ULL),
             static_cast<std::int64_t>(0ULL - a.low_bits() + (b.low_bits() << 13) & 4294967295ULL),
             static_cast<std::int64_t>(a.low_bits() * 0ULL + b.low_bits() & 65535ULL),
             static_cast<std::int64_t>((a.low_bits() | b.low_bits()) -
             (a.low_bits() & b.low_bits()) & 4611686018427387903ULL),
-            static_cast<std::int64_t>(snakehead::own::low_bits(
-            snakehead::rshift(a, snakehead::Int(3))) & 65535ULL),
-            static_cast<std::int64_t>(snakehead::own::low_bits(
-            snakehead::floordiv(a, snakehead::Int(7))) + b.low_bits() & 65535ULL),
-            static_cast<std::int64_t>(a.low_bits() & 0ULL)};
+            static_cast<std::int64_t>(py::own::low_bits(py::rshift(a, Int(3))) & 65535ULL),
+            static_cast<std::int64_t>(py::own::low_bits(py::floordiv(a, Int(7))) +
+            b.low_bits() & 65535ULL), static_cast<std::int64_t>(a.low_bits() & 0ULL)};
 }
 
 // L38: def remainders(a: int, b: int) -> list[int]:
-snakehead::list<snakehead::Int> remainders(snakehead::Int a, snakehead::Int b)
+list<Int> remainders(Int a, Int b)
 {
-    SNK_DEF("remainders", 38, snakehead::list<snakehead::Int>);
+    SNK_DEF("remainders", 38, list<Int>);
 
-    return snakehead::list<snakehead::Int>{
-            static_cast<std::int64_t>(a.low_bits() + b.low_bits() & 1ULL),
+    return list<Int>{static_cast<std::int64_t>(a.low_bits() + b.low_bits() & 1ULL),
             static_cast<std::int64_t>(a.low_bits() * b.low_bits() & 255ULL),
             static_cast<std::int64_t>(a.low_bits() - b.low_bits() & 4294967295ULL),
             static_cast<std::int64_t>(a.low_bits() * 3ULL & 9223372036854775807ULL),
-            snakehead::Int::from_u64(a.low_bits() * b.low_bits()),
-            snakehead::own::mod<1>(a * b,
+            Int::from_u64(a.low_bits() * b.low_bits()),
+            py::own::mod<1>(a * b,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }())),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())),
             static_cast<std::int64_t>(a.low_bits() + b.low_bits() & 0ULL),
-            snakehead::own::mod<1>(a + b, snakehead::Int(-8)),
-            snakehead::own::mod<1>(a + b, snakehead::Int(10)),
-            snakehead::own::floordiv<1>(a * b, snakehead::Int(std::int64_t{4294967296}))};
+            py::own::mod<1>(a + b, Int(-8)), py::own::mod<1>(a + b, Int(10)),
+            py::own::floordiv<1>(a * b, Int(std::int64_t{4294967296}))};
 }
 
 // L43: def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
-SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(
-        snakehead::Int a, snakehead::Int b)
+SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(Int a, Int b)
 {
     SNK_DEF("widths", 43, std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>);
 
@@ -109,150 +106,136 @@ SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> w
 }
 
 // L47: def shifted(a: int, n: int) -> int:
-SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n)
+SNK_SMALL Int shifted(Int a, Int n)
 {
-    SNK_DEF_LEAF("shifted", 47, snakehead::Int);
+    SNK_DEF_LEAF("shifted", 47, Int);
 
     // L48: return (a << n) & 0xFFFFFFFF
-    snakehead::Int lshift_masked_1{};
-    SNK_REQUIRE(snakehead::lshift_masked(a, n, std::int64_t{4294967295}, lshift_masked_1), 48);
+    Int lshift_masked_1{};
+    SNK_REQUIRE(py::lshift_masked(a, n, std::int64_t{4294967295}, lshift_masked_1), 48);
     return lshift_masked_1;
 }
 
 // L51: def one_value(a: int) -> int:
 // The mask of a value on its own, held as a machine integer after it.
-SNK_SMALL snakehead::Int one_value(snakehead::Int a)
+SNK_SMALL Int one_value(Int a)
 {
     std::int64_t low = static_cast<std::int64_t>(a.low_bits() & 255ULL);
     std::int64_t high = static_cast<std::int64_t>(
-            snakehead::own::low_bits(snakehead::rshift(a, snakehead::Int(8))) & 255ULL);
-    return snakehead::small(low * 256 + high -
-            (low > high ? snakehead::Int(low) : snakehead::Int(0)).value());
+            py::own::low_bits(py::rshift(a, Int(8))) & 255ULL);
+    return py::small(low * 256 + high - (low > high ? Int(low) : Int(0)).value());
 }
 
 // L58: def main() -> None:
 void main()
 {
     SNK_DEF("main", 58, void);
-    SNK_ROOTS((snakehead::stack<Rng>) rng_obj, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Int) a, (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) b,
-            (snakehead::list<snakehead::Int>) masked_1,
+    SNK_ROOTS((py::stack<Rng>) rng_obj, (py::shadow::ErasedWide) held, (Int) a,
+            (py::shadow::ErasedWide) held_2, (Int) b, (list<Int>) masked_1,
             (std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1,
-            (snakehead::list<snakehead::Int>) snk_h_comp_63_10,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) snk_h_v_n_63_10,
-            (snakehead::str) tmp_1, (Rng*) rng, (snakehead::list<snakehead::Int>) xs,
-            (snakehead::Int) snk_h_sum_of_comp_70_13,
-            (snakehead::list<snakehead::Int>) snk_h_comp_71_10,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) snk_h_v_n_71_10);
+            (list<Int>) comp, (py::shadow::ErasedWide) held_3, (Int) n, (str) tmp_1, (Rng*) rng,
+            (list<Int>) xs, (Int) sum_of_comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4,
+            (Int) n_2);
 
-    snakehead::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
+    py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
     {
-        auto&& snk_held_1 = ::snk::int_low_bits::VALUES;  SNK_KEEP(snk_held_1);
-        for (snakehead::Int a : snk_held_1) {  SNK_KEEP(a); SNK_GC_POLL(59);
+        auto&& held = int_low_bits::VALUES;  SNK_KEEP(held);
+        for (Int a : held) {  SNK_KEEP(a); SNK_GC_POLL(59);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{3, -5,
-                        std::int64_t{4611686018427387903}, (-std::int64_t{9223372036854775807} - 1),
+                auto&& held_2 = list<Int>{3, -5, std::int64_t{4611686018427387903},
+                        (-std::int64_t{9223372036854775807} - 1),
                         (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                        &snakehead::bigint::Big::gc_type, 3, 3, {1u, 0u, 1024u}};
-                        return snakehead::bigint::constant_int(k); }())};  SNK_KEEP(snk_held_2);
-                for (snakehead::Int b : snk_held_2) {  SNK_KEEP(b); SNK_GC_POLL(60);
+                        []() noexcept { static constexpr py::bigint::Constant<3> k{
+                        &py::bigint::Big::gc_type, 3, 3, {1u, 0u, 1024u}};
+                        return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
+                for (Int b : held_2) {  SNK_KEEP(b); SNK_GC_POLL(60);
                     // L61: print(a, b, masked(a, b), remainders(a, b))
-                    snakehead::list<snakehead::Int> masked_1 = ::snk::int_low_bits::masked(a, b);
+                    list<Int> masked_1 = int_low_bits::masked(a, b);
                             SNK_KEEP(masked_1); SNK_CHECK(61);
-                    snakehead::list<snakehead::Int> remainders_1 =
-                            ::snk::int_low_bits::remainders(a, b);  SNK_CHECK(61);
-                    snakehead::print(a, b, masked_1, remainders_1);
+                    list<Int> remainders_1 = int_low_bits::remainders(a, b);  SNK_CHECK(61);
+                    py::print(a, b, masked_1, remainders_1);
                             SNK_KEEP(a, b, masked_1); SNK_CHECK(61);
                     // L62: print(widths(a, b), one_value(a))
                     std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths_1 =
-                            ::snk::int_low_bits::widths(a, b);  SNK_KEEP(widths_1); SNK_CHECK(62);
-                    snakehead::print(widths_1, ::snk::int_low_bits::one_value(a));
+                            int_low_bits::widths(a, b);  SNK_KEEP(widths_1); SNK_CHECK(62);
+                    py::print(widths_1, int_low_bits::one_value(a));
                             SNK_KEEP(widths_1); SNK_CHECK(62);
                 }
             }
         }
     }
     // L63: print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-    snakehead::list<snakehead::Int> snk_h_comp_63_10;  SNK_KEEP(snk_h_comp_63_10);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 31, 32, 63, 64, 200};
-                SNK_KEEP(snk_held_3);
-        for (snakehead::Int snk_h_v_n_63_10 : snk_held_3) {
-                    SNK_KEEP(snk_h_v_n_63_10); SNK_GC_POLL(63);
+        auto&& held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};  SNK_KEEP(held_3);
+        for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(63);
             // L63: [shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-            snakehead::Int shifted_1 = ::snk::int_low_bits::shifted(5, snk_h_v_n_63_10);
-                    SNK_CHECK(63);
-            snk_h_comp_63_10.append(shifted_1);
+            Int shifted_1 = int_low_bits::shifted(5, n);  SNK_CHECK(63);
+            comp.append(shifted_1);
         }
     }
-    snakehead::Int shifted_2 = ::snk::int_low_bits::shifted(
+    Int shifted_2 = int_low_bits::shifted(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
-    snakehead::print(snk_h_comp_63_10, shifted_2);  SNK_KEEP(snk_h_comp_63_10); SNK_CHECK_GC(63);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {1u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
+    py::print(comp, shifted_2);  SNK_KEEP(comp); SNK_CHECK_GC(63);
     SNK_TRY {
         // L65: print(shifted(1, -1))
-        snakehead::Int shifted_3 = ::snk::int_low_bits::shifted(1, -1);  SNK_CHECK(65);
-        snakehead::print(shifted_3);  SNK_CHECK_GC(65);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
+        py::print(shifted_3);  SNK_CHECK_GC(65);
+    } SNK_EXCEPT(ValueError, e) {
         // L67: print("ValueError:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-        snakehead::print("ValueError:", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+        py::print("ValueError:", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
     } SNK_END_TRY
-    Rng* rng = snakehead::init(rng_obj.make(),
+    Rng* rng = py::init(rng_obj.make(),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {99u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(rng); SNK_GC();
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5};  SNK_KEEP(xs);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {99u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(rng); SNK_GC();
+    list<Int> xs{3, 1, 4, 1, 5};  SNK_KEEP(xs);
     // L70: print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-    snakehead::Int snk_h_sum_of_comp_70_13 = 0;  SNK_KEEP(snk_h_sum_of_comp_70_13);
-    for (std::int64_t snk_h_v_ZuZu70_13 = 0; snk_h_v_ZuZu70_13 < 1000; ) {  SNK_GC_POLL(70);
-        const std::int64_t snk_h_v_ZuZu70_13_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu70_13, 1000, 1);
-        for (; snk_h_v_ZuZu70_13 < snk_h_v_ZuZu70_13_end_1; snk_h_v_ZuZu70_13++) {  SNK_GC();
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (std::int64_t ZuZu70_13 = 0; ZuZu70_13 < 1000; ) {  SNK_GC_POLL(70);
+        const std::int64_t ZuZu70_13_end_1 = py::range_block_end(ZuZu70_13, 1000, 1);
+        for (; ZuZu70_13 < ZuZu70_13_end_1; ZuZu70_13++) {  SNK_GC();
             // L70: xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-            snakehead::Int below_1 = rng->below(snakehead::len(xs));  SNK_CHECK(70);
-            snakehead::Int item_1{};
+            Int below_1 = rng->below(py::len(xs));  SNK_CHECK(70);
+            Int item_1{};
             SNK_REQUIRE(xs.item(below_1, item_1), 70);
-            snk_h_sum_of_comp_70_13 += item_1;  SNK_KEEP(snk_h_sum_of_comp_70_13);
+            sum_of_comp += item_1;  SNK_KEEP(sum_of_comp);
         }
     }
-    snakehead::print(snk_h_sum_of_comp_70_13, rng->state_);
-            SNK_KEEP(snk_h_sum_of_comp_70_13); SNK_CHECK_GC(70);
+    py::print(sum_of_comp, rng->state_);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(70);
     // L71: print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-    snakehead::list<snakehead::Int> snk_h_comp_71_10;  SNK_KEEP(snk_h_comp_71_10);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, -7, std::int64_t{1099511627776},
+        auto&& held_4 = list<Int>{1, -7, std::int64_t{1099511627776},
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}};
-                return snakehead::bigint::constant_int(k); }()),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return py::bigint::constant_int(k);
+                }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
-                return snakehead::bigint::constant_int(k); }())};  SNK_KEEP(snk_held_4);
-        for (snakehead::Int snk_h_v_n_71_10 : snk_held_4) {
-                    SNK_KEEP(snk_h_v_n_71_10); SNK_GC_POLL(71);
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_4);
+        for (Int n_2 : held_4) {  SNK_KEEP(n_2); SNK_GC_POLL(71);
             // L71: [rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-            snakehead::Int below_2 = rng->below(snk_h_v_n_71_10);  SNK_CHECK(71);
-            snk_h_comp_71_10.append(below_2);
+            Int below_2 = rng->below(n_2);  SNK_CHECK(71);
+            comp_2.append(below_2);
         }
     }
-    snakehead::print(snk_h_comp_71_10);  SNK_KEEP(snk_h_comp_71_10); SNK_CHECK_GC(71);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(71);
     SNK_TRY {
         rng->below(0);  SNK_CHECK(73);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
-        snakehead::print("ZeroDivisionError:", rng->state_);  SNK_CHECK_GC(75);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
+        py::print("ZeroDivisionError:", rng->state_);  SNK_CHECK_GC(75);
     } SNK_END_TRY
-    snakehead::print(7,
+    py::print(7,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }()), std::int64_t{5076944270305263616});
-            SNK_CHECK_GC(76);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()),
+            std::int64_t{5076944270305263616});  SNK_CHECK_GC(76);
 }
 
 // int_low_bits.py's top, which the initialisation runs.
@@ -260,62 +243,55 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::int_low_bits::VALUES = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{0, 1, -1, 7, -8, 2147483647, std::int64_t{2147483648},
+    int_low_bits::VALUES = py::stored_global<list<Int>>(
+            list<Int>{0, 1, -1, 7, -8, 2147483647, std::int64_t{2147483648},
             -std::int64_t{2147483648}, std::int64_t{4294967297}, std::int64_t{2305843009213693952},
             std::int64_t{4611686018427387903},
-            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
+            py::int_constant<std::int64_t{4611686018427387904}>(),
             -std::int64_t{4611686018427387904},
-            snakehead::int_constant<std::int64_t{-4611686018427387905}>(),
+            py::int_constant<std::int64_t{-4611686018427387905}>(),
             std::int64_t{9223372036854775807},
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
             (-std::int64_t{9223372036854775807} - 1),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {1u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-            &snakehead::bigint::Big::gc_type, 4, 4, {12345u, 0u, 0u, 1u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            4, {12345u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-            &snakehead::bigint::Big::gc_type, 4, -4, {1u, 0u, 0u, 1u}};
-            return snakehead::bigint::constant_int(k); }())});  SNK_GC();
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            -4, {1u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }())});  SNK_GC();
 }
 
 // The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -324,15 +300,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::int_low_bits::snk_h_init();  SNK_CHECK(58);
-    ::snk::int_low_bits::main();  SNK_CHECK(80);
+    int_low_bits::snk_h_init();  SNK_CHECK(58);
+    int_low_bits::main();  SNK_CHECK(80);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Rng::trace_fields(snakehead::Tracer& t) const
+void Rng::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->state_);
+    py::trace(t, this->state_);
 }
 
 SNK_CLASS_TABLES(Rng, "Rng", "__main__");

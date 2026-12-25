@@ -18,25 +18,29 @@ import snakehead;
 
 namespace snk::eq_none_container {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "eq_none_container.py";
+
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void K::init_(snakehead::Int v)
+SNK_SMALL void K::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L13: def __eq__(self, other: Any) -> bool:
-SNK_SMALL bool K::eq_(snakehead::Any other)
+SNK_SMALL bool K::eq_(Any other)
 {
     SNK_DEF("__eq__", 13, bool);
 
-    snakehead::print("  K.__eq__ of", v, "with None:", other.is_none());  SNK_CHECK(14);
+    py::print("  K.__eq__ of", this->v, "with None:", other.is_none());  SNK_CHECK(14);
     // L15: return other is None or (isinstance(other, K) and self.v == other.v)
     bool or_1 = other.is_none();
     if (!or_1) {
-        bool and_1 = snakehead::any_is_object<K>(other);
+        bool and_1 = py::any_is_object<K>(other);
         if (and_1) {
-            snakehead::Int tmp_1 = v;
-            K* tmp_2 = snakehead::unbox_object<K>(other, nullptr);  SNK_CHECK(15);
+            Int tmp_1 = this->v;
+            K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(15);
             and_1 = tmp_1 == tmp_2->v;
         }
         or_1 = and_1;
@@ -51,59 +55,55 @@ void H::init_(K* k)
 }
 
 // (the __eq__ @dataclass generates)
-bool H::eq_(const H* snk_h_other) const
+bool H::eq_(const H* other) const
 {
-    return this == snk_h_other || snakehead::py_eq(k, snk_h_other->k);
+    return this == other || py::py_eq(k, other->k);
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::stack<H>) h_obj, (snakehead::stack<H>) h_obj_1,
-            (snakehead::stack<H>) h_obj_2, (snakehead::stack<H>) h_obj_3,
-            (snakehead::stack<H>) h_obj_4, (snakehead::stack<H>) h_obj_5, (K*) k,
-            (snakehead::list<K*>) xs, (snakehead::Int) tmp_2, (snakehead::Int) tmp_3,
-            (snakehead::list<K*>) ys, (snakehead::list<K*>) ks, (snakehead::list<K*>) zs,
+    SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
+            (py::stack<H>) h_obj_3, (py::stack<H>) h_obj_4, (py::stack<H>) h_obj_5, (K*) k,
+            (list<K*>) xs, (Int) tmp_2, (Int) tmp_3, (list<K*>) ys, (list<K*>) ks, (list<K*>) zs,
             (K*) item_1);
 
-    snakehead::stack<H> h_obj;  SNK_KEEP(h_obj);
-    snakehead::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
-    snakehead::stack<H> h_obj_2;  SNK_KEEP(h_obj_2);
-    snakehead::stack<H> h_obj_3;  SNK_KEEP(h_obj_3);
-    snakehead::stack<H> h_obj_4;  SNK_KEEP(h_obj_4);
-    snakehead::stack<H> h_obj_5;  SNK_KEEP(h_obj_5);
-    K* k = snakehead::init(snakehead::make<K>(), 1);  SNK_KEEP(k);
-    snakehead::list<K*> xs{k, nullptr};  SNK_KEEP(xs);
+    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
+    py::stack<H> h_obj_2;  SNK_KEEP(h_obj_2);
+    py::stack<H> h_obj_3;  SNK_KEEP(h_obj_3);
+    py::stack<H> h_obj_4;  SNK_KEEP(h_obj_4);
+    py::stack<H> h_obj_5;  SNK_KEEP(h_obj_5);
+    K* k = py::init(py::make<K>(), 1);  SNK_KEEP(k);
+    list<K*> xs{k, nullptr};  SNK_KEEP(xs);
     // L26: print(None in xs, xs.count(None), xs.index(None))
-    bool tmp_1 = snakehead::py_contains(xs, nullptr);  SNK_KEEP(xs); SNK_CHECK_GC(26);
-    snakehead::Int tmp_2 = snakehead::py_count(xs, nullptr);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(26);
-    snakehead::Int tmp_3 = snakehead::py_index(xs, nullptr);
-            SNK_KEEP(tmp_3, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
-    snakehead::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(26);
-    snakehead::list<K*> ys{nullptr};  SNK_KEEP(ys);
-    snakehead::list<K*> ks{k};  SNK_KEEP(ks);
+    bool tmp_1 = py::py_contains(xs, nullptr);  SNK_KEEP(xs); SNK_CHECK_GC(26);
+    Int tmp_2 = py::py_count(xs, nullptr);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(26);
+    Int tmp_3 = py::py_index(xs, nullptr);  SNK_KEEP(tmp_3, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
+    py::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(26);
+    list<K*> ys{nullptr};  SNK_KEEP(ys);
+    list<K*> ks{k};  SNK_KEEP(ks);
     // L29: print(k in ys, ys == ks, ks == ys)
-    bool tmp_4 = snakehead::py_contains(ys, k);  SNK_KEEP(ys, k); SNK_CHECK_GC(29);
-    bool value_1 = snakehead::py_eq(ys, ks);  SNK_KEEP(ys, ks); SNK_CHECK_GC(29);
-    bool value_2 = snakehead::py_eq(ks, ys);  SNK_KEEP(ks, ys); SNK_DROP(ks, ys); SNK_CHECK_GC(29);
-    snakehead::print(tmp_4, value_1, value_2);  SNK_GC();
+    bool tmp_4 = py::py_contains(ys, k);  SNK_KEEP(ys, k); SNK_CHECK_GC(29);
+    bool value_1 = py::py_eq(ys, ks);  SNK_KEEP(ys, ks); SNK_CHECK_GC(29);
+    bool value_2 = py::py_eq(ks, ys);  SNK_KEEP(ks, ys); SNK_DROP(ks, ys); SNK_CHECK_GC(29);
+    py::print(tmp_4, value_1, value_2);  SNK_GC();
     // L30: print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
-    bool eq_1 = snakehead::init_rooted(h_obj.make(),
-            k)->eq_(snakehead::init_rooted(h_obj_1.make(), nullptr));  SNK_CHECK_GC(30);
-    bool eq_2 = snakehead::init_rooted(h_obj_2.make(),
-            nullptr)->eq_(snakehead::init_rooted(h_obj_3.make(), k));
+    bool eq_1 = py::init_rooted(h_obj.make(), k)->eq_(py::init_rooted(h_obj_1.make(), nullptr));
+            SNK_CHECK_GC(30);
+    bool eq_2 = py::init_rooted(h_obj_2.make(), nullptr)->eq_(py::init_rooted(h_obj_3.make(), k));
             SNK_DROP(k); SNK_CHECK_GC(30);
-    bool eq_3 = snakehead::init_rooted(h_obj_4.make(),
-            nullptr)->eq_(snakehead::init_rooted(h_obj_5.make(), nullptr));  SNK_CHECK_GC(30);
-    snakehead::print(eq_1, eq_2, eq_3);  SNK_GC();
-    snakehead::list<K*> zs{snakehead::init(snakehead::make<K>(), 2), nullptr};  SNK_KEEP(zs);
-    snakehead::py_remove(zs, nullptr);  SNK_KEEP(zs); SNK_CHECK_GC(32);
+    bool eq_3 = py::init_rooted(h_obj_4.make(),
+            nullptr)->eq_(py::init_rooted(h_obj_5.make(), nullptr));  SNK_CHECK_GC(30);
+    py::print(eq_1, eq_2, eq_3);  SNK_GC();
+    list<K*> zs{py::init(py::make<K>(), 2), nullptr};  SNK_KEEP(zs);
+    py::py_remove(zs, nullptr);  SNK_KEEP(zs); SNK_CHECK_GC(32);
     // L33: print(len(zs), zs[0] is None)
-    snakehead::Int tmp_5 = snakehead::len(zs);  SNK_CHECK(33);
+    Int tmp_5 = py::len(zs);  SNK_CHECK(33);
     K* item_1 = nullptr;
     SNK_REQUIRE(zs.item(0, item_1), 33);  SNK_KEEP(item_1); SNK_DROP(zs);
-    snakehead::print(tmp_5, item_1 == snakehead::none);  SNK_DROP(item_1); SNK_GC();
+    py::print(tmp_5, item_1 == none);  SNK_DROP(item_1); SNK_GC();
 }
 
 // eq_none_container.py's top, which the initialisation runs.
@@ -111,21 +111,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::eq_none_container::main();  SNK_CHECK_GC(36);
+    eq_none_container::main();  SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (eq_none_container.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -134,21 +134,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_none_container::snk_h_init();  SNK_CHECK(36);
+    eq_none_container::snk_h_init();  SNK_CHECK(36);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");

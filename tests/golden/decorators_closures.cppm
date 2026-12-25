@@ -14,78 +14,80 @@ export module decorators_closures;
 
 import snakehead;
 
+namespace snk::decorators_closures {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+}  // namespace snk::decorators_closures
+
 export namespace snk::decorators_closures {
 
-inline constexpr const char* snk_file_ = "decorators_closures.py";
-
-inline snakehead::Int snk_u_Zudecorated_aZd_n{};
-inline snakehead::Int snk_u_Zudecorated_bZd_n{};
+inline Int snk_u_Zudecorated_aZd_n{};
+inline Int snk_u_Zudecorated_bZd_n{};
 
 // L32: def inner(y: int) -> int:
 struct inner_closure_0 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int y);
+    Int n;
+    fn<Int(Int)> f;
+    Int operator()(Int y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: lambda q:
 struct lambda_closure_1 {
-    snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int q);
+    Int n;
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def w(x: int) -> int:
 struct w_closure_2 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    Int n;
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_3 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(
-            snakehead::fn<snakehead::Int(snakehead::Int)> f);
+    Int n;
+    fn<Int(Int)> operator()(fn<Int(Int)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> scaled(snakehead::Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> scaled(Int n);
 
 // L45: lambda q:
 struct lambda_closure_4 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int q);
+    fn<Int(Int)> f;
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: def w(x: int) -> int:
 struct w_closure_5 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def ordered(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> ordered(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> ordered(fn<Int(Int)> f);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L51: @wrap def one(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x);
+SNK_SMALL Int _decorated_one(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -93,21 +95,21 @@ export namespace snk::decorators_closures {
 
 // L8: lambda:
 struct lambda_closure_6 {
-    snakehead::Int x;
-    snakehead::Int operator()();
+    Int x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: wrap def one(x: int) -> int:
-snakehead::Int one(snakehead::Int x);
+Int one(Int x);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L56: @wrap def two(s: str, k: int = 3) -> str:
-SNK_SMALL snakehead::str _decorated_two(snakehead::str s, snakehead::Int k = 3);
+SNK_SMALL str _decorated_two(str s, Int k = 3);
 
 }  // namespace snk::decorators_closures
 
@@ -115,15 +117,15 @@ export namespace snk::decorators_closures {
 
 // L8: lambda:
 struct lambda_closure_7 {
-    snakehead::str s;
-    snakehead::Int k;
-    snakehead::str operator()();
+    str s;
+    Int k;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: wrap def two(s: str, k: int = 3) -> str:
-snakehead::str two(snakehead::str s, snakehead::Int k = 3);
+str two(str s, Int k = 3);
 
 }  // namespace snk::decorators_closures
 
@@ -141,7 +143,7 @@ struct lambda_closure_8 {
     double x;
     double operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: wrap def bad(x: float) -> float:
@@ -152,7 +154,7 @@ double bad(double x);
 namespace snk::decorators_closures {
 
 // L68: @kept def three(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_three(snakehead::Int x);
+SNK_SMALL Int _decorated_three(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -160,22 +162,22 @@ export namespace snk::decorators_closures {
 
 // L18: def add() -> None:
 struct add_closure_9 {
-    snakehead::list<snakehead::Int> xs;
-    snakehead::Int x;
+    list<Int> xs;
+    Int x;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: kept def three(x: int) -> int:
-snakehead::Int three(snakehead::Int x);
+Int three(Int x);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L73: @kept def four(s: str) -> str:
-SNK_SMALL snakehead::str _decorated_four(snakehead::str s);
+SNK_SMALL str _decorated_four(str s);
 
 }  // namespace snk::decorators_closures
 
@@ -183,22 +185,22 @@ export namespace snk::decorators_closures {
 
 // L18: def add() -> None:
 struct add_closure_10 {
-    snakehead::list<snakehead::str> xs;
-    snakehead::str s;
+    list<str> xs;
+    str s;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L73: kept def four(s: str) -> str:
-snakehead::str four(snakehead::str s);
+str four(str s);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L78: @scaled(1) def a(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x);
+SNK_SMALL Int _decorated_a(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -206,27 +208,27 @@ export namespace snk::decorators_closures {
 
 // L32: def inner(y: int) -> int:
 struct inner_closure_11 {
-    snakehead::Int operator()(snakehead::Int y);
+    Int operator()(Int y);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: lambda q:
 struct lambda_closure_12 {
-    snakehead::Int operator()(snakehead::Int q);
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L78: scaled(1) def a(x: int) -> int:
-snakehead::Int a(snakehead::Int x);
+Int a(Int x);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L83: @scaled(100) def b(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x);
+SNK_SMALL Int _decorated_b(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -234,27 +236,27 @@ export namespace snk::decorators_closures {
 
 // L32: def inner(y: int) -> int:
 struct inner_closure_13 {
-    snakehead::Int operator()(snakehead::Int y);
+    Int operator()(Int y);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: lambda q:
 struct lambda_closure_14 {
-    snakehead::Int operator()(snakehead::Int q);
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L83: scaled(100) def b(x: int) -> int:
-snakehead::Int b(snakehead::Int x);
+Int b(Int x);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L88: @ordered def up(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_up(snakehead::Int x);
+SNK_SMALL Int _decorated_up(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -262,20 +264,20 @@ export namespace snk::decorators_closures {
 
 // L45: lambda q:
 struct lambda_closure_15 {
-    snakehead::Int operator()(snakehead::Int q);
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L88: ordered def up(x: int) -> int:
-snakehead::Int up(snakehead::Int x);
+Int up(Int x);
 
 }  // namespace snk::decorators_closures
 
 namespace snk::decorators_closures {
 
 // L93: @ordered def down(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_down(snakehead::Int x);
+SNK_SMALL Int _decorated_down(Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -283,19 +285,19 @@ export namespace snk::decorators_closures {
 
 // L45: lambda q:
 struct lambda_closure_16 {
-    snakehead::Int operator()(snakehead::Int q);
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L93: ordered def down(x: int) -> int:
-snakehead::Int down(snakehead::Int x);
+Int down(Int x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_aZd_n);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_bZd_n);
+    py::trace(tracer, snk_u_Zudecorated_aZd_n);
+    py::trace(tracer, snk_u_Zudecorated_bZd_n);
 }
 
 // decorators_closures.py's top, which the initialisation runs.

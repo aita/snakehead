@@ -19,23 +19,14 @@ import snakehead;
 
 namespace snk::class_attribute_reset {
 
-using snakehead::operator*;
-
-}  // namespace snk::class_attribute_reset
-
-export namespace snk::class_attribute_reset {
-
-inline constexpr const char* snk_file_ = "class_attribute_reset.py";
-
-}  // namespace snk::class_attribute_reset
-
-namespace snk::class_attribute_reset {
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,43 +51,42 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::class_attribute_reset {
 
 // L4: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
     // L5: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline N* snk_h_class_CZd_cur{};
-inline snakehead::Optional<snakehead::Int> snk_h_class_CZd_lim =
-        snakehead::Optional<snakehead::Int>{std::monostate{}};
+inline Optional<Int> snk_h_class_CZd_lim = Optional<Int>{std::monostate{}};
 
 // L14: def show() -> None:
 SNK_SMALL void show();
 
 // L18: def a() -> int:
-SNK_SMALL snakehead::Int a();
+SNK_SMALL Int a();
 
 // L25: def b() -> None:
 SNK_SMALL void b();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_cur);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_lim);
+    py::trace(tracer, snk_h_class_CZd_cur);
+    py::trace(tracer, snk_h_class_CZd_lim);
 }
 
 // class_attribute_reset.py's top, which the initialisation runs.

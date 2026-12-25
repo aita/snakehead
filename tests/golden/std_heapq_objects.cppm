@@ -16,48 +16,53 @@ export module std_heapq_objects;
 
 import snakehead;
 
+namespace snk::std_heapq_objects {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::std_heapq_objects
+
 export namespace snk::std_heapq_objects {
 
-inline constexpr const char* snk_file_ = "std_heapq_objects.py";
-
 // L10: class Job:
-struct Job : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int at{};
-    snakehead::str name{};
+struct Job : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int at{};
+    str name{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L11: def __init__(self, at: int, name: str) -> None:
-    SNK_SMALL void init_(snakehead::Int at, snakehead::str name);
+    SNK_SMALL void init_(Int at, str name);
 
     // L15: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L18: def __lt__(self, other: "Job") -> bool:
     bool snk_u_ZuZult_Zu(Job* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: @dataclass(order=True)
 // L25: class Task:
-struct Task : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int priority{};
-    snakehead::str name{};
+struct Task : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int priority{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int priority, snakehead::str name);
+    void init_(Int priority, str name);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Task* snk_h_other) const;
@@ -74,7 +79,7 @@ struct Task : snakehead::Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Task* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 struct Queue;
@@ -82,20 +87,20 @@ struct Queue;
 // L35: eapq.heappush(self.heap, job) def pop(self) -> Job:
 struct lambda_closure_14 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L38: eapq.heappop(self.heap) q = Queue() for i in range(12):
 struct lambda_closure_15 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L30: class Queue:
-struct Queue : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Job*> heap{};
+struct Queue : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Job*> heap{};
 
     // L31: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -106,16 +111,16 @@ struct Queue : snakehead::Object {
     // L37: def pop(self) -> Job:
     Job* pop();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Queue* q{};
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::list<Job*> jobs = snakehead::list<Job*>::of_object(nullptr);
-inline snakehead::list<Job*> xs = snakehead::list<Job*>::of_object(nullptr);
+inline list<Job*> jobs = list<Job*>::of_object(nullptr);
+inline list<Job*> xs = list<Job*>::of_object(nullptr);
 inline Job* j{};
-inline snakehead::list<Task*> tasks = snakehead::list<Task*>::of_object(nullptr);
+inline list<Task*> tasks = list<Task*>::of_object(nullptr);
 inline Task* t{};
 inline bool snk_h_set_t{};
 
@@ -125,35 +130,35 @@ inline bool snk_h_set_t{};
 struct lambda_closure_0 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L50: eapq.heapreplace(jobs, Job(4, "r"))
 struct lambda_closure_1 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L51: eapq.heappushpop(jobs, Job(0, "p"))
 struct lambda_closure_2 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L52: eapq.heappushpop(jobs, Job(-0, "z"))
 struct lambda_closure_3 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: eapq.heappush(jobs, Job(-1, "bad")) except ValueError as e:
 struct lambda_closure_4 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L59: orted([Job(n, "x") for n in [1, 3, 3, 5]]) j = Job(3, "new") print(bisect(xs, j),
@@ -162,75 +167,75 @@ struct lambda_closure_4 {
 struct lambda_closure_5 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: isect(xs, j)
 struct lambda_closure_6 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L63: isect_left(xs, j)
 struct lambda_closure_7 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L64: isect_right(xs, j, 0, 2)
 struct lambda_closure_8 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L65: isect_left(xs, j, lo=2)
 struct lambda_closure_9 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L67: nsort(xs, j) insort_left(xs, Job(3, "first")) print(xs) tasks:
 struct lambda_closure_10 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L68: nsort_left(xs, Job(3, "first")) print(xs) tasks:
 struct lambda_closure_11 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L72: eapq.heappush(tasks, t) while tasks:
 struct lambda_closure_12 {
     bool operator()(Task* snk_h_left, Task* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: eapq.heappop(tasks)
 struct lambda_closure_13 {
     bool operator()(Task* snk_h_left, Task* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, jobs);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, j);
-    snakehead::trace(snk_h_tracer, tasks);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, q);
+    py::trace(tracer, i);
+    py::trace(tracer, jobs);
+    py::trace(tracer, xs);
+    py::trace(tracer, j);
+    py::trace(tracer, tasks);
+    py::trace(tracer, t);
 }
 
 // std_heapq_objects.py's top, which the initialisation runs.

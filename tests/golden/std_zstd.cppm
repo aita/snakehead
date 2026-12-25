@@ -16,15 +16,20 @@ export module std_zstd;
 import snakehead;
 import random;
 
+namespace snk::std_zstd {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::str;
+
+}  // namespace snk::std_zstd
+
 export namespace snk::std_zstd {
 
-inline constexpr const char* snk_file_ = "std_zstd.py";
-
 // L10: def tried(data: bytes) -> str:
-snakehead::str tried(snakehead::bytes data);
+str tried(bytes data);
 
 // L17: def options(given: dict[int, int]) -> None:
-void options(snakehead::dict<snakehead::Int, snakehead::Int> given);
+void options(dict<Int, Int> given);
 
 // L27: def dictionaries(rng: random.Random) -> None:
 void dictionaries(::snk::random::Random* rng);

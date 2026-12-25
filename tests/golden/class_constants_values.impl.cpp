@@ -19,10 +19,14 @@ import snakehead;
 
 namespace snk::class_constants_values {
 
+using py::TypeError, py::list, py::str;
+
+constexpr const char* snk_file_ = "class_constants_values.py";
+
 // L17: def __init__(self, n: int) -> None:
-SNK_SMALL void Dog::init_(snakehead::Int n)
+SNK_SMALL void Dog::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L43: class Other(Values):
@@ -32,7 +36,7 @@ SNK_SMALL double Other::snk_h_get0_RATIO()
 }
 
 // L43: class Other(Values):
-SNK_SMALL snakehead::Int Other::snk_h_get0_n()
+SNK_SMALL Int Other::snk_h_get0_n()
 {
     return Other::n;
 }
@@ -40,65 +44,61 @@ SNK_SMALL snakehead::Int Other::snk_h_get0_n()
 // L21: class Values:
 double Values::snk_h_get0_RATIO()
 {
-    return ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO;
+    return class_constants_values::snk_h_class_ValuesZd_RATIO;
 }
 
 // L21: class Values:
-snakehead::Int Values::snk_h_get0_n()
+Int Values::snk_h_get0_n()
 {
-    return ::snk::class_constants_values::snk_h_class_ValuesZd_n;
+    return class_constants_values::snk_h_class_ValuesZd_n;
 }
 
 // L60: def through(cls) -> int:
-snakehead::Int Calls::through()
+Int Calls::through()
 {
-    SNK_DEF("through", 60, snakehead::Int);
+    SNK_DEF("through", 60, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> k =
-            ::snk::class_constants_values::snk_h_class_CallsZd_key;
-            SNK_ROOTS(k, (snakehead::Int) tmp_1);
+    fn<Int(Int)> k = class_constants_values::snk_h_class_CallsZd_key;  SNK_ROOTS(k, (Int) tmp_1);
     // L62: return k(2) + cls.other(3)
-    snakehead::Int tmp_1 = k(snakehead::Int(2));  SNK_KEEP(tmp_1); SNK_DROP(k); SNK_GC();
-    snakehead::Int tmp_2 = ::snk::class_constants_values::snk_h_class_CallsZd_other(
-            snakehead::Int(3));
+    Int tmp_1 = k(Int(2));  SNK_KEEP(tmp_1); SNK_DROP(k); SNK_GC();
+    Int tmp_2 = class_constants_values::snk_h_class_CallsZd_other(Int(3));
     return tmp_1 + tmp_2;
 }
 
 // L64: def make(self) -> int:
-snakehead::Int Calls::make()
+Int Calls::make()
 {
-    SNK_DEF("make", 64, snakehead::Int);
-    SNK_ROOTS(this, (snakehead::stack<Dog>) dog_obj, (Dog*) snk_h_tcall_value_65_15,
-            (const snakehead::Descriptor*) snk_h_tcall_type_65_15);
+    SNK_DEF("make", 64, Int);
+    SNK_ROOTS(this, (py::stack<Dog>) dog_obj, (Dog*) tcall_value,
+            (const py::Descriptor*) tcall_type);
 
-    snakehead::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    Dog* snk_h_tcall_value_65_15;
+    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
+    Dog* tcall_value;
     // L65: return self.kind(3).n
-    const snakehead::Descriptor* snk_h_tcall_type_65_15 =
-            ::snk::class_constants_values::snk_h_class_CallsZd_kind;
-            SNK_KEEP(snk_h_tcall_type_65_15);
-    std::int64_t snk_h_tcall_arg0_65_15 = 3;
-    if (snk_h_tcall_type_65_15 == &Dog::descriptor) {
-        snk_h_tcall_value_65_15 = snakehead::init(dog_obj.make(),
-                snakehead::small(snk_h_tcall_arg0_65_15));
-                SNK_KEEP(snk_h_tcall_value_65_15); SNK_GC();
+    const py::Descriptor* tcall_type = class_constants_values::snk_h_class_CallsZd_kind;
+            SNK_KEEP(tcall_type);
+    std::int64_t tcall_arg0 = 3;
+    if (tcall_type == &Dog::descriptor) {
+        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
+                SNK_KEEP(tcall_value); SNK_GC();
     } else {
         // L65: self.kind(3).n
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(
+                str(
                 "a class derived from Dog that this call does not know (calling a type[Dog] makes the program's classes known where it is checked)"))),
                 65);
     }
-    return snk_h_tcall_value_65_15->n;
+    return tcall_value->n;
 }
 
 // L10: def twice(x: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int x)
+SNK_SMALL Int twice(Int x)
 {
     return x * 2;
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
+Int lambda_closure_0::operator()(Int x)
 {
     return x + 1;
 }
@@ -107,132 +107,113 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Calls>) calls_obj, (snakehead::stack<Dog>) dog_obj,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Values*) v_item_1, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::Int) snk_u_2, (snakehead::Int) snk_u_3,
-            (snakehead::Int) through_1, (Dog*) snk_h_tcall_value_70_22, (snakehead::Int) make_1,
-            (const snakehead::Descriptor*) snk_h_tcall_type_70_22);
+    SNK_ROOTS((py::stack<Calls>) calls_obj, (py::stack<Dog>) dog_obj, (py::shadow::ErasedWide) held,
+            (Values*) v_item_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3,
+            (Int) through_1, (Dog*) tcall_value, (Int) make_1, (const py::Descriptor*) tcall_type);
 
-    snakehead::stack<Calls> calls_obj;  SNK_KEEP(calls_obj);
-    snakehead::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO = snakehead::truediv(1, 3);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_half = snakehead::floordiv(7.5, 2.0);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_rem = snakehead::mod(7.5, 2.0);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_n =
-            snakehead::stored_global<snakehead::Int>(snakehead::Int(true).value() + 1);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_neg =
-            snakehead::stored_global<snakehead::Int>(-snakehead::Int(true).value());
-    ::snk::class_constants_values::snk_h_class_ValuesZd_shifted =
-            snakehead::stored_global<snakehead::Int>(
-            snakehead::lshift64(snakehead::Int(true).value(), 2));
-    ::snk::class_constants_values::snk_h_class_ValuesZd_double =
-            ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO * 2.0;
-    ::snk::class_constants_values::snk_h_class_ValuesZd_legs =
-            snakehead::stored_global<snakehead::Int>(Dog::legs);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_data =
-            snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"x">());  SNK_GC();
-    ::snk::class_constants_values::snk_h_class_ValuesZd_a = snakehead::truediv(1, 4);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_b = snakehead::floordiv(SCALE, 2.0);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_c =
-            snakehead::stored_global<snakehead::Int>(snakehead::Int(ON).value() + 1);
-    ::snk::class_constants_values::snk_h_class_ValuesZd_d = snakehead::mod(7.5, 2.0);
+    py::stack<Calls> calls_obj;  SNK_KEEP(calls_obj);
+    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
+    class_constants_values::snk_h_class_ValuesZd_RATIO = py::truediv(1, 3);
+    class_constants_values::snk_h_class_ValuesZd_half = py::floordiv(7.5, 2.0);
+    class_constants_values::snk_h_class_ValuesZd_rem = py::mod(7.5, 2.0);
+    class_constants_values::snk_h_class_ValuesZd_n = py::stored_global<Int>(Int(true).value() + 1);
+    class_constants_values::snk_h_class_ValuesZd_neg = py::stored_global<Int>(-Int(true).value());
+    class_constants_values::snk_h_class_ValuesZd_shifted =
+            py::stored_global<Int>(py::lshift64(Int(true).value(), 2));
+    class_constants_values::snk_h_class_ValuesZd_double =
+            class_constants_values::snk_h_class_ValuesZd_RATIO * 2.0;
+    class_constants_values::snk_h_class_ValuesZd_legs = py::stored_global<Int>(Dog::legs);
+    class_constants_values::snk_h_class_ValuesZd_data =
+            py::stored_global<bytes>(py::bytes_literal<"x">());  SNK_GC();
+    class_constants_values::snk_h_class_ValuesZd_a = py::truediv(1, 4);
+    class_constants_values::snk_h_class_ValuesZd_b = py::floordiv(SCALE, 2.0);
+    class_constants_values::snk_h_class_ValuesZd_c = py::stored_global<Int>(Int(ON).value() + 1);
+    class_constants_values::snk_h_class_ValuesZd_d = py::mod(7.5, 2.0);
 
     {
-        auto&& snk_held_1 = snakehead::list<Values*>{snakehead::make<Values>(),
-                snakehead::make<Other>()};  SNK_KEEP(snk_held_1);
+        auto&& held = list<Values*>{py::make<Values>(), py::make<Other>()};  SNK_KEEP(held);
 
-        for (Values* v_item_1 : snk_held_1) {  SNK_KEEP(v_item_1); SNK_GC();
-            ::snk::class_constants_values::v = v_item_1;  SNK_POLL(48);
+        for (Values* v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+            class_constants_values::v = v_item_1;  SNK_POLL(48);
 
 
-            ::snk::class_constants_values::snk_h_set_v = true;
+            class_constants_values::snk_h_set_v = true;
             // L49: print(v.RATIO, v.half, v.rem, v.n, v.neg, v.shifted, v.both, v.whole, v.mod,
             //         v.inv, v.mix)
-            Values* v_1 = ::snk::class_constants_values::v;
-            double snk_h_get0_RATIO_1 = v_1->snk_h_get0_RATIO();
-            Values* v_2 = ::snk::class_constants_values::v;
-            snakehead::Int snk_h_get0_n_1 = v_2->snk_h_get0_n();
-            snakehead::print(snk_h_get0_RATIO_1,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_half,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_rem, snk_h_get0_n_1,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_neg,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_shifted, Values::both,
+            Values* v_1 = class_constants_values::v;
+            double get0_RATIO_1 = v_1->snk_h_get0_RATIO();
+            Values* v_2 = class_constants_values::v;
+            Int get0_n_1 = v_2->snk_h_get0_n();
+            py::print(get0_RATIO_1, class_constants_values::snk_h_class_ValuesZd_half,
+                    class_constants_values::snk_h_class_ValuesZd_rem, get0_n_1,
+                    class_constants_values::snk_h_class_ValuesZd_neg,
+                    class_constants_values::snk_h_class_ValuesZd_shifted, Values::both,
                     Values::whole, Values::mod, Values::inv, Values::mix);  SNK_CHECK(49);
-            snakehead::print(::snk::class_constants_values::snk_h_class_ValuesZd_double,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_legs, Values::size,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_data,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_a,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_b,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_c,
-                    ::snk::class_constants_values::snk_h_class_ValuesZd_d);  SNK_CHECK(50);
+            py::print(class_constants_values::snk_h_class_ValuesZd_double,
+                    class_constants_values::snk_h_class_ValuesZd_legs, Values::size,
+                    class_constants_values::snk_h_class_ValuesZd_data,
+                    class_constants_values::snk_h_class_ValuesZd_a,
+                    class_constants_values::snk_h_class_ValuesZd_b,
+                    class_constants_values::snk_h_class_ValuesZd_c,
+                    class_constants_values::snk_h_class_ValuesZd_d);  SNK_CHECK(50);
         }
     }
-    ::snk::class_constants_values::snk_h_class_CallsZd_key =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            lambda_closure_0{});
-    ::snk::class_constants_values::snk_h_class_CallsZd_other =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            ::snk::class_constants_values::twice);
-    ::snk::class_constants_values::snk_h_class_CallsZd_named =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            ::snk::class_constants_values::twice);
-    ::snk::class_constants_values::snk_h_class_CallsZd_kind = &Dog::descriptor;
+    class_constants_values::snk_h_class_CallsZd_key =
+            py::stored_global<fn<Int(Int)>>(lambda_closure_0{});
+    class_constants_values::snk_h_class_CallsZd_other =
+            py::stored_global<fn<Int(Int)>>(class_constants_values::twice);
+    class_constants_values::snk_h_class_CallsZd_named =
+            py::stored_global<fn<Int(Int)>>(class_constants_values::twice);
+    class_constants_values::snk_h_class_CallsZd_kind = &Dog::descriptor;
 
-    ::snk::class_constants_values::key =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            ::snk::class_constants_values::snk_h_class_CallsZd_key);
+    class_constants_values::key = py::stored_global<fn<Int(Int)>>(
+            class_constants_values::snk_h_class_CallsZd_key);
     // L69: print(key(3), Calls.key(3), Calls.other(5), Calls.named(6), Calls.through())
-    snakehead::Int snk_u = ::snk::class_constants_values::key(snakehead::Int(3));  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::class_constants_values::snk_h_class_CallsZd_key(
-            snakehead::Int(3));  SNK_KEEP(snk_u_1);
-    snakehead::Int snk_u_2 = ::snk::class_constants_values::snk_h_class_CallsZd_other(
-            snakehead::Int(5));  SNK_KEEP(snk_u_2);
-    snakehead::Int snk_u_3 = ::snk::class_constants_values::snk_h_class_CallsZd_named(
-            snakehead::Int(6));  SNK_KEEP(snk_u_3);
-    snakehead::Int through_1 = snakehead::class_object<Calls>()->through();
-            SNK_KEEP(through_1); SNK_CHECK_GC(69);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);
+    Int snk_u = class_constants_values::key(Int(3));  SNK_KEEP(snk_u);
+    Int snk_u_1 = class_constants_values::snk_h_class_CallsZd_key(Int(3));  SNK_KEEP(snk_u_1);
+    Int snk_u_2 = class_constants_values::snk_h_class_CallsZd_other(Int(5));  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = class_constants_values::snk_h_class_CallsZd_named(Int(6));  SNK_KEEP(snk_u_3);
+    Int through_1 = py::class_object<Calls>()->through();  SNK_KEEP(through_1); SNK_CHECK_GC(69);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);
             SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1); SNK_CHECK_GC(69);
-    Dog* snk_h_tcall_value_70_22;
+    Dog* tcall_value;
     // L70: print(Calls().make(), Calls.kind(5).n)
-    snakehead::Int make_1 = calls_obj.make()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(70);
-    const snakehead::Descriptor* snk_h_tcall_type_70_22 =
-            ::snk::class_constants_values::snk_h_class_CallsZd_kind;
-            SNK_KEEP(snk_h_tcall_type_70_22);
-    std::int64_t snk_h_tcall_arg0_70_22 = 5;
-    if (snk_h_tcall_type_70_22 == &Dog::descriptor) {
-        snk_h_tcall_value_70_22 = snakehead::init(dog_obj.make(),
-                snakehead::small(snk_h_tcall_arg0_70_22));
-                SNK_KEEP(snk_h_tcall_value_70_22); SNK_GC();
+    Int make_1 = calls_obj.make()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(70);
+    const py::Descriptor* tcall_type = class_constants_values::snk_h_class_CallsZd_kind;
+            SNK_KEEP(tcall_type);
+    std::int64_t tcall_arg0 = 5;
+    if (tcall_type == &Dog::descriptor) {
+        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
+                SNK_KEEP(tcall_value); SNK_GC();
     } else {
         // L70: Calls.kind(5).n)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(
+                str(
                 "a class derived from Dog that this call does not know (calling a type[Dog] makes the program's classes known where it is checked)"))),
                 70);
     }
-            SNK_DROP(snk_h_tcall_type_70_22);
-    snakehead::print(make_1, snk_h_tcall_value_70_22->n);
-            SNK_KEEP(make_1); SNK_DROP(snk_h_tcall_value_70_22); SNK_CHECK_GC(70);
+            SNK_DROP(tcall_type);
+    py::print(make_1, tcall_value->n);  SNK_KEEP(make_1); SNK_DROP(tcall_value); SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (class_constants_values.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -241,45 +222,41 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_constants_values::snk_h_init();  SNK_CHECK(22);
+    class_constants_values::snk_h_init();  SNK_CHECK(22);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Dog::trace_fields(snakehead::Tracer& t) const
+void Dog::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Dog, "Dog", "__main__");
 
-void Values::trace_fields(snakehead::Tracer&) const {}
+void Values::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Values::gc_type{sizeof(Values), nullptr, nullptr, false, 0,
-        &Values::descriptor};
-const snakehead::Descriptor Values::descriptor{"Values", nullptr, &Values::gc_type, "__main__",
-        snakehead::type_id("__main__", "Values"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Values>};
+const py::GcType Values::gc_type{sizeof(Values), nullptr, nullptr, false, 0, &Values::descriptor};
+const py::Descriptor Values::descriptor{"Values", nullptr, &Values::gc_type, "__main__",
+        py::type_id("__main__", "Values"), py::Kind::Class, 0, py::object_offset_of<Values>};
 
-void Other::trace_fields(snakehead::Tracer& t) const
+void Other::trace_fields(py::Tracer& t) const
 {
     Values::trace_fields(t);
 }
 
-const snakehead::GcType Other::gc_type{sizeof(Other), nullptr, Values::gc_type.finalize, false, 0,
+const py::GcType Other::gc_type{sizeof(Other), nullptr, Values::gc_type.finalize, false, 0,
         &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", &Values::descriptor, &Other::gc_type,
-        "__main__", snakehead::type_id("__main__", "Other"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Other>, 1, snakehead::ancestors<Values>};
+const py::Descriptor Other::descriptor{"Other", &Values::descriptor, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
+        py::ancestors<Values>};
 
-void Calls::trace_fields(snakehead::Tracer&) const {}
+void Calls::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Calls::gc_type{sizeof(Calls), nullptr, nullptr, false, 0,
-        &Calls::descriptor};
-const snakehead::Descriptor Calls::descriptor{"Calls", nullptr, &Calls::gc_type, "__main__",
-        snakehead::type_id("__main__", "Calls"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Calls>};
+const py::GcType Calls::gc_type{sizeof(Calls), nullptr, nullptr, false, 0, &Calls::descriptor};
+const py::Descriptor Calls::descriptor{"Calls", nullptr, &Calls::gc_type, "__main__",
+        py::type_id("__main__", "Calls"), py::Kind::Class, 0, py::object_offset_of<Calls>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::class_constants_values

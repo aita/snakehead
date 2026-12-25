@@ -15,19 +15,24 @@ export module finally_inner_loop;
 
 import snakehead;
 
-export namespace snk::finally_inner_loop {
+namespace snk::finally_inner_loop {
 
-inline constexpr const char* snk_file_ = "finally_inner_loop.py";
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::finally_inner_loop
+
+export namespace snk::finally_inner_loop {
 
 // L19: def first(xs: list[int]) -> int:
 struct first_closure_0 {
-    snakehead::Int operator()(snakehead::list<snakehead::Int> xs);
+    Int operator()(list<Int> xs);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L5: def cleanup(items: list[int]) -> int:
-snakehead::Int cleanup(snakehead::list<snakehead::Int> items);
+Int cleanup(list<Int> items);
 
 // L28: def nested() -> None:
 void nested();

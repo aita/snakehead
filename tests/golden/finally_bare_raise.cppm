@@ -15,9 +15,13 @@ export module finally_bare_raise;
 
 import snakehead;
 
-export namespace snk::finally_bare_raise {
+namespace snk::finally_bare_raise {
 
-inline constexpr const char* snk_file_ = "finally_bare_raise.py";
+namespace py = snakehead;
+
+}  // namespace snk::finally_bare_raise
+
+export namespace snk::finally_bare_raise {
 
 // L5: def in_flight() -> None:
 void in_flight();

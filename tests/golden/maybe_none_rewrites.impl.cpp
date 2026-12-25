@@ -22,459 +22,386 @@ import re;
 
 namespace snk::maybe_none_rewrites {
 
+using py::AttributeError, py::Exception, py::TypeError, py::list;
+using py::operator*;
+
+constexpr const char* snk_file_ = "maybe_none_rewrites.py";
+
 // L11: def __init__(self, n: int) -> None:
-SNK_SMALL void Ver::init_(snakehead::Int n)
+SNK_SMALL void Ver::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L14: def __lt__(self, other: Ver) -> bool:
 SNK_SMALL bool Ver::snk_u_ZuZult_Zu(Ver* other)
 {
-    return n < other->n;
+    return this->n < other->n;
 }
 
 // L17: def __gt__(self, other: Ver) -> bool:
 SNK_SMALL bool Ver::snk_u_ZuZugt_Zu(Ver* other)
 {
-    return n > other->n;
+    return this->n > other->n;
 }
 
 // L20: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Ver::eq_(Ver* other)
 {
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L23: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Ver::hash_()
+SNK_SMALL Int Ver::hash_()
 {
-    SNK_DEF("__hash__", 23, snakehead::Int);
+    SNK_DEF("__hash__", 23, Int);
 
-    return snakehead::hash_int(n);
+    return py::hash_int(this->n);
 }
 
 // L27: def ver(x: int) -> Ver | Any:
-SNK_SMALL Ver* ver(snakehead::Int x)
+SNK_SMALL Ver* ver(Int x)
 {
     SNK_DEF("ver", 27, Ver*);
 
-    return x < 0 ? nullptr : snakehead::init(snakehead::make<Ver>(), x);
+    return x < 0 ? nullptr : py::init(py::make<Ver>(), x);
 }
 
 // L31: def num(x: int) -> int | Any:
-SNK_SMALL snakehead::Optional<snakehead::Int> num(snakehead::Int x)
+SNK_SMALL Optional<Int> num(Int x)
 {
-    SNK_DEF("num", 31, snakehead::Optional<snakehead::Int>);
+    SNK_DEF("num", 31, Optional<Int>);
 
-    return x < 0 ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
-            : snakehead::Optional<snakehead::Int>{snakehead::some, x};
+    return x < 0 ? Optional<Int>{py::nothing} : Optional<Int>{py::some, x};
 }
 
 // L35: def text(x: int) -> str | Any:
-SNK_SMALL snakehead::Optional<snakehead::str> text(snakehead::Int x)
+SNK_SMALL Optional<str> text(Int x)
 {
-    SNK_DEF("text", 35, snakehead::Optional<snakehead::str>);
+    SNK_DEF("text", 35, Optional<str>);
 
     // L36: return None if x < 0 else "t" + str(x)
-    snakehead::Optional<snakehead::str> value_1;  SNK_ROOTS(x, value_1, (snakehead::str) value_2);
+    Optional<str> value_1;  SNK_ROOTS(x, value_1, (str) value_2);
     if (x < 0) {
-        value_1 = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        snakehead::str value_2 = snakehead::format("t", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(36);
-        value_1 = snakehead::Optional<snakehead::str>{snakehead::some, value_2};  SNK_KEEP(value_1);
+        str value_2 = py::format("t", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(36);
+        value_1 = Optional<str>{py::some, value_2};  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L39: def tried(k: int, x: int) -> None:
-void tried(snakehead::Int k, snakehead::Int x)
+void tried(Int k, Int x)
 {
     SNK_DEF("tried", 39, void);
-    SNK_ROOTS_GROUPS((k, x, (snakehead::stack<Ver>) ver_obj, (snakehead::stack<Ver>) ver_obj_1,
-            (snakehead::stack<Ver>) ver_obj_2, (snakehead::stack<Ver>) ver_obj_3,
-            (snakehead::stack<Ver>) ver_obj_4, (snakehead::stack<Ver>) ver_obj_5, (Ver*) ver_1,
-            (Ver*) snk_h_part_ordered_43_22, (Ver*) snk_h_part_ordered_with_43_22, (Ver*) ver_2,
-            (Ver*) snk_h_part_ordered_43_39, (Ver*) snk_h_part_ordered_with_43_39,
-            (Ver*) snk_h_part_compared_0_43_56, (Ver*) snk_h_part_compared_1_43_56,
-            (Ver*) snk_h_part_compared_0_43_74, (Ver*) snk_h_part_compared_1_43_74,
-            (Ver*) snk_h_part_compared_0_43_92, (Ver*) snk_h_part_compared_1_43_92,
-            (Ver*) snk_h_part_ordered_45_22, (Ver*) ver_6, (snakehead::Int) snk_h_sum_of_comp_47_26,
-            (snakehead::Int) snk_h_v_i_47_26_from_1, (snakehead::Int) snk_h_v_i_47_26_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_47_26_range_1, (snakehead::Int) snk_h_v_i_47_26,
-            (snakehead::Optional<snakehead::Int>) num_1, (snakehead::Int) snk_h_len_of_comp_47_66,
-            (snakehead::RangeLoop<true>) snk_h_v_i_47_66_range_1, (snakehead::Int) snk_h_v_i_47_66,
-            (snakehead::Int) snk_h_max_of_comp_49_26, (snakehead::Int) snk_h_v_i_49_26_from_1,
-            (snakehead::Int) snk_h_v_i_49_26_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_49_26_range_1, (snakehead::Int) snk_h_v_i_49_26,
-            (snakehead::Optional<snakehead::Int>) num_2, (snakehead::Int) tmp_1,
-            (snakehead::Int) snk_h_min_of_comp_49_66, (snakehead::Int) snk_h_v_i_49_66_from_1,
-            (snakehead::Int) snk_h_v_i_49_66_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_49_66_range_1, (snakehead::Int) snk_h_v_i_49_66,
-            (snakehead::Optional<snakehead::Int>) num_3, (snakehead::Int) tmp_2,
-            (snakehead::Optional<snakehead::str>) text_1, (snakehead::str) tmp_3,
-            (snakehead::Optional<snakehead::Int>) num_4, (snakehead::str) tmp_4,
-            (snakehead::Optional<snakehead::str>) text_2,
-            (snakehead::list<snakehead::str>) snk_h_comp_55_29,
-            (snakehead::Int) snk_h_v_i_55_29_from_1, (snakehead::Int) snk_h_v_i_55_29_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_55_29_range_1, (snakehead::Int) snk_h_v_i_55_29,
-            (snakehead::Optional<snakehead::str>) text_3,
-            (snakehead::Optional<snakehead::Int>) num_5,
-            (snakehead::Optional<snakehead::str>) text_4, (snakehead::str) snk_u,
-            (snakehead::Int) snk_u_1, (Ver*) ver_7, (::snk::re::Match<snakehead::str>*) m,
-            (snakehead::list<snakehead::str>) snk_h_comp_63_41,
-            (snakehead::list<snakehead::Optional<snakehead::str>>) groups_1),
-            ((snakehead::Optional<snakehead::str>) snk_h_v_g_63_41));
+    SNK_ROOTS_GROUPS((k, x, (py::stack<Ver>) ver_obj, (py::stack<Ver>) ver_obj_1,
+            (py::stack<Ver>) ver_obj_2, (py::stack<Ver>) ver_obj_3, (py::stack<Ver>) ver_obj_4,
+            (py::stack<Ver>) ver_obj_5, (Ver*) ver_1, (Ver*) part_ordered, (Ver*) part_ordered_with,
+            (Ver*) ver_2, (Ver*) part_ordered_2, (Ver*) part_ordered_with_2, (Ver*) part_compared_0,
+            (Ver*) part_compared_1, (Ver*) part_compared_0_2, (Ver*) part_compared_1_2,
+            (Ver*) part_compared_0_3, (Ver*) part_compared_1_3, (Ver*) part_ordered_3, (Ver*) ver_6,
+            (Int) sum_of_comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+            (Int) i, (Optional<Int>) num_1, (Int) len_of_comp, (py::RangeLoop<true>) i_range_1_2,
+            (Int) i_2, (Int) max_of_comp, (Int) i_from_1_3, (Int) i_to_1_3,
+            (py::RangeLoop<true>) i_range_1_3, (Int) i_3, (Optional<Int>) num_2, (Int) tmp_1,
+            (Int) min_of_comp, (Int) i_from_1_4, (Int) i_to_1_4, (py::RangeLoop<true>) i_range_1_4,
+            (Int) i_4, (Optional<Int>) num_3, (Int) tmp_2, (Optional<str>) text_1, (str) tmp_3,
+            (Optional<Int>) num_4, (str) tmp_4, (Optional<str>) text_2, (list<str>) comp,
+            (Int) i_from_1_5, (Int) i_to_1_5, (py::RangeLoop<true>) i_range_1_5, (Int) i_5,
+            (Optional<str>) text_3, (Optional<Int>) num_5, (Optional<str>) text_4, (str) snk_u,
+            (Int) snk_u_1, (Ver*) ver_7, (::snk::re::Match<str>*) m, (list<str>) comp_2,
+            (list<Optional<str>>) groups_1), ((Optional<str>) g));
 
-    snakehead::stack<Ver> ver_obj;  SNK_KEEP(ver_obj);
-    snakehead::stack<Ver> ver_obj_1;  SNK_KEEP(ver_obj_1);
-    snakehead::stack<Ver> ver_obj_2;  SNK_KEEP(ver_obj_2);
-    snakehead::stack<Ver> ver_obj_3;  SNK_KEEP(ver_obj_3);
-    snakehead::stack<Ver> ver_obj_4;  SNK_KEEP(ver_obj_4);
-    snakehead::stack<Ver> ver_obj_5;  SNK_KEEP(ver_obj_5);
+    py::stack<Ver> ver_obj;  SNK_KEEP(ver_obj);
+    py::stack<Ver> ver_obj_1;  SNK_KEEP(ver_obj_1);
+    py::stack<Ver> ver_obj_2;  SNK_KEEP(ver_obj_2);
+    py::stack<Ver> ver_obj_3;  SNK_KEEP(ver_obj_3);
+    py::stack<Ver> ver_obj_4;  SNK_KEEP(ver_obj_4);
+    py::stack<Ver> ver_obj_5;  SNK_KEEP(ver_obj_5);
     SNK_TRY {
         if (k == 0) {
             // L43: print(ver(x) < Ver(3), ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x),
             //         ver(x) != Ver(1))
             // L43: ver(x) < Ver(3), ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x), ver(x) !=
             //         Ver(1))
-            Ver* ver_1 = ::snk::maybe_none_rewrites::ver(x);  SNK_KEEP(ver_1); SNK_CHECK(43);
-            SNK_REQUIRE(snakehead::not_none_or(ver_1,
+            Ver* ver_1 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_1); SNK_CHECK(43);
+            SNK_REQUIRE(py::not_none_or(ver_1,
                     "'<' not supported between instances of 'NoneType' and 'Ver'"), 43);
                     SNK_KEEP(ver_1); SNK_GC(); SNK_GC();
-            Ver* snk_h_part_ordered_43_22 = snakehead::not_none(ver_1);
-                    SNK_KEEP(snk_h_part_ordered_43_22); SNK_DROP(ver_1);
-            Ver* snk_h_part_ordered_with_43_22 = snakehead::init(ver_obj.make(), 3);
-                    SNK_KEEP(snk_h_part_ordered_with_43_22); SNK_GC();
-            bool snk_h_part_order_43_22 = snk_h_part_ordered_43_22->snk_u_ZuZult_Zu(
-                    snk_h_part_ordered_with_43_22);
-                    SNK_DROP(snk_h_part_ordered_43_22, snk_h_part_ordered_with_43_22);
+            Ver* part_ordered = py::not_none(ver_1);  SNK_KEEP(part_ordered); SNK_DROP(ver_1);
+            Ver* part_ordered_with = py::init(ver_obj.make(), 3);
+                    SNK_KEEP(part_ordered_with); SNK_GC();
+            bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
+                    SNK_DROP(part_ordered, part_ordered_with);
             // L43: ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
-            Ver* ver_2 = ::snk::maybe_none_rewrites::ver(x);  SNK_KEEP(ver_2); SNK_CHECK(43);
-            SNK_REQUIRE(snakehead::not_none_or(ver_2,
+            Ver* ver_2 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_2); SNK_CHECK(43);
+            SNK_REQUIRE(py::not_none_or(ver_2,
                     "'>' not supported between instances of 'NoneType' and 'Ver'"), 43);
                     SNK_KEEP(ver_2); SNK_GC();
-            Ver* snk_h_part_ordered_43_39 = snakehead::not_none(ver_2);
-                    SNK_KEEP(snk_h_part_ordered_43_39); SNK_DROP(ver_2);
-            Ver* snk_h_part_ordered_with_43_39 = snakehead::init(ver_obj_1.make(), 3);
-                    SNK_KEEP(snk_h_part_ordered_with_43_39); SNK_GC();
-            bool snk_h_part_order_43_39 = snk_h_part_ordered_43_39->snk_u_ZuZugt_Zu(
-                    snk_h_part_ordered_with_43_39);
-                    SNK_DROP(snk_h_part_ordered_43_39, snk_h_part_ordered_with_43_39);
+            Ver* part_ordered_2 = py::not_none(ver_2);  SNK_KEEP(part_ordered_2); SNK_DROP(ver_2);
+            Ver* part_ordered_with_2 = py::init(ver_obj_1.make(), 3);
+                    SNK_KEEP(part_ordered_with_2); SNK_GC();
+            bool part_order_2 = part_ordered_2->snk_u_ZuZugt_Zu(part_ordered_with_2);
+                    SNK_DROP(part_ordered_2, part_ordered_with_2);
             // L43: ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
-            Ver* ver_3 = ::snk::maybe_none_rewrites::ver(x);  SNK_CHECK(43);
-            Ver* snk_h_part_compared_0_43_56 = ver_3;  SNK_KEEP(snk_h_part_compared_0_43_56);
-            Ver* snk_h_part_compared_1_43_56 = snakehead::init(ver_obj_2.make(), 3);
-                    SNK_KEEP(snk_h_part_compared_1_43_56); SNK_GC();
-            bool snk_h_part_compared_2_43_56 = snk_h_part_compared_0_43_56 == snakehead::none
-                    ? snk_h_part_compared_0_43_56 == snakehead::none == false
-                    : snk_h_part_compared_0_43_56->eq_(snk_h_part_compared_1_43_56);
-                    SNK_KEEP(snk_h_part_compared_1_43_56);
-                    SNK_DROP(snk_h_part_compared_0_43_56, snk_h_part_compared_1_43_56);
-            Ver* snk_h_part_compared_0_43_74 = snakehead::init(ver_obj_3.make(), 3);
-                    SNK_KEEP(snk_h_part_compared_0_43_74); SNK_GC();
+            Ver* ver_3 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
+            Ver* part_compared_0 = ver_3;  SNK_KEEP(part_compared_0);
+            Ver* part_compared_1 = py::init(ver_obj_2.make(), 3);
+                    SNK_KEEP(part_compared_1); SNK_GC();
+            bool part_compared_2 = part_compared_0 == none ? part_compared_0 == none == false
+                    : part_compared_0->eq_(part_compared_1);
+                    SNK_KEEP(part_compared_1); SNK_DROP(part_compared_0, part_compared_1);
+            Ver* part_compared_0_2 = py::init(ver_obj_3.make(), 3);
+                    SNK_KEEP(part_compared_0_2); SNK_GC();
             // L43: Ver(3) == ver(x), ver(x) != Ver(1))
-            Ver* ver_4 = ::snk::maybe_none_rewrites::ver(x);  SNK_CHECK(43);
-            Ver* snk_h_part_compared_1_43_74 = ver_4;  SNK_KEEP(snk_h_part_compared_1_43_74);
-            bool snk_h_part_compared_2_43_74 = snk_h_part_compared_1_43_74 == snakehead::none
-                    ? false == (snk_h_part_compared_1_43_74 == snakehead::none)
-                    : snk_h_part_compared_0_43_74->eq_(snk_h_part_compared_1_43_74);
-                    SNK_KEEP(snk_h_part_compared_1_43_74);
-                    SNK_DROP(snk_h_part_compared_0_43_74, snk_h_part_compared_1_43_74);
+            Ver* ver_4 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
+            Ver* part_compared_1_2 = ver_4;  SNK_KEEP(part_compared_1_2);
+            bool part_compared_2_2 = part_compared_1_2 == none
+                    ? false == (part_compared_1_2 == none)
+                    : part_compared_0_2->eq_(part_compared_1_2);
+                    SNK_KEEP(part_compared_1_2); SNK_DROP(part_compared_0_2, part_compared_1_2);
             // L43: ver(x) != Ver(1))
-            Ver* ver_5 = ::snk::maybe_none_rewrites::ver(x);  SNK_CHECK(43);
-            Ver* snk_h_part_compared_0_43_92 = ver_5;  SNK_KEEP(snk_h_part_compared_0_43_92);
-            Ver* snk_h_part_compared_1_43_92 = snakehead::init(ver_obj_4.make(), 1);
-                    SNK_KEEP(snk_h_part_compared_1_43_92); SNK_GC();
-            bool snk_h_part_compared_2_43_92 = snk_h_part_compared_0_43_92 == snakehead::none
-                    ? snk_h_part_compared_0_43_92 == snakehead::none != false
-                    : !snk_h_part_compared_0_43_92->eq_(snk_h_part_compared_1_43_92);
-                    SNK_KEEP(snk_h_part_compared_1_43_92);
-                    SNK_DROP(snk_h_part_compared_0_43_92, snk_h_part_compared_1_43_92);
-            snakehead::print(snk_h_part_order_43_22, snk_h_part_order_43_39,
-                    snk_h_part_compared_2_43_56, snk_h_part_compared_2_43_74,
-                    snk_h_part_compared_2_43_92);  SNK_GC();
+            Ver* ver_5 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
+            Ver* part_compared_0_3 = ver_5;  SNK_KEEP(part_compared_0_3);
+            Ver* part_compared_1_3 = py::init(ver_obj_4.make(), 1);
+                    SNK_KEEP(part_compared_1_3); SNK_GC();
+            bool part_compared_2_3 = part_compared_0_3 == none ? part_compared_0_3 == none != false
+                    : !part_compared_0_3->eq_(part_compared_1_3);
+                    SNK_KEEP(part_compared_1_3); SNK_DROP(part_compared_0_3, part_compared_1_3);
+            py::print(part_order, part_order_2, part_compared_2, part_compared_2_2,
+                    part_compared_2_3);  SNK_GC();
         } else if (k == 1) {
             // L45: print(Ver(3) < ver(x))
-            Ver* snk_h_part_ordered_45_22 = snakehead::init(ver_obj_5.make(), 3);
-                    SNK_KEEP(snk_h_part_ordered_45_22); SNK_GC();
+            Ver* part_ordered_3 = py::init(ver_obj_5.make(), 3);
+                    SNK_KEEP(part_ordered_3); SNK_GC();
             // L45: Ver(3) < ver(x))
-            Ver* ver_6 = ::snk::maybe_none_rewrites::ver(x);  SNK_KEEP(ver_6); SNK_CHECK(45);
-            SNK_REQUIRE(snakehead::not_none_or(ver_6,
+            Ver* ver_6 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_6); SNK_CHECK(45);
+            SNK_REQUIRE(py::not_none_or(ver_6,
                     "'<' not supported between instances of 'Ver' and 'NoneType'"), 45);
                     SNK_KEEP(ver_6); SNK_GC();
-            Ver* snk_h_part_ordered_with_45_22 = snakehead::not_none(ver_6);  SNK_DROP(ver_6);
-            bool snk_h_part_order_45_22 = snk_h_part_ordered_45_22->snk_u_ZuZult_Zu(
-                    snk_h_part_ordered_with_45_22);  SNK_DROP(snk_h_part_ordered_45_22);
-            snakehead::print(snk_h_part_order_45_22);  SNK_GC();
+            Ver* part_ordered_with_3 = py::not_none(ver_6);  SNK_DROP(ver_6);
+            bool part_order_3 = part_ordered_3->snk_u_ZuZult_Zu(part_ordered_with_3);
+                    SNK_DROP(part_ordered_3);
+            py::print(part_order_3);  SNK_GC();
         } else if (k == 2) {
             // L47: print(sum([num(i) + 0 for i in range(x, 4)]), len([num(i) for i in range(x,
             //         4)]))
-            snakehead::Int snk_h_sum_of_comp_47_26 = 0;  SNK_KEEP(snk_h_sum_of_comp_47_26);
-            snakehead::Int snk_h_v_i_47_26_from_1 = x;  SNK_KEEP(snk_h_v_i_47_26_from_1);
-            snakehead::Int snk_h_v_i_47_26_to_1 = snakehead::Int(4);
-                    SNK_KEEP(snk_h_v_i_47_26_to_1);
-            snakehead::RangeLoop<true> snk_h_v_i_47_26_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_i_47_26_from_1, snk_h_v_i_47_26_to_1, 1);
-                    SNK_KEEP(snk_h_v_i_47_26_range_1, snk_h_v_i_47_26_from_1, snk_h_v_i_47_26_to_1);
-                    SNK_GC();
+            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+            Int i_from_1 = x;  SNK_KEEP(i_from_1);
+            Int i_to_1 = Int(4);  SNK_KEEP(i_to_1);
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                    SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
             {
-                snakehead::Int snk_h_v_i_47_26;  SNK_KEEP(snk_h_v_i_47_26);
-                for (; snk_h_v_i_47_26_range_1.next(snk_h_v_i_47_26); ) {
-                            SNK_KEEP(snk_h_v_i_47_26); SNK_KEEP_MOVED(snk_h_v_i_47_26_range_1);
-                            SNK_GC_POLL(47);
+                Int i;  SNK_KEEP(i);
+                for (; i_range_1.next(i); ) {
+                            SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(47);
                     // L47: num(i) + 0 for i in range(x, 4)]), len([num(i) for i in range(x, 4)]))
-                    snakehead::Optional<snakehead::Int> num_1 =
-                            ::snk::maybe_none_rewrites::num(snk_h_v_i_47_26);
+                    Optional<Int> num_1 = maybe_none_rewrites::num(i);
                             SNK_KEEP(num_1); SNK_CHECK(47);
-                    SNK_REQUIRE(snakehead::not_none_or(num_1,
+                    SNK_REQUIRE(py::not_none_or(num_1,
                             "unsupported operand type(s) for +: 'NoneType' and 'int'"), 47);
                             SNK_KEEP(num_1);
-                    snk_h_sum_of_comp_47_26 += snakehead::not_none(num_1) + 0;
-                            SNK_KEEP(snk_h_sum_of_comp_47_26); SNK_DROP(num_1);
+                    sum_of_comp += py::not_none(num_1) + 0;  SNK_KEEP(sum_of_comp); SNK_DROP(num_1);
                 }
                         SNK_GC();
             }
-            snakehead::Int snk_h_len_of_comp_47_66 = 0;  SNK_KEEP(snk_h_len_of_comp_47_66);
-            snakehead::Int snk_h_v_i_47_66_from_1 = x;
-            snakehead::Int snk_h_v_i_47_66_to_1 = snakehead::Int(4);
-            snakehead::RangeLoop<true> snk_h_v_i_47_66_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_i_47_66_from_1, snk_h_v_i_47_66_to_1, 1);
-                    SNK_KEEP(snk_h_v_i_47_66_range_1); SNK_GC();
+            Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
+            Int i_from_1_2 = x;
+            Int i_to_1_2 = Int(4);
+            py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
+                    SNK_KEEP(i_range_1_2); SNK_GC();
             {
-                snakehead::Int snk_h_v_i_47_66;  SNK_KEEP(snk_h_v_i_47_66);
-                for (; snk_h_v_i_47_66_range_1.next(snk_h_v_i_47_66); ) {
-                            SNK_KEEP(snk_h_v_i_47_66); SNK_KEEP_MOVED(snk_h_v_i_47_66_range_1);
-                            SNK_GC_POLL(47);
-                    snakehead::Optional<snakehead::Int> snk_h_item_of_comp_47_66 =
-                            ::snk::maybe_none_rewrites::num(snk_h_v_i_47_66);  SNK_CHECK(47);
-                    snk_h_len_of_comp_47_66 += 1;  SNK_KEEP(snk_h_len_of_comp_47_66);
+                Int i_2;  SNK_KEEP(i_2);
+                for (; i_range_1_2.next(i_2); ) {
+                            SNK_KEEP(i_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(47);
+                    Optional<Int> item_of_comp = maybe_none_rewrites::num(i_2);  SNK_CHECK(47);
+                    len_of_comp += 1;  SNK_KEEP(len_of_comp);
                 }
                         SNK_GC();
             }
-            snakehead::print(snk_h_sum_of_comp_47_26, snk_h_len_of_comp_47_66);
-                    SNK_KEEP(snk_h_len_of_comp_47_66, snk_h_sum_of_comp_47_26); SNK_CHECK_GC(47);
+            py::print(sum_of_comp, len_of_comp);
+                    SNK_KEEP(len_of_comp, sum_of_comp); SNK_CHECK_GC(47);
         } else if (k == 3) {
             // L49: print(max([num(i) * 1 for i in range(x, 4)]), min([num(i) * 1 for i in range(x,
             //         4)]))
-            snakehead::Int snk_h_max_of_comp_49_26 = 0;  SNK_KEEP(snk_h_max_of_comp_49_26);
-            bool snk_h_seen_of_comp_49_26 = false;
-            snakehead::Int snk_h_v_i_49_26_from_1 = x;  SNK_KEEP(snk_h_v_i_49_26_from_1);
-            snakehead::Int snk_h_v_i_49_26_to_1 = snakehead::Int(4);
-                    SNK_KEEP(snk_h_v_i_49_26_to_1);
-            snakehead::RangeLoop<true> snk_h_v_i_49_26_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_i_49_26_from_1, snk_h_v_i_49_26_to_1, 1);
-                    SNK_KEEP(snk_h_v_i_49_26_range_1, snk_h_v_i_49_26_from_1, snk_h_v_i_49_26_to_1);
-                    SNK_GC();
+            Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+            bool seen_of_comp = false;
+            Int i_from_1_3 = x;  SNK_KEEP(i_from_1_3);
+            Int i_to_1_3 = Int(4);  SNK_KEEP(i_to_1_3);
+            py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
+                    SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3); SNK_GC();
             {
-                snakehead::Int snk_h_v_i_49_26;  SNK_KEEP(snk_h_v_i_49_26);
-                for (; snk_h_v_i_49_26_range_1.next(snk_h_v_i_49_26); ) {
-                            SNK_KEEP(snk_h_v_i_49_26); SNK_KEEP_MOVED(snk_h_v_i_49_26_range_1);
-                            SNK_GC_POLL(49);
+                Int i_3;  SNK_KEEP(i_3);
+                for (; i_range_1_3.next(i_3); ) {
+                            SNK_KEEP(i_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(49);
                     // L49: num(i) * 1 for i in range(x, 4)]), min([num(i) * 1 for i in range(x,
                     //         4)]))
-                    snakehead::Optional<snakehead::Int> num_2 =
-                            ::snk::maybe_none_rewrites::num(snk_h_v_i_49_26);
+                    Optional<Int> num_2 = maybe_none_rewrites::num(i_3);
                             SNK_KEEP(num_2); SNK_CHECK(49);
-                    SNK_REQUIRE(snakehead::not_none_or(num_2,
+                    SNK_REQUIRE(py::not_none_or(num_2,
                             "unsupported operand type(s) for *: 'NoneType' and 'int'"), 49);
                             SNK_KEEP(num_2);
-                    snakehead::Int snk_h_item_of_comp_49_26 = snakehead::not_none(num_2) * 1;
-                            SNK_DROP(num_2);
-                    if (!snk_h_seen_of_comp_49_26) {
-                        snk_h_max_of_comp_49_26 = snk_h_item_of_comp_49_26;
-                                SNK_KEEP(snk_h_max_of_comp_49_26);
-                        snk_h_seen_of_comp_49_26 = true;
-                    } else if (snk_h_max_of_comp_49_26 < snk_h_item_of_comp_49_26) {
-                        snk_h_max_of_comp_49_26 = snk_h_item_of_comp_49_26;
-                                SNK_KEEP(snk_h_max_of_comp_49_26);
+                    Int item_of_comp_2 = py::not_none(num_2) * 1;  SNK_DROP(num_2);
+                    if (!seen_of_comp) {
+                        max_of_comp = item_of_comp_2;  SNK_KEEP(max_of_comp);
+                        seen_of_comp = true;
+                    } else if (max_of_comp < item_of_comp_2) {
+                        max_of_comp = item_of_comp_2;  SNK_KEEP(max_of_comp);
                     }
                 }
                         SNK_GC();
             }
-            if (!snk_h_seen_of_comp_49_26) {
+            if (!seen_of_comp) {
                 // L49: max([num(i) * 1 for i in range(x, 4)]), min([num(i) * 1 for i in range(x,
                 //         4)]))
-                snakehead::Int tmp_1 = snakehead::list_max(snakehead::list<snakehead::Int>());
-                        SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-                snk_h_max_of_comp_49_26 = tmp_1;  SNK_KEEP(snk_h_max_of_comp_49_26);
+                Int tmp_1 = py::list_max(list<Int>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+                max_of_comp = tmp_1;  SNK_KEEP(max_of_comp);
             }
-            snakehead::Int snk_h_min_of_comp_49_66 = 0;  SNK_KEEP(snk_h_min_of_comp_49_66);
-            bool snk_h_seen_of_comp_49_66 = false;
-            snakehead::Int snk_h_v_i_49_66_from_1 = x;  SNK_KEEP(snk_h_v_i_49_66_from_1);
-            snakehead::Int snk_h_v_i_49_66_to_1 = snakehead::Int(4);
-                    SNK_KEEP(snk_h_v_i_49_66_to_1);
-            snakehead::RangeLoop<true> snk_h_v_i_49_66_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_i_49_66_from_1, snk_h_v_i_49_66_to_1, 1);
-                    SNK_KEEP(snk_h_v_i_49_66_range_1, snk_h_v_i_49_66_from_1, snk_h_v_i_49_66_to_1);
-                    SNK_GC();
+            Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+            bool seen_of_comp_2 = false;
+            Int i_from_1_4 = x;  SNK_KEEP(i_from_1_4);
+            Int i_to_1_4 = Int(4);  SNK_KEEP(i_to_1_4);
+            py::RangeLoop<true> i_range_1_4 = py::RangeLoop<true>(i_from_1_4, i_to_1_4, 1);
+                    SNK_KEEP(i_range_1_4, i_from_1_4, i_to_1_4); SNK_GC();
             {
-                snakehead::Int snk_h_v_i_49_66;  SNK_KEEP(snk_h_v_i_49_66);
-                for (; snk_h_v_i_49_66_range_1.next(snk_h_v_i_49_66); ) {
-                            SNK_KEEP(snk_h_v_i_49_66); SNK_KEEP_MOVED(snk_h_v_i_49_66_range_1);
-                            SNK_GC_POLL(49);
+                Int i_4;  SNK_KEEP(i_4);
+                for (; i_range_1_4.next(i_4); ) {
+                            SNK_KEEP(i_4); SNK_KEEP_MOVED(i_range_1_4); SNK_GC_POLL(49);
                     // L49: num(i) * 1 for i in range(x, 4)]))
-                    snakehead::Optional<snakehead::Int> num_3 =
-                            ::snk::maybe_none_rewrites::num(snk_h_v_i_49_66);
+                    Optional<Int> num_3 = maybe_none_rewrites::num(i_4);
                             SNK_KEEP(num_3); SNK_CHECK(49);
-                    SNK_REQUIRE(snakehead::not_none_or(num_3,
+                    SNK_REQUIRE(py::not_none_or(num_3,
                             "unsupported operand type(s) for *: 'NoneType' and 'int'"), 49);
                             SNK_KEEP(num_3);
-                    snakehead::Int snk_h_item_of_comp_49_66 = snakehead::not_none(num_3) * 1;
-                            SNK_DROP(num_3);
-                    if (!snk_h_seen_of_comp_49_66) {
-                        snk_h_min_of_comp_49_66 = snk_h_item_of_comp_49_66;
-                                SNK_KEEP(snk_h_min_of_comp_49_66);
-                        snk_h_seen_of_comp_49_66 = true;
-                    } else if (snk_h_item_of_comp_49_66 < snk_h_min_of_comp_49_66) {
-                        snk_h_min_of_comp_49_66 = snk_h_item_of_comp_49_66;
-                                SNK_KEEP(snk_h_min_of_comp_49_66);
+                    Int item_of_comp_3 = py::not_none(num_3) * 1;  SNK_DROP(num_3);
+                    if (!seen_of_comp_2) {
+                        min_of_comp = item_of_comp_3;  SNK_KEEP(min_of_comp);
+                        seen_of_comp_2 = true;
+                    } else if (item_of_comp_3 < min_of_comp) {
+                        min_of_comp = item_of_comp_3;  SNK_KEEP(min_of_comp);
                     }
                 }
                         SNK_GC();
             }
-            if (!snk_h_seen_of_comp_49_66) {
+            if (!seen_of_comp_2) {
                 // L49: min([num(i) * 1 for i in range(x, 4)]))
-                snakehead::Int tmp_2 = snakehead::list_min(snakehead::list<snakehead::Int>());
-                        SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
-                snk_h_min_of_comp_49_66 = tmp_2;  SNK_KEEP(snk_h_min_of_comp_49_66);
+                Int tmp_2 = py::list_min(list<Int>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
+                min_of_comp = tmp_2;  SNK_KEEP(min_of_comp);
             }
-            snakehead::print(snk_h_max_of_comp_49_26, snk_h_min_of_comp_49_66);
-                    SNK_KEEP(snk_h_max_of_comp_49_26, snk_h_min_of_comp_49_66); SNK_CHECK_GC(49);
+            py::print(max_of_comp, min_of_comp);
+                    SNK_KEEP(max_of_comp, min_of_comp); SNK_CHECK_GC(49);
         } else if (k == 4) {
             // L51: print("a" + text(x) + "b" + str(num(x)))
-            snakehead::Optional<snakehead::str> text_1 = ::snk::maybe_none_rewrites::text(x);
-                    SNK_KEEP(text_1); SNK_CHECK(51);
-            SNK_REQUIRE(snakehead::not_none_or(text_1,
+            Optional<str> text_1 = maybe_none_rewrites::text(x);  SNK_KEEP(text_1); SNK_CHECK(51);
+            SNK_REQUIRE(py::not_none_or(text_1,
                     "can only concatenate str (not \"NoneType\") to str"), 51);
                     SNK_KEEP(text_1); SNK_GC(); SNK_GC();
-            snakehead::str tmp_3 = snakehead::not_none(text_1);  SNK_KEEP(tmp_3); SNK_DROP(text_1);
-            snakehead::Optional<snakehead::Int> num_4 = ::snk::maybe_none_rewrites::num(x);
-                    SNK_KEEP(num_4); SNK_CHECK(51);
-            snakehead::str tmp_4 = snakehead::str(::snk::maybe_none_rewrites::union_text_(num_4));
+            str tmp_3 = py::not_none(text_1);  SNK_KEEP(tmp_3); SNK_DROP(text_1);
+            Optional<Int> num_4 = maybe_none_rewrites::num(x);  SNK_KEEP(num_4); SNK_CHECK(51);
+            str tmp_4 = str(maybe_none_rewrites::union_text_(num_4));
                     SNK_KEEP(tmp_4); SNK_DROP(num_4); SNK_CHECK_GC(51);
-            snakehead::print(snakehead::format("a", tmp_3, "b", tmp_4));
+            py::print(py::format("a", tmp_3, "b", tmp_4));
                     SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(51);
         } else if (k == 5) {
             // L53: print("<" + text(x))
-            snakehead::Optional<snakehead::str> text_2 = ::snk::maybe_none_rewrites::text(x);
-                    SNK_KEEP(text_2); SNK_CHECK(53);
-            SNK_REQUIRE(snakehead::not_none_or(text_2,
+            Optional<str> text_2 = maybe_none_rewrites::text(x);  SNK_KEEP(text_2); SNK_CHECK(53);
+            SNK_REQUIRE(py::not_none_or(text_2,
                     "can only concatenate str (not \"NoneType\") to str"), 53);
                     SNK_KEEP(text_2); SNK_GC(); SNK_GC();
-            snakehead::print("<" + snakehead::not_none(text_2));
-                    SNK_DROP(text_2); SNK_CHECK_GC(53);
+            py::print("<" + py::not_none(text_2));  SNK_DROP(text_2); SNK_CHECK_GC(53);
         } else if (k == 6) {
             // L55: print(sorted([text(i) + '.' for i in range(x, 3)]))
-            snakehead::list<snakehead::str> snk_h_comp_55_29;  SNK_KEEP(snk_h_comp_55_29);
-            snakehead::Int snk_h_v_i_55_29_from_1 = x;  SNK_KEEP(snk_h_v_i_55_29_from_1);
-            snakehead::Int snk_h_v_i_55_29_to_1 = snakehead::Int(3);
-                    SNK_KEEP(snk_h_v_i_55_29_to_1);
-            snakehead::RangeLoop<true> snk_h_v_i_55_29_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_v_i_55_29_from_1, snk_h_v_i_55_29_to_1, 1);
-                    SNK_KEEP(snk_h_v_i_55_29_range_1, snk_h_v_i_55_29_from_1, snk_h_v_i_55_29_to_1);
-                    SNK_GC();
+            list<str> comp;  SNK_KEEP(comp);
+            Int i_from_1_5 = x;  SNK_KEEP(i_from_1_5);
+            Int i_to_1_5 = Int(3);  SNK_KEEP(i_to_1_5);
+            py::RangeLoop<true> i_range_1_5 = py::RangeLoop<true>(i_from_1_5, i_to_1_5, 1);
+                    SNK_KEEP(i_range_1_5, i_from_1_5, i_to_1_5); SNK_GC();
             {
-                snakehead::Int snk_h_v_i_55_29;  SNK_KEEP(snk_h_v_i_55_29);
-                for (; snk_h_v_i_55_29_range_1.next(snk_h_v_i_55_29); ) {
-                            SNK_KEEP(snk_h_v_i_55_29); SNK_KEEP_MOVED(snk_h_v_i_55_29_range_1);
-                            SNK_GC_POLL(55);
+                Int i_5;  SNK_KEEP(i_5);
+                for (; i_range_1_5.next(i_5); ) {
+                            SNK_KEEP(i_5); SNK_KEEP_MOVED(i_range_1_5); SNK_GC_POLL(55);
                     // L55: text(i) + '.' for i in range(x, 3)]))
-                    snakehead::Optional<snakehead::str> text_3 =
-                            ::snk::maybe_none_rewrites::text(snk_h_v_i_55_29);
+                    Optional<str> text_3 = maybe_none_rewrites::text(i_5);
                             SNK_KEEP(text_3); SNK_CHECK(55);
-                    SNK_REQUIRE(snakehead::not_none_or(text_3,
+                    SNK_REQUIRE(py::not_none_or(text_3,
                             "unsupported operand type(s) for +: 'NoneType' and 'str'"), 55);
                             SNK_KEEP(text_3);
-                    snk_h_comp_55_29.append(snakehead::not_none(text_3) + ".");  SNK_DROP(text_3);
+                    comp.append(py::not_none(text_3) + ".");  SNK_DROP(text_3);
                 }
                         SNK_GC();
             }
-            snk_h_comp_55_29.sort(false);  SNK_GC();
-            snakehead::print(snk_h_comp_55_29);
-                    SNK_KEEP(snk_h_comp_55_29); SNK_DROP(snk_h_comp_55_29); SNK_CHECK_GC(55);
+            comp.sort(false);  SNK_GC();
+            py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(55);
         } else if (k == 7) {
             // L57: print(True and num(x) + 1 > 0)
-            snakehead::Optional<snakehead::Int> num_5 = ::snk::maybe_none_rewrites::num(x);
-                    SNK_KEEP(num_5); SNK_CHECK(57);
-            SNK_REQUIRE(snakehead::not_none_or(num_5,
+            Optional<Int> num_5 = maybe_none_rewrites::num(x);  SNK_KEEP(num_5); SNK_CHECK(57);
+            SNK_REQUIRE(py::not_none_or(num_5,
                     "unsupported operand type(s) for +: 'NoneType' and 'int'"), 57);
                     SNK_KEEP(num_5); SNK_GC();
-            snakehead::print(snakehead::not_none(num_5) + 1 > 0);  SNK_DROP(num_5); SNK_GC();
+            py::print(py::not_none(num_5) + 1 > 0);  SNK_DROP(num_5); SNK_GC();
         } else if (k == 8) {
             // L59: print(first(text(x), "z"), first(num(x), 9), first(ver(x), Ver(7)).n)
-            snakehead::Optional<snakehead::str> text_4 = ::snk::maybe_none_rewrites::text(x);
+            Optional<str> text_4 = maybe_none_rewrites::text(x);
                     SNK_KEEP(text_4); SNK_CHECK_GC(59);
-            snakehead::str snk_u = ::snk::maybe_none_rewrites::first<snakehead::str>(text_4, "z");
+            str snk_u = maybe_none_rewrites::first<str>(text_4, "z");
                     SNK_KEEP(snk_u); SNK_DROP(text_4);
-            snakehead::Optional<snakehead::Int> num_6 = ::snk::maybe_none_rewrites::num(x);
-                    SNK_CHECK(59);
-            snakehead::Int snk_u_1 = ::snk::maybe_none_rewrites::first<snakehead::Int>(num_6, 9);
-                    SNK_KEEP(snk_u_1);
-            Ver* ver_7 = ::snk::maybe_none_rewrites::ver(x);  SNK_KEEP(ver_7); SNK_CHECK(59);
-            snakehead::print(snk_u, snk_u_1,
-                    ::snk::maybe_none_rewrites::first<Ver*>(
-                    snakehead::nest_union<snakehead::Optional<Ver*>>(ver_7),
-                    snakehead::init(snakehead::make<Ver>(), 7))->n);
+            Optional<Int> num_6 = maybe_none_rewrites::num(x);  SNK_CHECK(59);
+            Int snk_u_1 = maybe_none_rewrites::first<Int>(num_6, 9);  SNK_KEEP(snk_u_1);
+            Ver* ver_7 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_7); SNK_CHECK(59);
+            py::print(snk_u, snk_u_1,
+                    maybe_none_rewrites::first<Ver*>(py::nest_union<Optional<Ver*>>(ver_7),
+                    py::init(py::make<Ver>(), 7))->n);
                     SNK_KEEP(snk_u, snk_u_1, ver_7); SNK_DROP(snk_u, ver_7); SNK_CHECK_GC(59);
         } else {
-            ::snk::re::Match<snakehead::str>* m =
-                    ::snk::re::match<snakehead::str>(
-                    std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                    std::in_place_index<1>, "(a)|(b)"},
-                    x > 0 ? snakehead::str("b") : snakehead::str("a"), 0);
-                    SNK_KEEP(m); SNK_CHECK_GC(61);
-            if (!(m != snakehead::none)) {
-                snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(62);
+            ::snk::re::Match<str>* m = ::snk::re::match<str>(
+                    std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "(a)|(b)"},
+                    x > 0 ? str("b") : str("a"), 0);  SNK_KEEP(m); SNK_CHECK_GC(61);
+            if (!(m != none)) {
+                py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(62);
             }
             // L63: print(m.group(2) == "b", [g or "-" for g in m.groups()])
-            snakehead::Optional<snakehead::str> group_1 =
-                    m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                    2});  SNK_CHECK(63);
-            bool snk_u_2 = group_1 == snakehead::Optional<snakehead::str>{snakehead::some, "b"};
-            snakehead::list<snakehead::str> snk_h_comp_63_41;  SNK_KEEP(snk_h_comp_63_41);
+            Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
+                    SNK_CHECK(63);
+            bool snk_u_2 = group_1 == Optional<str>{py::some, "b"};
+            list<str> comp_2;  SNK_KEEP(comp_2);
             // L63: [g or "-" for g in m.groups()])
-            snakehead::list<snakehead::Optional<snakehead::str>> groups_1 =
-                    m->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
+            list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
                     SNK_KEEP(groups_1); SNK_DROP(m); SNK_CHECK(63);
-            for (snakehead::Optional<snakehead::str> snk_h_v_g_63_41 : groups_1) {
-                        SNK_KEEP(snk_h_v_g_63_41); SNK_GC_POLL(63);
-                snk_h_comp_63_41.append(snakehead::truthy(snk_h_v_g_63_41) ? *snk_h_v_g_63_41
-                        : "-");  SNK_KEEP(snk_h_v_g_63_41);
+            for (Optional<str> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(63);
+                comp_2.append(py::truthy(g) ? *g : "-");  SNK_KEEP(g);
             }
                     SNK_DROP(groups_1);
-            snakehead::print(snk_u_2, snk_h_comp_63_41);
-                    SNK_KEEP(snk_h_comp_63_41); SNK_DROP(snk_h_comp_63_41); SNK_CHECK_GC(63);
+            py::print(snk_u_2, comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(63);
         }
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::TypeError, snakehead::AttributeError), e) {
-        snakehead::print(k, x, k > 1 ? "TypeError" : "error");  SNK_KEEP(k, x); SNK_CHECK_GC(65);
+    } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
+        py::print(k, x, k > 1 ? "TypeError" : "error");  SNK_KEEP(k, x); SNK_CHECK_GC(65);
     } SNK_END_TRY
 }
 
 // maybe_none_rewrites.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_26, (snakehead::Int) x_item_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) x_item_1);
 
     ::snk::re::snk_h_init();  SNK_GC();
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 10; ) {  SNK_GC_POLL(72);
 
-        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 10, 1);
+        const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 10, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
-            ::snk::maybe_none_rewrites::k = k_i_1;
+            maybe_none_rewrites::k = k_i_1;
 
-            ::snk::maybe_none_rewrites::snk_h_set_k = true;
+            maybe_none_rewrites::snk_h_set_k = true;
             {
-                auto&& snk_held_26 = snakehead::list<snakehead::Int>{1, -1};  SNK_KEEP(snk_held_26);
-                for (snakehead::Int x_item_1 : snk_held_26) {  SNK_KEEP(x_item_1); SNK_GC();
-                    ::snk::maybe_none_rewrites::x = x_item_1;  SNK_POLL(73);
-                    ::snk::maybe_none_rewrites::snk_h_set_x = true;
+                auto&& held = list<Int>{1, -1};  SNK_KEEP(held);
+                for (Int x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+                    maybe_none_rewrites::x = x_item_1;  SNK_POLL(73);
+                    maybe_none_rewrites::snk_h_set_x = true;
                     // L74: tried(k, x)
-                    snakehead::Int k_1 = ::snk::maybe_none_rewrites::k;
-                    snakehead::Int x_1 = ::snk::maybe_none_rewrites::x;
-                    ::snk::maybe_none_rewrites::tried(k_1, x_1);  SNK_CHECK(74);
+                    Int k_1 = maybe_none_rewrites::k;
+                    Int x_1 = maybe_none_rewrites::x;
+                    maybe_none_rewrites::tried(k_1, x_1);  SNK_CHECK(74);
                 }
             }
         }
@@ -485,19 +412,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -506,14 +433,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::maybe_none_rewrites::snk_h_init();  SNK_CHECK(6);
+    maybe_none_rewrites::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Ver::trace_fields(snakehead::Tracer& t) const
+void Ver::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Ver, "Ver", "__main__");

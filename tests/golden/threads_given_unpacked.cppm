@@ -17,13 +17,18 @@ export module threads_given_unpacked;
 import snakehead;
 import threading;
 
+namespace snk::threads_given_unpacked {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+}  // namespace snk::threads_given_unpacked
+
 export namespace snk::threads_given_unpacked {
 
-inline constexpr const char* snk_file_ = "threads_given_unpacked.py";
-
-inline snakehead::list<snakehead::str> SEEN = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> MINE = snakehead::list<snakehead::str>::of_object(nullptr);
-inline std::pair<snakehead::Int, snakehead::fn<void()>> PAIR{};
+inline list<str> SEEN = list<str>::of_object(nullptr);
+inline list<str> MINE = list<str>::of_object(nullptr);
+inline std::pair<Int, fn<void()>> PAIR{};
 inline ::snk::threading::Thread* t{};
 
 // L11: def touch() -> None:
@@ -33,20 +38,20 @@ SNK_SMALL void touch();
 SNK_SMALL void other();
 
 // L19: def second(pair: tuple[int, Callable[[], None]]) -> None:
-void second(std::pair<snakehead::Int, snakehead::fn<void()>> pair);
+void second(std::pair<Int, fn<void()>> pair);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SEEN);
-    snakehead::trace(snk_h_tracer, PAIR);
+    py::trace(tracer, SEEN);
+    py::trace(tracer, PAIR);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MINE);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, MINE);
+    py::trace(tracer, t);
 }
 
 // threads_given_unpacked.py's top, which the initialisation runs.

@@ -23,207 +23,193 @@ import snakehead;
 
 namespace snk::dataclass_init_false_unset {
 
+using py::Any, py::AttributeError, py::dict;
+
+constexpr const char* snk_file_ = "dataclass_init_false_unset.py";
+
 // (the class defaults an object of this class reads where it has not set the field)
 Temp::Temp()
 {
     this->Temp::label = "t";
-    snakehead::give_default(this->Temp::fields_set_, 0, 1);
+    py::give_default(this->Temp::fields_set_, 0, 1);
     this->Temp::count = 0;
-    snakehead::give_default(this->Temp::fields_set_, 1, 1);
+    py::give_default(this->Temp::fields_set_, 1, 1);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Temp::repr_() const
+str Temp::repr_() const
 {
-    if (!snakehead::require_readable(this, &Temp::fields_set_, 0, 1, "label"))
-        return snakehead::str();
-    if (!snakehead::require_readable(this, &Temp::fields_set_, 1, 1, "count"))
-        return snakehead::str();
-    if (!snakehead::require_set(this, &Temp::fields_set_, 2, "tags"))
-        return snakehead::str();
-    return snakehead::format("Temp(celsius=", celsius, ", label=", snakehead::repr(label),
-            ", count=", count, ", tags=", tags, ")");
+    if (!py::require_readable(this, &Temp::fields_set_, 0, 1, "label"))
+        return str();
+    if (!py::require_readable(this, &Temp::fields_set_, 1, 1, "count"))
+        return str();
+    if (!py::require_set(this, &Temp::fields_set_, 2, "tags"))
+        return str();
+    return py::format("Temp(celsius=", celsius, ", label=", py::repr(label), ", count=", count,
+            ", tags=", tags, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Temp::eq_(const Temp* snk_h_other) const
+bool Temp::eq_(const Temp* other) const
 {
-    return this == snk_h_other || celsius == snk_h_other->celsius &&
-            (snakehead::require_readable(this, &Temp::fields_set_, 0, 1, "label") &&
-            snakehead::require_readable(snk_h_other, &Temp::fields_set_, 0, 1, "label") &&
-            label == snk_h_other->label) &&
-            (snakehead::require_readable(this, &Temp::fields_set_, 1, 1, "count") &&
-            snakehead::require_readable(snk_h_other, &Temp::fields_set_, 1, 1, "count") &&
-            count == snk_h_other->count) &&
-            (snakehead::require_set(this, &Temp::fields_set_, 2, "tags") &&
-            snakehead::require_set(snk_h_other, &Temp::fields_set_, 2, "tags") &&
-            snakehead::py_eq(tags, snk_h_other->tags));
+    return this == other || celsius == other->celsius &&
+            (py::require_readable(this, &Temp::fields_set_, 0, 1, "label") &&
+            py::require_readable(other, &Temp::fields_set_, 0, 1, "label") &&
+            label == other->label) &&
+            (py::require_readable(this, &Temp::fields_set_, 1, 1, "count") &&
+            py::require_readable(other, &Temp::fields_set_, 1, 1, "count") &&
+            count == other->count) && (py::require_set(this, &Temp::fields_set_, 2, "tags") &&
+            py::require_set(other, &Temp::fields_set_, 2, "tags") && py::py_eq(tags, other->tags));
 }
 
 // L16: def __init__(self, celsius: float) -> None:
 SNK_SMALL void Temp::init_(double celsius)
 {
-    snakehead::stamp_field(this->celsius, this->fields_order_, 0) = celsius;
+    py::stamp_field(this->celsius, this->fields_order_, 0) = celsius;
 }
 
 // L19: def describe(self) -> str:
-SNK_SMALL snakehead::str Temp::describe()
+SNK_SMALL str Temp::describe()
 {
-    SNK_DEF("describe", 19, snakehead::str);
+    SNK_DEF("describe", 19, str);
 
     // L20: return "temp " + str(self.celsius) + " " + self.label
-    double tmp_1 = celsius;
-    SNK_REQUIRE(snakehead::field_readable_ok(this, &Temp::fields_set_, 0, 1, "label"), 20);
+    double tmp_1 = this->celsius;
+    SNK_REQUIRE(py::field_readable_ok(this, &Temp::fields_set_, 0, 1, "label"), 20);
             SNK_ROOTS(this);
-    return snakehead::format("temp ", tmp_1, " ",
-            snakehead::get_field_d(this, &Temp::label, &Temp::fields_set_, 0, 1, "label"));
+    return py::format("temp ", tmp_1, " ",
+            py::get_field_d(this, &Temp::label, &Temp::fields_set_, 0, 1, "label"));
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::stack<Temp>) temp_obj, (snakehead::stack<Temp>) temp_obj_1, (Temp*) t,
-            (snakehead::str) snk_u_1, (snakehead::Int) snk_u_2, (snakehead::str) describe_1,
-            (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::list<snakehead::str>) keys, (snakehead::str) k, (snakehead::Any) val,
-            (snakehead::dict<snakehead::str, snakehead::Any>) tmp_4,
-            (snakehead::shadow::ErasedWide) snk_held_1,
-            (std::pair<snakehead::str, snakehead::Any>) snk_h_item35_8,
-            (snakehead::list<snakehead::str>) keys2,
-            (snakehead::dict<snakehead::str, snakehead::Any>) tmp_5,
-            (snakehead::shadow::ErasedWide) snk_held_2,
-            (std::pair<snakehead::str, snakehead::Any>) snk_h_item40_8,
-            (snakehead::list<snakehead::str>) snk_u_3, (snakehead::str) tmp_6, (Temp*) v, (Temp*) u,
-            (snakehead::str) tmp_7, (snakehead::str) tmp_8);
+    SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1, (Temp*) t, (str) snk_u_1,
+            (Int) snk_u_2, (str) describe_1, (str) tmp_1, (str) tmp_2, (str) tmp_3,
+            (list<str>) keys, (str) k, (Any) val, (dict<str, Any>) tmp_4,
+            (py::shadow::ErasedWide) held, (std::pair<str, Any>) item35_8, (list<str>) keys2,
+            (dict<str, Any>) tmp_5, (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item40_8,
+            (list<str>) snk_u_3, (str) tmp_6, (Temp*) v, (Temp*) u, (str) tmp_7, (str) tmp_8);
 
-    snakehead::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
-    snakehead::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
-    Temp* t = snakehead::init(snakehead::make<Temp>(), 20.0);  SNK_KEEP(t);
+    py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
+    py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
+    Temp* t = py::init(py::make<Temp>(), 20.0);  SNK_KEEP(t);
     // L25: print(t.celsius, t.label, t.count, t.describe())
     double snk_u = t->celsius;
-    SNK_REQUIRE(snakehead::field_readable_ok(t, &Temp::fields_set_, 0, 1, "label"), 25);
-    snakehead::str snk_u_1 = snakehead::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1,
-            "label");  SNK_KEEP(snk_u_1);
-    SNK_REQUIRE(snakehead::field_readable_ok(t, &Temp::fields_set_, 1, 1, "count"), 25);
-    snakehead::Int snk_u_2 = snakehead::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1,
-            "count");  SNK_KEEP(snk_u_2);
-    snakehead::str describe_1 = t->describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(25);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, describe_1);
+    SNK_REQUIRE(py::field_readable_ok(t, &Temp::fields_set_, 0, 1, "label"), 25);
+    str snk_u_1 = py::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1, "label");
+            SNK_KEEP(snk_u_1);
+    SNK_REQUIRE(py::field_readable_ok(t, &Temp::fields_set_, 1, 1, "count"), 25);
+    Int snk_u_2 = py::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1, "count");
+            SNK_KEEP(snk_u_2);
+    str describe_1 = t->describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(25);
+    py::print(snk_u, snk_u_1, snk_u_2, describe_1);
             SNK_KEEP(describe_1, snk_u_1, snk_u_2); SNK_DROP(describe_1, snk_u_1); SNK_CHECK_GC(25);
     SNK_TRY {
         // L27: print(t.tags)
-        SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 27);
-        snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"));
-                SNK_CHECK_GC(27);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        SNK_REQUIRE(py::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 27);
+        py::print(py::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"));  SNK_CHECK_GC(27);
+    } SNK_EXCEPT(AttributeError, e) {
         // L29: print("read:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        snakehead::print("read:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        py::print("read:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
     } SNK_END_TRY
     SNK_TRY {
         // L31: print(repr(t))
-        snakehead::str tmp_2 = snakehead::str(repr_text(t));  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(31);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(31);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        str tmp_2 = str(repr_text(t));  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(31);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(31);
+    } SNK_EXCEPT(AttributeError, e) {
         // L33: print("repr:", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
-        snakehead::print("repr:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
+        py::print("repr:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
     } SNK_END_TRY
-    snakehead::list<snakehead::str> keys;  SNK_KEEP(keys);
-    snakehead::str k;  SNK_KEEP(k);
-    snakehead::Any val;  SNK_KEEP(val);
+    list<str> keys;  SNK_KEEP(keys);
+    str k;  SNK_KEEP(k);
+    Any val;  SNK_KEEP(val);
     // L35: for k, val in vars(t).items():
     //          keys.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::reflect::vars(t);
-            SNK_KEEP(tmp_4, t); SNK_CHECK_GC(35);
+    dict<str, Any> tmp_4 = py::reflect::vars(t);  SNK_KEEP(tmp_4, t); SNK_CHECK_GC(35);
     {
-        auto&& snk_held_1 = tmp_4.items();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item35_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item35_8); SNK_GC_POLL(35);
+        auto&& held = tmp_4.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Any> item35_8 : held) {  SNK_KEEP(item35_8); SNK_GC_POLL(35);
             // L35: for k, val in vars(t).items():
-            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item35_8;
+            std::pair<str, Any> values_1 = item35_8;
             k = values_1.first;  SNK_KEEP(k);
             val = values_1.second;  SNK_KEEP(val);
             keys.append(k);
         }
     }
-    snakehead::print(keys);  SNK_KEEP(keys); SNK_DROP(keys); SNK_CHECK_GC(37);
-    snakehead::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(t, "z");
-    snakehead::list<snakehead::str> keys2;  SNK_KEEP(keys2);
+    py::print(keys);  SNK_KEEP(keys); SNK_DROP(keys); SNK_CHECK_GC(37);
+    py::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
+            py::stored<str>(t, "z");
+    list<str> keys2;  SNK_KEEP(keys2);
     // L40: for k, val in vars(t).items():
     //          keys2.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_5 = snakehead::reflect::vars(t);
-            SNK_KEEP(tmp_5, t); SNK_CHECK_GC(40);
+    dict<str, Any> tmp_5 = py::reflect::vars(t);  SNK_KEEP(tmp_5, t); SNK_CHECK_GC(40);
     {
-        auto&& snk_held_2 = tmp_5.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item40_8 : snk_held_2) {
-                    SNK_KEEP(snk_h_item40_8); SNK_GC_POLL(40);
+        auto&& held_2 = tmp_5.items();  SNK_KEEP(held_2); SNK_GC();
+        for (std::pair<str, Any> item40_8 : held_2) {  SNK_KEEP(item40_8); SNK_GC_POLL(40);
             // L40: for k, val in vars(t).items():
-            std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item40_8;
+            std::pair<str, Any> values_2 = item40_8;
             k = values_2.first;  SNK_KEEP(k);
             val = values_2.second;  SNK_KEEP(val);
             keys2.append(k);
         }
     }
             SNK_DROP(k, val);
-    snakehead::print(keys2);  SNK_KEEP(keys2); SNK_DROP(keys2); SNK_CHECK_GC(42);
-    snakehead::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
-            snakehead::stored<snakehead::list<snakehead::str>>(t,
-            snakehead::list<snakehead::str>{"a", "b"});
+    py::print(keys2);  SNK_KEEP(keys2); SNK_DROP(keys2); SNK_CHECK_GC(42);
+    py::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
+            py::stored<list<str>>(t, list<str>{"a", "b"});
     // L44: print(t.tags, repr(t))
-    SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 44);
-    snakehead::list<snakehead::str> snk_u_3 =
-            snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags");  SNK_KEEP(snk_u_3);
-    snakehead::str tmp_6 = snakehead::str(repr_text(t));  SNK_KEEP(tmp_6, t); SNK_CHECK_GC(44);
-    snakehead::print(snk_u_3, tmp_6);
+    SNK_REQUIRE(py::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 44);
+    list<str> snk_u_3 = py::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags");
+            SNK_KEEP(snk_u_3);
+    str tmp_6 = str(repr_text(t));  SNK_KEEP(tmp_6, t); SNK_CHECK_GC(44);
+    py::print(snk_u_3, tmp_6);
             SNK_KEEP(snk_u_3, tmp_6); SNK_DROP(snk_u_3, tmp_6); SNK_CHECK_GC(44);
-    Temp* v = snakehead::init(temp_obj.make(), 20.0);  SNK_KEEP(v); SNK_GC();
-    snakehead::set_field(v, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(v, "z");
-    snakehead::set_field(v, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
-            snakehead::stored<snakehead::list<snakehead::str>>(v,
-            snakehead::list<snakehead::str>{"a", "b"});
+    Temp* v = py::init(temp_obj.make(), 20.0);  SNK_KEEP(v); SNK_GC();
+    py::set_field(v, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
+            py::stored<str>(v, "z");
+    py::set_field(v, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
+            py::stored<list<str>>(v, list<str>{"a", "b"});
     // L48: print(t == v)
     bool eq_1 = t->eq_(v);  SNK_KEEP(v); SNK_DROP(v); SNK_CHECK(48);
-    snakehead::print(eq_1);  SNK_GC();
-    Temp* u = snakehead::init(temp_obj_1.make(), 1.0);  SNK_KEEP(u); SNK_GC();
+    py::print(eq_1);  SNK_GC();
+    Temp* u = py::init(temp_obj_1.make(), 1.0);  SNK_KEEP(u); SNK_GC();
     SNK_TRY {
         // L51: print(u == t)
         bool eq_2 = u->eq_(t);  SNK_KEEP(t); SNK_CHECK(51);
-        snakehead::print(eq_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        py::print(eq_2);  SNK_GC();
+    } SNK_EXCEPT(AttributeError, e) {
         // L53: print("eq:", e)
-        snakehead::str tmp_7 = snakehead::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(53);
-        snakehead::print("eq:", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(53);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(53);
+        py::print("eq:", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(53);
     } SNK_END_TRY
-    snakehead::set_field(u, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(u, "z");
-    snakehead::set_field(u, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
-            snakehead::stored<snakehead::list<snakehead::str>>(u,
-            snakehead::list<snakehead::str>{"a", "b"});
+    py::set_field(u, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
+            py::stored<str>(u, "z");
+    py::set_field(u, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
+            py::stored<list<str>>(u, list<str>{"a", "b"});
     // L56: print(u == t, repr(u))
     bool eq_3 = u->eq_(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK(56);
-    snakehead::str tmp_8 = snakehead::str(repr_text(u));
-            SNK_KEEP(tmp_8, u); SNK_DROP(u); SNK_CHECK_GC(56);
-    snakehead::print(eq_3, tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(56);
+    str tmp_8 = str(repr_text(u));  SNK_KEEP(tmp_8, u); SNK_DROP(u); SNK_CHECK_GC(56);
+    py::print(eq_3, tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Temp::trace_fields(snakehead::Tracer& t) const
+void Temp::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->celsius);
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->tags);
+    py::trace(t, this->celsius);
+    py::trace(t, this->label);
+    py::trace(t, this->count);
+    py::trace(t, this->tags);
 }
 
-const snakehead::GcType Temp::gc_type{sizeof(Temp), &snakehead::trace_object<Temp>, nullptr, false,
-        0, &Temp::descriptor};
-const snakehead::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
-        snakehead::type_id("__main__", "Temp"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Temp>, 0, nullptr, &Temp_table_};
+const py::GcType Temp::gc_type{sizeof(Temp), &py::trace_object<Temp>, nullptr, false, 0,
+        &Temp::descriptor};
+const py::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
+        py::type_id("__main__", "Temp"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Temp>, 0, nullptr, &Temp_table_};
 
 }  // namespace snk::dataclass_init_false_unset

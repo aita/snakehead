@@ -32,7 +32,11 @@ import traceback;
 
 namespace snk::concurrent::futures::_base {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
+        py::Optional, py::RuntimeError, py::TimeoutError, py::ValueError, py::list, py::none,
+        py::set, py::str;
+using py::operator*;
 
 }  // namespace snk::concurrent::futures::_base
 
@@ -56,14 +60,9 @@ template <class T> struct DoneAndNotDoneFutures;
 
 namespace snk::concurrent::futures::_base {
 
-template <class T> snakehead::list<Future<T>*> _install(snakehead::list<Future<T>*> fs,
-        Waiter_<T>* waiter);
-template <class T> void _remove(snakehead::list<Future<T>*> fs, Waiter_<T>* waiter);
-template <class T> snakehead::list<Future<T>*> _distinct(snakehead::Iterator<Future<T>*>* fs);
-
-}  // namespace snk::concurrent::futures::_base
-
-namespace snk::concurrent::futures::_base {
+template <class T> list<Future<T>*> _install(list<Future<T>*> fs, Waiter_<T>* waiter);
+template <class T> void _remove(list<Future<T>*> fs, Waiter_<T>* waiter);
+template <class T> list<Future<T>*> _distinct(Iterator<Future<T>*>* fs);
 
 constexpr std::int64_t PENDING_ = 0;
 constexpr std::int64_t RUNNING_ = 1;
@@ -77,29 +76,29 @@ export namespace snk::concurrent::futures::_base {
 
 // L33: class Error(Exception):
 // Base class for all future-related exceptions.
-struct Error : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Error : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L37: class CancelledError(Error):
 // The Future was cancelled.
 struct CancelledError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: class InvalidStateError(Error):
 // The operation is not allowed in this state.
 struct InvalidStateError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::concurrent::futures::_base
@@ -109,41 +108,41 @@ namespace snk::concurrent::futures::_base {
 // L51: class _Waiter[T]:
 // What wait() and as_completed() block on: told of each future as it ends.
 template <class T>
-struct Waiter_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::threading::Event> event{};
-    snakehead::member<::snk::threading::Lock> lock{};
-    snakehead::list<Future<T>*> finished{};
-    snakehead::Int awaited{};
+struct Waiter_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::threading::Event> event{};
+    py::member<::snk::threading::Lock> lock{};
+    list<Future<T>*> finished{};
+    Int awaited{};
     bool first{};
     bool stop_on_exception{};
 
-    void init_(snakehead::Int awaited, bool first, bool stop_on_exception);
+    void init_(Int awaited, bool first, bool stop_on_exception);
 
     void add(Future<T>* future, bool raised);
 
     void count(bool raised);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Waiter_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Waiter_<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->event);
-    snakehead::trace(t, this->lock);
-    snakehead::trace(t, this->finished);
-    snakehead::trace(t, this->awaited);
-    snakehead::trace(t, this->first);
-    snakehead::trace(t, this->stop_on_exception);
+    py::trace(t, this->event);
+    py::trace(t, this->lock);
+    py::trace(t, this->finished);
+    py::trace(t, this->awaited);
+    py::trace(t, this->first);
+    py::trace(t, this->stop_on_exception);
 }
 
-template <class T> const snakehead::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
-        &snakehead::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
-template <class T> const snakehead::Descriptor Waiter_<T>::descriptor{
-        "concurrent.futures._base._Waiter", nullptr, &Waiter_<T>::gc_type,
-        "concurrent.futures._base", snakehead::type_id("concurrent.futures._base", "_Waiter"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Waiter_<T>>};
+template <class T> const py::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
+        &py::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
+template <class T> const py::Descriptor Waiter_<T>::descriptor{"concurrent.futures._base._Waiter",
+        nullptr, &Waiter_<T>::gc_type, "concurrent.futures._base",
+        py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class, 0,
+        py::object_offset_of<Waiter_<T>>};
 
 }  // namespace snk::concurrent::futures::_base
 
@@ -152,23 +151,23 @@ export namespace snk::concurrent::futures::_base {
 // L73: class Future[T]:
 // Represents the result of an asynchronous computation.
 template <class T>
-struct Future : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::threading::Condition> _condition{};
-    snakehead::Int _state{};
-    snakehead::list<T> _result{};
-    snakehead::BaseException* _exception{};
-    snakehead::list<Waiter_<T>*> _waiters{};
-    snakehead::list<snakehead::fn<snakehead::Any(Future<T>*)>> _done_callbacks{};
+struct Future : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::threading::Condition> _condition{};
+    Int _state{};
+    list<T> _result{};
+    BaseException* _exception{};
+    list<Waiter_<T>*> _waiters{};
+    list<py::fn<Any(Future<T>*)>> _done_callbacks{};
 
     void init_();
 
-    void _call_back(snakehead::fn<snakehead::Any(Future<T>*)> fn);
+    void _call_back(py::fn<Any(Future<T>*)> fn);
 
     void _invoke_callbacks();
 
-    snakehead::str repr_();
+    str repr_();
 
     bool cancel();
 
@@ -178,14 +177,13 @@ struct Future : snakehead::Object {
 
     bool done();
 
-    void add_done_callback(snakehead::fn<snakehead::Any(Future<T>*)> fn);
+    void add_done_callback(py::fn<Any(Future<T>*)> fn);
 
-    void _wait(snakehead::Optional<double> timeout);
+    void _wait(Optional<double> timeout);
 
-    T result(snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    T result(Optional<double> timeout = Optional<double>{py::nothing});
 
-    snakehead::BaseException* exception(
-            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    BaseException* exception(Optional<double> timeout = Optional<double>{py::nothing});
 
     bool set_running_or_notify_cancel();
 
@@ -193,30 +191,29 @@ struct Future : snakehead::Object {
 
     void set_result(T result);
 
-    void set_exception(snakehead::BaseException* exception);
+    void set_exception(BaseException* exception);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Future<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Future<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_condition);
-    snakehead::trace(t, this->_state);
-    snakehead::trace(t, this->_result);
-    snakehead::trace(t, this->_exception);
-    snakehead::trace(t, this->_waiters);
-    snakehead::trace(t, this->_done_callbacks);
+    py::trace(t, this->_condition);
+    py::trace(t, this->_state);
+    py::trace(t, this->_result);
+    py::trace(t, this->_exception);
+    py::trace(t, this->_waiters);
+    py::trace(t, this->_done_callbacks);
 }
 
-template <class T> const snakehead::GcType Future<T>::gc_type{sizeof(Future<T>),
-        &snakehead::trace_object<Future<T>>, nullptr, false, 0, &Future<T>::descriptor};
-template <class T> const snakehead::Descriptor Future<T>::descriptor{
-        "concurrent.futures._base.Future", nullptr, &Future<T>::gc_type, "concurrent.futures._base",
-        snakehead::type_id("concurrent.futures._base", "Future"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Future<T>>};
+template <class T> const py::GcType Future<T>::gc_type{sizeof(Future<T>),
+        &py::trace_object<Future<T>>, nullptr, false, 0, &Future<T>::descriptor};
+template <class T> const py::Descriptor Future<T>::descriptor{"concurrent.futures._base.Future",
+        nullptr, &Future<T>::gc_type, "concurrent.futures._base",
+        py::type_id("concurrent.futures._base", "Future"), py::Kind::Class, 0,
+        py::object_offset_of<Future<T>>};
 template <class T> inline std::uint64_t hash_key(Future<T>* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Future<T>* a, Future<T>* b) { return a == b; }
 
 // L337: class DoneAndNotDoneFutures[T]:
@@ -224,44 +221,42 @@ template <class T> inline bool key_equal(Future<T>* a, Future<T>* b) { return a 
 //         unpacked and
 // indexed as that is.)
 template <class T>
-struct DoneAndNotDoneFutures : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::set<Future<T>*> done{};
-    snakehead::set<Future<T>*> not_done{};
+struct DoneAndNotDoneFutures : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    set<Future<T>*> done{};
+    set<Future<T>*> not_done{};
 
-    void init_(snakehead::set<Future<T>*> done, snakehead::set<Future<T>*> not_done);
+    void init_(set<Future<T>*> done, set<Future<T>*> not_done);
 
-    std::pair<snakehead::set<Future<T>*>, snakehead::set<Future<T>*>> _pair();
+    std::pair<set<Future<T>*>, set<Future<T>*>> _pair();
 
-    snakehead::Iterator<snakehead::set<Future<T>*>>* snk_u_ZuZuiter_Zu();
+    Iterator<set<Future<T>*>>* snk_u_ZuZuiter_Zu();
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::set<Future<T>*> snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    set<Future<T>*> snk_u_ZuZugetitem_Zu(Int i);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void DoneAndNotDoneFutures<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void DoneAndNotDoneFutures<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->done);
-    snakehead::trace(t, this->not_done);
+    py::trace(t, this->done);
+    py::trace(t, this->not_done);
 }
 
-template <class T> const snakehead::GcType DoneAndNotDoneFutures<T>::gc_type{
-        sizeof(DoneAndNotDoneFutures<T>), &snakehead::trace_object<DoneAndNotDoneFutures<T>>,
-        nullptr, false, 0, &DoneAndNotDoneFutures<T>::descriptor};
-template <class T> const snakehead::Descriptor DoneAndNotDoneFutures<T>::descriptor{
+template <class T> const py::GcType DoneAndNotDoneFutures<T>::gc_type{
+        sizeof(DoneAndNotDoneFutures<T>), &py::trace_object<DoneAndNotDoneFutures<T>>, nullptr,
+        false, 0, &DoneAndNotDoneFutures<T>::descriptor};
+template <class T> const py::Descriptor DoneAndNotDoneFutures<T>::descriptor{
         "concurrent.futures._base.DoneAndNotDoneFutures", nullptr,
         &DoneAndNotDoneFutures<T>::gc_type, "concurrent.futures._base",
-        snakehead::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<DoneAndNotDoneFutures<T>>};
+        py::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"), py::Kind::Class, 0,
+        py::object_offset_of<DoneAndNotDoneFutures<T>>};
 
-inline std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str> NAMES_{};
-inline std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str> SHOWN_{};
+inline std::tuple<str, str, str, str, str> NAMES_{};
+inline std::tuple<str, str, str, str, str> SHOWN_{};
 
 // L293: def as_completed[T](fs: Iterable[Future[T]], timeout: float | None = None) ->
 //         Iterator[Future[T]]:
@@ -283,39 +278,38 @@ inline std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str
 // before the given timeout.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct as_completed final
-        : snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct as_completed final : Generator<Future<T>*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::Iterator<Future<T>*>* fs = nullptr;
-    snakehead::Optional<double> timeout;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<Future<T>*, py::NoneType, py::NoneType>::state;
+    using py::Generator<Future<T>*, py::NoneType, py::NoneType>::sent;
+    using py::Generator<Future<T>*, py::NoneType, py::NoneType>::returned;
+    Iterator<Future<T>*>* fs = nullptr;
+    Optional<double> timeout;
     double end_time;
-    snakehead::list<Future<T>*> futures;
-    snakehead::Int pending;
+    list<Future<T>*> futures;
+    Int pending;
     Waiter_<T>* waiter = nullptr;
     Future<T>* f = nullptr;
-    snakehead::Optional<double> wait_timeout;
-    snakehead::list<Future<T>*> finished;
-    snakehead::list<Future<T>*> _distinct_1;
-    snakehead::list<Future<T>*> _install_1;
-    snakehead::list<Future<T>*> f_seq_1;
-    snakehead::iterator_of<snakehead::list<Future<T>*>> f_it_1;
-    snakehead::str value_1;
-    snakehead::list<Future<T>*> f_seq_2;
-    snakehead::iterator_of<snakehead::list<Future<T>*>> f_it_2;
+    Optional<double> wait_timeout;
+    list<Future<T>*> finished;
+    list<Future<T>*> _distinct_1;
+    list<Future<T>*> _install_1;
+    list<Future<T>*> f_seq_1;
+    py::iterator_of<list<Future<T>*>> f_it_1;
+    str value_1;
+    list<Future<T>*> f_seq_2;
+    py::iterator_of<list<Future<T>*>> f_it_2;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    as_completed(snakehead::Iterator<Future<T>*>* fs,
-            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
+    as_completed(Iterator<Future<T>*>* fs,
+            Optional<double> timeout = Optional<double>{py::nothing});
 
     // L315: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Future<T>*& out);
@@ -333,11 +327,10 @@ struct as_completed final
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> as_completed<T>::as_completed(snakehead::Iterator<Future<T>*>* fs,
-        snakehead::Optional<double> timeout)
+template <class T> as_completed<T>::as_completed(Iterator<Future<T>*>* fs, Optional<double> timeout)
     : fs(fs),
       timeout(timeout)
 {
@@ -351,8 +344,8 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
         // L316: for f in _install(futures, waiter):
         //           pending -= 1
         //           yield f
-        _install_1 = ::snk::concurrent::futures::_base::_install<T>(futures, waiter);
-        if (snakehead::raised()) {
+        _install_1 = _base::_install<T>(futures, waiter);
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -367,45 +360,42 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
         while (pending > 0) {
-            wait_timeout = snakehead::Optional<double>{snakehead::nothing};
-            if (timeout != snakehead::none) {
-                wait_timeout = snakehead::Optional<double>{snakehead::some,
-                        end_time - snakehead::time::perf_counter()};
+            wait_timeout = Optional<double>{py::nothing};
+            if (timeout != none) {
+                wait_timeout = Optional<double>{py::some, end_time - py::time::perf_counter()};
                 if (*wait_timeout < 0) {
                     // L324: raise TimeoutError(f"{pending} (of {len(futures)}) futures unfinished")
-                    value_1 = snakehead::format(pending, " (of ", snakehead::len(futures),
+                    value_1 = py::format(pending, " (of ", py::len(futures),
                             ") futures unfinished");
-                    if (snakehead::raised()) {
+                    if (py::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    snakehead::raise(snakehead::exception_with<snakehead::TimeoutError>(
-                            snakehead::box(value_1)));
+                    py::raise(py::exception_with<TimeoutError>(py::box(value_1)));
                     tstate_1 = 0;
                     return false;
                 }
             }
-            snakehead::load(waiter->event)->wait(wait_timeout);
-            if (snakehead::raised()) {
+            py::load(waiter->event)->wait(wait_timeout);
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::with_(snakehead::load(waiter->lock), [&](bool) {
-                finished = snakehead::load(waiter->finished);
-                snakehead::store(waiter, waiter->finished,
-                        snakehead::stored<snakehead::list<Future<T>*>>(waiter,
-                        snakehead::list<Future<T>*>()));
-                snakehead::load(waiter->event)->clear();
-                if (snakehead::raised())
+            py::with_(py::load(waiter->lock), [&](bool) {
+                finished = py::load(waiter->finished);
+                py::store(waiter, waiter->finished,
+                        py::stored<list<Future<T>*>>(waiter, list<Future<T>*>()));
+                py::load(waiter->event)->clear();
+                if (py::raised())
                     return;
             });
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -420,7 +410,7 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
                 tstate_1 = 2;
                 return true;
             case 2:;
-                if (snakehead::raised()) {
+                if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
@@ -434,32 +424,32 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool as_completed<T>::snk_h_step(Future<T>*& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        end_time = timeout == snakehead::none ? 0.0 : *timeout + snakehead::time::perf_counter();
+        end_time = timeout == none ? 0.0 : *timeout + py::time::perf_counter();
         // L312: futures = _distinct(fs)
-        _distinct_1 = ::snk::concurrent::futures::_base::_distinct<T>(fs);  SNK_LEAVE_PASS();
+        _distinct_1 = _base::_distinct<T>(fs);  SNK_LEAVE_PASS();
         futures = _distinct_1;
-        pending = snakehead::len(futures);
-        waiter = snakehead::init_rooted(snakehead::make<Waiter_<T>>(), -1, true, false);
+        pending = py::len(futures);
+        waiter = py::init_rooted(py::make<Waiter_<T>>(), -1, true, false);
         // L315: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        held_1 = snakehead::take_raised();
-        snakehead::generator_handle(this, held_1, fprev_1);
+        held_1 = py::take_raised();
+        py::generator_handle(this, held_1, fprev_1);
         // finally:
-        ::snk::concurrent::futures::_base::_remove<T>(futures, waiter);  SNK_LEAVE_PASS();
-        snakehead::generator_unhandle(this, fprev_1);
-        if (snakehead::after_finally(held_1)) {
+        _base::_remove<T>(futures, waiter);  SNK_LEAVE_PASS();
+        py::generator_unhandle(this, fprev_1);
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -469,21 +459,21 @@ template <class T> bool as_completed<T>::snk_h_step(Future<T>*& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool as_completed<T>::snk_h_next(Future<T>*& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool as_completed<T>::next(Future<T>*& out)
 {
-    snakehead::Unrooted unrooted_;
-    if (snakehead::elsewhere(this)) {
-        return snakehead::resumed_elsewhere(this);
+    py::Unrooted unrooted_;
+    if (py::elsewhere(this)) {
+        return py::resumed_elsewhere(this);
     }
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -496,69 +486,65 @@ template <class T> void as_completed<T>::snk_h_release()
     fprev_1 = nullptr;
 }
 
-template <class T> void as_completed<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void as_completed<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->fs);
-    snakehead::trace(t, this->timeout);
-    snakehead::trace(t, this->end_time);
-    snakehead::trace(t, this->futures);
-    snakehead::trace(t, this->pending);
-    snakehead::trace(t, this->waiter);
-    snakehead::trace(t, this->f);
-    snakehead::trace(t, this->wait_timeout);
-    snakehead::trace(t, this->finished);
-    snakehead::trace(t, this->_distinct_1);
-    snakehead::trace(t, this->_install_1);
-    snakehead::trace(t, this->f_seq_1);
-    snakehead::trace(t, this->f_it_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->f_seq_2);
-    snakehead::trace(t, this->f_it_2);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<Future<T>*, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->fs);
+    py::trace(t, this->timeout);
+    py::trace(t, this->end_time);
+    py::trace(t, this->futures);
+    py::trace(t, this->pending);
+    py::trace(t, this->waiter);
+    py::trace(t, this->f);
+    py::trace(t, this->wait_timeout);
+    py::trace(t, this->finished);
+    py::trace(t, this->_distinct_1);
+    py::trace(t, this->_install_1);
+    py::trace(t, this->f_seq_1);
+    py::trace(t, this->f_it_1);
+    py::trace(t, this->value_1);
+    py::trace(t, this->f_seq_2);
+    py::trace(t, this->f_it_2);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-template <class T> const snakehead::GcType as_completed<T>::gc_type{sizeof(as_completed<T>),
-        &snakehead::trace_object<as_completed<T>>, nullptr, true, 0, &as_completed<T>::descriptor,
-        nullptr, false, nullptr, &snakehead::keep_suspended<as_completed<T>>};
-template <class T> const snakehead::Descriptor as_completed<T>::descriptor{"as_completed", nullptr,
-        &as_completed<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<as_completed<T>>};
+template <class T> const py::GcType as_completed<T>::gc_type{sizeof(as_completed<T>),
+        &py::trace_object<as_completed<T>>, nullptr, true, 0, &as_completed<T>::descriptor, nullptr,
+        false, nullptr, &py::keep_suspended<as_completed<T>>};
+template <class T> const py::Descriptor as_completed<T>::descriptor{"as_completed", nullptr,
+        &as_completed<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<as_completed<T>>};
 
 // L349: def __iter__(self) -> Iterator[set[Future[T]]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct DoneAndNotDoneFutures_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::set<Future<T>*>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+        : Generator<set<Future<T>*>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::set<Future<T>*>, snakehead::NoneType,
-            snakehead::NoneType>::state;
-    using snakehead::Generator<snakehead::set<Future<T>*>, snakehead::NoneType,
-            snakehead::NoneType>::sent;
-    using snakehead::Generator<snakehead::set<Future<T>*>, snakehead::NoneType,
-            snakehead::NoneType>::returned;
+    using py::Generator<py::set<Future<T>*>, py::NoneType, py::NoneType>::state;
+    using py::Generator<py::set<Future<T>*>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<py::set<Future<T>*>, py::NoneType, py::NoneType>::returned;
     DoneAndNotDoneFutures<T>* self = nullptr;
 
     explicit DoneAndNotDoneFutures_ZuZuiter_Zu(DoneAndNotDoneFutures<T>* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::set<Future<T>*>& out);
+    bool snk_h_step(set<Future<T>*>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::set<Future<T>*>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(set<Future<T>*>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::set<Future<T>*>& out) override;
+    bool next(set<Future<T>*>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> DoneAndNotDoneFutures_ZuZuiter_Zu<T>::DoneAndNotDoneFutures_ZuZuiter_Zu(
@@ -568,22 +554,21 @@ template <class T> DoneAndNotDoneFutures_ZuZuiter_Zu<T>::DoneAndNotDoneFutures_Z
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class T> bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::snk_h_step(
-        snakehead::set<Future<T>*>& out)
+template <class T> bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::snk_h_step(set<Future<T>*>& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L350: yield self.done
-        out = snakehead::load(self->done);  SNK_KEEP(out);
+        out = py::load(self->done);  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
         // L351: yield self.not_done
-        out = snakehead::load(self->not_done);  SNK_KEEP(out);
+        out = py::load(self->not_done);  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;  SNK_LEAVE_PASS();
@@ -594,73 +579,66 @@ template <class T> bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::snk_h_step(
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::snk_h_next(
-        snakehead::set<Future<T>*>& out)
+        set<Future<T>*>& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-template <class T> bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::next(snakehead::set<Future<T>*>& out)
+template <class T> bool DoneAndNotDoneFutures_ZuZuiter_Zu<T>::next(set<Future<T>*>& out)
 {
-    snakehead::Unrooted unrooted_;
-    if (snakehead::elsewhere(this)) {
-        return snakehead::resumed_elsewhere(this);
+    py::Unrooted unrooted_;
+    if (py::elsewhere(this)) {
+        return py::resumed_elsewhere(this);
     }
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-template <class T> void DoneAndNotDoneFutures_ZuZuiter_Zu<T>::trace_fields(
-        snakehead::Tracer& t) const
+template <class T> void DoneAndNotDoneFutures_ZuZuiter_Zu<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::set<Future<T>*>, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
+    Generator<set<Future<T>*>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
 }
 
-template <class T> const snakehead::GcType DoneAndNotDoneFutures_ZuZuiter_Zu<T>::gc_type{
+template <class T> const py::GcType DoneAndNotDoneFutures_ZuZuiter_Zu<T>::gc_type{
         sizeof(DoneAndNotDoneFutures_ZuZuiter_Zu<T>),
-        &snakehead::trace_object<DoneAndNotDoneFutures_ZuZuiter_Zu<T>>, nullptr, true, 0,
+        &py::trace_object<DoneAndNotDoneFutures_ZuZuiter_Zu<T>>, nullptr, true, 0,
         &DoneAndNotDoneFutures_ZuZuiter_Zu<T>::descriptor};
-template <class T> const snakehead::Descriptor DoneAndNotDoneFutures_ZuZuiter_Zu<T>::descriptor{
+template <class T> const py::Descriptor DoneAndNotDoneFutures_ZuZuiter_Zu<T>::descriptor{
         "DoneAndNotDoneFutures___iter__", nullptr, &DoneAndNotDoneFutures_ZuZuiter_Zu<T>::gc_type,
-        nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<DoneAndNotDoneFutures_ZuZuiter_Zu<T>>};
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<DoneAndNotDoneFutures_ZuZuiter_Zu<T>>};
 
 }  // namespace snk::concurrent::futures::_base
 
 namespace snk::concurrent::futures::_base {
 
 // L54: def __init__(self, awaited: int, first: bool, stop_on_exception: bool) -> None:
-template <class T> void Waiter_<T>::init_(snakehead::Int awaited, bool first,
-        bool stop_on_exception)
+template <class T> void Waiter_<T>::init_(Int awaited, bool first, bool stop_on_exception)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this, awaited);
+    SNK_ROOTS_IN(py::ctx(), this, awaited);
 
-    snakehead::store(this, event,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Event>()));
-    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-    snakehead::store(this, finished,
-            snakehead::stored<snakehead::list<Future<T>*>>(this, snakehead::list<Future<T>*>()));
-    snakehead::store(this, this->awaited, snakehead::stored<snakehead::Int>(this, awaited));
-    snakehead::store(this->first, first);
-    snakehead::store(this->stop_on_exception, stop_on_exception);
+    py::store(this, this->event, py::init_rooted(py::make<::snk::threading::Event>()));
+    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
+    py::store(this, this->finished, py::stored<list<Future<T>*>>(this, list<Future<T>*>()));
+    py::store(this, this->awaited, py::stored<Int>(this, awaited));
+    py::store(this->first, first);
+    py::store(this->stop_on_exception, stop_on_exception);
 }
 
 // L62: def add(self, future: "Future[T]", raised: bool) -> None:
 template <class T> void Waiter_<T>::add(Future<T>* future, bool raised)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, future, (snakehead::shadow::ErasedWide) snk_held_9);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, future, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_9 = snakehead::load(lock);  SNK_KEEP(snk_held_9);
-        SNK_WITH(snk_held_9, 63, bool) {
-            snakehead::load(finished).append(future);
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 63, bool) {
+            py::load(this->finished).append(future);
             count(raised);  SNK_CHECK(65);
         } SNK_END_WITH
     }
@@ -672,11 +650,11 @@ template <class T> void Waiter_<T>::count(bool raised)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::store(this, awaited, snakehead::stored<snakehead::Int>(this,
-            snakehead::load(awaited) - 1));  SNK_ROOTS_IN(snakehead::ctx(), this);
-    if (snakehead::load(awaited) == 0 || snakehead::load(first) || raised &&
-            snakehead::load(stop_on_exception)) {
-        snakehead::load(event)->set();  SNK_CHECK(70);
+    py::store(this, this->awaited, py::stored<Int>(this, py::load(this->awaited) - 1));
+            SNK_ROOTS_IN(py::ctx(), this);
+    if (py::load(this->awaited) == 0 || py::load(this->first) || raised &&
+            py::load(this->stop_on_exception)) {
+        py::load(this->event)->set();  SNK_CHECK(70);
     }
 }
 
@@ -688,44 +666,39 @@ export namespace snk::concurrent::futures::_base {
 // Initializes the future. Should not be called by clients.
 template <class T> void Future<T>::init_()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::store(this, _condition,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+    py::store(this, this->_condition,
+            py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}));
-    snakehead::store(this, _state, snakehead::stored<snakehead::Int>(this, PENDING_));
-    snakehead::store(this, _result, snakehead::stored<snakehead::list<T>>(this,
-            snakehead::list<T>()));
-    snakehead::store(this, _exception, snakehead::stored<snakehead::BaseException*>(this, nullptr));
-    snakehead::store(this, _waiters,
-            snakehead::stored<snakehead::list<Waiter_<T>*>>(this, snakehead::list<Waiter_<T>*>()));
-    snakehead::store(this, _done_callbacks,
-            snakehead::stored<snakehead::list<snakehead::fn<snakehead::Any(Future<T>*)>>>(this,
-            snakehead::list<snakehead::fn<snakehead::Any(Future<T>*)>>()));
+    py::store(this, this->_state, py::stored<Int>(this, PENDING_));
+    py::store(this, this->_result, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_exception, py::stored<BaseException*>(this, nullptr));
+    py::store(this, this->_waiters, py::stored<list<Waiter_<T>*>>(this, list<Waiter_<T>*>()));
+    py::store(this, this->_done_callbacks,
+            py::stored<list<py::fn<Any(Future<T>*)>>>(this, list<py::fn<Any(Future<T>*)>>()));
 }
 
 // L85: def _call_back(self, fn: "Callable[[Future[T]], object]") -> None:
-template <class T> void Future<T>::_call_back(snakehead::fn<snakehead::Any(Future<T>*)> fn)
+template <class T> void Future<T>::_call_back(py::fn<Any(Future<T>*)> fn)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, fn, (::snk::io::TextIOWrapper*) self_1,
-            (snakehead::str) tmp_1, (snakehead::list<snakehead::str>) format_exception_1);
+    SNK_ROOTS_IN(py::ctx(), this, fn, (::snk::io::TextIOWrapper*) self_1, (str) tmp_1,
+            (list<str>) format_exception_1);
 
     SNK_TRY {
         fn(this);  SNK_CHECK(87);
-    } SNK_EXCEPT(snakehead::Exception, e) {
+    } SNK_EXCEPT(Exception, e) {
         // L90: sys.stderr.write(f"exception calling callback for {self!r}\n" +
         //         "".join(traceback.format_exception(e)))
         ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();  SNK_CHECK(90);
         ::snk::io::TextIOWrapper* self_1 = _sys_stderr_1;  SNK_KEEP(self_1);
-        snakehead::str tmp_1 = snakehead::str(repr_text(this));  SNK_KEEP(tmp_1); SNK_CHECK(90);
-        snakehead::list<snakehead::str> format_exception_1 =
-                ::snk::traceback::format_exception(e,
-                snakehead::Optional<snakehead::Int>{snakehead::nothing}, true);
-                SNK_KEEP(format_exception_1); SNK_CHECK(90);
-        self_1->write(snakehead::format("exception calling callback for ", tmp_1, "\n",
-                snakehead::str("").join(format_exception_1)));
+        str tmp_1 = str(repr_text(this));  SNK_KEEP(tmp_1); SNK_CHECK(90);
+        list<str> format_exception_1 = ::snk::traceback::format_exception(e,
+                Optional<Int>{py::nothing}, true);  SNK_KEEP(format_exception_1); SNK_CHECK(90);
+        self_1->write(py::format("exception calling callback for ", tmp_1, "\n",
+                str("").join(format_exception_1)));
                 SNK_KEEP(format_exception_1, tmp_1); SNK_CHECK(90);
     } SNK_END_TRY
 }
@@ -734,51 +707,47 @@ template <class T> void Future<T>::_call_back(snakehead::fn<snakehead::Any(Futur
 template <class T> void Future<T>::_invoke_callbacks()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_24,
-            (snakehead::fn<snakehead::Any(Future<T>*)>) callback);
+    SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
+            (py::fn<Any(Future<T>*)>) callback);
 
     {
-        auto snk_held_24 = snakehead::load(_done_callbacks);  SNK_KEEP(snk_held_24);
-        for (snakehead::fn<snakehead::Any(Future<T>*)> callback : snk_held_24) {
-                    SNK_KEEP(callback);
+        auto held = py::load(this->_done_callbacks);  SNK_KEEP(held);
+        for (py::fn<Any(Future<T>*)> callback : held) {  SNK_KEEP(callback);
             _call_back(callback);  SNK_CHECK(94);
         }
     }
 }
 
 // L96: def __repr__(self) -> str:
-template <class T> snakehead::str Future<T>::repr_()
+template <class T> str Future<T>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
-    snakehead::str result_1 = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, result_1,
-                    (snakehead::shadow::ErasedWide) snk_held_25, (snakehead::str) tmp_1,
-                    (snakehead::str) shown, (snakehead::BaseException*) value_1);
+    py::Unrooted unrooted_;
+    str result_1 = {};
+            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held, (str) tmp_1,
+                    (str) shown, (BaseException*) value_1);
     {
-        auto snk_held_25 = snakehead::load(_condition);  SNK_KEEP(snk_held_25);
-        SNK_WITH(snk_held_25, 97, bool) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 97, bool) {
             // L98: shown = f"<Future at {id(self):#x} state={_SHOWN[self._state]}"
-            snakehead::str tmp_1 = snakehead::format_int(snakehead::id_of(this), "#x");
-                    SNK_KEEP(tmp_1);
-            snakehead::str tmp_2 = snakehead::tuple_index(
-                    snakehead::load_global(::snk::concurrent::futures::_base::SHOWN_),
-                    snakehead::load(_state));  SNK_CHECK(98);
-            snakehead::str shown = snakehead::format("<Future at ", tmp_1, " state=", tmp_2);
+            str tmp_1 = py::format_int(py::id_of(this), "#x");  SNK_KEEP(tmp_1);
+            str tmp_2 = py::tuple_index(py::load_global(_base::SHOWN_), py::load(this->_state));
+                    SNK_CHECK(98);
+            str shown = py::format("<Future at ", tmp_1, " state=", tmp_2);
                     SNK_KEEP(shown, tmp_1); SNK_DROP(tmp_1);
-            if (snakehead::load(_state) != FINISHED_) {
+            if (py::load(this->_state) != FINISHED_) {
                 result_1 = shown + ">";  SNK_KEEP(result_1);
                 return;
             }
-            if (snakehead::load(_exception) != snakehead::none) {
+            if (py::load(this->_exception) != none) {
                 // L102: return f"{shown} raised {type(self._exception).__name__}>"
-                snakehead::BaseException* value_1 = snakehead::load(_exception);  SNK_KEEP(value_1);
-                SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_exception' of 'Future'",
+                BaseException* value_1 = py::load(this->_exception);  SNK_KEEP(value_1);
+                SNK_REQUIRE(py::not_none_ok(value_1, "field '_exception' of 'Future'",
                         "BaseException"), 102);  SNK_KEEP(value_1);
-                result_1 = snakehead::format(shown, " raised ",
-                        snakehead::type_attr_name(snakehead::type_of(snakehead::not_none(value_1))),
-                        ">");  SNK_KEEP(result_1, shown); SNK_DROP(value_1);
+                result_1 = py::format(shown, " raised ",
+                        py::type_attr_name(py::type_of(py::not_none(value_1))), ">");
+                        SNK_KEEP(result_1, shown); SNK_DROP(value_1);
                 return;
             }
             result_1 = shown + ">";  SNK_KEEP(result_1);
@@ -798,23 +767,22 @@ template <class T> bool Future<T>::cancel()
     SNK_LIB_FRAME(bool);
 
     bool result_1 = false;
-    bool returning = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_26);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_26 = snakehead::load(_condition);  SNK_KEEP(snk_held_26);
-        SNK_WITH(snk_held_26, 111, bool) {
-            if (snakehead::load(_state) == RUNNING_ || snakehead::load(_state) == FINISHED_) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 111, bool) {
+            if (py::load(this->_state) == RUNNING_ || py::load(this->_state) == FINISHED_) {
                 result_1 = false;
                 returning = true;
                 return;
             }
-            if (snakehead::load(_state) != PENDING_) {
+            if (py::load(this->_state) != PENDING_) {
                 result_1 = true;
                 returning = true;
                 return;
             }
-            snakehead::store(this, _state, snakehead::stored<snakehead::Int>(this, CANCELLED_));
-            snakehead::load(_condition)->notify_all();  SNK_CHECK(117);
+            py::store(this, this->_state, py::stored<Int>(this, CANCELLED_));
+            py::load(this->_condition)->notify_all();  SNK_CHECK(117);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -830,13 +798,11 @@ template <class T> bool Future<T>::cancelled()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_27);
+    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_27 = snakehead::load(_condition);  SNK_KEEP(snk_held_27);
-        SNK_WITH(snk_held_27, 123, bool) {
-            result_1 = snakehead::load(_state) == CANCELLED_ ||
-                    snakehead::load(_state) == NOTIFIED_;
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 123, bool) {
+            result_1 = py::load(this->_state) == CANCELLED_ || py::load(this->_state) == NOTIFIED_;
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -849,12 +815,11 @@ template <class T> bool Future<T>::running()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_28);
+    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_28 = snakehead::load(_condition);  SNK_KEEP(snk_held_28);
-        SNK_WITH(snk_held_28, 128, bool) {
-            result_1 = snakehead::load(_state) == RUNNING_;
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 128, bool) {
+            result_1 = py::load(this->_state) == RUNNING_;
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -867,12 +832,11 @@ template <class T> bool Future<T>::done()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_29);
+    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_29 = snakehead::load(_condition);  SNK_KEEP(snk_held_29);
-        SNK_WITH(snk_held_29, 133, bool) {
-            result_1 = snakehead::load(_state) >= CANCELLED_;
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 133, bool) {
+            result_1 = py::load(this->_state) >= CANCELLED_;
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -890,17 +854,16 @@ template <class T> bool Future<T>::done()
 // completed or been cancelled then the callable will be
 // called immediately.  These callables are called in the
 // order that they were added.
-template <class T> void Future<T>::add_done_callback(snakehead::fn<snakehead::Any(Future<T>*)> fn)
+template <class T> void Future<T>::add_done_callback(py::fn<Any(Future<T>*)> fn)
 {
     SNK_LIB_FRAME(void);
 
-    bool returning = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, fn, (snakehead::shadow::ErasedWide) snk_held_30);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, fn, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_30 = snakehead::load(_condition);  SNK_KEEP(snk_held_30);
-        SNK_WITH(snk_held_30, 148, bool) {
-            if (snakehead::load(_state) < CANCELLED_) {
-                snakehead::load(_done_callbacks).append(fn);  SNK_CHECK(150);
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 148, bool) {
+            if (py::load(this->_state) < CANCELLED_) {
+                py::load(this->_done_callbacks).append(fn);  SNK_CHECK(150);
                 returning = true;
                 return;
             }
@@ -915,21 +878,21 @@ template <class T> void Future<T>::add_done_callback(snakehead::fn<snakehead::An
 // L154: def _wait(self, timeout: float | None) -> None:
 // Until it ended, the lock held: CancelledError if it was cancelled, TimeoutError if it did not
 //         end.
-template <class T> void Future<T>::_wait(snakehead::Optional<double> timeout)
+template <class T> void Future<T>::_wait(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    if (snakehead::load(_state) < CANCELLED_) {
-        snakehead::load(_condition)->wait(timeout);  SNK_CHECK(157);
+    if (py::load(this->_state) < CANCELLED_) {
+        py::load(this->_condition)->wait(timeout);  SNK_CHECK(157);
     }
-    snakehead::kept_t<decltype(_state)> snk_kept_1 = snakehead::load(_state);
+    py::kept_t<decltype(_state)> snk_kept_1 = py::load(this->_state);
     if (snk_kept_1 == CANCELLED_ || snk_kept_1 == NOTIFIED_) {
         // L159: raise CancelledError()
-        SNK_RAISE(snakehead::make<CancelledError>(), 159);
+        SNK_RAISE(py::make<CancelledError>(), 159);
     }
     if (snk_kept_1 != FINISHED_) {
         // L161: raise TimeoutError()
-        SNK_RAISE(snakehead::exception_with<snakehead::TimeoutError>(), 161);
+        SNK_RAISE(py::exception_with<TimeoutError>(), 161);
     }
 }
 
@@ -950,28 +913,27 @@ template <class T> void Future<T>::_wait(snakehead::Optional<double> timeout)
 // given timeout.
 // Exception: If the call raised then that exception will be
 // raised.
-template <class T> T Future<T>::result(snakehead::Optional<double> timeout)
+template <class T> T Future<T>::result(Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
     T result_1 = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, result_1,
-                    (snakehead::shadow::ErasedWide) snk_held_31,
-                    (snakehead::BaseException*) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held,
+                    (BaseException*) value_1);
     {
-        auto snk_held_31 = snakehead::load(_condition);  SNK_KEEP(snk_held_31);
-        SNK_WITH(snk_held_31, 181, bool) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 181, bool) {
             _wait(timeout);  SNK_CHECK(182);
-            if (snakehead::load(_exception) != snakehead::none) {
+            if (py::load(this->_exception) != none) {
                 // L184: raise self._exception
-                snakehead::BaseException* value_1 = snakehead::load(_exception);  SNK_KEEP(value_1);
-                SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_exception' of 'Future'",
+                BaseException* value_1 = py::load(this->_exception);  SNK_KEEP(value_1);
+                SNK_REQUIRE(py::not_none_ok(value_1, "field '_exception' of 'Future'",
                         "BaseException"), 184);  SNK_KEEP(value_1);
-                SNK_RAISE(snakehead::not_none(value_1), 184);
+                SNK_RAISE(py::not_none(value_1), 184);
             }
             // L185: return self._result[0]
-            T item_1 = snakehead::unfilled<T>();
-            SNK_REQUIRE(snakehead::load(_result).item(0, item_1), 185);
+            T item_1 = py::unfilled<T>();
+            SNK_REQUIRE(py::load(this->_result).item(0, item_1), 185);
             result_1 = item_1;  SNK_KEEP(result_1);
         } SNK_END_WITH
     }
@@ -995,19 +957,17 @@ template <class T> T Future<T>::result(snakehead::Optional<double> timeout)
 // CancelledError: If the future was cancelled.
 // TimeoutError: If the future didn't finish executing before the
 // given timeout.
-template <class T> snakehead::BaseException* Future<T>::exception(
-        snakehead::Optional<double> timeout)
+template <class T> BaseException* Future<T>::exception(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(snakehead::BaseException*);
+    SNK_LIB_FRAME(BaseException*);
 
-    snakehead::BaseException* result_1 = nullptr;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result_1,
-                    (snakehead::shadow::ErasedWide) snk_held_32);
+    BaseException* result_1 = nullptr;
+            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_32 = snakehead::load(_condition);  SNK_KEEP(snk_held_32);
-        SNK_WITH(snk_held_32, 204, bool) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 204, bool) {
             _wait(timeout);  SNK_CHECK(205);
-            result_1 = snakehead::load(_exception);  SNK_KEEP(result_1);
+            result_1 = py::load(this->_exception);  SNK_KEEP(result_1);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -1030,25 +990,25 @@ template <class T> bool Future<T>::set_running_or_notify_cancel()
     SNK_LIB_FRAME(bool);
 
     bool result_1 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_33,
-                    (snakehead::shadow::ErasedWide) snk_held_34, (Waiter_<T>*) waiter,
-                    (::snk::io::TextIOWrapper*) self_1, (snakehead::Int) tmp_1);
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Waiter_<T>*) waiter,
+                    (::snk::io::TextIOWrapper*) self_1, (Int) tmp_1);
     {
-        auto snk_held_33 = snakehead::load(_condition);  SNK_KEEP(snk_held_33);
-        SNK_WITH(snk_held_33, 221, bool) {
-            if (snakehead::load(_state) == CANCELLED_) {
-                snakehead::store(this, _state, snakehead::stored<snakehead::Int>(this, NOTIFIED_));
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 221, bool) {
+            if (py::load(this->_state) == CANCELLED_) {
+                py::store(this, this->_state, py::stored<Int>(this, NOTIFIED_));
                 {
-                    auto snk_held_34 = snakehead::load(_waiters);  SNK_KEEP(snk_held_34);
-                    for (Waiter_<T>* waiter : snk_held_34) {  SNK_KEEP(waiter);
+                    auto held_2 = py::load(this->_waiters);  SNK_KEEP(held_2);
+                    for (Waiter_<T>* waiter : held_2) {  SNK_KEEP(waiter);
                         waiter->add(this, false);  SNK_CHECK(225);
                     }
                 }
                 result_1 = false;
                 return;
             }
-            if (snakehead::load(_state) == PENDING_) {
-                snakehead::store(this, _state, snakehead::stored<snakehead::Int>(this, RUNNING_));
+            if (py::load(this->_state) == PENDING_) {
+                py::store(this, this->_state, py::stored<Int>(this, RUNNING_));
                 result_1 = true;
                 return;
             }
@@ -1056,17 +1016,15 @@ template <class T> bool Future<T>::set_running_or_notify_cancel()
             //         {_NAMES[self._state]}\n")
             ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();  SNK_CHECK(230);
             ::snk::io::TextIOWrapper* self_1 = _sys_stderr_1;  SNK_KEEP(self_1);
-            snakehead::Int tmp_1 = snakehead::int_text(snakehead::id_of(this));
+            Int tmp_1 = py::int_text(py::id_of(this));  SNK_KEEP(tmp_1); SNK_CHECK(230);
+            str tmp_2 = py::tuple_index(py::load_global(_base::NAMES_), py::load(this->_state));
+                    SNK_CHECK(230);
+            str value_1 = py::format("Future ", tmp_1, " in unexpected state: ", tmp_2, "\n");
                     SNK_KEEP(tmp_1); SNK_CHECK(230);
-            snakehead::str tmp_2 = snakehead::tuple_index(
-                    snakehead::load_global(::snk::concurrent::futures::_base::NAMES_),
-                    snakehead::load(_state));  SNK_CHECK(230);
-            snakehead::str value_1 = snakehead::format("Future ", tmp_1, " in unexpected state: ",
-                    tmp_2, "\n");  SNK_KEEP(tmp_1); SNK_CHECK(230);
             self_1->write(value_1);  SNK_DROP(self_1); SNK_CHECK(230);
             // L231: raise RuntimeError("Future in unexpected state")
-            SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                    snakehead::box(snakehead::str("Future in unexpected state"))), 231);
+            SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("Future in unexpected state"))),
+                    231);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -1078,16 +1036,15 @@ template <class T> void Future<T>::_end(bool raised)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::store(this, _state, snakehead::stored<snakehead::Int>(this, FINISHED_));
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_35,
-                    (Waiter_<T>*) waiter);
+    py::store(this, this->_state, py::stored<Int>(this, FINISHED_));
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Waiter_<T>*) waiter);
     {
-        auto snk_held_35 = snakehead::load(_waiters);  SNK_KEEP(snk_held_35);
-        for (Waiter_<T>* waiter : snk_held_35) {  SNK_KEEP(waiter);
+        auto held = py::load(this->_waiters);  SNK_KEEP(held);
+        for (Waiter_<T>* waiter : held) {  SNK_KEEP(waiter);
             waiter->add(this, raised);  SNK_CHECK(236);
         }
     }
-    snakehead::load(_condition)->notify_all();  SNK_CHECK(237);
+    py::load(this->_condition)->notify_all();  SNK_CHECK(237);
 }
 
 // L239: def set_result(self, result: T) -> None:
@@ -1097,23 +1054,20 @@ template <class T> void Future<T>::_end(bool raised)
 template <class T> void Future<T>::set_result(T result)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, result, (snakehead::shadow::ErasedWide) snk_held_36,
-            (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2);
 
     {
-        auto snk_held_36 = snakehead::load(_condition);  SNK_KEEP(snk_held_36);
-        SNK_WITH(snk_held_36, 244, bool) {
-            if (snakehead::load(_state) >= CANCELLED_) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 244, bool) {
+            if (py::load(this->_state) >= CANCELLED_) {
                 // L246: raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-                snakehead::str tmp_1 = snakehead::tuple_index(
-                        snakehead::load_global(::snk::concurrent::futures::_base::NAMES_),
-                        snakehead::load(_state));  SNK_KEEP(tmp_1); SNK_CHECK(246);
-                snakehead::str tmp_2 = snakehead::str(repr_text(this));
-                        SNK_KEEP(tmp_2); SNK_CHECK(246);
-                SNK_RAISE(snakehead::exception_with<InvalidStateError>(
-                        snakehead::box(snakehead::format(tmp_1, ": ", tmp_2))), 246);
+                str tmp_1 = py::tuple_index(py::load_global(_base::NAMES_), py::load(this->_state));
+                        SNK_KEEP(tmp_1); SNK_CHECK(246);
+                str tmp_2 = str(repr_text(this));  SNK_KEEP(tmp_2); SNK_CHECK(246);
+                SNK_RAISE(py::exception_with<InvalidStateError>(
+                        py::box(py::format(tmp_1, ": ", tmp_2))), 246);
             }
-            snakehead::load(_result).append(result);
+            py::load(this->_result).append(result);
             _end(false);  SNK_CHECK(248);
         } SNK_END_WITH
     }
@@ -1125,27 +1079,24 @@ template <class T> void Future<T>::set_result(T result)
 // Sets the result of the future as being the given exception.
 //
 // Should only be used by Executor implementations and unit tests.
-template <class T> void Future<T>::set_exception(snakehead::BaseException* exception)
+template <class T> void Future<T>::set_exception(BaseException* exception)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, exception, (snakehead::shadow::ErasedWide) snk_held_37,
-            (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_ROOTS_IN(py::ctx(), this, exception, (py::shadow::ErasedWide) held, (str) tmp_1,
+            (str) tmp_2);
 
     {
-        auto snk_held_37 = snakehead::load(_condition);  SNK_KEEP(snk_held_37);
-        SNK_WITH(snk_held_37, 256, bool) {
-            if (snakehead::load(_state) >= CANCELLED_) {
+        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        SNK_WITH(held, 256, bool) {
+            if (py::load(this->_state) >= CANCELLED_) {
                 // L258: raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-                snakehead::str tmp_1 = snakehead::tuple_index(
-                        snakehead::load_global(::snk::concurrent::futures::_base::NAMES_),
-                        snakehead::load(_state));  SNK_KEEP(tmp_1); SNK_CHECK(258);
-                snakehead::str tmp_2 = snakehead::str(repr_text(this));
-                        SNK_KEEP(tmp_2); SNK_CHECK(258);
-                SNK_RAISE(snakehead::exception_with<InvalidStateError>(
-                        snakehead::box(snakehead::format(tmp_1, ": ", tmp_2))), 258);
+                str tmp_1 = py::tuple_index(py::load_global(_base::NAMES_), py::load(this->_state));
+                        SNK_KEEP(tmp_1); SNK_CHECK(258);
+                str tmp_2 = str(repr_text(this));  SNK_KEEP(tmp_2); SNK_CHECK(258);
+                SNK_RAISE(py::exception_with<InvalidStateError>(
+                        py::box(py::format(tmp_1, ": ", tmp_2))), 258);
             }
-            snakehead::store(this, _exception,
-                    snakehead::stored<snakehead::BaseException*>(this, exception));
+            py::store(this, this->_exception, py::stored<BaseException*>(this, exception));
             _end(true);  SNK_CHECK(260);
         } SNK_END_WITH
     }
@@ -1154,47 +1105,42 @@ template <class T> void Future<T>::set_exception(snakehead::BaseException* excep
 }
 
 // L341: def __init__(self, done: set[Future[T]], not_done: set[Future[T]]) -> None:
-template <class T> void DoneAndNotDoneFutures<T>::init_(snakehead::set<Future<T>*> done,
-        snakehead::set<Future<T>*> not_done)
+template <class T> void DoneAndNotDoneFutures<T>::init_(set<Future<T>*> done,
+        set<Future<T>*> not_done)
 {
-    snakehead::store(this, this->done, snakehead::stored<snakehead::set<Future<T>*>>(this, done));
-    snakehead::store(this, this->not_done,
-            snakehead::stored<snakehead::set<Future<T>*>>(this, not_done));
+    py::store(this, this->done, py::stored<set<Future<T>*>>(this, done));
+    py::store(this, this->not_done, py::stored<set<Future<T>*>>(this, not_done));
 }
 
 // L345: def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
 // What `done, not_done = wait(fs)` unpacks (compiler/ocaml/src/semantic/check.ml).
-template <class T> std::pair<snakehead::set<Future<T>*>,
-        snakehead::set<Future<T>*>> DoneAndNotDoneFutures<T>::_pair()
+template <class T> std::pair<set<Future<T>*>, set<Future<T>*>> DoneAndNotDoneFutures<T>::_pair()
 {
-    return {snakehead::load(done), snakehead::load(not_done)};
+    return {py::load(this->done), py::load(this->not_done)};
 }
 
 // L349: def __iter__(self) -> Iterator[set[Future[T]]]:
-template <class T> snakehead::Iterator<snakehead::set<Future<T>*>>* DoneAndNotDoneFutures<T>::snk_u_ZuZuiter_Zu(
-        )
+template <class T> Iterator<set<Future<T>*>>* DoneAndNotDoneFutures<T>::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::make<::snk::concurrent::futures::_base::DoneAndNotDoneFutures_ZuZuiter_Zu<T>>(
-            this);
+    return py::make<_base::DoneAndNotDoneFutures_ZuZuiter_Zu<T>>(this);
 }
 
 // L353: def __len__(self) -> int:
-template <class T> snakehead::Int DoneAndNotDoneFutures<T>::snk_u_ZuZulen_Zu()
+template <class T> Int DoneAndNotDoneFutures<T>::snk_u_ZuZulen_Zu()
 {
     return 2;
 }
 
 // L356: def __getitem__(self, i: int) -> set[Future[T]]:
-template <class T> snakehead::set<Future<T>*> DoneAndNotDoneFutures<T>::snk_u_ZuZugetitem_Zu(
-        snakehead::Int i)
+template <class T> set<Future<T>*> DoneAndNotDoneFutures<T>::snk_u_ZuZugetitem_Zu(Int i)
 {
-    SNK_LIB_FRAME(snakehead::set<Future<T>*>);
+    SNK_LIB_FRAME(set<Future<T>*>);
 
     // L357: return [self.done, self.not_done][i]
-    snakehead::set<Future<T>*> item_1 = snakehead::unfilled<snakehead::set<Future<T>*>>();
+    set<Future<T>*> item_1 = py::unfilled<set<Future<T>*>>();
     SNK_REQUIRE(
-            (snakehead::list<snakehead::set<Future<T>*>>{snakehead::load(done),
-            snakehead::load(not_done)}.item(i, item_1)), 357);
+            (list<set<Future<T>*>>{py::load(this->done), py::load(this->not_done)}.item(i, item_1)),
+            357);
     return item_1;
 }
 
@@ -1204,22 +1150,21 @@ namespace snk::concurrent::futures::_base {
 
 // L264: def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]:
 // The waiter told of each of them that ends from now on. Gives those that ended before.
-template <class T> snakehead::list<Future<T>*> _install(snakehead::list<Future<T>*> fs,
-        Waiter_<T>* waiter)
+template <class T> list<Future<T>*> _install(list<Future<T>*> fs, Waiter_<T>* waiter)
 {
-    SNK_LIB_FRAME(snakehead::list<Future<T>*>);
+    SNK_LIB_FRAME(list<Future<T>*>);
 
-    snakehead::list<Future<T>*> ended;
-            SNK_ROOTS_IN(snakehead::ctx(), fs, waiter, ended, (Future<T>*) f,
-                    (snakehead::shadow::ErasedWide) snk_held_38);
+    list<Future<T>*> ended;
+            SNK_ROOTS_IN(py::ctx(), fs, waiter, ended, (Future<T>*) f,
+                    (py::shadow::ErasedWide) held);
     for (Future<T>* f : fs) {  SNK_KEEP(f);
         {
-            auto snk_held_38 = snakehead::load(f->_condition);  SNK_KEEP(snk_held_38);
-            SNK_WITH(snk_held_38, 268, bool) {
-                if (snakehead::load(f->_state) >= NOTIFIED_) {
+            auto held = py::load(f->_condition);  SNK_KEEP(held);
+            SNK_WITH(held, 268, bool) {
+                if (py::load(f->_state) >= NOTIFIED_) {
                     ended.append(f);
                 } else {
-                    snakehead::load(f->_waiters).append(waiter);
+                    py::load(f->_waiters).append(waiter);
                 }
             } SNK_END_WITH
         }
@@ -1229,18 +1174,17 @@ template <class T> snakehead::list<Future<T>*> _install(snakehead::list<Future<T
 }
 
 // L276: def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None:
-template <class T> void _remove(snakehead::list<Future<T>*> fs, Waiter_<T>* waiter)
+template <class T> void _remove(list<Future<T>*> fs, Waiter_<T>* waiter)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), fs, waiter, (Future<T>*) f,
-            (snakehead::shadow::ErasedWide) snk_held_39);
+    SNK_ROOTS_IN(py::ctx(), fs, waiter, (Future<T>*) f, (py::shadow::ErasedWide) held);
 
     for (Future<T>* f : fs) {  SNK_KEEP(f);
         {
-            auto snk_held_39 = snakehead::load(f->_condition);  SNK_KEEP(snk_held_39);
-            SNK_WITH(snk_held_39, 278, bool) {
-                if (snakehead::load(f->_waiters).contains(waiter)) {  SNK_KEEP(waiter);
-                    snakehead::load(f->_waiters).remove(waiter);  SNK_KEEP(waiter); SNK_CHECK(280);
+            auto held = py::load(f->_condition);  SNK_KEEP(held);
+            SNK_WITH(held, 278, bool) {
+                if (py::load(f->_waiters).contains(waiter)) {  SNK_KEEP(waiter);
+                    py::load(f->_waiters).remove(waiter);  SNK_KEEP(waiter); SNK_CHECK(280);
                 } else {  SNK_KEEP(waiter);
                 }
             } SNK_END_WITH
@@ -1250,20 +1194,20 @@ template <class T> void _remove(snakehead::list<Future<T>*> fs, Waiter_<T>* wait
 }
 
 // L283: def _distinct[T](fs: Iterable[Future[T]]) -> list[Future[T]]:
-template <class T> snakehead::list<Future<T>*> _distinct(snakehead::Iterator<Future<T>*>* fs)
+template <class T> list<Future<T>*> _distinct(Iterator<Future<T>*>* fs)
 {
-    SNK_LIB_FRAME(snakehead::list<Future<T>*>);
+    SNK_LIB_FRAME(list<Future<T>*>);
 
-    snakehead::set<Future<T>*> seen;
-    snakehead::list<Future<T>*> out_;
-            SNK_ROOTS_IN(snakehead::ctx(), fs, seen, out_, (Future<T>*) f,
-                    (snakehead::Iterator<Future<T>*>*) generator_1);
+    set<Future<T>*> seen;
+    list<Future<T>*> out_;
+            SNK_ROOTS_IN(py::ctx(), fs, seen, out_, (Future<T>*) f,
+                    (Iterator<Future<T>*>*) generator_1);
     Future<T>* f = nullptr;
     // L286: for f in fs:
     //           if f not in seen:
     //               seen.add(f)
     //               out.append(f)
-    snakehead::Iterator<Future<T>*>* generator_1 = fs;  SNK_KEEP(generator_1);
+    Iterator<Future<T>*>* generator_1 = fs;  SNK_KEEP(generator_1);
     while (generator_1->next(f)) {  SNK_KEEP(f);
         if (!seen.items().contains(f)) {  SNK_KEEP(f);
             seen.add(f);  SNK_KEEP(f);
@@ -1305,75 +1249,66 @@ export namespace snk::concurrent::futures::_base {
 // completed. The second set, named 'not_done', contains uncompleted
 // futures. Duplicate futures given to *fs* are removed and will be
 // returned only once.
-template <class T> DoneAndNotDoneFutures<T>* wait(snakehead::Iterator<Future<T>*>* fs,
-        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
-        snakehead::str return_when = "ALL_COMPLETED")
+template <class T> DoneAndNotDoneFutures<T>* wait(Iterator<Future<T>*>* fs,
+        Optional<double> timeout = Optional<double>{py::nothing}, str return_when = "ALL_COMPLETED")
 {
     SNK_LIB_FRAME(DoneAndNotDoneFutures<T>*);
-    SNK_ROOTS_IN(snakehead::ctx(), fs, return_when, (snakehead::list<Future<T>*>) futures,
-            (Waiter_<T>*) waiter, (snakehead::list<Future<T>*>) done,
-            (snakehead::shadow::ErasedWide) snk_held_40, (Future<T>*) f,
-            (snakehead::set<Future<T>*>) ended, (snakehead::shadow::ErasedWide) snk_held_41,
-            (snakehead::set<Future<T>*>) snk_h_comp_401_40, (Future<T>*) snk_h_v_f_401_40);
+    SNK_ROOTS_IN(py::ctx(), fs, return_when, (list<Future<T>*>) futures, (Waiter_<T>*) waiter,
+            (list<Future<T>*>) done, (py::shadow::ErasedWide) held, (Future<T>*) f,
+            (set<Future<T>*>) ended, (py::shadow::ErasedWide) held_2, (set<Future<T>*>) comp,
+            (Future<T>*) f_2);
 
-    snakehead::list<Future<T>*> futures = ::snk::concurrent::futures::_base::_distinct<T>(fs);
-            SNK_KEEP(futures); SNK_CHECK(387);
-    Waiter_<T>* waiter = snakehead::init_rooted(snakehead::make<Waiter_<T>>(),
-            snakehead::len(futures), return_when == "FIRST_COMPLETED",
-            return_when == "FIRST_EXCEPTION");  SNK_KEEP(waiter);
-    snakehead::list<Future<T>*> done =
-            ::snk::concurrent::futures::_base::_install<T>(futures, waiter);
-            SNK_KEEP(done); SNK_CHECK(389);
+    list<Future<T>*> futures = _base::_distinct<T>(fs);  SNK_KEEP(futures); SNK_CHECK(387);
+    Waiter_<T>* waiter = py::init_rooted(py::make<Waiter_<T>>(), py::len(futures),
+            return_when == "FIRST_COMPLETED", return_when == "FIRST_EXCEPTION");  SNK_KEEP(waiter);
+    list<Future<T>*> done = _base::_install<T>(futures, waiter);  SNK_KEEP(done); SNK_CHECK(389);
     {
-        auto snk_held_40 = snakehead::load(waiter->lock);  SNK_KEEP(snk_held_40);
-        SNK_WITH(snk_held_40, 390, bool) {
+        auto held = py::load(waiter->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 390, bool) {
             for (Future<T>* f : done) {  SNK_KEEP(f);
-                waiter->count(snakehead::load(f->_exception) != snakehead::none);  SNK_CHECK(392);
+                waiter->count(py::load(f->_exception) != none);  SNK_CHECK(392);
             }
         } SNK_END_WITH
     }
             SNK_PASS();
-    if (snakehead::len(done) < snakehead::len(futures)) {
+    if (py::len(done) < py::len(futures)) {
         if (return_when != "FIRST_COMPLETED" && return_when != "FIRST_EXCEPTION" &&
                 return_when != "ALL_COMPLETED") {
-            ::snk::concurrent::futures::_base::_remove<T>(futures, waiter);  SNK_CHECK(395);
+            _base::_remove<T>(futures, waiter);  SNK_CHECK(395);
             // L396: raise ValueError(f"Invalid return condition: {return_when!r}")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::format("Invalid return condition: ",
-                    snakehead::repr(return_when)))), 396);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("Invalid return condition: ", py::repr(return_when)))), 396);
         }
-        snakehead::load(waiter->event)->wait(timeout);  SNK_CHECK(397);
-        ::snk::concurrent::futures::_base::_remove<T>(futures, waiter);  SNK_CHECK(398);
+        py::load(waiter->event)->wait(timeout);  SNK_CHECK(397);
+        _base::_remove<T>(futures, waiter);  SNK_CHECK(398);
     }
             SNK_DROP(return_when);
-    snakehead::set<Future<T>*> ended = snakehead::unset<snakehead::set<Future<T>*>>();
-            SNK_KEEP(ended);
+    set<Future<T>*> ended = py::unset<set<Future<T>*>>();  SNK_KEEP(ended);
     {
-        auto snk_held_41 = snakehead::load(waiter->lock);  SNK_KEEP(snk_held_41);
-        SNK_WITH(snk_held_41, 399, bool) {
+        auto held_2 = py::load(waiter->lock);  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 399, bool) {
             // L400: ended = set(done + waiter.finished)
-            snakehead::set<Future<T>*> tmp_1 =
-                    snakehead::set_of(done + snakehead::load(waiter->finished));  SNK_CHECK(400);
+            set<Future<T>*> tmp_1 = py::set_of(done + py::load(waiter->finished));  SNK_CHECK(400);
             ended = tmp_1;  SNK_KEEP(ended);
         } SNK_END_WITH
     }
             SNK_PASS();
     // L401: return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
-    snakehead::set<Future<T>*> snk_h_comp_401_40;  SNK_KEEP(snk_h_comp_401_40);
-    for (Future<T>* snk_h_v_f_401_40 : futures) {  SNK_KEEP(snk_h_v_f_401_40);
-        if (!ended.items().contains(snk_h_v_f_401_40)) {  SNK_KEEP(snk_h_v_f_401_40);
-            snk_h_comp_401_40.add(snk_h_v_f_401_40);  SNK_KEEP(snk_h_v_f_401_40);
-        } else {  SNK_KEEP(snk_h_v_f_401_40);
+    set<Future<T>*> comp;  SNK_KEEP(comp);
+    for (Future<T>* f_2 : futures) {  SNK_KEEP(f_2);
+        if (!ended.items().contains(f_2)) {  SNK_KEEP(f_2);
+            comp.add(f_2);  SNK_KEEP(f_2);
+        } else {  SNK_KEEP(f_2);
         }
     }
-    return snakehead::init(snakehead::make<DoneAndNotDoneFutures<T>>(), ended, snk_h_comp_401_40);
+    return py::init(py::make<DoneAndNotDoneFutures<T>>(), ended, comp);
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NAMES_);
-    snakehead::trace(snk_h_tracer, SHOWN_);
+    py::trace(tracer, NAMES_);
+    py::trace(tracer, SHOWN_);
 }
 
 // ../../stdlib/concurrent/futures/_base.py's top, which the initialisation runs.

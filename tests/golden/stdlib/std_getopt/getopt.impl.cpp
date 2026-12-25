@@ -36,14 +36,17 @@ import snakehead;
 
 namespace snk::getopt {
 
-// L26: def __init__(self, msg: str, opt: str = "") -> None:
-SNK_SMALL void GetoptError::init_(snakehead::str msg, snakehead::str opt)
-{
-    SNK_ROOTS_IN(snakehead::ctx(), this, msg, opt);
+using py::BaseException, py::ValueError, py::none;
+using py::operator*;
 
-    snakehead::set_exception_args(this, snakehead::box(msg));  SNK_KEEP(msg);
-    this->msg = snakehead::stored<snakehead::str>(this, msg);
-    this->opt = snakehead::stored<snakehead::str>(this, opt);
+// L26: def __init__(self, msg: str, opt: str = "") -> None:
+SNK_SMALL void GetoptError::init_(str msg, str opt)
+{
+    SNK_ROOTS_IN(py::ctx(), this, msg, opt);
+
+    py::set_exception_args(this, py::box(msg));  SNK_KEEP(msg);
+    this->msg = py::stored<str>(this, msg);
+    this->opt = py::stored<str>(this, opt);
 }
 
 // L32: def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
@@ -67,23 +70,19 @@ SNK_SMALL void GetoptError::init_(snakehead::str msg, snakehead::str opt)
 // The return value consists of two elements: the first is a list of
 // (option, value) pairs; the second is the list of program arguments
 // left after the option list was stripped.
-std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-        snakehead::list<snakehead::str>> getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts)
+std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str shortopts,
+        Optional<list<str>> longopts)
 {
-    SNK_LIB_FRAME(
-            std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-            snakehead::list<snakehead::str>>);
+    SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> opts;
-    snakehead::list<snakehead::str> names;
-            SNK_ROOTS_IN(snakehead::ctx(), args, shortopts, longopts, opts, names,
-                    (snakehead::Int) at, (snakehead::str) item_1);
-    if (longopts != snakehead::none) {
+    list<std::pair<str, str>> opts;
+    list<str> names;
+            SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, names, (Int) at, (str) item_1);
+    if (longopts != none) {
         names.extend(*longopts);  SNK_KEEP(longopts);
     }
             SNK_DROP(longopts);
-    snakehead::Int at = 0;  SNK_KEEP(at);
+    Int at = 0;  SNK_KEEP(at);
     // L58: while at < len(args) and args[at].startswith("-") and args[at] != "-":
     //          if args[at] == "--":
     //              at += 1
@@ -93,9 +92,9 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
     //          else:
     //              at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
     while (true) {
-        bool and_1 = at < snakehead::len(args);
+        bool and_1 = at < py::len(args);
         if (and_1) {
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(args.item(at, item_1), 58);  SNK_KEEP(item_1);
             and_1 = item_1.startswith("-");  SNK_DROP(item_1);
         }
@@ -109,18 +108,19 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
             break;
         }
         if (args[at].startswith("--")) {
-            at = ::snk::getopt::_do_longs(opts,
-                    args[at].slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                    names, args, snakehead::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(63);
+            at =
+                    getopt::_do_longs(opts, args[at].slice(2,
+                    py::int_constant<std::int64_t{9223372036854775807}>()), names, args,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(63);
         } else {
-            at = ::snk::getopt::_do_shorts(opts,
-                    args[at].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                    shortopts, args, snakehead::small(at.value() + 1));
-                    SNK_KEEP(at); SNK_CHECK(65);
+            at =
+                    getopt::_do_shorts(opts, args[at].slice(1,
+                    py::int_constant<std::int64_t{9223372036854775807}>()), shortopts, args,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(65);
         }
     }
             SNK_DROP(names, shortopts);
-    return {opts, args.slice(at, snakehead::int_constant<std::int64_t{9223372036854775807}>())};
+    return {opts, args.slice(at, py::int_constant<std::int64_t{9223372036854775807}>())};
 }
 
 // L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
@@ -133,54 +133,50 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
 //
 // If the first character of the option string is '+', option
 // processing stops as soon as a non-option argument is encountered.
-std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-        snakehead::list<snakehead::str>> gnu_getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts)
+std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str shortopts,
+        Optional<list<str>> longopts)
 {
-    SNK_LIB_FRAME(
-            std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-            snakehead::list<snakehead::str>>);
+    SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> opts;
-    snakehead::list<snakehead::str> prog_args;
-    snakehead::list<snakehead::str> names;
-            SNK_ROOTS_IN(snakehead::ctx(), args, shortopts, longopts, opts, prog_args, names,
-                    (snakehead::Int) at, (snakehead::str) arg);
-    if (longopts != snakehead::none) {
+    list<std::pair<str, str>> opts;
+    list<str> prog_args;
+    list<str> names;
+            SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, prog_args, names, (Int) at,
+                    (str) arg);
+    if (longopts != none) {
         names.extend(*longopts);  SNK_KEEP(longopts);
     }
             SNK_DROP(longopts);
     bool all_options_first = false;
     if (shortopts.startswith("-")) {
         // L86: raise ValueError("an option string that begins with '-' is not supported")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str(
-                "an option string that begins with '-' is not supported"))), 86);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("an option string that begins with '-' is not supported"))), 86);
     }
     if (shortopts.startswith("+")) {
-        shortopts = shortopts.slice(1, snakehead::len(shortopts));  SNK_KEEP(shortopts);
+        shortopts = shortopts.slice(1, py::len(shortopts));  SNK_KEEP(shortopts);
         all_options_first = true;
     }
-    snakehead::Int at = 0;  SNK_KEEP(at);
-    while (at < snakehead::len(args)) {
+    Int at = 0;  SNK_KEEP(at);
+    while (at < py::len(args)) {
         // L92: arg = args[at]
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(args.item(at, item_1), 92);
-        snakehead::str arg = item_1;  SNK_KEEP(arg);
+        str arg = item_1;  SNK_KEEP(arg);
         if (arg == "--") {
             prog_args.extend(args.slice(at.value() + 1,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                    py::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         }
         if (arg.slice(0, 2) == "--") {
-            at = ::snk::getopt::_do_longs(opts, arg.slice(2, snakehead::len(arg)), names, args,
-                    snakehead::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(97);
+            at = getopt::_do_longs(opts, arg.slice(2, py::len(arg)), names, args,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(97);
         } else if (arg.slice(0, 1) == "-" && arg != "-") {
-            at = ::snk::getopt::_do_shorts(opts, arg.slice(1, snakehead::len(arg)), shortopts, args,
-                    snakehead::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(99);
+            at = getopt::_do_shorts(opts, arg.slice(1, py::len(arg)), shortopts, args,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(99);
         } else if (all_options_first) {
-            prog_args.extend(args.slice(at,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(at);
+            prog_args.extend(args.slice(at, py::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_KEEP(at);
             break;
         } else {
             prog_args.append(arg);
@@ -198,158 +194,144 @@ namespace snk::getopt {
 // L113: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
 //         at: int) -> int:
 // one long option; where the reading of args goes on
-snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str opt, snakehead::list<snakehead::str> longopts,
-        snakehead::list<snakehead::str> args, snakehead::Int at)
+Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), opts, opt, longopts, args, at, (snakehead::Int) i,
-            (snakehead::str) optarg, (snakehead::Int) has_arg);
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), opts, opt, longopts, args, at, (Int) i, (str) optarg, (Int) has_arg);
 
-    snakehead::Int i = opt.find("=");  SNK_KEEP(i);
+    Int i = opt.find("=");  SNK_KEEP(i);
     bool given = i >= 0;
-    snakehead::str optarg = "";  SNK_KEEP(optarg);
+    str optarg = "";  SNK_KEEP(optarg);
     if (given) {
         // L119: opt, optarg = opt[:i], opt[i + 1:]
-        std::pair<snakehead::str, snakehead::str> values_1 =
-                std::pair<snakehead::str, snakehead::str>{opt.slice(0, i),
-                opt.slice(i.value() + 1, snakehead::len(opt))};  SNK_KEEP(i);
+        std::pair<str, str> values_1 = std::pair<str, str>{opt.slice(0, i),
+                opt.slice(i.value() + 1, py::len(opt))};  SNK_KEEP(i);
         opt = values_1.first;  SNK_KEEP(opt);
         optarg = values_1.second;  SNK_KEEP(optarg);
     }
     // L120: has_arg, opt = _long_has_args(opt, longopts)
-    std::pair<snakehead::Int, snakehead::str> values_2 =
-            ::snk::getopt::_long_has_args(opt, longopts);  SNK_DROP(longopts); SNK_CHECK(120);
-    snakehead::Int has_arg = values_2.first;  SNK_KEEP(has_arg);
+    std::pair<Int, str> values_2 = getopt::_long_has_args(opt, longopts);
+            SNK_DROP(longopts); SNK_CHECK(120);
+    Int has_arg = values_2.first;  SNK_KEEP(has_arg);
     opt = values_2.second;  SNK_KEEP(opt);
-    if (has_arg != ::snk::getopt::NONE_) {
-        if (!given && has_arg != ::snk::getopt::MAYBE_) {
-            if (at >= snakehead::len(args)) {
+    if (has_arg != getopt::NONE_) {
+        if (!given && has_arg != getopt::MAYBE_) {
+            if (at >= py::len(args)) {
                 // L124: raise GetoptError(f"option --{opt} requires argument", opt)
-                SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-                        snakehead::format("option --", opt, " requires argument"), opt), 124);
+                SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+                        py::format("option --", opt, " requires argument"), opt), 124);
             }
             // L125: optarg = args[at]
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(args.item(at, item_1), 125);
             optarg = item_1;  SNK_KEEP(optarg);
             at += 1;  SNK_KEEP(at);
         }
     } else if (given) {
         // L128: raise GetoptError(f"option --{opt} must not have an argument", opt)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-                snakehead::format("option --", opt, " must not have an argument"), opt), 128);
+        SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+                py::format("option --", opt, " must not have an argument"), opt), 128);
     }
             SNK_DROP(args);
-    opts.append(std::pair<snakehead::str, snakehead::str>{"--" + opt, optarg});
+    opts.append(std::pair<str, str>{"--" + opt, optarg});
     return at;
 }
 
 // L133: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
 // what the option takes, and its full name
-std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
-        snakehead::list<snakehead::str> longopts)
+std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::str>);
+    SNK_LIB_FRAME(std::pair<Int, str>);
 
-    snakehead::list<snakehead::str> snk_h_comp_135_20;
-            SNK_ROOTS_IN(snakehead::ctx(), opt, longopts, snk_h_comp_135_20,
-                    (snakehead::str) snk_h_v_o_135_20,
-                    (snakehead::list<snakehead::str>) possibilities, (snakehead::str) unique_match);
-    for (snakehead::str snk_h_v_o_135_20 : longopts) {  SNK_KEEP(snk_h_v_o_135_20);
-        if (snk_h_v_o_135_20.startswith(opt)) {  SNK_KEEP(opt);
-            snk_h_comp_135_20.append(snk_h_v_o_135_20);
+    list<str> comp;
+            SNK_ROOTS_IN(py::ctx(), opt, longopts, comp, (str) o, (list<str>) possibilities,
+                    (str) unique_match);
+    for (str o : longopts) {  SNK_KEEP(o);
+        if (o.startswith(opt)) {  SNK_KEEP(opt);
+            comp.append(o);
         } else {  SNK_KEEP(opt);
         }
     }
             SNK_DROP(longopts);
-    snakehead::list<snakehead::str> possibilities = snk_h_comp_135_20;
-            SNK_KEEP(possibilities); SNK_DROP(snk_h_comp_135_20);
-    if (snakehead::len(possibilities) == 0) {
+    list<str> possibilities = comp;  SNK_KEEP(possibilities); SNK_DROP(comp);
+    if (py::len(possibilities) == 0) {
         // L137: raise GetoptError(f"option --{opt} not recognized", opt)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-                snakehead::format("option --", opt, " not recognized"), opt), 137);
+        SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+                py::format("option --", opt, " not recognized"), opt), 137);
     }
     if (possibilities.contains(opt)) {  SNK_KEEP(opt);
-        return {::snk::getopt::NONE_, opt};
+        return {getopt::NONE_, opt};
     } else {  SNK_KEEP(opt);
         if (possibilities.contains(opt + "=")) {
-            return {::snk::getopt::ONE_, opt};
+            return {getopt::ONE_, opt};
         } else if (possibilities.contains(opt + "=?")) {
-            return {::snk::getopt::MAYBE_, opt};
+            return {getopt::MAYBE_, opt};
         }
     }
-    if (snakehead::len(possibilities) > 1) {
+    if (py::len(possibilities) > 1) {
         // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
         //         '.join(possibilities)}", opt)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-                snakehead::format("option --", opt, " not a unique prefix; possible options: ",
-                snakehead::str(", ").join(possibilities)), opt), 147);
+        SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+                py::format("option --", opt, " not a unique prefix; possible options: ",
+                str(", ").join(possibilities)), opt), 147);
     }
             SNK_DROP(opt);
-    snakehead::str unique_match = possibilities.unchecked(0);
-            SNK_KEEP(unique_match); SNK_DROP(possibilities);
+    str unique_match = possibilities.unchecked(0);  SNK_KEEP(unique_match); SNK_DROP(possibilities);
     if (unique_match.endswith("=?")) {
-        return {::snk::getopt::MAYBE_, unique_match.slice(0, -2)};
+        return {getopt::MAYBE_, unique_match.slice(0, -2)};
     }
     if (unique_match.endswith("=")) {
-        return {::snk::getopt::ONE_, unique_match.slice(0, -1)};
+        return {getopt::ONE_, unique_match.slice(0, -1)};
     }
-    return {::snk::getopt::NONE_, unique_match};
+    return {getopt::NONE_, unique_match};
 }
 
 // L156: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
 //         list[str], at: int) -> int:
 // the short options written together; where the reading of args goes on
-snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str optstring, snakehead::str shortopts, snakehead::list<snakehead::str> args,
-        snakehead::Int at)
+Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args, Int at)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), opts, optstring, shortopts, args, at, (snakehead::str) item_1,
-            (snakehead::str) opt, (snakehead::Int) has_arg, (snakehead::str) optarg);
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), opts, optstring, shortopts, args, at, (str) item_1, (str) opt,
+            (Int) has_arg, (str) optarg);
 
     while (optstring != "") {
         // L159: opt, optstring = optstring[0], optstring[1:]
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(optstring.item(0, item_1), 159);  SNK_KEEP(item_1);
-        std::pair<snakehead::str, snakehead::str> values_1 =
-                std::pair<snakehead::str, snakehead::str>{item_1,
-                optstring.slice(1, snakehead::len(optstring))};  SNK_DROP(item_1);
-        snakehead::str opt = values_1.first;  SNK_KEEP(opt);
+        std::pair<str, str> values_1 = std::pair<str, str>{item_1,
+                optstring.slice(1, py::len(optstring))};  SNK_DROP(item_1);
+        str opt = values_1.first;  SNK_KEEP(opt);
         optstring = values_1.second;  SNK_KEEP(optstring);
-        snakehead::Int has_arg = ::snk::getopt::_short_has_arg(opt, shortopts);
-                SNK_KEEP(has_arg); SNK_CHECK(160);
-        snakehead::str optarg = "";  SNK_KEEP(optarg);
-        if (has_arg != ::snk::getopt::NONE_) {
-            if (optstring == "" && has_arg != ::snk::getopt::MAYBE_) {
-                if (at >= snakehead::len(args)) {
+        Int has_arg = getopt::_short_has_arg(opt, shortopts);  SNK_KEEP(has_arg); SNK_CHECK(160);
+        str optarg = "";  SNK_KEEP(optarg);
+        if (has_arg != getopt::NONE_) {
+            if (optstring == "" && has_arg != getopt::MAYBE_) {
+                if (at >= py::len(args)) {
                     // L165: raise GetoptError(f"option -{opt} requires argument", opt)
-                    SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-                            snakehead::format("option -", opt, " requires argument"), opt), 165);
+                    SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+                            py::format("option -", opt, " requires argument"), opt), 165);
                 }
                 // L166: optstring = args[at]
-                snakehead::str item_2{};
+                str item_2{};
                 SNK_REQUIRE(args.item(at, item_2), 166);
                 optstring = item_2;  SNK_KEEP(optstring);
                 at += 1;  SNK_KEEP(at);
             }
             // L168: optarg, optstring = optstring, ""
-            std::pair<snakehead::str, snakehead::str> values_2 =
-                    std::pair<snakehead::str, snakehead::str>{optstring, ""};
+            std::pair<str, str> values_2 = std::pair<str, str>{optstring, ""};
             optarg = values_2.first;  SNK_KEEP(optarg);
             optstring = values_2.second;  SNK_KEEP(optstring);
         }
-        opts.append(std::pair<snakehead::str, snakehead::str>{"-" + opt, optarg});
-                SNK_DROP(opt, optarg);
+        opts.append(std::pair<str, str>{"-" + opt, optarg});  SNK_DROP(opt, optarg);
     }
     return at;
 }
 
 // L173: def _short_has_arg(opt: str, shortopts: str) -> int:
-snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
+Int _short_has_arg(str opt, str shortopts)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L174: for i in range(len(shortopts)):
     //           if opt == shortopts[i] and opt != ":":
@@ -358,46 +340,46 @@ snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
     //               if shortopts.startswith("::", i + 1):
     //                   return _MAYBE
     //               return _ONE
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(shortopts);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(shortopts);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(snakehead::ctx(), opt, shortopts, i_from_1, i_to_1,
-                    (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS_IN(py::ctx(), opt, shortopts, i_from_1, i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1);
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             if (opt == shortopts.unchecked(i_big_1.value()) && opt != ":") {
                 if (!shortopts.startswith(":", i_big_1.value() + 1)) {
-                    return ::snk::getopt::NONE_;
+                    return getopt::NONE_;
                 }
                 if (shortopts.startswith("::", i_big_1.value() + 1)) {
-                    return ::snk::getopt::MAYBE_;
+                    return getopt::MAYBE_;
                 }
-                return ::snk::getopt::ONE_;
+                return getopt::ONE_;
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             if (opt == shortopts.unchecked(i) && opt != ":") {
                 if (!shortopts.startswith(":", i + 1)) {
-                    return ::snk::getopt::NONE_;
+                    return getopt::NONE_;
                 }
                 if (shortopts.startswith("::", i + 1)) {
-                    return ::snk::getopt::MAYBE_;
+                    return getopt::MAYBE_;
                 }
-                return ::snk::getopt::ONE_;
+                return getopt::ONE_;
             }
         }
     }
             SNK_DROP(shortopts);
     // L181: raise GetoptError(f"option -{opt} not recognized", opt)
-    SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(),
-            snakehead::format("option -", opt, " not recognized"), opt), 181);
+    SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
+            py::format("option -", opt, " not recognized"), opt), 181);
 }
 
 }  // namespace snk::getopt
@@ -408,47 +390,44 @@ namespace snk::getopt {
 void snk_h_top()
 {
     // L110: _NONE, _ONE, _MAYBE = 0, 1, 2
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{0, 1, 2};
-    ::snk::getopt::NONE_ = snakehead::stored_global<snakehead::Int>(std::get<0>(values_1));
-    ::snk::getopt::ONE_ = snakehead::stored_global<snakehead::Int>(std::get<1>(values_1));
-    ::snk::getopt::MAYBE_ = snakehead::stored_global<snakehead::Int>(std::get<2>(values_1));
+    std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{0, 1, 2};
+    getopt::NONE_ = py::stored_global<Int>(std::get<0>(values_1));
+    getopt::ONE_ = py::stored_global<Int>(std::get<1>(values_1));
+    getopt::MAYBE_ = py::stored_global<Int>(std::get<2>(values_1));
 }
 
 // The module's initialisation (../../stdlib/getopt.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void GetoptError::trace_fields(snakehead::Tracer& t) const
+void GetoptError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->msg);
-    snakehead::trace(t, this->opt);
+    py::trace(t, this->msg);
+    py::trace(t, this->opt);
 }
 
-const snakehead::GcType GetoptError::gc_type{sizeof(GetoptError),
-        &snakehead::trace_object<GetoptError>, nullptr, false, 0, &GetoptError::descriptor};
-const snakehead::Descriptor GetoptError::descriptor{"getopt.GetoptError",
-        &snakehead::Exception::descriptor, &GetoptError::gc_type, "getopt",
-        snakehead::type_id("getopt", "GetoptError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<GetoptError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType GetoptError::gc_type{sizeof(GetoptError), &py::trace_object<GetoptError>, nullptr,
+        false, 0, &GetoptError::descriptor};
+const py::Descriptor GetoptError::descriptor{"getopt.GetoptError", &Exception::descriptor,
+        &GetoptError::gc_type, "getopt", py::type_id("getopt", "GetoptError"), py::Kind::Class, 0,
+        py::object_offset_of<GetoptError>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::getopt

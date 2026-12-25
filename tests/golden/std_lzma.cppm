@@ -15,30 +15,33 @@ export module std_lzma;
 import snakehead;
 import _lzma;
 
+namespace snk::std_lzma {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::bytes, py::list, py::str;
+
+}  // namespace snk::std_lzma
+
 export namespace snk::std_lzma {
 
-inline constexpr const char* snk_file_ = "std_lzma.py";
-
-inline snakehead::str HELLO_XZ{};
-inline snakehead::str HELLO_ALONE{};
+inline str HELLO_XZ{};
+inline str HELLO_ALONE{};
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
-snakehead::str tried(snakehead::bytes data, snakehead::Int format = ::snk::_lzma::FORMAT_AUTO,
-        snakehead::Optional<snakehead::Int> memlimit =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing});
+str tried(bytes data, Int format = ::snk::_lzma::FORMAT_AUTO,
+        Optional<Int> memlimit = Optional<Int>{py::nothing});
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-snakehead::str chain(snakehead::Optional<snakehead::list<snakehead::Any>> filters,
-        snakehead::Int format = ::snk::_lzma::FORMAT_RAW);
+str chain(Optional<list<Any>> filters, Int format = ::snk::_lzma::FORMAT_RAW);
 
 // L28: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HELLO_XZ);
-    snakehead::trace(snk_h_tracer, HELLO_ALONE);
+    py::trace(tracer, HELLO_XZ);
+    py::trace(tracer, HELLO_ALONE);
 }
 
 // std_lzma.py's top, which the initialisation runs.

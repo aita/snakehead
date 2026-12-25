@@ -13,22 +13,26 @@ export module bigint_exception_args;
 
 import snakehead;
 
+namespace snk::bigint_exception_args {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::list;
+
+}  // namespace snk::bigint_exception_args
+
 export namespace snk::bigint_exception_args {
 
-inline constexpr const char* snk_file_ = "bigint_exception_args.py";
-
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::Int> d =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
+inline dict<Int, Int> d = dict<Int, Int>::of_object(nullptr);
 
 // L3: def f(n: int) -> int:
-snakehead::Int f(snakehead::Int n);
+Int f(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, xs);
+    py::trace(tracer, d);
 }
 
 // bigint_exception_args.py's top, which the initialisation runs.

@@ -25,22 +25,28 @@ export module _dyn_functools;
 
 import snakehead;
 
+namespace snk::_dyn_functools {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::_dyn_functools
+
 export namespace snk::_dyn_functools {
 
-inline snakehead::Any _missing{};
-inline snakehead::Any snk_u_Zudyndef_reduceZd_initial{};
-inline snakehead::Any _kwd_mark{};
+inline Any _missing{};
+inline Any snk_u_Zudyndef_reduceZd_initial{};
+inline Any _kwd_mark{};
 
 // L16: def reduce(function, iterable, initial=_missing, /):
-snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable,
-        snakehead::Any initial = snakehead::Any::of_type(&snakehead::dyn::omitted));
+Any reduce(Any function, Any iterable, Any initial = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _missing);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyndef_reduceZd_initial);
-    snakehead::trace(snk_h_tracer, _kwd_mark);
+    py::trace(tracer, _missing);
+    py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
+    py::trace(tracer, _kwd_mark);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

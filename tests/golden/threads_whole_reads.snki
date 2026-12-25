@@ -7,4 +7,4 @@ def look(done: Event, torn: list[str]) -> None: may raise MemoryError, ValueErro
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
-cpp-interface 8560d4db4406428c89bbfc7104075bda
+cpp-interface 4225fd7d5f1a9aede24e0a6b24185c0b

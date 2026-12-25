@@ -21,269 +21,231 @@ import urllib.parse;
 
 namespace snk::std_urllib_parse {
 
+using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list;
+
+constexpr const char* snk_file_ = "std_urllib_parse.py";
+
 // std_urllib_parse.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
     ::snk::urllib::parse::snk_h_init();
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_30, (snakehead::str) s_item_1,
-                    (snakehead::str) s_1, (snakehead::str) quote_1, (snakehead::str) s_2,
-                    (snakehead::str) quote_2, (snakehead::str) s_3, (snakehead::str) quote_plus_1,
-                    (snakehead::bytes) tmp_1, (snakehead::str) quote_3, (snakehead::str) s_6,
-                    (snakehead::str) unquote_1, (snakehead::str) s_7, (snakehead::str) s_8,
-                    (snakehead::str) unquote_plus_1, (snakehead::str) s_9, (snakehead::str) s_10,
-                    (snakehead::str) quote_5, (snakehead::str) unquote_2, (snakehead::str) snk_u,
-                    (snakehead::str) quote_6, (snakehead::str) urlencode_1,
-                    (snakehead::str) urlencode_2,
-                    (snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>) parse_qs_1,
-                    (snakehead::list<std::pair<snakehead::str, snakehead::str>>) parse_qsl_1,
-                    (snakehead::shadow::ErasedWide) snk_held_31, (snakehead::str) bad_item_1,
-                    (snakehead::str) tmp_4, (snakehead::Optional<snakehead::str>) username_1,
-                    (snakehead::Optional<snakehead::str>) password_1,
-                    (snakehead::Optional<snakehead::str>) hostname_1,
-                    (snakehead::Optional<snakehead::Int>) port_1,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) s_item_1, (str) s_1, (str) quote_1,
+                    (str) s_2, (str) quote_2, (str) s_3, (str) quote_plus_1, (bytes) tmp_1,
+                    (str) quote_3, (str) s_6, (str) unquote_1, (str) s_7, (str) s_8,
+                    (str) unquote_plus_1, (str) s_9, (str) s_10, (str) quote_5, (str) unquote_2,
+                    (str) snk_u, (str) quote_6, (str) urlencode_1, (str) urlencode_2,
+                    (dict<str, list<str>>) parse_qs_1, (list<std::pair<str, str>>) parse_qsl_1,
+                    (py::shadow::ErasedWide) held_2, (str) bad_item_1, (str) tmp_4,
+                    (Optional<str>) username_1, (Optional<str>) password_1,
+                    (Optional<str>) hostname_1, (Optional<Int>) port_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_2,
-                    (snakehead::shadow::ErasedWide) snk_held_32, (snakehead::str) ref_item_1,
-                    (snakehead::str) snk_u_1, (snakehead::shadow::ErasedWide) snk_held_33,
-                    (snakehead::str) bad_item_2, (::snk::urllib::parse::SplitResult*) parts_1,
-                    (snakehead::Optional<snakehead::str>) hostname_2,
-                    (::snk::urllib::parse::SplitResult*) parts_2,
-                    (snakehead::Optional<snakehead::Int>) port_2);
+                    (py::shadow::ErasedWide) held_3, (str) ref_item_1, (str) snk_u_1,
+                    (py::shadow::ErasedWide) held_4, (str) bad_item_2,
+                    (::snk::urllib::parse::SplitResult*) parts_1, (Optional<str>) hostname_2,
+                    (::snk::urllib::parse::SplitResult*) parts_2, (Optional<Int>) port_2);
 
     {
-        auto&& snk_held_30 = snakehead::list<snakehead::str>{"", "abc def", "a/b?c=d&e",
-                "é あ ~_.-", "100%", "a+b c"};  SNK_KEEP(snk_held_30);
+        auto&& held = list<str>{"", "abc def", "a/b?c=d&e", "é あ ~_.-", "100%", "a+b c"};
+                SNK_KEEP(held);
 
-        for (snakehead::str s_item_1 : snk_held_30) {  SNK_KEEP(s_item_1); SNK_GC();
-            ::snk::std_urllib_parse::s = s_item_1;  SNK_POLL(5);
+        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+            std_urllib_parse::s = s_item_1;  SNK_POLL(5);
 
 
-            ::snk::std_urllib_parse::snk_h_set_s = true;
+            std_urllib_parse::snk_h_set_s = true;
             // L6: print(quote(s), quote(s, safe=""), parse.quote_plus(s), quote(s.encode()),
             //         parse.quote_from_bytes(s.encode(), "?="))
-            snakehead::str s_1 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_1);
-            snakehead::str quote_1 = ::snk::urllib::parse::quote(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_1},
-                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_1 = std_urllib_parse::s;  SNK_KEEP(s_1);
+            str quote_1 = ::snk::urllib::parse::quote(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_1}, "/",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_KEEP(quote_1); SNK_DROP(s_1); SNK_CHECK(6);
-            snakehead::str s_2 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_2);
-            snakehead::str quote_2 = ::snk::urllib::parse::quote(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_2}, "",
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_2 = std_urllib_parse::s;  SNK_KEEP(s_2);
+            str quote_2 = ::snk::urllib::parse::quote(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_2}, "",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_KEEP(quote_2); SNK_DROP(s_2); SNK_CHECK(6);
-            snakehead::str s_3 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_3);
-            snakehead::str quote_plus_1 = ::snk::urllib::parse::quote_plus(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_3}, "",
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_3 = std_urllib_parse::s;  SNK_KEEP(s_3);
+            str quote_plus_1 = ::snk::urllib::parse::quote_plus(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_3}, "",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_KEEP(quote_plus_1); SNK_DROP(s_3); SNK_CHECK(6);
-            snakehead::str s_4 = ::snk::std_urllib_parse::s;
-            snakehead::bytes tmp_1 = snakehead::encode_utf8(s_4);  SNK_KEEP(tmp_1); SNK_CHECK(6);
-            snakehead::str quote_3 = ::snk::urllib::parse::quote(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, tmp_1},
-                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_4 = std_urllib_parse::s;
+            bytes tmp_1 = py::encode_utf8(s_4);  SNK_KEEP(tmp_1); SNK_CHECK(6);
+            str quote_3 = ::snk::urllib::parse::quote(
+                    std::variant<bytes, str>{std::in_place_index<0>, tmp_1}, "/",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_KEEP(quote_3); SNK_DROP(tmp_1); SNK_CHECK(6);
-            snakehead::str s_5 = ::snk::std_urllib_parse::s;
-            snakehead::bytes tmp_2 = snakehead::encode_utf8(s_5);  SNK_CHECK(6);
-            snakehead::str quote_from_bytes_1 = ::snk::urllib::parse::quote_from_bytes(tmp_2, "?=");
+            str s_5 = std_urllib_parse::s;
+            bytes tmp_2 = py::encode_utf8(s_5);  SNK_CHECK(6);
+            str quote_from_bytes_1 = ::snk::urllib::parse::quote_from_bytes(tmp_2, "?=");
                     SNK_CHECK(6);
-            snakehead::print(quote_1, quote_2, quote_plus_1, quote_3, quote_from_bytes_1);
+            py::print(quote_1, quote_2, quote_plus_1, quote_3, quote_from_bytes_1);
                     SNK_KEEP(quote_1, quote_2, quote_3, quote_plus_1);
                     SNK_DROP(quote_1, quote_2, quote_3, quote_plus_1); SNK_CHECK(6);
             // L7: print(unquote(quote(s)) == s, parse.unquote_plus(parse.quote_plus(s)) == s,
             //         parse.unquote_to_bytes(quote(s)))
-            snakehead::str s_6 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_6);
-            snakehead::str quote_4 = ::snk::urllib::parse::quote(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_6},
-                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_6 = std_urllib_parse::s;  SNK_KEEP(s_6);
+            str quote_4 = ::snk::urllib::parse::quote(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_6}, "/",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_DROP(s_6); SNK_CHECK(7);
-            snakehead::str unquote_1 = ::snk::urllib::parse::unquote(quote_4, "utf-8", "replace");
+            str unquote_1 = ::snk::urllib::parse::unquote(quote_4, "utf-8", "replace");
                     SNK_KEEP(unquote_1); SNK_CHECK(7);
-            snakehead::str s_7 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_7);
-            snakehead::str s_8 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_8);
-            snakehead::str quote_plus_2 = ::snk::urllib::parse::quote_plus(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_8}, "",
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str s_7 = std_urllib_parse::s;  SNK_KEEP(s_7);
+            str s_8 = std_urllib_parse::s;  SNK_KEEP(s_8);
+            str quote_plus_2 = ::snk::urllib::parse::quote_plus(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_8}, "",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_DROP(s_8); SNK_CHECK(7);
-            snakehead::str unquote_plus_1 =
-                    ::snk::urllib::parse::unquote_plus(quote_plus_2, "utf-8", "replace");
-                    SNK_KEEP(unquote_plus_1); SNK_CHECK(7);
-            snakehead::str s_9 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_9);
-            snakehead::str s_10 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_10);
-            snakehead::str quote_5 = ::snk::urllib::parse::quote(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_10},
-                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing});
+            str unquote_plus_1 = ::snk::urllib::parse::unquote_plus(quote_plus_2, "utf-8",
+                    "replace");  SNK_KEEP(unquote_plus_1); SNK_CHECK(7);
+            str s_9 = std_urllib_parse::s;  SNK_KEEP(s_9);
+            str s_10 = std_urllib_parse::s;  SNK_KEEP(s_10);
+            str quote_5 = ::snk::urllib::parse::quote(
+                    std::variant<bytes, str>{std::in_place_index<1>, s_10}, "/",
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing});
                     SNK_KEEP(quote_5); SNK_DROP(s_10); SNK_CHECK(7);
-            snakehead::bytes unquote_to_bytes_1 =
-                    ::snk::urllib::parse::unquote_to_bytes(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                    quote_5});  SNK_DROP(quote_5); SNK_CHECK(7);
-            snakehead::print(unquote_1 == s_7, unquote_plus_1 == s_9, unquote_to_bytes_1);
+            bytes unquote_to_bytes_1 = ::snk::urllib::parse::unquote_to_bytes(
+                    std::variant<bytes, str>{std::in_place_index<1>, quote_5});
+                    SNK_DROP(quote_5); SNK_CHECK(7);
+            py::print(unquote_1 == s_7, unquote_plus_1 == s_9, unquote_to_bytes_1);
                     SNK_DROP(s_7, s_9, unquote_1, unquote_plus_1);
         }
     }
     // L8: print(unquote("%e3%81%82%zz%4 %FF"), repr(unquote("%FF", errors="ignore")),
     //         unquote("%e9", encoding="latin-1"))
-    snakehead::str unquote_2 = ::snk::urllib::parse::unquote("%e3%81%82%zz%4 %FF", "utf-8",
-            "replace");  SNK_KEEP(unquote_2); SNK_CHECK_GC(8);
-    snakehead::str unquote_3 = ::snk::urllib::parse::unquote("%FF", "utf-8", "ignore");
-            SNK_CHECK(8);
-    snakehead::str snk_u = snakehead::repr(unquote_3);  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str unquote_4 = ::snk::urllib::parse::unquote("%e9", "latin-1", "replace");
-            SNK_CHECK(8);
-    snakehead::print(unquote_2, snk_u, unquote_4);
+    str unquote_2 = ::snk::urllib::parse::unquote("%e3%81%82%zz%4 %FF", "utf-8", "replace");
+            SNK_KEEP(unquote_2); SNK_CHECK_GC(8);
+    str unquote_3 = ::snk::urllib::parse::unquote("%FF", "utf-8", "ignore");  SNK_CHECK(8);
+    str snk_u = py::repr(unquote_3);  SNK_KEEP(snk_u); SNK_GC();
+    str unquote_4 = ::snk::urllib::parse::unquote("%e9", "latin-1", "replace");  SNK_CHECK(8);
+    py::print(unquote_2, snk_u, unquote_4);
             SNK_KEEP(snk_u, unquote_2); SNK_DROP(snk_u, unquote_2); SNK_CHECK_GC(8);
     // L9: print(quote("café", encoding="latin-1"), quote("aあ", encoding="ascii",
     //         errors="replace"))
-    snakehead::str quote_6 = ::snk::urllib::parse::quote(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "café"}, "/",
-            snakehead::Optional<snakehead::str>{snakehead::some, "latin-1"},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
+    str quote_6 = ::snk::urllib::parse::quote(
+            std::variant<bytes, str>{std::in_place_index<1>, "café"}, "/",
+            Optional<str>{py::some, "latin-1"}, Optional<str>{py::nothing});
             SNK_KEEP(quote_6); SNK_CHECK(9);
-    snakehead::str quote_7 = ::snk::urllib::parse::quote(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "aあ"}, "/",
-            snakehead::Optional<snakehead::str>{snakehead::some, "ascii"},
-            snakehead::Optional<snakehead::str>{snakehead::some, "replace"});  SNK_CHECK(9);
-    snakehead::print(quote_6, quote_7);  SNK_KEEP(quote_6); SNK_DROP(quote_6); SNK_CHECK_GC(9);
+    str quote_7 = ::snk::urllib::parse::quote(
+            std::variant<bytes, str>{std::in_place_index<1>, "aあ"}, "/",
+            Optional<str>{py::some, "ascii"}, Optional<str>{py::some, "replace"});  SNK_CHECK(9);
+    py::print(quote_6, quote_7);  SNK_KEEP(quote_6); SNK_DROP(quote_6); SNK_CHECK_GC(9);
     // L10: print(urlencode({"q": "a b", "lang": "ja"}), urlencode({"page": 2, "size": 50}),
     //         urlencode({"x": 1.5}))
-    snakehead::str urlencode_1 = ::snk::urllib::parse::urlencode<snakehead::str>(
-            snakehead::dict<snakehead::str, snakehead::str>{{"q", "a b"}, {"lang", "ja"}}, false,
-            "", snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
-            SNK_KEEP(urlencode_1); SNK_CHECK(10);
-    snakehead::str urlencode_2 = ::snk::urllib::parse::urlencode<snakehead::Int>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"page", 2}, {"size", 50}}, false, "",
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
-            SNK_KEEP(urlencode_2); SNK_CHECK(10);
-    snakehead::str urlencode_3 = ::snk::urllib::parse::urlencode<double>(
-            snakehead::dict<snakehead::str, double>{{"x", 1.5}}, false, "",
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(10);
-    snakehead::print(urlencode_1, urlencode_2, urlencode_3);
+    str urlencode_1 = ::snk::urllib::parse::urlencode<str>(
+            dict<str, str>{{"q", "a b"}, {"lang", "ja"}}, false, "", Optional<str>{py::nothing},
+            Optional<str>{py::nothing});  SNK_KEEP(urlencode_1); SNK_CHECK(10);
+    str urlencode_2 = ::snk::urllib::parse::urlencode<Int>(
+            dict<str, Int>{{"page", 2}, {"size", 50}}, false, "", Optional<str>{py::nothing},
+            Optional<str>{py::nothing});  SNK_KEEP(urlencode_2); SNK_CHECK(10);
+    str urlencode_3 = ::snk::urllib::parse::urlencode<double>(dict<str, double>{{"x", 1.5}}, false,
+            "", Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(10);
+    py::print(urlencode_1, urlencode_2, urlencode_3);
             SNK_KEEP(urlencode_1, urlencode_2); SNK_DROP(urlencode_1, urlencode_2);
             SNK_CHECK_GC(10);
-    ::snk::std_urllib_parse::query =
-            snakehead::stored_global<snakehead::str>("a=1&b=&c=%20+x&a=2&d");
+    std_urllib_parse::query = py::stored_global<str>("a=1&b=&c=%20+x&a=2&d");
     // L12: print(parse.parse_qs(query), parse.parse_qsl(query, keep_blank_values=True),
     //         parse.parse_qsl("a=1;b=2", separator=";"))
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> parse_qs_1 =
-            ::snk::urllib::parse::parse_qs(::snk::std_urllib_parse::query, false, false, "utf-8",
-            "replace", snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
-            SNK_KEEP(parse_qs_1); SNK_CHECK(12);
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_1 =
-            ::snk::urllib::parse::parse_qsl(::snk::std_urllib_parse::query, true, false, "utf-8",
-            "replace", snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
-            SNK_KEEP(parse_qsl_1); SNK_CHECK(12);
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_2 =
+    dict<str, list<str>> parse_qs_1 =
+            ::snk::urllib::parse::parse_qs(std_urllib_parse::query, false, false, "utf-8",
+            "replace", Optional<Int>{py::nothing}, "&");  SNK_KEEP(parse_qs_1); SNK_CHECK(12);
+    list<std::pair<str, str>> parse_qsl_1 =
+            ::snk::urllib::parse::parse_qsl(std_urllib_parse::query, true, false, "utf-8",
+            "replace", Optional<Int>{py::nothing}, "&");  SNK_KEEP(parse_qsl_1); SNK_CHECK(12);
+    list<std::pair<str, str>> parse_qsl_2 =
             ::snk::urllib::parse::parse_qsl("a=1;b=2", false, false, "utf-8", "replace",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, ";");  SNK_CHECK(12);
-    snakehead::print(parse_qs_1, parse_qsl_1, parse_qsl_2);
+            Optional<Int>{py::nothing}, ";");  SNK_CHECK(12);
+    py::print(parse_qs_1, parse_qsl_1, parse_qsl_2);
             SNK_KEEP(parse_qs_1, parse_qsl_1); SNK_DROP(parse_qs_1, parse_qsl_1); SNK_CHECK_GC(12);
     {
-        auto&& snk_held_31 = snakehead::list<snakehead::str>{"a=1&d", "&"};  SNK_KEEP(snk_held_31);
-        for (snakehead::str bad_item_1 : snk_held_31) {  SNK_KEEP(bad_item_1); SNK_GC();
-            ::snk::std_urllib_parse::bad = bad_item_1;  SNK_POLL(13);
-            ::snk::std_urllib_parse::snk_h_set_bad = true;
+        auto&& held_2 = list<str>{"a=1&d", "&"};  SNK_KEEP(held_2);
+        for (str bad_item_1 : held_2) {  SNK_KEEP(bad_item_1); SNK_GC();
+            std_urllib_parse::bad = bad_item_1;  SNK_POLL(13);
+            std_urllib_parse::snk_h_set_bad = true;
             SNK_TRY {
                 // L15: print(parse.parse_qsl(bad, strict_parsing=True))
-                snakehead::str bad_1 = ::snk::std_urllib_parse::bad;
-                snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_3 =
+                str bad_1 = std_urllib_parse::bad;
+                list<std::pair<str, str>> parse_qsl_3 =
                         ::snk::urllib::parse::parse_qsl(bad_1, false, true, "utf-8", "replace",
-                        snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
-                        SNK_CHECK(15);
-                snakehead::print(parse_qsl_3);  SNK_CHECK(15);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                        Optional<Int>{py::nothing}, "&");  SNK_CHECK(15);
+                py::print(parse_qsl_3);  SNK_CHECK(15);
+            } SNK_EXCEPT(ValueError, e) {
                 // L17: print(e)
-                snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_CHECK(17);
-                snakehead::print(tmp_3);  SNK_CHECK(17);
+                str tmp_3 = py::exception_str(e);  SNK_CHECK(17);
+                py::print(tmp_3);  SNK_CHECK(17);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
         ::snk::urllib::parse::parse_qsl("a&b&c", false, false, "utf-8", "replace",
-                snakehead::Optional<snakehead::Int>{snakehead::some, 2}, "&");  SNK_CHECK(19);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+                Optional<Int>{py::some, 2}, "&");  SNK_CHECK(19);
+    } SNK_EXCEPT(ValueError, e) {
         // L21: print(e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(21);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(21);
     } SNK_END_TRY
 
-    ::snk::std_urllib_parse::URL = snakehead::stored_global<snakehead::str>(
+    std_urllib_parse::URL = py::stored_global<str>(
             "https://user:pw@Example.COM:8443/a/b;p?x=1&y=2#frag");
     // L24: r = urlparse(URL)
     ::snk::urllib::parse::ParseResult* urlparse_1 =
-            ::snk::urllib::parse::urlparse(::snk::std_urllib_parse::URL, "", true);  SNK_CHECK(24);
-    ::snk::std_urllib_parse::r = snakehead::stored_global<::snk::urllib::parse::ParseResult*>(
-            urlparse_1);  SNK_CHECK(24);
-    snakehead::print(::snk::std_urllib_parse::r);  SNK_CHECK_GC(25);
-    snakehead::print(::snk::std_urllib_parse::r->scheme, ::snk::std_urllib_parse::r->netloc,
-            ::snk::std_urllib_parse::r->path, ::snk::std_urllib_parse::r->params,
-            ::snk::std_urllib_parse::r->query, ::snk::std_urllib_parse::r->fragment);
+            ::snk::urllib::parse::urlparse(std_urllib_parse::URL, "", true);  SNK_CHECK(24);
+    std_urllib_parse::r = py::stored_global<::snk::urllib::parse::ParseResult*>(urlparse_1);
+            SNK_CHECK(24);
+    py::print(std_urllib_parse::r);  SNK_CHECK_GC(25);
+    py::print(std_urllib_parse::r->scheme, std_urllib_parse::r->netloc, std_urllib_parse::r->path,
+            std_urllib_parse::r->params, std_urllib_parse::r->query, std_urllib_parse::r->fragment);
             SNK_CHECK_GC(26);
     // L27: print(r.username, r.password, r.hostname, r.port, r.geturl(), r[0], len(r))
-    snakehead::Optional<snakehead::str> username_1 = ::snk::std_urllib_parse::r->username();
+    Optional<str> username_1 = std_urllib_parse::r->username();
             SNK_KEEP(username_1); SNK_CHECK(27);
-    snakehead::Optional<snakehead::str> password_1 = ::snk::std_urllib_parse::r->password();
+    Optional<str> password_1 = std_urllib_parse::r->password();
             SNK_KEEP(password_1); SNK_CHECK(27);
-    snakehead::Optional<snakehead::str> hostname_1 = ::snk::std_urllib_parse::r->hostname();
+    Optional<str> hostname_1 = std_urllib_parse::r->hostname();
             SNK_KEEP(hostname_1); SNK_CHECK(27);
-    snakehead::Optional<snakehead::Int> port_1 = ::snk::std_urllib_parse::r->port();
-            SNK_KEEP(port_1); SNK_CHECK(27);
-    snakehead::print(::snk::std_urllib_parse::union_text_(username_1),
-            ::snk::std_urllib_parse::union_text_(password_1),
-            ::snk::std_urllib_parse::union_text_(hostname_1),
-            ::snk::std_urllib_parse::union_text_(port_1), ::snk::std_urllib_parse::r->geturl(),
-            ::snk::std_urllib_parse::r->scheme, 6);
+    Optional<Int> port_1 = std_urllib_parse::r->port();  SNK_KEEP(port_1); SNK_CHECK(27);
+    py::print(std_urllib_parse::union_text_(username_1), std_urllib_parse::union_text_(password_1),
+            std_urllib_parse::union_text_(hostname_1), std_urllib_parse::union_text_(port_1),
+            std_urllib_parse::r->geturl(), std_urllib_parse::r->scheme, 6);
             SNK_DROP(hostname_1, password_1, port_1, username_1); SNK_CHECK_GC(27);
     // L28: split = urlsplit(URL)
     ::snk::urllib::parse::SplitResult* urlsplit_1 =
-            ::snk::urllib::parse::urlsplit(::snk::std_urllib_parse::URL, "", true);  SNK_CHECK(28);
-    ::snk::std_urllib_parse::split =
-            snakehead::stored_global<::snk::urllib::parse::SplitResult*>(urlsplit_1);
+            ::snk::urllib::parse::urlsplit(std_urllib_parse::URL, "", true);  SNK_CHECK(28);
+    std_urllib_parse::split = py::stored_global<::snk::urllib::parse::SplitResult*>(urlsplit_1);
             SNK_CHECK(28);
-    snakehead::print(::snk::std_urllib_parse::split, ::snk::std_urllib_parse::split->geturl(),
+    py::print(std_urllib_parse::split, std_urllib_parse::split->geturl(),
             ::snk::urllib::parse::urlunsplit(
-            std::variant<::snk::urllib::parse::SplitResult*,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>>{std::in_place_index<0>, ::snk::std_urllib_parse::split}),
+            std::variant<::snk::urllib::parse::SplitResult*, std::tuple<str, str, str, str, str>>{
+            std::in_place_index<0>, std_urllib_parse::split}),
             ::snk::urllib::parse::urlunparse(
             std::variant<::snk::urllib::parse::ParseResult*,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str>>{std::in_place_index<0>, ::snk::std_urllib_parse::r}));
-            SNK_CHECK_GC(29);
-    snakehead::print(::snk::urllib::parse::urlunsplit(
-            std::variant<::snk::urllib::parse::SplitResult*,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>>{std::in_place_index<1>,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>{"http", "h", "p", "q", ""}}),
+            std::tuple<str, str, str, str, str, str>>{std::in_place_index<0>,
+            std_urllib_parse::r}));  SNK_CHECK_GC(29);
+    py::print(::snk::urllib::parse::urlunsplit(
+            std::variant<::snk::urllib::parse::SplitResult*, std::tuple<str, str, str, str, str>>{
+            std::in_place_index<1>, std::tuple<str, str, str, str, str>{"http", "h", "p", "q",
+            ""}}),
             ::snk::urllib::parse::urlunparse(
             std::variant<::snk::urllib::parse::ParseResult*,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str>>{std::in_place_index<1>,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str>{"file", "", "/x", "", "", "f"}}));  SNK_CHECK_GC(30);
+            std::tuple<str, str, str, str, str, str>>{std::in_place_index<1>,
+            std::tuple<str, str, str, str, str, str>{"file", "", "/x", "", "", "f"}}));
+            SNK_CHECK_GC(30);
     // L31: print(parse.urldefrag(URL), parse.urldefrag("a/b").geturl())
     ::snk::urllib::parse::DefragResult* urldefrag_1 =
-            ::snk::urllib::parse::urldefrag(::snk::std_urllib_parse::URL);
+            ::snk::urllib::parse::urldefrag(std_urllib_parse::URL);
             SNK_KEEP(urldefrag_1); SNK_CHECK(31);
     ::snk::urllib::parse::DefragResult* urldefrag_2 = ::snk::urllib::parse::urldefrag("a/b");
             SNK_KEEP(urldefrag_2); SNK_CHECK(31);
-    snakehead::print(urldefrag_1, urldefrag_2->geturl());
+    py::print(urldefrag_1, urldefrag_2->geturl());
             SNK_KEEP(urldefrag_1); SNK_DROP(urldefrag_1, urldefrag_2); SNK_CHECK_GC(31);
     {
-        auto&& snk_held_32 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_3 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "g",
                 "./g",
                 "g/",
@@ -304,55 +266,51 @@ void snk_h_top()
                 "http:g",
                 "https://x/y",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_32);
-        for (snakehead::str ref_item_1 : snk_held_32) {  SNK_KEEP(ref_item_1); SNK_GC();
-            ::snk::std_urllib_parse::ref = ref_item_1;  SNK_POLL(32);
-            ::snk::std_urllib_parse::snk_h_set_ref = true;
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_3);
+        for (str ref_item_1 : held_3) {  SNK_KEEP(ref_item_1); SNK_GC();
+            std_urllib_parse::ref = ref_item_1;  SNK_POLL(32);
+            std_urllib_parse::snk_h_set_ref = true;
             // L34: print(repr(ref), urljoin("http://a/b/c/d;p?q", ref))
-            snakehead::str ref_1 = ::snk::std_urllib_parse::ref;
-            snakehead::str snk_u_1 = snakehead::repr(ref_1);  SNK_KEEP(snk_u_1);
-            snakehead::str ref_2 = ::snk::std_urllib_parse::ref;
-            snakehead::str urljoin_1 = ::snk::urllib::parse::urljoin("http://a/b/c/d;p?q", ref_2,
-                    true);  SNK_CHECK(34);
-            snakehead::print(snk_u_1, urljoin_1);
-                    SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(34);
+            str ref_1 = std_urllib_parse::ref;
+            str snk_u_1 = py::repr(ref_1);  SNK_KEEP(snk_u_1);
+            str ref_2 = std_urllib_parse::ref;
+            str urljoin_1 = ::snk::urllib::parse::urljoin("http://a/b/c/d;p?q", ref_2, true);
+                    SNK_CHECK(34);
+            py::print(snk_u_1, urljoin_1);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(34);
         }
     }
     {
-        auto&& snk_held_33 = snakehead::list<snakehead::str>{"http://[::1", "http://[1.2.3.4]/",
-                "http://[zz]/", "http://a＃b/", "http://[v1.x]/", "http://[::1]:x/"};
-                SNK_KEEP(snk_held_33);
-        for (snakehead::str bad_item_2 : snk_held_33) {  SNK_KEEP(bad_item_2); SNK_GC();
-            ::snk::std_urllib_parse::bad = bad_item_2;  SNK_POLL(35);
-            ::snk::std_urllib_parse::snk_h_set_bad = true;
+        auto&& held_4 = list<str>{"http://[::1", "http://[1.2.3.4]/", "http://[zz]/",
+                "http://a＃b/", "http://[v1.x]/", "http://[::1]:x/"};  SNK_KEEP(held_4);
+        for (str bad_item_2 : held_4) {  SNK_KEEP(bad_item_2); SNK_GC();
+            std_urllib_parse::bad = bad_item_2;  SNK_POLL(35);
+            std_urllib_parse::snk_h_set_bad = true;
             SNK_TRY {
                 // L37: parts = urlsplit(bad)
-                snakehead::str bad_2 = ::snk::std_urllib_parse::bad;
+                str bad_2 = std_urllib_parse::bad;
                 ::snk::urllib::parse::SplitResult* urlsplit_2 =
                         ::snk::urllib::parse::urlsplit(bad_2, "", true);  SNK_CHECK(37);
-                ::snk::std_urllib_parse::parts =
-                        snakehead::stored_global<::snk::urllib::parse::SplitResult*>(urlsplit_2);
-                        SNK_CHECK(37);
-                ::snk::std_urllib_parse::snk_h_set_parts = true;
+                std_urllib_parse::parts = py::stored_global<::snk::urllib::parse::SplitResult*>(
+                        urlsplit_2);  SNK_CHECK(37);
+                std_urllib_parse::snk_h_set_parts = true;
                 // L38: print(parts.hostname)
-                ::snk::urllib::parse::SplitResult* parts_1 = ::snk::std_urllib_parse::parts;
+                ::snk::urllib::parse::SplitResult* parts_1 = std_urllib_parse::parts;
                         SNK_KEEP(parts_1);
-                snakehead::Optional<snakehead::str> hostname_2 = parts_1->hostname();
+                Optional<str> hostname_2 = parts_1->hostname();
                         SNK_KEEP(hostname_2); SNK_DROP(parts_1); SNK_CHECK(38);
-                snakehead::print(::snk::std_urllib_parse::union_text_(hostname_2));
+                py::print(std_urllib_parse::union_text_(hostname_2));
                         SNK_DROP(hostname_2); SNK_CHECK(38);
                 // L39: print(parts.port)
-                ::snk::urllib::parse::SplitResult* parts_2 = ::snk::std_urllib_parse::parts;
+                ::snk::urllib::parse::SplitResult* parts_2 = std_urllib_parse::parts;
                         SNK_KEEP(parts_2);
-                snakehead::Optional<snakehead::Int> port_2 = parts_2->port();
+                Optional<Int> port_2 = parts_2->port();
                         SNK_KEEP(port_2); SNK_DROP(parts_2); SNK_CHECK(39);
-                snakehead::print(::snk::std_urllib_parse::union_text_(port_2));
-                        SNK_DROP(port_2); SNK_CHECK(39);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                py::print(std_urllib_parse::union_text_(port_2));  SNK_DROP(port_2); SNK_CHECK(39);
+            } SNK_EXCEPT(ValueError, e) {
                 // L41: print(e)
-                snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_CHECK(41);
-                snakehead::print(tmp_5);  SNK_CHECK(41);
+                str tmp_5 = py::exception_str(e);  SNK_CHECK(41);
+                py::print(tmp_5);  SNK_CHECK(41);
             } SNK_END_TRY
         }
     }
@@ -362,19 +320,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -383,7 +341,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_urllib_parse::snk_h_init();  SNK_CHECK(2);
+    std_urllib_parse::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_urllib_parse

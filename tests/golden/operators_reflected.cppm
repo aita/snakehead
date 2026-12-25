@@ -21,19 +21,16 @@ export module operators_reflected;
 
 import snakehead;
 
-export namespace snk::operators_reflected {
-
-inline constexpr const char* snk_file_ = "operators_reflected.py";
-
-}  // namespace snk::operators_reflected
-
 namespace snk::operators_reflected {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -45,7 +42,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -58,56 +55,55 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::operators_reflected {
 
 // L9: class Delta:
-struct Delta : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int days{};
+struct Delta : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int days{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L10: def __init__(self, days: int) -> None:
-    SNK_SMALL void init_(snakehead::Int days);
+    SNK_SMALL void init_(Int days);
 
     // L13: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L16: def __mul__(self, k: int) -> "Delta":
-    SNK_SMALL Delta* operator*(snakehead::Int k);
+    SNK_SMALL Delta* operator*(Int k);
 
     // L20: def __rmul__(self, k: int) -> "Delta":
-    SNK_SMALL Delta* snk_u_ZuZurmul_Zu(snakehead::Int k);
+    SNK_SMALL Delta* snk_u_ZuZurmul_Zu(Int k);
 
     // L24: def __radd__(self, other: int) -> "Delta":
-    SNK_SMALL Delta* snk_u_ZuZuradd_Zu(snakehead::Int other);
+    SNK_SMALL Delta* snk_u_ZuZuradd_Zu(Int other);
 
     // L29: def __rsub__(self, other: "int | str") -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZursub_Zu(std::variant<snakehead::Int, snakehead::str> other);
+    SNK_SMALL str snk_u_ZuZursub_Zu(std::variant<Int, str> other);
 
     // L32: def __add__(self, other: "Delta | int") -> "Delta":
-    Delta* operator+(std::variant<Delta*, snakehead::Int> other);
+    Delta* operator+(std::variant<Delta*, Int> other);
 
     // L39: def __floordiv__(self, other: "Delta | int | None") -> int:
-    snakehead::Int snk_u_ZuZufloordiv_Zu(
-            std::variant<Delta*, snakehead::Int, std::monostate> other);
+    Int snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate> other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: class Date:
-struct Date : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int day{};
+struct Date : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int day{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L46: def __init__(self, day: int) -> None:
-    SNK_SMALL void init_(snakehead::Int day);
+    SNK_SMALL void init_(Int day);
 
     // L49: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L52: def __add__(self, other: Delta) -> "Date":
     SNK_SMALL Date* operator+(Delta* other);
@@ -115,32 +111,32 @@ struct Date : snakehead::Object {
     // L58: def __radd__(self, other: Delta) -> "Date":
     SNK_SMALL Date* snk_u_ZuZuradd_Zu(Delta* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L63: class Scale:
-struct Scale : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Scale : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L64: def __rmul__(self, d: Date) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZurmul_Zu(Date* d);
+    SNK_SMALL Int snk_u_ZuZurmul_Zu(Date* d);
 
     // L67: def __radd__(self, d: "Date | float") -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZuradd_Zu(std::variant<Date*, double> d);
+    SNK_SMALL str snk_u_ZuZuradd_Zu(std::variant<Date*, double> d);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L71: @dataclass(frozen=True)
 // L72: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // L76: def __mul__(self, k: float) -> "Vec":
     SNK_SMALL Vec operator*(double k) const;
@@ -149,31 +145,31 @@ struct Vec {
     SNK_SMALL Vec snk_u_ZuZurmul_Zu(double k) const;
 
     // L82: def __rmatmul__(self, k: list[int]) -> float:
-    SNK_SMALL double snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int> k) const;
+    SNK_SMALL double snk_u_ZuZurmatmul_Zu(list<Int> k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int n{};
+inline Int n{};
 inline Delta* n2{};
-inline snakehead::Int bad{};
+inline Int bad{};
 inline bool snk_h_set_bad{};
 inline Delta* d{};
 inline bool snk_h_set_d{};
 
 // L86: def num(n: int) -> int:
-SNK_SMALL snakehead::Int num(snakehead::Int n);
+SNK_SMALL Int num(Int n);
 
 // L91: def delta(n: int) -> Delta:
-SNK_SMALL Delta* delta(snakehead::Int n);
+SNK_SMALL Delta* delta(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, n2);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, n);
+    py::trace(tracer, n2);
+    py::trace(tracer, bad);
+    py::trace(tracer, d);
 }
 
 // operators_reflected.py's top, which the initialisation runs.

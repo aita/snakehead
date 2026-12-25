@@ -20,33 +20,31 @@ import snakehead;
 
 namespace snk::field_aug_stores {
 
+using py::fn, py::set;
+
+constexpr const char* snk_file_ = "field_aug_stores.py";
+
 // L7: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 7, void);
 
-    s = snakehead::stored<snakehead::str>(this, "a");
-            SNK_ROOTS(this, (snakehead::frozenset<snakehead::Int>) tmp_1);
-    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"x">());  SNK_GC();
-    t = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(this,
-            snakehead::tuple_of<snakehead::Int>{1});
+    this->s = py::stored<str>(this, "a");  SNK_ROOTS(this, (frozenset<Int>) tmp_1);
+    this->b = py::stored<bytes>(this, py::bytes_literal<"x">());  SNK_GC();
+    this->t = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1});
     // L11: self.fs: frozenset[int] = frozenset({1})
-    snakehead::frozenset<snakehead::Int> tmp_1 =
-            snakehead::frozenset_of(snakehead::set<snakehead::Int>{1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(this, tmp_1);  SNK_DROP(tmp_1);
-    ba = snakehead::stored<snakehead::bytearray>(this,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"q">()));  SNK_GC();
-    l = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{1});
+    frozenset<Int> tmp_1 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    this->fs = py::stored<frozenset<Int>>(this, tmp_1);  SNK_DROP(tmp_1);
+    this->ba = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"q">()));  SNK_GC();
+    this->l = py::stored<list<Int>>(this, list<Int>{1});
 }
 
 void grow_closure_0::operator()()
 {
     SNK_DEF("grow", 39, void);
 
-    text->value = snakehead::stored<snakehead::str>(text, text->value + "!");  SNK_GC();
-    data->value += snakehead::bytes_literal<"e">();  SNK_GC();
+    text->value = py::stored<str>(text, text->value + "!");  SNK_GC();
+    data->value += py::bytes_literal<"e">();  SNK_GC();
 }
 
 // L20: def main() -> None:
@@ -54,49 +52,39 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
-    snakehead::Cell<snakehead::bytearray>* data =
-            snakehead::make<snakehead::Cell<snakehead::bytearray>>();
-            SNK_ROOTS(text, data, (snakehead::stack<Box>) box_obj, (Box*) box,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::frozenset<snakehead::Int>) tmp_1, (snakehead::bytearray) alias,
-                    (snakehead::fn<void()>) grow);
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    Box* box = snakehead::init_rooted(box_obj.make());  SNK_KEEP(box); SNK_CHECK_GC(21);
-    auto snk_held_1 = std::pair<snakehead::bytearray, snakehead::list<snakehead::Int>>{box->ba,
-            box->l};  SNK_KEEP(snk_held_1);
-    auto& [ba, l] = snk_held_1;
-    box->s = snakehead::stored<snakehead::str>(box, box->s + snakehead::str("b") * 2);  SNK_GC();
-    box->b = snakehead::stored<snakehead::bytes>(box, box->b + snakehead::bytes_literal<"y">());
-            SNK_GC();
-    box->t = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(box,
-            box->t + snakehead::tuple_of<snakehead::Int>{2, 3});  SNK_GC();
+    py::Cell<str>* text = py::make<py::Cell<str>>();
+    py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();
+            SNK_ROOTS(text, data, (py::stack<Box>) box_obj, (Box*) box,
+                    (py::shadow::ErasedWide) held, (frozenset<Int>) tmp_1, (bytearray) alias,
+                    (fn<void()>) grow);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    Box* box = py::init_rooted(box_obj.make());  SNK_KEEP(box); SNK_CHECK_GC(21);
+    auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
+    auto& [ba, l] = held;
+    box->s = py::stored<str>(box, box->s + str("b") * 2);  SNK_GC();
+    box->b = py::stored<bytes>(box, box->b + py::bytes_literal<"y">());  SNK_GC();
+    box->t = py::stored<tuple_of<Int>>(box, box->t + tuple_of<Int>{2, 3});  SNK_GC();
     // L26: box.fs |= frozenset({2})
-    snakehead::frozenset<snakehead::Int> tmp_1 =
-            snakehead::frozenset_of(snakehead::set<snakehead::Int>{2});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    box->fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(box, box->fs | tmp_1);
-            SNK_DROP(tmp_1); SNK_GC();
-    box->ba += snakehead::bytes_literal<"r">();  SNK_GC();
-    box->l += snakehead::list<snakehead::Int>{2};  SNK_GC();
-    snakehead::print(box->s, box->b, box->t, box->fs.sorted());  SNK_DROP(box); SNK_CHECK_GC(29);
-    snakehead::print(ba, l);  SNK_CHECK_GC(30);
-    ::snk::field_aug_stores::name += "n";
-    ::snk::field_aug_stores::name = snakehead::stored_global<snakehead::str>(
-            ::snk::field_aug_stores::name);
-    ::snk::field_aug_stores::parts.append(::snk::field_aug_stores::name);
-    snakehead::print(::snk::field_aug_stores::name, ::snk::field_aug_stores::parts);
-            SNK_CHECK_GC(34);
-    text->value = snakehead::stored<snakehead::str>(text, "c");
-    data->value = snakehead::stored<snakehead::bytearray>(data,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"d">()));  SNK_GC();
-    snakehead::bytearray alias = data->value;  SNK_KEEP(alias);
+    frozenset<Int> tmp_1 = py::frozenset_of(set<Int>{2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    box->fs = py::stored<frozenset<Int>>(box, box->fs | tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+    box->ba += py::bytes_literal<"r">();  SNK_GC();
+    box->l += list<Int>{2};  SNK_GC();
+    py::print(box->s, box->b, box->t, box->fs.sorted());  SNK_DROP(box); SNK_CHECK_GC(29);
+    py::print(ba, l);  SNK_CHECK_GC(30);
+    field_aug_stores::name += "n";
+    field_aug_stores::name = py::stored_global<str>(field_aug_stores::name);
+    field_aug_stores::parts.append(field_aug_stores::name);
+    py::print(field_aug_stores::name, field_aug_stores::parts);  SNK_CHECK_GC(34);
+    text->value = py::stored<str>(text, "c");
+    data->value = py::stored<bytearray>(data, bytearray::of_view(py::bytes_literal<"d">()));
+            SNK_GC();
+    bytearray alias = data->value;  SNK_KEEP(alias);
 
-    snakehead::fn<void()> grow = grow_closure_0{text, data};  SNK_KEEP(grow);
+    fn<void()> grow = grow_closure_0{text, data};  SNK_KEEP(grow);
 
     grow();  SNK_CHECK_GC(44);
     grow();  SNK_DROP(grow); SNK_CHECK_GC(45);
-    snakehead::print(text->value, data->value, alias);
+    py::print(text->value, data->value, alias);
             SNK_KEEP(alias); SNK_DROP(alias, data, text); SNK_CHECK_GC(46);
 }
 
@@ -105,31 +93,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::field_aug_stores::name = snakehead::stored_global<snakehead::str>("m");
-    ::snk::field_aug_stores::parts =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    field_aug_stores::name = py::stored_global<str>("m");
+    field_aug_stores::parts = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
-    ::snk::field_aug_stores::main();  SNK_CHECK(49);
+    field_aug_stores::main();  SNK_CHECK(49);
 }
 
 // The module's initialisation (field_aug_stores.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -138,27 +124,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::field_aug_stores::snk_h_init();  SNK_CHECK(16);
+    field_aug_stores::snk_h_init();  SNK_CHECK(16);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->t);
-    snakehead::trace(t, this->fs);
-    snakehead::trace(t, this->ba);
-    snakehead::trace(t, this->l);
+    py::trace(t, this->s);
+    py::trace(t, this->b);
+    py::trace(t, this->t);
+    py::trace(t, this->fs);
+    py::trace(t, this->ba);
+    py::trace(t, this->l);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 
-void grow_closure_0::trace_fields(snakehead::Tracer& t) const
+void grow_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->data);
+    py::trace(t, this->text);
+    py::trace(t, this->data);
 }
 
 }  // namespace snk::field_aug_stores

@@ -1,67 +1,67 @@
 snakehead-sourcemap 1
 file super_init_late_nested.cppm super_init_late_nested.py
 0 76 main()
-26 7 class Base:
-42 16 class Under(Base):
-58 26 class Tried(Base):
-75 39 class Point:
-94 49 class Named(Point):
+31 7 class Base:
+47 16 class Under(Base):
+63 26 class Tried(Base):
+80 39 class Point:
+99 49 class Named(Point):
 file super_init_late_nested.impl.cpp super_init_late_nested.py
 0 76 main()
-24 8 def __init__(self) -> None:
-28 9 self.a = 1
-29 10 self.show()
-f 25 30 8 __init__
-33 12 def show(self) -> None:
-38 13 print("Base", self.a)
-f 34 41 12 show
-44 17 def __init__(self, k: int) -> None:
-48 18 if k > 0:
-49 19 super().__init__()
-51 20 self.c = [5]
-f 45 54 17 __init__
-57 22 def show(self) -> None:
-62 23 print("Under", len(self.c))
-f 58 65 22 show
-68 27 def __init__(self) -> None:
-72 28 try:
-73 29 super().__init__()
-l 73 74
-76 31 print("caught", e)
-l 75 78
-79 32 self.c = "x" * 40
-f 69 81 27 __init__
-84 34 def show(self) -> None:
-89 35 print("Tried", self.c)
-f 85 92 34 show
-103 42 def __post_init__(self) -> None:
-107 43 self.show()
-f 104 108 42 __post_init__
-111 45 def show(self) -> None:
-116 46 print("Point", self.x)
-f 112 119 45 show
-122 50 def __init__(self) -> None:
-126 51 for i in range(2):
-127 52 if i == 1:
-128 53 super().__init__(3)
-131 54 self.name = "named"
-f 123 133 50 __init__
-136 56 def show(self) -> None:
-141 57 print("Named", self.name)
-f 137 144 56 show
-147 60 def main() -> None:
-155 61 for k in range(2):
-158 62 try:
-159 63 u = Under(k)
-161 64 u.show()
-l 159 162
-164 66 print(k, e)
-l 163 166
-169 67 t = Tried()
-170 68 t.show()
-171 69 try:
-172 70 Named()
-l 172 173
-175 72 print(e)
-l 174 177
-f 148 178 60 main
+28 8 def __init__(self) -> None:
+32 9 self.a = 1
+33 10 self.show()
+f 29 34 8 __init__
+37 12 def show(self) -> None:
+42 13 print("Base", self.a)
+f 38 44 12 show
+47 17 def __init__(self, k: int) -> None:
+51 18 if k > 0:
+52 19 super().__init__()
+54 20 self.c = [5]
+f 48 56 17 __init__
+59 22 def show(self) -> None:
+64 23 print("Under", len(self.c))
+f 60 66 22 show
+69 27 def __init__(self) -> None:
+73 28 try:
+74 29 super().__init__()
+l 74 75
+77 31 print("caught", e)
+l 76 79
+80 32 self.c = "x" * 40
+f 70 82 27 __init__
+85 34 def show(self) -> None:
+90 35 print("Tried", self.c)
+f 86 92 34 show
+102 42 def __post_init__(self) -> None:
+106 43 self.show()
+f 103 107 42 __post_init__
+110 45 def show(self) -> None:
+115 46 print("Point", self.x)
+f 111 117 45 show
+120 50 def __init__(self) -> None:
+124 51 for i in range(2):
+125 52 if i == 1:
+126 53 super().__init__(3)
+129 54 self.name = "named"
+f 121 130 50 __init__
+133 56 def show(self) -> None:
+138 57 print("Named", self.name)
+f 134 141 56 show
+144 60 def main() -> None:
+151 61 for k in range(2):
+154 62 try:
+155 63 u = Under(k)
+156 64 u.show()
+l 155 157
+159 66 print(k, e)
+l 158 161
+164 67 t = Tried()
+165 68 t.show()
+166 69 try:
+167 70 Named()
+l 167 168
+170 72 print(e)
+l 169 172
+f 145 173 60 main

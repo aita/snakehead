@@ -14,99 +14,101 @@ export module decorators_exit;
 
 import snakehead;
 
+namespace snk::decorators_exit {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Object, py::list;
+
+}  // namespace snk::decorators_exit
+
 export namespace snk::decorators_exit {
 
-inline constexpr const char* snk_file_ = "decorators_exit.py";
-
-bool none(snakehead::Any a);
+bool none(Any a);
 
 // L25: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
-    bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-            snakehead::Traceback* c_given);
+    bool exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceback* c_given);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L38: class One:
-struct One : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct One : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L39: def __enter__(self) -> "One":
     SNK_SMALL One* enter_();
 
     // L42: def __exit__(self, kind: object, exc: object, tb: object) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException* exc_given);
+    SNK_SMALL bool exit_(BaseException* exc_given);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L46: class Logged:
-struct Logged : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Logged : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L47: @log def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
+    SNK_SMALL Int snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
 
     // L47: log def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
     // L51: @log def __exit__(self, a: object, b: object, c: object) -> None:
-    SNK_SMALL void snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(snakehead::Any a,
-            snakehead::Any b, snakehead::Any c);
+    SNK_SMALL void snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuexit_Zu(Any a, Any b, Any c);
 
     // L51: log def __exit__(self, a: object, b: object, c: object) -> None:
-    SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-            snakehead::Traceback* c_given);
+    SNK_SMALL bool exit_(const py::Descriptor* a_given, BaseException* b_given,
+            py::Traceback* c_given);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: class Typed:
-struct Typed : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Typed : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L57: @log def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
+    SNK_SMALL Int snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
 
     // L57: log def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
     // L61: @log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> bool:
-    bool snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const snakehead::Descriptor* a,
-            snakehead::BaseException* b, snakehead::Traceback* c);
+    bool snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const py::Descriptor* a,
+            BaseException* b, py::Traceback* c);
 
     // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> bool:
-    SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-            snakehead::Traceback* c);
+    SNK_SMALL bool exit_(const py::Descriptor* a, BaseException* b, py::Traceback* c);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<snakehead::Any> kept = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::Int r{};
-inline snakehead::Int cm{};
+inline list<Any> kept = list<Any>::of_object(nullptr);
+inline Int r{};
+inline Int cm{};
 inline bool snk_h_set_cm{};
 
 // L18: def none(a: object) -> bool:
-SNK_SMALL bool none(snakehead::Any a);
+SNK_SMALL bool none(Any a);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, kept);
-    snakehead::trace(snk_h_tracer, r);
-    snakehead::trace(snk_h_tracer, cm);
+    py::trace(tracer, kept);
+    py::trace(tracer, r);
+    py::trace(tracer, cm);
 }
 
 // decorators_exit.py's top, which the initialisation runs.

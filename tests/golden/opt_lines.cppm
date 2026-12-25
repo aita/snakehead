@@ -17,19 +17,16 @@ export module opt_lines;
 
 import snakehead;
 
-export namespace snk::opt_lines {
-
-inline constexpr const char* snk_file_ = "opt_lines.py";
-
-}  // namespace snk::opt_lines
-
 namespace snk::opt_lines {
+
+namespace py = snakehead;
+using py::Int, py::list;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,19 +50,19 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::opt_lines {
 
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L7: def bad(x: int) -> int:
-snakehead::Int bad(snakehead::Int x);
+Int bad(Int x);
 
 // L13: def one(k: int, xs: list[int]) -> None:
-void one(snakehead::Int k, snakehead::list<snakehead::Int> xs);
+void one(Int k, list<Int> xs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // opt_lines.py's top, which the initialisation runs.

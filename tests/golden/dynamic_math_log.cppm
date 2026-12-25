@@ -16,24 +16,21 @@ export module dynamic_math_log;
 
 import snakehead;
 
-export namespace snk::dynamic_math_log {
-
-inline constexpr const char* snk_file_ = "dynamic_math_log.py";
-
-}  // namespace snk::dynamic_math_log
-
 namespace snk::dynamic_math_log {
 
-snakehead::Any snk_h_called_log10_of_math(snakehead::Any x);
-snakehead::Any snk_h_called_log_of_math(snakehead::Any x, snakehead::Any base);
-snakehead::Any snk_h_called_log2_of_math(snakehead::Any x);
+namespace py = snakehead;
+using py::Any, py::str, py::tuple_of;
+
+Any snk_h_called_log10_of_math(Any x);
+Any snk_h_called_log_of_math(Any x, Any base);
+Any snk_h_called_log2_of_math(Any x);
 
 }  // namespace snk::dynamic_math_log
 
 export namespace snk::dynamic_math_log {
 
 // L7: def show(f, *a):
-void show(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a);
+void show(Any f, tuple_of<Any> _dyn_a);
 
 // L14: def main():
 void main();
@@ -43,15 +40,13 @@ void main();
 namespace snk::dynamic_math_log {
 
 // L15: math.log
-snakehead::Any snk_h_called_log_of_math(snakehead::Any x,
-        snakehead::Any base = snakehead::box(
-        snakehead::str(std::string_view("\000not given", 10))));
+Any snk_h_called_log_of_math(Any x, Any base = py::box(str(std::string_view("\000not given", 10))));
 
 // L15: math.log2
-snakehead::Any snk_h_called_log2_of_math(snakehead::Any x);
+Any snk_h_called_log2_of_math(Any x);
 
 // L15: math.log10
-snakehead::Any snk_h_called_log10_of_math(snakehead::Any x);
+Any snk_h_called_log10_of_math(Any x);
 
 }  // namespace snk::dynamic_math_log
 

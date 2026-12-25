@@ -18,21 +18,21 @@ import snakehead;
 
 namespace snk::overload_keyword_only {
 
+constexpr const char* snk_file_ = "overload_keyword_only.py";
+
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
-SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode,
-        snakehead::Optional<snakehead::str> enc)
+SNK_SMALL std::variant<A*, B*> op(str p, str mode, Optional<str> enc)
 {
     if (mode == "rb") {
-        return std::variant<A*, B*>{std::in_place_index<1>, snakehead::make<B>()};
+        return std::variant<A*, B*>{std::in_place_index<1>, py::make<B>()};
     }
-    return std::variant<A*, B*>{std::in_place_index<0>, snakehead::make<A>()};
+    return std::variant<A*, B*>{std::in_place_index<0>, py::make<A>()};
 }
 
 // L28: def must(n: int | str, *, k: int = 1) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(
-        std::variant<snakehead::Int, snakehead::str> n, snakehead::Int k)
+SNK_SMALL std::variant<Int, str> must(std::variant<Int, str> n, Int k)
 {
-    return n.index() == 1 ? n : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
+    return n.index() == 1 ? n : std::variant<Int, str>{std::in_place_index<0>,
             *std::get_if<0>(&n) + k};
 }
 
@@ -40,51 +40,40 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((A*) a, (B*) b, (snakehead::str) snk_u, (snakehead::str) snk_u_1, (A*) tmp_1,
-            (snakehead::str) snk_u_2, (A*) tmp_2, (snakehead::Int) tmp_3, (snakehead::str) tmp_4,
-            (snakehead::str) tmp_5);
+    SNK_ROOTS((A*) a, (B*) b, (str) snk_u, (str) snk_u_1, (A*) tmp_1, (str) snk_u_2, (A*) tmp_2,
+            (Int) tmp_3, (str) tmp_4, (str) tmp_5);
 
-    A* a = snakehead::overload_member<0>(
-            ::snk::overload_keyword_only::op("x", "r",
-            snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"}), "op", "A", "A|B");
-            SNK_KEEP(a); SNK_CHECK_GC(33);
-    B* b = snakehead::overload_member<1>(
-            ::snk::overload_keyword_only::op("x", "rb",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "B", "A|B");
-            SNK_KEEP(b); SNK_CHECK_GC(34);
+    A* a =
+            py::overload_member<0>(overload_keyword_only::op("x", "r",
+            Optional<str>{py::some, "utf-8"}), "op", "A", "A|B");  SNK_KEEP(a); SNK_CHECK_GC(33);
+    B* b = py::overload_member<1>(overload_keyword_only::op("x", "rb", Optional<str>{py::nothing}),
+            "op", "B", "A|B");  SNK_KEEP(b); SNK_CHECK_GC(34);
     // L35: print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w",
     //         enc=None)).__name__)
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(a));
-            SNK_KEEP(snk_u); SNK_DROP(a); SNK_GC();
-    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(b));
-            SNK_KEEP(snk_u_1); SNK_DROP(b); SNK_GC();
-    A* tmp_1 = snakehead::overload_member<0>(
-            ::snk::overload_keyword_only::op("y", "r",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "A", "A|B");
+    str snk_u = py::type_attr_name(py::type_of(a));  SNK_KEEP(snk_u); SNK_DROP(a); SNK_GC();
+    str snk_u_1 = py::type_attr_name(py::type_of(b));  SNK_KEEP(snk_u_1); SNK_DROP(b); SNK_GC();
+    A* tmp_1 = py::overload_member<0>(
+            overload_keyword_only::op("y", "r", Optional<str>{py::nothing}), "op", "A", "A|B");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
+    str snk_u_2 = py::type_attr_name(py::type_of(tmp_1));
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1); SNK_GC();
-    A* tmp_2 = snakehead::overload_member<0>(
-            ::snk::overload_keyword_only::op("y", "w",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "A", "A|B");
+    A* tmp_2 = py::overload_member<0>(
+            overload_keyword_only::op("y", "w", Optional<str>{py::nothing}), "op", "A", "A|B");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snakehead::type_attr_name(snakehead::type_of(tmp_2)));
+    py::print(snk_u, snk_u_1, snk_u_2, py::type_attr_name(py::type_of(tmp_2)));
             SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_2);
             SNK_CHECK_GC(35);
     // L36: print(must(1, k=2), must("s"), must("s", k=4))
-    snakehead::Int tmp_3 = snakehead::overload_member<0>(
-            ::snk::overload_keyword_only::must(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, 2), "must",
-            "int", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
-    snakehead::str tmp_4 = snakehead::overload_member<1>(
-            ::snk::overload_keyword_only::must(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"}, 1), "must",
-            "str", "int|str");  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    snakehead::str tmp_5 = snakehead::overload_member<1>(
-            ::snk::overload_keyword_only::must(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"}, 4), "must",
-            "str", "int|str");  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-    snakehead::print(tmp_3, tmp_4, tmp_5);
+    Int tmp_3 = py::overload_member<0>(
+            overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<0>, 1}, 2),
+            "must", "int", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
+    str tmp_4 = py::overload_member<1>(
+            overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<1>, "s"}, 1),
+            "must", "str", "int|str");  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+    str tmp_5 = py::overload_member<1>(
+            overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<1>, "s"}, 4),
+            "must", "str", "int|str");  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
+    py::print(tmp_3, tmp_4, tmp_5);
             SNK_KEEP(tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(36);
 }
 
@@ -93,21 +82,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::overload_keyword_only::main();  SNK_CHECK_GC(39);
+    overload_keyword_only::main();  SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (overload_keyword_only.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -116,23 +105,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::overload_keyword_only::snk_h_init();  SNK_CHECK(39);
+    overload_keyword_only::snk_h_init();  SNK_CHECK(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer&) const {}
+void B::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>};
+const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
 
 }  // namespace snk::overload_keyword_only

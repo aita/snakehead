@@ -16,50 +16,55 @@ export module global_narrowed_references;
 
 import snakehead;
 
+namespace snk::global_narrowed_references {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn;
+
+}  // namespace snk::global_narrowed_references
+
 export namespace snk::global_narrowed_references {
 
-inline constexpr const char* snk_file_ = "global_narrowed_references.py";
-
-snakehead::Int one();
+Int one();
 
 // L12: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int()> g{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<Int()> g{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::fn<snakehead::Int()> snk_h_class_AZd_f{};
-inline snakehead::fn<snakehead::Int()> h{};
-inline snakehead::fn<snakehead::Int(A*)> t{};
+inline fn<Int()> snk_h_class_AZd_f{};
+inline fn<Int()> h{};
+inline fn<Int(A*)> t{};
 inline bool snk_h_set_t{};
 
 // L8: def one() -> int:
-SNK_SMALL snakehead::Int one();
+SNK_SMALL Int one();
 
 // L22: def clear(a: A) -> None:
 SNK_SMALL void clear(A* a);
 
 // L29: def t1(a: A) -> int:
-SNK_SMALL snakehead::Int t1(A* a);
+SNK_SMALL Int t1(A* a);
 
 // L36: def t2(a: A) -> int:
-SNK_SMALL snakehead::Int t2(A* a);
+SNK_SMALL Int t2(A* a);
 
 // L45: def t3(a: A) -> int:
-SNK_SMALL snakehead::Int t3(A* a);
+SNK_SMALL Int t3(A* a);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_f);
-    snakehead::trace(snk_h_tracer, h);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, snk_h_class_AZd_f);
+    py::trace(tracer, h);
+    py::trace(tracer, t);
 }
 
 // global_narrowed_references.py's top, which the initialisation runs.

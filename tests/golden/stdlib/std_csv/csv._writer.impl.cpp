@@ -22,78 +22,73 @@ import csv._core;
 
 namespace snk::csv::_writer {
 
+using py::Iterator;
+
 // L20: def __init__(self, f: Any, dialect: Dialect) -> None:
-SNK_SMALL void Writer::init_(snakehead::Any f, ::snk::csv::_core::Dialect* dialect)
+SNK_SMALL void Writer::init_(Any f, ::snk::csv::_core::Dialect* dialect)
 {
-    _file = snakehead::stored<snakehead::Any>(this, f);
-    _dialect = snakehead::stored<snakehead::Any>(this, snakehead::box(dialect));
+    this->_file = py::stored<Any>(this, f);
+    this->_dialect = py::stored<Any>(this, py::box(dialect));
 }
 
 // L24: def writerow(self, row: Any) -> Any:
-snakehead::Any Writer::writerow(snakehead::Any row)
+Any Writer::writerow(Any row)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_quoting_1{"quoting"};
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_write_2{"write"};
-    snakehead::Any how = snakehead::dyn::unbound();  SNK_CHECK(25);
-    snakehead::Any value = snakehead::dyn::unbound();  SNK_CHECK(25);
-    snakehead::Any null = snakehead::dyn::unbound();  SNK_CHECK(25);
-    snakehead::Any text = snakehead::dyn::unbound();  SNK_CHECK(25);
-    snakehead::Any wrap = snakehead::dyn::unbound();  SNK_CHECK(25);
-            SNK_ROOTS_IN(snakehead::ctx(), this, row, how, value, null, text, wrap,
-                    (snakehead::list<snakehead::str>) fields, (snakehead::Any) _dyn_value_30_12,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_4,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::str) value_1,
-                    (snakehead::str) value_2, (snakehead::Any) snk_u,
-                    (snakehead::list<bool>) quoted, (snakehead::list<bool>) nulls,
-                    (snakehead::Any) _dyn_value_35_8, (snakehead::Iterator<snakehead::Any>*) tmp_9,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::str) value_3,
-                    (snakehead::Any) snk_u_2);
-    how = snakehead::dyn::getattr(site_quoting_1, _dialect);  SNK_KEEP(how); SNK_CHECK(26);
-    snakehead::list<snakehead::str> fields;  SNK_KEEP(fields);
+    static constinit const py::dyn::Site site_quoting_1{"quoting"};
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    Any how = py::dyn::unbound();  SNK_CHECK(25);
+    Any value = py::dyn::unbound();  SNK_CHECK(25);
+    Any null = py::dyn::unbound();  SNK_CHECK(25);
+    Any text = py::dyn::unbound();  SNK_CHECK(25);
+    Any wrap = py::dyn::unbound();  SNK_CHECK(25);
+            SNK_ROOTS_IN(py::ctx(), this, row, how, value, null, text, wrap, (list<str>) fields,
+                    (Any) _dyn_value_30_12, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
+                    (str) value_1, (str) value_2, (Any) snk_u, (list<bool>) quoted,
+                    (list<bool>) nulls, (Any) _dyn_value_35_8, (Iterator<Any>*) tmp_9,
+                    (Iterator<Any>*) generator_2, (str) value_3, (Any) snk_u_2);
+    how = py::dyn::getattr(site_quoting_1, this->_dialect);  SNK_KEEP(how); SNK_CHECK(26);
+    list<str> fields;  SNK_KEEP(fields);
     // L28: if how == 0 or how == 1 or how == 3:
     //          # (these quotings ask nothing of a value's type)
     //          for value in row:
     //              fields.append(value if isinstance(value, str) else "" if value is None else
     //         str(value))
     //          return self._file.write(join_strs(fields, self._dialect))
-    bool tmp_1 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(0)));  SNK_CHECK(28);
+    bool tmp_1 = py::dyn::eq(how, py::box(Int(0)));  SNK_CHECK(28);
     bool or_1 = tmp_1;
     if (!or_1) {
-        bool tmp_2 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(1)));  SNK_CHECK(28);
+        bool tmp_2 = py::dyn::eq(how, py::box(Int(1)));  SNK_CHECK(28);
         or_1 = tmp_2;
     }
     if (!or_1) {
-        bool tmp_3 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(3)));  SNK_CHECK(28);
+        bool tmp_3 = py::dyn::eq(how, py::box(Int(3)));  SNK_CHECK(28);
         or_1 = tmp_3;
     }
     if (or_1) {
-        snakehead::Any _dyn_value_30_12;  SNK_KEEP(_dyn_value_30_12);
+        Any _dyn_value_30_12;  SNK_KEEP(_dyn_value_30_12);
         // L30: for value in row:
         //          fields.append(value if isinstance(value, str) else "" if value is None else
         //         str(value))
-        snakehead::Iterator<snakehead::Any>* tmp_4 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {row}));
+        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
                 SNK_KEEP(tmp_4); SNK_CHECK(30);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
         while (generator_1->next(_dyn_value_30_12)) {  SNK_KEEP(_dyn_value_30_12);
             value = _dyn_value_30_12;  SNK_KEEP(value);
             // L31: fields.append(value if isinstance(value, str) else "" if value is None else
             //         str(value))
-            snakehead::str value_1;  SNK_KEEP(value_1);
-            if (snakehead::any_is_str(value)) {  SNK_KEEP(value);
-                snakehead::str tmp_5 = snakehead::unbox_str(value, nullptr);
-                        SNK_KEEP(value); SNK_CHECK(31);
+            str value_1;  SNK_KEEP(value_1);
+            if (py::any_is_str(value)) {  SNK_KEEP(value);
+                str tmp_5 = py::unbox_str(value, nullptr);  SNK_KEEP(value); SNK_CHECK(31);
                 value_1 = tmp_5;  SNK_KEEP(value_1);
             } else {  SNK_KEEP(value);
-                snakehead::str value_2;  SNK_KEEP(value_2);
+                str value_2;  SNK_KEEP(value_2);
                 if (value.is_none()) {
                     value_2 = "";  SNK_KEEP(value_2);
                 } else {
-                    snakehead::str tmp_6 = snakehead::dyn::as_str(
-                            snakehead::dyn::run(snakehead::dyn::Op(29), "", {value}));
+                    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {value}));
                             SNK_CHECK(31);
                     value_2 = tmp_6;  SNK_KEEP(value_2);
                 }
@@ -103,19 +98,19 @@ snakehead::Any Writer::writerow(snakehead::Any row)
         }
                 SNK_KEEP(_dyn_value_30_12); SNK_DROP(generator_1, tmp_4); SNK_CHECK(30);
         // L32: return self._file.write(join_strs(fields, self._dialect))
-        snakehead::Any snk_u = _file;  SNK_KEEP(snk_u);
+        Any snk_u = this->_file;  SNK_KEEP(snk_u);
         ::snk::csv::_core::Dialect* tmp_7 =
-                snakehead::dyn::to_object<::snk::csv::_core::Dialect>(_dialect, false);
+                py::dyn::to_object<::snk::csv::_core::Dialect>(this->_dialect, false);
                 SNK_CHECK(32);
-        snakehead::str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);  SNK_CHECK(32);
-        snakehead::Any snk_u_1 = snakehead::box(join_strs_1);
-        snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_write_1, snk_u, {snk_u_1});
+        str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);  SNK_CHECK(32);
+        Any snk_u_1 = py::box(join_strs_1);
+        Any tmp_8 = py::dyn::callmethod(site_write_1, snk_u, {snk_u_1});
                 SNK_DROP(snk_u); SNK_CHECK(32);
         return tmp_8;
     }
-    snakehead::list<bool> quoted;  SNK_KEEP(quoted);
-    snakehead::list<bool> nulls;  SNK_KEEP(nulls);
-    snakehead::Any _dyn_value_35_8;  SNK_KEEP(_dyn_value_35_8);
+    list<bool> quoted;  SNK_KEEP(quoted);
+    list<bool> nulls;  SNK_KEEP(nulls);
+    Any _dyn_value_35_8;  SNK_KEEP(_dyn_value_35_8);
     // L35: for value in row:
     //          null = value is None
     //          text = "" if null else str(value)
@@ -130,24 +125,23 @@ snakehead::Any Writer::writerow(snakehead::Any row)
     //          fields.append(text)
     //          quoted.append(wrap)
     //          nulls.append(null)
-    snakehead::Iterator<snakehead::Any>* tmp_9 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {row}));
+    Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
             SNK_KEEP(tmp_9); SNK_CHECK(35);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_9;  SNK_KEEP(generator_2);
+    Iterator<Any>* generator_2 = tmp_9;  SNK_KEEP(generator_2);
     while (generator_2->next(_dyn_value_35_8)) {  SNK_KEEP(_dyn_value_35_8);
         value = _dyn_value_35_8;  SNK_KEEP(value);
-        null = snakehead::box(value.is_none());  SNK_KEEP(null);
+        null = py::box(value.is_none());  SNK_KEEP(null);
         // L37: text = "" if null else str(value)
-        bool tmp_10 = snakehead::dyn::truth(null);  SNK_CHECK(37);
-        snakehead::str value_3;  SNK_KEEP(value_3);
+        bool tmp_10 = py::dyn::truth(null);  SNK_CHECK(37);
+        str value_3;  SNK_KEEP(value_3);
         if (tmp_10) {
             value_3 = "";  SNK_KEEP(value_3);
         } else {
-            snakehead::str tmp_11 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {value}));  SNK_CHECK(37);
+            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {value}));
+                    SNK_CHECK(37);
             value_3 = tmp_11;  SNK_KEEP(value_3);
         }
-        text = snakehead::box(value_3);  SNK_KEEP(text, value_3); SNK_DROP(value_3);
+        text = py::box(value_3);  SNK_KEEP(text, value_3); SNK_DROP(value_3);
         // L38: if how == 2:
         //          wrap = not isinstance(value, (int, float))
         //      elif how == 4:
@@ -156,11 +150,10 @@ snakehead::Any Writer::writerow(snakehead::Any row)
         //          wrap = not null
         //      else:
         //          wrap = False
-        bool tmp_12 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(2)));  SNK_CHECK(38);
+        bool tmp_12 = py::dyn::eq(how, py::box(Int(2)));  SNK_CHECK(38);
         if (tmp_12) {
-            wrap =
-                    snakehead::box(!(snakehead::any_is_int(value) ||
-                    snakehead::any_is_float(value)));  SNK_KEEP(wrap, value);
+            wrap = py::box(!(py::any_is_int(value) || py::any_is_float(value)));
+                    SNK_KEEP(wrap, value);
         } else {
             // L40: elif how == 4:
             //          wrap = isinstance(value, str)
@@ -168,81 +161,71 @@ snakehead::Any Writer::writerow(snakehead::Any row)
             //          wrap = not null
             //      else:
             //          wrap = False
-            bool tmp_13 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(4)));
-                    SNK_CHECK(40);
+            bool tmp_13 = py::dyn::eq(how, py::box(Int(4)));  SNK_CHECK(40);
             if (tmp_13) {
-                wrap = snakehead::box(snakehead::any_is_str(value));  SNK_KEEP(wrap, value);
+                wrap = py::box(py::any_is_str(value));  SNK_KEEP(wrap, value);
             } else {
                 // L42: elif how == 5:
                 //          wrap = not null
                 //      else:
                 //          wrap = False
-                bool tmp_14 = snakehead::dyn::eq(how, snakehead::box(snakehead::Int(5)));
-                        SNK_CHECK(42);
+                bool tmp_14 = py::dyn::eq(how, py::box(Int(5)));  SNK_CHECK(42);
                 if (tmp_14) {
                     // L43: wrap = not null
-                    bool tmp_15 = snakehead::dyn::truth(null);  SNK_CHECK(43);
-                    wrap = snakehead::box(!tmp_15);  SNK_KEEP(wrap);
+                    bool tmp_15 = py::dyn::truth(null);  SNK_CHECK(43);
+                    wrap = py::box(!tmp_15);  SNK_KEEP(wrap);
                 } else {
-                    wrap = snakehead::box(false);  SNK_KEEP(wrap);
+                    wrap = py::box(false);  SNK_KEEP(wrap);
                 }
             }
         }
         // L46: fields.append(text)
-        snakehead::str tmp_16 = snakehead::dyn::to_str(text);  SNK_CHECK(46);
+        str tmp_16 = py::dyn::to_str(text);  SNK_CHECK(46);
         fields.append(tmp_16);
         // L47: quoted.append(wrap)
-        bool tmp_17 = snakehead::dyn::to_bool(wrap);  SNK_CHECK(47);
+        bool tmp_17 = py::dyn::to_bool(wrap);  SNK_CHECK(47);
         quoted.append(tmp_17);
         // L48: nulls.append(null)
-        bool tmp_18 = snakehead::dyn::to_bool(null);  SNK_CHECK(48);
+        bool tmp_18 = py::dyn::to_bool(null);  SNK_CHECK(48);
         nulls.append(tmp_18);
     }
             SNK_KEEP(_dyn_value_35_8); SNK_DROP(generator_2, tmp_9); SNK_CHECK(35);
     // L49: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-    snakehead::Any snk_u_2 = _file;  SNK_KEEP(snk_u_2);
+    Any snk_u_2 = this->_file;  SNK_KEEP(snk_u_2);
     ::snk::csv::_core::Dialect* tmp_19 =
-            snakehead::dyn::to_object<::snk::csv::_core::Dialect>(_dialect, false);  SNK_CHECK(49);
-    snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, tmp_19);
+            py::dyn::to_object<::snk::csv::_core::Dialect>(this->_dialect, false);  SNK_CHECK(49);
+    str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, tmp_19);
             SNK_DROP(fields, nulls, quoted); SNK_CHECK(49);
-    snakehead::Any snk_u_3 = snakehead::box(join_row_1);
-    snakehead::Any tmp_20 = snakehead::dyn::callmethod(site_write_2, snk_u_2, {snk_u_3});
-            SNK_CHECK(49);
+    Any snk_u_3 = py::box(join_row_1);
+    Any tmp_20 = py::dyn::callmethod(site_write_2, snk_u_2, {snk_u_3});  SNK_CHECK(49);
     return tmp_20;
 }
 
 // L51: def writerows(self, rows: list[list[str]]) -> None:
-void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
+void Writer::writerows(list<list<str>> rows)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    snakehead::Any write = snakehead::dyn::unbound();  SNK_CHECK(52);
-    snakehead::Any dialect = snakehead::dyn::unbound();  SNK_CHECK(52);
-    snakehead::Any row = snakehead::dyn::unbound();  SNK_CHECK(52);
-            SNK_ROOTS_IN(snakehead::ctx(), this, rows, write, dialect, row,
-                    (snakehead::list<snakehead::str>) _dyn_row_55_8,
-                    (snakehead::Any) snk_h_from56_28_2,
-                    (::snk::csv::_core::Dialect*) snk_h_arg56_33_3,
-                    (snakehead::str) snk_h_gave56_18_5);
-    write = snakehead::dyn::getattr(site_write_1, _file);  SNK_KEEP(write); SNK_CHECK(53);
-    dialect = _dialect;  SNK_KEEP(dialect);
-    for (snakehead::list<snakehead::str> _dyn_row_55_8 : rows) {  SNK_KEEP(_dyn_row_55_8);
-        row = snakehead::dyn::box_list(_dyn_row_55_8, "list[str]");  SNK_KEEP(row); SNK_CHECK(55);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    Any write = py::dyn::unbound();  SNK_CHECK(52);
+    Any dialect = py::dyn::unbound();  SNK_CHECK(52);
+    Any row = py::dyn::unbound();  SNK_CHECK(52);
+            SNK_ROOTS_IN(py::ctx(), this, rows, write, dialect, row, (list<str>) _dyn_row_55_8,
+                    (Any) from56, (::snk::csv::_core::Dialect*) arg56, (str) gave56);
+    write = py::dyn::getattr(site_write_1, this->_file);  SNK_KEEP(write); SNK_CHECK(53);
+    dialect = this->_dialect;  SNK_KEEP(dialect);
+    for (list<str> _dyn_row_55_8 : rows) {  SNK_KEEP(_dyn_row_55_8);
+        row = py::dyn::box_list(_dyn_row_55_8, "list[str]");  SNK_KEEP(row); SNK_CHECK(55);
         // L56: write(join_strs(row, dialect))
-        snakehead::Any snk_h_from56_28_2 = row;  SNK_KEEP(snk_h_from56_28_2);
-        ::snk::csv::_core::Dialect* snk_h_arg56_33_3 =
-                snakehead::dyn::to_object<::snk::csv::_core::Dialect>(dialect, false);
-                SNK_KEEP(snk_h_arg56_33_3, dialect); SNK_CHECK(56);
-        snakehead::list<snakehead::str> snk_h_list56_28_4 =
-                snakehead::dyn::to_list_str(snk_h_from56_28_2);
-                SNK_KEEP(snk_h_from56_28_2); SNK_DROP(snk_h_from56_28_2); SNK_CHECK(56);
-        snakehead::str snk_h_gives56_18_1 =
-                ::snk::csv::_core::join_strs(snk_h_list56_28_4, snk_h_arg56_33_3);
-                SNK_DROP(snk_h_arg56_33_3); SNK_CHECK(56);
-        snakehead::str snk_h_gave56_18_5 = snk_h_gives56_18_1;  SNK_KEEP(snk_h_gave56_18_5);
-        snakehead::dyn::call(write, {snakehead::box(snk_h_gave56_18_5)});
-                SNK_KEEP(snk_h_gave56_18_5); SNK_DROP(snk_h_gave56_18_5); SNK_CHECK(56);
+        Any from56 = row;  SNK_KEEP(from56);
+        ::snk::csv::_core::Dialect* arg56 =
+                py::dyn::to_object<::snk::csv::_core::Dialect>(dialect, false);
+                SNK_KEEP(arg56, dialect); SNK_CHECK(56);
+        list<str> list56 = py::dyn::to_list_str(from56);
+                SNK_KEEP(from56); SNK_DROP(from56); SNK_CHECK(56);
+        str gives56 = ::snk::csv::_core::join_strs(list56, arg56);  SNK_DROP(arg56); SNK_CHECK(56);
+        str gave56 = gives56;  SNK_KEEP(gave56);
+        py::dyn::call(write, {py::box(gave56)});  SNK_KEEP(gave56); SNK_DROP(gave56); SNK_CHECK(56);
     }
 }
 
@@ -251,16 +234,12 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
 //         skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int |
 //         None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
-SNK_SMALL Writer* writer(snakehead::Any f,
-        std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        snakehead::Optional<snakehead::str> delimiter,
-        snakehead::Optional<snakehead::str> quotechar,
-        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
-        snakehead::Optional<bool> skipinitialspace,
-        snakehead::Optional<snakehead::str> lineterminator,
-        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
+SNK_SMALL Writer* writer(Any f, std::variant<::snk::csv::_core::Dialect*, str> dialect,
+        Optional<str> delimiter, Optional<str> quotechar, Optional<str> escapechar,
+        Optional<bool> doublequote, Optional<bool> skipinitialspace, Optional<str> lineterminator,
+        Optional<Int> quoting, Optional<bool> strict)
 {
-    SNK_LIB_FRAME(Writer*);  SNK_ROOTS_IN(snakehead::ctx(), f);
+    SNK_LIB_FRAME(Writer*);  SNK_ROOTS_IN(py::ctx(), f);
 
     // L63: return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
     //         skipinitialspace,
@@ -268,50 +247,49 @@ SNK_SMALL Writer* writer(snakehead::Any f,
     ::snk::csv::_core::Dialect* make_dialect_1 =
             ::snk::csv::_core::make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
             skipinitialspace, lineterminator, quoting, strict);  SNK_CHECK(63);
-    return snakehead::init(snakehead::make<Writer>(), f, make_dialect_1);
+    return py::init(py::make<Writer>(), f, make_dialect_1);
 }
 
 // ../../stdlib/csv/_writer.py's top, which the initialisation runs.
 void snk_h_top()
 {
     ::snk::csv::_core::snk_h_init();
-    ::snk::csv::_writer::snk_u_ZuZuall_Zu =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    _writer::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
 }
 
 // The module's initialisation (../../stdlib/csv/_writer.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Writer::trace_fields(snakehead::Tracer& t) const
+void Writer::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_file);
-    snakehead::trace(t, this->_dialect);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->_file);
+    py::trace(t, this->_dialect);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Writer::gc_type{sizeof(Writer), &snakehead::trace_object<Writer>, nullptr,
-        false, 0, &Writer::descriptor};
-const snakehead::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &Writer::gc_type,
-        "csv._writer", snakehead::type_id("csv._writer", "Writer"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Writer>};
+const py::GcType Writer::gc_type{sizeof(Writer), &py::trace_object<Writer>, nullptr, false, 0,
+        &Writer::descriptor};
+const py::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &Writer::gc_type,
+        "csv._writer", py::type_id("csv._writer", "Writer"), py::Kind::Class, 0,
+        py::object_offset_of<Writer>};
 
 }  // namespace snk::csv::_writer

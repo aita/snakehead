@@ -19,14 +19,19 @@ export module str_repr_family;
 
 import snakehead;
 
-export namespace snk::str_repr_family {
+namespace snk::str_repr_family {
 
-inline constexpr const char* snk_file_ = "str_repr_family.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::str_repr_family
+
+export namespace snk::str_repr_family {
 
 // L120: class Color(Enum):
 enum class Color { RED, GREEN };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -39,14 +44,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -56,15 +61,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -72,20 +77,19 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-snakehead::str Color_repr_(Color self);
+str Color_repr_(Color self);
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
-inline std::string repr_text(Color c) { return ::snk::str_repr_family::Color_repr_(c).text(); } 
+inline std::string repr_text(Color c) { return str_repr_family::Color_repr_(c).text(); } 
         // its __repr__
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L128: class Shade(Enum):
 enum class Shade { DARK };
-inline constexpr snakehead::Descriptor Shade_type_{"Shade", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Shade"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Shade_type_{"Shade", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Shade"), py::Kind::Enum};
 
 inline constexpr std::array<Shade, 1> enum_members_(Shade)
 {
@@ -98,14 +102,14 @@ inline const char* enum_name_(Shade c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Shade c)
+inline Int enum_value_(Shade c)
 {
     constexpr std::int64_t values[] = {1};
     return values[static_cast<int>(c)];
 }
 
 // Shade(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Shade, snakehead::Int value)
+inline int enum_index_(Shade, Int value)
 {
     for (Shade c : enum_members_(Shade{}))
         if (enum_value_(c) == value)
@@ -115,15 +119,15 @@ inline int enum_index_(Shade, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Shade, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Shade, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Shade";
+    message = py::to_text(value) + " is not a valid Shade";
     return message.c_str();
 }
 
 // Shade[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Shade, const snakehead::str& name)
+inline int enum_name_index_(Shade, const str& name)
 {
     for (Shade c : enum_members_(Shade{}))
         if (name == enum_name_(c))
@@ -131,17 +135,16 @@ inline int enum_name_index_(Shade, const snakehead::str& name)
     return -1;
 }
 
-snakehead::str Shade_str_(Shade self);
-inline std::string to_text(Shade c) { return ::snk::str_repr_family::Shade_str_(c).text(); } 
+str Shade_str_(Shade self);
+inline std::string to_text(Shade c) { return str_repr_family::Shade_str_(c).text(); } 
         // its __str__
 
 inline std::string repr_text(Shade c)
 {
-    return std::string("<Shade.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Shade.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Shade c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Shade c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Shade a, Shade b) { return a == b; }
 
 }  // namespace snk::str_repr_family
@@ -152,7 +155,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -164,7 +167,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -176,211 +179,207 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::str_repr_family {
 
-snakehead::str Shade_str_(Shade self);
-
-}  // namespace snk::str_repr_family
-
-export namespace snk::str_repr_family {
+str Shade_str_(Shade self);
 
 // L9: class Shown:
-struct Shown : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
+struct Shown : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L10: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L14: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Three(Shown):
 struct Three : Shown {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L19: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L29: def __str__(self) -> str:
-    virtual snakehead::str str_();
+    virtual str str_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L33: class Tagged(Named):
 struct Tagged : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L34: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class Labelled(Tagged):
 struct Labelled : Tagged {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L39: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L52: class Root:
-struct Root : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Root : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L53: def __repr__(self) -> str:
-    virtual snakehead::str repr_();
+    virtual str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L57: class Middle(Root):
 struct Middle : Root {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L58: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: class Leaf(Middle):
 struct Leaf : Middle {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L63: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_() override;
+    SNK_SMALL str repr_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L77: class Money:
-struct Money : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int cents{};
+struct Money : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int cents{};
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    virtual snakehead::str format_(snakehead::str);
+    virtual str format_(str);
 
     // L78: def __init__(self, cents: int) -> None:
-    SNK_SMALL void init_(snakehead::Int cents);
+    SNK_SMALL void init_(Int cents);
 
     // L81: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L85: class Euros(Money):
 struct Euros : Money {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L86: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec) override;
+    SNK_SMALL str format_(str spec) override;
 
     // L91: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L104: @dataclass
 // L105: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L110: class Pixel(Point):
 struct Pixel : Point {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L111: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def as_text(x: Shown) -> str:
-SNK_SMALL snakehead::str as_text(Shown* x);
+SNK_SMALL str as_text(Shown* x);
 
 // L43: def named_text(x: Named) -> str:
-SNK_SMALL snakehead::str named_text(Named* x);
+SNK_SMALL str named_text(Named* x);
 
 // L47: def tagged_text(x: Tagged) -> str:
-SNK_SMALL snakehead::str tagged_text(Tagged* x);
+SNK_SMALL str tagged_text(Tagged* x);
 
 // L67: def root_text(x: Root) -> str:
-SNK_SMALL snakehead::str root_text(Root* x);
+SNK_SMALL str root_text(Root* x);
 
 // L71: def show_root(x: Root) -> None:
 SNK_SMALL void show_root(Root* x);
 
 // L95: def money_text(x: Money) -> str:
-SNK_SMALL snakehead::str money_text(Money* x);
+SNK_SMALL str money_text(Money* x);
 
 // L99: def euros_text(x: Euros, spec: str) -> str:
-snakehead::str euros_text(Euros* x, snakehead::str spec);
+str euros_text(Euros* x, str spec);
 
 // L115: def point_text(p: Point) -> str:
-SNK_SMALL snakehead::str point_text(Point* p);
+SNK_SMALL str point_text(Point* p);
 
 // L135: def maybe(x: Root | None) -> None:
 SNK_SMALL void maybe(Root* x);
@@ -389,15 +388,15 @@ SNK_SMALL void maybe(Root* x);
 SNK_SMALL void maybe_named(Named* x);
 
 // L145: def either(x: Root | int) -> None:
-SNK_SMALL void either(std::variant<Root*, snakehead::Int> x);
+SNK_SMALL void either(std::variant<Root*, Int> x);
 
 // L151: def main() -> None:
 void main();
 
 // L124: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Color_repr_(Color self);
+SNK_SMALL str Color_repr_(Color self);
 
 // L131: def __str__(self) -> str:
-SNK_SMALL snakehead::str Shade_str_(Shade self);
+SNK_SMALL str Shade_str_(Shade self);
 
 }  // namespace snk::str_repr_family

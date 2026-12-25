@@ -12,9 +12,13 @@ export module float_percent_inf;
 
 import snakehead;
 
-export namespace snk::float_percent_inf {
+namespace snk::float_percent_inf {
 
-inline constexpr const char* snk_file_ = "float_percent_inf.py";
+namespace py = snakehead;
+
+}  // namespace snk::float_percent_inf
+
+export namespace snk::float_percent_inf {
 
 // L4: def main() -> None:
 void main();

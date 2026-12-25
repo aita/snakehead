@@ -28,4 +28,4 @@ class Queue: heap
   def get_nowait() -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
   def shutdown(immediate: bool) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, KeyError, OverflowError, AssertionError; may allocate
 def $init() -> None: may allocate
-cpp-interface 54f12cb87544dc3a5d63d874481ded29
+cpp-interface 4a63021940b59d5b1326d7ae845ce10c

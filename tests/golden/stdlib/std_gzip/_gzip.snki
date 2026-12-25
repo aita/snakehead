@@ -13,4 +13,4 @@ def _header_end(data: bytes) -> int: may raise _gzip.BadGzipFile, EOFError, Inde
 def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime
 def decompress(data: bytes) -> bytes: may raise _gzip.BadGzipFile, EOFError, IndexError, OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes data
 def $init() -> None: may allocate
-cpp-interface b541f310af11519fa3e678919b9b2104
+cpp-interface 3659655b862f090a8836fbd75e37ecba

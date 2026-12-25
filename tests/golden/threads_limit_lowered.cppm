@@ -17,31 +17,35 @@ export module threads_limit_lowered;
 import snakehead;
 import threading;
 
+namespace snk::threads_limit_lowered {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_limit_lowered
+
 export namespace snk::threads_limit_lowered {
 
-inline constexpr const char* snk_file_ = "threads_limit_lowered.py";
-
 // L7: class Flag:
-struct Flag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Flag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool on{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def leaf(n: int) -> int:
-SNK_SMALL snakehead::Int leaf(snakehead::Int n);
+SNK_SMALL Int leaf(Int n);
 
 // L16: def step(n: int) -> int:
-SNK_SMALL snakehead::Int step(snakehead::Int n);
+SNK_SMALL Int step(Int n);
 
 // L20: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
-        snakehead::list<snakehead::str> out_);
+void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_);
 
 // L35: def main() -> None:
 void main();

@@ -14,19 +14,24 @@ export module flaky;
 
 import snakehead;
 
+namespace snk::flaky {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::flaky
+
 export namespace snk::flaky {
 
-inline constexpr const char* snk_file_ = "flaky.py";
-
-inline snakehead::Int VALUE{};
+inline Int VALUE{};
 
 // L6: def check() -> int:
-snakehead::Int check();
+Int check();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, VALUE);
+    py::trace(tracer, VALUE);
 }
 
 // flaky.py's top, which the initialisation runs.

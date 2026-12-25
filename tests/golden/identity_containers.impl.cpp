@@ -19,41 +19,41 @@ import snakehead;
 
 namespace snk::identity_containers {
 
+using py::bytearray, py::none, py::set;
+using py::operator*;
+
+constexpr const char* snk_file_ = "identity_containers.py";
+
 // (the __init__ @dataclass generates)
-void Box::init_(snakehead::list<snakehead::Int> items,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names)
+void Box::init_(list<Int> items, Optional<dict<str, Int>> names)
 {
-    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
-    this->names =
-            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
-            this, names);
+    this->items = py::stored<list<Int>>(this, items);
+    this->names = py::stored<Optional<dict<str, Int>>>(this, names);
 }
 
 // L14: def grown(xs: list[int], n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> grown(snakehead::list<snakehead::Int> xs,
-        snakehead::Int n)
+SNK_SMALL list<Int> grown(list<Int> xs, Int n)
 {
-    SNK_DEF("grown", 14, snakehead::list<snakehead::Int>);
+    SNK_DEF("grown", 14, list<Int>);
 
-    return n > 0 ? xs + snakehead::list<snakehead::Int>{n} : xs;
+    return n > 0 ? xs + list<Int>{n} : xs;
 }
 
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
-SNK_SMALL bool pick(snakehead::Optional<snakehead::list<snakehead::Int>> xs,
-        snakehead::list<snakehead::Int> ys)
+SNK_SMALL bool pick(Optional<list<Int>> xs, list<Int> ys)
 {
     SNK_DEF("pick", 18, bool);
 
-    return xs != snakehead::none && snakehead::same_object(*xs, ys);
+    return xs != none && py::same_object(*xs, ys);
 }
 
 // L22: def named(box: Box, d: dict[str, int]) -> bool:
-SNK_SMALL bool named(Box* box, snakehead::dict<snakehead::str, snakehead::Int> d)
+SNK_SMALL bool named(Box* box, dict<str, Int> d)
 {
     SNK_DEF("named", 22, bool);
 
-    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names = box->names;
-    return names != snakehead::none && snakehead::same_object(*names, d);
+    Optional<dict<str, Int>> names = box->names;
+    return names != none && py::same_object(*names, d);
 }
 
 // L27: def main() -> None:
@@ -61,104 +61,73 @@ void main()
 {
     SNK_DEF("main", 27, void);
 
-    snakehead::list<snakehead::Int> a{1, 2};
-    snakehead::list<snakehead::Int> b{1, 2};
-    snakehead::list<snakehead::Int> c = a;
-            SNK_ROOTS(a, b, c, (snakehead::list<snakehead::Int>) grown_3, (Box*) box,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) rows,
-                    (snakehead::list<bool>) snk_h_comp_36_10,
-                    (snakehead::list<snakehead::Int>) snk_h_v_r_36_10,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) d,
-                    (snakehead::set<snakehead::Int>) s, (snakehead::set<snakehead::Int>) t,
-                    (snakehead::set<snakehead::Int>) u, (snakehead::bytearray) raw,
-                    (snakehead::bytearray) raw2);
-    snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b),
-            snakehead::py_eq(a, b), snakehead::same_object(a, c), !snakehead::same_object(c, a));
-            SNK_KEEP(a, b); SNK_GC();
+    list<Int> a{1, 2};
+    list<Int> b{1, 2};
+    list<Int> c = a;
+            SNK_ROOTS(a, b, c, (list<Int>) grown_3, (Box*) box, (list<list<Int>>) rows,
+                    (list<bool>) comp, (list<Int>) r, (dict<str, Int>) d, (set<Int>) s,
+                    (set<Int>) t, (set<Int>) u, (bytearray) raw, (bytearray) raw2);
+    py::print(py::same_object(a, b), !py::same_object(a, b), py::py_eq(a, b), py::same_object(a, c),
+            !py::same_object(c, a));  SNK_KEEP(a, b); SNK_GC();
     // L32: print(grown(a, 0) is a, grown(a, 1) is a, grown(EMPTY, 0) is EMPTY)
-    snakehead::list<snakehead::Int> grown_1 = ::snk::identity_containers::grown(a, 0);
-            SNK_CHECK(32);
-    bool snk_u = snakehead::same_object(grown_1, a);
-    snakehead::list<snakehead::Int> grown_2 = ::snk::identity_containers::grown(a, 1);
-            SNK_CHECK(32);
-    bool snk_u_1 = snakehead::same_object(grown_2, a);
-    snakehead::list<snakehead::Int> grown_3 =
-            ::snk::identity_containers::grown(::snk::identity_containers::EMPTY, 0);
+    list<Int> grown_1 = identity_containers::grown(a, 0);  SNK_CHECK(32);
+    bool snk_u = py::same_object(grown_1, a);
+    list<Int> grown_2 = identity_containers::grown(a, 1);  SNK_CHECK(32);
+    bool snk_u_1 = py::same_object(grown_2, a);
+    list<Int> grown_3 = identity_containers::grown(identity_containers::EMPTY, 0);
             SNK_KEEP(grown_3); SNK_CHECK(32);
-    snakehead::print(snk_u, snk_u_1,
-            snakehead::same_object(grown_3, ::snk::identity_containers::EMPTY));
+    py::print(snk_u, snk_u_1, py::same_object(grown_3, identity_containers::EMPTY));
             SNK_DROP(grown_3); SNK_GC();
-    Box* box = snakehead::init_rooted(snakehead::make<Box>(), a,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing});  SNK_KEEP(box); SNK_GC();
-    snakehead::print(snakehead::same_object(box->items, a), snakehead::same_object(box->items, b),
-            snakehead::same_object(snakehead::init_rooted(snakehead::make<Box>(),
-            snakehead::list<snakehead::Int>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing})->items, snakehead::init_rooted(snakehead::make<Box>(),
-            snakehead::list<snakehead::Int>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing})->items));  SNK_GC();
-    snakehead::list<snakehead::list<snakehead::Int>> rows{a, b, a};  SNK_KEEP(rows);
+    Box* box = py::init_rooted(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});
+            SNK_KEEP(box); SNK_GC();
+    py::print(py::same_object(box->items, a), py::same_object(box->items, b),
+            py::same_object(py::init_rooted(py::make<Box>(), list<Int>(),
+            Optional<dict<str, Int>>{py::nothing})->items,
+            py::init_rooted(py::make<Box>(), list<Int>(),
+            Optional<dict<str, Int>>{py::nothing})->items));  SNK_GC();
+    list<list<Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
-    snakehead::list<bool> snk_h_comp_36_10;  SNK_KEEP(snk_h_comp_36_10);
-    for (snakehead::list<snakehead::Int> snk_h_v_r_36_10 : rows) {
-                SNK_KEEP(snk_h_v_r_36_10); SNK_GC_POLL(36);
-        snk_h_comp_36_10.append(snakehead::same_object(snk_h_v_r_36_10, a));
+    list<bool> comp;  SNK_KEEP(comp);
+    for (list<Int> r : rows) {  SNK_KEEP(r); SNK_GC_POLL(36);
+        comp.append(py::same_object(r, a));
     }
-    snakehead::print(snk_h_comp_36_10, snakehead::same_object(rows.unchecked(0), rows.unchecked(2)),
-            snakehead::same_object(rows.unchecked(0), rows.unchecked(1)));
-            SNK_KEEP(snk_h_comp_36_10); SNK_DROP(rows, snk_h_comp_36_10); SNK_GC();
+    py::print(comp, py::same_object(rows.unchecked(0), rows.unchecked(2)),
+            py::same_object(rows.unchecked(0), rows.unchecked(1)));
+            SNK_KEEP(comp); SNK_DROP(rows, comp); SNK_GC();
     // L37: print(pick(None, a), pick(a, a), pick(b, a))
-    bool pick_1 = ::snk::identity_containers::pick(
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}, a);
-            SNK_CHECK(37);
-    bool pick_2 = ::snk::identity_containers::pick(
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, a}, a);
-            SNK_CHECK(37);
-    bool pick_3 = ::snk::identity_containers::pick(
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, b}, a);
-            SNK_CHECK(37);
-    snakehead::print(pick_1, pick_2, pick_3);  SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}};  SNK_KEEP(d);
+    bool pick_1 = identity_containers::pick(Optional<list<Int>>{py::nothing}, a);  SNK_CHECK(37);
+    bool pick_2 = identity_containers::pick(Optional<list<Int>>{py::some, a}, a);  SNK_CHECK(37);
+    bool pick_3 = identity_containers::pick(Optional<list<Int>>{py::some, b}, a);  SNK_CHECK(37);
+    py::print(pick_1, pick_2, pick_3);  SNK_GC();
+    dict<str, Int> d = dict<str, Int>{{"x", 1}};  SNK_KEEP(d);
     // L39: print(named(box, d))
-    bool named_1 = ::snk::identity_containers::named(box, d);  SNK_CHECK(39);
-    snakehead::print(named_1);  SNK_GC();
-    box->names =
-            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
-            box,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            d});
+    bool named_1 = identity_containers::named(box, d);  SNK_CHECK(39);
+    py::print(named_1);  SNK_GC();
+    box->names = py::stored<Optional<dict<str, Int>>>(box, Optional<dict<str, Int>>{py::some, d});
     // L41: print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
-    bool named_2 = ::snk::identity_containers::named(box, d);  SNK_CHECK(41);
-    bool named_3 = ::snk::identity_containers::named(box, d.copy());
-            SNK_DROP(box); SNK_CHECK_GC(41);
-    snakehead::print(named_2, named_3, snakehead::same_object(d, d.copy()),
-            !snakehead::same_object(d, d.copy()));  SNK_DROP(d); SNK_GC();
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 2};  SNK_KEEP(s);
-    snakehead::set<snakehead::Int> t = s;  SNK_KEEP(t);
-    t |= snakehead::set<snakehead::Int>{3};  SNK_KEEP(t); SNK_GC();
-    snakehead::set<snakehead::Int> u = t | snakehead::set<snakehead::Int>{4};
-            SNK_KEEP(u); SNK_GC();
-    snakehead::print(snakehead::same_object(s, t), snakehead::same_object(u, t), s);
+    bool named_2 = identity_containers::named(box, d);  SNK_CHECK(41);
+    bool named_3 = identity_containers::named(box, d.copy());  SNK_DROP(box); SNK_CHECK_GC(41);
+    py::print(named_2, named_3, py::same_object(d, d.copy()), !py::same_object(d, d.copy()));
+            SNK_DROP(d); SNK_GC();
+    set<Int> s = set<Int>{1, 2};  SNK_KEEP(s);
+    set<Int> t = s;  SNK_KEEP(t);
+    t |= set<Int>{3};  SNK_KEEP(t); SNK_GC();
+    set<Int> u = t | set<Int>{4};  SNK_KEEP(u); SNK_GC();
+    py::print(py::same_object(s, t), py::same_object(u, t), s);
             SNK_KEEP(s); SNK_DROP(s, t, u); SNK_CHECK_GC(46);
-    snakehead::bytearray raw = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">());
-            SNK_KEEP(raw); SNK_GC();
-    snakehead::bytearray raw2 = raw;  SNK_KEEP(raw2);
-    raw2 += snakehead::bytes_literal<"c">();  SNK_KEEP(raw2); SNK_GC();
-    snakehead::print(snakehead::same_object(raw, raw2),
-            snakehead::same_object(raw, snakehead::bytearray::of_view(raw)), raw);
+    bytearray raw = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(raw); SNK_GC();
+    bytearray raw2 = raw;  SNK_KEEP(raw2);
+    raw2 += py::bytes_literal<"c">();  SNK_KEEP(raw2); SNK_GC();
+    py::print(py::same_object(raw, raw2), py::same_object(raw, bytearray::of_view(raw)), raw);
             SNK_KEEP(raw); SNK_DROP(raw, raw2); SNK_GC();
-    if (!snakehead::same_object(a, b) && snakehead::same_object(a, c)) {
-        snakehead::print("branch");  SNK_GC();
+    if (!py::same_object(a, b) && py::same_object(a, c)) {
+        py::print("branch");  SNK_GC();
     }
             SNK_DROP(b);
-    c += snakehead::list<snakehead::Int>{3};  SNK_KEEP(c); SNK_GC();
-    snakehead::print(snakehead::same_object(c, a), a);  SNK_KEEP(a); SNK_CHECK_GC(54);
-    c = c + snakehead::list<snakehead::Int>{4};  SNK_KEEP(c); SNK_GC();
-    snakehead::print(snakehead::same_object(c, a), a);
-            SNK_KEEP(a); SNK_DROP(a, c); SNK_CHECK_GC(56);
+    c += list<Int>{3};  SNK_KEEP(c); SNK_GC();
+    py::print(py::same_object(c, a), a);  SNK_KEEP(a); SNK_CHECK_GC(54);
+    c = c + list<Int>{4};  SNK_KEEP(c); SNK_GC();
+    py::print(py::same_object(c, a), a);  SNK_KEEP(a); SNK_DROP(a, c); SNK_CHECK_GC(56);
 }
 
 // identity_containers.py's top, which the initialisation runs.
@@ -166,28 +135,26 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::identity_containers::EMPTY =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    identity_containers::EMPTY = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
 }
 
 // The module's initialisation (identity_containers.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -196,16 +163,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::identity_containers::snk_h_init();  SNK_CHECK(27);
-    ::snk::identity_containers::main();  SNK_CHECK(60);
+    identity_containers::snk_h_init();  SNK_CHECK(27);
+    identity_containers::main();  SNK_CHECK(60);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->names);
+    py::trace(t, this->items);
+    py::trace(t, this->names);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

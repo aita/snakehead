@@ -16,126 +16,129 @@ export module generator_finally_delegates;
 
 import snakehead;
 
+namespace snk::generator_finally_delegates {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::ValueError, py::list, py::str;
+
+}  // namespace snk::generator_finally_delegates
+
 export namespace snk::generator_finally_delegates {
 
-inline constexpr const char* snk_file_ = "generator_finally_delegates.py";
-
 // L7: class Log:
-struct Log : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Log : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L11: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L14: def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException* e);
+    SNK_SMALL bool exit_(BaseException* e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def inner(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct inner final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct inner final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Int n;
+    void close_dropped() override { py::close_generator(this); }
+    Int n;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    explicit inner(snakehead::Int n);
+    explicit inner(Int n);
 
     // L19: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def outer(xs: list[int], i: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct outer final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::list<snakehead::Int> xs;
-    snakehead::Int i;
-    snakehead::ValueError* e = nullptr;
-    snakehead::Int item_1;
-    snakehead::str tmp_1;
+    void close_dropped() override { py::close_generator(this); }
+    list<Int> xs;
+    Int i;
+    ValueError* e = nullptr;
+    Int item_1;
+    str tmp_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
     int tstate_2 = 0;
-    snakehead::BaseException* hexc_2 = nullptr;
-    snakehead::BaseException* held_2 = nullptr;
-    snakehead::BaseException* fprev_2 = nullptr;
-    ::snk::generator_finally_delegates::inner* inner_1 = nullptr;
+    BaseException* hexc_2 = nullptr;
+    BaseException* held_2 = nullptr;
+    BaseException* fprev_2 = nullptr;
+    generator_finally_delegates::inner* inner_1 = nullptr;
     int tstate_3 = 0;
-    snakehead::BaseException* hexc_3 = nullptr;
-    snakehead::BaseException* hprev_3 = nullptr;
+    BaseException* hexc_3 = nullptr;
+    BaseException* hprev_3 = nullptr;
     Log* with_4 = nullptr;
     int tstate_4 = 0;
-    snakehead::BaseException* hexc_4 = nullptr;
+    BaseException* hexc_4 = nullptr;
 
-    outer(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+    outer(list<Int> xs, Int i);
 
     // L27: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // L32: try (finally): the body, to its next yield (false when it ends)
-    bool body_2(snakehead::Int& out);
+    bool body_2(Int& out);
 
     // L32: try (except): the body, to its next yield (false when it ends)
-    bool body_3(snakehead::Int& out);
+    bool body_3(Int& out);
 
     // L38: with: the body, to its next yield (false when it ends)
-    bool body_4(snakehead::Int& out);
+    bool body_4(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def run(i: int) -> None:
-void run(snakehead::Int i);
+void run(Int i);
 
 // L53: def main() -> None:
 void main();

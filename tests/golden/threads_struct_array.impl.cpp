@@ -20,116 +20,85 @@ import threading;
 
 namespace snk::threads_struct_array {
 
+using py::Optional, py::fn, py::str;
+
+constexpr const char* snk_file_ = "threads_struct_array.py";
+
 // L11: def work(k: int) -> None:
-void work(snakehead::Int k)
+void work(Int k)
 {
     SNK_DEF("work", 11, void);
 
-    snakehead::Int word = 16843009 * k;
-            SNK_ROOTS(k, word, (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_14_8,
-                    (snakehead::Int) snk_h_part_struct_value1_14_8,
-                    (snakehead::Int) snk_h_part_struct_value2_14_8,
-                    (snakehead::Int) snk_h_part_struct_at_14_8,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_15_15,
-                    (snakehead::Int) snk_h_part_struct_at_15_15, (snakehead::Int) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::Int) x,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_19_8,
-                    (snakehead::Int) snk_h_part_struct_offset_19_8,
-                    (snakehead::Int) snk_h_part_struct_value1_19_8,
-                    (snakehead::Int) snk_h_part_struct_at_19_8);
+    Int word = 16843009 * k;
+            SNK_ROOTS(k, word, (py::array<Int>) part_struct_buffer, (Int) part_struct_value1,
+                    (Int) part_struct_value2, (Int) part_struct_at,
+                    (py::array<Int>) part_struct_buffer_2, (Int) part_struct_at_2, (Int) tmp_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
+                    (py::array<Int>) part_struct_buffer_3, (Int) part_struct_offset_3,
+                    (Int) part_struct_value1_2, (Int) part_struct_at_3);
     for (std::int64_t _ = 0; _ < 3000; ) {  SNK_GC_POLL(13);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 3000, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 3000, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             // L14: struct.pack_into("<II", SHARED, 8, word, word)
-            snakehead::array<snakehead::Int> snk_h_part_struct_buffer_14_8 =
-                    snakehead::load_global(::snk::threads_struct_array::SHARED);
-                    SNK_KEEP(snk_h_part_struct_buffer_14_8);
-            std::int64_t snk_h_part_struct_offset_14_8 = 8;
-            snakehead::Int snk_h_part_struct_value1_14_8 = word;
-                    SNK_KEEP(snk_h_part_struct_value1_14_8);
-            snakehead::Int snk_h_part_struct_value2_14_8 = word;
-                    SNK_KEEP(snk_h_part_struct_value2_14_8);
-            snakehead::Int snk_h_part_struct_at_14_8 =
-                    ::snk::struct_::_into_start(
-                    snakehead::structs::byte_length(snk_h_part_struct_buffer_14_8),
-                    snakehead::small(snk_h_part_struct_offset_14_8), 8);
-                    SNK_KEEP(snk_h_part_struct_at_14_8, snk_h_part_struct_buffer_14_8);
-                    SNK_CHECK(14);
-            snakehead::structs::write_bytes(snk_h_part_struct_buffer_14_8,
-                    snk_h_part_struct_at_14_8, 8, snakehead::bytes_literal<"">());
-                    SNK_KEEP(snk_h_part_struct_at_14_8, snk_h_part_struct_buffer_14_8);
+            py::array<Int> part_struct_buffer = py::load_global(threads_struct_array::SHARED);
+                    SNK_KEEP(part_struct_buffer);
+            std::int64_t part_struct_offset = 8;
+            Int part_struct_value1 = word;  SNK_KEEP(part_struct_value1);
+            Int part_struct_value2 = word;  SNK_KEEP(part_struct_value2);
+            Int part_struct_at = ::snk::struct_::_into_start(
+                    py::structs::byte_length(part_struct_buffer), py::small(part_struct_offset), 8);
+                    SNK_KEEP(part_struct_at, part_struct_buffer); SNK_CHECK(14);
+            py::structs::write_bytes(part_struct_buffer, part_struct_at, 8,
+                    py::bytes_literal<"">());  SNK_KEEP(part_struct_at, part_struct_buffer);
             // L14: struct.pack_into("<II", SHARED, 8, word, word)
-            snakehead::Int _int_1 = ::snk::struct_::_int(snk_h_part_struct_value1_14_8, "I", 4,
-                    false);  SNK_CHECK(14);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_14_8, snk_h_part_struct_at_14_8,
-                    4, true, _int_1);
-                    SNK_KEEP(snk_h_part_struct_at_14_8, snk_h_part_struct_buffer_14_8);
+            Int _int_1 = ::snk::struct_::_int(part_struct_value1, "I", 4, false);  SNK_CHECK(14);
+            py::structs::write_int(part_struct_buffer, part_struct_at, 4, true, _int_1);
+                    SNK_KEEP(part_struct_at, part_struct_buffer);
             // L14: struct.pack_into("<II", SHARED, 8, word, word)
-            snakehead::Int _int_2 = ::snk::struct_::_int(snk_h_part_struct_value2_14_8, "I", 4,
-                    false);  SNK_CHECK(14);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_14_8,
-                    snk_h_part_struct_at_14_8 + 4, 4, true, _int_2);
-                    SNK_KEEP(snk_h_part_struct_buffer_14_8);
-                    SNK_DROP(snk_h_part_struct_buffer_14_8);
-            bool snk_h_part_struct_struct_14_8 = true;
+            Int _int_2 = ::snk::struct_::_int(part_struct_value2, "I", 4, false);  SNK_CHECK(14);
+            py::structs::write_int(part_struct_buffer, part_struct_at + 4, 4, true, _int_2);
+                    SNK_KEEP(part_struct_buffer); SNK_DROP(part_struct_buffer);
+            bool part_struct_struct = true;
             // L15: a, b = struct.unpack_from("<II", SHARED, 8)
-            snakehead::array<snakehead::Int> snk_h_part_struct_buffer_15_15 =
-                    snakehead::structs::snapshot(
-                    snakehead::load_global(::snk::threads_struct_array::SHARED));
-                    SNK_KEEP(snk_h_part_struct_buffer_15_15);
-            std::int64_t snk_h_part_struct_offset_15_15 = 8;
-            snakehead::Int snk_h_part_struct_at_15_15 =
-                    ::snk::struct_::_start(snakehead::structs::byte_length(
-                    snk_h_part_struct_buffer_15_15),
-                    snakehead::small(snk_h_part_struct_offset_15_15), 8);
-                    SNK_KEEP(snk_h_part_struct_at_15_15, snk_h_part_struct_buffer_15_15);
-                    SNK_CHECK(15);
+            py::array<Int> part_struct_buffer_2 =
+                    py::structs::snapshot(py::load_global(threads_struct_array::SHARED));
+                    SNK_KEEP(part_struct_buffer_2);
+            std::int64_t part_struct_offset_2 = 8;
+            Int part_struct_at_2 = ::snk::struct_::_start(
+                    py::structs::byte_length(part_struct_buffer_2), py::small(part_struct_offset_2),
+                    8);  SNK_KEEP(part_struct_at_2, part_struct_buffer_2); SNK_CHECK(15);
             // L15: struct.unpack_from("<II", SHARED, 8)
-            snakehead::Int tmp_1 = snakehead::structs::read_uint(snk_h_part_struct_buffer_15_15,
-                    snk_h_part_struct_at_15_15, 4, true);
-                    SNK_KEEP(tmp_1, snk_h_part_struct_buffer_15_15, snk_h_part_struct_at_15_15);
-            snakehead::Int tmp_2 = snakehead::structs::read_uint(snk_h_part_struct_buffer_15_15,
-                    snk_h_part_struct_at_15_15 + 4, 4, true);
-                    SNK_KEEP(snk_h_part_struct_buffer_15_15);
-                    SNK_DROP(snk_h_part_struct_buffer_15_15);
-            std::pair<snakehead::Int, snakehead::Int> snk_h_part_struct_struct_15_15 =
-                    std::pair<snakehead::Int, snakehead::Int>{tmp_1, tmp_2};
-            auto snk_held_8 = snk_h_part_struct_struct_15_15;  SNK_KEEP(snk_held_8);
-            auto& [a, b] = snk_held_8;
+            Int tmp_1 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4, true);
+                    SNK_KEEP(tmp_1, part_struct_buffer_2, part_struct_at_2);
+            Int tmp_2 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
+                    SNK_KEEP(part_struct_buffer_2); SNK_DROP(part_struct_buffer_2);
+            std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_1, tmp_2};
+            auto held = part_struct_struct_2;  SNK_KEEP(held);
+            auto& [a, b] = held;
             {
-                auto snk_held_9 = snakehead::list<snakehead::Int>{a, b};  SNK_KEEP(snk_held_9);
-                for (snakehead::Int x : snk_held_9) {  SNK_KEEP(x); SNK_GC_POLL(16);
+                auto held_2 = list<Int>{a, b};  SNK_KEEP(held_2);
+                for (Int x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(16);
                     if (x % 16843009 != 0) {
-                        snakehead::load_global(::snk::threads_struct_array::BAD).append(x);
+                        py::load_global(threads_struct_array::BAD).append(x);
                     }
                 }
             }
             // L19: struct.pack_into("<I", SHARED, 4 * k, k)
-            snakehead::array<snakehead::Int> snk_h_part_struct_buffer_19_8 =
-                    snakehead::load_global(::snk::threads_struct_array::SHARED);
-                    SNK_KEEP(snk_h_part_struct_buffer_19_8);
-            snakehead::Int snk_h_part_struct_offset_19_8 = 4 * k;
-                    SNK_KEEP(snk_h_part_struct_offset_19_8);
-            snakehead::Int snk_h_part_struct_value1_19_8 = k;
-                    SNK_KEEP(snk_h_part_struct_value1_19_8);
-            snakehead::Int snk_h_part_struct_at_19_8 =
-                    ::snk::struct_::_into_start(
-                    snakehead::structs::byte_length(snk_h_part_struct_buffer_19_8),
-                    snk_h_part_struct_offset_19_8, 4);
-                    SNK_KEEP(snk_h_part_struct_at_19_8, snk_h_part_struct_buffer_19_8);
-                    SNK_CHECK(19);
-            snakehead::structs::write_bytes(snk_h_part_struct_buffer_19_8,
-                    snk_h_part_struct_at_19_8, 4, snakehead::bytes_literal<"">());
-                    SNK_KEEP(snk_h_part_struct_at_19_8, snk_h_part_struct_buffer_19_8);
+            py::array<Int> part_struct_buffer_3 = py::load_global(threads_struct_array::SHARED);
+                    SNK_KEEP(part_struct_buffer_3);
+            Int part_struct_offset_3 = 4 * k;  SNK_KEEP(part_struct_offset_3);
+            Int part_struct_value1_2 = k;  SNK_KEEP(part_struct_value1_2);
+            Int part_struct_at_3 = ::snk::struct_::_into_start(
+                    py::structs::byte_length(part_struct_buffer_3), part_struct_offset_3, 4);
+                    SNK_KEEP(part_struct_at_3, part_struct_buffer_3); SNK_CHECK(19);
+            py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3, 4,
+                    py::bytes_literal<"">());  SNK_KEEP(part_struct_at_3, part_struct_buffer_3);
             // L19: struct.pack_into("<I", SHARED, 4 * k, k)
-            snakehead::Int _int_3 = ::snk::struct_::_int(snk_h_part_struct_value1_19_8, "I", 4,
-                    false);  SNK_CHECK(19);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_19_8, snk_h_part_struct_at_19_8,
-                    4, true, _int_3);
-                    SNK_KEEP(snk_h_part_struct_at_19_8, snk_h_part_struct_buffer_19_8);
-                    SNK_DROP(snk_h_part_struct_buffer_19_8);
-            bool snk_h_part_struct_struct_19_8 = true;
+            Int _int_3 = ::snk::struct_::_int(part_struct_value1_2, "I", 4, false);  SNK_CHECK(19);
+            py::structs::write_int(part_struct_buffer_3, part_struct_at_3, 4, true, _int_3);
+                    SNK_KEEP(part_struct_at_3, part_struct_buffer_3);
+                    SNK_DROP(part_struct_buffer_3);
+            bool part_struct_struct_3 = true;
         }
     }
 }
@@ -139,26 +108,23 @@ void main()
 {
     SNK_DEF("main", 22, void);
 
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_23_9;
-            SNK_ROOTS(snk_h_comp_23_9, (snakehead::fn<void()>) _call1_1,
-                    (snakehead::list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
-    for (std::int64_t snk_h_v_k_23_9 = 4; snk_h_v_k_23_9 < 8; ) {  SNK_GC_POLL(23);
-        const std::int64_t snk_h_v_k_23_9_end_1 = snakehead::range_block_end(snk_h_v_k_23_9, 8, 1);
-        for (; snk_h_v_k_23_9 < snk_h_v_k_23_9_end_1; snk_h_v_k_23_9++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2);
+    for (std::int64_t k = 4; k < 8; ) {  SNK_GC_POLL(23);
+        const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L23: [threading.Thread(target=work, args=(k,)) for k in range(4, 8)]
-            snakehead::fn<void()> _call1_1 =
-                    ::snk::threading::_call1<snakehead::Int>(::snk::threads_struct_array::work,
-                    snakehead::small(snk_h_v_k_23_9));  SNK_KEEP(_call1_1);
+            fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_struct_array::work,
+                    py::small(k));  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
-                    SNK_DROP(_call1_1); SNK_CHECK(23);
-            snk_h_comp_23_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+                    Optional<str>{py::nothing}, "work");  SNK_DROP(_call1_1); SNK_CHECK(23);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_23_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_23_9);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
@@ -166,52 +132,48 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(27);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
             SNK_DROP(t, ts);
-    snakehead::print(snakehead::load_global(::snk::threads_struct_array::BAD),
-            snakehead::array_slice(snakehead::load_global(::snk::threads_struct_array::SHARED), 4,
-            nullptr), snakehead::len(snakehead::load_global(::snk::threads_struct_array::SHARED)));
-            SNK_CHECK_GC(28);
+    py::print(py::load_global(threads_struct_array::BAD),
+            py::array_slice(py::load_global(threads_struct_array::SHARED), 4, nullptr),
+            py::len(py::load_global(threads_struct_array::SHARED)));  SNK_CHECK_GC(28);
 }
 
 // threads_struct_array.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::array<snakehead::Int>) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
     ::snk::struct_::snk_h_init();
 
     // L7: SHARED = array("I", [0] * 8)
-    snakehead::array<snakehead::Int> tmp_1 =
-            snakehead::array_of_list<snakehead::Int, 'I'>(snakehead::list<snakehead::Int>{0} * 8);
+    py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>{0} * 8);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    snakehead::store_global(::snk::threads_struct_array::SHARED,
-            snakehead::stored_global<snakehead::array<snakehead::Int>>(tmp_1));
+    py::store_global(threads_struct_array::SHARED, py::stored_global<py::array<Int>>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(7);
-    snakehead::store_global(::snk::threads_struct_array::BAD,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>()));  SNK_GC();
+    py::store_global(threads_struct_array::BAD, py::stored_global<list<Int>>(list<Int>()));
+            SNK_GC();
 
-    ::snk::threads_struct_array::main();  SNK_CHECK(31);
+    threads_struct_array::main();  SNK_CHECK(31);
 }
 
 // The module's initialisation (threads_struct_array.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L3: import struct import threading from array import array SHARED = array("I", [0] * 8) BAD:
@@ -219,7 +181,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_struct_array::snk_h_init();  SNK_CHECK(3);
+    threads_struct_array::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::threads_struct_array

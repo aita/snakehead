@@ -15,19 +15,24 @@ export module exception_context_narrowing;
 
 import snakehead;
 
+namespace snk::exception_context_narrowing {
+
+namespace py = snakehead;
+using py::BaseException;
+
+}  // namespace snk::exception_context_narrowing
+
 export namespace snk::exception_context_narrowing {
 
-inline constexpr const char* snk_file_ = "exception_context_narrowing.py";
-
-inline snakehead::BaseException* e{};
+inline BaseException* e{};
 
 // L3: def chain() -> None:
 void chain();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, e);
+    py::trace(tracer, e);
 }
 
 // exception_context_narrowing.py's top, which the initialisation runs.

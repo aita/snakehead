@@ -25,6 +25,12 @@ export module time;
 
 import snakehead;
 
+namespace snk::time {
+
+namespace py = snakehead;
+
+}  // namespace snk::time
+
 export namespace snk::time {
 
 // L59: def time() -> float:

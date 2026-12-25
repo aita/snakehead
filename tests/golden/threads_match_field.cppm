@@ -17,62 +17,67 @@ export module threads_match_field;
 
 import snakehead;
 
+namespace snk::threads_match_field {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_match_field
+
 export namespace snk::threads_match_field {
 
-inline constexpr const char* snk_file_ = "threads_match_field.py";
-
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
 
     // L14: def __init__(self, s: str) -> None:
-    SNK_SMALL void init_(snakehead::str s);
+    SNK_SMALL void init_(str s);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class X:
-struct X : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct X : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<A*, B*> e{};
 
     // L19: def __init__(self, e: A | B) -> None:
     SNK_SMALL void init_(std::variant<A*, B*> e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Y:
-struct Y : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<X> x{};
+struct Y : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<X> x{};
 
     // L24: def __init__(self, x: X) -> None:
     SNK_SMALL void init_(X* x);
 
     // L27: def go(self) -> str:
-    SNK_SMALL snakehead::str go();
+    SNK_SMALL str go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Y*> SHARED = snakehead::list<Y*>::of_object(nullptr);
+inline list<Y*> SHARED = list<Y*>::of_object(nullptr);
 
 // L40: def run() -> None:
 void run();
@@ -81,9 +86,9 @@ void run();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SHARED);
+    py::trace(tracer, SHARED);
 }
 
 // threads_match_field.py's top, which the initialisation runs.

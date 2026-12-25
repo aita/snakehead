@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file global_narrowed_noraise.cppm global_narrowed_noraise.py
-22 6 class N:
+27 6 class N:
 file global_narrowed_noraise.impl.cpp global_narrowed_noraise.py
-20 7 def __init__(self) -> None:
-22 8 self.n = 3
-26 14 def set_cur() -> None:
-30 16 cur = N()
-f 27 32 14 set_cur
-36 20 def f() -> int:
-38 22 if cur is not None:
-39 23 return cur.n
-41 24 return 0
-45 11 cur: N | None = None
-51 27 set_cur()
-52 28 print(f())
-f 46 53 1 <module>
-57 11 cur: N | None = None
+24 7 def __init__(self) -> None:
+26 8 self.n = 3
+30 14 def set_cur() -> None:
+34 16 cur = N()
+f 31 35 14 set_cur
+39 20 def f() -> int:
+41 22 if cur is not None:
+42 23 return cur.n
+44 24 return 0
+48 11 cur: N | None = None
+54 27 set_cur()
+55 28 print(f())
+f 49 56 1 <module>
+60 11 cur: N | None = None

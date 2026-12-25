@@ -23,4 +23,4 @@ def first_past(a: int, b: int, limit: int) -> int: may raise KeyboardInterrupt, 
 def edges() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, MemoryError; may allocate
-cpp-interface c0928fc8a69c79fef1f1246804388dc1
+cpp-interface 5a9caa21d05a46748262b6b46d904743

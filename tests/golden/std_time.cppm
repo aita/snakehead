@@ -15,9 +15,13 @@ export module std_time;
 
 import snakehead;
 
-export namespace snk::std_time {
+namespace snk::std_time {
 
-inline constexpr const char* snk_file_ = "std_time.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_time
+
+export namespace snk::std_time {
 
 // L8: def main() -> None:
 void main();

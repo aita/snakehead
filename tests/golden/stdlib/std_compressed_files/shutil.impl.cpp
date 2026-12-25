@@ -40,6 +40,9 @@ import stat;
 
 namespace snk::shutil {
 
+using py::Exception, py::FileNotFoundError, py::IsADirectoryError, py::Optional, py::bytes,
+        py::list, py::none;
+
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_is_windows)(void);
@@ -160,770 +163,744 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_doom)(void *
         std::int64_t);
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
+py::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
 {
-    return snakehead::ffi::of_pointer<ffi_type_char_P_>(snakehead_ffi_snakehead_system_sys_data());
+    return py::ffi::of_pointer<ffi_type_char_P_>(snakehead_ffi_snakehead_system_sys_data());
 }
 
 // snakehead_system.lib.sys_strerror (linked): sys_strerror(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_strerror(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_strerror(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_is_windows (linked): sys_is_windows() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_windows());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_is_windows());
 }
 
 // snakehead_system.lib.sys_no_children (linked): sys_no_children() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_no_children());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_no_children());
 }
 
 // snakehead_system.lib.sys_utf8_whole (linked): sys_utf8_whole(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_utf8_whole(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_utf8_whole(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_open (linked): sys_open(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_as(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open_as(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_flag(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open_flag(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_close(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_close(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_size_left (linked): sys_size_left(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_size_left(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_size_left(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_isatty (linked): sys_isatty(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_isatty(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_isatty(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_read (linked): sys_read(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_read_on (linked): sys_read_on(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(Int a0, Int a1,
+        Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read_on(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read_on(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read_to(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read_to(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_seek(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_seek(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_truncate (linked): sys_truncate(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(snakehead::Int a0,
-        snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(Int a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_truncate(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_truncate(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_errno (linked): sys_errno(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_errno(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_errno(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_getcwd (linked): sys_getcwd() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_getcwd());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_getcwd());
 }
 
 // snakehead_system.lib.sys_chdir (linked): sys_chdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_chdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_chdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_mkdir (linked): sys_mkdir(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_mkdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_mkdir(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_rmdir (linked): sys_rmdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rmdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_unlink (linked): sys_unlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_unlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_unlink(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_rename (linked): sys_rename(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rename(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rename(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_link (linked): sys_link(const char *, const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_link(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_link(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data)));
 }
 
 // snakehead_system.lib.sys_symlink (linked): sys_symlink(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_symlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_symlink(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_readlink (linked): sys_readlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_readlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_readlink(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_chmod (linked): sys_chmod(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_chmod(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_chmod(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_access (linked): sys_access(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_access(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_access(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_utime (linked): sys_utime(const char *, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const py::ffi::CData* a0, Int a1,
+        Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_utime(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_utime(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_stat (linked): sys_stat(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_stat(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_stat(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_fstat (linked): sys_fstat(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_fstat(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_fstat(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_stat_field (linked): sys_stat_field(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_stat_field(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_stat_field(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_listdir (linked): sys_listdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_listdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_listdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_write_fd (linked): sys_write_fd(int64_t, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(Int a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pread(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pread(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_fsync(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_fsync(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_dup (linked): sys_dup(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_dup(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_dup(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_pipe (linked): sys_pipe() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pipe());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pipe());
 }
 
 // snakehead_system.lib.sys_umask (linked): sys_umask(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_umask(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_umask(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_pid (linked): sys_pid(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pid(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pid(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_random (linked): sys_random(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_random(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_random(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_environ (linked): sys_environ(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_environ(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_environ(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_setenv (linked): sys_setenv(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_setenv(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_setenv(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_cpus (linked): sys_cpus() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_cpus());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_cpus());
 }
 
 // snakehead_system.lib.sys_terminal (linked): sys_terminal(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_terminal(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_terminal(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
-        snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(Int a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_copy(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_copy(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_disk(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_disk(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
-        snakehead::Int a2) noexcept
+py::ffi::CData* ffi_fn_snakehead_system_file_new_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(
+    return py::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(
             snakehead_ffi_snakehead_system_file_new(static_cast<std::int64_t>(a0.low_bits()),
             static_cast<std::int64_t>(a1.low_bits()), static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
-void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept
+void ffi_fn_snakehead_system_file_free_(const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return;
     }
     snakehead_ffi_snakehead_system_file_free(reinterpret_cast<void *>(a0->data));
 }
 
 // snakehead_system.lib.file_crowded (linked): file_crowded() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_crowded());
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_crowded());
 }
 
 // snakehead_system.lib.file_buffer (linked): file_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_buffer(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_buffer(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.file_pending (linked): file_pending(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_pending(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_pending(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.file_put (linked): file_put(sys_file *, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_put(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_put(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
@@ -931,62 +908,60 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
 // snakehead_system.lib.child_start (linked): child_start(sys_file *, const char *, int64_t, const
 //         char *, int64_t, const char *, int64_t, const char *, int64_t, int64_t, int64_t, const
 //         char *, int64_t, int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        const snakehead::ffi::CData* a3, snakehead::Int a4, const snakehead::ffi::CData* a5,
-        snakehead::Int a6, const snakehead::ffi::CData* a7, snakehead::Int a8, snakehead::Int a9,
-        snakehead::Int a10, const snakehead::ffi::CData* a11, snakehead::Int a12,
-        snakehead::Int a13, snakehead::Int a14, snakehead::Int a15) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, const py::ffi::CData* a3, Int a4,
+        const py::ffi::CData* a5, Int a6, const py::ffi::CData* a7, Int a8, Int a9, Int a10,
+        const py::ffi::CData* a11, Int a12, Int a13, Int a14, Int a15) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a3)) {
+    if (!py::ffi::in_use(a3)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a4)) {
+    if (!py::ffi::fits<std::int64_t>(a4)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a5)) {
+    if (!py::ffi::in_use(a5)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a6)) {
+    if (!py::ffi::fits<std::int64_t>(a6)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a7)) {
+    if (!py::ffi::in_use(a7)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a8)) {
+    if (!py::ffi::fits<std::int64_t>(a8)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a9)) {
+    if (!py::ffi::fits<std::int64_t>(a9)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a10)) {
+    if (!py::ffi::fits<std::int64_t>(a10)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a11)) {
+    if (!py::ffi::in_use(a11)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a12)) {
+    if (!py::ffi::fits<std::int64_t>(a12)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a13)) {
+    if (!py::ffi::fits<std::int64_t>(a13)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a14)) {
+    if (!py::ffi::fits<std::int64_t>(a14)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a15)) {
+    if (!py::ffi::fits<std::int64_t>(a15)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_start(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_start(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), reinterpret_cast<const char *>(a3->data),
             static_cast<std::int64_t>(a4.low_bits()), reinterpret_cast<const char *>(a5->data),
@@ -998,332 +973,325 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
 }
 
 // snakehead_system.lib.child_step (linked): child_step() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_step());
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_step());
 }
 
 // snakehead_system.lib.child_poll (linked): child_poll(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_poll(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_poll(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.child_sleep (linked): child_sleep(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_sleep(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_sleep(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.child_signal (linked): child_signal(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_signal(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_signal(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.child_ready (linked): child_ready(int64_t, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(Int a0, Int a1, Int a2,
+        Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_ready(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_ready(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_signal_name (linked): sys_signal_name(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_signal_name(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_signal_name(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_put_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_put_now(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_buffer(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_buffer(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_ahead(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_ahead(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_line(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_line(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
-        snakehead::Int a1) noexcept
+py::ffi::CData* ffi_fn_snakehead_system_random_take_(const py::ffi::CData* a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::of_pointer<ffi_type_char_P_>(
+    return py::ffi::of_pointer<ffi_type_char_P_>(
             snakehead_ffi_snakehead_system_random_take(reinterpret_cast<void *>(a0->data),
             static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_fill(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_fill(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_settle(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_settle(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_near(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_near(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_seek(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_seek(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_tell(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_tell(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_put_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_put_now(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_put(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_put(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_write(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_write(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_flush(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_flush(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_close(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_close(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_doom(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_doom(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
@@ -1333,20 +1301,20 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
 namespace snk::shutil {
 
 // L62: def _samefile(src: str, dst: str) -> bool:
-bool _samefile(snakehead::str src, snakehead::str dst)
+bool _samefile(str src, str dst)
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(snakehead::ctx(), src, dst);
+    bool result = false;  SNK_ROOTS_IN(py::ctx(), src, dst);
     SNK_TRY {
         // L64: return os.path.samefile(src, dst)
         bool samefile_1 = ::snk::posixpath::samefile(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-                std::in_place_index<2>, src},
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-                std::in_place_index<2>, dst});  SNK_CHECK(64);
+                std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+                src},
+                std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+                dst});  SNK_CHECK(64);
         result = samefile_1;
-    } SNK_EXCEPT(snakehead::OSError) {
+    } SNK_EXCEPT(OSError) {
         result = false;
     } SNK_END_TRY
     return result;
@@ -1361,49 +1329,46 @@ namespace snk::shutil {
 //
 // If follow_symlinks is not set and src is a symbolic link, a new
 // symlink will be created instead of copying the file it points to.
-snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst, bool follow_symlinks)
+str copyfile(std::variant<::snk::snakehead_files::PathLike*, str> src,
+        std::variant<::snk::snakehead_files::PathLike*, str> dst, bool follow_symlinks)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::str a = ::snk::snakehead_files::fspath(src);
-    snakehead::str b = ::snk::snakehead_files::fspath(dst);
-            SNK_ROOTS_IN(snakehead::ctx(), src, dst, a, b,
-                    (snakehead::shadow::ErasedWide) snk_held_28, (snakehead::str) fn,
-                    (snakehead::Int) mode, (snakehead::str) readlink_1, (::snk::io::FileIO*) tmp_1,
+    str a = ::snk::snakehead_files::fspath(src);
+    str b = ::snk::snakehead_files::fspath(dst);
+            SNK_ROOTS_IN(py::ctx(), src, dst, a, b, (py::shadow::ErasedWide) held, (str) fn,
+                    (Int) mode, (str) readlink_1, (::snk::io::FileIO*) tmp_1,
                     (::snk::io::FileIO*) fsrc, (::snk::io::FileIO*) tmp_2,
-                    (::snk::io::FileIO*) fdst, (snakehead::Int) n, (snakehead::Int) fileno_1,
-                    (snakehead::Int) fileno_2);
+                    (::snk::io::FileIO*) fdst, (Int) n, (Int) fileno_1, (Int) fileno_2);
     // L78: if _samefile(a, b):
     //          raise SameFileError(f"{a!r} and {b!r} are the same file")
-    bool _samefile_1 = ::snk::shutil::_samefile(a, b);  SNK_CHECK(78);
+    bool _samefile_1 = shutil::_samefile(a, b);  SNK_CHECK(78);
     if (_samefile_1) {
         // L79: raise SameFileError(f"{a!r} and {b!r} are the same file")
-        SNK_RAISE(snakehead::exception_with<SameFileError>(
-                snakehead::box(snakehead::format(snakehead::repr(a), " and ", snakehead::repr(b),
-                " are the same file"))), 79);
+        SNK_RAISE(py::exception_with<SameFileError>(
+                py::box(py::format(py::repr(a), " and ", py::repr(b), " are the same file"))), 79);
     }
     {
-        auto&& snk_held_28 = snakehead::list<snakehead::str>{a, b};  SNK_KEEP(snk_held_28);
-        for (snakehead::str fn : snk_held_28) {  SNK_KEEP(fn);
+        auto&& held = list<str>{a, b};  SNK_KEEP(held);
+        for (str fn : held) {  SNK_KEEP(fn);
             bool continuing = false;
-            snakehead::Int mode;  SNK_KEEP(mode);
+            Int mode;  SNK_KEEP(mode);
             SNK_TRY {
                 // L82: mode = os.stat(fn).st_mode
                 ::snk::snakehead_osbase::stat_result* stat_1 =
                         ::snk::snakehead_osbase::stat(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
-                        snakehead::str>{std::in_place_index<2>, fn}, true);  SNK_CHECK(82);
+                        std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+                        std::in_place_index<2>, fn}, true);  SNK_CHECK(82);
                 mode = stat_1->st_mode;  SNK_KEEP(mode);
-            } SNK_EXCEPT(snakehead::OSError) {
+            } SNK_EXCEPT(OSError) {
                 continuing = true;
             } SNK_END_TRY
             if (continuing)
                 continue;
             if (::snk::stat::S_ISFIFO_(mode)) {
                 // L88: raise SpecialFileError(f"`{fn}` is a named pipe")
-                SNK_RAISE(snakehead::exception_with<SpecialFileError>(
-                        snakehead::box(snakehead::format("`", fn, "` is a named pipe"))), 88);
+                SNK_RAISE(py::exception_with<SpecialFileError>(
+                        py::box(py::format("`", fn, "` is a named pipe"))), 88);
             }
         }
     }
@@ -1412,17 +1377,17 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
     //          return b
     if (!follow_symlinks) {
         bool islink_1 = ::snk::posixpath::islink(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                std::in_place_index<1>, a});  SNK_CHECK(89);
+                std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a});
+                SNK_CHECK(89);
         if (islink_1) {
             // L90: os.symlink(os.readlink(a), b)
-            snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, a});  SNK_KEEP(readlink_1); SNK_CHECK(90);
-            ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            str readlink_1 = ::snk::snakehead_osbase::readlink(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    a});  SNK_KEEP(readlink_1); SNK_CHECK(90);
+            ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, readlink_1},
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, b}, false);  SNK_DROP(readlink_1); SNK_CHECK(90);
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b},
+                    false);  SNK_DROP(readlink_1); SNK_CHECK(90);
             return b;
         }
     }
@@ -1443,13 +1408,10 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
     //              raise
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, a}, "rb", 0,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(92);
-    ::snk::io::FileIO* tmp_1 = snakehead::overload_member<3>(open_1, "open", "FileIO",
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, a}, "rb", 0, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(92);
+    ::snk::io::FileIO* tmp_1 = py::overload_member<3>(open_1, "open", "FileIO",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_1); SNK_CHECK(92);
     SNK_WITH(tmp_1, 92, ::snk::io::FileIO* fsrc) {
@@ -1466,52 +1428,47 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                     ::snk::io::TextIOWrapper*> open_2 =
-                    ::snk::io::open(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-                    std::in_place_index<2>, b}, "wb", 0,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(94);
-            ::snk::io::FileIO* tmp_2 = snakehead::overload_member<3>(open_2, "open", "FileIO",
+                    ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+                    std::in_place_index<2>, b}, "wb", 0, Optional<str>{py::nothing},
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(94);
+            ::snk::io::FileIO* tmp_2 = py::overload_member<3>(open_2, "open", "FileIO",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
                     SNK_KEEP(tmp_2); SNK_CHECK(94);
             SNK_WITH(tmp_2, 94, ::snk::io::FileIO* fdst) {
                         SNK_KEEP(fdst);
-                snakehead::Int n = 1;  SNK_KEEP(n);
+                Int n = 1;  SNK_KEEP(n);
                 while (n != 0) {
                     // L97: n = lib.sys_copy(fsrc.fileno(), fdst.fileno())
-                    snakehead::Int fileno_1 = fsrc->fileno();  SNK_KEEP(fileno_1); SNK_CHECK(97);
-                    snakehead::Int fileno_2 = fdst->fileno();  SNK_KEEP(fileno_2); SNK_CHECK(97);
-                    snakehead::Int sys_copy_1 =
-                            snakehead::ffi::int_result(
-                            snakehead::host_call(ffi_fn_snakehead_system_sys_copy_, fileno_1,
-                            fileno_2));  SNK_KEEP(fileno_1, fileno_2); SNK_CHECK(97);
+                    Int fileno_1 = fsrc->fileno();  SNK_KEEP(fileno_1); SNK_CHECK(97);
+                    Int fileno_2 = fdst->fileno();  SNK_KEEP(fileno_2); SNK_CHECK(97);
+                    Int sys_copy_1 = py::ffi::int_result(
+                            py::host_call(ffi_fn_snakehead_system_sys_copy_, fileno_1, fileno_2));
+                            SNK_KEEP(fileno_1, fileno_2); SNK_CHECK(97);
                     n = sys_copy_1;  SNK_KEEP(n);
                     if (n == ::snk::snakehead_files::EINTR_) {
-                        snakehead::check_signals();  SNK_CHECK(99);
+                        py::check_signals();  SNK_CHECK(99);
                     } else if (n < 0) {
                         // L101: raise two_path_error(n, a, b)
-                        snakehead::OSError* two_path_error_1 =
-                                ::snk::snakehead_files::two_path_error(n, a, b);  SNK_CHECK(101);
+                        OSError* two_path_error_1 = ::snk::snakehead_files::two_path_error(n, a, b);
+                                SNK_CHECK(101);
                         SNK_RAISE(two_path_error_1, 101);
                     }
                 }
             } SNK_END_WITH  SNK_PASS();
-        } SNK_EXCEPT(snakehead::IsADirectoryError, e) {
+        } SNK_EXCEPT(IsADirectoryError, e) {
             // L104: if not os.path.exists(b):
             //           raise FileNotFoundError(f"Directory does not exist: {b}") from e
             bool exists_1 = ::snk::posixpath::exists(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+                    std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, b});  SNK_CHECK(104);
             if (!exists_1) {
                 // L105: raise FileNotFoundError(f"Directory does not exist: {b}") from e
-                SNK_RAISE(snakehead::with_cause(
-                        snakehead::exception_with<snakehead::FileNotFoundError>(
-                        snakehead::box(snakehead::format("Directory does not exist: ", b))), e),
-                        105);
+                SNK_RAISE(
+                        py::with_cause(py::exception_with<FileNotFoundError>(
+                        py::box(py::format("Directory does not exist: ", b))), e), 105);
             }
             // L106: raise
-            snakehead::raise(e);  SNK_PASS();
+            py::raise(e);  SNK_PASS();
         } SNK_END_TRY
     } SNK_END_WITH  SNK_PASS();
     return b;
@@ -1527,11 +1484,11 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
 //
 // If the optional flag `follow_symlinks` is not set, symlinks aren't
 // followed if and only if both `src` and `dst` are symlinks.
-void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst, bool follow_symlinks)
+void copystat(std::variant<::snk::snakehead_files::PathLike*, str> src,
+        std::variant<::snk::snakehead_files::PathLike*, str> dst, bool follow_symlinks)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), src, dst, (::snk::snakehead_osbase::stat_result*) st);
+    SNK_ROOTS_IN(py::ctx(), src, dst, (::snk::snakehead_osbase::stat_result*) st);
 
     // L134: if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
     //           return
@@ -1547,13 +1504,12 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> sr
     ::snk::snakehead_osbase::stat_result* st =
             ::snk::snakehead_osbase::stat(
             std::visit([](const auto& x) {
-             return std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+             return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, src), true);
             SNK_KEEP(st, src); SNK_CHECK(136);
-    ::snk::os::utime(dst, snakehead::Optional<std::pair<double, double>>{snakehead::nothing},
-            snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::some,
-            std::pair<snakehead::Int, snakehead::Int>{st->st_atime_ns, st->st_mtime_ns}});
-            SNK_CHECK(137);
+    ::snk::os::utime(dst, Optional<std::pair<double, double>>{py::nothing},
+            Optional<std::pair<Int, Int>>{py::some,
+            std::pair<Int, Int>{st->st_atime_ns, st->st_mtime_ns}});  SNK_CHECK(137);
     ::snk::os::chmod(dst, ::snk::stat::S_IMODE(st->st_mode));  SNK_CHECK(138);
 }
 
@@ -1562,30 +1518,29 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> sr
 namespace snk::shutil {
 
 // L291: def _unlink(path: str) -> None:
-SNK_SMALL void _unlink(snakehead::str path)
+SNK_SMALL void _unlink(str path)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), path);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
 
-    ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, path});  SNK_CHECK(292);
+    ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            path});  SNK_CHECK(292);
 }
 
 // L295: def _rmdir(path: str) -> None:
-SNK_SMALL void _rmdir(snakehead::str path)
+SNK_SMALL void _rmdir(str path)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), path);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
 
-    ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, path});  SNK_CHECK(296);
+    ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            path});  SNK_CHECK(296);
 }
 
 // L299: def _list(path: str) -> None:
-SNK_SMALL void _list(snakehead::str path)
+SNK_SMALL void _list(str path)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), path);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
 
-    ::snk::os::listdir(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+    ::snk::os::listdir(std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, path});  SNK_CHECK(300);
 }
 
@@ -1603,31 +1558,26 @@ namespace snk::shutil {
 // path is the argument to that function that caused it to fail; and
 // exc is the exception instance.  If ignore_errors is false and
 // onexc is None, the exception is reraised.
-void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        bool ignore_errors,
-        snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str,
-        snakehead::BaseException*)> onexc)
+void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool ignore_errors,
+        py::fn<void(py::fn<void(str)>, str, BaseException*)> onexc)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
     // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not
     //         None else 0)
-    snakehead::str fspath_1 = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS(path, onexc, fspath_1, (snakehead::bytes) encode_path_1, (snakehead::Int) n,
-                    (snakehead::bytes) taken_1, (snakehead::list<snakehead::bytes>) tmp_1,
-                    (snakehead::bytes) note, (snakehead::str) what, (snakehead::Int) space,
-                    (snakehead::str) failed, (snakehead::str) tmp_2, (snakehead::Int) tmp_3,
-                    (snakehead::OSError*) e, (snakehead::Int) tmp_5, (snakehead::Int) tmp_7);
-    snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(fspath_1);
+    str fspath_1 = ::snk::snakehead_files::fspath(path);
+            SNK_ROOTS(path, onexc, fspath_1, (bytes) encode_path_1, (Int) n, (bytes) taken_1,
+                    (list<bytes>) tmp_1, (bytes) note, (str) what, (Int) space, (str) failed,
+                    (str) tmp_2, (Int) tmp_3, (OSError*) e, (Int) tmp_5, (Int) tmp_7);
+    bytes encode_path_1 = ::snk::snakehead_files::encode_path(fspath_1);
             SNK_KEEP(encode_path_1); SNK_CHECK_GC(314);
-    snakehead::Int n = snakehead::ffi::int_result(
-            snakehead::host_call(ffi_fn_snakehead_system_sys_rmtree_,
-            snakehead::ffi::of_bytes(encode_path_1),
-            ignore_errors || onexc != snakehead::none ? snakehead::Int(1) : snakehead::Int(0)));
+    Int n =
+            py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_rmtree_,
+            py::ffi::of_bytes(encode_path_1), ignore_errors || onexc != none ? Int(1) : Int(0)));
             SNK_KEEP(n, encode_path_1); SNK_CHECK_GC(314);
     if (n < 0) {
         // L316: raise os_error(n)
-        snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(316);
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(316);
         SNK_RAISE(os_error_1, 316);
     }
     if (n == 0 || ignore_errors) {
@@ -1661,44 +1611,40 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     //               except OSError as again:
     //                   e = again
     //           onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-    snakehead::bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_KEEP(taken_1); SNK_CHECK(319);
-    snakehead::list<snakehead::bytes> tmp_1 = taken_1.split(snakehead::bytes_literal<"\000">());
+    bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_KEEP(taken_1); SNK_CHECK(319);
+    list<bytes> tmp_1 = taken_1.split(py::bytes_literal<"\000">());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(319);
-    for (snakehead::bytes note : tmp_1) {  SNK_KEEP(note); SNK_GC();
+    for (bytes note : tmp_1) {  SNK_KEEP(note); SNK_GC();
         bool continuing = false;  SNK_POLL(319);
-        if (snakehead::len(note) == 0) {
+        if (py::len(note) == 0) {
             continue;
         }
-        snakehead::str what = snakehead::chr(note.unchecked(0));  SNK_KEEP(what); SNK_CHECK(322);
-        snakehead::Int space = note.find(snakehead::bytes_literal<" ">());  SNK_KEEP(space);
-        snakehead::str failed = ::snk::snakehead_files::decode_name(
+        str what = py::chr(note.unchecked(0));  SNK_KEEP(what); SNK_CHECK(322);
+        Int space = note.find(py::bytes_literal<" ">());  SNK_KEEP(space);
+        str failed = ::snk::snakehead_files::decode_name(
                 note.slice(space.value() + 1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                py::int_constant<std::int64_t{9223372036854775807}>()));
                 SNK_KEEP(failed); SNK_CHECK(324);
         // L325: e = path_error(int(note[1:space].decode("ascii")), failed)
-        snakehead::str tmp_2 = note.slice(1, space).decode_ascii();
-                SNK_KEEP(tmp_2, space); SNK_CHECK(325);
-        snakehead::Int tmp_3 = snakehead::parse_int(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK(325);
-        snakehead::OSError* e = ::snk::snakehead_files::path_error(tmp_3, failed);
+        str tmp_2 = note.slice(1, space).decode_ascii();  SNK_KEEP(tmp_2, space); SNK_CHECK(325);
+        Int tmp_3 = py::parse_int(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK(325);
+        OSError* e = ::snk::snakehead_files::path_error(tmp_3, failed);
                 SNK_KEEP(e); SNK_CHECK(325);
         if (what == "i") {
-            e = snakehead::exception_with<snakehead::OSError>(
-                    snakehead::box(snakehead::str("Cannot call rmtree on a symbolic link")));
+            e = py::exception_with<OSError>(py::box(str("Cannot call rmtree on a symbolic link")));
                     SNK_KEEP(e);
         }
-        if (onexc == snakehead::none) {
+        if (onexc == none) {
             if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
                 // L331: raise path_error(int(note[1:space].decode("ascii")),
                 //         os.path.dirname(failed))
-                snakehead::str tmp_4 = note.slice(1, space).decode_ascii();
-                        SNK_KEEP(space); SNK_CHECK(331);
-                snakehead::Int tmp_5 = snakehead::parse_int(tmp_4);
-                        SNK_KEEP(tmp_5); SNK_CHECK(331);
-                snakehead::str dirname_1 = ::snk::os::path::dirname(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                        std::in_place_index<1>, failed});  SNK_CHECK(331);
-                snakehead::OSError* path_error_1 =
-                        ::snk::snakehead_files::path_error(tmp_5, dirname_1);  SNK_CHECK(331);
+                str tmp_4 = note.slice(1, space).decode_ascii();  SNK_KEEP(space); SNK_CHECK(331);
+                Int tmp_5 = py::parse_int(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(331);
+                str dirname_1 = ::snk::os::path::dirname(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        failed});  SNK_CHECK(331);
+                OSError* path_error_1 = ::snk::snakehead_files::path_error(tmp_5, dirname_1);
+                        SNK_CHECK(331);
                 SNK_RAISE(path_error_1, 331);
             }
             // L332: raise e
@@ -1706,32 +1652,30 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         }
         if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
             // L335: e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-            snakehead::str tmp_6 = note.slice(1, space).decode_ascii();
-                    SNK_KEEP(space); SNK_CHECK(335);
-            snakehead::Int tmp_7 = snakehead::parse_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(335);
-            snakehead::str basename_1 = ::snk::os::path::basename(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, failed});
+            str tmp_6 = note.slice(1, space).decode_ascii();  SNK_KEEP(space); SNK_CHECK(335);
+            Int tmp_7 = py::parse_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(335);
+            str basename_1 = ::snk::os::path::basename(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    failed});
             e = ::snk::snakehead_files::path_error(tmp_7, basename_1);  SNK_KEEP(e); SNK_CHECK(335);
         }
         if (what == "r") {
             SNK_TRY {
-                ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
                         std::in_place_index<1>, failed});  SNK_CHECK(339);
                 continuing = true;
-            } SNK_EXCEPT(snakehead::FileNotFoundError) {
+            } SNK_EXCEPT(FileNotFoundError) {
                 continuing = false;
                 continuing = true;
-            } SNK_EXCEPT(snakehead::OSError, again) {
+            } SNK_EXCEPT(OSError, again) {
                 continuing = false;
                 e = again;  SNK_KEEP(e);
             } SNK_END_TRY
             if (continuing)
                 continue;
         }
-        onexc(what == "u" ? snakehead::fn<void(snakehead::str)>(::snk::shutil::_unlink)
-                : what == "r" ? snakehead::fn<void(snakehead::str)>(::snk::shutil::_rmdir)
-                : snakehead::fn<void(snakehead::str)>(::snk::shutil::_list), failed, e);
+        onexc(what == "u" ? py::fn<void(str)>(shutil::_unlink) : what == "r"
+                ? py::fn<void(str)>(shutil::_rmdir) : py::fn<void(str)>(shutil::_list), failed, e);
                 SNK_KEEP(e, failed); SNK_DROP(e, failed, tmp_2, what); SNK_CHECK(345);
     }
 }
@@ -1747,63 +1691,58 @@ void snk_h_top()
     ::snk::fnmatch::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(13);
 
-    ::snk::shutil::BUFSIZE_ = snakehead::stored_global<snakehead::Int>(256 * 1024);
+    shutil::BUFSIZE_ = py::stored_global<Int>(256 * 1024);
 }
 
 // The module's initialisation (../../stdlib/shutil.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(snakehead::Tracer&) const {}
+void Error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Error::gc_type{sizeof(Error), &snakehead::trace_object<Error>, nullptr,
-        false, 0, &Error::descriptor};
-const snakehead::Descriptor Error::descriptor{"shutil.Error", &snakehead::OSError::descriptor,
-        &Error::gc_type, "shutil", snakehead::type_id("shutil", "Error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Error>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::OSError>};
+const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
+        &Error::descriptor};
+const py::Descriptor Error::descriptor{"shutil.Error", &OSError::descriptor, &Error::gc_type,
+        "shutil", py::type_id("shutil", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>,
+        3, py::ancestors<BaseException, Exception, OSError>};
 
-void SameFileError::trace_fields(snakehead::Tracer& t) const
+void SameFileError::trace_fields(py::Tracer& t) const
 {
     Error::trace_fields(t);
 }
 
-const snakehead::GcType SameFileError::gc_type{sizeof(SameFileError),
-        &snakehead::trace_object<SameFileError>, Error::gc_type.finalize, false, 0,
-        &SameFileError::descriptor};
-const snakehead::Descriptor SameFileError::descriptor{"shutil.SameFileError", &Error::descriptor,
-        &SameFileError::gc_type, "shutil", snakehead::type_id("shutil", "SameFileError"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<SameFileError>, 4,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::OSError,
-        Error>};
+const py::GcType SameFileError::gc_type{sizeof(SameFileError), &py::trace_object<SameFileError>,
+        Error::gc_type.finalize, false, 0, &SameFileError::descriptor};
+const py::Descriptor SameFileError::descriptor{"shutil.SameFileError", &Error::descriptor,
+        &SameFileError::gc_type, "shutil", py::type_id("shutil", "SameFileError"), py::Kind::Class,
+        0, py::object_offset_of<SameFileError>, 4,
+        py::ancestors<BaseException, Exception, OSError, Error>};
 
-void SpecialFileError::trace_fields(snakehead::Tracer&) const {}
+void SpecialFileError::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType SpecialFileError::gc_type{sizeof(SpecialFileError),
-        &snakehead::trace_object<SpecialFileError>, nullptr, false, 0,
-        &SpecialFileError::descriptor};
-const snakehead::Descriptor SpecialFileError::descriptor{"shutil.SpecialFileError",
-        &snakehead::OSError::descriptor, &SpecialFileError::gc_type, "shutil",
-        snakehead::type_id("shutil", "SpecialFileError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<SpecialFileError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::OSError>};
+const py::GcType SpecialFileError::gc_type{sizeof(SpecialFileError),
+        &py::trace_object<SpecialFileError>, nullptr, false, 0, &SpecialFileError::descriptor};
+const py::Descriptor SpecialFileError::descriptor{"shutil.SpecialFileError", &OSError::descriptor,
+        &SpecialFileError::gc_type, "shutil", py::type_id("shutil", "SpecialFileError"),
+        py::Kind::Class, 0, py::object_offset_of<SpecialFileError>, 3,
+        py::ancestors<BaseException, Exception, OSError>};
 
 }  // namespace snk::shutil

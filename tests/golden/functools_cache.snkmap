@@ -1,86 +1,86 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-67 26 class CacheInfo(NamedTuple):
+70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 49
+g 48
 file functools_cache.cppm functools_cache.py
 file functools_cache.impl.cpp functools_cache.py
-24 7 @cache
-29 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 25 40 7 fib
-47 7 @cache
-f 92 100 7 fib
-126 12 @lru_cache(maxsize=2)
-130 14 print("small", x, y, z)
-132 15 return f"{x}{y}{z}"
-f 127 135 12 small
-142 12 @lru_cache(maxsize=2)
-f 217 225 12 small
-251 18 @functools.lru_cache
-255 20 print("say", s)
-f 252 256 18 say
-263 18 @functools.lru_cache
-f 315 319 18 say
-345 23 @lru_cache(maxsize=0)
-349 25 print("zero")
-350 26 return x
-f 346 351 23 zero
-358 23 @lru_cache(maxsize=0)
-f 384 391 23 zero
-417 29 @cache
-421 31 print("bad", x)
-422 32 if x < 0:
-424 33 raise ValueError(x)
-426 34 return x * 2
-f 418 427 29 bad
-434 29 @cache
-f 488 494 29 bad
-516 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""
-530 7 @cache
-540 12 @lru_cache(maxsize=2)
-551 18 @functools.lru_cache
-559 23 @lru_cache(maxsize=0)
-569 29 @cache
-578 37 print(fib(90), fib.cache_info())
-582 38 fib.cache_clear()
-583 39 print(fib.cache_info())
-593 41 small(1),
-596 42 small(1),
-599 43 small(x=1),
-602 44 small(1, "a"),
-605 45 small(1, "a", z=1.0),
-608 46 small(1, z=1.0, y="a"),
-611 47 small(1, y="a", z=1.0),
-614 40 print(
-615 41 small(1),
-616 42 small(1),
-617 43 small(x=1),
-618 44 small(1, "a"),
-619 45 small(1, "a", z=1.0),
-620 46 small(1, z=1.0, y="a"),
-621 47 small(1, y="a", z=1.0),
-622 49 print(small.cache_info())
-623 50 for i in [1, 2, 1, 3, 1, 2]:
-630 51 small(i)
-634 52 print(small.cache_info())
-635 53 say("a")
-636 54 say("a")
-637 55 say(s="a")
-638 56 print(say.cache_info())
-639 57 zero(1)
-640 58 zero(1)
-641 59 print(zero.cache_info())
-642 60 for f in [-1.0, -1.0, 2.0, 2.0, -0.0, 0.0]:
-648 61 try:
-650 62 print(bad(f))
-l 649 654
-656 64 print("ValueError", e)
-l 655 658
-661 65 print(bad.cache_info())
-662 66 g = fib
-669 67 print(g(10), list(map(fib, [5, 6])), fib.cache_info())
-687 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
-704 69 print(bad(1.0), bad(1.0), bad.cache_info())
-708 70 print(bad.cache_info().misses, bad.cache_info()[0])
-f 517 710 1 <module>
-714 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""
+28 7 @cache
+33 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 29 43 7 fib
+50 7 @cache
+f 90 98 7 fib
+123 12 @lru_cache(maxsize=2)
+127 14 print("small", x, y, z)
+129 15 return f"{x}{y}{z}"
+f 124 131 12 small
+138 12 @lru_cache(maxsize=2)
+f 203 211 12 small
+236 18 @functools.lru_cache
+240 20 print("say", s)
+f 237 241 18 say
+248 18 @functools.lru_cache
+f 296 300 18 say
+325 23 @lru_cache(maxsize=0)
+329 25 print("zero")
+330 26 return x
+f 326 331 23 zero
+338 23 @lru_cache(maxsize=0)
+f 362 368 23 zero
+393 29 @cache
+397 31 print("bad", x)
+398 32 if x < 0:
+400 33 raise ValueError(x)
+402 34 return x * 2
+f 394 403 29 bad
+410 29 @cache
+f 460 466 29 bad
+487 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""
+496 7 @cache
+504 12 @lru_cache(maxsize=2)
+512 18 @functools.lru_cache
+520 23 @lru_cache(maxsize=0)
+528 29 @cache
+537 37 print(fib(90), fib.cache_info())
+541 38 fib.cache_clear()
+542 39 print(fib.cache_info())
+552 41 small(1),
+554 42 small(1),
+556 43 small(x=1),
+558 44 small(1, "a"),
+560 45 small(1, "a", z=1.0),
+562 46 small(1, z=1.0, y="a"),
+564 47 small(1, y="a", z=1.0),
+566 40 print(
+567 41 small(1),
+568 42 small(1),
+569 43 small(x=1),
+570 44 small(1, "a"),
+571 45 small(1, "a", z=1.0),
+572 46 small(1, z=1.0, y="a"),
+573 47 small(1, y="a", z=1.0),
+574 49 print(small.cache_info())
+575 50 for i in [1, 2, 1, 3, 1, 2]:
+581 51 small(i)
+585 52 print(small.cache_info())
+586 53 say("a")
+587 54 say("a")
+588 55 say(s="a")
+589 56 print(say.cache_info())
+590 57 zero(1)
+591 58 zero(1)
+592 59 print(zero.cache_info())
+593 60 for f in [-1.0, -1.0, 2.0, 2.0, -0.0, 0.0]:
+598 61 try:
+600 62 print(bad(f))
+l 599 603
+605 64 print("ValueError", e)
+l 604 607
+610 65 print(bad.cache_info())
+611 66 g = fib
+615 67 print(g(10), list(map(fib, [5, 6])), fib.cache_info())
+629 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
+643 69 print(bad(1.0), bad(1.0), bad.cache_info())
+646 70 print(bad.cache_info().misses, bad.cache_info()[0])
+f 488 648 1 <module>
+652 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""

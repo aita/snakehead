@@ -6,4 +6,4 @@ def repeat(start: Event, ba: bytearray, xs: list[int]) -> None: may raise ValueE
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
-cpp-interface 88f2179f5c683390e066d757dedbb1a2
+cpp-interface 056a51869a30106cf1bff9f02e696f2d

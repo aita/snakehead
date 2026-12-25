@@ -19,82 +19,87 @@ export module super_init_skipped;
 
 import snakehead;
 
+namespace snk::super_init_skipped {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::super_init_skipped
+
 export namespace snk::super_init_skipped {
 
-inline constexpr const char* snk_file_ = "super_init_skipped.py";
-
 // L8: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str label{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str label{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L14: def describe(self) -> str:
-    virtual snakehead::str describe();
+    virtual str describe();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Maybe(Base):
 struct Maybe : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ready{};
 
     // L19: def __init__(self, n: int, ready: bool) -> None:
-    SNK_SMALL void init_(snakehead::Int n, bool ready);
+    SNK_SMALL void init_(Int n, bool ready);
 
     // L24: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe() override;
+    SNK_SMALL str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Retry(Base):
 struct Retry : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int tries{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int tries{};
 
     // L29: def __init__(self, tries: int) -> None:
-    void init_(snakehead::Int tries);
+    void init_(Int tries);
 
     // L34: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe() override;
+    SNK_SMALL str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class Bare(Base):
 struct Bare : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L39: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class Never(Base):
 struct Never : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int extra{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int extra{};
 
     // L44: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def show(b: Base) -> str:
-SNK_SMALL snakehead::str show(Base* b);
+SNK_SMALL str show(Base* b);
 
 // L52: def main() -> None:
 void main();

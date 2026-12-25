@@ -20,19 +20,16 @@ export module dict_key_own_hash;
 
 import snakehead;
 
-export namespace snk::dict_key_own_hash {
-
-inline constexpr const char* snk_file_ = "dict_key_own_hash.py";
-
-}  // namespace snk::dict_key_own_hash
-
 namespace snk::dict_key_own_hash {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -44,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -58,87 +55,84 @@ export namespace snk::dict_key_own_hash {
 
 // L6: @dataclass(frozen=True)
 // L7: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str s{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str s{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n, snakehead::str s);
+    void init_(Int n, str s);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
     // L11: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(P* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(P* a, P* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(P* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(P* a, P* b) { return py::py_eq(a, b); }
 
 // L15: @dataclass(frozen=True)
 // L16: class V:
 struct V {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a;
-    snakehead::Int b;
+    static const py::Descriptor descriptor;
+    Int a;
+    Int b;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const V& snk_h_other) const;
 
     // L20: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    SNK_SMALL Int hash_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const V& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const V& a, const V& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const V& o) { return py::hash_key(o.hash_()); }
+inline bool key_equal(const V& a, const V& b) { return py::py_eq(a, b); }
 
 // L24: @dataclass
 // L25: class M:
-struct M : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
+struct M : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::Int> xs);
+    void init_(list<Int> xs);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const M* snk_h_other) const;
 
     // L28: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(M* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(M* a, M* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(M* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(M* a, M* b) { return py::py_eq(a, b); }
 
-inline snakehead::dict<P*, snakehead::Int> d =
-        snakehead::dict<P*, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<V, snakehead::str> v =
-        snakehead::dict<V, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<M*, snakehead::Int> m =
-        snakehead::dict<M*, snakehead::Int>::of_object(nullptr);
+inline dict<P*, Int> d = dict<P*, Int>::of_object(nullptr);
+inline dict<V, str> v = dict<V, str>::of_object(nullptr);
+inline dict<M*, Int> m = dict<M*, Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, d);
+    py::trace(tracer, v);
+    py::trace(tracer, m);
 }
 
 // dict_key_own_hash.py's top, which the initialisation runs.

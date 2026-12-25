@@ -24,284 +24,257 @@ import snakehead;
 
 namespace snk::features_structural {
 
+using py::dict, py::list;
+
 // (the attributes: references to the object's own fields)
-Shape::Shape(snakehead::str& name) : name(name) {}
+Shape::Shape(str& name) : name(name) {}
 
 // L15: def __init__(self, side: float) -> None:
 SNK_SMALL void Square::init_(double side)
 {
-    name = snakehead::stored<snakehead::str>(this, "square");
+    this->name = py::stored<str>(this, "square");
     this->side = side;
 }
 
 // L19: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L24: def __init__(self, r: float) -> None:
 SNK_SMALL void Circle::init_(double r)
 {
-    name = snakehead::stored<snakehead::str>(this, "circle");
+    this->name = py::stored<str>(this, "circle");
     this->r = r;
 }
 
 // L28: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * r * r;
+    return 3.0 * this->r * this->r;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& snk_h_other) const
+bool Point::lt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x < snk_h_other.x;
+    if (x != other.x) {
+        return x < other.x;
     }
-    if (y != snk_h_other.y) {
-        return y < snk_h_other.y;
+    if (y != other.y) {
+        return y < other.y;
     }
     return false;
 }
 
 // L40: def norm1(self) -> int:
-SNK_SMALL snakehead::Int Point::norm1() const
+SNK_SMALL Int Point::norm1() const
 {
-    SNK_DEF("norm1", 40, snakehead::Int);
+    SNK_DEF("norm1", 40, Int);
 
-    return snakehead::abs_int(x) + snakehead::abs_int(y);
+    return py::abs_int(this->x) + py::abs_int(this->y);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year)
-    : title(title),
-      year(year),
-      keys_(snk_h_keys)
-{
-}
+Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Movie::repr_() const
+str Movie::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'title': ",
-                    snakehead::repr(title));
+            text = py::format(text, sep, "'title': ", py::repr(title));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'year': ", year);
+            text = py::format(text, sep, "'year': ", year);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool Movie::eq_(const Movie* snk_h_other) const
+bool Movie::eq_(const Movie* other) const
 {
-    return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) &&
-            title == snk_h_other->title && (!keys_.has(1) || year == snk_h_other->year);
+    return this == other || keys_.same_keys(other->keys_) && title == other->title &&
+            (!keys_.has(1) || year == other->year);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Options::Options(snakehead::KeyOrder<2> snk_h_keys, bool verbose, snakehead::str name)
+Options::Options(py::KeyOrder<2> keys, bool verbose, str name)
     : verbose(verbose),
       name(name),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Options::repr_() const
+str Options::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'verbose': ", verbose);
+            text = py::format(text, sep, "'verbose': ", verbose);
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'name': ",
-                    snakehead::repr(name));
+            text = py::format(text, sep, "'name': ", py::repr(name));
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // L57: def speed(m: Mode) -> int:
-SNK_SMALL snakehead::Int speed(snakehead::str m)
+SNK_SMALL Int speed(str m)
 {
-    SNK_DEF("speed", 57, snakehead::Int);
+    SNK_DEF("speed", 57, Int);
 
     if (m == "fast") {
         return 10;
     } else if (m == "slow") {
         return 1;
     } else {
-        snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
-                SNK_CHECK(63);
+        py::raise_assertion(str("Expected code to be unreachable"));  SNK_CHECK(63);
     }
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // L70: def double(x: int | str) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(
-        std::variant<snakehead::Int, snakehead::str> x)
+SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x)
 {
     if (x.index() == 0) {
-        return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                *std::get_if<0>(&x) * 2};
+        return std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) * 2};
     }
-    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
+    return std::variant<Int, str>{std::in_place_index<1>,
             *std::get_if<1>(&x) + *std::get_if<1>(&x)};
 }
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> find(snakehead::Int k, bool missing_ok)
+SNK_SMALL Optional<str> find(Int k, bool missing_ok)
 {
-    SNK_DEF("find", 80, snakehead::Optional<snakehead::str>);
-    SNK_ROOTS(k, (snakehead::str) value_1);
+    SNK_DEF("find", 80, Optional<str>);  SNK_ROOTS(k, (str) value_1);
 
     if (k > 0) {
         // L82: return "v" + str(k)
-        snakehead::str value_1 = snakehead::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(82);
-        return snakehead::Optional<snakehead::str>{snakehead::some, value_1};
+        str value_1 = py::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(82);
+        return Optional<str>{py::some, value_1};
     }
     if (missing_ok) {
-        return snakehead::Optional<snakehead::str>{snakehead::nothing};
+        return Optional<str>{py::nothing};
     }
-    return snakehead::Optional<snakehead::str>{snakehead::some, "none"};
+    return Optional<str>{py::some, "none"};
 }
 
 // L88: def main() -> None:
 void main()
 {
     SNK_DEF("main", 88, void);
-    SNK_ROOTS((snakehead::stack<Square>) square_obj, (snakehead::stack<Circle>) circle_obj,
-            (snakehead::stack<Movie>) movie_obj, (snakehead::stack<Options>) options_obj,
-            (snakehead::stack<Movie>) movie_obj_1, (snakehead::str) describe_1,
-            (snakehead::str) describe_2, (snakehead::list<Shape*>) shapes,
-            (snakehead::list<snakehead::str>) snk_h_comp_91_10, (Shape*) snk_h_v_s_91_10, (Point) p,
-            (snakehead::Int) norm1_1, (snakehead::dict<Point, snakehead::str>) seen,
-            (snakehead::str) item_1, (Movie*) m, (snakehead::Int) snk_u, (Movie*) tmp_1,
-            (Options*) o, (snakehead::Int) tmp_2, (snakehead::str) tmp_3, (snakehead::str) tmp_4,
-            (snakehead::Optional<snakehead::str>) find_2, (snakehead::str) tmp_5,
-            (snakehead::Int) v);
+    SNK_ROOTS((py::stack<Square>) square_obj, (py::stack<Circle>) circle_obj,
+            (py::stack<Movie>) movie_obj, (py::stack<Options>) options_obj,
+            (py::stack<Movie>) movie_obj_1, (str) describe_1, (str) describe_2,
+            (list<Shape*>) shapes, (list<str>) comp, (Shape*) s, (Point) p, (Int) norm1_1,
+            (dict<Point, str>) seen, (str) item_1, (Movie*) m, (Int) snk_u, (Movie*) tmp_1,
+            (Options*) o, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (Optional<str>) find_2,
+            (str) tmp_5, (Int) v);
 
-    snakehead::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    snakehead::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    snakehead::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    snakehead::stack<Options> options_obj;  SNK_KEEP(options_obj);
-    snakehead::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
+    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
+    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
+    py::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
     // L89: print(describe(Square(3.0)), describe(Circle(2.0)))
-    snakehead::str describe_1 = ::snk::features_structural::describe<Square*>(
-            snakehead::init(square_obj.make(), 3.0));  SNK_KEEP(describe_1); SNK_CHECK_GC(89);
-    snakehead::str describe_2 = ::snk::features_structural::describe<Circle*>(
-            snakehead::init(circle_obj.make(), 2.0));  SNK_KEEP(describe_2); SNK_CHECK_GC(89);
-    snakehead::print(describe_1, describe_2);
+    str describe_1 = features_structural::describe<Square*>(py::init(square_obj.make(), 3.0));
+            SNK_KEEP(describe_1); SNK_CHECK_GC(89);
+    str describe_2 = features_structural::describe<Circle*>(py::init(circle_obj.make(), 2.0));
+            SNK_KEEP(describe_2); SNK_CHECK_GC(89);
+    py::print(describe_1, describe_2);
             SNK_KEEP(describe_1, describe_2); SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(89);
-    snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(
-            snakehead::init(snakehead::make<Square>(), 2.0)),
-            snakehead::make<Shape_of<Circle*>>(snakehead::init(snakehead::make<Circle>(), 1.0))};
-            SNK_KEEP(shapes);
+    list<Shape*> shapes{py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)),
+            py::make<Shape_of<Circle*>>(py::init(py::make<Circle>(), 1.0))};  SNK_KEEP(shapes);
     // L91: print([describe(s) for s in shapes])
-    snakehead::list<snakehead::str> snk_h_comp_91_10;  SNK_KEEP(snk_h_comp_91_10);
-    for (Shape* snk_h_v_s_91_10 : shapes) {  SNK_KEEP(snk_h_v_s_91_10); SNK_GC_POLL(91);
+    list<str> comp;  SNK_KEEP(comp);
+    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(91);
         // L91: [describe(s) for s in shapes])
-        snakehead::str describe_3 = ::snk::features_structural::describe<Shape*>(snk_h_v_s_91_10);
-                SNK_CHECK(91);
-        snk_h_comp_91_10.append(describe_3);
+        str describe_3 = features_structural::describe<Shape*>(s);  SNK_CHECK(91);
+        comp.append(describe_3);
     }
             SNK_DROP(shapes);
-    snakehead::print(snk_h_comp_91_10);
-            SNK_KEEP(snk_h_comp_91_10); SNK_DROP(snk_h_comp_91_10); SNK_CHECK_GC(91);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(91);
 
     Point p{1, 2};  SNK_KEEP(p);
     // L94: print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-    snakehead::Int norm1_1 = p.norm1();  SNK_KEEP(norm1_1); SNK_CHECK(94);
-    snakehead::print(p, p.x, p.y, norm1_1, p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
+    Int norm1_1 = p.norm1();  SNK_KEEP(norm1_1); SNK_CHECK(94);
+    py::print(p, p.x, p.y, norm1_1, p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
             SNK_KEEP(norm1_1, p); SNK_CHECK_GC(94);
-    snakehead::print(Point{p.x, 9});  SNK_CHECK_GC(95);
-    snakehead::dict<Point, snakehead::str> seen = snakehead::dict<Point, snakehead::str>{{p, "a"}};
-            SNK_KEEP(seen); SNK_DROP(p);
+    py::print(Point{p.x, 9});  SNK_CHECK_GC(95);
+    dict<Point, str> seen = dict<Point, str>{{p, "a"}};  SNK_KEEP(seen); SNK_DROP(p);
     // L97: print(seen[Point(1, 2)])
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(seen.item(Point{1, 2}, item_1), 97);  SNK_KEEP(item_1); SNK_DROP(seen); SNK_GC();
-    snakehead::print(item_1);  SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(97);
+    py::print(item_1);  SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(97);
 
-    Movie* m = movie_obj.make(snakehead::KeyOrder<2>{0}, "T", snakehead::Int{});
-            SNK_KEEP(m); SNK_GC();
-    snakehead::print(m, snakehead::has_key(m, 1),
-            ::snk::features_structural::union_text_(snakehead::has_key(m, 1)
-            ? snakehead::Optional<snakehead::Int>{snakehead::some, m->year}
-            : snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-            snakehead::has_key(m, 1) ? m->year : snakehead::Int(0));
+    Movie* m = movie_obj.make(py::KeyOrder<2>{0}, "T", Int{});  SNK_KEEP(m); SNK_GC();
+    py::print(m, py::has_key(m, 1),
+            features_structural::union_text_(py::has_key(m, 1) ? Optional<Int>{py::some, m->year}
+            : Optional<Int>{py::nothing}), py::has_key(m, 1) ? m->year : Int(0));
             SNK_KEEP(m); SNK_CHECK_GC(100);
-    snakehead::key_add(m, 1)->year = 2020;  SNK_KEEP(m); SNK_GC();
+    py::key_add(m, 1)->year = 2020;  SNK_KEEP(m); SNK_GC();
     // L102: print(m, len(m), m["year"])
-    snakehead::Int snk_u = snakehead::key_count(m);  SNK_KEEP(snk_u, m); SNK_GC();
-    Movie* tmp_1 = snakehead::key_check(m, 1, "year");  SNK_KEEP(tmp_1, m); SNK_CHECK_GC(102);
-    snakehead::print(m, snk_u, tmp_1->year);
-            SNK_KEEP(m, snk_u); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
-    Options* o = options_obj.make(snakehead::KeyOrder<2>{1}, bool{}, "n");  SNK_KEEP(o); SNK_GC();
-    snakehead::key_add(o, 0)->verbose = true;  SNK_KEEP(o); SNK_GC();
-    snakehead::print(o, snakehead::has_key(o, 0));  SNK_KEEP(o); SNK_CHECK_GC(105);
-    snakehead::del_key(o, 0, "verbose");  SNK_KEEP(o); SNK_CHECK_GC(106);
-    snakehead::print(o);  SNK_KEEP(o); SNK_DROP(o); SNK_CHECK_GC(107);
-    snakehead::print(m->eq_(movie_obj_1.make(snakehead::KeyOrder<2>{0, 1}, "T", 2020)));
-            SNK_DROP(m); SNK_GC();
+    Int snk_u = py::key_count(m);  SNK_KEEP(snk_u, m); SNK_GC();
+    Movie* tmp_1 = py::key_check(m, 1, "year");  SNK_KEEP(tmp_1, m); SNK_CHECK_GC(102);
+    py::print(m, snk_u, tmp_1->year);  SNK_KEEP(m, snk_u); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+    Options* o = options_obj.make(py::KeyOrder<2>{1}, bool{}, "n");  SNK_KEEP(o); SNK_GC();
+    py::key_add(o, 0)->verbose = true;  SNK_KEEP(o); SNK_GC();
+    py::print(o, py::has_key(o, 0));  SNK_KEEP(o); SNK_CHECK_GC(105);
+    py::del_key(o, 0, "verbose");  SNK_KEEP(o); SNK_CHECK_GC(106);
+    py::print(o);  SNK_KEEP(o); SNK_DROP(o); SNK_CHECK_GC(107);
+    py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_DROP(m); SNK_GC();
 
     // L110: print(speed("fast"), speed("slow"))
-    snakehead::Int speed_1 = ::snk::features_structural::speed("fast");  SNK_CHECK(110);
-    snakehead::Int speed_2 = ::snk::features_structural::speed("slow");  SNK_CHECK(110);
-    snakehead::print(speed_1, speed_2);  SNK_CHECK_GC(110);
+    Int speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
+    Int speed_2 = features_structural::speed("slow");  SNK_CHECK(110);
+    py::print(speed_1, speed_2);  SNK_CHECK_GC(110);
     // L111: print(double(4), double("ab"))
-    snakehead::Int tmp_2 = snakehead::overload_member<0>(
-            ::snk::features_structural::double_(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4}), "double",
-            "int", "int|str");  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
-    snakehead::str tmp_3 = snakehead::overload_member<1>(
-            ::snk::features_structural::double_(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "ab"}), "double",
-            "str", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-    snakehead::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(111);
+    Int tmp_2 = py::overload_member<0>(
+            features_structural::double_(std::variant<Int, str>{std::in_place_index<0>, 4}),
+            "double", "int", "int|str");  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
+    str tmp_3 = py::overload_member<1>(
+            features_structural::double_(std::variant<Int, str>{std::in_place_index<1>, "ab"}),
+            "double", "str", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
+    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(111);
     // L112: print(find(1), find(-1, True), find(-1))
-    snakehead::Optional<snakehead::str> find_1 = ::snk::features_structural::find(1, false);
-            SNK_CHECK(112);
-    snakehead::str tmp_4 = snakehead::overload_member<0>(find_1, "find", "str", "str|NoneType");
+    Optional<str> find_1 = features_structural::find(1, false);  SNK_CHECK(112);
+    str tmp_4 = py::overload_member<0>(find_1, "find", "str", "str|NoneType");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(112);
-    snakehead::Optional<snakehead::str> find_2 = ::snk::features_structural::find(-1, true);
-            SNK_KEEP(find_2); SNK_CHECK(112);
-    snakehead::Optional<snakehead::str> find_3 = ::snk::features_structural::find(-1, false);
-            SNK_CHECK(112);
-    snakehead::str tmp_5 = snakehead::overload_member<0>(find_3, "find", "str", "str|NoneType");
+    Optional<str> find_2 = features_structural::find(-1, true);  SNK_KEEP(find_2); SNK_CHECK(112);
+    Optional<str> find_3 = features_structural::find(-1, false);  SNK_CHECK(112);
+    str tmp_5 = py::overload_member<0>(find_3, "find", "str", "str|NoneType");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
-    snakehead::print(tmp_4, ::snk::features_structural::union_text_(find_2), tmp_5);
+    py::print(tmp_4, features_structural::union_text_(find_2), tmp_5);
             SNK_KEEP(tmp_4, tmp_5); SNK_DROP(find_2, tmp_4, tmp_5); SNK_CHECK_GC(112);
 
-    snakehead::Int v = 2;  SNK_KEEP(v);
+    Int v = 2;  SNK_KEEP(v);
     if (v == 1) {
-        snakehead::print("one");  SNK_GC();
+        py::print("one");  SNK_GC();
     } else if (v == 2) {
-        snakehead::print("two");  SNK_GC();
+        py::print("two");  SNK_GC();
     }
 }
 
@@ -310,21 +283,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::features_structural::main();  SNK_CHECK_GC(121);
+    features_structural::main();  SNK_CHECK_GC(121);
 }
 
 // The module's initialisation (features_structural.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -333,48 +306,48 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::features_structural::snk_h_init();  SNK_CHECK(121);
+    features_structural::snk_h_init();  SNK_CHECK(121);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->side);
+    py::trace(t, this->name);
+    py::trace(t, this->side);
 }
 
 SNK_CLASS_TABLES(Square, "Square", "__main__");
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->r);
+    py::trace(t, this->name);
+    py::trace(t, this->r);
 }
 
 SNK_CLASS_TABLES(Circle, "Circle", "__main__");
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void Movie::trace_fields(snakehead::Tracer& t) const
+void Movie::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->title);
-    snakehead::trace(t, this->year);
+    py::trace(t, this->title);
+    py::trace(t, this->year);
 }
 
 SNK_CLASS_TABLES(Movie, "Movie", "__main__");
 
-void Options::trace_fields(snakehead::Tracer& t) const
+void Options::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->verbose);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->verbose);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Options, "Options", "__main__");

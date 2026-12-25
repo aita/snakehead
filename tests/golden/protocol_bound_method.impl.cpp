@@ -16,15 +16,15 @@ import snakehead;
 namespace snk::protocol_bound_method {
 
 // L10: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L13: def area(self) -> int:
-SNK_SMALL snakehead::Int Sq::area()
+SNK_SMALL Int Sq::area()
 {
-    return n * n;
+    return this->n * this->n;
 }
 
 // L17: def main() -> None:
@@ -32,54 +32,51 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 17, void);
 
-    Shape* one = snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 3));
-            SNK_ROOTS((snakehead::fn<snakehead::Int()>) g, (snakehead::Int) result_1);
-    snakehead::fn<snakehead::Int()> g = snakehead::bind_method(one, &Shape::area);
-            SNK_KEEP(g); SNK_GC();
+    Shape* one = py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3));
+            SNK_ROOTS((fn<Int()>) g, (Int) result_1);
+    fn<Int()> g = py::bind_method(one, &Shape::area);  SNK_KEEP(g); SNK_GC();
     // L20: print(g())
-    snakehead::Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(20);
-    snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(20);
+    Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(20);
+    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(20);
 }
 
 // protocol_bound_method.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::Int) area_of_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) area_of_1);
 
-    ::snk::protocol_bound_method::main();  SNK_CHECK_GC(23);
+    protocol_bound_method::main();  SNK_CHECK_GC(23);
 
     // L29: print(area_of(Sq(4)))
-    snakehead::Int area_of_1 = ::snk::protocol_bound_method::area_of<Sq*>(
-            snakehead::init(snakehead::make<Sq>(), 4));  SNK_KEEP(area_of_1); SNK_CHECK(29);
-    snakehead::print(area_of_1);  SNK_KEEP(area_of_1); SNK_CHECK_GC(29);
-    ::snk::protocol_bound_method::one =
-            snakehead::stored_global<Shape*>(
-            snakehead::make<Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 5)));
-    ::snk::protocol_bound_method::g =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(
-            snakehead::bind_method(::snk::protocol_bound_method::one, &Shape::area));  SNK_GC();
+    Int area_of_1 = protocol_bound_method::area_of<Sq*>(py::init(py::make<Sq>(), 4));
+            SNK_KEEP(area_of_1); SNK_CHECK(29);
+    py::print(area_of_1);  SNK_KEEP(area_of_1); SNK_CHECK_GC(29);
+    protocol_bound_method::one = py::stored_global<Shape*>(
+            py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 5)));
+    protocol_bound_method::g = py::stored_global<fn<Int()>>(
+            py::bind_method(protocol_bound_method::one, &Shape::area));  SNK_GC();
     // L32: print(g())
-    snakehead::Int result_1 = ::snk::protocol_bound_method::g();  SNK_CHECK(32);
-    snakehead::print(result_1);  SNK_CHECK_GC(32);
+    Int result_1 = protocol_bound_method::g();  SNK_CHECK(32);
+    py::print(result_1);  SNK_CHECK_GC(32);
 }
 
 // The module's initialisation (protocol_bound_method.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -88,14 +85,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_bound_method::snk_h_init();  SNK_CHECK(23);
+    protocol_bound_method::snk_h_init();  SNK_CHECK(23);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Sq::trace_fields(snakehead::Tracer& t) const
+void Sq::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Sq, "Sq", "__main__");

@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-55 92 class Lock:
-95 577 class Thread:
-199 664 def run() -> None:
-213 665 function(a, b)
-224 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-227 664 def run() -> None:
-228 666 return run
+56 92 class Lock:
+96 577 class Thread:
+197 664 def run() -> None:
+211 665 function(a, b)
+222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+224 664 def run() -> None:
+225 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
-43 97 def __init__(self) -> None:
-45 98 self._state: int = 0
-52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-56 105 _check_timeout(blocking, timeout)
-58 106 return _lock_acquire(self, blocking, timeout)
-66 108 def release(self) -> None:
-70 113 _lock_release(self)
-75 115 def locked(self) -> bool:
-77 117 return _lock_locked(self)
-81 119 def __enter__(self) -> bool:
-86 120 return _lock_acquire(self, True, -1.0)
-92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-96 123 _lock_release(self)
-107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-112 593 self._target = target
-114 595 self.name = _newname(_target_name) if name is None or name == "" else name
-122 596 self._ident: int = 0  # set before the thread runs
-123 597 self._started: int = 0
-124 598 self._done: int = 0
-132 600 def start(self) -> None:
-136 606 _thread_start(self, self.name, self.run)
-146 608 def run(self) -> None:
-150 615 target = self._target
-151 616 if target is not None:
-152 617 target()
-162 619 def join(self, timeout: float | None = None) -> None:
-166 626 if self._started == 0:
-168 627 raise RuntimeError("cannot join thread before it is started")
-171 628 if self._ident == get_ident():
-173 629 raise RuntimeError("cannot join current thread")
-176 630 if timeout is None:
-177 631 _thread_join(self, -1.0)
-179 633 _check_range(timeout)
-180 634 _thread_join(self, max(timeout, 0.0))
-187 637 def ident(self) -> int | None:
-189 639 ident = self._ident
-190 640 return ident if ident != 0 else None
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+114 593 self._target = target
+116 595 self.name = _newname(_target_name) if name is None or name == "" else name
+124 596 self._ident: int = 0  # set before the thread runs
+125 597 self._started: int = 0
+126 598 self._done: int = 0
+134 600 def start(self) -> None:
+138 606 _thread_start(self, self.name, self.run)
+148 608 def run(self) -> None:
+152 615 target = self._target
+153 616 if target is not None:
+154 617 target()
+164 619 def join(self, timeout: float | None = None) -> None:
+168 626 if self._started == 0:
+170 627 raise RuntimeError("cannot join thread before it is started")
+173 628 if self._ident == get_ident():
+175 629 raise RuntimeError("cannot join current thread")
+178 630 if timeout is None:
+179 631 _thread_join(self, -1.0)
+181 633 _check_range(timeout)
+182 634 _thread_join(self, max(timeout, 0.0))
+188 637 def ident(self) -> int | None:
+190 639 ident = self._ident
+191 640 return ident if ident != 0 else None
 196 642 def is_alive(self) -> bool:
 198 644 return self._started != 0 and not _thread_done(self)
 204 34 def get_ident() -> int:
@@ -64,32 +64,32 @@ file threading.impl.cpp ../../stdlib/threading.py
 290 85 _check_range(timeout)
 291 86 if not blocking and timeout != -1.0:
 293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-297 88 if timeout < 0 and timeout != -1.0:
-299 89 raise ValueError("timeout value must be a non-negative number")
-305 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-315 570 _counter += 1
-318 571 n = _counter
-l 314 319
-321 569 with _counter_lock:
-322 572 if target != "":
-324 573 return f"Thread-{n} ({target})"
-330 574 return f"Thread-{n}"
-339 30 TIMEOUT_MAX: float = 9223372036.0
-343 400 _counter_lock = Lock()
-345 401 _counter: int = 0
-350 30 TIMEOUT_MAX: float = 9223372036.0
+296 88 if timeout < 0 and timeout != -1.0:
+298 89 raise ValueError("timeout value must be a non-negative number")
+304 567 def _newname(target: str) -> str:
+309 569 with _counter_lock:
+312 570 _counter += 1
+314 571 n = _counter
+l 311 315
+317 569 with _counter_lock:
+318 572 if target != "":
+320 573 return f"Thread-{n} ({target})"
+326 574 return f"Thread-{n}"
+335 30 TIMEOUT_MAX: float = 9223372036.0
+339 400 _counter_lock = Lock()
+341 401 _counter: int = 0
+346 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic.cppm threads_dynamic.py
 0 61 main()
-24 7 class Box:
+29 7 class Box:
 file threads_dynamic.impl.cpp threads_dynamic.py
 0 61 main()
-24 8 def __init__(self) -> None:
-28 9 self.value: Any = 0
-30 10 self.items: list[Any] = [0, 1, 2, "one"]
-34 11 self.table: dict[str, Any] = {}
+28 8 def __init__(self) -> None:
+32 9 self.value: Any = 0
+33 10 self.items: list[Any] = [0, 1, 2, "one"]
+36 11 self.table: dict[str, Any] = {}
 37 12 self.name = "n0"
-f 25 38 8 __init__
+f 29 38 8 __init__
 42 15 def whole(v: Any) -> bool:
 46 17 if v is None:
 47 18 return True
@@ -103,34 +103,34 @@ f 43 100 15 whole
 103 27 def write(b: Box, who: int) -> None:
 107 28 for i in range(1500):
 108 29 v: Any = who if i % 3 == 0 else [who, who] if i % 3 == 1 else ("one" if who == 1 else "two")
-113 30 b.value = v
-114 31 b.items[i % 4] = v
-115 32 b.table[f"k{i % 10}"] = v
-118 33 setattr(b, "name", f"n{who}")
-f 104 121 27 write
-124 36 def read(b: Box, bad: list[str]) -> None:
-128 37 for i in range(1500):
-133 38 if not whole(b.value):
-135 39 bad.append("value")
-139 40 if not whole(b.items[i % 4]):
-143 41 bad.append("items")
-147 42 if not whole(b.table.get(f"k{i % 10}", 0)):
-151 43 bad.append("table")
-153 44 name = getattr(b, "name")
-154 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
-155 46 bad.append("name")
-f 125 159 36 read
-162 49 def main() -> None:
-174 50 b = Box()
-175 51 bad: list[str] = []
-178 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
-214 53 for t in ts:
-216 54 t.start()
-218 55 for t in ts:
-220 56 t.join()
-223 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
-f 163 227 49 main
-230 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
-f 231 235 1 <module>
-250 49 def main() -> None:
-255 61 main()
+111 30 b.value = v
+112 31 b.items[i % 4] = v
+113 32 b.table[f"k{i % 10}"] = v
+115 33 setattr(b, "name", f"n{who}")
+f 104 118 27 write
+121 36 def read(b: Box, bad: list[str]) -> None:
+125 37 for i in range(1500):
+130 38 if not whole(b.value):
+132 39 bad.append("value")
+136 40 if not whole(b.items[i % 4]):
+140 41 bad.append("items")
+144 42 if not whole(b.table.get(f"k{i % 10}", 0)):
+148 43 bad.append("table")
+150 44 name = getattr(b, "name")
+151 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
+152 46 bad.append("name")
+f 122 156 36 read
+159 49 def main() -> None:
+168 50 b = Box()
+169 51 bad: list[str] = []
+172 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
+202 53 for t in ts:
+204 54 t.start()
+206 55 for t in ts:
+208 56 t.join()
+211 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 160 214 49 main
+217 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 218 222 1 <module>
+237 49 def main() -> None:
+242 61 main()

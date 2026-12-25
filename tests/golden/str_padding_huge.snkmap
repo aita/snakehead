@@ -1,36 +1,36 @@
 snakehead-sourcemap 1
 file str_padding_huge.cppm str_padding_huge.py
 file str_padding_huge.impl.cpp str_padding_huge.py
-19 3 def run(k: int, w: int) -> str:
-23 4 s = "ab"
-31 5 if k == 0: return s.ljust(w)
-36 6 if k == 1: return s.rjust(w, "é")
-41 7 if k == 2: return s.center(w)
-46 8 if k == 3: return s.zfill(w)
-51 9 if k == 8: return f"{s:{w}}"
-58 10 if k == 9: return f"{5:{w}}"
-65 11 if k == 10: return f"{1.5:0{w}}"
-72 12 if k == 11: return f"{1.5:.{w}f}"
+23 3 def run(k: int, w: int) -> str:
+27 4 s = "ab"
+32 5 if k == 0: return s.ljust(w)
+37 6 if k == 1: return s.rjust(w, "é")
+42 7 if k == 2: return s.center(w)
+47 8 if k == 3: return s.zfill(w)
+52 9 if k == 8: return f"{s:{w}}"
+59 10 if k == 9: return f"{5:{w}}"
+66 11 if k == 10: return f"{1.5:0{w}}"
+73 12 if k == 11: return f"{1.5:.{w}f}"
 80 13 if k == 12: return "%*d" % (w, 5)
 88 14 if k == 13: return s.expandtabs(w)
 93 15 if k == 15: return f"{s:.{w}}"
 101 16 if k == 16: return ("a\tb").expandtabs(w)
-107 17 if k == 17: return "%.*f" % (w, 1.5)
-115 18 return "?"
-f 20 116 3 run
-119 21 def main() -> None:
-126 22 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
-144 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
-164 24 if k == 8 and w < -(2**62):
-165 25 continue   # (which of two errors of the spec comes first)
-167 26 if k == 12 and w == -(2**63):
-168 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
-170 28 try:
-171 29 r = run(k, w)
-173 30 print(k, w, len(r), r[:20])
-l 171 175
-179 32 print(k, w, type(e).__name__, str(e))
-l 178 183
-f 120 188 21 main
-191 35 main()
-f 192 196 1 <module>
+106 17 if k == 17: return "%.*f" % (w, 1.5)
+114 18 return "?"
+f 24 115 3 run
+118 21 def main() -> None:
+124 22 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
+142 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
+162 24 if k == 8 and w < -(2**62):
+163 25 continue   # (which of two errors of the spec comes first)
+165 26 if k == 12 and w == -(2**63):
+166 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
+168 28 try:
+169 29 r = run(k, w)
+170 30 print(k, w, len(r), r[:20])
+l 169 171
+173 32 print(k, w, type(e).__name__, str(e))
+l 172 176
+f 119 181 21 main
+184 35 main()
+f 185 189 1 <module>

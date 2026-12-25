@@ -17,120 +17,118 @@ import snakehead;
 
 namespace snk::callable_objects {
 
+using py::Iterator, py::list, py::none;
+
+constexpr const char* snk_file_ = "callable_objects.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Add::init_(snakehead::Int n)
+SNK_SMALL void Add::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L9: def __call__(self, x: int, y: int = 0) -> int:
-SNK_SMALL snakehead::Int Add::snk_u_ZuZucall_Zu(snakehead::Int x, snakehead::Int y)
+SNK_SMALL Int Add::snk_u_ZuZucall_Zu(Int x, Int y)
 {
-    n += 1;
-    return snakehead::own::add<1>(x + y, n);
+    this->n += 1;
+    return py::own::add<1>(x + y, this->n);
 }
 
 // L15: def __call__(self, s: str) -> str:
-snakehead::str Shout::snk_u_ZuZucall_Zu(snakehead::str s)
+str Shout::snk_u_ZuZucall_Zu(str s)
 {
-    SNK_DEF("__call__", 15, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("__call__", 15, str);  SNK_ROOTS(s);
 
     return s.upper();
 }
 
 // L20: def __call__(self, s: str) -> str:
-SNK_SMALL snakehead::str Whisper::snk_u_ZuZucall_Zu(snakehead::str s)
+SNK_SMALL str Whisper::snk_u_ZuZucall_Zu(str s)
 {
-    SNK_DEF("__call__", 20, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("__call__", 20, str);  SNK_ROOTS(s);
 
     return s.lower();
 }
 
 // L25: def __init__(self, a: Add, f: Callable[[str], str]) -> None:
-SNK_SMALL void Holder::init_(Add* a, snakehead::fn<snakehead::str(snakehead::str)> f)
+SNK_SMALL void Holder::init_(Add* a, fn<str(str)> f)
 {
     this->a = a;
-    this->f = snakehead::stored<snakehead::fn<snakehead::str(snakehead::str)>>(this, f);
+    this->f = py::stored<fn<str(str)>>(this, f);
 }
 
 // L30: def apply(f: Callable[[int], int]) -> int:
-SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f)
+SNK_SMALL Int apply(fn<Int(Int)> f)
 {
-    SNK_DEF("apply", 30, snakehead::Int);  SNK_ROOTS(f, (snakehead::Int) result_1);
+    SNK_DEF("apply", 30, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L31: return f(1)
-    snakehead::Int result_1 = f(snakehead::Int(1));
-            SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(31);
+    Int result_1 = f(Int(1));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(31);
     return result_1;
 }
 
 // L34: def make(n: int) -> Add:
-SNK_SMALL Add* make(snakehead::Int n)
+SNK_SMALL Add* make(Int n)
 {
     SNK_DEF("make", 34, Add*);  SNK_ROOTS(n);
 
-    snakehead::print("make", n);  SNK_KEEP(n); SNK_CHECK_GC(35);
-    return snakehead::init(snakehead::make<Add>(), n);
+    py::print("make", n);  SNK_KEEP(n); SNK_CHECK_GC(35);
+    return py::init(py::make<Add>(), n);
 }
 
 // L39: def either(g: Add | Callable[[int], int]) -> int:
-SNK_SMALL snakehead::Int either(std::variant<Add*, snakehead::fn<snakehead::Int(snakehead::Int)>> g)
+SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
 {
-    SNK_DEF("either", 39, snakehead::Int);
+    SNK_DEF("either", 39, Int);
 
     // L40: return g(100)
-    snakehead::Int value_1;
-            SNK_ROOTS(g, value_1, (snakehead::Int) _call_1, (snakehead::Int) result_1);
+    Int value_1;  SNK_ROOTS(g, value_1, (Int) _call_1, (Int) result_1);
     if (g.index() == 0) {
-        snakehead::Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
+        Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
                 SNK_KEEP(_call_1, g); SNK_GC();
         value_1 = _call_1;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int result_1 = (*std::get_if<1>(&g))(snakehead::Int(100));
-                SNK_KEEP(result_1, g); SNK_CHECK_GC(40);
+        Int result_1 = (*std::get_if<1>(&g))(Int(100));  SNK_KEEP(result_1, g); SNK_CHECK_GC(40);
         value_1 = result_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-snakehead::Int lambda_closure_2::operator()(snakehead::Int snk_u_ZuZusnakehead_a0)
+Int lambda_closure_2::operator()(Int snk_u_ZuZusnakehead_a0)
 {
-    SNK_DEF("<lambda>", 54, snakehead::Int);
+    SNK_DEF("<lambda>", 54, Int);
 
     return snk_u_ZuZusnakehead_self->snk_u_ZuZucall_Zu(snk_u_ZuZusnakehead_a0, 0);
 }
 
-snakehead::fn<snakehead::Int(snakehead::Int)> lambda_closure_3::operator()(
-        Add* snk_u_ZuZusnakehead_self)
+fn<Int(Int)> lambda_closure_3::operator()(Add* snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 54, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("<lambda>", 54, fn<Int(Int)>);
 
     return lambda_closure_2{snk_u_ZuZusnakehead_self};
 }
 
-bool lambda_closure_4::operator()(snakehead::Int x)
+bool lambda_closure_4::operator()(Int x)
 {
     return x > 1;
 }
 
-snakehead::Int lambda_closure_5::operator()(snakehead::Int x)
+Int lambda_closure_5::operator()(Int x)
 {
     return x + 1;
 }
 
-snakehead::Int lambda_closure_6::operator()(snakehead::Int snk_u_ZuZusnakehead_a0,
-        snakehead::Int snk_u_ZuZusnakehead_a1)
+Int lambda_closure_6::operator()(Int snk_u_ZuZusnakehead_a0, Int snk_u_ZuZusnakehead_a1)
 {
-    SNK_DEF("<lambda>", 60, snakehead::Int);
+    SNK_DEF("<lambda>", 60, Int);
 
     return snk_u_ZuZusnakehead_self->snk_u_ZuZucall_Zu(snk_u_ZuZusnakehead_a0,
             snk_u_ZuZusnakehead_a1);
 }
 
-snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> lambda_closure_7::operator()(
-        Add* snk_u_ZuZusnakehead_self)
+fn<Int(Int, Int)> lambda_closure_7::operator()(Add* snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 60, snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>);
+    SNK_DEF("<lambda>", 60, fn<Int(Int, Int)>);
 
     return lambda_closure_6{snk_u_ZuZusnakehead_self};
 }
@@ -139,137 +137,105 @@ snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> lambda_closure_7::
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (snakehead::stack<Add>) add_obj,
-            (snakehead::stack<Add>) add_obj_1, (Shout*) s, (Holder*) h, (snakehead::Int) _call_1,
-            (snakehead::str) result_1,
-            (snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>) hs,
-            (snakehead::list<snakehead::str>) snk_h_comp_53_10,
-            (snakehead::fn<snakehead::str(snakehead::str)>) snk_h_v_f_53_10,
-            (snakehead::list<snakehead::Int>) snk_h_comp_54_15, (snakehead::Int) snk_h_elt_54_15,
-            (snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(Add*)>) tmp_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) result_3,
-            (snakehead::Iterator<snakehead::Int>*) tmp_2,
-            (snakehead::Iterator<snakehead::Int>*) generator_1,
-            (snakehead::list<snakehead::str>) tmp_3,
-            (snakehead::list<snakehead::Int>) snk_h_comp_55_15, (snakehead::Int) snk_h_elt_55_15,
-            (snakehead::fn<bool(snakehead::Int)>) snk_u,
-            (snakehead::Iterator<snakehead::Int>*) generator_2, (Add*) m, (snakehead::Int) either_1,
-            (
-            snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>(
-            Add*)>) tmp_4, (snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>) result_4,
-            (snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>) g,
-            (snakehead::Int) result_5, (snakehead::Int) result_6);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Add>) add_obj, (py::stack<Add>) add_obj_1,
+            (Shout*) s, (Holder*) h, (Int) _call_1, (str) result_1, (list<fn<str(str)>>) hs,
+            (list<str>) comp, (fn<str(str)>) f, (list<Int>) comp_2, (Int) elt,
+            (fn<fn<Int(Int)>(Add*)>) tmp_1, (fn<Int(Int)>) result_3, (Iterator<Int>*) tmp_2,
+            (Iterator<Int>*) generator_1, (list<str>) tmp_3, (list<Int>) comp_3, (Int) elt_2,
+            (fn<bool(Int)>) snk_u, (Iterator<Int>*) generator_2, (Add*) m, (Int) either_1,
+            (fn<fn<Int(Int, Int)>(Add*)>) tmp_4, (fn<Int(Int, Int)>) result_4,
+            (fn<Int(Int, Int)>) g, (Int) result_5, (Int) result_6);
 
-    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    snakehead::stack<Add> add_obj;  SNK_KEEP(add_obj);
-    snakehead::stack<Add> add_obj_1;  SNK_KEEP(add_obj_1);
-    Shout* s = snakehead::make<Whisper>();  SNK_KEEP(s);
-    Holder* h = snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Add>(), 10),
-            snakehead::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_KEEP(h, s); SNK_GC();
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Add> add_obj;  SNK_KEEP(add_obj);
+    py::stack<Add> add_obj_1;  SNK_KEEP(add_obj_1);
+    Shout* s = py::make<Whisper>();  SNK_KEEP(s);
+    Holder* h = py::init(holder_obj.make(), py::init(py::make<Add>(), 10),
+            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_KEEP(h, s); SNK_GC();
     // L51: print(h.a(5), h.f("Abc"), s("Xyz"))
-    snakehead::Int _call_1 = h->a->snk_u_ZuZucall_Zu(5, 0);  SNK_KEEP(_call_1);
-    snakehead::str result_1 = h->f("Abc");  SNK_KEEP(result_1); SNK_CHECK(51);
-    snakehead::str _call_2 = s->snk_u_ZuZucall_Zu("Xyz");  SNK_CHECK(51);
-    snakehead::print(_call_1, result_1, _call_2);
+    Int _call_1 = h->a->snk_u_ZuZucall_Zu(5, 0);  SNK_KEEP(_call_1);
+    str result_1 = h->f("Abc");  SNK_KEEP(result_1); SNK_CHECK(51);
+    str _call_2 = s->snk_u_ZuZucall_Zu("Xyz");  SNK_CHECK(51);
+    py::print(_call_1, result_1, _call_2);
             SNK_KEEP(_call_1, result_1); SNK_DROP(result_1); SNK_CHECK_GC(51);
-    snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>> hs{
-            snakehead::bind_method(snakehead::make<Shout>(), &Shout::snk_u_ZuZucall_Zu),
-            snakehead::bind_method(snakehead::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu),
-            snakehead::bind_method(s, &Shout::snk_u_ZuZucall_Zu)};
-            SNK_KEEP(hs, s); SNK_DROP(s); SNK_GC();
+    list<fn<str(str)>> hs{py::bind_method(py::make<Shout>(), &Shout::snk_u_ZuZucall_Zu),
+            py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu),
+            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu)};  SNK_KEEP(hs, s); SNK_DROP(s); SNK_GC();
     // L53: print([f("Mixed") for f in hs])
-    snakehead::list<snakehead::str> snk_h_comp_53_10;  SNK_KEEP(snk_h_comp_53_10);
-    for (snakehead::fn<snakehead::str(snakehead::str)> snk_h_v_f_53_10 : hs) {
-                SNK_KEEP(snk_h_v_f_53_10); SNK_GC_POLL(53);
+    list<str> comp;  SNK_KEEP(comp);
+    for (fn<str(str)> f : hs) {  SNK_KEEP(f); SNK_GC_POLL(53);
         // L53: [f("Mixed") for f in hs])
-        snakehead::str result_2 = snk_h_v_f_53_10("Mixed");  SNK_CHECK(53);
-        snk_h_comp_53_10.append(result_2);
+        str result_2 = f("Mixed");  SNK_CHECK(53);
+        comp.append(result_2);
     }
             SNK_DROP(hs);
-    snakehead::print(snk_h_comp_53_10);
-            SNK_KEEP(snk_h_comp_53_10); SNK_DROP(snk_h_comp_53_10); SNK_CHECK_GC(53);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(53);
     // L54: print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-    snakehead::list<snakehead::Int> snk_h_comp_54_15;  SNK_KEEP(snk_h_comp_54_15);
-    snakehead::Int snk_h_elt_54_15;  SNK_KEEP(snk_h_elt_54_15);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Int elt;  SNK_KEEP(elt);
     // L54: map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(Add*)> tmp_1 = lambda_closure_3{};
-            SNK_KEEP(tmp_1);
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_3 = tmp_1(h->a);
-            SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
-    snakehead::Iterator<snakehead::Int>* tmp_2 =
-            snakehead::map_iter(result_3,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}));
+    fn<fn<Int(Int)>(Add*)> tmp_1 = lambda_closure_3{};  SNK_KEEP(tmp_1);
+    fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
+    Iterator<Int>* tmp_2 = py::map_iter(result_3, py::iter_list(list<Int>{1, 2}));
             SNK_KEEP(tmp_2, result_3); SNK_DROP(result_3); SNK_CHECK_GC(54);
-    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_2;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(snk_h_elt_54_15)) {  SNK_KEEP(snk_h_elt_54_15); SNK_GC_POLL(54);
-        snk_h_comp_54_15.append(snk_h_elt_54_15);
+    Iterator<Int>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(54);
+        comp_2.append(elt);
     }
-            SNK_KEEP(snk_h_elt_54_15); SNK_DROP(generator_1); SNK_CHECK(54);
-    snakehead::list<snakehead::str> tmp_3 =
-            snakehead::sorted_by(snakehead::list<snakehead::str>{"b", "A", "c"},
-            snakehead::bind_method(snakehead::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu), false);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(54);
+    list<str> tmp_3 = py::sorted_by(list<str>{"b", "A", "c"},
+            py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu), false);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    snakehead::print(snk_h_comp_54_15, tmp_3);
-            SNK_KEEP(snk_h_comp_54_15, tmp_3); SNK_DROP(snk_h_comp_54_15, tmp_3); SNK_CHECK_GC(54);
+    py::print(comp_2, tmp_3);  SNK_KEEP(comp_2, tmp_3); SNK_DROP(comp_2, tmp_3); SNK_CHECK_GC(54);
     // L55: print(list(filter(lambda x: x > 1, [1, 2, 3])))
-    snakehead::list<snakehead::Int> snk_h_comp_55_15;  SNK_KEEP(snk_h_comp_55_15);
-    snakehead::Int snk_h_elt_55_15;  SNK_KEEP(snk_h_elt_55_15);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    Int elt_2;  SNK_KEEP(elt_2);
     // L55: filter(lambda x: x > 1, [1, 2, 3])))
-    snakehead::fn<bool(snakehead::Int)> snk_u = lambda_closure_4{};  SNK_KEEP(snk_u);
-    snakehead::Iterator<snakehead::Int>* generator_2 =
-            snakehead::filter_iter(snk_u,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}));
+    fn<bool(Int)> snk_u = lambda_closure_4{};  SNK_KEEP(snk_u);
+    Iterator<Int>* generator_2 = py::filter_iter(snk_u, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(generator_2, snk_u); SNK_DROP(snk_u); SNK_GC();
-    while (generator_2->next(snk_h_elt_55_15)) {  SNK_KEEP(snk_h_elt_55_15); SNK_GC_POLL(55);
-        snk_h_comp_55_15.append(snk_h_elt_55_15);
+    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(55);
+        comp_3.append(elt_2);
     }
-            SNK_KEEP(snk_h_elt_55_15); SNK_DROP(generator_2); SNK_CHECK(55);
-    snakehead::print(snk_h_comp_55_15);
-            SNK_KEEP(snk_h_comp_55_15); SNK_DROP(snk_h_comp_55_15); SNK_CHECK_GC(55);
-    Add* m = snakehead::init(add_obj.make(), 1);  SNK_KEEP(m); SNK_GC();
-    if (m != snakehead::none) {
+            SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(55);
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(55);
+    Add* m = py::init(add_obj.make(), 1);  SNK_KEEP(m); SNK_GC();
+    if (m != none) {
         // L58: print(m(1))
-        snakehead::Int _call_3 = m->snk_u_ZuZucall_Zu(1, 0);
-        snakehead::print(_call_3);  SNK_CHECK_GC(58);
+        Int _call_3 = m->snk_u_ZuZucall_Zu(1, 0);
+        py::print(_call_3);  SNK_CHECK_GC(58);
     }
             SNK_DROP(m);
     // L59: print(either(Add(1)), either(lambda x: x + 1))
-    snakehead::Int either_1 = ::snk::callable_objects::either(
-            std::variant<Add*, snakehead::fn<snakehead::Int(snakehead::Int)>>{
-            std::in_place_index<0>, snakehead::init(add_obj_1.make(), 1)});
-            SNK_KEEP(either_1); SNK_CHECK_GC(59);
-    snakehead::Int either_2 = ::snk::callable_objects::either(
-            std::variant<Add*, snakehead::fn<snakehead::Int(snakehead::Int)>>{
-            std::in_place_index<1>, lambda_closure_5{}});  SNK_CHECK(59);
-    snakehead::print(either_1, either_2);  SNK_KEEP(either_1); SNK_CHECK_GC(59);
+    Int either_1 = callable_objects::either(
+            std::variant<Add*, fn<Int(Int)>>{std::in_place_index<0>,
+            py::init(add_obj_1.make(), 1)});  SNK_KEEP(either_1); SNK_CHECK_GC(59);
+    Int either_2 = callable_objects::either(
+            std::variant<Add*, fn<Int(Int)>>{std::in_place_index<1>, lambda_closure_5{}});
+            SNK_CHECK(59);
+    py::print(either_1, either_2);  SNK_KEEP(either_1); SNK_CHECK_GC(59);
     // L60: g: Callable[[int, int], int] = make(7)
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>(Add*)> tmp_4 =
-            lambda_closure_7{};  SNK_KEEP(tmp_4);
-    Add* make_1 = ::snk::callable_objects::make(7);  SNK_CHECK(60);
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> result_4 = tmp_4(make_1);
+    fn<fn<Int(Int, Int)>(Add*)> tmp_4 = lambda_closure_7{};  SNK_KEEP(tmp_4);
+    Add* make_1 = callable_objects::make(7);  SNK_CHECK(60);
+    fn<Int(Int, Int)> result_4 = tmp_4(make_1);
             SNK_KEEP(result_4); SNK_DROP(tmp_4); SNK_CHECK_GC(60);
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> g = result_4;
-            SNK_KEEP(g); SNK_DROP(result_4);
+    fn<Int(Int, Int)> g = result_4;  SNK_KEEP(g); SNK_DROP(result_4);
     // L61: print(g(1, 2), g(1, 2))
-    snakehead::Int result_5 = g(snakehead::Int(1), snakehead::Int(2));
-            SNK_KEEP(result_5); SNK_CHECK_GC(61);
-    snakehead::Int result_6 = g(snakehead::Int(1), snakehead::Int(2));
-            SNK_KEEP(result_6); SNK_DROP(g); SNK_CHECK_GC(61);
-    snakehead::print(result_5, result_6);  SNK_KEEP(result_5, result_6); SNK_CHECK_GC(61);
+    Int result_5 = g(Int(1), Int(2));  SNK_KEEP(result_5); SNK_CHECK_GC(61);
+    Int result_6 = g(Int(1), Int(2));  SNK_KEEP(result_6); SNK_DROP(g); SNK_CHECK_GC(61);
+    py::print(result_5, result_6);  SNK_KEEP(result_5, result_6); SNK_CHECK_GC(61);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int snk_u_ZuZusnakehead_a0)
+Int lambda_closure_0::operator()(Int snk_u_ZuZusnakehead_a0)
 {
-    SNK_DEF("<lambda>", 44, snakehead::Int);
+    SNK_DEF("<lambda>", 44, Int);
 
     return snk_u_ZuZusnakehead_self->snk_u_ZuZucall_Zu(snk_u_ZuZusnakehead_a0, 0);
 }
 
-snakehead::fn<snakehead::Int(snakehead::Int)> lambda_closure_1::operator()(
-        Add* snk_u_ZuZusnakehead_self)
+fn<Int(Int)> lambda_closure_1::operator()(Add* snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 44, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("<lambda>", 44, fn<Int(Int)>);
 
     return lambda_closure_0{snk_u_ZuZusnakehead_self};
 }
@@ -279,46 +245,43 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::callable_objects::a = snakehead::stored_global<Add*>(
-            snakehead::init(snakehead::make<Add>(), 3));
+    callable_objects::a = py::stored_global<Add*>(py::init(py::make<Add>(), 3));
     // L44: print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-    snakehead::Int _call_1 = ::snk::callable_objects::a->snk_u_ZuZucall_Zu(1, 0);
-    snakehead::Int _call_2 = ::snk::callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
-    snakehead::Int _call_3 = ::snk::callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
-            SNK_ROOTS(_call_1, _call_2, _call_3,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) result_1);
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_1 =
-            lambda_closure_1{}(::snk::callable_objects::a);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
-    snakehead::Int apply_1 = ::snk::callable_objects::apply(result_1);
-            SNK_DROP(result_1); SNK_CHECK(44);
-    snakehead::print(_call_1, _call_2, _call_3, apply_1, ::snk::callable_objects::a->n);
+    Int _call_1 = callable_objects::a->snk_u_ZuZucall_Zu(1, 0);
+    Int _call_2 = callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
+    Int _call_3 = callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
+            SNK_ROOTS(_call_1, _call_2, _call_3, (fn<Int(Int)>) result_1);
+    fn<Int(Int)> result_1 = lambda_closure_1{}(callable_objects::a);
+            SNK_KEEP(result_1); SNK_CHECK_GC(44);
+    Int apply_1 = callable_objects::apply(result_1);  SNK_DROP(result_1); SNK_CHECK(44);
+    py::print(_call_1, _call_2, _call_3, apply_1, callable_objects::a->n);
             SNK_KEEP(_call_1, _call_2, _call_3); SNK_CHECK_GC(44);
     // L45: print(make(5)(1), a.__call__(4))
-    Add* make_1 = ::snk::callable_objects::make(5);  SNK_CHECK(45);
-    snakehead::Int _call_4 = make_1->snk_u_ZuZucall_Zu(1, 0);
-    snakehead::Int _call_5 = ::snk::callable_objects::a->snk_u_ZuZucall_Zu(4, 0);
-    snakehead::print(_call_4, _call_5);  SNK_CHECK_GC(45);
+    Add* make_1 = callable_objects::make(5);  SNK_CHECK(45);
+    Int _call_4 = make_1->snk_u_ZuZucall_Zu(1, 0);
+    Int _call_5 = callable_objects::a->snk_u_ZuZucall_Zu(4, 0);
+    py::print(_call_4, _call_5);  SNK_CHECK_GC(45);
 
-    ::snk::callable_objects::main();  SNK_CHECK(64);
+    callable_objects::main();  SNK_CHECK(64);
 }
 
 // The module's initialisation (callable_objects.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -328,68 +291,66 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::callable_objects::snk_h_init();  SNK_CHECK(43);
+    callable_objects::snk_h_init();  SNK_CHECK(43);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Add::trace_fields(snakehead::Tracer& t) const
+void Add::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Add, "Add", "__main__");
 
-void Shout::trace_fields(snakehead::Tracer&) const {}
+void Shout::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shout::gc_type{sizeof(Shout), nullptr, nullptr, false, 0,
-        &Shout::descriptor};
-const snakehead::Descriptor Shout::descriptor{"Shout", nullptr, &Shout::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shout"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shout>};
+const py::GcType Shout::gc_type{sizeof(Shout), nullptr, nullptr, false, 0, &Shout::descriptor};
+const py::Descriptor Shout::descriptor{"Shout", nullptr, &Shout::gc_type, "__main__",
+        py::type_id("__main__", "Shout"), py::Kind::Class, 0, py::object_offset_of<Shout>};
 
-void Whisper::trace_fields(snakehead::Tracer& t) const
+void Whisper::trace_fields(py::Tracer& t) const
 {
     Shout::trace_fields(t);
 }
 
-const snakehead::GcType Whisper::gc_type{sizeof(Whisper), nullptr, Shout::gc_type.finalize, false,
-        0, &Whisper::descriptor};
-const snakehead::Descriptor Whisper::descriptor{"Whisper", &Shout::descriptor, &Whisper::gc_type,
-        "__main__", snakehead::type_id("__main__", "Whisper"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Whisper>, 1, snakehead::ancestors<Shout>};
+const py::GcType Whisper::gc_type{sizeof(Whisper), nullptr, Shout::gc_type.finalize, false, 0,
+        &Whisper::descriptor};
+const py::Descriptor Whisper::descriptor{"Whisper", &Shout::descriptor, &Whisper::gc_type,
+        "__main__", py::type_id("__main__", "Whisper"), py::Kind::Class, 0,
+        py::object_offset_of<Whisper>, 1, py::ancestors<Shout>};
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->a);
+    py::trace(t, this->f);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
-void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_6::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::callable_objects

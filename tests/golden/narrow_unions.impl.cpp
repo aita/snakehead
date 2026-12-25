@@ -18,209 +18,203 @@ import snakehead;
 
 namespace snk::narrow_unions {
 
+using py::TypeError, py::list;
+
+constexpr const char* snk_file_ = "narrow_unions.py";
+
 // L8: def name(self) -> str:
-snakehead::str Base::name()
+str Base::name()
 {
     return "base";
 }
 
 // L13: def name(self) -> str:
-SNK_SMALL snakehead::str A::name()
+SNK_SMALL str A::name()
 {
     return "a";
 }
 
 // L18: def name(self) -> str:
-SNK_SMALL snakehead::str B::name()
+SNK_SMALL str B::name()
 {
     return "b";
 }
 
 // L26: def pick_a(x: A | B) -> str:
-SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x)
+SNK_SMALL str pick_a(std::variant<A*, B*> x)
 {
-    SNK_DEF("pick_a", 26, snakehead::str);
+    SNK_DEF("pick_a", 26, str);
 
     // L27: return narrow(A, x).name()
-    A* tmp_1 = snakehead::narrow_member<0>(x);  SNK_CHECK(27);
+    A* tmp_1 = py::narrow_member<0>(x);  SNK_CHECK(27);
     return tmp_1->name();
 }
 
 // L30: def pick_a3(x: A | int | None) -> str:
-SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x)
+SNK_SMALL str pick_a3(std::variant<A*, Int, std::monostate> x)
 {
-    SNK_DEF("pick_a3", 30, snakehead::str);
+    SNK_DEF("pick_a3", 30, str);
 
     // L31: return narrow(A, x).name()
-    A* tmp_1 = snakehead::narrow_member<0>(x);  SNK_CHECK(31);
+    A* tmp_1 = py::narrow_member<0>(x);  SNK_CHECK(31);
     return tmp_1->name();
 }
 
 // L34: def up(x: C) -> str:
-SNK_SMALL snakehead::str up(C* x)
+SNK_SMALL str up(C* x)
 {
-    SNK_DEF("up", 34, snakehead::str);
+    SNK_DEF("up", 34, str);
 
     return x->name();
 }
 
 // L38: def to_base(x: A | None) -> str:
-SNK_SMALL snakehead::str to_base(A* x)
+SNK_SMALL str to_base(A* x)
 {
-    SNK_DEF("to_base", 38, snakehead::str);
+    SNK_DEF("to_base", 38, str);
 
     // L39: return narrow(Base, x).name()
-    Base* tmp_1 = snakehead::narrow_object<Base, A>(x);  SNK_CHECK(39);
+    Base* tmp_1 = py::narrow_object<Base, A>(x);  SNK_CHECK(39);
     return tmp_1->name();
 }
 
 // L42: def down(x: Base | int) -> str:
-SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x)
+SNK_SMALL str down(std::variant<Base*, Int> x)
 {
-    SNK_DEF("down", 42, snakehead::str);
+    SNK_DEF("down", 42, str);
 
     // L43: return narrow(A, x).name()
-    A* tmp_1 = snakehead::narrow_member_object<0, A>(x);  SNK_CHECK(43);
+    A* tmp_1 = py::narrow_member_object<0, A>(x);  SNK_CHECK(43);
     return tmp_1->name();
 }
 
 // L46: def widen(x: A | int) -> str:
-SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x)
+SNK_SMALL str widen(std::variant<A*, Int> x)
 {
-    SNK_DEF("widen", 46, snakehead::str);
+    SNK_DEF("widen", 46, str);
 
     // L47: return narrow(Base, x).name()
-    Base* tmp_1 = snakehead::narrow_member_object<0, Base>(x);  SNK_CHECK(47);
+    Base* tmp_1 = py::narrow_member_object<0, Base>(x);  SNK_CHECK(47);
     return tmp_1->name();
 }
 
 // L50: def report(f: str) -> None:
-SNK_SMALL void report(snakehead::str f)
+SNK_SMALL void report(str f)
 {
     SNK_DEF("report", 50, void);
 
-    snakehead::print("TypeError:", f);  SNK_CHECK(51);
+    py::print("TypeError:", f);  SNK_CHECK(51);
 }
 
 // L54: def main() -> None:
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<C>) c_obj, (snakehead::stack<B>) b_obj,
-            (snakehead::stack<A>) a_obj_1, (snakehead::stack<C>) c_obj_1,
-            (snakehead::stack<A>) a_obj_2, (snakehead::stack<C>) c_obj_2,
-            (snakehead::stack<A>) a_obj_3, (snakehead::stack<C>) c_obj_3,
-            (snakehead::stack<A>) a_obj_4, (snakehead::str) pick_a_1, (snakehead::str) pick_a_2,
-            (snakehead::str) tmp_1, (snakehead::str) pick_a3_1,
-            (snakehead::list<std::variant<A*, snakehead::Int, std::monostate>>) vs,
-            (std::variant<A*, snakehead::Int, std::monostate>) v, (snakehead::str) up_1,
-            (snakehead::str) to_base_1, (snakehead::str) to_base_2, (snakehead::str) tmp_3,
-            (snakehead::str) down_1, (snakehead::str) down_2,
-            (snakehead::list<std::variant<Base*, snakehead::Int>>) ws,
-            (std::variant<Base*, snakehead::Int>) w, (snakehead::str) widen_1,
-            (snakehead::str) tmp_5);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<C>) c_obj, (py::stack<B>) b_obj,
+            (py::stack<A>) a_obj_1, (py::stack<C>) c_obj_1, (py::stack<A>) a_obj_2,
+            (py::stack<C>) c_obj_2, (py::stack<A>) a_obj_3, (py::stack<C>) c_obj_3,
+            (py::stack<A>) a_obj_4, (str) pick_a_1, (str) pick_a_2, (str) tmp_1, (str) pick_a3_1,
+            (list<std::variant<A*, Int, std::monostate>>) vs,
+            (std::variant<A*, Int, std::monostate>) v, (str) up_1, (str) to_base_1, (str) to_base_2,
+            (str) tmp_3, (str) down_1, (str) down_2, (list<std::variant<Base*, Int>>) ws,
+            (std::variant<Base*, Int>) w, (str) widen_1, (str) tmp_5);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    snakehead::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    snakehead::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
-    snakehead::stack<C> c_obj_2;  SNK_KEEP(c_obj_2);
-    snakehead::stack<A> a_obj_3;  SNK_KEEP(a_obj_3);
-    snakehead::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
-    snakehead::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
+    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
+    py::stack<C> c_obj_2;  SNK_KEEP(c_obj_2);
+    py::stack<A> a_obj_3;  SNK_KEEP(a_obj_3);
+    py::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
+    py::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
     // L55: print(pick_a(A()), pick_a(C()))
-    snakehead::str pick_a_1 = ::snk::narrow_unions::pick_a(
+    str pick_a_1 = narrow_unions::pick_a(
             std::variant<A*, B*>{std::in_place_index<0>, a_obj.make()});
             SNK_KEEP(pick_a_1); SNK_CHECK_GC(55);
-    snakehead::str pick_a_2 = ::snk::narrow_unions::pick_a(
+    str pick_a_2 = narrow_unions::pick_a(
             std::variant<A*, B*>{std::in_place_index<0>, c_obj.make()});
             SNK_KEEP(pick_a_2); SNK_CHECK_GC(55);
-    snakehead::print(pick_a_1, pick_a_2);
+    py::print(pick_a_1, pick_a_2);
             SNK_KEEP(pick_a_1, pick_a_2); SNK_DROP(pick_a_1, pick_a_2); SNK_CHECK_GC(55);
     SNK_TRY {
-        ::snk::narrow_unions::pick_a(std::variant<A*, B*>{std::in_place_index<1>, b_obj.make()});
+        narrow_unions::pick_a(std::variant<A*, B*>{std::in_place_index<1>, b_obj.make()});
                 SNK_CHECK_GC(57);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+    } SNK_EXCEPT(TypeError, e) {
         // L59: report(str(e))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-        ::snk::narrow_unions::report(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(59);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+        narrow_unions::report(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(59);
     } SNK_END_TRY
     // L60: print(pick_a3(A()))
-    snakehead::str pick_a3_1 = ::snk::narrow_unions::pick_a3(
-            std::variant<A*, snakehead::Int, std::monostate>{std::in_place_index<0>,
-            a_obj_1.make()});  SNK_KEEP(pick_a3_1); SNK_CHECK_GC(60);
-    snakehead::print(pick_a3_1);  SNK_KEEP(pick_a3_1); SNK_DROP(pick_a3_1); SNK_CHECK_GC(60);
-    snakehead::list<std::variant<A*, snakehead::Int, std::monostate>> vs{
-            std::variant<A*, snakehead::Int, std::monostate>{std::in_place_index<1>, 3},
-            std::variant<A*, snakehead::Int, std::monostate>{std::in_place_index<2>}};
-            SNK_KEEP(vs);
-    for (std::variant<A*, snakehead::Int, std::monostate> v : vs) {  SNK_KEEP(v); SNK_GC_POLL(62);
+    str pick_a3_1 = narrow_unions::pick_a3(
+            std::variant<A*, Int, std::monostate>{std::in_place_index<0>, a_obj_1.make()});
+            SNK_KEEP(pick_a3_1); SNK_CHECK_GC(60);
+    py::print(pick_a3_1);  SNK_KEEP(pick_a3_1); SNK_DROP(pick_a3_1); SNK_CHECK_GC(60);
+    list<std::variant<A*, Int, std::monostate>> vs{
+            std::variant<A*, Int, std::monostate>{std::in_place_index<1>, 3},
+            std::variant<A*, Int, std::monostate>{std::in_place_index<2>}};  SNK_KEEP(vs);
+    for (std::variant<A*, Int, std::monostate> v : vs) {  SNK_KEEP(v); SNK_GC_POLL(62);
         SNK_TRY {
-            ::snk::narrow_unions::pick_a3(v);  SNK_CHECK(64);
-        } SNK_EXCEPT(snakehead::TypeError, e) {
+            narrow_unions::pick_a3(v);  SNK_CHECK(64);
+        } SNK_EXCEPT(TypeError, e) {
             // L66: report(str(e))
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(66);
-            ::snk::narrow_unions::report(tmp_2);  SNK_CHECK(66);
+            str tmp_2 = py::exception_str(e);  SNK_CHECK(66);
+            narrow_unions::report(tmp_2);  SNK_CHECK(66);
         } SNK_END_TRY
     }
             SNK_DROP(vs);
     // L67: print(up(C()))
-    snakehead::str up_1 = ::snk::narrow_unions::up(c_obj_1.make());
-            SNK_KEEP(up_1); SNK_CHECK_GC(67);
-    snakehead::print(up_1);  SNK_KEEP(up_1); SNK_DROP(up_1); SNK_CHECK_GC(67);
+    str up_1 = narrow_unions::up(c_obj_1.make());  SNK_KEEP(up_1); SNK_CHECK_GC(67);
+    py::print(up_1);  SNK_KEEP(up_1); SNK_DROP(up_1); SNK_CHECK_GC(67);
     // L68: print(to_base(A()), to_base(C()))
-    snakehead::str to_base_1 = ::snk::narrow_unions::to_base(a_obj_2.make());
-            SNK_KEEP(to_base_1); SNK_CHECK_GC(68);
-    snakehead::str to_base_2 = ::snk::narrow_unions::to_base(c_obj_2.make());
-            SNK_KEEP(to_base_2); SNK_CHECK_GC(68);
-    snakehead::print(to_base_1, to_base_2);
+    str to_base_1 = narrow_unions::to_base(a_obj_2.make());  SNK_KEEP(to_base_1); SNK_CHECK_GC(68);
+    str to_base_2 = narrow_unions::to_base(c_obj_2.make());  SNK_KEEP(to_base_2); SNK_CHECK_GC(68);
+    py::print(to_base_1, to_base_2);
             SNK_KEEP(to_base_1, to_base_2); SNK_DROP(to_base_1, to_base_2); SNK_CHECK_GC(68);
     SNK_TRY {
-        ::snk::narrow_unions::to_base(nullptr);  SNK_CHECK(70);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        narrow_unions::to_base(nullptr);  SNK_CHECK(70);
+    } SNK_EXCEPT(TypeError, e) {
         // L72: report(str(e))
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
-        ::snk::narrow_unions::report(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(72);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
+        narrow_unions::report(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(72);
     } SNK_END_TRY
     // L73: print(down(A()), down(C()))
-    snakehead::str down_1 = ::snk::narrow_unions::down(
-            std::variant<Base*, snakehead::Int>{std::in_place_index<0>, a_obj_3.make()});
+    str down_1 = narrow_unions::down(
+            std::variant<Base*, Int>{std::in_place_index<0>, a_obj_3.make()});
             SNK_KEEP(down_1); SNK_CHECK_GC(73);
-    snakehead::str down_2 = ::snk::narrow_unions::down(
-            std::variant<Base*, snakehead::Int>{std::in_place_index<0>, c_obj_3.make()});
+    str down_2 = narrow_unions::down(
+            std::variant<Base*, Int>{std::in_place_index<0>, c_obj_3.make()});
             SNK_KEEP(down_2); SNK_CHECK_GC(73);
-    snakehead::print(down_1, down_2);
+    py::print(down_1, down_2);
             SNK_KEEP(down_1, down_2); SNK_DROP(down_1, down_2); SNK_CHECK_GC(73);
-    snakehead::list<std::variant<Base*, snakehead::Int>> ws{
-            std::variant<Base*, snakehead::Int>{std::in_place_index<0>, snakehead::make<B>()},
-            std::variant<Base*, snakehead::Int>{std::in_place_index<1>, 5}};  SNK_KEEP(ws);
-    for (std::variant<Base*, snakehead::Int> w : ws) {  SNK_KEEP(w); SNK_GC_POLL(75);
+    list<std::variant<Base*, Int>> ws{
+            std::variant<Base*, Int>{std::in_place_index<0>, py::make<B>()},
+            std::variant<Base*, Int>{std::in_place_index<1>, 5}};  SNK_KEEP(ws);
+    for (std::variant<Base*, Int> w : ws) {  SNK_KEEP(w); SNK_GC_POLL(75);
         SNK_TRY {
-            ::snk::narrow_unions::down(w);  SNK_CHECK(77);
-        } SNK_EXCEPT(snakehead::TypeError, e) {
+            narrow_unions::down(w);  SNK_CHECK(77);
+        } SNK_EXCEPT(TypeError, e) {
             // L79: report(str(e))
-            snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(79);
-            ::snk::narrow_unions::report(tmp_4);  SNK_CHECK(79);
+            str tmp_4 = py::exception_str(e);  SNK_CHECK(79);
+            narrow_unions::report(tmp_4);  SNK_CHECK(79);
         } SNK_END_TRY
     }
             SNK_DROP(ws);
     // L80: print(widen(A()))
-    snakehead::str widen_1 = ::snk::narrow_unions::widen(
-            std::variant<A*, snakehead::Int>{std::in_place_index<0>, a_obj_4.make()});
+    str widen_1 = narrow_unions::widen(
+            std::variant<A*, Int>{std::in_place_index<0>, a_obj_4.make()});
             SNK_KEEP(widen_1); SNK_CHECK_GC(80);
-    snakehead::print(widen_1);  SNK_KEEP(widen_1); SNK_DROP(widen_1); SNK_CHECK_GC(80);
+    py::print(widen_1);  SNK_KEEP(widen_1); SNK_DROP(widen_1); SNK_CHECK_GC(80);
     SNK_TRY {
-        ::snk::narrow_unions::widen(std::variant<A*, snakehead::Int>{std::in_place_index<1>, 7});
-                SNK_CHECK(82);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        narrow_unions::widen(std::variant<A*, Int>{std::in_place_index<1>, 7});  SNK_CHECK(82);
+    } SNK_EXCEPT(TypeError, e) {
         // L84: report(str(e))
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(84);
-        ::snk::narrow_unions::report(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(84);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(84);
+        narrow_unions::report(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(84);
     } SNK_END_TRY
     bool flag = true;
-    snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)).value() + 1);  SNK_CHECK_GC(86);
+    py::print((flag ? Int(1) : Int(0)).value() + 1);  SNK_CHECK_GC(86);
 }
 
 // narrow_unions.py's top, which the initialisation runs.
@@ -228,21 +222,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::narrow_unions::main();  SNK_CHECK_GC(89);
+    narrow_unions::main();  SNK_CHECK_GC(89);
 }
 
 // The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -251,49 +245,45 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::narrow_unions::snk_h_init();  SNK_CHECK(89);
+    narrow_unions::snk_h_init();  SNK_CHECK(89);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer&) const {}
+void Base::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0,
-        &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>, 1, snakehead::ancestors<Base>};
+const py::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
+        py::ancestors<Base>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<Base>};
+const py::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<Base>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0,
-        &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 2, snakehead::ancestors<Base, A>};
+const py::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
+        py::ancestors<Base, A>};
 
 }  // namespace snk::narrow_unions

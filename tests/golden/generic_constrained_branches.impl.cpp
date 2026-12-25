@@ -16,26 +16,26 @@ import snakehead;
 namespace snk::generic_constrained_branches {
 
 // L16: def code(self, i: int) -> int:
-template <> snakehead::Int Text<snakehead::str>::code(snakehead::Int i)
+template <> Int Text<str>::code(Int i)
 {
-    SNK_DEF("code", 16, snakehead::Int);
+    SNK_DEF("code", 16, Int);
 
-    snakehead::str s = this->s;
+    str s = this->s;
     // L20: return ord(s[i])
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(s.item(i, item_1), 20);
-    snakehead::Int tmp_1 = snakehead::ord(item_1);  SNK_CHECK(20);
+    Int tmp_1 = py::ord(item_1);  SNK_CHECK(20);
     return tmp_1;
 }
 
 // L16: def code(self, i: int) -> int:
-template <> snakehead::Int Text<snakehead::bytes>::code(snakehead::Int i)
+template <> Int Text<bytes>::code(Int i)
 {
-    SNK_DEF("code", 16, snakehead::Int);
+    SNK_DEF("code", 16, Int);
 
-    snakehead::bytes s = this->s;
+    bytes s = this->s;
     // L19: return s[i]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(s.item(i, item_1), 19);
     return item_1;
 }
@@ -44,60 +44,50 @@ template <> snakehead::Int Text<snakehead::bytes>::code(snakehead::Int i)
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((snakehead::stack<Text<snakehead::str>>) text_obj,
-            (snakehead::stack<Text<snakehead::bytes>>) text_obj_1,
-            (snakehead::stack<Text<snakehead::str>>) text_obj_2,
-            (snakehead::stack<Text<snakehead::bytes>>) text_obj_3,
-            (snakehead::stack<Text<snakehead::str>>) text_obj_4,
-            (snakehead::stack<Text<snakehead::bytes>>) text_obj_5, (snakehead::str) plain_1,
-            (snakehead::str) plain_2, (snakehead::str) part_1, (snakehead::bytes) part_2,
-            (snakehead::Int) code_1, (snakehead::Int) code_2, (snakehead::str) ends_1,
-            (snakehead::bytes) ends_2, (snakehead::str) encoded_1, (snakehead::bytes) encoded_2,
-            (snakehead::str) kind_1, (snakehead::str) kind_2);
+    SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1,
+            (py::stack<Text<str>>) text_obj_2, (py::stack<Text<bytes>>) text_obj_3,
+            (py::stack<Text<str>>) text_obj_4, (py::stack<Text<bytes>>) text_obj_5, (str) plain_1,
+            (str) plain_2, (str) part_1, (bytes) part_2, (Int) code_1, (Int) code_2, (str) ends_1,
+            (bytes) ends_2, (str) encoded_1, (bytes) encoded_2, (str) kind_1, (str) kind_2);
 
-    snakehead::stack<Text<snakehead::str>> text_obj;  SNK_KEEP(text_obj);
-    snakehead::stack<Text<snakehead::bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
-    snakehead::stack<Text<snakehead::str>> text_obj_2;  SNK_KEEP(text_obj_2);
-    snakehead::stack<Text<snakehead::bytes>> text_obj_3;  SNK_KEEP(text_obj_3);
-    snakehead::stack<Text<snakehead::str>> text_obj_4;  SNK_KEEP(text_obj_4);
-    snakehead::stack<Text<snakehead::bytes>> text_obj_5;  SNK_KEEP(text_obj_5);
+    py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
+    py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
+    py::stack<Text<str>> text_obj_2;  SNK_KEEP(text_obj_2);
+    py::stack<Text<bytes>> text_obj_3;  SNK_KEEP(text_obj_3);
+    py::stack<Text<str>> text_obj_4;  SNK_KEEP(text_obj_4);
+    py::stack<Text<bytes>> text_obj_5;  SNK_KEEP(text_obj_5);
     // L53: print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1),
     //         Text(b"abc").part(2))
-    snakehead::str plain_1 = snakehead::init(text_obj.make(), "abc")->plain();
-            SNK_KEEP(plain_1); SNK_CHECK_GC(53);
-    snakehead::str plain_2 = snakehead::init(text_obj_1.make(),
-            snakehead::bytes_literal<"abc">())->plain();  SNK_KEEP(plain_2); SNK_CHECK_GC(53);
-    snakehead::str part_1 = snakehead::init(text_obj_2.make(), "abc")->part(1);
-            SNK_KEEP(part_1); SNK_CHECK_GC(53);
-    snakehead::bytes part_2 = snakehead::init(text_obj_3.make(),
-            snakehead::bytes_literal<"abc">())->part(2);  SNK_KEEP(part_2); SNK_CHECK_GC(53);
-    snakehead::print(plain_1, plain_2, part_1, part_2);
+    str plain_1 = py::init(text_obj.make(), "abc")->plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(53);
+    str plain_2 = py::init(text_obj_1.make(), py::bytes_literal<"abc">())->plain();
+            SNK_KEEP(plain_2); SNK_CHECK_GC(53);
+    str part_1 = py::init(text_obj_2.make(), "abc")->part(1);  SNK_KEEP(part_1); SNK_CHECK_GC(53);
+    bytes part_2 = py::init(text_obj_3.make(), py::bytes_literal<"abc">())->part(2);
+            SNK_KEEP(part_2); SNK_CHECK_GC(53);
+    py::print(plain_1, plain_2, part_1, part_2);
             SNK_KEEP(part_1, part_2, plain_1, plain_2); SNK_DROP(part_1, part_2, plain_1, plain_2);
             SNK_CHECK_GC(53);
     // L54: print(Text("abc").code(1), Text(b"abc").code(1))
-    snakehead::Int code_1 = snakehead::init(text_obj_4.make(), "abc")->code(1);
-            SNK_KEEP(code_1); SNK_CHECK_GC(54);
-    snakehead::Int code_2 = snakehead::init(text_obj_5.make(),
-            snakehead::bytes_literal<"abc">())->code(1);  SNK_KEEP(code_2); SNK_CHECK_GC(54);
-    snakehead::print(code_1, code_2);  SNK_KEEP(code_1, code_2); SNK_CHECK_GC(54);
+    Int code_1 = py::init(text_obj_4.make(), "abc")->code(1);  SNK_KEEP(code_1); SNK_CHECK_GC(54);
+    Int code_2 = py::init(text_obj_5.make(), py::bytes_literal<"abc">())->code(1);
+            SNK_KEEP(code_2); SNK_CHECK_GC(54);
+    py::print(code_1, code_2);  SNK_KEEP(code_1, code_2); SNK_CHECK_GC(54);
     // L55: print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-    snakehead::str ends_1 = ::snk::generic_constrained_branches::ends<snakehead::str>("hello");
-            SNK_KEEP(ends_1); SNK_CHECK(55);
-    snakehead::bytes ends_2 = ::snk::generic_constrained_branches::ends<snakehead::bytes>(
-            snakehead::bytes_literal<"hello">());  SNK_KEEP(ends_2); SNK_CHECK_GC(55);
-    snakehead::str encoded_1 = ::snk::generic_constrained_branches::encoded<snakehead::str>("",
-            "xé");  SNK_KEEP(encoded_1); SNK_CHECK(55);
-    snakehead::bytes encoded_2 = ::snk::generic_constrained_branches::encoded<snakehead::bytes>(
-            snakehead::bytes_literal<"">(), "xé");  SNK_KEEP(encoded_2); SNK_CHECK_GC(55);
-    snakehead::print(ends_1, ends_2, encoded_1, encoded_2);
+    str ends_1 = generic_constrained_branches::ends<str>("hello");  SNK_KEEP(ends_1); SNK_CHECK(55);
+    bytes ends_2 = generic_constrained_branches::ends<bytes>(py::bytes_literal<"hello">());
+            SNK_KEEP(ends_2); SNK_CHECK_GC(55);
+    str encoded_1 = generic_constrained_branches::encoded<str>("", "xé");
+            SNK_KEEP(encoded_1); SNK_CHECK(55);
+    bytes encoded_2 = generic_constrained_branches::encoded<bytes>(py::bytes_literal<"">(), "xé");
+            SNK_KEEP(encoded_2); SNK_CHECK_GC(55);
+    py::print(ends_1, ends_2, encoded_1, encoded_2);
             SNK_KEEP(encoded_1, encoded_2, ends_1, ends_2);
             SNK_DROP(encoded_1, encoded_2, ends_1, ends_2); SNK_CHECK_GC(55);
     // L56: print(kind("a"), kind(b"a"))
-    snakehead::str kind_1 = ::snk::generic_constrained_branches::kind<snakehead::str>("a");
-            SNK_KEEP(kind_1); SNK_CHECK(56);
-    snakehead::str kind_2 = ::snk::generic_constrained_branches::kind<snakehead::bytes>(
-            snakehead::bytes_literal<"a">());  SNK_KEEP(kind_2); SNK_CHECK_GC(56);
-    snakehead::print(kind_1, kind_2);
+    str kind_1 = generic_constrained_branches::kind<str>("a");  SNK_KEEP(kind_1); SNK_CHECK(56);
+    str kind_2 = generic_constrained_branches::kind<bytes>(py::bytes_literal<"a">());
+            SNK_KEEP(kind_2); SNK_CHECK_GC(56);
+    py::print(kind_1, kind_2);
             SNK_KEEP(kind_1, kind_2); SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(56);
 }
 
@@ -106,21 +96,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::generic_constrained_branches::main();  SNK_CHECK_GC(59);
+    generic_constrained_branches::main();  SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (generic_constrained_branches.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -129,7 +119,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generic_constrained_branches::snk_h_init();  SNK_CHECK(59);
+    generic_constrained_branches::snk_h_init();  SNK_CHECK(59);
 }
 
 }  // namespace snk::generic_constrained_branches

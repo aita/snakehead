@@ -32,7 +32,10 @@ import snakehead;
 
 namespace snk::functools {
 
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
+namespace py = snakehead;
+using py::Iterator, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
+
+template <class T> list<T> _take(Iterator<T>* it);
 
 }  // namespace snk::functools
 
@@ -47,39 +50,36 @@ export namespace snk::functools {
 //
 // For example, reduce(lambda x, y: x+y, [1, 2, 3, 4, 5])
 // calculates ((((1 + 2) + 3) + 4) + 5).
-template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator<T>* iterable,
-        snakehead::tuple_of<T> args)
+template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_of<T> args)
 {
     SNK_LIB_FRAME(T);
-    SNK_ROOTS_IN(snakehead::ctx(), function, iterable, args, (snakehead::Iterator<T>*) it,
-            (T) value, (snakehead::list<T>) first, (T) element,
-            (snakehead::Iterator<T>*) generator_1);
+    SNK_ROOTS_IN(py::ctx(), function, iterable, args, (Iterator<T>*) it, (T) value, (list<T>) first,
+            (T) element, (Iterator<T>*) generator_1);
 
-    if (snakehead::len(args) > 1) {
+    if (py::len(args) > 1) {
         // L48: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("reduce() takes at most 3 arguments (",
-                snakehead::len(args).value() + 2, " given)"))), 48);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("reduce() takes at most 3 arguments (",
+                py::len(args).value() + 2, " given)"))), 48);
     }
-    snakehead::Iterator<T>* it = iterable;  SNK_KEEP(it);
-    T value = snakehead::unset<T>();  SNK_KEEP(value);
-    if (snakehead::len(args) == 1) {
+    Iterator<T>* it = iterable;  SNK_KEEP(it);
+    T value = py::unset<T>();  SNK_KEEP(value);
+    if (py::len(args) == 1) {
         value = args[0];  SNK_KEEP(value);
     } else {
-        snakehead::list<T> first = ::snk::functools::_take<T>(it);  SNK_KEEP(first); SNK_CHECK(53);
-        if (snakehead::len(first) == 0) {
+        list<T> first = functools::_take<T>(it);  SNK_KEEP(first); SNK_CHECK(53);
+        if (py::len(first) == 0) {
             // L55: raise TypeError("reduce() of empty iterable with no initial value")
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str(
-                    "reduce() of empty iterable with no initial value"))), 55);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("reduce() of empty iterable with no initial value"))), 55);
         }
         value = first.unchecked(0);  SNK_KEEP(value); SNK_DROP(first);
     }
             SNK_DROP(args, iterable);
-    T element = snakehead::unset<T>();  SNK_KEEP(element);
+    T element = py::unset<T>();  SNK_KEEP(element);
     // L57: for element in it:
     //          value = function(value, element)
-    snakehead::Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1); SNK_DROP(it);
+    Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1); SNK_DROP(it);
     while (generator_1->next(element)) {  SNK_KEEP(element);
         value = function(value, element);  SNK_KEEP(value, element, value);
     }
@@ -92,19 +92,19 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
 namespace snk::functools {
 
 // L62: def _take[T](it: Iterable[T]) -> list[T]:
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
+template <class T> list<T> _take(Iterator<T>* it)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
+    SNK_LIB_FRAME(list<T>);
 
-    T x = snakehead::unset<T>();
+    T x = py::unset<T>();
     // L63: for x in it:
     //          return [x]
-    snakehead::Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(snakehead::ctx(), x, generator_1);
+    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        return snakehead::list<T>{x};
+        return list<T>{x};
     }
             SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(63);
-    return snakehead::list<T>();
+    return list<T>();
 }
 
 }  // namespace snk::functools

@@ -5,4 +5,4 @@ def order(graph: dict[str, Any]) -> list[str]: may raise TypeError, AttributeErr
 def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
-cpp-interface 7f1fc88f6f764a1cfa10636e00f17edb
+cpp-interface 49169b46b4a420cb1f4ec0c0c50ab88e

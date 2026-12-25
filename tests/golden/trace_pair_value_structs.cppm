@@ -23,35 +23,34 @@ import snakehead;
 
 namespace snk::trace_pair_value_structs {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
 
 }  // namespace snk::trace_pair_value_structs
 
 export namespace snk::trace_pair_value_structs {
 
-inline constexpr const char* snk_file_ = "trace_pair_value_structs.py";
-
 // L8: @dataclass(frozen=True)
 // L9: class Reg:
 struct Reg {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int kind;
-    snakehead::Int index;
+    static const py::Descriptor descriptor;
+    Int kind;
+    Int index;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Move:
-struct Move : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<std::pair<Reg, Reg>> pair{};
-    std::pair<std::pair<Reg, Reg>, snakehead::Int> nested{};
-    snakehead::Optional<std::tuple<Reg, Reg, Reg>> triple{};
-    std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int> wide{};
+struct Move : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<std::pair<Reg, Reg>> pair{};
+    std::pair<std::pair<Reg, Reg>, Int> nested{};
+    Optional<std::tuple<Reg, Reg, Reg>> triple{};
+    std::tuple<std::pair<Reg, Reg>, Int, Int> wide{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -59,7 +58,7 @@ struct Move : snakehead::Object {
     // L22: def assign(self, src: Reg, dst: Reg) -> None:
     SNK_SMALL void assign(const Reg& src, const Reg& dst);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def main() -> None:

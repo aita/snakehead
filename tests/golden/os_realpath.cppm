@@ -17,31 +17,29 @@ import snakehead;
 
 namespace snk::os_realpath {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::list, py::str;
 
 }  // namespace snk::os_realpath
 
 export namespace snk::os_realpath {
 
-inline constexpr const char* snk_file_ = "os_realpath.py";
-
-inline snakehead::str ROOT{};
-inline snakehead::list<std::pair<snakehead::str, snakehead::str>> LINKS =
-        snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
-inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str ROOT{};
+inline list<std::pair<str, str>> LINKS = list<std::pair<str, str>>::of_object(nullptr);
+inline list<str> PATHS = list<str>::of_object(nullptr);
 
 // L14: def shown(p: str, base: str) -> str:
-SNK_SMALL snakehead::str shown(snakehead::str p, snakehead::str base);
+SNK_SMALL str shown(str p, str base);
 
 // L18: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, LINKS);
-    snakehead::trace(snk_h_tracer, PATHS);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, LINKS);
+    py::trace(tracer, PATHS);
 }
 
 // os_realpath.py's top, which the initialisation runs.

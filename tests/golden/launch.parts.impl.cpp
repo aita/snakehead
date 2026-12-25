@@ -15,13 +15,15 @@ import snakehead;
 
 namespace snk::launch::parts {
 
+constexpr const char* snk_file_ = "launch/parts.py";
+
 // L5: def describe(n: int) -> str:
-SNK_SMALL snakehead::str describe(snakehead::Int n)
+SNK_SMALL str describe(Int n)
 {
-    SNK_DEF("describe", 5, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("describe", 5, str);  SNK_ROOTS((str) value_1);
 
     // L6: return "part " + str(n)
-    snakehead::str value_1 = snakehead::format("part ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    str value_1 = py::format("part ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
     return value_1;
 }
 
@@ -30,21 +32,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::print("launch.parts: loaded");
+    py::print("launch.parts: loaded");
 }
 
 // The module's initialisation (launch/parts.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

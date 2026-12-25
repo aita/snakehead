@@ -17,19 +17,21 @@ import snakehead;
 
 namespace snk::inherited_field_top {
 
+constexpr const char* snk_file_ = "inherited_field_top.py";
+
 // L4: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(snakehead::Int n)
+SNK_SMALL void B::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L13: def label(self) -> str:
-SNK_SMALL snakehead::str D::label()
+SNK_SMALL str D::label()
 {
-    SNK_DEF("label", 13, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+    SNK_DEF("label", 13, str);  SNK_ROOTS(this, (str) value_1);
 
     // L14: return "d" + str(self.n)
-    snakehead::str value_1 = snakehead::format("d", n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("d", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     return value_1;
 }
 
@@ -38,34 +40,33 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::inherited_field_top::c = snakehead::stored_global<C*>(
-            snakehead::init(snakehead::make<C>(), 5));  SNK_ROOTS((snakehead::Int) snk_u);
-    snakehead::print(::snk::inherited_field_top::c->n);  SNK_CHECK_GC(18);
-    ::snk::inherited_field_top::d = snakehead::stored_global<D*>(
-            snakehead::init(snakehead::make<D>(), 7));
+    inherited_field_top::c = py::stored_global<C*>(py::init(py::make<C>(), 5));
+            SNK_ROOTS((Int) snk_u);
+    py::print(inherited_field_top::c->n);  SNK_CHECK_GC(18);
+    inherited_field_top::d = py::stored_global<D*>(py::init(py::make<D>(), 7));
     // L20: print(d.n, d.label())
-    snakehead::Int snk_u = ::snk::inherited_field_top::d->n;  SNK_KEEP(snk_u);
-    snakehead::str label_1 = ::snk::inherited_field_top::d->label();  SNK_CHECK(20);
-    snakehead::print(snk_u, label_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(20);
+    Int snk_u = inherited_field_top::d->n;  SNK_KEEP(snk_u);
+    str label_1 = inherited_field_top::d->label();  SNK_CHECK(20);
+    py::print(snk_u, label_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (inherited_field_top.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -74,38 +75,38 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::inherited_field_top::snk_h_init();  SNK_CHECK(17);
+    inherited_field_top::snk_h_init();  SNK_CHECK(17);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     B::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, B::gc_type.finalize,
-        false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 1, snakehead::ancestors<B>};
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
+        &C::descriptor};
+const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
+        py::ancestors<B>};
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
     C::trace_fields(t);
 }
 
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, C::gc_type.finalize,
-        false, 0, &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        snakehead::type_id("__main__", "D"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<D>, 2, snakehead::ancestors<B, C>};
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
+        &D::descriptor};
+const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 2,
+        py::ancestors<B, C>};
 
 }  // namespace snk::inherited_field_top

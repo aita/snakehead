@@ -28,6 +28,9 @@ import snakehead;
 
 namespace snk::_gzip {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::OSError, py::Object, py::bytes;
+
 constexpr std::int64_t FHCRC = 2;
 constexpr std::int64_t FEXTRA = 4;
 constexpr std::int64_t FNAME = 8;
@@ -39,11 +42,11 @@ export namespace snk::_gzip {
 
 // L28: class BadGzipFile(OSError):
 // Exception raised in some cases for invalid gzip files.
-struct BadGzipFile : snakehead::OSError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BadGzipFile : OSError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 }  // namespace snk::_gzip
@@ -52,19 +55,19 @@ namespace snk::_gzip {
 
 // L32: def _past(data: bytes, start: int, n: int) -> int:
 // The position past the n bytes at start, which must be there.
-snakehead::Int _past(snakehead::bytes data, snakehead::Int start, snakehead::Int n);
+Int _past(bytes data, Int start, Int n);
 
 // L39: def _number(data: bytes, at: int) -> int:
 // The four bytes at a position as an int, the lowest first.
-SNK_SMALL snakehead::Int _number(snakehead::bytes data, snakehead::Int at);
+SNK_SMALL Int _number(bytes data, Int at);
 
 // L44: def _past_text(data: bytes, start: int) -> int:
 // The position past the null-terminated string at start.
-SNK_SMALL snakehead::Int _past_text(snakehead::bytes data, snakehead::Int start);
+SNK_SMALL Int _past_text(bytes data, Int start);
 
 // L50: def _header_end(data: bytes) -> int:
 // The length of the gzip header that data begins with.
-snakehead::Int _header_end(snakehead::bytes data);
+Int _header_end(bytes data);
 
 }  // namespace snk::_gzip
 
@@ -73,7 +76,7 @@ export namespace snk::_gzip {
 // L91: def decompress(data: bytes) -> bytes:
 // Decompress a gzip compressed string in one shot.
 // Return the decompressed string.
-snakehead::bytes decompress(snakehead::bytes data);
+bytes decompress(bytes data);
 
 // ../../stdlib/_gzip.py's top, which the initialisation runs.
 void snk_h_top();
@@ -83,13 +86,11 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class BadGzipFile for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0,
-        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::make<BadGzipFile>())); }, "BadGzipFile", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<BadGzipFile>};
-inline const bool snk_dyn_BadGzipFile_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BadGzipFile_);
+inline const py::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0, nullptr,
+        0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<BadGzipFile>())); }, "BadGzipFile", 0,
+        nullptr, 0, &py::dyn::clone_object<BadGzipFile>};
+inline const bool snk_dyn_BadGzipFile_registered_ = py::dyn::register_class(&snk_dyn_BadGzipFile_);
 
 }  // namespace snk::_gzip

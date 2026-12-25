@@ -20,19 +20,24 @@ import _snakehead_log;
 
 namespace snk::log_inject {
 
+using py::Any, py::Optional, py::ValueError, py::dict, py::fn, py::none, py::tuple_of;
+using py::operator*;
+
+constexpr const char* snk_file_ = "log_inject.py";
+
 // L7: def __init__(self) -> None:
 SNK_SMALL void Out::init_()
 {
-    text = snakehead::stored<snakehead::str>(this, "");
+    this->text = py::stored<str>(this, "");
 }
 
 // L10: def write(self, s: str, /) -> int:
-SNK_SMALL snakehead::Int Out::write(snakehead::str s)
+SNK_SMALL Int Out::write(str s)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), s);
+    SNK_ROOTS_IN(py::ctx(), s);
 
-    text = snakehead::stored<snakehead::str>(this, text + s);
-    return snakehead::len(s);
+    this->text = py::stored<str>(this, this->text + s);
+    return py::len(s);
 }
 
 // L18: def main() -> None:
@@ -40,81 +45,60 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    auto snk_held_13 = std::pair<Out*, Out*>{snakehead::init(snakehead::make<Out>()),
-            snakehead::init(snakehead::make<Out>())};
-    auto& [text, json] = snk_held_13;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_13,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
-                    (snakehead::shadow::ErasedWide) snk_held_14, (snakehead::str) s,
-                    (
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                    snakehead::Any>>) made_22_34_, (::snk::_snakehead_log::Logger*) logger_23_31_,
-                    (
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                    snakehead::Any>>) made_23_31_,
-                    (
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                    snakehead::Any>>) made_27_35_, (snakehead::list<snakehead::str>) lines,
-                    (snakehead::str) snk_h_v_line_31_14, (snakehead::list<snakehead::str>) tmp_3,
-                    (snakehead::str) line, (snakehead::str) line_item_1,
-                    (snakehead::list<snakehead::str>) tmp_4, (snakehead::str) line_item_2,
-                    (snakehead::Int) tmp_5);
-            SNK_KEEP(snk_held_13);
+    auto held = std::pair<Out*, Out*>{py::init(py::make<Out>()), py::init(py::make<Out>())};
+    auto& [text, json] = held;
+            SNK_ROOTS((py::shadow::ErasedWide) held,
+                    (fn<void(::snk::_snakehead_log::Record*)>) Text_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
+                    (py::shadow::ErasedWide) held_2, (str) s,
+                    (Optional<dict<str, Any>>) made_22_34_,
+                    (::snk::_snakehead_log::Logger*) logger_23_31_,
+                    (Optional<dict<str, Any>>) made_23_31_, (Optional<dict<str, Any>>) made_27_35_,
+                    (list<str>) lines, (str) line_2, (list<str>) tmp_3, (str) line,
+                    (str) line_item_1, (list<str>) tmp_4, (str) line_item_2, (Int) tmp_5);
+            SNK_KEEP(held);
     // L20: log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(text), false, false);
-            SNK_KEEP(Text_1); SNK_CHECK_GC(20);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{0,
-            Text_1};  SNK_KEEP(tmp_1); SNK_DROP(Text_1);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Json_1 =
-            ::snk::_snakehead_log::Json(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(json));  SNK_CHECK(20);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{0,
-            Json_1};  SNK_KEEP(tmp_2);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_1 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            text), false, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(20);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, Text_1};
+            SNK_KEEP(tmp_1); SNK_DROP(Text_1);
+    fn<void(::snk::_snakehead_log::Record*)> Json_1 =
+            ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            json));  SNK_CHECK(20);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, Json_1};  SNK_KEEP(tmp_2);
+    fn<void(::snk::_snakehead_log::Record*)> tee_1 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(20);
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, tee_1,
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_CHECK(20);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, tee_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(20);
     {
-        auto&& snk_held_14 = ::snk::log_inject::BAD;  SNK_KEEP(snk_held_14);
-        for (snakehead::str s : snk_held_14) {  SNK_KEEP(s); SNK_GC_POLL(21);
-            if (snakehead::log::on<"log_inject", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_22_34_ =
-                        snakehead::log::emit("log_inject", 20, s, "v d", "log_inject.py", 22,
-                        "main", s,
-                        snakehead::dict<snakehead::str, snakehead::Any>{
-                        {s, snakehead::box(snakehead::Int(1))}});
+        auto&& held_2 = log_inject::BAD;  SNK_KEEP(held_2);
+        for (str s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(21);
+            if (py::log::on<"log_inject", 20>()) {
+                Optional<dict<str, Any>> made_22_34_ =
+                        py::log::emit("log_inject", 20, s, "v d", "log_inject.py", 22, "main", s,
+                        dict<str, Any>{{s, py::box(Int(1))}});
                         SNK_KEEP(made_22_34_, s); SNK_CHECK(22);
-                if (made_22_34_ != snakehead::none) {
+                if (made_22_34_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_22_34_, "log_inject", 20, s,
                             "log_inject.py", 22, "main");  SNK_KEEP(made_22_34_); SNK_CHECK(22);
                 }
                         SNK_DROP(made_22_34_);
             }
             ::snk::_snakehead_log::Logger* logger_23_31_ =
-                    ::snk::_snakehead_log::_logger(s, snakehead::log::converted(""));
+                    ::snk::_snakehead_log::_logger(s, py::log::converted(""));
                     SNK_KEEP(logger_23_31_);
-            if (snakehead::log::on<"", 20>() && snakehead::log::wanted(logger_23_31_->_name, 20)) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_23_31_ =
-                        snakehead::log::emit_bound(logger_23_31_->_values, logger_23_31_->_name, 20,
-                        "m", "", "log_inject.py", 23, "main");  SNK_KEEP(made_23_31_);
-                if (made_23_31_ != snakehead::none) {
+            if (py::log::on<"", 20>() && py::log::wanted(logger_23_31_->_name, 20)) {
+                Optional<dict<str, Any>> made_23_31_ =
+                        py::log::emit_bound(logger_23_31_->_values, logger_23_31_->_name, 20, "m",
+                        "", "log_inject.py", 23, "main");  SNK_KEEP(made_23_31_);
+                if (made_23_31_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_23_31_, logger_23_31_->_name, 20, "m",
                             "log_inject.py", 23, "main");  SNK_KEEP(made_23_31_); SNK_CHECK(23);
                 }
@@ -123,14 +107,13 @@ void main()
                     SNK_DROP(logger_23_31_);
             SNK_TRY {
                 // L25: raise ValueError(s)
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(s)), 25);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
-                if (snakehead::log::on<"log_inject", 40>()) {
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                            snakehead::Any>> made_27_35_ =
-                            snakehead::log::emit("log_inject", 40, "e", "error", "log_inject.py",
-                            27, "main", e);  SNK_KEEP(made_27_35_);
-                    if (made_27_35_ != snakehead::none) {
+                SNK_RAISE(py::exception_with<ValueError>(py::box(s)), 25);
+            } SNK_EXCEPT(ValueError, e) {
+                if (py::log::on<"log_inject", 40>()) {
+                    Optional<dict<str, Any>> made_27_35_ =
+                            py::log::emit("log_inject", 40, "e", "error", "log_inject.py", 27,
+                            "main", e);  SNK_KEEP(made_27_35_);
+                    if (made_27_35_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_27_35_, "log_inject", 40, "e",
                                 "log_inject.py", 27, "main");  SNK_KEEP(made_27_35_); SNK_CHECK(27);
                     }
@@ -139,49 +122,43 @@ void main()
             } SNK_END_TRY
         }
     }
-    snakehead::list<snakehead::str> lines = text->text.split("\n");
-            SNK_KEEP(lines); SNK_CHECK_GC(28);
-    snakehead::print(snakehead::len(lines).value() - 1,
-            snakehead::len(::snk::log_inject::BAD).value() * 5,
-            snakehead::len(text->text.splitlines()), text->text.isascii_());  SNK_GC();
+    list<str> lines = text->text.split("\n");  SNK_KEEP(lines); SNK_CHECK_GC(28);
+    py::print(py::len(lines).value() - 1, py::len(log_inject::BAD).value() * 5,
+            py::len(text->text.splitlines()), text->text.isascii_());  SNK_GC();
     // L31: print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
-    std::int64_t snk_h_sum_of_comp_31_14 = 0;
-    for (snakehead::str snk_h_v_line_31_14 : lines) {
-                SNK_KEEP(snk_h_v_line_31_14); SNK_GC_POLL(31);
-        if (snk_h_v_line_31_14.startswith("  ")) {
-            snk_h_sum_of_comp_31_14 += 1;
+    std::int64_t sum_of_comp = 0;
+    for (str line_2 : lines) {  SNK_KEEP(line_2); SNK_GC_POLL(31);
+        if (line_2.startswith("  ")) {
+            sum_of_comp += 1;
         }
     }
-    snakehead::print(snk_h_sum_of_comp_31_14, snakehead::len(::snk::log_inject::BAD).value() * 2);
-            SNK_CHECK_GC(31);
+    py::print(sum_of_comp, py::len(log_inject::BAD).value() * 2);  SNK_CHECK_GC(31);
     // L32: print(len(json.text.split("\n")) - 1, len(BAD) * 3)
-    snakehead::list<snakehead::str> tmp_3 = json->text.split("\n");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-    snakehead::print(snakehead::len(tmp_3).value() - 1,
-            snakehead::len(::snk::log_inject::BAD).value() * 3);  SNK_DROP(tmp_3); SNK_GC();
-    snakehead::str line;  SNK_KEEP(line);
-    for (snakehead::str line_item_1 : lines) {  SNK_KEEP(line_item_1); SNK_GC();
+    list<str> tmp_3 = json->text.split("\n");  SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
+    py::print(py::len(tmp_3).value() - 1, py::len(log_inject::BAD).value() * 3);
+            SNK_DROP(tmp_3); SNK_GC();
+    str line;  SNK_KEEP(line);
+    for (str line_item_1 : lines) {  SNK_KEEP(line_item_1); SNK_GC();
         line = line_item_1;  SNK_KEEP(line); SNK_POLL(33);
-        snakehead::print(line);  SNK_KEEP(line); SNK_CHECK(34);
+        py::print(line);  SNK_KEEP(line); SNK_CHECK(34);
     }
             SNK_DROP(lines);
     // L35: for line in json.text.split("\n"):
     //          if line:
     //              print(ascii_only(line[line.index(",") + 1:]))
-    snakehead::list<snakehead::str> tmp_4 = json->text.split("\n");
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-    for (snakehead::str line_item_2 : tmp_4) {  SNK_KEEP(line_item_2); SNK_GC();
+    list<str> tmp_4 = json->text.split("\n");  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+    for (str line_item_2 : tmp_4) {  SNK_KEEP(line_item_2); SNK_GC();
         line = line_item_2;  SNK_KEEP(line); SNK_POLL(35);
-        if (snakehead::len(line) != 0) {
+        if (py::len(line) != 0) {
             // L37: print(ascii_only(line[line.index(",") + 1:]))
-            snakehead::Int tmp_5 = line.index(",");  SNK_KEEP(tmp_5); SNK_CHECK(37);
-            snakehead::str ascii_only_1 = ::snk::log_inject::ascii_only(
-                    line.slice(tmp_5 + 1, snakehead::len(line)));  SNK_CHECK(37);
-            snakehead::print(ascii_only_1);  SNK_CHECK(37);
+            Int tmp_5 = line.index(",");  SNK_KEEP(tmp_5); SNK_CHECK(37);
+            str ascii_only_1 = log_inject::ascii_only(line.slice(tmp_5 + 1, py::len(line)));
+                    SNK_CHECK(37);
+            py::print(ascii_only_1);  SNK_CHECK(37);
         }
     }
             SNK_DROP(line, tmp_4);
-    ::snk::log_inject::short_texts();  SNK_CHECK(38);
+    log_inject::short_texts();  SNK_CHECK(38);
 }
 
 // L41: def short_texts() -> None:
@@ -191,38 +168,27 @@ void short_texts()
 {
     SNK_DEF("short_texts", 41, void);
 
-    Out* out_ = snakehead::init(snakehead::make<Out>());
-            SNK_ROOTS(out_, (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Json_1,
-                    (snakehead::str) whole,
-                    (
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                    snakehead::Any>>) made_47_32_, (snakehead::shadow::ErasedWide) snk_held_15,
-                    (snakehead::str) c, (snakehead::str) s,
-                    (
-                    snakehead::Optional<snakehead::dict<snakehead::str,
-                    snakehead::Any>>) made_51_34_, (snakehead::list<snakehead::str>) tmp_1,
-                    (snakehead::str) line, (snakehead::Int) tmp_2, (snakehead::Int) tmp_3);
+    Out* out_ = py::init(py::make<Out>());
+            SNK_ROOTS(out_, (fn<void(::snk::_snakehead_log::Record*)>) Json_1, (str) whole,
+                    (Optional<dict<str, Any>>) made_47_32_, (py::shadow::ErasedWide) held, (str) c,
+                    (str) s, (Optional<dict<str, Any>>) made_51_34_, (list<str>) tmp_1, (str) line,
+                    (Int) tmp_2, (Int) tmp_3);
     // L44: log.configure(sink=log.Json(out))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Json_1 =
-            ::snk::_snakehead_log::Json(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(out_));
-            SNK_KEEP(Json_1); SNK_CHECK_GC(44);
-    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing}, Json_1,
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
-            snakehead::nothing});  SNK_DROP(Json_1); SNK_CHECK(44);
+    fn<void(::snk::_snakehead_log::Record*)> Json_1 =
+            ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            out_));  SNK_KEEP(Json_1); SNK_CHECK_GC(44);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, Json_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Json_1); SNK_CHECK(44);
     for (std::int64_t n = 0; n < 19; ) {  SNK_GC_POLL(45);
-        const std::int64_t n_end_1 = snakehead::range_block_end(n, 19, 1);
+        const std::int64_t n_end_1 = py::range_block_end(n, 19, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
-            snakehead::str whole = snakehead::str("abcdefghijklmnopqr").slice(0, n);
-                    SNK_KEEP(whole);
-            if (snakehead::log::on<"log_inject", 20>()) {
-                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_47_32_ =
-                        snakehead::log::emit("log_inject", 20, whole, "v", "log_inject.py", 47,
+            str whole = str("abcdefghijklmnopqr").slice(0, n);  SNK_KEEP(whole);
+            if (py::log::on<"log_inject", 20>()) {
+                Optional<dict<str, Any>> made_47_32_ =
+                        py::log::emit("log_inject", 20, whole, "v", "log_inject.py", 47,
                         "short_texts", whole);  SNK_KEEP(made_47_32_, whole);
-                if (made_47_32_ != snakehead::none) {
+                if (made_47_32_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_47_32_, "log_inject", 20, whole,
                             "log_inject.py", 47, "short_texts");
                             SNK_KEEP(made_47_32_); SNK_CHECK(47);
@@ -230,22 +196,20 @@ void short_texts()
                         SNK_DROP(made_47_32_);
             }
             for (std::int64_t at = 0; at < n; ) {  SNK_GC_POLL(48);
-                const std::int64_t at_end_1 = snakehead::range_block_end(at, n, 1);
+                const std::int64_t at_end_1 = py::range_block_end(at, n, 1);
                 for (; at < at_end_1; at++) {  SNK_GC();
                     {
-                        auto&& snk_held_15 = snakehead::list<snakehead::str>{"\n", "\"", "\\",
-                                "\037", " ", "\177"};  SNK_KEEP(snk_held_15);
-                        for (snakehead::str c : snk_held_15) {  SNK_KEEP(c); SNK_GC_POLL(49);
-                            snakehead::str s = snakehead::format(whole.slice(0, at), c,
-                                    whole.slice(at + 1, snakehead::len(whole)));  SNK_KEEP(s, c);
-                            if (snakehead::log::on<"log_inject", 20>()) {
-                                snakehead::Optional<snakehead::dict<snakehead::str,
-                                        snakehead::Any>> made_51_34_ =
-                                        snakehead::log::emit("log_inject", 20, s, "v",
-                                        "log_inject.py", 51, "short_texts",
-                                        snakehead::list<snakehead::Any>{snakehead::box(s)});
+                        auto&& held = list<str>{"\n", "\"", "\\", "\037", " ", "\177"};
+                                SNK_KEEP(held);
+                        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(49);
+                            str s = py::format(whole.slice(0, at), c,
+                                    whole.slice(at + 1, py::len(whole)));  SNK_KEEP(s, c);
+                            if (py::log::on<"log_inject", 20>()) {
+                                Optional<dict<str, Any>> made_51_34_ =
+                                        py::log::emit("log_inject", 20, s, "v", "log_inject.py", 51,
+                                        "short_texts", list<Any>{py::box(s)});
                                         SNK_KEEP(made_51_34_, s); SNK_CHECK(51);
-                                if (made_51_34_ != snakehead::none) {
+                                if (made_51_34_ != none) {
                                     ::snk::_snakehead_log::_deliver(*made_51_34_, "log_inject", 20,
                                             s, "log_inject.py", 51, "short_texts");
                                             SNK_KEEP(made_51_34_); SNK_CHECK(51);
@@ -263,83 +227,77 @@ void short_texts()
     // L52: for line in out.text.split("\n"):
     //          if line:
     //              print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
-    snakehead::list<snakehead::str> tmp_1 = out_->text.split("\n");
-            SNK_KEEP(tmp_1); SNK_DROP(out_); SNK_CHECK_GC(52);
-    for (snakehead::str line : tmp_1) {  SNK_KEEP(line); SNK_GC_POLL(52);
-        if (snakehead::len(line) != 0) {
+    list<str> tmp_1 = out_->text.split("\n");  SNK_KEEP(tmp_1); SNK_DROP(out_); SNK_CHECK_GC(52);
+    for (str line : tmp_1) {  SNK_KEEP(line); SNK_GC_POLL(52);
+        if (py::len(line) != 0) {
             // L54: print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
-            snakehead::Int tmp_2 = line.index("msg");  SNK_KEEP(tmp_2); SNK_CHECK(54);
-            snakehead::Int tmp_3 = line.index(",\"file");  SNK_KEEP(tmp_3); SNK_CHECK(54);
-            snakehead::str ascii_only_1 = ::snk::log_inject::ascii_only(line.slice(tmp_2, tmp_3));
+            Int tmp_2 = line.index("msg");  SNK_KEEP(tmp_2); SNK_CHECK(54);
+            Int tmp_3 = line.index(",\"file");  SNK_KEEP(tmp_3); SNK_CHECK(54);
+            str ascii_only_1 = log_inject::ascii_only(line.slice(tmp_2, tmp_3));
                     SNK_KEEP(tmp_2, tmp_3); SNK_CHECK(54);
-            snakehead::print(ascii_only_1);  SNK_CHECK(54);
+            py::print(ascii_only_1);  SNK_CHECK(54);
         }
     }
 }
 
 // L57: def ascii_only(s: str) -> str:
-snakehead::str ascii_only(snakehead::str s)
+str ascii_only(str s)
 {
-    SNK_DEF("ascii_only", 57, snakehead::str);
+    SNK_DEF("ascii_only", 57, str);
 
     // L58: return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-    snakehead::list<snakehead::str> snk_h_comp_58_19;
-            SNK_ROOTS(s, snk_h_comp_58_19, (snakehead::shadow::ErasedWide) snk_held_16,
-                    (snakehead::str) snk_h_v_c_58_19, (snakehead::str) value_1,
-                    (snakehead::Int) tmp_1);
+    list<str> comp;
+            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (str) value_1, (Int) tmp_1);
     {
-        auto&& snk_held_16 = s.chars();  SNK_KEEP(snk_held_16); SNK_GC();
-        for (snakehead::str snk_h_v_c_58_19 : snk_held_16) {
-                    SNK_KEEP(snk_h_v_c_58_19); SNK_GC_POLL(58);
+        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
             // L58: [c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-            snakehead::str value_1;  SNK_KEEP(value_1);
-            if (" " <= snk_h_v_c_58_19 && snk_h_v_c_58_19 <= "~") {
-                value_1 = snk_h_v_c_58_19;  SNK_KEEP(value_1);
+            str value_1;  SNK_KEEP(value_1);
+            if (" " <= c && c <= "~") {
+                value_1 = c;  SNK_KEEP(value_1);
             } else {
-                snakehead::Int tmp_1 = snakehead::ord(snk_h_v_c_58_19);
-                        SNK_KEEP(tmp_1); SNK_CHECK(58);
-                value_1 = snakehead::format("<", snakehead::format_int(tmp_1, "x"), ">");
+                Int tmp_1 = py::ord(c);  SNK_KEEP(tmp_1); SNK_CHECK(58);
+                value_1 = py::format("<", py::format_int(tmp_1, "x"), ">");
                         SNK_KEEP(value_1, tmp_1);
             }
-            snk_h_comp_58_19.append(value_1);  SNK_DROP(value_1);
+            comp.append(value_1);  SNK_DROP(value_1);
         }
     }
-    return snakehead::str("").join(snk_h_comp_58_19);
+    return str("").join(comp);
 }
 
 // log_inject.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
 
     // L15: BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e",
     //         chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
-    snakehead::str tmp_1 = snakehead::chr(56448);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    ::snk::log_inject::BAD = snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"a\nb", "\033[2J", "\r", "x y z", "",
-            snakehead::str(std::string_view("\000", 1)), "\177", "‮", tmp_1, "\\n", "﻿", "a b",
-            "plain"});  SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::chr(56448);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    log_inject::BAD = py::stored_global<list<str>>(
+            list<str>{"a\nb", "\033[2J", "\r", "x y z", "", str(std::string_view("\000", 1)),
+            "\177", "‮", tmp_1, "\\n", "﻿", "a b", "plain"});  SNK_DROP(tmp_1); SNK_GC();
 }
 
 // The module's initialisation (log_inject.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -348,15 +306,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::log_inject::snk_h_init();  SNK_CHECK(18);
-    ::snk::log_inject::main();  SNK_CHECK(62);
+    log_inject::snk_h_init();  SNK_CHECK(18);
+    log_inject::main();  SNK_CHECK(62);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Out::trace_fields(snakehead::Tracer& t) const
+void Out::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
+    py::trace(t, this->text);
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");

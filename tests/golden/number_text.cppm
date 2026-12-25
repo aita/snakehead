@@ -11,9 +11,13 @@ export module number_text;
 
 import snakehead;
 
-export namespace snk::number_text {
+namespace snk::number_text {
 
-inline constexpr const char* snk_file_ = "number_text.py";
+namespace py = snakehead;
+
+}  // namespace snk::number_text
+
+export namespace snk::number_text {
 
 // L5: def show(x: float) -> None:
 void show(double x);

@@ -18,40 +18,41 @@ import snakehead;
 
 namespace snk::format_digits_limit {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "format_digits_limit.py";
+
 // L6: def show(v: float, spec: str) -> None:
-void show(double v, snakehead::str spec)
+void show(double v, str spec)
 {
-    SNK_DEF("show", 6, void);  SNK_ROOTS(spec, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("show", 6, void);  SNK_ROOTS(spec, (str) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L8: print(f"{v:{spec}}")
-        snakehead::str tmp_1 = snakehead::format_float(v, snakehead::format(spec));
-                SNK_KEEP(tmp_1, spec); SNK_CHECK_GC(8);
-        snakehead::print(snakehead::format(tmp_1));
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        str tmp_1 = py::format_float(v, py::format(spec));  SNK_KEEP(tmp_1, spec); SNK_CHECK_GC(8);
+        py::print(py::format(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    } SNK_EXCEPT(ValueError, e) {
         // L10: print("ValueError", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        snakehead::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(10);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
 
 // L13: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 13, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("main", 13, void);  SNK_ROOTS((str) tmp_1);
 
-    ::snk::format_digits_limit::show(1.5, "8.2f");  SNK_CHECK_GC(14);
-    ::snk::format_digits_limit::show(1.5, "9999999999999999999");  SNK_CHECK(15);
-    ::snk::format_digits_limit::show(1.5, ".99999999999999999999f");  SNK_CHECK(16);
-    ::snk::format_digits_limit::show(1.5, "9223372036854775808");  SNK_CHECK(17);
+    format_digits_limit::show(1.5, "8.2f");  SNK_CHECK_GC(14);
+    format_digits_limit::show(1.5, "9999999999999999999");  SNK_CHECK(15);
+    format_digits_limit::show(1.5, ".99999999999999999999f");  SNK_CHECK(16);
+    format_digits_limit::show(1.5, "9223372036854775808");  SNK_CHECK(17);
     SNK_TRY {
-        snakehead::print(snakehead::format(snakehead::format_float(2.5, ".9000000000000000000f")));
-                SNK_CHECK_GC(19);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(py::format(py::format_float(2.5, ".9000000000000000000f")));  SNK_CHECK_GC(19);
+    } SNK_EXCEPT(ValueError, e) {
         // L21: print("ValueError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        snakehead::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 
@@ -60,21 +61,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::format_digits_limit::main();  SNK_CHECK_GC(24);
+    format_digits_limit::main();  SNK_CHECK_GC(24);
 }
 
 // The module's initialisation (format_digits_limit.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -83,7 +84,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::format_digits_limit::snk_h_init();  SNK_CHECK(24);
+    format_digits_limit::snk_h_init();  SNK_CHECK(24);
 }
 
 }  // namespace snk::format_digits_limit

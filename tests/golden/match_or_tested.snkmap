@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file match_or_tested.cppm match_or_tested.py
-25 7 class Neg:
-38 12 class Test:
-52 18 class Leaf:
-65 26 class Holder:
+30 7 class Neg:
+43 12 class Test:
+57 18 class Leaf:
+70 26 class Holder:
 file match_or_tested.impl.cpp match_or_tested.py
-47 30 def last(h: Holder) -> int:
-51 31 match h.e:
-53 32 case Neg(a) | Test("none", a):
-70 33 return a
-72 32 case Neg(a) | Test("none", a):
-73 34 case Test(_, a):
-75 35 return -a
-77 37 return 0
-80 31 match h.e:
-f 48 81 30 last
-84 40 def first(e: Node) -> int:
-88 41 match e:
-89 42 case Test("none", a) | Neg(a):
-104 43 return a
-106 42 case Test("none", a) | Neg(a):
-107 44 case Leaf(n) | Test("leaf", n):
-122 45 return n * 100
-124 44 case Leaf(n) | Test("leaf", n):
-125 47 return 0
-128 41 match e:
-f 85 129 40 first
-132 50 def three(e: Node | None) -> int:
-136 51 match e:
-137 52 case Neg(a) | Leaf(a) | Test("x" | "y", a) if a > 1:
-160 53 return a
-163 52 case Neg(a) | Leaf(a) | Test("x" | "y", a) if a > 1:
-164 54 case None:
-165 55 return -1
-167 57 return 0
-170 51 match e:
-f 133 171 50 three
-174 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
-203 61 print([last(Holder(e)) for e in nodes])
-217 62 print([first(e) for e in nodes])
-229 63 print([three(e) for e in nodes], three(None))
-f 175 249 1 <module>
-253 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
+51 30 def last(h: Holder) -> int:
+55 31 match h.e:
+57 32 case Neg(a) | Test("none", a):
+73 33 return a
+75 32 case Neg(a) | Test("none", a):
+76 34 case Test(_, a):
+78 35 return -a
+80 37 return 0
+83 31 match h.e:
+f 52 84 30 last
+87 40 def first(e: Node) -> int:
+91 41 match e:
+92 42 case Test("none", a) | Neg(a):
+107 43 return a
+109 42 case Test("none", a) | Neg(a):
+110 44 case Leaf(n) | Test("leaf", n):
+125 45 return n * 100
+127 44 case Leaf(n) | Test("leaf", n):
+128 47 return 0
+131 41 match e:
+f 88 132 40 first
+135 50 def three(e: Node | None) -> int:
+139 51 match e:
+140 52 case Neg(a) | Leaf(a) | Test("x" | "y", a) if a > 1:
+163 53 return a
+166 52 case Neg(a) | Leaf(a) | Test("x" | "y", a) if a > 1:
+167 54 case None:
+168 55 return -1
+170 57 return 0
+173 51 match e:
+f 136 174 50 three
+177 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
+200 61 print([last(Holder(e)) for e in nodes])
+212 62 print([first(e) for e in nodes])
+223 63 print([three(e) for e in nodes], three(None))
+f 178 241 1 <module>
+245 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]

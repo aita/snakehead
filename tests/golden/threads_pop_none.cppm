@@ -19,45 +19,41 @@ import threading;
 
 namespace snk::threads_pop_none {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::threads_pop_none
 
 export namespace snk::threads_pop_none {
 
-inline constexpr const char* snk_file_ = "threads_pop_none.py";
-
 // L6: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L7: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::Int, snakehead::Int> NUMBERS =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, Node*> NODES =
-        snakehead::dict<snakehead::str, Node*>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, Node*> MORE =
-        snakehead::dict<snakehead::str, Node*>::of_object(nullptr);
+inline dict<Int, Int> NUMBERS = dict<Int, Int>::of_object(nullptr);
+inline dict<str, Node*> NODES = dict<str, Node*>::of_object(nullptr);
+inline dict<str, Node*> MORE = dict<str, Node*>::of_object(nullptr);
 
 // L16: def take(start: Event, out: list[int]) -> None:
-void take(::snk::threading::Event* start, snakehead::list<snakehead::Int> out_);
+void take(::snk::threading::Event* start, list<Int> out_);
 
 // L34: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NUMBERS);
-    snakehead::trace(snk_h_tracer, NODES);
-    snakehead::trace(snk_h_tracer, MORE);
+    py::trace(tracer, NUMBERS);
+    py::trace(tracer, NODES);
+    py::trace(tracer, MORE);
 }
 
 // threads_pop_none.py's top, which the initialisation runs.

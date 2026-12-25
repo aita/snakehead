@@ -5,4 +5,4 @@ def work(k: int) -> None: may raise MemoryError, OverflowError, KeyboardInterrup
 def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface be147ca95baaeb303008cb9f4b04abc1
+cpp-interface 1c91446e7fb03541d3e1bc317baa585e

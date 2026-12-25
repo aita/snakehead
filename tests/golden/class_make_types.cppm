@@ -20,23 +20,14 @@ import snakehead;
 
 namespace snk::class_make_types {
 
-using snakehead::operator*;
-
-}  // namespace snk::class_make_types
-
-export namespace snk::class_make_types {
-
-inline constexpr const char* snk_file_ = "class_make_types.py";
-
-}  // namespace snk::class_make_types
-
-namespace snk::class_make_types {
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -61,204 +52,188 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::class_make_types {
 
 // L5: class Animal:
-struct Animal : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int legs{};
+struct Animal : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int legs{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class Bird(Animal):
 struct Bird : Animal {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int wings{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int wings{};
 
     // L11: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Tag:
-struct Tag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> value{};
-    snakehead::member<Animal> animal{};
-    snakehead::Int scale{};
+struct Tag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::variant<Int, str, std::monostate> value{};
+    py::member<Animal> animal{};
+    Int scale{};
 
     // L17: def __init__(self, value: int | str | None, animal: Animal | None = None, scale: int =
     //         1) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
-            Animal* animal = nullptr, snakehead::Int scale = 1);
+    SNK_SMALL void init_(std::variant<Int, str, std::monostate> value, Animal* animal = nullptr,
+            Int scale = 1);
 
     // L23: def of(cls, value: int | str | None) -> "Tag":
-    SNK_SMALL Tag* of(std::variant<snakehead::Int, snakehead::str, std::monostate> value);
+    SNK_SMALL Tag* of(std::variant<Int, str, std::monostate> value);
 
     // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-    SNK_SMALL Tag* held(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
-            Animal* animal);
+    SNK_SMALL Tag* held(std::variant<Int, str, std::monostate> value, Animal* animal);
 
     // L31: def scaled(cls, n: int) -> "Tag":
-    SNK_SMALL Tag* scaled(snakehead::Int n);
+    SNK_SMALL Tag* scaled(Int n);
 
     // L34: def show(self) -> str:
-    SNK_SMALL snakehead::str show();
+    SNK_SMALL str show();
 
     // L23: def of(cls, value: int | str | None) -> "Tag":
-    virtual Tag* snk_h_new_0_Tag_1(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0);
+    virtual Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0);
 
     // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
-    virtual Tag* snk_h_new_0_Tag_1_animal(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
+    virtual Tag* snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
             Animal* snk_h_maker_arg1);
 
     // L31: def scaled(cls, n: int) -> "Tag":
-    virtual Tag* snk_h_new_0_Tag_3(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, snakehead::Int snk_h_maker_arg2);
+    virtual Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
+            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Text(Tag):
 struct Text : Tag {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L40: def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
-    SNK_SMALL void init_(snakehead::str value, Animal* animal = nullptr, snakehead::Int scale = 5);
+    SNK_SMALL void init_(str value, Animal* animal = nullptr, Int scale = 5);
 
     // L39: class Text(Tag):
-    Tag* snk_h_new_0_Tag_1(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0) override;
+    Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;
 
     // L39: class Text(Tag):
-    Tag* snk_h_new_0_Tag_1_animal(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
+    Tag* snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
             Animal* snk_h_maker_arg1) override;
 
     // L39: class Text(Tag):
-    Tag* snk_h_new_0_Tag_3(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, snakehead::Int snk_h_maker_arg2) override;
+    Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
+            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: class Number(Tag):
 struct Number : Tag {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L45: def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) ->
     //         None:
-    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> value, Bird* animal = nullptr,
-            snakehead::Int scale = 3);
+    SNK_SMALL void init_(Optional<Int> value, Bird* animal = nullptr, Int scale = 3);
 
     // L44: class Number(Tag):
-    Tag* snk_h_new_0_Tag_1(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0) override;
+    Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;
 
     // L44: class Number(Tag):
-    Tag* snk_h_new_0_Tag_1_animal(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
+    Tag* snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
             Animal* snk_h_maker_arg1) override;
 
     // L44: class Number(Tag):
-    Tag* snk_h_new_0_Tag_3(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, snakehead::Int snk_h_maker_arg2) override;
+    Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
+            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: class Listed(Tag):
 struct Listed : Tag {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) ->
     //         None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> value, Animal* animal = nullptr,
-            snakehead::Int scale = 1);
+    SNK_SMALL void init_(list<Int> value, Animal* animal = nullptr, Int scale = 1);
 
     // L50: class Listed(Tag):
-    Tag* snk_h_new_0_Tag_1(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0) override;
+    Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;
 
     // L50: class Listed(Tag):
-    Tag* snk_h_new_0_Tag_1_animal(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
+    Tag* snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
             Animal* snk_h_maker_arg1) override;
 
     // L50: class Listed(Tag):
-    Tag* snk_h_new_0_Tag_3(
-            std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, snakehead::Int snk_h_maker_arg2) override;
+    Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
+            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: class Problem(Exception):
-struct Problem : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Problem : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L57: def of(cls, text: str) -> "Problem":
-    SNK_SMALL Problem* of(snakehead::str text);
+    SNK_SMALL Problem* of(str text);
 
     // L57: def of(cls, text: str) -> "Problem":
-    virtual Problem* snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0);
+    virtual Problem* snk_h_new_2_Problem_1(Any snk_h_maker_arg0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: class Named(Problem):
 struct Named : Problem {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L62: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L61: class Named(Problem):
-    Problem* snk_h_new_2_Problem_1(snakehead::Any snk_h_maker_arg0) override;
+    Problem* snk_h_new_2_Problem_1(Any snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Tag*> kinds = snakehead::list<Tag*>::of_object(nullptr);
-inline snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> values =
-        snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>>::of_object(
-        nullptr);
+inline list<Tag*> kinds = list<Tag*>::of_object(nullptr);
+inline list<std::variant<Int, str, std::monostate>> values =
+        list<std::variant<Int, str, std::monostate>>::of_object(nullptr);
 inline Tag* kind{};
 inline bool snk_h_set_kind{};
-inline std::variant<snakehead::Int, snakehead::str, std::monostate> value =
-        std::variant<snakehead::Int, snakehead::str, std::monostate>{std::monostate{}};
+inline std::variant<Int, str, std::monostate> value =
+        std::variant<Int, str, std::monostate>{std::monostate{}};
 inline bool snk_h_set_value{};
-inline snakehead::list<Problem*> problems = snakehead::list<Problem*>::of_object(nullptr);
+inline list<Problem*> problems = list<Problem*>::of_object(nullptr);
 inline Problem* p{};
 inline bool snk_h_set_p{};
 
 // L66: def tried(kind: Tag, value: int | str | None) -> str:
-snakehead::str tried(Tag* kind, std::variant<snakehead::Int, snakehead::str, std::monostate> value);
+str tried(Tag* kind, std::variant<Int, str, std::monostate> value);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, kinds);
-    snakehead::trace(snk_h_tracer, values);
-    snakehead::trace(snk_h_tracer, kind);
-    snakehead::trace(snk_h_tracer, value);
-    snakehead::trace(snk_h_tracer, problems);
-    snakehead::trace(snk_h_tracer, p);
+    py::trace(tracer, kinds);
+    py::trace(tracer, values);
+    py::trace(tracer, kind);
+    py::trace(tracer, value);
+    py::trace(tracer, problems);
+    py::trace(tracer, p);
 }
 
 // class_make_types.py's top, which the initialisation runs.

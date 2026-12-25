@@ -33,6 +33,9 @@ import snakehead;
 
 namespace snk::string {
 
+using py::list, py::none;
+using py::operator*;
+
 // L34: def capwords(s: str, sep: str | None = None) -> str:
 // capwords(s [,sep]) -> string
 //
@@ -42,32 +45,30 @@ namespace snk::string {
 // runs of whitespace characters are replaced by a single space
 // and leading and trailing whitespace are removed, otherwise
 // sep is used to split and join the words.
-snakehead::str capwords(snakehead::str s, snakehead::Optional<snakehead::str> sep)
+str capwords(str s, Optional<str> sep)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L46: words = s.split() if sep is None else s.split(sep)
-    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
-            SNK_ROOTS_IN(snakehead::ctx(), s, sep, value_1, (snakehead::list<snakehead::str>) words,
-                    (snakehead::str) joiner, (snakehead::list<snakehead::str>) snk_h_comp_48_23,
-                    (snakehead::str) snk_h_v_w_48_23);
-    if (sep == snakehead::none) {
+    list<str> value_1 = py::unset<list<str>>();
+            SNK_ROOTS_IN(py::ctx(), s, sep, value_1, (list<str>) words, (str) joiner,
+                    (list<str>) comp, (str) w);
+    if (sep == none) {
         value_1 = s.split();  SNK_KEEP(value_1);
     } else {
-        snakehead::list<snakehead::str> tmp_1 = s.split(*sep);  SNK_KEEP(sep); SNK_CHECK(46);
+        list<str> tmp_1 = s.split(*sep);  SNK_KEEP(sep); SNK_CHECK(46);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
             SNK_DROP(s);
-    snakehead::list<snakehead::str> words = value_1;  SNK_KEEP(words); SNK_DROP(value_1);
-    snakehead::str joiner = sep == snakehead::none || *sep == "" ? " " : *sep;
-            SNK_KEEP(joiner, sep); SNK_DROP(sep);
+    list<str> words = value_1;  SNK_KEEP(words); SNK_DROP(value_1);
+    str joiner = sep == none || *sep == "" ? " " : *sep;  SNK_KEEP(joiner, sep); SNK_DROP(sep);
     // L48: return joiner.join([w.capitalize() for w in words])
-    snakehead::list<snakehead::str> snk_h_comp_48_23;  SNK_KEEP(snk_h_comp_48_23);
-    for (snakehead::str snk_h_v_w_48_23 : words) {  SNK_KEEP(snk_h_v_w_48_23);
-        snk_h_comp_48_23.append(snk_h_v_w_48_23.capitalize());
+    list<str> comp;  SNK_KEEP(comp);
+    for (str w : words) {  SNK_KEEP(w);
+        comp.append(w.capitalize());
     }
             SNK_DROP(words);
-    return joiner.join(snk_h_comp_48_23);
+    return joiner.join(comp);
 }
 
 }  // namespace snk::string

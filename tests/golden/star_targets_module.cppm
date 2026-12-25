@@ -17,121 +17,125 @@ export module star_targets_module;
 
 import snakehead;
 
+namespace snk::star_targets_module {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::ValueError, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::star_targets_module
+
 export namespace snk::star_targets_module {
 
 inline constexpr const char* snk_file_ = "star_targets_module.py";
 
-inline snakehead::Int first{};
-inline snakehead::list<snakehead::Int> rest = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::str> lead = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str tail{};
-inline snakehead::Int a{};
+inline Int first{};
+inline list<Int> rest = list<Int>::of_object(nullptr);
+inline list<str> lead = list<str>::of_object(nullptr);
+inline str tail{};
+inline Int a{};
 inline bool snk_h_set_a{};
-inline snakehead::list<snakehead::Int> b = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> b = list<Int>::of_object(nullptr);
 inline bool snk_h_set_b{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int i{};
+inline list<Int> xs = list<Int>::of_object(nullptr);
+inline Int i{};
 
 // L17: def g(xs: list[list[int]]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct g final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct g final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<snakehead::list<snakehead::Int>> xs;
-    snakehead::list<snakehead::Int> snk_h_item18_8;
-    snakehead::list<snakehead::Int> snk_h_unpacked18_8;
-    snakehead::Int a;
-    snakehead::list<snakehead::Int> b;
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_unpacked21_4;
-    snakehead::list<snakehead::Int> c;
-    snakehead::list<snakehead::list<snakehead::Int>> d;
+    list<list<Int>> xs;
+    list<Int> snk_h_item18_8;
+    list<Int> snk_h_unpacked18_8;
+    Int a;
+    list<Int> b;
+    list<list<Int>> snk_h_unpacked21_4;
+    list<Int> c;
+    list<list<Int>> d;
     std::int64_t snk_h_elt_23_18 = 0;
-    snakehead::list<snakehead::Int> snk_h_comp_23_18;
-    snakehead::Int x;
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_item18_8_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::list<snakehead::Int>>> snk_h_item18_8_it_1;
-    snakehead::list<snakehead::Int> x_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
+    list<Int> snk_h_comp_23_18;
+    Int x;
+    list<list<Int>> snk_h_item18_8_seq_1;
+    py::iterator_of<list<list<Int>>> snk_h_item18_8_it_1;
+    list<Int> x_seq_1;
+    py::iterator_of<list<Int>> x_it_1;
 
-    explicit g(snakehead::list<snakehead::list<snakehead::Int>> xs);
+    explicit g(list<list<Int>> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def inner() -> int:
 struct inner_closure_0 {
-    snakehead::list<snakehead::Int> more;
-    snakehead::Int n;
-    snakehead::Int operator()();
+    list<Int> more;
+    Int n;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def outer(xs: list[int]) -> int:
-snakehead::Int outer(snakehead::list<snakehead::Int> xs);
+Int outer(list<Int> xs);
 
 // L36: def summed(*args: int) -> int:
-snakehead::Int summed(snakehead::tuple_of<snakehead::Int> args);
+Int summed(tuple_of<Int> args);
 
 // L46: def same[T](xs: list[T]) -> list[T]:
-template <class T> snakehead::list<T> same(snakehead::list<T> xs)
+template <class T> list<T> same(list<T> xs)
 {
-    SNK_DEF("same", 46, snakehead::list<T>);
+    SNK_DEF("same", 46, list<T>);
 
-    snakehead::list<T> snk_h_unpacked47_4 = xs;
-            SNK_ROOTS(xs, snk_h_unpacked47_4, (snakehead::list<T>) t);
-    if (snakehead::len(snk_h_unpacked47_4) < 1) {
+    list<T> unpacked47_4 = xs;  SNK_ROOTS(xs, unpacked47_4, (list<T>) t);
+    if (py::len(unpacked47_4) < 1) {
         // L47: head, *t = xs
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format(
-                "not enough values to unpack (expected at least 1, got ",
-                snakehead::len(snk_h_unpacked47_4), ")"))), 47);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected at least 1, got ",
+                py::len(unpacked47_4), ")"))), 47);
     }
             SNK_DROP(xs);
-    T head = snk_h_unpacked47_4.unchecked(0);
-    snakehead::list<T> t = snk_h_unpacked47_4.slice(1,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(t); SNK_DROP(snk_h_unpacked47_4); SNK_GC();
+    T head = unpacked47_4.unchecked(0);
+    list<T> t = unpacked47_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(t); SNK_DROP(unpacked47_4); SNK_GC();
     return t;
 }
 
 // L54: def rebound() -> int:
-snakehead::Int rebound();
+Int rebound();
 
 // L64: def read() -> list[int]:
 struct read_closure_1 {
-    snakehead::Cell<snakehead::list<snakehead::Int>>* rest;
-    snakehead::list<snakehead::Int> operator()();
+    py::Cell<list<Int>>* rest;
+    list<Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: def shared() -> list[int]:
-snakehead::list<snakehead::Int> shared();
+list<Int> shared();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, first);
-    snakehead::trace(snk_h_tracer, rest);
-    snakehead::trace(snk_h_tracer, lead);
-    snakehead::trace(snk_h_tracer, tail);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, i);
+    py::trace(tracer, first);
+    py::trace(tracer, rest);
+    py::trace(tracer, lead);
+    py::trace(tracer, tail);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, xs);
+    py::trace(tracer, i);
 }
 
 // star_targets_module.py's top, which the initialisation runs.

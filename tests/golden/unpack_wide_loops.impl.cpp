@@ -19,44 +19,40 @@ import snakehead;
 
 namespace snk::unpack_wide_loops {
 
+using py::Iterator;
+
+constexpr const char* snk_file_ = "unpack_wide_loops.py";
+
 // (the __init__ @dataclass generates)
-void Row::init_(snakehead::str a, snakehead::str b, snakehead::str c, snakehead::str d,
-        snakehead::str e, snakehead::str f)
+void Row::init_(str a, str b, str c, str d, str e, str f)
 {
-    this->a = snakehead::stored<snakehead::str>(this, a);
-    this->b = snakehead::stored<snakehead::str>(this, b);
-    this->c = snakehead::stored<snakehead::str>(this, c);
-    this->d = snakehead::stored<snakehead::str>(this, d);
-    this->e = snakehead::stored<snakehead::str>(this, e);
-    this->f = snakehead::stored<snakehead::str>(this, f);
+    this->a = py::stored<str>(this, a);
+    this->b = py::stored<str>(this, b);
+    this->c = py::stored<str>(this, c);
+    this->d = py::stored<str>(this, d);
+    this->e = py::stored<str>(this, e);
+    this->f = py::stored<str>(this, f);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Row::repr_() const
+str Row::repr_() const
 {
-    return snakehead::format("Row(a=", snakehead::repr(a), ", b=", snakehead::repr(b), ", c=",
-            snakehead::repr(c), ", d=", snakehead::repr(d), ", e=", snakehead::repr(e), ", f=",
-            snakehead::repr(f), ")");
+    return py::format("Row(a=", py::repr(a), ", b=", py::repr(b), ", c=", py::repr(c), ", d=",
+            py::repr(d), ", e=", py::repr(e), ", f=", py::repr(f), ")");
 }
 
-gen::gen(
-        snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-        snakehead::Int>> xs)
-    : xs(xs)
-{
-}
+gen::gen(list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> xs) : xs(xs) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(snakehead::str& out)
+bool gen::snk_h_step(str& out)
 {
     SNK_PART_OF("gen", 25);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         snk_h_item26_8_seq_1 = xs;
         snk_h_item26_8_it_1 = snk_h_item26_8_seq_1.begin();  SNK_GC();
@@ -76,8 +72,8 @@ bool gen::snk_h_step(snakehead::str& out)
             i = std::get<8>(values_1);
             j = std::get<9>(values_1);
             // L27: yield a + b + s(f + j)
-            s_1 = ::snk::unpack_wide_loops::s(f + j);  SNK_LEAVE_CHECK(27);
-            out = snakehead::format(a, b, s_1);  SNK_KEEP(out);
+            s_1 = unpack_wide_loops::s(f + j);  SNK_LEAVE_CHECK(27);
+            out = py::format(a, b, s_1);  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(27);
@@ -89,138 +85,108 @@ bool gen::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(snakehead::str& out)
+bool gen::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L17: def t(i: int) -> T10:
-SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-        snakehead::Int> t(snakehead::Int i)
+SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i)
 {
-    SNK_DEF("t", 17,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>);  SNK_ROOTS(i, (snakehead::str) tmp_1, (snakehead::str) value_1);
+    SNK_DEF("t", 17, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>);
+    SNK_ROOTS(i, (str) tmp_1, (str) value_1);
 
     // L18: return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
-    snakehead::str tmp_1 = snakehead::to_str(i);  SNK_KEEP(tmp_1, i); SNK_CHECK_GC(18);
-    snakehead::str value_1 = snakehead::str("b") * i;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str tmp_1 = py::to_str(i);  SNK_KEEP(tmp_1, i); SNK_CHECK_GC(18);
+    str value_1 = str("b") * i;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
     return {tmp_1, value_1, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4};
 }
 
 // L21: def s(x: int) -> str:
-SNK_SMALL snakehead::str s(snakehead::Int x)
+SNK_SMALL str s(Int x)
 {
-    SNK_DEF("s", 21, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("s", 21, str);  SNK_ROOTS((str) value_1);
 
     // L22: return "<" + str(x) + ">"
-    snakehead::str value_1 = snakehead::format("<", x, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("<", x, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(22);
     return value_1;
 }
 
 // L30: def with_ctx(d: dict[str, T10]) -> list[str]:
-snakehead::list<snakehead::str> with_ctx(
-        snakehead::dict<snakehead::str,
-        std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> d)
+list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> d)
 {
-    SNK_DEF("with_ctx", 30, snakehead::list<snakehead::str>);
+    SNK_DEF("with_ctx", 30, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-    snakehead::str k;
-            SNK_ROOTS(d, out_, k, (snakehead::shadow::ErasedWide) snk_held_3,
+    list<str> out_;
+    str k;
+            SNK_ROOTS(d, out_, k, (py::shadow::ErasedWide) held,
                     (
-                    std::pair<snakehead::str,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>>) snk_h_item32_8,
+                    std::pair<str,
+                    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) item32_8,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) v, (str) tmp_1,
+                    (str) s_1, (py::shadow::ErasedWide) held_2,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) v, (snakehead::str) tmp_1, (snakehead::str) s_1,
-                    (snakehead::shadow::ErasedWide) snk_held_4,
-                    (
-                    std::pair<snakehead::str,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>>) snk_held_2,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_held_1, (snakehead::str) s_2);
+                    std::pair<str,
+                    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) held_3,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_4,
+                    (str) s_2);
     {
-        auto&& snk_held_3 = d.items();  SNK_KEEP(snk_held_3); SNK_GC();
-        for (
-                std::pair<snakehead::str,
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int>> snk_h_item32_8 : snk_held_3) {
-                    SNK_KEEP(snk_h_item32_8); SNK_GC_POLL(32);
+        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> item32_8
+                : held) {  SNK_KEEP(item32_8); SNK_GC_POLL(32);
             // L32: for k, v in d.items():
-            std::pair<snakehead::str,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>> values_1 = snk_h_item32_8;
+            std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> values_1 =
+                    item32_8;
             k = values_1.first;  SNK_KEEP(k);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> v = values_1.second;  SNK_KEEP(v);
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> v = values_1.second;
+                    SNK_KEEP(v);
             // L33: out.append(k + v[1] + s(v[9]))
-            snakehead::str tmp_1 = std::get<1>(v);  SNK_KEEP(tmp_1, v);
-            snakehead::str s_1 = ::snk::unpack_wide_loops::s(std::get<9>(v));
+            str tmp_1 = std::get<1>(v);  SNK_KEEP(tmp_1, v);
+            str s_1 = unpack_wide_loops::s(std::get<9>(v));
                     SNK_KEEP(s_1, v); SNK_DROP(v); SNK_CHECK(33);
-            out_.append(snakehead::format(k, tmp_1, s_1));
-                    SNK_KEEP(k, s_1, tmp_1); SNK_DROP(s_1, tmp_1);
+            out_.append(py::format(k, tmp_1, s_1));  SNK_KEEP(k, s_1, tmp_1); SNK_DROP(s_1, tmp_1);
         }
     }
             SNK_CHECK(32);
     {
-        auto&& snk_held_4 = d.items();  SNK_KEEP(snk_held_4); SNK_GC();
-        for (
-                std::pair<snakehead::str,
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int>> snk_held_2 : snk_held_4) {  SNK_KEEP(snk_held_2); SNK_GC();
-            auto& [snk_h_unpacked34_8_0, snk_h_unpacked34_11_1] = snk_held_2;  SNK_POLL(34);
-            k = snk_h_unpacked34_8_0;  SNK_KEEP(k);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> snk_held_1 = snk_h_unpacked34_11_1;  SNK_KEEP(snk_held_1);
-            auto& [a, b, c, dd, e, f, g, h, i, j] = snk_held_1;
+        auto&& held_2 = d.items();  SNK_KEEP(held_2); SNK_GC();
+        for (std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> held_3
+                : held_2) {  SNK_KEEP(held_3); SNK_GC();
+            auto& [unpacked34, unpacked34_2] = held_3;  SNK_POLL(34);
+            k = unpacked34;  SNK_KEEP(k);
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_4 = unpacked34_2;
+                    SNK_KEEP(held_4);
+            auto& [a, b, c, dd, e, f, g, h, i, j] = held_4;
             // L35: out.append(k + a + s(j))
-            snakehead::str s_2 = ::snk::unpack_wide_loops::s(j);  SNK_KEEP(s_2); SNK_CHECK(35);
-            out_.append(snakehead::format(k, a, s_2));  SNK_KEEP(k, s_2); SNK_DROP(s_2);
+            str s_2 = unpack_wide_loops::s(j);  SNK_KEEP(s_2); SNK_CHECK(35);
+            out_.append(py::format(k, a, s_2));  SNK_KEEP(k, s_2); SNK_DROP(s_2);
         }
     }
             SNK_CHECK(34);
     return out_;
 }
 
-snakehead::Int lambda_closure_0::operator()(
-        std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> q)
+Int lambda_closure_0::operator()(std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> q)
 {
-    SNK_DEF("<lambda>", 60, snakehead::Int);
+    SNK_DEF("<lambda>", 60, Int);
 
     return -std::get<5>(q);
 }
@@ -230,525 +196,386 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>> snk_h_comp_39_5;
-            SNK_ROOTS(snk_h_comp_39_5, (snakehead::shadow::ErasedWide) snk_held_9,
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) item40_4,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_1,
+                    (list<str>) comp_2, (py::shadow::ErasedWide) held_2,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_3,
+                    (str) s_2, (dict<str, str>) comp_3, (py::shadow::ErasedWide) held_4,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_5,
+                    (str) s_3, (py::shadow::ErasedWide) held_6,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) counted44_41,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_item40_4,
+                    std::pair<Int,
+                    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) held_7,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_2,
+                    (Int) n_1,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) values_1, (snakehead::list<snakehead::str>) snk_h_comp_42_6,
-                    (snakehead::shadow::ErasedWide) snk_held_10,
+                    std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
+                    str>) item46_4,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_held_5, (snakehead::str) s_2,
-                    (snakehead::dict<snakehead::str, snakehead::str>) snk_h_comp_43_6,
-                    (snakehead::shadow::ErasedWide) snk_held_11,
+                    Iterator<std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
+                    str>>*) generator_1,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_held_6, (snakehead::str) s_3,
-                    (snakehead::shadow::ErasedWide) snk_held_12,
+                    std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
+                    str>) held_8,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_3,
+                    (list<str>) comp_4, (str) elt, (unpack_wide_loops::gen*) gen_1,
                     (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_counted44_41,
-                    (
-                    std::pair<snakehead::Int,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>>) snk_held_7,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) values_2, (snakehead::Int) n_1,
-                    (
-                    std::pair<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int, snakehead::Int>, snakehead::str>) snk_h_item46_4,
-                    (
-                    snakehead::Iterator<std::pair<std::tuple<snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
-                    snakehead::Int, snakehead::Int, snakehead::Int>, snakehead::str>>*) generator_1,
-                    (
-                    std::pair<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int, snakehead::Int>, snakehead::str>) snk_held_8,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) values_3, (snakehead::list<snakehead::str>) snk_h_comp_48_11,
-                    (snakehead::str) snk_h_elt_48_11, (::snk::unpack_wide_loops::gen*) gen_1,
-                    (
-                    snakehead::dict<snakehead::str,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>>) snk_h_comp_48_30, (snakehead::str) snk_u,
-                    (snakehead::shadow::ErasedWide) snk_held_13, (Row*) snk_h_item50_4,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str>) values_4, (snakehead::str) p_1,
-                    (snakehead::str) s_6, (snakehead::shadow::ErasedWide) snk_held_14,
-                    (Row*) snk_h_counted52_14, (snakehead::Int) m_1, (Row*) row_1,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str>) snk_h_item54_4,
-                    (
-                    snakehead::Iterator<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str>>*) generator_2,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str>) values_6, (snakehead::str) x1_1, (snakehead::str) x5_1,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) values_7,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) values_8, (snakehead::str) s_10,
-                    (
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) tmp_1, (snakehead::str) snk_u_1,
-                    (
-                    snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int, snakehead::Int>>) tmp_2);
+                    dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) comp_5,
+                    (str) snk_u, (py::shadow::ErasedWide) held_9, (Row*) item50_4,
+                    (std::tuple<str, str, str, str, str, str>) values_4, (str) p_1, (str) s_6,
+                    (py::shadow::ErasedWide) held_10, (Row*) counted52_14, (Int) m_1, (Row*) row_1,
+                    (std::tuple<str, str, str, str, str>) item54_4,
+                    (Iterator<std::tuple<str, str, str, str, str>>*) generator_2,
+                    (std::tuple<str, str, str, str, str>) values_6, (str) x1_1, (str) x5_1,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_7,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_8,
+                    (str) s_10,
+                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) tmp_1,
+                    (str) snk_u_1,
+                    (list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) tmp_2);
 
-    for (std::int64_t snk_h_v_i_39_5 = 0; snk_h_v_i_39_5 < 4; ) {  SNK_GC_POLL(39);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(39);
 
-        const std::int64_t snk_h_v_i_39_5_end_1 = snakehead::range_block_end(snk_h_v_i_39_5, 4, 1);
-        for (; snk_h_v_i_39_5 < snk_h_v_i_39_5_end_1; snk_h_v_i_39_5++) {  SNK_GC();
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
 
             // L39: [t(i) for i in range(4)]
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> t_1 = ::snk::unpack_wide_loops::t(
-                    snakehead::small(snk_h_v_i_39_5));  SNK_CHECK(39);
-            snk_h_comp_39_5.append(t_1);
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_1 =
+                    unpack_wide_loops::t(py::small(i));  SNK_CHECK(39);
+            comp.append(t_1);
         }
     }
 
-    ::snk::unpack_wide_loops::xs =
-            snakehead::stored_global<snakehead::list<std::tuple<snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int>>>(snk_h_comp_39_5);
-            SNK_DROP(snk_h_comp_39_5);
+    unpack_wide_loops::xs =
+            py::stored_global<list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>>(
+            comp);  SNK_DROP(comp);
     {
-        auto&& snk_held_9 = ::snk::unpack_wide_loops::xs;  SNK_KEEP(snk_held_9);
-        for (
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int> snk_h_item40_4 : snk_held_9) {
-                    SNK_KEEP(snk_h_item40_4); SNK_GC_POLL(40);
+        auto&& held = unpack_wide_loops::xs;  SNK_KEEP(held);
+        for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> item40_4 : held) {
+                    SNK_KEEP(item40_4); SNK_GC_POLL(40);
             // L40: for a, b, c, d, e, f, g, h, i, j in xs:
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> values_1 = snk_h_item40_4;  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::a = snakehead::stored_global<snakehead::str>(
-                    std::get<0>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::b = snakehead::stored_global<snakehead::str>(
-                    std::get<1>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::c = snakehead::stored_global<snakehead::str>(
-                    std::get<2>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::d = snakehead::stored_global<snakehead::str>(
-                    std::get<3>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::e = snakehead::stored_global<snakehead::str>(
-                    std::get<4>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::f = snakehead::stored_global<snakehead::Int>(
-                    std::get<5>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::g = snakehead::stored_global<snakehead::Int>(
-                    std::get<6>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::h = snakehead::stored_global<snakehead::Int>(
-                    std::get<7>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::i = snakehead::stored_global<snakehead::Int>(
-                    std::get<8>(values_1));  SNK_KEEP(values_1);
-            ::snk::unpack_wide_loops::j = snakehead::stored_global<snakehead::Int>(
-                    std::get<9>(values_1));  SNK_KEEP(values_1); SNK_DROP(values_1);
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_1 = item40_4;
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::b = py::stored_global<str>(std::get<1>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::c = py::stored_global<str>(std::get<2>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::d = py::stored_global<str>(std::get<3>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::e = py::stored_global<str>(std::get<4>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::f = py::stored_global<Int>(std::get<5>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::g = py::stored_global<Int>(std::get<6>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::h = py::stored_global<Int>(std::get<7>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::i = py::stored_global<Int>(std::get<8>(values_1));
+                    SNK_KEEP(values_1);
+            unpack_wide_loops::j = py::stored_global<Int>(std::get<9>(values_1));
+                    SNK_KEEP(values_1); SNK_DROP(values_1);
             // L41: print(a, b, c, d, e, s(f), g, h, i, j)
-            snakehead::str s_1 = ::snk::unpack_wide_loops::s(::snk::unpack_wide_loops::f);
+            str s_1 = unpack_wide_loops::s(unpack_wide_loops::f);  SNK_CHECK(41);
+            py::print(unpack_wide_loops::a, unpack_wide_loops::b, unpack_wide_loops::c,
+                    unpack_wide_loops::d, unpack_wide_loops::e, s_1, unpack_wide_loops::g,
+                    unpack_wide_loops::h, unpack_wide_loops::i, unpack_wide_loops::j);
                     SNK_CHECK(41);
-            snakehead::print(::snk::unpack_wide_loops::a, ::snk::unpack_wide_loops::b,
-                    ::snk::unpack_wide_loops::c, ::snk::unpack_wide_loops::d,
-                    ::snk::unpack_wide_loops::e, s_1, ::snk::unpack_wide_loops::g,
-                    ::snk::unpack_wide_loops::h, ::snk::unpack_wide_loops::i,
-                    ::snk::unpack_wide_loops::j);  SNK_CHECK(41);
         }
     }
     // L42: print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-    snakehead::list<snakehead::str> snk_h_comp_42_6;  SNK_KEEP(snk_h_comp_42_6);
+    list<str> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_10 = ::snk::unpack_wide_loops::xs;  SNK_KEEP(snk_held_10);
-        for (
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int> snk_held_5 : snk_held_10) {  SNK_KEEP(snk_held_5); SNK_GC();
-            auto& [snk_h_v_a_42_6, snk_h_v_b_42_6, snk_h_v_c_42_6, snk_h_v_d_42_6, snk_h_v_e_42_6,
-                    snk_h_v_f_42_6, snk_h_v_g_42_6, snk_h_v_h_42_6, snk_h_v_i_42_6,
-                    snk_h_v_j_42_6] = snk_held_5;  SNK_POLL(42);
+        auto&& held_2 = unpack_wide_loops::xs;  SNK_KEEP(held_2);
+        for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_3 : held_2) {
+                    SNK_KEEP(held_3); SNK_GC();
+            auto& [a, b, c, d, e, f, g, h, i_2, j] = held_3;  SNK_POLL(42);
             // L42: [a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-            snakehead::str s_2 = ::snk::unpack_wide_loops::s(snk_h_v_j_42_6);
-                    SNK_KEEP(s_2); SNK_CHECK(42);
-            snk_h_comp_42_6.append(snakehead::format(snk_h_v_a_42_6, s_2, snk_h_v_b_42_6));
-                    SNK_KEEP(s_2); SNK_DROP(s_2);
+            str s_2 = unpack_wide_loops::s(j);  SNK_KEEP(s_2); SNK_CHECK(42);
+            comp_2.append(py::format(a, s_2, b));  SNK_KEEP(s_2); SNK_DROP(s_2);
         }
     }
-    snakehead::print(snk_h_comp_42_6);
-            SNK_KEEP(snk_h_comp_42_6); SNK_DROP(snk_h_comp_42_6); SNK_CHECK_GC(42);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(42);
     // L43: print({a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
-    snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_43_6;  SNK_KEEP(snk_h_comp_43_6);
+    dict<str, str> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& snk_held_11 = ::snk::unpack_wide_loops::xs;  SNK_KEEP(snk_held_11);
-        for (
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int> snk_held_6 : snk_held_11) {  SNK_KEEP(snk_held_6); SNK_GC();
-            auto& [snk_h_v_a_43_6, snk_h_v_b_43_6, snk_h_v_c_43_6, snk_h_v_d_43_6, snk_h_v_e_43_6,
-                    snk_h_v_f_43_6, snk_h_v_g_43_6, snk_h_v_h_43_6, snk_h_v_i_43_6,
-                    snk_h_v_j_43_6] = snk_held_6;  SNK_POLL(43);
+        auto&& held_4 = unpack_wide_loops::xs;  SNK_KEEP(held_4);
+        for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_5 : held_4) {
+                    SNK_KEEP(held_5); SNK_GC();
+            auto& [a_2, b_2, c_2, d_2, e_2, f_2, g_2, h_2, i_3, j_2] = held_5;  SNK_POLL(43);
             // L43: {a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
-            snakehead::str s_3 = ::snk::unpack_wide_loops::s(snk_h_v_j_43_6);
-                    SNK_KEEP(s_3); SNK_CHECK(43);
-            snk_h_comp_43_6.set(snk_h_v_a_43_6, s_3 + snk_h_v_b_43_6);  SNK_DROP(s_3);
+            str s_3 = unpack_wide_loops::s(j_2);  SNK_KEEP(s_3); SNK_CHECK(43);
+            comp_3.set(a_2, s_3 + b_2);  SNK_DROP(s_3);
         }
     }
-    snakehead::print(snk_h_comp_43_6);
-            SNK_KEEP(snk_h_comp_43_6); SNK_DROP(snk_h_comp_43_6); SNK_CHECK_GC(43);
-    std::int64_t snk_h_count44_41 = 0;
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(43);
+    std::int64_t count44_41 = 0;
     {
-        auto&& snk_held_12 = ::snk::unpack_wide_loops::xs;  SNK_KEEP(snk_held_12);
-        for (
-                std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int> snk_h_counted44_41 : snk_held_12) {
-                    SNK_KEEP(snk_h_counted44_41); SNK_GC_POLL(44);
-            std::pair<snakehead::Int,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>> snk_held_7 =
-                    std::pair<snakehead::Int,
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>>{snk_h_count44_41, snk_h_counted44_41};  SNK_KEEP(snk_held_7);
-            auto& [snk_h_unpacked44_4_0, snk_h_unpacked44_7_1] = snk_held_7;
-            ::snk::unpack_wide_loops::n = snakehead::stored_global<snakehead::Int>(
-                    snk_h_unpacked44_4_0);
-            ::snk::unpack_wide_loops::snk_h_set_n = true;
+        auto&& held_6 = unpack_wide_loops::xs;  SNK_KEEP(held_6);
+        for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> counted44_41 : held_6) {
+                    SNK_KEEP(counted44_41); SNK_GC_POLL(44);
+            std::pair<Int, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> held_7 =
+                    std::pair<Int, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>{
+                    count44_41, counted44_41};  SNK_KEEP(held_7);
+            auto& [unpacked44, unpacked44_2] = held_7;
+            unpack_wide_loops::n = py::stored_global<Int>(unpacked44);
+            unpack_wide_loops::snk_h_set_n = true;
             // L44: for n, (a, b, c, d, e, f, g, h, i, j) in enumerate(xs):
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> values_2 = snk_h_unpacked44_7_1;  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::a = snakehead::stored_global<snakehead::str>(
-                    std::get<0>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::b = snakehead::stored_global<snakehead::str>(
-                    std::get<1>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::c = snakehead::stored_global<snakehead::str>(
-                    std::get<2>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::d = snakehead::stored_global<snakehead::str>(
-                    std::get<3>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::e = snakehead::stored_global<snakehead::str>(
-                    std::get<4>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::f = snakehead::stored_global<snakehead::Int>(
-                    std::get<5>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::g = snakehead::stored_global<snakehead::Int>(
-                    std::get<6>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::h = snakehead::stored_global<snakehead::Int>(
-                    std::get<7>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::i = snakehead::stored_global<snakehead::Int>(
-                    std::get<8>(values_2));  SNK_KEEP(values_2);
-            ::snk::unpack_wide_loops::j = snakehead::stored_global<snakehead::Int>(
-                    std::get<9>(values_2));  SNK_KEEP(values_2); SNK_DROP(values_2);
-            snk_h_count44_41 += 1;
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_2 = unpacked44_2;
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::b = py::stored_global<str>(std::get<1>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::c = py::stored_global<str>(std::get<2>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::d = py::stored_global<str>(std::get<3>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::e = py::stored_global<str>(std::get<4>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::f = py::stored_global<Int>(std::get<5>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::g = py::stored_global<Int>(std::get<6>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::h = py::stored_global<Int>(std::get<7>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::i = py::stored_global<Int>(std::get<8>(values_2));
+                    SNK_KEEP(values_2);
+            unpack_wide_loops::j = py::stored_global<Int>(std::get<9>(values_2));
+                    SNK_KEEP(values_2); SNK_DROP(values_2);
+            count44_41 += 1;
             // L45: print(n, a, s(j))
-            snakehead::Int n_1 = ::snk::unpack_wide_loops::n;  SNK_KEEP(n_1);
-            snakehead::str s_4 = ::snk::unpack_wide_loops::s(::snk::unpack_wide_loops::j);
-                    SNK_CHECK(45);
-            snakehead::print(n_1, ::snk::unpack_wide_loops::a, s_4);  SNK_KEEP(n_1); SNK_CHECK(45);
+            Int n_1 = unpack_wide_loops::n;  SNK_KEEP(n_1);
+            str s_4 = unpack_wide_loops::s(unpack_wide_loops::j);  SNK_CHECK(45);
+            py::print(n_1, unpack_wide_loops::a, s_4);  SNK_KEEP(n_1); SNK_CHECK(45);
         }
     }
-    std::pair<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>, snakehead::str> snk_h_item46_4;  SNK_KEEP(snk_h_item46_4);
+    std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str> item46_4;
+            SNK_KEEP(item46_4);
     // L46: for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
     //          print(a, s(j), y)
-    snakehead::Iterator<std::pair<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int>,
-            snakehead::str>>* generator_1 =
-            snakehead::zip_iter(snakehead::iter_list(::snk::unpack_wide_loops::xs),
-            snakehead::iter_list(snakehead::str("wxyz").chars()));  SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(snk_h_item46_4)) {  SNK_KEEP(snk_h_item46_4); SNK_GC_POLL(46);
-        std::pair<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int>, snakehead::str> snk_held_8 = snk_h_item46_4;  SNK_KEEP(snk_held_8);
-        auto& [snk_h_unpacked46_4_0, snk_h_unpacked46_36_1] = snk_held_8;
+    Iterator<std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
+            str>>* generator_1 = py::zip_iter(py::iter_list(unpack_wide_loops::xs),
+            py::iter_list(str("wxyz").chars()));  SNK_KEEP(generator_1); SNK_GC();
+    while (generator_1->next(item46_4)) {  SNK_KEEP(item46_4); SNK_GC_POLL(46);
+        std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str> held_8 =
+                item46_4;  SNK_KEEP(held_8);
+        auto& [unpacked46, unpacked46_2] = held_8;
         // L46: for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
-        std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                snakehead::Int> values_3 = snk_h_unpacked46_4_0;  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::a = snakehead::stored_global<snakehead::str>(
-                std::get<0>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::b = snakehead::stored_global<snakehead::str>(
-                std::get<1>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::c = snakehead::stored_global<snakehead::str>(
-                std::get<2>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::d = snakehead::stored_global<snakehead::str>(
-                std::get<3>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::e = snakehead::stored_global<snakehead::str>(
-                std::get<4>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::f = snakehead::stored_global<snakehead::Int>(
-                std::get<5>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::g = snakehead::stored_global<snakehead::Int>(
-                std::get<6>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::h = snakehead::stored_global<snakehead::Int>(
-                std::get<7>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::i = snakehead::stored_global<snakehead::Int>(
-                std::get<8>(values_3));  SNK_KEEP(values_3);
-        ::snk::unpack_wide_loops::j = snakehead::stored_global<snakehead::Int>(
-                std::get<9>(values_3));  SNK_KEEP(values_3); SNK_DROP(values_3);
-        ::snk::unpack_wide_loops::y = snakehead::stored_global<snakehead::str>(
-                snk_h_unpacked46_36_1);
-        ::snk::unpack_wide_loops::snk_h_set_y = true;
+        std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_3 = unpacked46;
+                SNK_KEEP(values_3);
+        unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::b = py::stored_global<str>(std::get<1>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::c = py::stored_global<str>(std::get<2>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::d = py::stored_global<str>(std::get<3>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::e = py::stored_global<str>(std::get<4>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::f = py::stored_global<Int>(std::get<5>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::g = py::stored_global<Int>(std::get<6>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::h = py::stored_global<Int>(std::get<7>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::i = py::stored_global<Int>(std::get<8>(values_3));  SNK_KEEP(values_3);
+        unpack_wide_loops::j = py::stored_global<Int>(std::get<9>(values_3));
+                SNK_KEEP(values_3); SNK_DROP(values_3);
+        unpack_wide_loops::y = py::stored_global<str>(unpacked46_2);
+        unpack_wide_loops::snk_h_set_y = true;
         // L47: print(a, s(j), y)
-        snakehead::str s_5 = ::snk::unpack_wide_loops::s(::snk::unpack_wide_loops::j);
-                SNK_CHECK(47);
-        snakehead::str y_1 = ::snk::unpack_wide_loops::y;
-        snakehead::print(::snk::unpack_wide_loops::a, s_5, y_1);  SNK_CHECK(47);
+        str s_5 = unpack_wide_loops::s(unpack_wide_loops::j);  SNK_CHECK(47);
+        str y_1 = unpack_wide_loops::y;
+        py::print(unpack_wide_loops::a, s_5, y_1);  SNK_CHECK(47);
     }
-            SNK_KEEP(snk_h_item46_4); SNK_DROP(generator_1, snk_h_item46_4); SNK_CHECK(46);
+            SNK_KEEP(item46_4); SNK_DROP(generator_1, item46_4); SNK_CHECK(46);
     // L48: print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
-    snakehead::list<snakehead::str> snk_h_comp_48_11;  SNK_KEEP(snk_h_comp_48_11);
-    snakehead::str snk_h_elt_48_11;  SNK_KEEP(snk_h_elt_48_11);
-    ::snk::unpack_wide_loops::gen* gen_1 =
-            snakehead::make<::snk::unpack_wide_loops::gen>(::snk::unpack_wide_loops::xs);
+    list<str> comp_4;  SNK_KEEP(comp_4);
+    str elt;  SNK_KEEP(elt);
+    unpack_wide_loops::gen* gen_1 = py::make<unpack_wide_loops::gen>(unpack_wide_loops::xs);
             SNK_KEEP(gen_1);
-    while (gen_1->snk_h_next(snk_h_elt_48_11)) {  SNK_KEEP(snk_h_elt_48_11); SNK_GC_POLL(48);
-        snk_h_comp_48_11.append(snk_h_elt_48_11);
+    while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(48);
+        comp_4.append(elt);
     }
-            SNK_KEEP(snk_h_elt_48_11); SNK_DROP(gen_1, snk_h_elt_48_11); SNK_CHECK(48);
-    snakehead::dict<snakehead::str,
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>> snk_h_comp_48_30;  SNK_KEEP(snk_h_comp_48_30);
-    for (std::int64_t snk_h_v_i_48_30 = 0; snk_h_v_i_48_30 < 3; ) {  SNK_GC_POLL(48);
-        const std::int64_t snk_h_v_i_48_30_end_1 =
-                snakehead::range_block_end(snk_h_v_i_48_30, 3, 1);
-        for (; snk_h_v_i_48_30 < snk_h_v_i_48_30_end_1; snk_h_v_i_48_30++) {  SNK_GC();
+            SNK_KEEP(elt); SNK_DROP(gen_1, elt); SNK_CHECK(48);
+    dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp_5;
+            SNK_KEEP(comp_5);
+    for (std::int64_t i_4 = 0; i_4 < 3; ) {  SNK_GC_POLL(48);
+        const std::int64_t i_end_1_2 = py::range_block_end(i_4, 3, 1);
+        for (; i_4 < i_end_1_2; i_4++) {  SNK_GC();
             // L48: {str(i): t(i) for i in range(3)}))
-            snakehead::str snk_u = snakehead::to_str(snakehead::Int(snk_h_v_i_48_30));
-                    SNK_KEEP(snk_u);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int> t_2 = ::snk::unpack_wide_loops::t(
-                    snakehead::small(snk_h_v_i_48_30));  SNK_CHECK(48);
-            snk_h_comp_48_30.set(snk_u, t_2);  SNK_DROP(snk_u);
+            str snk_u = py::to_str(Int(i_4));  SNK_KEEP(snk_u);
+            std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_2 =
+                    unpack_wide_loops::t(py::small(i_4));  SNK_CHECK(48);
+            comp_5.set(snk_u, t_2);  SNK_DROP(snk_u);
         }
     }
-    snakehead::list<snakehead::str> with_ctx_1 =
-            ::snk::unpack_wide_loops::with_ctx(snk_h_comp_48_30);
-            SNK_DROP(snk_h_comp_48_30); SNK_CHECK(48);
-    snakehead::print(snk_h_comp_48_11, with_ctx_1);
-            SNK_KEEP(snk_h_comp_48_11); SNK_DROP(snk_h_comp_48_11); SNK_CHECK_GC(48);
-    ::snk::unpack_wide_loops::rows =
-            snakehead::stored_global<snakehead::list<Row*>>(
-            snakehead::list<Row*>{snakehead::init_rooted(snakehead::make<Row>(), "a", "b", "c", "d",
-            "e", "f"), snakehead::init_rooted(snakehead::make<Row>(), "1", "2", "3", "4", "5",
-            "6")});  SNK_GC();
+    list<str> with_ctx_1 = unpack_wide_loops::with_ctx(comp_5);  SNK_DROP(comp_5); SNK_CHECK(48);
+    py::print(comp_4, with_ctx_1);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(48);
+    unpack_wide_loops::rows = py::stored_global<list<Row*>>(
+            list<Row*>{py::init_rooted(py::make<Row>(), "a", "b", "c", "d", "e", "f"),
+            py::init_rooted(py::make<Row>(), "1", "2", "3", "4", "5", "6")});  SNK_GC();
     {
-        auto&& snk_held_13 = ::snk::unpack_wide_loops::rows;  SNK_KEEP(snk_held_13);
-        for (Row* snk_h_item50_4 : snk_held_13) {  SNK_KEEP(snk_h_item50_4); SNK_GC_POLL(50);
+        auto&& held_9 = unpack_wide_loops::rows;  SNK_KEEP(held_9);
+        for (Row* item50_4 : held_9) {  SNK_KEEP(item50_4); SNK_GC_POLL(50);
             // L50: for p, q, r, u, v, w in rows:
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                    snakehead::str, snakehead::str> values_4 = as_tuple_(snk_h_item50_4);
-                    SNK_KEEP(values_4, snk_h_item50_4);
-            ::snk::unpack_wide_loops::p = snakehead::stored_global<snakehead::str>(
-                    std::get<0>(values_4));  SNK_KEEP(values_4);
-            ::snk::unpack_wide_loops::q = snakehead::stored_global<snakehead::str>(
-                    std::get<1>(values_4));  SNK_KEEP(values_4);
-            ::snk::unpack_wide_loops::r = snakehead::stored_global<snakehead::str>(
-                    std::get<2>(values_4));  SNK_KEEP(values_4);
-            ::snk::unpack_wide_loops::u = snakehead::stored_global<snakehead::str>(
-                    std::get<3>(values_4));  SNK_KEEP(values_4);
-            ::snk::unpack_wide_loops::v = snakehead::stored_global<snakehead::str>(
-                    std::get<4>(values_4));  SNK_KEEP(values_4);
-            ::snk::unpack_wide_loops::w = snakehead::stored_global<snakehead::str>(
-                    std::get<5>(values_4));  SNK_KEEP(values_4); SNK_DROP(values_4);
-            ::snk::unpack_wide_loops::snk_h_set_p = true;
-            ::snk::unpack_wide_loops::snk_h_set_q = true;
-            ::snk::unpack_wide_loops::snk_h_set_r = true;
-            ::snk::unpack_wide_loops::snk_h_set_u = true;
-            ::snk::unpack_wide_loops::snk_h_set_v = true;
-            ::snk::unpack_wide_loops::snk_h_set_w = true;
+            std::tuple<str, str, str, str, str, str> values_4 = as_tuple_(item50_4);
+                    SNK_KEEP(values_4, item50_4);
+            unpack_wide_loops::p = py::stored_global<str>(std::get<0>(values_4));
+                    SNK_KEEP(values_4);
+            unpack_wide_loops::q = py::stored_global<str>(std::get<1>(values_4));
+                    SNK_KEEP(values_4);
+            unpack_wide_loops::r = py::stored_global<str>(std::get<2>(values_4));
+                    SNK_KEEP(values_4);
+            unpack_wide_loops::u = py::stored_global<str>(std::get<3>(values_4));
+                    SNK_KEEP(values_4);
+            unpack_wide_loops::v = py::stored_global<str>(std::get<4>(values_4));
+                    SNK_KEEP(values_4);
+            unpack_wide_loops::w = py::stored_global<str>(std::get<5>(values_4));
+                    SNK_KEEP(values_4); SNK_DROP(values_4);
+            unpack_wide_loops::snk_h_set_p = true;
+            unpack_wide_loops::snk_h_set_q = true;
+            unpack_wide_loops::snk_h_set_r = true;
+            unpack_wide_loops::snk_h_set_u = true;
+            unpack_wide_loops::snk_h_set_v = true;
+            unpack_wide_loops::snk_h_set_w = true;
             // L51: print(p + s(1), w)
-            snakehead::str p_1 = ::snk::unpack_wide_loops::p;  SNK_KEEP(p_1);
-            snakehead::str s_6 = ::snk::unpack_wide_loops::s(1);  SNK_KEEP(s_6); SNK_CHECK(51);
-            snakehead::str w_1 = ::snk::unpack_wide_loops::w;
-            snakehead::print(p_1 + s_6, w_1);  SNK_DROP(p_1, s_6); SNK_CHECK(51);
+            str p_1 = unpack_wide_loops::p;  SNK_KEEP(p_1);
+            str s_6 = unpack_wide_loops::s(1);  SNK_KEEP(s_6); SNK_CHECK(51);
+            str w_1 = unpack_wide_loops::w;
+            py::print(p_1 + s_6, w_1);  SNK_DROP(p_1, s_6); SNK_CHECK(51);
         }
     }
-    std::int64_t snk_h_count52_14 = 0;
+    std::int64_t count52_14 = 0;
     {
-        auto&& snk_held_14 = ::snk::unpack_wide_loops::rows;  SNK_KEEP(snk_held_14);
-        for (Row* snk_h_counted52_14 : snk_held_14) {
-                    SNK_KEEP(snk_h_counted52_14); SNK_GC_POLL(52);
+        auto&& held_10 = unpack_wide_loops::rows;  SNK_KEEP(held_10);
+        for (Row* counted52_14 : held_10) {  SNK_KEEP(counted52_14); SNK_GC_POLL(52);
             // L52: for m, row in enumerate(rows):
-            std::pair<snakehead::Int, Row*> values_5 =
-                    std::pair<snakehead::Int, Row*>{snk_h_count52_14, snk_h_counted52_14};
-            ::snk::unpack_wide_loops::m = snakehead::stored_global<snakehead::Int>(values_5.first);
-            ::snk::unpack_wide_loops::row = snakehead::stored_global<Row*>(values_5.second);
-            ::snk::unpack_wide_loops::snk_h_set_m = true;
-            ::snk::unpack_wide_loops::snk_h_set_row = true;
-            snk_h_count52_14 += 1;
+            std::pair<Int, Row*> values_5 = std::pair<Int, Row*>{count52_14, counted52_14};
+            unpack_wide_loops::m = py::stored_global<Int>(values_5.first);
+            unpack_wide_loops::row = py::stored_global<Row*>(values_5.second);
+            unpack_wide_loops::snk_h_set_m = true;
+            unpack_wide_loops::snk_h_set_row = true;
+            count52_14 += 1;
             // L53: print(m, row, s(2))
-            snakehead::Int m_1 = ::snk::unpack_wide_loops::m;  SNK_KEEP(m_1);
-            Row* row_1 = ::snk::unpack_wide_loops::row;  SNK_KEEP(row_1);
-            snakehead::str s_7 = ::snk::unpack_wide_loops::s(2);  SNK_CHECK(53);
-            snakehead::print(m_1, row_1, s_7);
-                    SNK_KEEP(m_1, row_1); SNK_DROP(row_1); SNK_CHECK(53);
+            Int m_1 = unpack_wide_loops::m;  SNK_KEEP(m_1);
+            Row* row_1 = unpack_wide_loops::row;  SNK_KEEP(row_1);
+            str s_7 = unpack_wide_loops::s(2);  SNK_CHECK(53);
+            py::print(m_1, row_1, s_7);  SNK_KEEP(m_1, row_1); SNK_DROP(row_1); SNK_CHECK(53);
         }
     }
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str> snk_h_item54_4;  SNK_KEEP(snk_h_item54_4);
+    std::tuple<str, str, str, str, str> item54_4;  SNK_KEEP(item54_4);
     // L54: for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
     //          print(x1 + x5, s(3))
-    snakehead::Iterator<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>>* generator_2 =
-            snakehead::zip_iter(snakehead::iter_list(snakehead::str("ab").chars()),
-            snakehead::iter_list(snakehead::str("cd").chars()),
-            snakehead::iter_list(snakehead::str("ef").chars()),
-            snakehead::iter_list(snakehead::str("gh").chars()),
-            snakehead::iter_list(snakehead::str("ij").chars()));  SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(snk_h_item54_4)) {  SNK_KEEP(snk_h_item54_4); SNK_GC_POLL(54);
+    Iterator<std::tuple<str, str, str, str, str>>* generator_2 =
+            py::zip_iter(py::iter_list(str("ab").chars()), py::iter_list(str("cd").chars()),
+            py::iter_list(str("ef").chars()), py::iter_list(str("gh").chars()),
+            py::iter_list(str("ij").chars()));  SNK_KEEP(generator_2); SNK_GC();
+    while (generator_2->next(item54_4)) {  SNK_KEEP(item54_4); SNK_GC_POLL(54);
         // L54: for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
-        std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-                snakehead::str> values_6 = snk_h_item54_4;  SNK_KEEP(values_6);
-        ::snk::unpack_wide_loops::x1 = snakehead::stored_global<snakehead::str>(
-                std::get<0>(values_6));  SNK_KEEP(values_6);
-        ::snk::unpack_wide_loops::x2 = snakehead::stored_global<snakehead::str>(
-                std::get<1>(values_6));  SNK_KEEP(values_6);
-        ::snk::unpack_wide_loops::x3 = snakehead::stored_global<snakehead::str>(
-                std::get<2>(values_6));  SNK_KEEP(values_6);
-        ::snk::unpack_wide_loops::x4 = snakehead::stored_global<snakehead::str>(
-                std::get<3>(values_6));  SNK_KEEP(values_6);
-        ::snk::unpack_wide_loops::x5 = snakehead::stored_global<snakehead::str>(
-                std::get<4>(values_6));  SNK_KEEP(values_6); SNK_DROP(values_6);
-        ::snk::unpack_wide_loops::snk_h_set_x1 = true;
-        ::snk::unpack_wide_loops::snk_h_set_x2 = true;
-        ::snk::unpack_wide_loops::snk_h_set_x3 = true;
-        ::snk::unpack_wide_loops::snk_h_set_x4 = true;
-        ::snk::unpack_wide_loops::snk_h_set_x5 = true;
+        std::tuple<str, str, str, str, str> values_6 = item54_4;  SNK_KEEP(values_6);
+        unpack_wide_loops::x1 = py::stored_global<str>(std::get<0>(values_6));  SNK_KEEP(values_6);
+        unpack_wide_loops::x2 = py::stored_global<str>(std::get<1>(values_6));  SNK_KEEP(values_6);
+        unpack_wide_loops::x3 = py::stored_global<str>(std::get<2>(values_6));  SNK_KEEP(values_6);
+        unpack_wide_loops::x4 = py::stored_global<str>(std::get<3>(values_6));  SNK_KEEP(values_6);
+        unpack_wide_loops::x5 = py::stored_global<str>(std::get<4>(values_6));
+                SNK_KEEP(values_6); SNK_DROP(values_6);
+        unpack_wide_loops::snk_h_set_x1 = true;
+        unpack_wide_loops::snk_h_set_x2 = true;
+        unpack_wide_loops::snk_h_set_x3 = true;
+        unpack_wide_loops::snk_h_set_x4 = true;
+        unpack_wide_loops::snk_h_set_x5 = true;
         // L55: print(x1 + x5, s(3))
-        snakehead::str x1_1 = ::snk::unpack_wide_loops::x1;  SNK_KEEP(x1_1);
-        snakehead::str x5_1 = ::snk::unpack_wide_loops::x5;  SNK_KEEP(x5_1);
-        snakehead::str s_8 = ::snk::unpack_wide_loops::s(3);  SNK_CHECK(55);
-        snakehead::print(x1_1 + x5_1, s_8);  SNK_DROP(x1_1, x5_1); SNK_CHECK(55);
+        str x1_1 = unpack_wide_loops::x1;  SNK_KEEP(x1_1);
+        str x5_1 = unpack_wide_loops::x5;  SNK_KEEP(x5_1);
+        str s_8 = unpack_wide_loops::s(3);  SNK_CHECK(55);
+        py::print(x1_1 + x5_1, s_8);  SNK_DROP(x1_1, x5_1); SNK_CHECK(55);
     }
-            SNK_KEEP(snk_h_item54_4); SNK_DROP(generator_2, snk_h_item54_4); SNK_CHECK(54);
+            SNK_KEEP(item54_4); SNK_DROP(generator_2, item54_4); SNK_CHECK(54);
     // L56: a, b, c, d, e, f, g, h, i, j = t(7)
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> values_7 = ::snk::unpack_wide_loops::t(7);
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_7 = unpack_wide_loops::t(7);
             SNK_KEEP(values_7); SNK_CHECK(56);
-    ::snk::unpack_wide_loops::a = snakehead::stored_global<snakehead::str>(std::get<0>(values_7));
+    unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::b = snakehead::stored_global<snakehead::str>(std::get<1>(values_7));
+    unpack_wide_loops::b = py::stored_global<str>(std::get<1>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::c = snakehead::stored_global<snakehead::str>(std::get<2>(values_7));
+    unpack_wide_loops::c = py::stored_global<str>(std::get<2>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::d = snakehead::stored_global<snakehead::str>(std::get<3>(values_7));
+    unpack_wide_loops::d = py::stored_global<str>(std::get<3>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::e = snakehead::stored_global<snakehead::str>(std::get<4>(values_7));
+    unpack_wide_loops::e = py::stored_global<str>(std::get<4>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::f = snakehead::stored_global<snakehead::Int>(std::get<5>(values_7));
+    unpack_wide_loops::f = py::stored_global<Int>(std::get<5>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::g = snakehead::stored_global<snakehead::Int>(std::get<6>(values_7));
+    unpack_wide_loops::g = py::stored_global<Int>(std::get<6>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::h = snakehead::stored_global<snakehead::Int>(std::get<7>(values_7));
+    unpack_wide_loops::h = py::stored_global<Int>(std::get<7>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::i = snakehead::stored_global<snakehead::Int>(std::get<8>(values_7));
+    unpack_wide_loops::i = py::stored_global<Int>(std::get<8>(values_7));
             SNK_KEEP(values_7); SNK_GC();
-    ::snk::unpack_wide_loops::j = snakehead::stored_global<snakehead::Int>(std::get<9>(values_7));
+    unpack_wide_loops::j = py::stored_global<Int>(std::get<9>(values_7));
             SNK_KEEP(values_7); SNK_DROP(values_7); SNK_GC();
     // L57: print(a, b, s(j))
-    snakehead::str s_9 = ::snk::unpack_wide_loops::s(::snk::unpack_wide_loops::j);  SNK_CHECK(57);
-    snakehead::print(::snk::unpack_wide_loops::a, ::snk::unpack_wide_loops::b, s_9);
-            SNK_CHECK_GC(57);
+    str s_9 = unpack_wide_loops::s(unpack_wide_loops::j);  SNK_CHECK(57);
+    py::print(unpack_wide_loops::a, unpack_wide_loops::b, s_9);  SNK_CHECK_GC(57);
     // L58: z = t(3)
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> t_3 = ::snk::unpack_wide_loops::t(3);  SNK_CHECK(58);
-    ::snk::unpack_wide_loops::z =
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int>>(t_3);  SNK_CHECK(58);
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_3 = unpack_wide_loops::t(3);
+            SNK_CHECK(58);
+    unpack_wide_loops::z =
+            py::stored_global<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>(t_3);
+            SNK_CHECK(58);
     // L59: a, b, c, d, e, f, g, h, i, j = z
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> values_8 = ::snk::unpack_wide_loops::z;  SNK_KEEP(values_8);
-    ::snk::unpack_wide_loops::a = snakehead::stored_global<snakehead::str>(std::get<0>(values_8));
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_8 = unpack_wide_loops::z;
+            SNK_KEEP(values_8);
+    unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::b = snakehead::stored_global<snakehead::str>(std::get<1>(values_8));
+    unpack_wide_loops::b = py::stored_global<str>(std::get<1>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::c = snakehead::stored_global<snakehead::str>(std::get<2>(values_8));
+    unpack_wide_loops::c = py::stored_global<str>(std::get<2>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::d = snakehead::stored_global<snakehead::str>(std::get<3>(values_8));
+    unpack_wide_loops::d = py::stored_global<str>(std::get<3>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::e = snakehead::stored_global<snakehead::str>(std::get<4>(values_8));
+    unpack_wide_loops::e = py::stored_global<str>(std::get<4>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::f = snakehead::stored_global<snakehead::Int>(std::get<5>(values_8));
+    unpack_wide_loops::f = py::stored_global<Int>(std::get<5>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::g = snakehead::stored_global<snakehead::Int>(std::get<6>(values_8));
+    unpack_wide_loops::g = py::stored_global<Int>(std::get<6>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::h = snakehead::stored_global<snakehead::Int>(std::get<7>(values_8));
+    unpack_wide_loops::h = py::stored_global<Int>(std::get<7>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::i = snakehead::stored_global<snakehead::Int>(std::get<8>(values_8));
+    unpack_wide_loops::i = py::stored_global<Int>(std::get<8>(values_8));
             SNK_KEEP(values_8); SNK_GC();
-    ::snk::unpack_wide_loops::j = snakehead::stored_global<snakehead::Int>(std::get<9>(values_8));
+    unpack_wide_loops::j = py::stored_global<Int>(std::get<9>(values_8));
             SNK_KEEP(values_8); SNK_DROP(values_8); SNK_GC();
     // L60: print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
-    snakehead::str s_10 = ::snk::unpack_wide_loops::s(::snk::unpack_wide_loops::j);
-            SNK_KEEP(s_10); SNK_CHECK(60);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> tmp_1 = snakehead::list_max(::snk::unpack_wide_loops::xs);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    snakehead::str snk_u_1 = std::get<0>(tmp_1);
-            SNK_KEEP(snk_u_1, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::list<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int>> tmp_2 = snakehead::sorted_by(::snk::unpack_wide_loops::xs,
-            lambda_closure_0{}, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> item_1{};
+    str s_10 = unpack_wide_loops::s(unpack_wide_loops::j);  SNK_KEEP(s_10); SNK_CHECK(60);
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> tmp_1 =
+            py::list_max(unpack_wide_loops::xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+    str snk_u_1 = std::get<0>(tmp_1);  SNK_KEEP(snk_u_1, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> tmp_2 =
+            py::sorted_by(unpack_wide_loops::xs, lambda_closure_0{}, false);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
+    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> item_1{};
     SNK_REQUIRE(tmp_2.item(0, item_1), 60);  SNK_DROP(tmp_2);
-    snakehead::print(::snk::unpack_wide_loops::a, ::snk::unpack_wide_loops::b, s_10, snk_u_1,
-            item_1);  SNK_KEEP(s_10, snk_u_1); SNK_DROP(s_10, snk_u_1); SNK_CHECK_GC(60);
+    py::print(unpack_wide_loops::a, unpack_wide_loops::b, s_10, snk_u_1, item_1);
+            SNK_KEEP(s_10, snk_u_1); SNK_DROP(s_10, snk_u_1); SNK_CHECK_GC(60);
 }
 
 // The module's initialisation (unpack_wide_loops.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -757,51 +584,50 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::unpack_wide_loops::snk_h_init();  SNK_CHECK(39);
+    unpack_wide_loops::snk_h_init();  SNK_CHECK(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Row::trace_fields(snakehead::Tracer& t) const
+void Row::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
+    py::trace(t, this->e);
+    py::trace(t, this->f);
 }
 
-const snakehead::GcType Row::gc_type{sizeof(Row), &snakehead::trace_object<Row>, nullptr, false, 0,
+const py::GcType Row::gc_type{sizeof(Row), &py::trace_object<Row>, nullptr, false, 0,
         &Row::descriptor};
-const snakehead::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
-        snakehead::type_id("__main__", "Row"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Row>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Row>};
+const py::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
+        py::type_id("__main__", "Row"), py::Kind::Class, 0, py::object_offset_of<Row>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<Row>};
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->snk_h_item26_8);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->f);
-    snakehead::trace(t, this->g);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->j);
-    snakehead::trace(t, this->snk_h_item26_8_seq_1);
-    snakehead::trace(t, this->snk_h_item26_8_it_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->s_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->xs);
+    py::trace(t, this->snk_h_item26_8);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
+    py::trace(t, this->e);
+    py::trace(t, this->f);
+    py::trace(t, this->g);
+    py::trace(t, this->h);
+    py::trace(t, this->i);
+    py::trace(t, this->j);
+    py::trace(t, this->snk_h_item26_8_seq_1);
+    py::trace(t, this->snk_h_item26_8_it_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->s_1);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::unpack_wide_loops

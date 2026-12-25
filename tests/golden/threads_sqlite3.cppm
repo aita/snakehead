@@ -16,38 +16,42 @@ import snakehead;
 import sqlite3;
 import threading;
 
+namespace snk::threads_sqlite3 {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str;
+
+}  // namespace snk::threads_sqlite3
+
 export namespace snk::threads_sqlite3 {
 
-inline constexpr const char* snk_file_ = "threads_sqlite3.py";
-
 inline ::snk::threading::Lock* lock{};
-inline snakehead::list<snakehead::Int> sums = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::list<snakehead::str>> kept =
-        snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
+inline list<Int> sums = list<Int>::of_object(nullptr);
+inline list<list<str>> kept = list<list<str>>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* shared{};
 inline ::snk::sqlite3::Connection* small{};
 inline ::snk::sqlite3::Connection* strict{};
-inline snakehead::list<snakehead::str> said = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> said = list<str>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* endless{};
 inline ::snk::threading::Event* stopped{};
-inline snakehead::list<::snk::threading::Thread*> threads =
-        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline list<::snk::threading::Thread*> threads =
+        list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
-inline snakehead::Any row{};
+inline Any row{};
 inline bool snk_h_set_row{};
 
 // L12: def own(seed: int) -> None:
-void own(snakehead::Int seed);
+void own(Int seed);
 
 // L30: def churn(rounds: int) -> None:
-void churn(snakehead::Int rounds);
+void churn(Int rounds);
 
 // L41: def add(who: int) -> None:
-void add(snakehead::Int who);
+void add(Int who);
 
 // L57: def texts(who: int) -> None:
-void texts(snakehead::Int who);
+void texts(Int who);
 
 // L71: def refused() -> None:
 void refused();
@@ -56,20 +60,20 @@ void refused();
 void stop();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, lock);
-    snakehead::trace(snk_h_tracer, sums);
-    snakehead::trace(snk_h_tracer, kept);
-    snakehead::trace(snk_h_tracer, shared);
-    snakehead::trace(snk_h_tracer, small);
-    snakehead::trace(snk_h_tracer, strict);
-    snakehead::trace(snk_h_tracer, said);
-    snakehead::trace(snk_h_tracer, endless);
-    snakehead::trace(snk_h_tracer, stopped);
-    snakehead::trace(snk_h_tracer, threads);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, row);
+    py::trace(tracer, lock);
+    py::trace(tracer, sums);
+    py::trace(tracer, kept);
+    py::trace(tracer, shared);
+    py::trace(tracer, small);
+    py::trace(tracer, strict);
+    py::trace(tracer, said);
+    py::trace(tracer, endless);
+    py::trace(tracer, stopped);
+    py::trace(tracer, threads);
+    py::trace(tracer, t);
+    py::trace(tracer, row);
 }
 
 // threads_sqlite3.py's top, which the initialisation runs.

@@ -46,367 +46,334 @@ import snakehead_files;
 
 namespace snk::io {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Object,
+        py::Optional, py::bytearray, py::bytes, py::list, py::str;
 
 // snakehead.ffi: the C types of the module's cdata
-constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
-        nullptr, -1, nullptr, nullptr, false};
-constexpr snakehead::ffi::CType ffi_type_char_P_{"char *", snakehead::ffi::CKind::pointer,
-        sizeof(void*), &ffi_type_char_, -1, nullptr};
-constexpr snakehead::ffi::CType ffi_type_struct_Ssys_file_Msnakehead_system_{"struct sys_file",
-        snakehead::ffi::CKind::record, 0, nullptr, -1, nullptr};
-constexpr snakehead::ffi::CType ffi_type_struct_Ssys_file_P_Msnakehead_system_{"struct sys_file *",
-        snakehead::ffi::CKind::pointer, sizeof(void*),
-        &ffi_type_struct_Ssys_file_Msnakehead_system_, -1, nullptr};
+constexpr py::ffi::CType ffi_type_char_{"char", py::ffi::CKind::number, sizeof(char), nullptr, -1,
+        nullptr, nullptr, false};
+constexpr py::ffi::CType ffi_type_char_P_{"char *", py::ffi::CKind::pointer, sizeof(void*),
+        &ffi_type_char_, -1, nullptr};
+constexpr py::ffi::CType ffi_type_struct_Ssys_file_Msnakehead_system_{"struct sys_file",
+        py::ffi::CKind::record, 0, nullptr, -1, nullptr};
+constexpr py::ffi::CType ffi_type_struct_Ssys_file_P_Msnakehead_system_{"struct sys_file *",
+        py::ffi::CKind::pointer, sizeof(void*), &ffi_type_struct_Ssys_file_Msnakehead_system_, -1,
+        nullptr};
 
 // snakehead.ffi: the C functions of snakehead_system (snakehead_system_build.py), linked (the C
 //         translation unit of the module defines each pointer)
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept;
 
 // snakehead_system.lib.sys_strerror (linked): sys_strerror(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_is_windows (linked): sys_is_windows() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept;
 
 // snakehead_system.lib.sys_no_children (linked): sys_no_children() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept;
 
 // snakehead_system.lib.sys_utf8_whole (linked): sys_utf8_whole(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_open (linked): sys_open(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_size_left (linked): sys_size_left(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_isatty (linked): sys_isatty(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_read (linked): sys_read(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_read_on (linked): sys_read_on(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(Int a0, Int a1,
+        Int a2) noexcept;
 
 // snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_truncate (linked): sys_truncate(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(snakehead::Int a0,
-        snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(Int a0, Int a1) noexcept;
 
 // snakehead_system.lib.sys_errno (linked): sys_errno(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_getcwd (linked): sys_getcwd() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept;
 
 // snakehead_system.lib.sys_chdir (linked): sys_chdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_mkdir (linked): sys_mkdir(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_rmdir (linked): sys_rmdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_unlink (linked): sys_unlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_rename (linked): sys_rename(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_link (linked): sys_link(const char *, const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1) noexcept;
 
 // snakehead_system.lib.sys_symlink (linked): sys_symlink(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_readlink (linked): sys_readlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_chmod (linked): sys_chmod(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_access (linked): sys_access(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_utime (linked): sys_utime(const char *, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const py::ffi::CData* a0, Int a1,
+        Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_stat (linked): sys_stat(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_fstat (linked): sys_fstat(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_stat_field (linked): sys_stat_field(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_listdir (linked): sys_listdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_write_fd (linked): sys_write_fd(int64_t, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(Int a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_dup (linked): sys_dup(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_pipe (linked): sys_pipe() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept;
 
 // snakehead_system.lib.sys_umask (linked): sys_umask(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_pid (linked): sys_pid(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_random (linked): sys_random(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_environ (linked): sys_environ(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_setenv (linked): sys_setenv(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_cpus (linked): sys_cpus() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept;
 
 // snakehead_system.lib.sys_terminal (linked): sys_terminal(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
-        snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(Int a0, Int a1) noexcept;
 
 // snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(Int a0) noexcept;
 
 // snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
-        snakehead::Int a2) noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_file_new_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
-void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
+void ffi_fn_snakehead_system_file_free_(const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_crowded (linked): file_crowded() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept;
 
 // snakehead_system.lib.file_buffer (linked): file_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.file_pending (linked): file_pending(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_put (linked): file_put(sys_file *, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.child_start (linked): child_start(sys_file *, const char *, int64_t, const
 //         char *, int64_t, const char *, int64_t, const char *, int64_t, int64_t, int64_t, const
 //         char *, int64_t, int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        const snakehead::ffi::CData* a3, snakehead::Int a4, const snakehead::ffi::CData* a5,
-        snakehead::Int a6, const snakehead::ffi::CData* a7, snakehead::Int a8, snakehead::Int a9,
-        snakehead::Int a10, const snakehead::ffi::CData* a11, snakehead::Int a12,
-        snakehead::Int a13, snakehead::Int a14, snakehead::Int a15) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, const py::ffi::CData* a3, Int a4,
+        const py::ffi::CData* a5, Int a6, const py::ffi::CData* a7, Int a8, Int a9, Int a10,
+        const py::ffi::CData* a11, Int a12, Int a13, Int a14, Int a15) noexcept;
 
 // snakehead_system.lib.child_step (linked): child_step() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept;
 
 // snakehead_system.lib.child_poll (linked): child_poll(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.child_sleep (linked): child_sleep(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.child_signal (linked): child_signal(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.child_ready (linked): child_ready(int64_t, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(Int a0, Int a1, Int a2,
+        Int a3) noexcept;
 
 // snakehead_system.lib.sys_signal_name (linked): sys_signal_name(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(Int a0) noexcept;
 
 // snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
-        snakehead::Int a1) noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_random_take_(const py::ffi::CData* a0, Int a1) noexcept;
 
 // snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 }  // namespace snk::io
 
@@ -422,14 +389,13 @@ struct BufferedReader;
 
 namespace snk::io {
 
-snakehead::Int _open_path(snakehead::str path, snakehead::Int flags, bool closefd);
-snakehead::Int _checked_descriptor(snakehead::Int fd);
-std::variant<snakehead::Int, snakehead::str> _name_of(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file);
-snakehead::Int _codec_kind(snakehead::str encoding);
-snakehead::Int _line_ends(snakehead::str text);
-snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
-void _check_newline(snakehead::Optional<snakehead::str> newline);
+Int _open_path(str path, Int flags, bool closefd);
+Int _checked_descriptor(Int fd);
+std::variant<Int, str> _name_of(std::variant<::snk::snakehead_files::PathLike*, Int, str> file);
+Int _codec_kind(str encoding);
+Int _line_ends(str text);
+Optional<str> _shown_line_ends(Int seen);
+void _check_newline(Optional<str> newline);
 
 }  // namespace snk::io
 
@@ -456,11 +422,11 @@ constexpr std::int64_t CRLF_ = 4;
 export namespace snk::io {
 
 // L54: class UnsupportedOperation(OSError):
-struct UnsupportedOperation : snakehead::OSError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct UnsupportedOperation : OSError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L90: class IOBase:
@@ -469,12 +435,12 @@ struct UnsupportedOperation : snakehead::OSError {
 // This class provides dummy implementations for many methods that
 // derived classes can override selectively; the default implementations
 // represent a file that cannot be read, written or seeked.
-struct IOBase : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct IOBase : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool _closed{};
-    snakehead::Int _held{};
-    snakehead::Int _holder{};
+    Int _held{};
+    Int _holder{};
 
     // L101: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -489,7 +455,7 @@ struct IOBase : snakehead::Object {
     void _enter();
 
     // L118: def _own_repr(self) -> str:
-    virtual snakehead::str _own_repr();
+    virtual str _own_repr();
 
     // L121: def close(self) -> None:
     // Flush and close the IO object.
@@ -507,7 +473,7 @@ struct IOBase : snakehead::Object {
     // Return underlying file descriptor if one exists.
     //
     // Raise OSError if the IO object does not use a file descriptor.
-    virtual snakehead::Int fileno();
+    virtual Int fileno();
 
     // L146: def isatty(self) -> bool:
     // Return whether this is an 'interactive' stream.
@@ -550,91 +516,78 @@ struct IOBase : snakehead::Object {
     // * os.SEEK_END or 2 -- end of stream; offset is usually negative
     //
     // Return the new absolute position.
-    virtual snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0);
+    virtual Int seek(Int offset, Int whence = 0);
 
     // L195: def tell(self) -> int:
     // Return current stream position.
-    virtual snakehead::Int tell();
+    virtual Int tell();
 
     // L199: def truncate(self, size: int | None = None, /) -> int:
     // Truncate file to size bytes.
     //
     // File pointer is left unchanged. Size defaults to the current IO position
     // as reported by tell(). Return the new size.
-    virtual snakehead::Int truncate(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    virtual Int truncate(Optional<Int> size = Optional<Int>{py::nothing});
 
     // L207: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L211: class _BinaryBase(IOBase):
 // What the files of bytes share: the lines, over read().
 struct BinaryBase_ : IOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    virtual snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    virtual bytes read(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    virtual snakehead::Int write(snakehead::bytes data);
+    virtual Int write(bytes data);
 
-    virtual snakehead::bytes readline(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    virtual bytes readline(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    virtual snakehead::list<snakehead::bytes> readlines(
-            snakehead::Optional<snakehead::Int> hint =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    virtual list<bytes> readlines(Optional<Int> hint = Optional<Int>{py::some, -1});
 
-    void writelines(snakehead::Iterator<snakehead::bytes>* lines);
+    void writelines(Iterator<bytes>* lines);
 
-    virtual snakehead::Iterator<snakehead::bytes>* snk_u_ZuZuiter_Zu();
+    virtual Iterator<bytes>* snk_u_ZuZuiter_Zu();
 
-    snakehead::bytes snk_u_ZuZunext_Zu();
+    bytes snk_u_ZuZunext_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::bytes>* _snk_then_close_first();
+    SNK_SMALL Iterator<bytes>* _snk_then_close_first();
 
-    snakehead::bytes snk_u_Zusnk_then_close_ZuZunext_Zu();
+    bytes snk_u_Zusnk_then_close_ZuZunext_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::bytes>* _snk_then_close_iterate();
+    SNK_SMALL Iterator<bytes>* _snk_then_close_iterate();
 
-    snakehead::bytes _snk_then_close_read(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    bytes _snk_then_close_read(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    snakehead::bytes _snk_then_close_readline(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    bytes _snk_then_close_readline(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    snakehead::list<snakehead::bytes> _snk_then_close_readlines(
-            snakehead::Optional<snakehead::Int> hint =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    list<bytes> _snk_then_close_readlines(Optional<Int> hint = Optional<Int>{py::some, -1});
 
-    snakehead::Int _snk_then_close_write(snakehead::bytes data);
+    Int _snk_then_close_write(bytes data);
 
-    void _snk_then_close_writelines(snakehead::Iterator<snakehead::bytes>* lines);
+    void _snk_then_close_writelines(Iterator<bytes>* lines);
 
-    SNK_SMALL snakehead::Iterator<snakehead::bytes>* _snk_iterate();
+    SNK_SMALL Iterator<bytes>* _snk_iterate();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L348: class RawIOBase(_BinaryBase):
 // Base class for raw binary I/O.
 struct RawIOBase : BinaryBase_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L351: def readall(self) -> bytes:
     // Read until EOF, using multiple read() call.
-    virtual snakehead::bytes readall();
+    virtual bytes readall();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L356: class BufferedIOBase(_BinaryBase):
@@ -644,28 +597,27 @@ struct RawIOBase : BinaryBase_ {
 // supports omitting the size argument, and does not have a default
 // implementation that defers to readinto().
 struct BufferedIOBase : BinaryBase_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L364: def read1(self, size: int | None = -1, /) -> bytes:
     // Read and return up to size bytes, with at most one read() call to the underlying raw stream.
     //
     // Return an empty bytes object on EOF.
     // A short result does not imply that EOF is imminent.
-    virtual snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    virtual bytes read1(Optional<Int> size = Optional<Int>{py::some, -1});
 
     // L372: def _piece(self, n: int) -> bytes:
     // read1(n) for a text layer; a BufferedReader's own fills its buffer.
-    virtual snakehead::bytes _piece(snakehead::Int n);
+    virtual bytes _piece(Int n);
 
     // L376: def readinto(self, buffer: bytearray, /) -> int:
-    virtual snakehead::Int readinto(snakehead::bytearray buffer);
+    virtual Int readinto(bytearray buffer);
 
     // L381: def readinto1(self, buffer: bytearray, /) -> int:
-    SNK_SMALL snakehead::Int readinto1(snakehead::bytearray buffer);
+    SNK_SMALL Int readinto1(bytearray buffer);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L422: class FileIO(RawIOBase):
@@ -679,20 +631,20 @@ struct BufferedIOBase : BinaryBase_ {
 // writing so this mode behaves in a similar way to 'w'.Add a '+' to the mode
 // to allow simultaneous reading and writing.
 struct FileIO : RawIOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, snakehead::str> _name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::variant<Int, str> _name{};
     bool closefd{};
-    snakehead::Int _flags{};
-    snakehead::Int _seekable{};
-    snakehead::Int _waits{};
-    snakehead::member<snakehead::ffi::CData> _file{};
-    snakehead::Int _fd{};
+    Int _flags{};
+    Int _seekable{};
+    Int _waits{};
+    py::member<py::ffi::CData> _file{};
+    Int _fd{};
 
     // L434: def __init__(self, file: str | PathLike | int, mode: str = "r", closefd: bool = True)
     //         -> None:
-    void init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
-            snakehead::str mode = "r", bool closefd = true);
+    void init_(std::variant<::snk::snakehead_files::PathLike*, Int, str> file, str mode = "r",
+            bool closefd = true);
 
     // L481: def write_only(self) -> None:
     // tempfile's: a file opened to be read and written (a BufferedRandom's) that the program writes
@@ -700,11 +652,11 @@ struct FileIO : RawIOBase {
     SNK_SMALL void write_only();
 
     // L485: def shown_name(self) -> str:
-    SNK_SMALL snakehead::str shown_name();
+    SNK_SMALL str shown_name();
 
     // L490: def name(self) -> str:
     // The path it was opened by.
-    snakehead::str name();
+    str name();
 
     // L498: def _check_closed(self) -> None:
     void _check_closed() override;
@@ -714,14 +666,14 @@ struct FileIO : RawIOBase {
 
     // L507: def mode(self) -> str:
     // String giving the file mode
-    SNK_SMALL snakehead::str mode();
+    SNK_SMALL str mode();
 
     // L518: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
     // L523: def fileno(self) -> int:
     // Return the underlying file descriptor (an integer).
-    SNK_SMALL snakehead::Int fileno() override;
+    SNK_SMALL Int fileno() override;
 
     // L528: def isatty(self) -> bool:
     // True if the file is connected to a TTY device.
@@ -749,37 +701,36 @@ struct FileIO : RawIOBase {
     // many platforms allow seeking beyond the end of a file).
     //
     // Note that not all file objects are seekable.
-    snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
+    Int seek(Int offset, Int whence = 0) override;
 
     // L569: def tell(self) -> int:
     // Current file position.
     //
     // Can raise OSError for non seekable files.
-    SNK_SMALL snakehead::Int tell() override;
+    SNK_SMALL Int tell() override;
 
     // L576: def truncate(self, size: int | None = None, /) -> int:
     // Truncate the file to at most size bytes and return the truncated size.
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is changed to the value of size.
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
     // L594: def _take(self, n: int) -> bytes:
     // One read of the system's, of up to n bytes.
-    snakehead::bytes _take(snakehead::Int n);
+    bytes _take(Int n);
 
     // L608: def _once(self, n: int) -> bytes:
     // The same of a file on a disk, read where the bytes stay.
-    snakehead::bytes _once(snakehead::Int n);
+    bytes _once(Int n);
 
     // L621: def _take_into(self, buffer: bytearray) -> int:
     // The same into a bytearray, from its start: how many bytes.
-    snakehead::Int _take_into(snakehead::bytearray buffer);
+    Int _take_into(bytearray buffer);
 
     // L635: def _whole(self, n: int) -> bytes:
     // The next n bytes of a file on a disk, or what there is, read where they stay.
-    snakehead::bytes _whole(snakehead::Int n);
+    bytes _whole(Int n);
 
     // L651: def read(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as bytes.
@@ -790,8 +741,7 @@ struct FileIO : RawIOBase {
     // Attempts to make only one system call, retrying only per
     // PEP 475 (EINTR). This means less data may be returned than
     // requested.
-    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
     // L668: def readall(self) -> bytes:
     // Read all data from the file, returned as bytes.
@@ -799,22 +749,22 @@ struct FileIO : RawIOBase {
     // Reads until either there is an error or read() returns size 0
     // (indicates EOF). If the file is already at EOF, returns an
     // empty bytes object.
-    snakehead::bytes readall() override;
+    bytes readall() override;
 
     // L695: def _all_that_comes(self) -> bytes:
     // What a pipe gives until its end, gathered in C's buffer.
-    snakehead::bytes _all_that_comes();
+    bytes _all_that_comes();
 
     // L710: def readinto(self, buffer: bytearray, /) -> int:
     // Same as RawIOBase.readinto().
-    snakehead::Int readinto(snakehead::bytearray buffer);
+    Int readinto(bytearray buffer);
 
     // L717: def write(self, data: bytes, /) -> int:
     // Write buffer b to file, return number of bytes written.
     //
     // Only makes one system call, so not all of the data may be written.
     // The number of bytes actually written is returned.
-    snakehead::Int write(snakehead::bytes data) override;
+    Int write(bytes data) override;
 
     // L736: def close(self) -> None:
     // Close the file.
@@ -828,18 +778,18 @@ struct FileIO : RawIOBase {
     void _end(bool drain);
 
     // L761: def _start_buffer(self, size: int) -> None:
-    void _start_buffer(snakehead::Int size);
+    void _start_buffer(Int size);
 
     // L766: def _pending(self) -> int:
-    SNK_SMALL snakehead::Int _pending();
+    SNK_SMALL Int _pending();
 
     // L769: def _put(self, data: bytes) -> None:
-    void _put(snakehead::bytes data);
+    void _put(bytes data);
 
     // L787: def _flush_pending(self) -> None:
     void _flush_pending();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L799: class BufferedFile(BufferedIOBase):
@@ -849,31 +799,31 @@ struct FileIO : RawIOBase {
 //         and _at that
 // position, -1 where it is not known. A BufferedRandom has both in the record's one buffer.
 struct BufferedFile : BufferedIOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<FileIO> raw{};
-    snakehead::Int _size{};
-    snakehead::bytes _data{};
-    snakehead::Int _pos{};
-    snakehead::Int _at{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<FileIO> raw{};
+    Int _size{};
+    bytes _data{};
+    Int _pos{};
+    Int _at{};
 
     // L804: def __init__(self, raw: FileIO, buffer_size: int) -> None:
-    void init_(FileIO* raw, snakehead::Int buffer_size);
+    void init_(FileIO* raw, Int buffer_size);
 
     // L815: def closed(self) -> bool:
     SNK_SMALL bool closed() override;
 
     // L819: def name(self) -> str:
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
     // L823: def mode(self) -> str:
-    SNK_SMALL snakehead::str mode();
+    SNK_SMALL str mode();
 
     // L826: def _shown(self, kind: str) -> str:
-    SNK_SMALL snakehead::str _shown(snakehead::str kind);
+    SNK_SMALL str _shown(str kind);
 
     // L829: def fileno(self) -> int:
-    SNK_SMALL snakehead::Int fileno() override;
+    SNK_SMALL Int fileno() override;
 
     // L832: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
@@ -907,65 +857,61 @@ struct BufferedFile : BufferedIOBase {
 
     // L874: def _enter_open(self, what: str) -> None:
     // _enter() of a file that is open: another thread may have closed it meanwhile.
-    void _enter_open(snakehead::str what);
+    void _enter_open(str what);
 
     // L881: def readinto(self, buffer: bytearray, /) -> int:
-    snakehead::Int readinto(snakehead::bytearray buffer) override;
+    Int readinto(bytearray buffer) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L887: class BufferedReader(BufferedFile):
 // Create a new buffered reader using the given readable raw IO object.
 struct BufferedReader : BufferedFile {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void init_(FileIO* raw, snakehead::Int buffer_size = 131072);
+    void init_(FileIO* raw, Int buffer_size = 131072);
 
     SNK_SMALL BufferedReader* enter_();
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    SNK_SMALL snakehead::str _own_repr() override;
+    SNK_SMALL str _own_repr() override;
 
     SNK_SMALL bool writable() override;
 
-    SNK_SMALL snakehead::Iterator<snakehead::bytes>* snk_u_ZuZuiter_Zu() override;
+    SNK_SMALL Iterator<bytes>* snk_u_ZuZuiter_Zu() override;
 
-    SNK_SMALL void _took(snakehead::Int n);
+    SNK_SMALL void _took(Int n);
 
     bool _fill();
 
-    SNK_SMALL snakehead::bytes _next(snakehead::Int n);
+    SNK_SMALL bytes _next(Int n);
 
-    snakehead::bytes _some(snakehead::Int n);
+    bytes _some(Int n);
 
-    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::Int readinto(snakehead::bytearray buffer) override;
+    Int readinto(bytearray buffer) override;
 
-    snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::bytes _piece(snakehead::Int n) override;
+    bytes _piece(Int n) override;
 
-    snakehead::bytes peek(snakehead::Int size = 0);
+    bytes peek(Int size = 0);
 
-    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::bytes _long_line(snakehead::Int limit);
+    bytes _long_line(Int limit);
 
-    snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
+    Int seek(Int offset, Int whence = 0) override;
 
-    snakehead::Int tell() override;
+    Int tell() override;
 
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1147: class BufferedWriter(BufferedFile):
@@ -975,17 +921,17 @@ struct BufferedReader : BufferedFile {
 // stream. If the buffer_size is not given, it defaults to
 // DEFAULT_BUFFER_SIZE.
 struct BufferedWriter : BufferedFile {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L1155: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
-    void init_(FileIO* raw, snakehead::Int buffer_size = 131072);
+    void init_(FileIO* raw, Int buffer_size = 131072);
 
     // L1161: def __enter__(self) -> "BufferedWriter":
     SNK_SMALL BufferedWriter* enter_();
 
     // L1165: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L1168: def readable(self) -> bool:
     SNK_SMALL bool readable() override;
@@ -998,19 +944,18 @@ struct BufferedWriter : BufferedFile {
     //
     // Return the number of bytes written, which is always
     // the length of b in bytes.
-    snakehead::Int write(snakehead::bytes data) override;
+    Int write(bytes data) override;
 
     // L1186: def seek(self, offset: int, whence: int = 0, /) -> int:
-    snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
+    Int seek(Int offset, Int whence = 0) override;
 
     // L1196: def tell(self) -> int:
-    SNK_SMALL snakehead::Int tell() override;
+    SNK_SMALL Int tell() override;
 
     // L1199: def truncate(self, size: int | None = None, /) -> int:
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1206: class BufferedRandom(BufferedFile):
@@ -1020,64 +965,60 @@ struct BufferedWriter : BufferedFile {
 // raw, given in the first argument. If the buffer_size is omitted it
 // defaults to DEFAULT_BUFFER_SIZE.
 struct BufferedRandom : BufferedFile {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void init_(FileIO* raw, snakehead::Int buffer_size = 131072);
+    void init_(FileIO* raw, Int buffer_size = 131072);
 
     SNK_SMALL BufferedRandom* enter_();
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    SNK_SMALL snakehead::str _own_repr() override;
+    SNK_SMALL str _own_repr() override;
 
-    SNK_SMALL snakehead::Iterator<snakehead::bytes>* snk_u_ZuZuiter_Zu() override;
+    SNK_SMALL Iterator<bytes>* snk_u_ZuZuiter_Zu() override;
 
     void flush() override;
 
-    void _rest(snakehead::Int apart);
+    void _rest(Int apart);
 
     bool _fill();
 
-    SNK_SMALL snakehead::bytes _next(snakehead::Int n);
+    SNK_SMALL bytes _next(Int n);
 
-    snakehead::bytes _some(snakehead::Int n, snakehead::Int unit);
+    bytes _some(Int n, Int unit);
 
-    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::Int readinto(snakehead::bytearray buffer) override;
+    Int readinto(bytearray buffer) override;
 
-    snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::bytes peek(snakehead::Int size = 0);
+    bytes peek(Int size = 0);
 
-    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::Int write(snakehead::bytes data) override;
+    Int write(bytes data) override;
 
-    snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
+    Int seek(Int offset, Int whence = 0) override;
 
-    snakehead::Int tell() override;
+    Int tell() override;
 
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1473: class BytesIO(BufferedIOBase):
 // Buffered I/O implementation using an in-memory bytes buffer.
 struct BytesIO : BufferedIOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::bytearray _bytes{};
-    snakehead::Int _pos{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bytearray _bytes{};
+    Int _pos{};
 
     // L1476: def __init__(self, initial_bytes: bytes = b"") -> None:
-    SNK_SMALL void init_(snakehead::bytes initial_bytes = snakehead::bytes_literal<"">());
+    SNK_SMALL void init_(bytes initial_bytes = py::bytes_literal<"">());
 
     // L1481: def __enter__(self) -> "BytesIO":
     SNK_SMALL BytesIO* enter_();
@@ -1086,9 +1027,7 @@ struct BytesIO : BufferedIOBase {
     void _check();
 
     // L1489: def readlines(self, hint: int | None = -1, /) -> list[bytes]:
-    snakehead::list<snakehead::bytes> readlines(
-            snakehead::Optional<snakehead::Int> hint =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    list<bytes> readlines(Optional<Int> hint = Optional<Int>{py::some, -1}) override;
 
     // L1498: def close(self) -> None:
     // Disable all I/O operations.
@@ -1112,21 +1051,18 @@ struct BytesIO : BufferedIOBase {
 
     // L1522: def getvalue(self) -> bytes:
     // Retrieve the entire contents of the BytesIO object.
-    SNK_SMALL snakehead::bytes getvalue();
+    SNK_SMALL bytes getvalue();
 
     // L1527: def read(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as a bytes object.
     //
     // If the size argument is negative, read until EOF is reached.
     // Return an empty bytes object at EOF.
-    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
     // L1542: def read1(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as a bytes object.
-    SNK_SMALL snakehead::bytes read1(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    SNK_SMALL bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
     // L1546: def readline(self, size: int | None = -1, /) -> bytes:
     // Next line from the file, as a bytes object.
@@ -1134,14 +1070,13 @@ struct BytesIO : BufferedIOBase {
     // Retain newline.  A non-negative size argument limits the maximum
     // number of bytes to return (an incomplete line may be returned then).
     // Return an empty bytes object at EOF.
-    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
     // L1566: def write(self, data: bytes, /) -> int:
     // Write bytes to file.
     //
     // Return the number of bytes written.
-    snakehead::Int write(snakehead::bytes data) override;
+    Int write(bytes data) override;
 
     // L1585: def seek(self, offset: int, whence: int = 0, /) -> int:
     // Change stream position.
@@ -1151,21 +1086,20 @@ struct BytesIO : BufferedIOBase {
     // 1  Current position - pos may be negative;
     // 2  End of stream - pos usually negative.
     // Returns the new absolute position.
-    snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
+    Int seek(Int offset, Int whence = 0) override;
 
     // L1607: def tell(self) -> int:
     // Current file position, an integer.
-    SNK_SMALL snakehead::Int tell() override;
+    SNK_SMALL Int tell() override;
 
     // L1612: def truncate(self, size: int | None = None, /) -> int:
     // Truncate the file to at most size bytes.
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is unchanged.  Returns the new size.
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1639: class TextIOBase(IOBase):
@@ -1175,53 +1109,46 @@ struct BytesIO : BufferedIOBase {
 // I/O. There is no readinto method because Python's character strings
 // are immutable.
 struct TextIOBase : IOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    virtual snakehead::str encoding();
+    virtual str encoding();
 
-    virtual snakehead::Optional<snakehead::str> errors();
+    virtual Optional<str> errors();
 
-    virtual snakehead::str read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    virtual str read(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    virtual snakehead::Int write(snakehead::str s);
+    virtual Int write(str s);
 
-    virtual snakehead::str readline(snakehead::Int size = -1);
+    virtual str readline(Int size = -1);
 
-    snakehead::list<snakehead::str> readlines(
-            snakehead::Optional<snakehead::Int> hint =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    list<str> readlines(Optional<Int> hint = Optional<Int>{py::some, -1});
 
-    void writelines(snakehead::Iterator<snakehead::str>* lines);
+    void writelines(Iterator<str>* lines);
 
-    virtual snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
+    virtual Iterator<str>* snk_u_ZuZuiter_Zu();
 
-    virtual snakehead::str snk_u_ZuZunext_Zu();
+    virtual str snk_u_ZuZunext_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_then_close_first();
+    SNK_SMALL Iterator<str>* _snk_then_close_first();
 
-    snakehead::str snk_u_Zusnk_then_close_ZuZunext_Zu();
+    str snk_u_Zusnk_then_close_ZuZunext_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_then_close_iterate();
+    SNK_SMALL Iterator<str>* _snk_then_close_iterate();
 
-    snakehead::str _snk_then_close_read(
-            snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    str _snk_then_close_read(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    snakehead::str _snk_then_close_readline(snakehead::Int size = -1);
+    str _snk_then_close_readline(Int size = -1);
 
-    snakehead::list<snakehead::str> _snk_then_close_readlines(
-            snakehead::Optional<snakehead::Int> hint =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+    list<str> _snk_then_close_readlines(Optional<Int> hint = Optional<Int>{py::some, -1});
 
-    snakehead::Int _snk_then_close_write(snakehead::str data);
+    Int _snk_then_close_write(str data);
 
-    void _snk_then_close_writelines(snakehead::Iterator<snakehead::str>* lines);
+    void _snk_then_close_writelines(Iterator<str>* lines);
 
-    virtual snakehead::Iterator<snakehead::str>* _snk_iterate();
+    virtual Iterator<str>* _snk_iterate();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1816: class TextIOWrapper(TextIOBase):
@@ -1256,61 +1183,55 @@ struct TextIOBase : IOBase {
 //
 // Snakehead: the default encoding is utf-8 on every system.
 struct TextIOWrapper : TextIOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<BufferedIOBase> buffer{};
-    snakehead::str _encoding{};
-    snakehead::Int _kind{};
-    snakehead::str _codec{};
-    snakehead::str _errors{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<BufferedIOBase> buffer{};
+    str _encoding{};
+    Int _kind{};
+    str _codec{};
+    str _errors{};
     bool _plain{};
     bool line_buffering{};
     bool write_through{};
-    snakehead::str mode{};
+    str mode{};
     bool _universal{};
     bool _translate{};
-    snakehead::str _end{};
-    snakehead::str _written_end{};
-    snakehead::str _text{};
-    snakehead::Int _at{};
-    snakehead::bytes _tail{};
-    snakehead::bytes _raw{};
-    snakehead::Int _seen{};
+    str _end{};
+    str _written_end{};
+    str _text{};
+    Int _at{};
+    bytes _tail{};
+    bytes _raw{};
+    Int _seen{};
     bool _telling{};
     bool _starting{};
     bool _mark_due{};
 
-    void init_(BufferedIOBase* buffer,
-            snakehead::Optional<snakehead::str> encoding =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str> errors =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str> newline =
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, bool line_buffering = false,
+    void init_(BufferedIOBase* buffer, Optional<str> encoding = Optional<str>{py::nothing},
+            Optional<str> errors = Optional<str>{py::nothing},
+            Optional<str> newline = Optional<str>{py::nothing}, bool line_buffering = false,
             bool write_through = false);
 
     SNK_SMALL TextIOWrapper* enter_();
 
-    snakehead::str repr_();
+    str repr_();
 
-    SNK_SMALL snakehead::str _own_repr() override;
+    SNK_SMALL str _own_repr() override;
 
-    SNK_SMALL snakehead::str encoding() override;
+    SNK_SMALL str encoding() override;
 
-    SNK_SMALL snakehead::Optional<snakehead::str> errors() override;
+    SNK_SMALL Optional<str> errors() override;
 
-    SNK_SMALL snakehead::Optional<snakehead::str> newlines();
+    SNK_SMALL Optional<str> newlines();
 
     bool closed() override;
 
-    snakehead::str name();
+    str name();
 
-    SNK_SMALL void reconfigure(snakehead::Optional<bool> line_buffering =
-            snakehead::Optional<bool>{snakehead::nothing},
-            snakehead::Optional<bool> write_through =
-            snakehead::Optional<bool>{snakehead::nothing});
+    SNK_SMALL void reconfigure(Optional<bool> line_buffering = Optional<bool>{py::nothing},
+            Optional<bool> write_through = Optional<bool>{py::nothing});
 
-    snakehead::Int fileno() override;
+    Int fileno() override;
 
     bool isatty() override;
 
@@ -1324,47 +1245,45 @@ struct TextIOWrapper : TextIOBase {
 
     void close() override;
 
-    snakehead::str _decode(snakehead::bytes data, bool final);
+    str _decode(bytes data, bool final);
 
     bool _more();
 
     void _start_reading();
 
-    snakehead::str read(snakehead::Optional<snakehead::Int> size =
-            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
+    str read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    snakehead::str _some(snakehead::Optional<snakehead::Int> size);
+    str _some(Optional<Int> size);
 
-    snakehead::Int _line_end(snakehead::Int start);
+    Int _line_end(Int start);
 
-    snakehead::str readline(snakehead::Int size = -1) override;
+    str readline(Int size = -1) override;
 
-    snakehead::str _line(snakehead::Int size);
+    str _line(Int size);
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu() override;
+    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu() override;
 
-    snakehead::str snk_u_ZuZunext_Zu() override;
+    str snk_u_ZuZunext_Zu() override;
 
     SNK_SMALL void _forget();
 
-    snakehead::Int write(snakehead::str s) override;
+    Int write(str s) override;
 
-    snakehead::Int _bytes_read();
+    Int _bytes_read();
 
-    snakehead::Int _characters(snakehead::bytes data);
+    Int _characters(bytes data);
 
-    snakehead::Int tell() override;
+    Int tell() override;
 
-    snakehead::Int seek(snakehead::Int cookie, snakehead::Int whence = 0) override;
+    Int seek(Int cookie, Int whence = 0) override;
 
-    snakehead::Int _go(snakehead::Int offset, snakehead::Int whence);
+    Int _go(Int offset, Int whence);
 
-    snakehead::Int truncate(snakehead::Optional<snakehead::Int> pos =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
+    Int truncate(Optional<Int> pos = Optional<Int>{py::nothing}) override;
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_iterate() override;
+    SNK_SMALL Iterator<str>* _snk_iterate() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::io
@@ -1374,18 +1293,18 @@ namespace snk::io {
 // L2494: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _which{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _which{};
 
     // L2497: def __init__(self, which: int) -> None:
-    SNK_SMALL void init_(snakehead::Int which);
+    SNK_SMALL void init_(Int which);
 
     // L2502: def name(self) -> str:
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
     // L2505: def fileno(self) -> int:
-    SNK_SMALL snakehead::Int fileno() override;
+    SNK_SMALL Int fileno() override;
 
     // L2508: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
@@ -1394,12 +1313,12 @@ struct Standard_ : BufferedIOBase {
     SNK_SMALL bool writable() override;
 
     // L2514: def write(self, data: bytes, /) -> int:
-    snakehead::Int write(snakehead::bytes data) override;
+    Int write(bytes data) override;
 
     // L2521: def flush(self) -> None:
     void flush() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::io
@@ -1412,351 +1331,339 @@ inline TextIOWrapper* _stderr{};
 
 // L277: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BinaryBase_ZuZuZuiter_Zu final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BinaryBase_ZuZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     BinaryBase_* self = nullptr;
-    snakehead::bytes line;
-    snakehead::bytes readline_1;
+    bytes line;
+    bytes readline_1;
 
     explicit BinaryBase_ZuZuZuiter_Zu(BinaryBase_* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L293: def _snk_then_close_first(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BinaryBase_ZuZusnk_then_close_first final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BinaryBase_ZuZusnk_then_close_first final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     BinaryBase_* self = nullptr;
-    snakehead::bytes line;
+    bytes line;
 
     explicit BinaryBase_ZuZusnk_then_close_first(BinaryBase_* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L307: def _snk_then_close_iterate(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BinaryBase_ZuZusnk_then_close_iterate final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BinaryBase_ZuZusnk_then_close_iterate final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     BinaryBase_* self = nullptr;
-    snakehead::bytes line;
-    snakehead::bytes readline_1;
+    bytes line;
+    bytes readline_1;
     bool returning = false;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     explicit BinaryBase_ZuZusnk_then_close_iterate(BinaryBase_* self);
 
     // L308: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::bytes& out);
+    bool body_1(bytes& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L285: def __next__(self) -> bytes:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BinaryBase_ZuZusnk_iterate final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BinaryBase_ZuZusnk_iterate final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     BinaryBase_* self = nullptr;
-    snakehead::bytes _snk_value;
+    bytes _snk_value;
     bool returning = false;
 
     explicit BinaryBase_ZuZusnk_iterate(BinaryBase_* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L908: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BufferedReader_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BufferedReader_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     BufferedReader* self = nullptr;
-    snakehead::bytes line;
-    snakehead::Int end;
-    snakehead::bytes readline_1;
+    bytes line;
+    Int end;
+    bytes readline_1;
 
     explicit BufferedReader_ZuZuiter_Zu(BufferedReader* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1235: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct BufferedRandom_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BufferedRandom_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     BufferedRandom* self = nullptr;
-    snakehead::bytes line;
-    snakehead::bytes readline_1;
+    bytes line;
+    bytes readline_1;
 
     explicit BufferedRandom_ZuZuiter_Zu(BufferedRandom* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::bytes& out);
+    bool snk_h_step(bytes& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::bytes& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(bytes& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::bytes& out) override;
+    bool next(bytes& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1711: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOBase_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOBase_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     TextIOBase* self = nullptr;
-    snakehead::str line;
-    snakehead::str readline_1;
+    str line;
+    str readline_1;
 
     explicit TextIOBase_ZuZuiter_Zu(TextIOBase* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1727: def _snk_then_close_first(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOBase_Zusnk_then_close_first final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOBase_Zusnk_then_close_first final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     TextIOBase* self = nullptr;
-    snakehead::str line;
+    str line;
 
     explicit TextIOBase_Zusnk_then_close_first(TextIOBase* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1741: def _snk_then_close_iterate(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOBase_Zusnk_then_close_iterate final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOBase_Zusnk_then_close_iterate final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     TextIOBase* self = nullptr;
-    snakehead::str line;
-    snakehead::str readline_1;
+    str line;
+    str readline_1;
     bool returning = false;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     explicit TextIOBase_Zusnk_then_close_iterate(TextIOBase* self);
 
     // L1742: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out);
+    bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L1719: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOBase_Zusnk_iterate final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOBase_Zusnk_iterate final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     TextIOBase* self = nullptr;
-    snakehead::str _snk_value;
+    str _snk_value;
     bool returning = false;
 
     explicit TextIOBase_Zusnk_iterate(TextIOBase* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L2132: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOWrapper_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOWrapper_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     TextIOWrapper* self = nullptr;
     bool plain;
-    snakehead::str line;
-    snakehead::Int end;
-    snakehead::str readline_1;
+    str line;
+    Int end;
+    str readline_1;
 
     explicit TextIOWrapper_ZuZuiter_Zu(TextIOWrapper* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L2152: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct TextIOWrapper_Zusnk_iterate final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct TextIOWrapper_Zusnk_iterate final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     TextIOWrapper* self = nullptr;
-    snakehead::str _snk_value;
+    str _snk_value;
     bool returning = false;
 
     explicit TextIOWrapper_Zusnk_iterate(TextIOWrapper* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::io
@@ -1781,42 +1688,42 @@ SNK_SMALL bool _claim_now(IOBase* file);
 SNK_SMALL void _leave_now(IOBase* file);
 
 // L390: def _open_path(path: str, flags: int, closefd: bool) -> int:
-snakehead::Int _open_path(snakehead::str path, snakehead::Int flags, bool closefd);
+Int _open_path(str path, Int flags, bool closefd);
 
 // L407: def _checked_descriptor(fd: int) -> int:
-snakehead::Int _checked_descriptor(snakehead::Int fd);
+Int _checked_descriptor(Int fd);
 
 // L416: def _name_of(file: str | PathLike | int) -> str | int:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> _name_of(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file);
+SNK_SMALL std::variant<Int, str> _name_of(
+        std::variant<::snk::snakehead_files::PathLike*, Int, str> file);
 
 // L1630: def _codec_kind(encoding: str) -> int:
 // How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
 // (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of.
-SNK_SMALL snakehead::Int _codec_kind(snakehead::str encoding);
+SNK_SMALL Int _codec_kind(str encoding);
 
 // L1788: def _line_ends(text: str) -> int:
-snakehead::Int _line_ends(snakehead::str text);
+Int _line_ends(str text);
 
 // L1801: def _shown_line_ends(seen: int) -> str | None:
-snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
+Optional<str> _shown_line_ends(Int seen);
 
 // L1811: def _check_newline(newline: str | None) -> None:
-void _check_newline(snakehead::Optional<snakehead::str> newline);
+void _check_newline(Optional<str> newline);
 
 // L2479: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
-SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data);
+SNK_SMALL Int _write_output(Int which, bytes data);
 
 // L2485: def _flush_output(which: int, /) -> int:
-SNK_SMALL snakehead::Int _flush_output(snakehead::Int which);
+SNK_SMALL Int _flush_output(Int which);
 
 // L2489: def _output_lines(which: int, on: bool, /) -> None:
 // Whether what is printed goes out at the end of each line.
-SNK_SMALL void _output_lines(snakehead::Int which, bool on);
+SNK_SMALL void _output_lines(Int which, bool on);
 
 // L2595: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-BufferedIOBase* _buffered(FileIO* raw, snakehead::str mode, snakehead::Int buffering);
+BufferedIOBase* _buffered(FileIO* raw, str mode, Int buffering);
 
 }  // namespace snk::io
 
@@ -1827,23 +1734,18 @@ export namespace snk::io {
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() with a mode that is not known here (pathlib's).
 std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*> open_as(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
-        snakehead::str mode, snakehead::Int buffering, snakehead::Optional<snakehead::str> encoding,
-        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
-        bool closefd);
+        std::variant<::snk::snakehead_files::PathLike*, Int, str> file, str mode, Int buffering,
+        Optional<str> encoding, Optional<str> errors, Optional<str> newline, bool closefd);
 
 // L2660: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
 //         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
 SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
-        TextIOWrapper*> open_dynamic(snakehead::str file, snakehead::str mode = "r",
-        snakehead::Int buffering = -1, snakehead::Optional<snakehead::str> encoding =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> errors =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> newline =
-        snakehead::Optional<snakehead::str>{snakehead::nothing});
+        TextIOWrapper*> open_dynamic(str file, str mode = "r", Int buffering = -1,
+        Optional<str> encoding = Optional<str>{py::nothing},
+        Optional<str> errors = Optional<str>{py::nothing},
+        Optional<str> newline = Optional<str>{py::nothing});
 
 // L2687: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
 //         None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True)
@@ -1869,22 +1771,17 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
 // Snakehead: the mode is a literal, which chooses the class of the result, and
 // buffering=0 is written as a literal.
 SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
-        TextIOWrapper*> open(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
-        snakehead::str mode = "r", snakehead::Int buffering = -1,
-        snakehead::Optional<snakehead::str> encoding =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> errors =
-        snakehead::Optional<snakehead::str>{snakehead::nothing},
-        snakehead::Optional<snakehead::str> newline =
-        snakehead::Optional<snakehead::str>{snakehead::nothing}, bool closefd = true);
+        TextIOWrapper*> open(std::variant<::snk::snakehead_files::PathLike*, Int, str> file,
+        str mode = "r", Int buffering = -1, Optional<str> encoding = Optional<str>{py::nothing},
+        Optional<str> errors = Optional<str>{py::nothing},
+        Optional<str> newline = Optional<str>{py::nothing}, bool closefd = true);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _stdin);
-    snakehead::trace(snk_h_tracer, _stdout);
-    snakehead::trace(snk_h_tracer, _stderr);
+    py::trace(tracer, _stdin);
+    py::trace(tracer, _stdout);
+    py::trace(tracer, _stderr);
 }
 
 // ../../stdlib/io.py's top, which the initialisation runs.
@@ -1895,1556 +1792,1275 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class UnsupportedOperation for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_UnsupportedOperation_{
-        &UnsupportedOperation::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::make<UnsupportedOperation>())); }, "UnsupportedOperation", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<UnsupportedOperation>};
+inline const py::dyn::ClassTable snk_dyn_UnsupportedOperation_{&UnsupportedOperation::descriptor,
+        nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<UnsupportedOperation>())); },
+        "UnsupportedOperation", 0, nullptr, 0, &py::dyn::clone_object<UnsupportedOperation>};
 inline const bool snk_dyn_UnsupportedOperation_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_UnsupportedOperation_);
+        py::dyn::register_class(&snk_dyn_UnsupportedOperation_);
 
 // the names of class IOBase for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_IOBase_fields_[] = {
-    {"_closed",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->_closed); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_IOBase_fields_[] = {
+    {"_closed", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_closed); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<IOBase*>(o)->_closed = x; }, true},
-    {"_held",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->_held); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<IOBase*>(o)->_held = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_holder",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->_holder); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<IOBase*>(o)->_holder = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"_held", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_held); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<IOBase*>(o)->_held = py::stored<Int>(o, x); }, true},
+    {"_holder", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_holder); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<IOBase*>(o)->_holder = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_IOBase_params11_[] =
+inline const py::dyn::Param snk_dyn_IOBase_params11_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_IOBase_params13_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_IOBase_params14_[] =
+inline const py::dyn::Param snk_dyn_IOBase_params13_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_IOBase_params14_[] =
         {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_IOBase_methods_[] = {
+inline const py::dyn::Method snk_dyn_IOBase_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<IOBase*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->init_();
+        return Any(); }},
     {"_check_closed", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<IOBase*>(o)->_check_closed(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<IOBase*>(o)->_check_closed(); return Any(); }},
     {"_enter", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<IOBase*>(o)->_enter(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->_enter();
+        return Any(); }},
     {"_own_repr", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->_own_repr()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->_own_repr()); }},
     {"close", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<IOBase*>(o)->close(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->close();
+        return Any(); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<IOBase*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->flush();
+        return Any(); }},
     {"fileno", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->fileno()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->fileno()); }},
     {"isatty", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->isatty()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->isatty()); }},
     {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->readable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->readable()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->writable()); }},
     {"seekable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->seekable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->seekable()); }},
     {"seek", snk_dyn_IOBase_params11_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<IOBase*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<IOBase*>(o)->seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IOBase*>(o)->tell()); }},
     {"truncate", snk_dyn_IOBase_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<IOBase*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<IOBase*>(o)->truncate(a0_)); }},
     {"__exit__", snk_dyn_IOBase_params14_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         snakehead::detail::run_exit(static_cast<IOBase*>(o),
-        snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         py::detail::run_exit(static_cast<IOBase*>(o),
+        py::dyn::to_object<BaseException>(a[1], true)); return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_IOBase_attrs_[] = {
-    {"closed",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IOBase*>(o)->closed()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_IOBase_attrs_[] = {
+    {"closed", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->closed()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, snk_dyn_IOBase_fields_,
-        3, snk_dyn_IOBase_methods_, 15, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<IOBase>()))); }, "IOBase.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<IOBase>};
-inline const bool snk_dyn_IOBase_registered_ = snakehead::dyn::register_class(&snk_dyn_IOBase_);
+inline const py::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, snk_dyn_IOBase_fields_, 3,
+        snk_dyn_IOBase_methods_, 15, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<IOBase>()))); },
+        "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<IOBase>};
+inline const bool snk_dyn_IOBase_registered_ = py::dyn::register_class(&snk_dyn_IOBase_);
 
 // the names of class _BinaryBase for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params0_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params1_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params2_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params3_[] = {{"hint", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params4_[] = {{"lines", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params10_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params11_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params12_[] = {{"hint", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params13_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BinaryBase_p_params14_[] = {{"lines", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params0_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params1_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params2_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params3_[] = {{"hint", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params4_[] = {{"lines", 1, false}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params10_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params11_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params12_[] = {{"hint", 1, true}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params13_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_BinaryBase_p_params14_[] = {{"lines", 1, false}};
+inline const py::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
     {"read", snk_dyn_BinaryBase_p_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->read(a0_)); }},
     {"write", snk_dyn_BinaryBase_p_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->write(a0_)); }},
     {"readline", snk_dyn_BinaryBase_p_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->readline(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->readline(a0_)); }},
     {"readlines", snk_dyn_BinaryBase_p_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<BinaryBase_*>(o)->readlines(a0_),
-        "list[bytes]"); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<BinaryBase_*>(o)->readlines(a0_), "list[bytes]"); }},
     {"writelines", snk_dyn_BinaryBase_p_params4_, 1, nullptr},
     {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<BinaryBase_*>(o)->snk_u_ZuZuiter_Zu());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BinaryBase_*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BinaryBase_*>(o)->snk_u_ZuZunext_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BinaryBase_*>(o)->snk_u_ZuZunext_Zu()); }},
     {"_snk_then_close_first", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(
-        static_cast<BinaryBase_*>(o)->_snk_then_close_first()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BinaryBase_*>(o)->_snk_then_close_first()); }},
     {"_snk_then_close___next__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BinaryBase_*>(o)->snk_u_Zusnk_then_close_ZuZunext_Zu());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BinaryBase_*>(o)->snk_u_Zusnk_then_close_ZuZunext_Zu()); }},
     {"_snk_then_close_iterate", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(
-        static_cast<BinaryBase_*>(o)->_snk_then_close_iterate()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BinaryBase_*>(o)->_snk_then_close_iterate()); }},
     {"_snk_then_close_read", snk_dyn_BinaryBase_p_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->_snk_then_close_read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->_snk_then_close_read(a0_)); }},
     {"_snk_then_close_readline", snk_dyn_BinaryBase_p_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->_snk_then_close_readline(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->_snk_then_close_readline(a0_)); }},
     {"_snk_then_close_readlines", snk_dyn_BinaryBase_p_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(
-        static_cast<BinaryBase_*>(o)->_snk_then_close_readlines(a0_), "list[bytes]"); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<BinaryBase_*>(o)->_snk_then_close_readlines(a0_),
+        "list[bytes]"); }},
     {"_snk_then_close_write", snk_dyn_BinaryBase_p_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BinaryBase_*>(o)->_snk_then_close_write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BinaryBase_*>(o)->_snk_then_close_write(a0_)); }},
     {"_snk_then_close_writelines", snk_dyn_BinaryBase_p_params14_, 1, nullptr},
     {"_snk_iterate", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<BinaryBase_*>(o)->_snk_iterate()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BinaryBase_*>(o)->_snk_iterate()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_BinaryBase_p_{&BinaryBase_::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_BinaryBase_p_{&BinaryBase_::descriptor, nullptr, 0,
         snk_dyn_BinaryBase_p_methods_, 16, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BinaryBase_>()))); }, "IOBase.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<BinaryBase_>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<BinaryBase_>()))); },
+        "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<BinaryBase_>};
 inline const bool snk_dyn_BinaryBase_p_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BinaryBase_p_);
+        py::dyn::register_class(&snk_dyn_BinaryBase_p_);
 
 // the names of class RawIOBase for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_RawIOBase_methods_[] = {
+inline const py::dyn::Method snk_dyn_RawIOBase_methods_[] = {
     {"readall", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<RawIOBase*>(o)->readall()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<RawIOBase*>(o)->readall()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_RawIOBase_{&RawIOBase::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_RawIOBase_{&RawIOBase::descriptor, nullptr, 0,
         snk_dyn_RawIOBase_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<RawIOBase>()))); }, "IOBase.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<RawIOBase>};
-inline const bool snk_dyn_RawIOBase_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_RawIOBase_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<RawIOBase>()))); },
+        "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<RawIOBase>};
+inline const bool snk_dyn_RawIOBase_registered_ = py::dyn::register_class(&snk_dyn_RawIOBase_);
 
 // the names of class BufferedIOBase for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params0_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params1_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params2_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedIOBase_params3_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
+inline const py::dyn::Param snk_dyn_BufferedIOBase_params0_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedIOBase_params1_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedIOBase_params2_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedIOBase_params3_[] = {{"buffer", 1, false}};
+inline const py::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
     {"read1", snk_dyn_BufferedIOBase_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedIOBase*>(o)->read1(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedIOBase*>(o)->read1(a0_)); }},
     {"_piece", snk_dyn_BufferedIOBase_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedIOBase*>(o)->_piece(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedIOBase*>(o)->_piece(a0_)); }},
     {"readinto", snk_dyn_BufferedIOBase_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedIOBase*>(o)->readinto(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedIOBase*>(o)->readinto(a0_)); }},
     {"readinto1", snk_dyn_BufferedIOBase_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedIOBase*>(o)->readinto1(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedIOBase*>(o)->readinto1(a0_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_BufferedIOBase_{&BufferedIOBase::descriptor,
-        nullptr, 0, snk_dyn_BufferedIOBase_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BufferedIOBase>()))); }, "IOBase.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<BufferedIOBase>};
+inline const py::dyn::ClassTable snk_dyn_BufferedIOBase_{&BufferedIOBase::descriptor, nullptr, 0,
+        snk_dyn_BufferedIOBase_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<BufferedIOBase>()))); },
+        "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedIOBase>};
 inline const bool snk_dyn_BufferedIOBase_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BufferedIOBase_);
+        py::dyn::register_class(&snk_dyn_BufferedIOBase_);
 
 // the names of class FileIO for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_FileIO_fields_[] = {
-    {"_name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<FileIO*>(o)->_name); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, snakehead::str>>(v,
-        "int | str"); if (snakehead::raised()) return;
-        static_cast<FileIO*>(o)->_name =
-        snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(o, x); }, true},
-    {"closefd",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->closefd); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_FileIO_fields_[] = {
+    {"_name", [](Object* o) -> Any { return py::dyn::boxed(static_cast<FileIO*>(o)->_name); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<FileIO*>(o)->_name = py::stored<std::variant<Int, str>>(o, x); }, true},
+    {"closefd", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->closefd); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<FileIO*>(o)->closefd = x; }, true},
-    {"_flags",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_flags); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<FileIO*>(o)->_flags = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_seekable",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_seekable); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<FileIO*>(o)->_seekable = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_waits",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_waits); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<FileIO*>(o)->_waits = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"_flags", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_flags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<FileIO*>(o)->_flags = py::stored<Int>(o, x); }, true},
+    {"_seekable", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_seekable); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<FileIO*>(o)->_seekable = py::stored<Int>(o, x); }, true},
+    {"_waits", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_waits); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<FileIO*>(o)->_waits = py::stored<Int>(o, x); }, true},
     {"_file",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute '_file' of a 'FileIO'"),
-        snakehead::Any(); }, nullptr},
-    {"_fd",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_fd); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<FileIO*>(o)->_fd = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute '_file' of a 'FileIO'"), Any(); }, nullptr},
+    {"_fd", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_fd); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<FileIO*>(o)->_fd = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_FileIO_params0_[] =
+inline const py::dyn::Param snk_dyn_FileIO_params0_[] =
         {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params11_[] =
+inline const py::dyn::Param snk_dyn_FileIO_params11_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params13_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params14_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params15_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params16_[] = {{"buffer", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params17_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params18_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params21_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params22_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params24_[] = {{"drain", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params25_[] = {{"size", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_FileIO_params27_[] = {{"data", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_FileIO_methods_[] = {
+inline const py::dyn::Param snk_dyn_FileIO_params13_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_FileIO_params14_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params15_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params16_[] = {{"buffer", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params17_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params18_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_FileIO_params21_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params22_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params24_[] = {{"drain", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params25_[] = {{"size", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params27_[] = {{"data", 0, false}};
+inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"__init__", snk_dyn_FileIO_params0_, 3, nullptr},
     {"write_only", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<FileIO*>(o)->write_only(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<FileIO*>(o)->write_only();
+        return Any(); }},
     {"shown_name", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->shown_name()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->shown_name()); }},
     {"_check_closed", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<FileIO*>(o)->_check_closed(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<FileIO*>(o)->_check_closed(); return Any(); }},
     {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->enter_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->repr_()); }},
     {"fileno", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->fileno()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->fileno()); }},
     {"isatty", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->isatty()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->isatty()); }},
     {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->readable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->readable()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->writable()); }},
     {"seekable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->seekable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->seekable()); }},
     {"seek", snk_dyn_FileIO_params11_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<FileIO*>(o)->seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->tell()); }},
     {"truncate", snk_dyn_FileIO_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->truncate(a0_)); }},
     {"_take", snk_dyn_FileIO_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->_take(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->_take(a0_)); }},
     {"_once", snk_dyn_FileIO_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->_once(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->_once(a0_)); }},
     {"_take_into", snk_dyn_FileIO_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->_take_into(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->_take_into(a0_)); }},
     {"_whole", snk_dyn_FileIO_params17_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->_whole(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->_whole(a0_)); }},
     {"read", snk_dyn_FileIO_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->read(a0_)); }},
     {"readall", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->readall()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->readall()); }},
     {"_all_that_comes", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_all_that_comes()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->_all_that_comes()); }},
     {"readinto", snk_dyn_FileIO_params21_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->readinto(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->readinto(a0_)); }},
     {"write", snk_dyn_FileIO_params22_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<FileIO*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<FileIO*>(o)->write(a0_)); }},
     {"close", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<FileIO*>(o)->close(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<FileIO*>(o)->close();
+        return Any(); }},
     {"_end", snk_dyn_FileIO_params24_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bool(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<FileIO*>(o)->_end(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        static_cast<FileIO*>(o)->_end(a0_); return Any(); }},
     {"_start_buffer", snk_dyn_FileIO_params25_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<FileIO*>(o)->_start_buffer(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<FileIO*>(o)->_start_buffer(a0_); return Any(); }},
     {"_pending", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->_pending()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FileIO*>(o)->_pending()); }},
     {"_put", snk_dyn_FileIO_params27_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<FileIO*>(o)->_put(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        static_cast<FileIO*>(o)->_put(a0_); return Any(); }},
     {"_flush_pending", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<FileIO*>(o)->_flush_pending(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<FileIO*>(o)->_flush_pending(); return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_FileIO_attrs_[] = {
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->name()); }, &snakehead::dyn::property_set},
-    {"mode",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(o)->mode()); }, &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_FileIO_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->name()); },
+        &py::dyn::property_set},
+    {"mode", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->mode()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_FileIO_init_[] =
+inline const py::dyn::Param snk_dyn_FileIO_init_[] =
         {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_,
-        7, snk_dyn_FileIO_methods_, 29, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3,
-        nullptr, "FileIO.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<FileIO>};
-inline const bool snk_dyn_FileIO_registered_ = snakehead::dyn::register_class(&snk_dyn_FileIO_);
+inline const py::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_, 7,
+        snk_dyn_FileIO_methods_, 29, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3,
+        nullptr, "FileIO.__init__", 0, nullptr, 0, &py::dyn::clone_object<FileIO>};
+inline const bool snk_dyn_FileIO_registered_ = py::dyn::register_class(&snk_dyn_FileIO_);
 
 // the names of class BufferedFile for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_BufferedFile_fields_[] = {
+inline const py::dyn::Field snk_dyn_BufferedFile_fields_[] = {
     {"raw",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<FileIO*>(static_cast<BufferedFile*>(o)->raw)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<FileIO>(v, false);
-        if (snakehead::raised()) return; static_cast<BufferedFile*>(o)->raw = x; }},
-    {"_size",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->_size); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<BufferedFile*>(o)->_size = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_data",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->_data); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<BufferedFile*>(o)->_data = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"_pos",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->_pos); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<BufferedFile*>(o)->_pos = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_at",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->_at); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<BufferedFile*>(o)->_at = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object* o) -> Any { return py::box(
+        static_cast<FileIO*>(static_cast<BufferedFile*>(o)->raw)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<FileIO>(v, false);
+        if (py::raised()) return; static_cast<BufferedFile*>(o)->raw = x; }},
+    {"_size", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BufferedFile*>(o)->_size = py::stored<Int>(o, x); }, true},
+    {"_data", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<BufferedFile*>(o)->_data = py::stored<bytes>(o, x); }, true},
+    {"_pos", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BufferedFile*>(o)->_pos = py::stored<Int>(o, x); }, true},
+    {"_at", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_at); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BufferedFile*>(o)->_at = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_params0_[] =
+inline const py::dyn::Param snk_dyn_BufferedFile_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_params1_[] = {{"kind", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_params10_[] = {{"flushed", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_params12_[] = {{"what", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_params13_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_BufferedFile_methods_[] = {
+inline const py::dyn::Param snk_dyn_BufferedFile_params1_[] = {{"kind", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedFile_params10_[] = {{"flushed", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedFile_params12_[] = {{"what", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedFile_params13_[] = {{"buffer", 1, false}};
+inline const py::dyn::Method snk_dyn_BufferedFile_methods_[] = {
     {"__init__", snk_dyn_BufferedFile_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedFile*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        static_cast<BufferedFile*>(o)->init_(a0_, a1_); return Any(); }},
     {"_shown", snk_dyn_BufferedFile_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedFile*>(o)->_shown(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedFile*>(o)->_shown(a0_)); }},
     {"fileno", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->fileno()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedFile*>(o)->fileno()); }},
     {"isatty", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->isatty()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedFile*>(o)->isatty()); }},
     {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->readable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedFile*>(o)->readable()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedFile*>(o)->writable()); }},
     {"seekable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->seekable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedFile*>(o)->seekable()); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedFile*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedFile*>(o)->flush(); return Any(); }},
     {"_settle", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedFile*>(o)->_settle(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedFile*>(o)->_settle(); return Any(); }},
     {"close", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedFile*>(o)->close(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedFile*>(o)->close(); return Any(); }},
     {"_shut", snk_dyn_BufferedFile_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bool(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<BufferedFile*>(o)->_shut(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        static_cast<BufferedFile*>(o)->_shut(a0_); return Any(); }},
     {"_drop", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedFile*>(o)->_drop(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedFile*>(o)->_drop(); return Any(); }},
     {"_enter_open", snk_dyn_BufferedFile_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedFile*>(o)->_enter_open(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<BufferedFile*>(o)->_enter_open(a0_); return Any(); }},
     {"readinto", snk_dyn_BufferedFile_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedFile*>(o)->readinto(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedFile*>(o)->readinto(a0_)); }},
 };
-inline const snakehead::dyn::Field snk_dyn_BufferedFile_attrs_[] = {
-    {"closed",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->closed()); },
-        &snakehead::dyn::property_set},
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->name()); },
-        &snakehead::dyn::property_set},
-    {"mode",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedFile*>(o)->mode()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_BufferedFile_attrs_[] = {
+    {"closed", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->closed()); },
+        &py::dyn::property_set},
+    {"name", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->name()); },
+        &py::dyn::property_set},
+    {"mode", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->mode()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_BufferedFile_init_[] =
+inline const py::dyn::Param snk_dyn_BufferedFile_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor,
+inline const py::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor,
         snk_dyn_BufferedFile_fields_, 5, snk_dyn_BufferedFile_methods_, 14,
         snk_dyn_BufferedFile_attrs_, 3, nullptr, snk_dyn_BufferedFile_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BufferedFile>(), a0_, a1_))); }, "BufferedFile.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<BufferedFile>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BufferedFile>(), a0_, a1_))); },
+        "BufferedFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedFile>};
 inline const bool snk_dyn_BufferedFile_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BufferedFile_);
+        py::dyn::register_class(&snk_dyn_BufferedFile_);
 
 // the names of class BufferedReader for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params0_[] =
+inline const py::dyn::Param snk_dyn_BufferedReader_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params6_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params8_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params9_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params10_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params11_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params12_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params13_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params14_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params15_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params16_[] = {{"limit", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params17_[] =
+inline const py::dyn::Param snk_dyn_BufferedReader_params6_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params8_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params9_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params10_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params11_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params12_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params13_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params14_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params15_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params16_[] = {{"limit", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedReader_params17_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_params19_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
+inline const py::dyn::Param snk_dyn_BufferedReader_params19_[] = {{"size", 1, true}};
+inline const py::dyn::Method snk_dyn_BufferedReader_methods_[] = {
     {"__init__", snk_dyn_BufferedReader_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedReader*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        static_cast<BufferedReader*>(o)->init_(a0_, a1_); return Any(); }},
     {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->enter_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->repr_()); }},
     {"_own_repr", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->_own_repr()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->_own_repr()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->writable()); }},
     {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<BufferedReader*>(o)->snk_u_ZuZuiter_Zu());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BufferedReader*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"_took", snk_dyn_BufferedReader_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedReader*>(o)->_took(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<BufferedReader*>(o)->_took(a0_); return Any(); }},
     {"_fill", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->_fill()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->_fill()); }},
     {"_next", snk_dyn_BufferedReader_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->_next(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->_next(a0_)); }},
     {"_some", snk_dyn_BufferedReader_params9_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->_some(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->_some(a0_)); }},
     {"read", snk_dyn_BufferedReader_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->read(a0_)); }},
     {"readinto", snk_dyn_BufferedReader_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->readinto(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->readinto(a0_)); }},
     {"read1", snk_dyn_BufferedReader_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->read1(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->read1(a0_)); }},
     {"_piece", snk_dyn_BufferedReader_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->_piece(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->_piece(a0_)); }},
     {"peek", snk_dyn_BufferedReader_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->peek(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<BufferedReader*>(o)->peek(a0_));
+        }},
     {"readline", snk_dyn_BufferedReader_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->readline(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->readline(a0_)); }},
     {"_long_line", snk_dyn_BufferedReader_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->_long_line(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->_long_line(a0_)); }},
     {"seek", snk_dyn_BufferedReader_params17_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedReader*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedReader*>(o)->tell()); }},
     {"truncate", snk_dyn_BufferedReader_params19_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedReader*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedReader*>(o)->truncate(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_BufferedReader_init_[] =
+inline const py::dyn::Param snk_dyn_BufferedReader_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_BufferedReader_{&BufferedReader::descriptor,
-        nullptr, 0, snk_dyn_BufferedReader_methods_, 20, nullptr, 0, nullptr,
-        snk_dyn_BufferedReader_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BufferedReader>(), a0_, a1_))); },
-        "BufferedReader.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedReader>};
+inline const py::dyn::ClassTable snk_dyn_BufferedReader_{&BufferedReader::descriptor, nullptr, 0,
+        snk_dyn_BufferedReader_methods_, 20, nullptr, 0, nullptr, snk_dyn_BufferedReader_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BufferedReader>(), a0_, a1_)));
+        }, "BufferedReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedReader>};
 inline const bool snk_dyn_BufferedReader_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BufferedReader_);
+        py::dyn::register_class(&snk_dyn_BufferedReader_);
 
 // the names of class BufferedWriter for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params0_[] =
+inline const py::dyn::Param snk_dyn_BufferedWriter_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params5_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params6_[] =
+inline const py::dyn::Param snk_dyn_BufferedWriter_params5_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedWriter_params6_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedWriter_params8_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Method snk_dyn_BufferedWriter_methods_[] = {
+inline const py::dyn::Param snk_dyn_BufferedWriter_params8_[] = {{"size", 1, true}};
+inline const py::dyn::Method snk_dyn_BufferedWriter_methods_[] = {
     {"__init__", snk_dyn_BufferedWriter_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedWriter*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        static_cast<BufferedWriter*>(o)->init_(a0_, a1_); return Any(); }},
     {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedWriter*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedWriter*>(o)->enter_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedWriter*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedWriter*>(o)->repr_()); }},
     {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedWriter*>(o)->readable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedWriter*>(o)->readable()); }},
     {"_settle", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedWriter*>(o)->_settle(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedWriter*>(o)->_settle(); return Any(); }},
     {"write", snk_dyn_BufferedWriter_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedWriter*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedWriter*>(o)->write(a0_)); }},
     {"seek", snk_dyn_BufferedWriter_params6_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedWriter*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<BufferedWriter*>(o)->seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedWriter*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedWriter*>(o)->tell()); }},
     {"truncate", snk_dyn_BufferedWriter_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedWriter*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedWriter*>(o)->truncate(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_BufferedWriter_init_[] =
+inline const py::dyn::Param snk_dyn_BufferedWriter_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_BufferedWriter_{&BufferedWriter::descriptor,
-        nullptr, 0, snk_dyn_BufferedWriter_methods_, 9, nullptr, 0, nullptr,
-        snk_dyn_BufferedWriter_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BufferedWriter>(), a0_, a1_))); },
-        "BufferedWriter.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedWriter>};
+inline const py::dyn::ClassTable snk_dyn_BufferedWriter_{&BufferedWriter::descriptor, nullptr, 0,
+        snk_dyn_BufferedWriter_methods_, 9, nullptr, 0, nullptr, snk_dyn_BufferedWriter_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BufferedWriter>(), a0_, a1_)));
+        }, "BufferedWriter.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedWriter>};
 inline const bool snk_dyn_BufferedWriter_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BufferedWriter_);
+        py::dyn::register_class(&snk_dyn_BufferedWriter_);
 
 // the names of class BufferedRandom for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params0_[] =
+inline const py::dyn::Param snk_dyn_BufferedRandom_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params6_[] = {{"apart", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params8_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params9_[] =
+inline const py::dyn::Param snk_dyn_BufferedRandom_params6_[] = {{"apart", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params8_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params9_[] =
         {{"n", 0, false}, {"unit", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params10_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params11_[] = {{"buffer", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params12_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params13_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params14_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params15_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params16_[] =
+inline const py::dyn::Param snk_dyn_BufferedRandom_params10_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params11_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params12_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params13_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params14_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params15_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedRandom_params16_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_params18_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Method snk_dyn_BufferedRandom_methods_[] = {
+inline const py::dyn::Param snk_dyn_BufferedRandom_params18_[] = {{"size", 1, true}};
+inline const py::dyn::Method snk_dyn_BufferedRandom_methods_[] = {
     {"__init__", snk_dyn_BufferedRandom_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedRandom*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        static_cast<BufferedRandom*>(o)->init_(a0_, a1_); return Any(); }},
     {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedRandom*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedRandom*>(o)->enter_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedRandom*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedRandom*>(o)->repr_()); }},
     {"_own_repr", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedRandom*>(o)->_own_repr()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedRandom*>(o)->_own_repr()); }},
     {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<BufferedRandom*>(o)->snk_u_ZuZuiter_Zu());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<BufferedRandom*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BufferedRandom*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BufferedRandom*>(o)->flush(); return Any(); }},
     {"_rest", snk_dyn_BufferedRandom_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<BufferedRandom*>(o)->_rest(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<BufferedRandom*>(o)->_rest(a0_); return Any(); }},
     {"_fill", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedRandom*>(o)->_fill()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedRandom*>(o)->_fill()); }},
     {"_next", snk_dyn_BufferedRandom_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->_next(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->_next(a0_)); }},
     {"_some", snk_dyn_BufferedRandom_params9_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->_some(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->_some(a0_, a1_)); }},
     {"read", snk_dyn_BufferedRandom_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->read(a0_)); }},
     {"readinto", snk_dyn_BufferedRandom_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytearray(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->readinto(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->readinto(a0_)); }},
     {"read1", snk_dyn_BufferedRandom_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->read1(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->read1(a0_)); }},
     {"peek", snk_dyn_BufferedRandom_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->peek(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<BufferedRandom*>(o)->peek(a0_));
+        }},
     {"readline", snk_dyn_BufferedRandom_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->readline(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->readline(a0_)); }},
     {"write", snk_dyn_BufferedRandom_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->write(a0_)); }},
     {"seek", snk_dyn_BufferedRandom_params16_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedRandom*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BufferedRandom*>(o)->tell()); }},
     {"truncate", snk_dyn_BufferedRandom_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BufferedRandom*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BufferedRandom*>(o)->truncate(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_BufferedRandom_init_[] =
+inline const py::dyn::Param snk_dyn_BufferedRandom_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_BufferedRandom_{&BufferedRandom::descriptor,
-        nullptr, 0, snk_dyn_BufferedRandom_methods_, 19, nullptr, 0, nullptr,
-        snk_dyn_BufferedRandom_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<FileIO>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(131072)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BufferedRandom>(), a0_, a1_))); },
-        "BufferedRandom.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<BufferedRandom>};
+inline const py::dyn::ClassTable snk_dyn_BufferedRandom_{&BufferedRandom::descriptor, nullptr, 0,
+        snk_dyn_BufferedRandom_methods_, 19, nullptr, 0, nullptr, snk_dyn_BufferedRandom_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
+        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BufferedRandom>(), a0_, a1_)));
+        }, "BufferedRandom.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedRandom>};
 inline const bool snk_dyn_BufferedRandom_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BufferedRandom_);
+        py::dyn::register_class(&snk_dyn_BufferedRandom_);
 
 // the names of class BytesIO for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_BytesIO_fields_[] = {
-    {"_bytes",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->_bytes); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytearray(v); if (snakehead::raised()) return;
-        static_cast<BytesIO*>(o)->_bytes = snakehead::stored<snakehead::bytearray>(o, x); }},
-    {"_pos",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->_pos); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<BytesIO*>(o)->_pos = snakehead::stored<snakehead::Int>(o, x); }, true},
-};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params0_[] = {{"initial_bytes", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params3_[] = {{"hint", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params10_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params11_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params12_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params13_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params14_[] =
-        {{"offset", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_BytesIO_params16_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Method snk_dyn_BytesIO_methods_[] = {
-    {"__init__", snk_dyn_BytesIO_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">())
-        : snakehead::dyn::to_bytes(a[0])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<BytesIO*>(o)->init_(a0_); return snakehead::Any(); }},
-    {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->enter_()); }},
-    {"_check", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BytesIO*>(o)->_check(); return snakehead::Any(); }},
-    {"readlines", snk_dyn_BytesIO_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<BytesIO*>(o)->readlines(a0_), "list[bytes]");
+inline const py::dyn::Field snk_dyn_BytesIO_fields_[] = {
+    {"_bytes", [](Object* o) -> Any { return py::box(static_cast<BytesIO*>(o)->_bytes); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<BytesIO*>(o)->_bytes = py::stored<bytearray>(o, x);
         }},
-    {"close", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BytesIO*>(o)->close(); return snakehead::Any(); }},
-    {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<BytesIO*>(o)->flush(); return snakehead::Any(); }},
-    {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->readable()); }},
-    {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->writable()); }},
-    {"seekable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->seekable()); }},
-    {"getvalue", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->getvalue()); }},
-    {"read", snk_dyn_BytesIO_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->read(a0_)); }},
-    {"read1", snk_dyn_BytesIO_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->read1(a0_)); }},
-    {"readline", snk_dyn_BytesIO_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->readline(a0_)); }},
-    {"write", snk_dyn_BytesIO_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->write(a0_)); }},
-    {"seek", snk_dyn_BytesIO_params14_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->seek(a0_, a1_)); }},
-    {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<BytesIO*>(o)->tell()); }},
-    {"truncate", snk_dyn_BytesIO_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<BytesIO*>(o)->truncate(a0_)); }},
+    {"_pos", [](Object* o) -> Any { return py::box(static_cast<BytesIO*>(o)->_pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BytesIO*>(o)->_pos = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_BytesIO_init_[] = {{"initial_bytes", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_BytesIO_{&BytesIO::descriptor,
-        snk_dyn_BytesIO_fields_, 2, snk_dyn_BytesIO_methods_, 17, nullptr, 0, nullptr,
-        snk_dyn_BytesIO_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">())
-        : snakehead::dyn::to_bytes(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<BytesIO>(), a0_))); }, "BytesIO.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<BytesIO>};
-inline const bool snk_dyn_BytesIO_registered_ = snakehead::dyn::register_class(&snk_dyn_BytesIO_);
+inline const py::dyn::Param snk_dyn_BytesIO_params0_[] = {{"initial_bytes", 0, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params3_[] = {{"hint", 1, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params10_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params11_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params12_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params13_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_BytesIO_params14_[] =
+        {{"offset", 1, false}, {"whence", 1, true}};
+inline const py::dyn::Param snk_dyn_BytesIO_params16_[] = {{"size", 1, true}};
+inline const py::dyn::Method snk_dyn_BytesIO_methods_[] = {
+    {"__init__", snk_dyn_BytesIO_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bytes>(py::bytes_literal<"">())
+        : py::dyn::to_bytes(a[0])); if (py::raised()) return Any();
+        static_cast<BytesIO*>(o)->init_(a0_); return Any(); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->enter_()); }},
+    {"_check", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<BytesIO*>(o)->_check();
+        return Any(); }},
+    {"readlines", snk_dyn_BytesIO_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<BytesIO*>(o)->readlines(a0_), "list[bytes]"); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<BytesIO*>(o)->close();
+        return Any(); }},
+    {"flush", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<BytesIO*>(o)->flush();
+        return Any(); }},
+    {"readable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->readable()); }},
+    {"writable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->writable()); }},
+    {"seekable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->seekable()); }},
+    {"getvalue", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->getvalue()); }},
+    {"read", snk_dyn_BytesIO_params10_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BytesIO*>(o)->read(a0_)); }},
+    {"read1", snk_dyn_BytesIO_params11_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BytesIO*>(o)->read1(a0_)); }},
+    {"readline", snk_dyn_BytesIO_params12_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BytesIO*>(o)->readline(a0_)); }},
+    {"write", snk_dyn_BytesIO_params13_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BytesIO*>(o)->write(a0_)); }},
+    {"seek", snk_dyn_BytesIO_params14_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<BytesIO*>(o)->seek(a0_, a1_));
+        }},
+    {"tell", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BytesIO*>(o)->tell()); }},
+    {"truncate", snk_dyn_BytesIO_params16_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BytesIO*>(o)->truncate(a0_)); }},
+};
+inline const py::dyn::Param snk_dyn_BytesIO_init_[] = {{"initial_bytes", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_BytesIO_{&BytesIO::descriptor, snk_dyn_BytesIO_fields_, 2,
+        snk_dyn_BytesIO_methods_, 17, nullptr, 0, nullptr, snk_dyn_BytesIO_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bytes>(py::bytes_literal<"">())
+        : py::dyn::to_bytes(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BytesIO>(), a0_))); },
+        "BytesIO.__init__", 0, nullptr, 0, &py::dyn::clone_object<BytesIO>};
+inline const bool snk_dyn_BytesIO_registered_ = py::dyn::register_class(&snk_dyn_BytesIO_);
 
 // the names of class TextIOBase for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params0_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params1_[] = {{"s", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params2_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params3_[] = {{"hint", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params4_[] = {{"lines", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params10_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params11_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params12_[] = {{"hint", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params13_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOBase_params14_[] = {{"lines", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
+inline const py::dyn::Param snk_dyn_TextIOBase_params0_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params1_[] = {{"s", 1, false}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params2_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params3_[] = {{"hint", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params4_[] = {{"lines", 1, false}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params10_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params11_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params12_[] = {{"hint", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params13_[] = {{"data", 1, false}};
+inline const py::dyn::Param snk_dyn_TextIOBase_params14_[] = {{"lines", 1, false}};
+inline const py::dyn::Method snk_dyn_TextIOBase_methods_[] = {
     {"read", snk_dyn_TextIOBase_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOBase*>(o)->read(a0_)); }},
     {"write", snk_dyn_TextIOBase_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOBase*>(o)->write(a0_)); }},
     {"readline", snk_dyn_TextIOBase_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->readline(a0_)); }},
-    {"readlines", snk_dyn_TextIOBase_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<TextIOBase*>(o)->readlines(a0_), "list[str]");
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<TextIOBase*>(o)->readline(a0_));
         }},
+    {"readlines", snk_dyn_TextIOBase_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<TextIOBase*>(o)->readlines(a0_), "list[str]"); }},
     {"writelines", snk_dyn_TextIOBase_params4_, 1, nullptr},
     {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->snk_u_ZuZuiter_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOBase*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOBase*>(o)->snk_u_ZuZunext_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOBase*>(o)->snk_u_ZuZunext_Zu()); }},
     {"_snk_then_close_first", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_then_close_first());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_then_close_first()); }},
     {"_snk_then_close___next__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOBase*>(o)->snk_u_Zusnk_then_close_ZuZunext_Zu());
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOBase*>(o)->snk_u_Zusnk_then_close_ZuZunext_Zu()); }},
     {"_snk_then_close_iterate", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(
-        static_cast<TextIOBase*>(o)->_snk_then_close_iterate()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_then_close_iterate()); }},
     {"_snk_then_close_read", snk_dyn_TextIOBase_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOBase*>(o)->_snk_then_close_read(a0_)); }},
     {"_snk_then_close_readline", snk_dyn_TextIOBase_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_readline(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextIOBase*>(o)->_snk_then_close_readline(a0_)); }},
     {"_snk_then_close_readlines", snk_dyn_TextIOBase_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<TextIOBase*>(o)->_snk_then_close_readlines(a0_),
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<TextIOBase*>(o)->_snk_then_close_readlines(a0_),
         "list[str]"); }},
     {"_snk_then_close_write", snk_dyn_TextIOBase_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOBase*>(o)->_snk_then_close_write(a0_)); }},
     {"_snk_then_close_writelines", snk_dyn_TextIOBase_params14_, 1, nullptr},
     {"_snk_iterate", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_iterate()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOBase*>(o)->_snk_iterate()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_TextIOBase_attrs_[] = {
-    {"encoding",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOBase*>(o)->encoding()); },
-        &snakehead::dyn::property_set},
-    {"errors",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<TextIOBase*>(o)->errors()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_TextIOBase_attrs_[] = {
+    {"encoding", [](Object* o) -> Any { return py::box(static_cast<TextIOBase*>(o)->encoding()); },
+        &py::dyn::property_set},
+    {"errors", [](Object* o) -> Any { return py::dyn::boxed(static_cast<TextIOBase*>(o)->errors());
+        }, &py::dyn::property_set},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_TextIOBase_{&TextIOBase::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_TextIOBase_{&TextIOBase::descriptor, nullptr, 0,
         snk_dyn_TextIOBase_methods_, 16, snk_dyn_TextIOBase_attrs_, 2, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<TextIOBase>()))); }, "IOBase.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<TextIOBase>};
-inline const bool snk_dyn_TextIOBase_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_TextIOBase_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<TextIOBase>()))); },
+        "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextIOBase>};
+inline const bool snk_dyn_TextIOBase_registered_ = py::dyn::register_class(&snk_dyn_TextIOBase_);
 
 // the names of class TextIOWrapper for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_TextIOWrapper_fields_[] = {
+inline const py::dyn::Field snk_dyn_TextIOWrapper_fields_[] = {
     {"buffer",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<BufferedIOBase*>(
-        static_cast<TextIOWrapper*>(o)->buffer)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<BufferedIOBase>(v, false);
-        if (snakehead::raised()) return; static_cast<TextIOWrapper*>(o)->buffer = x; }},
-    {"_encoding",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_encoding); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_encoding = snakehead::stored<snakehead::str>(o, x); },
-        true},
-    {"_kind",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_kind); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_kind = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_codec",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_codec); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_codec = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_errors",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_errors); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_errors = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_plain",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_plain); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(
+        static_cast<BufferedIOBase*>(static_cast<TextIOWrapper*>(o)->buffer)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<BufferedIOBase>(v, false);
+        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->buffer = x; }},
+    {"_encoding", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_encoding);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v);
+        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_encoding = py::stored<str>(o, x);
+        }, true},
+    {"_kind", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_kind); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_kind = py::stored<Int>(o, x); }, true},
+    {"_codec", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_codec); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_codec = py::stored<str>(o, x); }, true},
+    {"_errors", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_errors); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_errors = py::stored<str>(o, x); }, true},
+    {"_plain", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_plain); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->_plain = x; }, true},
     {"line_buffering",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->line_buffering); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->line_buffering); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->line_buffering = x; }, true},
     {"write_through",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->write_through); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->write_through); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->write_through = x; }, true},
-    {"mode",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->mode); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->mode = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"mode", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->mode); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->mode = py::stored<str>(o, x); }, true},
     {"_universal",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_universal); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_universal); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->_universal = x; }, true},
     {"_translate",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_translate); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_translate); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->_translate = x; }, true},
-    {"_end",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_end); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_end = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"_end", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_end); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_end = py::stored<str>(o, x); }, true},
     {"_written_end",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_written_end); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_written_end = snakehead::stored<snakehead::str>(o, x); },
-        true},
-    {"_text",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_text); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_text = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_at",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_at); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_at = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_tail",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_tail); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_tail = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"_raw",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_raw); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_raw = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"_seen",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_seen); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_seen = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_telling",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_telling); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_written_end); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_written_end = py::stored<str>(o, x); }, true},
+    {"_text", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_text = py::stored<str>(o, x); }, true},
+    {"_at", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_at); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_at = py::stored<Int>(o, x); }, true},
+    {"_tail", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_tail); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_tail = py::stored<bytes>(o, x); }, true},
+    {"_raw", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_raw); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_raw = py::stored<bytes>(o, x); }, true},
+    {"_seen", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_seen); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TextIOWrapper*>(o)->_seen = py::stored<Int>(o, x); }, true},
+    {"_telling", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_telling); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->_telling = x; }, true},
-    {"_starting",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_starting); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_starting = x; }, true},
-    {"_mark_due",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_mark_due); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_mark_due = x; }, true},
+    {"_starting", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_starting);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_starting = x; }, true},
+    {"_mark_due", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_mark_due);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_mark_due = x; }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params0_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params0_[] =
         {{"buffer", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true},
         {"line_buffering", 0, true}, {"write_through", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params4_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params4_[] =
         {{"line_buffering", 2, true}, {"write_through", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params12_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params12_[] =
         {{"data", 0, false}, {"final", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params15_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params16_[] = {{"size", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params17_[] = {{"start", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params18_[] = {{"size", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params19_[] = {{"size", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params23_[] = {{"s", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params25_[] = {{"data", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params27_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params15_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params16_[] = {{"size", 0, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params17_[] = {{"start", 0, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params18_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params19_[] = {{"size", 0, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params23_[] = {{"s", 1, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params25_[] = {{"data", 0, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params27_[] =
         {{"cookie", 1, false}, {"whence", 1, true}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params28_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params28_[] =
         {{"offset", 0, false}, {"whence", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_params29_[] = {{"pos", 1, true}};
-inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params29_[] = {{"pos", 1, true}};
+inline const py::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"__init__", snk_dyn_TextIOWrapper_params0_, 6,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<BufferedIOBase>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
-        const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
-        const auto a3_ = (snakehead::dyn::missing(a[3])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3], "str | None"));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[4]));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[5])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<TextIOWrapper*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<BufferedIOBase>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[3], "str | None"));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<bool>(false) : py::dyn::to_bool(a[5]));
+        if (py::raised()) return Any();
+        static_cast<TextIOWrapper*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
     {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->enter_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->repr_()); }},
     {"_own_repr", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_own_repr()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->_own_repr()); }},
     {"reconfigure", snk_dyn_TextIOWrapper_params4_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<bool>>(snakehead::Optional<bool>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<bool>>(a[0], "bool | None"));
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<snakehead::Optional<bool>>(snakehead::Optional<bool>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<bool>>(a[1], "bool | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<TextIOWrapper*>(o)->reconfigure(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[0], "bool | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[1], "bool | None")); if (py::raised()) return Any();
+        static_cast<TextIOWrapper*>(o)->reconfigure(a0_, a1_); return Any(); }},
     {"fileno", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->fileno()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->fileno()); }},
     {"isatty", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->isatty()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->isatty()); }},
     {"readable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->readable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->readable()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->writable()); }},
     {"seekable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->seekable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->seekable()); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<TextIOWrapper*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<TextIOWrapper*>(o)->flush(); return Any(); }},
     {"close", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<TextIOWrapper*>(o)->close(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<TextIOWrapper*>(o)->close(); return Any(); }},
     {"_decode", snk_dyn_TextIOWrapper_params12_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_decode(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->_decode(a0_, a1_)); }},
     {"_more", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_more()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->_more()); }},
     {"_start_reading", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<TextIOWrapper*>(o)->_start_reading(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<TextIOWrapper*>(o)->_start_reading(); return Any(); }},
     {"read", snk_dyn_TextIOWrapper_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->read(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->read(a0_)); }},
     {"_some", snk_dyn_TextIOWrapper_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0],
-        "int | None"); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_some(a0_)); }},
-    {"_line_end", snk_dyn_TextIOWrapper_params17_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_line_end(a0_)); }},
-    {"readline", snk_dyn_TextIOWrapper_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->readline(a0_)); }},
-    {"_line", snk_dyn_TextIOWrapper_params19_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_line(a0_)); }},
-    {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->snk_u_ZuZuiter_Zu());
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        if (py::raised()) return Any(); return py::box(static_cast<TextIOWrapper*>(o)->_some(a0_));
         }},
+    {"_line_end", snk_dyn_TextIOWrapper_params17_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->_line_end(a0_)); }},
+    {"readline", snk_dyn_TextIOWrapper_params18_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->readline(a0_)); }},
+    {"_line", snk_dyn_TextIOWrapper_params19_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->_line(a0_)); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->snk_u_ZuZunext_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->snk_u_ZuZunext_Zu()); }},
     {"_forget", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<TextIOWrapper*>(o)->_forget(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<TextIOWrapper*>(o)->_forget(); return Any(); }},
     {"write", snk_dyn_TextIOWrapper_params23_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->write(a0_)); }},
     {"_bytes_read", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->_bytes_read()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->_bytes_read()); }},
     {"_characters", snk_dyn_TextIOWrapper_params25_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_characters(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->_characters(a0_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TextIOWrapper*>(o)->tell()); }},
     {"seek", snk_dyn_TextIOWrapper_params27_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->seek(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->seek(a0_, a1_)); }},
     {"_go", snk_dyn_TextIOWrapper_params28_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->_go(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->_go(a0_, a1_)); }},
     {"truncate", snk_dyn_TextIOWrapper_params29_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<snakehead::Int>>(
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextIOWrapper*>(o)->truncate(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<TextIOWrapper*>(o)->truncate(a0_)); }},
     {"_snk_iterate", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->_snk_iterate()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->_snk_iterate()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_TextIOWrapper_attrs_[] = {
-    {"encoding",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->encoding()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_TextIOWrapper_attrs_[] = {
+    {"encoding", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->encoding());
+        }, &py::dyn::property_set},
     {"errors",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<TextIOWrapper*>(o)->errors()); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<TextIOWrapper*>(o)->errors()); },
+        &py::dyn::property_set},
     {"newlines",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<TextIOWrapper*>(o)->newlines()); },
-        &snakehead::dyn::property_set},
-    {"closed",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->closed()); },
-        &snakehead::dyn::property_set},
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TextIOWrapper*>(o)->name()); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<TextIOWrapper*>(o)->newlines()); },
+        &py::dyn::property_set},
+    {"closed", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->closed()); },
+        &py::dyn::property_set},
+    {"name", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->name()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_TextIOWrapper_init_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_init_[] =
         {{"buffer", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true},
         {"line_buffering", 0, true}, {"write_through", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::descriptor,
+inline const py::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::descriptor,
         snk_dyn_TextIOWrapper_fields_, 21, snk_dyn_TextIOWrapper_methods_, 31,
         snk_dyn_TextIOWrapper_attrs_, 5, nullptr, snk_dyn_TextIOWrapper_init_, 6,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<BufferedIOBase>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
-        const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
-        const auto a3_ = (snakehead::dyn::missing(a[3])
-        ? static_cast<snakehead::Optional<snakehead::str>>(
-        snakehead::Optional<snakehead::str>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3], "str | None"));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[4]));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[5])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<TextIOWrapper>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
-        "TextIOWrapper.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<TextIOWrapper>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<BufferedIOBase>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[3], "str | None"));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<bool>(false) : py::dyn::to_bool(a[5]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<TextIOWrapper>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "TextIOWrapper.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextIOWrapper>};
 inline const bool snk_dyn_TextIOWrapper_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_TextIOWrapper_);
+        py::dyn::register_class(&snk_dyn_TextIOWrapper_);
 
 // the names of class _Standard for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Standard_p_fields_[] = {
-    {"_which",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Standard_*>(o)->_which); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Standard_*>(o)->_which = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Standard_p_fields_[] = {
+    {"_which", [](Object* o) -> Any { return py::box(static_cast<Standard_*>(o)->_which); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Standard_*>(o)->_which = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Standard_p_params0_[] = {{"which", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Standard_p_params4_[] = {{"data", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_Standard_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Standard_p_params0_[] = {{"which", 0, false}};
+inline const py::dyn::Param snk_dyn_Standard_p_params4_[] = {{"data", 1, false}};
+inline const py::dyn::Method snk_dyn_Standard_p_methods_[] = {
     {"__init__", snk_dyn_Standard_p_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Standard_*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Standard_*>(o)->init_(a0_); return Any(); }},
     {"fileno", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Standard_*>(o)->fileno()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Standard_*>(o)->fileno()); }},
     {"isatty", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Standard_*>(o)->isatty()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Standard_*>(o)->isatty()); }},
     {"writable", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Standard_*>(o)->writable()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Standard_*>(o)->writable()); }},
     {"write", snk_dyn_Standard_p_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Standard_*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Standard_*>(o)->write(a0_)); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Standard_*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Standard_*>(o)->flush();
+        return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Standard_p_attrs_[] = {
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Standard_*>(o)->name()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_Standard_p_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Standard_*>(o)->name()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_Standard_p_init_[] = {{"which", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor,
+inline const py::dyn::Param snk_dyn_Standard_p_init_[] = {{"which", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor,
         snk_dyn_Standard_p_fields_, 1, snk_dyn_Standard_p_methods_, 6, snk_dyn_Standard_p_attrs_, 1,
         nullptr, snk_dyn_Standard_p_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Standard_>(), a0_))); }, "_Standard.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Standard_>};
-inline const bool snk_dyn_Standard_p_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_Standard_p_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Standard_>(), a0_))); },
+        "_Standard.__init__", 0, nullptr, 0, &py::dyn::clone_object<Standard_>};
+inline const bool snk_dyn_Standard_p_registered_ = py::dyn::register_class(&snk_dyn_Standard_p_);
 
 }  // namespace snk::io

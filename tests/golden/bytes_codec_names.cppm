@@ -18,15 +18,20 @@ export module bytes_codec_names;
 
 import snakehead;
 
+namespace snk::bytes_codec_names {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::bytes_codec_names
+
 export namespace snk::bytes_codec_names {
 
-inline constexpr const char* snk_file_ = "bytes_codec_names.py";
-
 // L7: def encode(s: str, enc: str, errors: str = "strict") -> None:
-void encode(snakehead::str s, snakehead::str enc, snakehead::str errors = "strict");
+void encode(str s, str enc, str errors = "strict");
 
 // L18: def decode(b: bytes, enc: str, errors: str = "strict") -> None:
-void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors = "strict");
+void decode(bytes b, str enc, str errors = "strict");
 
 // L29: def main() -> None:
 void main();

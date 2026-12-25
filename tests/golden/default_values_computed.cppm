@@ -16,158 +16,149 @@ export module default_values_computed;
 
 import snakehead;
 
+namespace snk::default_values_computed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::default_values_computed
+
 export namespace snk::default_values_computed {
 
-inline constexpr const char* snk_file_ = "default_values_computed.py";
-
 // L15: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t count = 0;
-    snakehead::Int n{};
+    Int n{};
 
     // L18: def __init__(self, n: int = W) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: @dataclass
 // L23: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::list<snakehead::str> tags{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    list<str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::list<snakehead::str> tags);
+    void init_(str name, list<str> tags);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    virtual snakehead::list<snakehead::str> m(snakehead::Int x,
-            snakehead::list<snakehead::str> names);
+    virtual list<str> m(Int x, list<str> names);
 
     SNK_SMALL Item* n(Item* item);
 
-    virtual snakehead::list<snakehead::str> snk_h_dflt_m(snakehead::Int snk_h_mask,
-            snakehead::Int x, snakehead::list<snakehead::str> names);
+    virtual list<str> snk_h_dflt_m(Int snk_h_mask, Int x, list<str> names);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: class D(C):
 struct D : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::list<snakehead::str> m(snakehead::Int x,
-            snakehead::list<snakehead::str> names) override;
+    SNK_SMALL list<str> m(Int x, list<str> names) override;
 
-    SNK_SMALL snakehead::list<snakehead::str> snk_h_dflt_m(snakehead::Int snk_h_mask,
-            snakehead::Int x, snakehead::list<snakehead::str> names) override;
+    SNK_SMALL list<str> snk_h_dflt_m(Int snk_h_mask, Int x, list<str> names) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int W{};
-inline snakehead::Int H{};
-inline snakehead::Int snk_h_default_PZd_ZuZuinit_ZuZd_n{};
+inline Int W{};
+inline Int H{};
+inline Int snk_h_default_PZd_ZuZuinit_ZuZd_n{};
 inline P* ORIGIN{};
-inline snakehead::Int snk_h_default_fZd_w{};
-inline snakehead::Int snk_h_default_fZd_h{};
+inline Int snk_h_default_fZd_w{};
+inline Int snk_h_default_fZd_h{};
 inline P* snk_h_default_gZd_p{};
 inline P* snk_h_default_gZd_q{};
-inline snakehead::Int snk_h_default_gZd_k{};
-inline snakehead::list<snakehead::Int> snk_h_default_hZd_xs =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_default_hZd_d =
-        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline snakehead::Int snk_h_default_CZd_mZd_x{};
-inline snakehead::list<snakehead::str> snk_h_default_CZd_mZd_names =
-        snakehead::list<snakehead::str>::of_object(nullptr);
+inline Int snk_h_default_gZd_k{};
+inline list<Int> snk_h_default_hZd_xs = list<Int>::of_object(nullptr);
+inline dict<str, list<Int>> snk_h_default_hZd_d = dict<str, list<Int>>::of_object(nullptr);
+inline Int snk_h_default_CZd_mZd_x{};
+inline list<str> snk_h_default_CZd_mZd_names = list<str>::of_object(nullptr);
 inline Item* snk_h_default_CZd_nZd_item{};
-inline snakehead::list<snakehead::str> snk_h_class_CZd_seen =
-        snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_default_DZd_mZd_x{};
-inline snakehead::list<snakehead::str> snk_h_default_DZd_mZd_names =
-        snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_default_lateZd_w{};
-inline std::pair<snakehead::Int, snakehead::list<snakehead::Int>> snk_h_default_lateZd_tup =
-        std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{snakehead::Int{},
-        snakehead::list<snakehead::Int>::of_object(nullptr)};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_default_lateZd_up{};
+inline list<str> snk_h_class_CZd_seen = list<str>::of_object(nullptr);
+inline Int snk_h_default_DZd_mZd_x{};
+inline list<str> snk_h_default_DZd_mZd_names = list<str>::of_object(nullptr);
+inline Int snk_h_default_lateZd_w{};
+inline std::pair<Int, list<Int>> snk_h_default_lateZd_tup =
+        std::pair<Int, list<Int>>{Int{}, list<Int>::of_object(nullptr)};
+inline fn<Int(Int)> snk_h_default_lateZd_up{};
 inline C* c{};
-inline snakehead::list<snakehead::Int> snk_h_default_recursiveZd_acc =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> snk_h_default_recursiveZd_acc = list<Int>::of_object(nullptr);
 
 // L10: def noisy(n: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int n);
+SNK_SMALL Int noisy(Int n);
 
 // L31: def f(w: int = W, h: int = H + 1) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int w, snakehead::Int h);
+SNK_SMALL Int f(Int w, Int h);
 
 // L35: def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-SNK_SMALL snakehead::Int g(P* p, P* q, snakehead::Int k);
+SNK_SMALL Int g(P* p, P* q, Int k);
 
 // L43: def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-SNK_SMALL snakehead::Int h(snakehead::list<snakehead::Int> xs,
-        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d);
+SNK_SMALL Int h(list<Int> xs, dict<str, list<Int>> d);
 
 // L70: def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] =
 //         lambda v: v + W) -> int:
-SNK_SMALL snakehead::Int late(snakehead::Int w,
-        std::pair<snakehead::Int, snakehead::list<snakehead::Int>> tup,
-        snakehead::fn<snakehead::Int(snakehead::Int)> up);
+SNK_SMALL Int late(Int w, std::pair<Int, list<Int>> tup, fn<Int(Int)> up);
 
 // L85: def recursive(n: int, acc: list[int] = []) -> list[int]:
-snakehead::list<snakehead::Int> recursive(snakehead::Int n, snakehead::list<snakehead::Int> acc);
+list<Int> recursive(Int n, list<Int> acc);
 
 // L70: lambda v:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, W);
-    snakehead::trace(snk_h_tracer, H);
-    snakehead::trace(snk_h_tracer, snk_h_default_PZd_ZuZuinit_ZuZd_n);
-    snakehead::trace(snk_h_tracer, ORIGIN);
-    snakehead::trace(snk_h_tracer, snk_h_default_fZd_w);
-    snakehead::trace(snk_h_tracer, snk_h_default_fZd_h);
-    snakehead::trace(snk_h_tracer, snk_h_default_gZd_p);
-    snakehead::trace(snk_h_tracer, snk_h_default_gZd_q);
-    snakehead::trace(snk_h_tracer, snk_h_default_gZd_k);
-    snakehead::trace(snk_h_tracer, snk_h_default_hZd_xs);
-    snakehead::trace(snk_h_tracer, snk_h_default_hZd_d);
-    snakehead::trace(snk_h_tracer, snk_h_default_CZd_mZd_x);
-    snakehead::trace(snk_h_tracer, snk_h_default_CZd_mZd_names);
-    snakehead::trace(snk_h_tracer, snk_h_default_CZd_nZd_item);
-    snakehead::trace(snk_h_tracer, snk_h_class_CZd_seen);
-    snakehead::trace(snk_h_tracer, snk_h_default_DZd_mZd_x);
-    snakehead::trace(snk_h_tracer, snk_h_default_DZd_mZd_names);
-    snakehead::trace(snk_h_tracer, snk_h_default_lateZd_w);
-    snakehead::trace(snk_h_tracer, snk_h_default_lateZd_tup);
-    snakehead::trace(snk_h_tracer, snk_h_default_lateZd_up);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, snk_h_default_recursiveZd_acc);
+    py::trace(tracer, W);
+    py::trace(tracer, H);
+    py::trace(tracer, snk_h_default_PZd_ZuZuinit_ZuZd_n);
+    py::trace(tracer, ORIGIN);
+    py::trace(tracer, snk_h_default_fZd_w);
+    py::trace(tracer, snk_h_default_fZd_h);
+    py::trace(tracer, snk_h_default_gZd_p);
+    py::trace(tracer, snk_h_default_gZd_q);
+    py::trace(tracer, snk_h_default_gZd_k);
+    py::trace(tracer, snk_h_default_hZd_xs);
+    py::trace(tracer, snk_h_default_hZd_d);
+    py::trace(tracer, snk_h_default_CZd_mZd_x);
+    py::trace(tracer, snk_h_default_CZd_mZd_names);
+    py::trace(tracer, snk_h_default_CZd_nZd_item);
+    py::trace(tracer, snk_h_class_CZd_seen);
+    py::trace(tracer, snk_h_default_DZd_mZd_x);
+    py::trace(tracer, snk_h_default_DZd_mZd_names);
+    py::trace(tracer, snk_h_default_lateZd_w);
+    py::trace(tracer, snk_h_default_lateZd_tup);
+    py::trace(tracer, snk_h_default_lateZd_up);
+    py::trace(tracer, c);
+    py::trace(tracer, snk_h_default_recursiveZd_acc);
 }
 
 // default_values_computed.py's top, which the initialisation runs.

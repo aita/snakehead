@@ -19,37 +19,42 @@ export module dataclass_inheritance;
 
 import snakehead;
 
+namespace snk::dataclass_inheritance {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::dataclass_inheritance
+
 export namespace snk::dataclass_inheritance {
 
-inline constexpr const char* snk_file_ = "dataclass_inheritance.py";
-
 // L9: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L10: def describe(self) -> str:
-    virtual snakehead::str describe();
+    virtual str describe();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: @dataclass
 // L15: class Shape(Named):
 struct Shape : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int sides{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int sides{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int sides = 0);
+    void init_(str name, Int sides = 0);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Shape* snk_h_other) const;
@@ -58,43 +63,42 @@ struct Shape : Named {
     SNK_SMALL void post_init_();
 
     // L22: def describe(self) -> str:
-    snakehead::str describe() override;
+    str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: @dataclass
 // L27: class Polygon(Shape):
 struct Polygon : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str color{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str color{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red");
+    void init_(str name, Int sides = 3, str color = "red");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Shape* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: @dataclass
 // L33: class Square(Polygon):
 struct Square : Polygon {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double size{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int sides = 3, snakehead::str color = "red",
-            double size = 1.0, double scale = 1.0);
+    void init_(str name, Int sides = 3, str color = "red", double size = 1.0, double scale = 1.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Shape* snk_h_other_) const override;
@@ -102,153 +106,152 @@ struct Square : Polygon {
     // L37: def __post_init__(self, scale: float) -> None:
     SNK_SMALL void post_init_(double scale);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: @dataclass
 // L44: class Tagged(Shape):
 struct Tagged : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> tags{};
-    snakehead::Int hidden{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> tags{};
+    Int hidden{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int sides, snakehead::list<snakehead::str> tags,
-            snakehead::Int hidden = 0);
+    void init_(str name, Int sides, list<str> tags, Int hidden = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Shape* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: @dataclass(kw_only=True)
 // L50: class Labeled(Shape):
 struct Labeled : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str label{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int sides, snakehead::str label);
+    void init_(str name, Int sides, str label);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Shape* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: class Plain(Square):
 // An ordinary class deriving from a dataclass: its generated __init__ and __repr__.
 struct Plain : Square {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L57: def area(self) -> float:
     SNK_SMALL double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: class Custom(Polygon):
 struct Custom : Polygon {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int depth{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int depth{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L62: def __init__(self, name: str, depth: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int depth);
+    SNK_SMALL void init_(str name, Int depth);
 
     // L66: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe() override;
+    SNK_SMALL str describe() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L70: @dataclass
 // L71: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y = 0);
+    void init_(Int x, Int y = 0);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Base* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: @dataclass
 // L77: class Derived(Base):
 struct Derived : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int z{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int z{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y = 0, snakehead::Int z = 0);
+    void init_(Int x, Int y = 0, Int z = 0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Base* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L81: @dataclass
 // L82: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<Node> parent{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<Node> parent{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int value, Node* parent = nullptr);
+    void init_(Int value, Node* parent = nullptr);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L87: @dataclass
 // L88: class Leaf(Node):
 struct Leaf : Node {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double weight{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int value, Node* parent = nullptr, double weight = 0.0);
+    void init_(Int value, Node* parent = nullptr, double weight = 0.0);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L92: def show(s: Shape) -> None:

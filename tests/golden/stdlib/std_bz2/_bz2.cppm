@@ -30,7 +30,10 @@ import snakehead;
 
 namespace snk::_bz2 {
 
-void _check(snakehead::Any reply);
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::bytes, py::str;
+
+void _check(Any reply);
 
 }  // namespace snk::_bz2
 
@@ -43,13 +46,13 @@ export namespace snk::_bz2 {
 // Compression level, as a number between 1 and 9.
 //
 // For one-shot compression, use the compress() function instead.
-struct BZ2Compressor : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any _stream{};
+struct BZ2Compressor : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _stream{};
 
     // L86: def __init__(self, compresslevel: int = 9, /) -> None:
-    void init_(snakehead::Int compresslevel = 9);
+    void init_(Int compresslevel = 9);
 
     // L93: def compress(self, data: bytes, /) -> bytes:
     // Provide data to the compressor object.
@@ -58,7 +61,7 @@ struct BZ2Compressor : snakehead::Object {
     //
     // When you have finished providing data to the compressor, call the
     // flush() method to finish the compression process.
-    SNK_SMALL snakehead::bytes compress(snakehead::bytes data);
+    SNK_SMALL bytes compress(bytes data);
 
     // L105: def flush(self) -> bytes:
     // Finish the compression process.
@@ -66,23 +69,23 @@ struct BZ2Compressor : snakehead::Object {
     // Returns the compressed data left in internal buffers.
     //
     // The compressor object may not be used after this method is called.
-    SNK_SMALL snakehead::bytes flush();
+    SNK_SMALL bytes flush();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L117: class BZ2Decompressor:
 // Create a decompressor object for decompressing data incrementally.
 //
 // For one-shot decompression, use the decompress() function instead.
-struct BZ2Decompressor : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any _stream{};
-    snakehead::bytes _input{};
+struct BZ2Decompressor : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _stream{};
+    bytes _input{};
     bool eof{};
     bool needs_input{};
-    snakehead::bytes unused_data{};
+    bytes unused_data{};
 
     // L123: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -103,9 +106,9 @@ struct BZ2Decompressor : snakehead::Object {
     // Attempting to decompress data after the end of stream is reached
     // raises an EOFError.  Any data found after the end of the stream is
     // ignored and saved in the unused_data attribute.
-    snakehead::bytes decompress(snakehead::bytes data, snakehead::Int max_length = -1);
+    bytes decompress(bytes data, Int max_length = -1);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::_bz2
@@ -113,39 +116,38 @@ struct BZ2Decompressor : snakehead::Object {
 namespace snk::_bz2 {
 
 // L27: def _failure(reply: Any) -> int:
-SNK_SMALL snakehead::Int _failure(snakehead::Any reply);
+SNK_SMALL Int _failure(Any reply);
 
 // L31: def _message(reply: Any) -> str:
-SNK_SMALL snakehead::str _message(snakehead::Any reply);
+SNK_SMALL str _message(Any reply);
 
 // L35: def _data(reply: Any) -> bytes:
-SNK_SMALL snakehead::bytes _data(snakehead::Any reply);
+SNK_SMALL bytes _data(Any reply);
 
 // L39: def _ended(reply: Any) -> bool:
-SNK_SMALL bool _ended(snakehead::Any reply);
+SNK_SMALL bool _ended(Any reply);
 
 // L43: def _left(reply: Any) -> int:
-SNK_SMALL snakehead::Int _left(snakehead::Any reply);
+SNK_SMALL Int _left(Any reply);
 
 // L47: def _made(reply: Any) -> Any:
-SNK_SMALL snakehead::Any _made(snakehead::Any reply);
+SNK_SMALL Any _made(Any reply);
 
 // L51: def _open_compress(level: int) -> Any:
-SNK_SMALL snakehead::Any _open_compress(snakehead::Int level);
+SNK_SMALL Any _open_compress(Int level);
 
 // L55: def _open_decompress() -> Any:
-SNK_SMALL snakehead::Any _open_decompress();
+SNK_SMALL Any _open_decompress();
 
 // L59: def _compress(stream: Any, data: bytes, finish: bool) -> Any:
-SNK_SMALL snakehead::Any _compress(snakehead::Any stream, snakehead::bytes data, bool finish);
+SNK_SMALL Any _compress(Any stream, bytes data, bool finish);
 
 // L63: def _decompress(stream: Any, data: bytes, max_length: int) -> Any:
-SNK_SMALL snakehead::Any _decompress(snakehead::Any stream, snakehead::bytes data,
-        snakehead::Int max_length);
+SNK_SMALL Any _decompress(Any stream, bytes data, Int max_length);
 
 // L66: def _check(reply: Any) -> None:
 // raises what a call's reply says went wrong
-void _check(snakehead::Any reply);
+void _check(Any reply);
 
 }  // namespace snk::_bz2
 
@@ -157,12 +159,12 @@ export namespace snk::_bz2 {
 // compresslevel, if given, must be a number between 1 and 9.
 //
 // For incremental compression, use a BZ2Compressor object instead.
-snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel = 9);
+bytes compress(bytes data, Int compresslevel = 9);
 
 // L186: def decompress(data: bytes) -> bytes:
 // Decompress a block of data.
 //
 // For incremental decompression, use a BZ2Decompressor object instead.
-snakehead::bytes decompress(snakehead::bytes data);
+bytes decompress(bytes data);
 
 }  // namespace snk::_bz2

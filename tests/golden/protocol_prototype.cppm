@@ -16,156 +16,160 @@ export module protocol_prototype;
 
 import snakehead;
 
+namespace snk::protocol_prototype {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::protocol_prototype
+
 export namespace snk::protocol_prototype {
 
 inline constexpr const char* snk_file_ = "protocol_prototype.py";
 
 // L6: class Goes(Protocol):
-struct Goes : snakehead::Object {
+struct Goes : Object {
 
     // L7: def go(self, n: int) -> int:
-    virtual snakehead::Int go(snakehead::Int n) = 0;
+    virtual Int go(Int n) = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Goes, stored as a Goes (type erasure): its functions call the object's
 template <class T>
 struct Goes_of final : Goes {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Goes_of(T obj);
 
-    snakehead::Int go(snakehead::Int n) override;
+    Int go(Int n) override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Goes_of<T>::Goes_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int Goes_of<T>::go(snakehead::Int n)
+template <class T> Int Goes_of<T>::go(Int n)
 {
     return obj->go(n);
 }
 
-template <class T> void Goes_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Goes_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Goes_of<T>::gc_type{sizeof(Goes_of<T>),
-        &snakehead::trace_object<Goes_of<T>>, nullptr, false, 0, &Goes_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Goes_of<T>::descriptor{"Goes", nullptr,
-        &Goes_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Goes_of<T>>};
+template <class T> const py::GcType Goes_of<T>::gc_type{sizeof(Goes_of<T>),
+        &py::trace_object<Goes_of<T>>, nullptr, false, 0, &Goes_of<T>::descriptor};
+template <class T> const py::Descriptor Goes_of<T>::descriptor{"Goes", nullptr,
+        &Goes_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Goes_of<T>>};
 
 // what Goes asks of a class (the checker has checked the types)
 template <class T>
-concept Goes_protocol = requires(T x, snakehead::Int a1) { x->go(a1); };
+concept Goes_protocol = requires(T x, Int a1) { x->go(a1); };
 
-template <Goes_protocol Goes_o> snakehead::Int distance(Goes_o o);
+template <Goes_protocol Goes_o> Int distance(Goes_o o);
 
 // L10: class Named(Protocol):
-struct Named : snakehead::Object {
+struct Named : Object {
 
     // L11: def label(self) -> str:
-    virtual snakehead::str label() = 0;
+    virtual str label() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    snakehead::str label() override;
+    str label() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str Named_of<T>::label()
+template <class T> str Named_of<T>::label()
 {
     return obj->label();
 }
 
-template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named_of<T>>};
+template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
+template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->label(); };
 
-template <Goes_protocol Goes_o, Named_protocol Named_n> snakehead::str both(Goes_o o, Named_n n);
+template <Goes_protocol Goes_o, Named_protocol Named_n> str both(Goes_o o, Named_n n);
 
 // L22: class Trip:
-struct Trip : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int length{};
-    snakehead::str text{};
+struct Trip : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int length{};
+    str text{};
 
     // L23: def __init__(self, o: Goes, n: Named) -> None:
     SNK_SMALL void init_(Goes* o, Named* n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Car:
-struct Car : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Car : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L29: def go(self, n: int) -> int:
-    SNK_SMALL snakehead::Int go(snakehead::Int n);
+    SNK_SMALL Int go(Int n);
 
     // L32: def label(self) -> str:
-    SNK_SMALL snakehead::str label();
+    SNK_SMALL str label();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: def distance(o: Goes) -> int:
-template <Goes_protocol Goes_o> snakehead::Int distance(Goes_o o)
+template <Goes_protocol Goes_o> Int distance(Goes_o o)
 {
-    SNK_DEF("distance", 14, snakehead::Int);
+    SNK_DEF("distance", 14, Int);
 
     // L15: return o.go(3)
-    snakehead::Int go_1 = o->go(3);  SNK_CHECK(15);
+    Int go_1 = o->go(3);  SNK_CHECK(15);
     return go_1;
 }
 
 // L18: def both(o: Goes, n: Named) -> str:
-template <Goes_protocol Goes_o, Named_protocol Named_n> snakehead::str both(Goes_o o, Named_n n)
+template <Goes_protocol Goes_o, Named_protocol Named_n> str both(Goes_o o, Named_n n)
 {
-    SNK_DEF("both", 18, snakehead::str);
+    SNK_DEF("both", 18, str);
 
     // L19: return n.label() + str(distance(o))
-    snakehead::str label_1 = n->label();  SNK_CHECK(19);
-    snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes_o>(o);  SNK_CHECK(19);
-            SNK_ROOTS((snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format(label_1, distance_1);
-            SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str label_1 = n->label();  SNK_CHECK(19);
+    Int distance_1 = protocol_prototype::distance<Goes_o>(o);  SNK_CHECK(19);
+            SNK_ROOTS((str) value_1);
+    str value_1 = py::format(label_1, distance_1);  SNK_KEEP(value_1); SNK_CHECK_GC(19);
     return value_1;
 }
 

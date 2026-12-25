@@ -11,4 +11,4 @@ def work(ws: list[W]) -> int: may raise KeyboardInterrupt, RuntimeError, Recursi
 def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
 def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError; may allocate
-cpp-interface b0513d9e0f9efb6e6ab5f3743e681f22
+cpp-interface 90311b499db375f6a92cbd59417411e9

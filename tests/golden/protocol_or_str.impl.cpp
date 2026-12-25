@@ -16,53 +16,55 @@ import snakehead;
 
 namespace snk::protocol_or_str {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "protocol_or_str.py";
+
 // L11: def __init__(self, name: str) -> None:
-SNK_SMALL void Here::init_(snakehead::str name)
+SNK_SMALL void Here::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L14: def __fspath__(self) -> str:
-snakehead::str Here::snk_u_ZuZufspath_Zu()
+str Here::snk_u_ZuZufspath_Zu()
 {
-    return "/" + name;
+    return "/" + this->name;
 }
 
 // L19: def __fspath__(self) -> str:
-SNK_SMALL snakehead::str There::snk_u_ZuZufspath_Zu()
+SNK_SMALL str There::snk_u_ZuZufspath_Zu()
 {
-    SNK_DEF("__fspath__", 19, snakehead::str);
+    SNK_DEF("__fspath__", 19, str);
 
     return Here::snk_u_ZuZufspath_Zu() + "/there";
 }
 
 // L23: def path_of(p: str | PathLike) -> str:
-SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
+SNK_SMALL str path_of(std::variant<PathLike*, str> p)
 {
-    SNK_DEF("path_of", 23, snakehead::str);  SNK_ROOTS(p, (snakehead::str) _fspath_1);
+    SNK_DEF("path_of", 23, str);  SNK_ROOTS(p, (str) _fspath_1);
 
     if (p.index() == 1) {
         return *std::get_if<1>(&p);
     }
     // L26: return p.__fspath__()
-    snakehead::str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
+    str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
             SNK_KEEP(_fspath_1, p); SNK_DROP(p); SNK_CHECK_GC(26);
     return _fspath_1;
 }
 
 // L29: def second(a: str, p: str | PathLike | None = None) -> str:
-SNK_SMALL snakehead::str second(snakehead::str a,
-        std::variant<PathLike*, snakehead::str, std::monostate> p)
+SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p)
 {
-    SNK_DEF("second", 29, snakehead::str);
+    SNK_DEF("second", 29, str);
 
     // L30: return a if p is None else a + path_of(p)
-    snakehead::str value_1;  SNK_ROOTS(a, p, value_1, (snakehead::str) path_of_1);
-    if (p == snakehead::none) {
+    str value_1;  SNK_ROOTS(a, p, value_1, (str) path_of_1);
+    if (p == none) {
         value_1 = a;  SNK_KEEP(value_1);
     } else {
-        snakehead::str path_of_1 = ::snk::protocol_or_str::path_of(
-                snakehead::union_cast<std::variant<PathLike*, snakehead::str>>(p));
+        str path_of_1 = protocol_or_str::path_of(py::union_cast<std::variant<PathLike*, str>>(p));
                 SNK_KEEP(path_of_1, p); SNK_CHECK_GC(30);
         value_1 = a + path_of_1;  SNK_KEEP(value_1); SNK_DROP(path_of_1); SNK_GC();
     }
@@ -74,55 +76,50 @@ void main()
 {
     SNK_DEF("main", 33, void);
 
-    snakehead::list<std::variant<PathLike*, snakehead::str>> kept{
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<1>, "s"},
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-            snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "in"))},
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-            snakehead::make<PathLike_of<There*>>(
-            snakehead::init(snakehead::make<There>(), "list"))}};
-            SNK_ROOTS(kept, (snakehead::str) path_of_1, (snakehead::str) path_of_2,
-                    (snakehead::str) path_of_3, (snakehead::str) second_1,
-                    (std::variant<PathLike*, snakehead::str>) p, (PathLike*) like,
-                    (snakehead::str) _fspath_1);
+    list<std::variant<PathLike*, str>> kept{
+            std::variant<PathLike*, str>{std::in_place_index<1>, "s"},
+            std::variant<PathLike*, str>{std::in_place_index<0>,
+            py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "in"))},
+            std::variant<PathLike*, str>{std::in_place_index<0>,
+            py::make<PathLike_of<There*>>(py::init(py::make<There>(), "list"))}};
+            SNK_ROOTS(kept, (str) path_of_1, (str) path_of_2, (str) path_of_3, (str) second_1,
+                    (std::variant<PathLike*, str>) p, (PathLike*) like, (str) _fspath_1);
     // L35: print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e",
     //         Here("f")))
-    snakehead::str path_of_1 = ::snk::protocol_or_str::path_of(
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<1>, "a"});
+    str path_of_1 = protocol_or_str::path_of(
+            std::variant<PathLike*, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(path_of_1); SNK_CHECK_GC(35);
-    snakehead::str path_of_2 = ::snk::protocol_or_str::path_of(
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-            snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "b"))});
+    str path_of_2 = protocol_or_str::path_of(
+            std::variant<PathLike*, str>{std::in_place_index<0>,
+            py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "b"))});
             SNK_KEEP(path_of_2); SNK_CHECK(35);
-    snakehead::str path_of_3 = ::snk::protocol_or_str::path_of(
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-            snakehead::make<PathLike_of<There*>>(snakehead::init(snakehead::make<There>(), "c"))});
+    str path_of_3 = protocol_or_str::path_of(
+            std::variant<PathLike*, str>{std::in_place_index<0>,
+            py::make<PathLike_of<There*>>(py::init(py::make<There>(), "c"))});
             SNK_KEEP(path_of_3); SNK_CHECK(35);
-    snakehead::str second_1 = ::snk::protocol_or_str::second("d",
-            std::variant<PathLike*, snakehead::str, std::monostate>{std::in_place_index<2>});
+    str second_1 = protocol_or_str::second("d",
+            std::variant<PathLike*, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(second_1); SNK_CHECK(35);
-    snakehead::str second_2 = ::snk::protocol_or_str::second("e",
-            std::variant<PathLike*, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::make<PathLike_of<Here*>>(snakehead::init(snakehead::make<Here>(), "f"))});
-            SNK_CHECK(35);
-    snakehead::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
+    str second_2 = protocol_or_str::second("e",
+            std::variant<PathLike*, str, std::monostate>{std::in_place_index<0>,
+            py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "f"))});  SNK_CHECK(35);
+    py::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
             SNK_KEEP(path_of_1, path_of_2, path_of_3, second_1);
             SNK_DROP(path_of_1, path_of_2, path_of_3, second_1); SNK_CHECK_GC(35);
-    for (std::variant<PathLike*, snakehead::str> p : kept) {  SNK_KEEP(p); SNK_GC_POLL(36);
+    for (std::variant<PathLike*, str> p : kept) {  SNK_KEEP(p); SNK_GC_POLL(36);
         // L37: print(path_of(p))
-        snakehead::str path_of_4 = ::snk::protocol_or_str::path_of(p);  SNK_CHECK(37);
-        snakehead::print(path_of_4);  SNK_CHECK(37);
+        str path_of_4 = protocol_or_str::path_of(p);  SNK_CHECK(37);
+        py::print(path_of_4);  SNK_CHECK(37);
     }
             SNK_DROP(kept);
-    PathLike* like = snakehead::make<PathLike_of<Here*>>(
-            snakehead::init(snakehead::make<Here>(), "direct"));  SNK_KEEP(like);
+    PathLike* like = py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "direct"));
+            SNK_KEEP(like);
     // L39: print(like.__fspath__(), path_of(like))
-    snakehead::str _fspath_1 = like->snk_u_ZuZufspath_Zu();  SNK_KEEP(_fspath_1); SNK_CHECK(39);
-    snakehead::str path_of_5 = ::snk::protocol_or_str::path_of(
-            std::variant<PathLike*, snakehead::str>{std::in_place_index<0>, like});
+    str _fspath_1 = like->snk_u_ZuZufspath_Zu();  SNK_KEEP(_fspath_1); SNK_CHECK(39);
+    str path_of_5 = protocol_or_str::path_of(
+            std::variant<PathLike*, str>{std::in_place_index<0>, like});
             SNK_DROP(like); SNK_CHECK(39);
-    snakehead::print(_fspath_1, path_of_5);
-            SNK_KEEP(_fspath_1); SNK_DROP(_fspath_1); SNK_CHECK_GC(39);
+    py::print(_fspath_1, path_of_5);  SNK_KEEP(_fspath_1); SNK_DROP(_fspath_1); SNK_CHECK_GC(39);
 }
 
 // protocol_or_str.py's top, which the initialisation runs.
@@ -130,21 +127,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::protocol_or_str::main();  SNK_CHECK_GC(42);
+    protocol_or_str::main();  SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -153,27 +150,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_or_str::snk_h_init();  SNK_CHECK(42);
+    protocol_or_str::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Here::trace_fields(snakehead::Tracer& t) const
+void Here::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Here, "Here", "__main__");
 
-void There::trace_fields(snakehead::Tracer& t) const
+void There::trace_fields(py::Tracer& t) const
 {
     Here::trace_fields(t);
 }
 
-const snakehead::GcType There::gc_type{sizeof(There), &snakehead::trace_object<There>,
-        Here::gc_type.finalize, false, 0, &There::descriptor};
-const snakehead::Descriptor There::descriptor{"There", &Here::descriptor, &There::gc_type,
-        "__main__", snakehead::type_id("__main__", "There"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<There>, 1, snakehead::ancestors<Here>};
+const py::GcType There::gc_type{sizeof(There), &py::trace_object<There>, Here::gc_type.finalize,
+        false, 0, &There::descriptor};
+const py::Descriptor There::descriptor{"There", &Here::descriptor, &There::gc_type, "__main__",
+        py::type_id("__main__", "There"), py::Kind::Class, 0, py::object_offset_of<There>, 1,
+        py::ancestors<Here>};
 
 }  // namespace snk::protocol_or_str

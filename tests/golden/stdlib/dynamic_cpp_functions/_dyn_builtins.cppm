@@ -18,12 +18,19 @@ export module _dyn_builtins;
 
 import snakehead;
 
+namespace snk::_dyn_builtins {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::_dyn_builtins
+
 export namespace snk::_dyn_builtins {
 
 // L9: def abs_(x, /):
-SNK_SMALL snakehead::Any abs_(snakehead::Any x);
+SNK_SMALL Any abs_(Any x);
 
 // L67: def len_(obj, /):
-SNK_SMALL snakehead::Any len_(snakehead::Any obj);
+SNK_SMALL Any len_(Any obj);
 
 }  // namespace snk::_dyn_builtins

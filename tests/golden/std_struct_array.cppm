@@ -17,9 +17,13 @@ export module std_struct_array;
 import snakehead;
 import struct_;
 
-export namespace snk::std_struct_array {
+namespace snk::std_struct_array {
 
-inline constexpr const char* snk_file_ = "std_struct_array.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_struct_array
+
+export namespace snk::std_struct_array {
 
 inline ::snk::struct_::Struct* HEADER{};
 
@@ -27,9 +31,9 @@ inline ::snk::struct_::Struct* HEADER{};
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HEADER);
+    py::trace(tracer, HEADER);
 }
 
 // std_struct_array.py's top, which the initialisation runs.

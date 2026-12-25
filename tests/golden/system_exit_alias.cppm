@@ -18,16 +18,15 @@ import snakehead;
 
 namespace snk::system_exit_alias {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional;
 
 }  // namespace snk::system_exit_alias
 
 export namespace snk::system_exit_alias {
 
-inline constexpr const char* snk_file_ = "system_exit_alias.py";
-
 // L6: def plus_one(v: int | None) -> int:
-snakehead::Int plus_one(snakehead::Optional<snakehead::Int> v);
+Int plus_one(Optional<Int> v);
 
 // system_exit_alias.py's top, which the initialisation runs.
 void snk_h_top();

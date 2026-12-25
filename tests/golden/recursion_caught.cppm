@@ -19,116 +19,119 @@ export module recursion_caught;
 
 import snakehead;
 
+namespace snk::recursion_caught {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::recursion_caught
+
 export namespace snk::recursion_caught {
 
-inline constexpr const char* snk_file_ = "recursion_caught.py";
-
-snakehead::Int down(snakehead::Int n);
-snakehead::Int helper(snakehead::Int n);
+Int down(Int n);
+Int helper(Int n);
 
 // L28: class Walker:
-struct Walker : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int steps{};
+struct Walker : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int steps{};
 
     // L29: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L32: def walk(self, n: int) -> int:
-    snakehead::Int walk(snakehead::Int n);
+    Int walk(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L111: class Deep:
-struct Deep : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Deep : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L112: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L115: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L118: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Deep* other);
 
     // L121: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Deep* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Deep* a, Deep* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Deep* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Deep* a, Deep* b) { return py::py_eq(a, b); }
 
-inline snakehead::Int reached{};
+inline Int reached{};
 
 // L85: def counting(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counting final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct counting final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    ::snk::recursion_caught::counting* inner_1 = nullptr;
+    Int n;
+    recursion_caught::counting* inner_1 = nullptr;
 
-    explicit counting(snakehead::Int n);
+    explicit counting(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L138: def closing() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct closing final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct closing final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     closing();
 
     // L139: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def down(n: int) -> int:
-snakehead::Int down(snakehead::Int n);
+Int down(Int n);
 
 // L17: def plain() -> None:
 void plain();
@@ -137,16 +140,16 @@ void plain();
 void method();
 
 // L50: def apply(f: Callable[[int], int], n: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
+Int apply(fn<Int(Int)> f, Int n);
 
 // L54: def via(n: int) -> int:
-snakehead::Int via(snakehead::Int n);
+Int via(Int n);
 
 // L64: lambda n:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int n);
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: def through_value() -> None:
@@ -154,11 +157,11 @@ void through_value();
 
 // L72: def deep(n: int) -> int:
 struct deep_closure_1 {
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* deep;
-    snakehead::list<snakehead::str> log;
-    snakehead::Int operator()(snakehead::Int n);
+    py::Cell<fn<Int(Int)>>* deep;
+    list<str> log;
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L69: def cleanup() -> None:
@@ -168,13 +171,13 @@ void cleanup();
 void generators();
 
 // L99: def key(n: int) -> int:
-SNK_SMALL snakehead::Int key(snakehead::Int n);
+SNK_SMALL Int key(Int n);
 
 // L108: lambda n:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::Int n);
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L103: def key_function() -> None:
@@ -184,7 +187,7 @@ void key_function();
 void dunders();
 
 // L146: def helper(n: int) -> int:
-SNK_SMALL snakehead::Int helper(snakehead::Int n);
+SNK_SMALL Int helper(Int n);
 
 // L150: def close_runs_code() -> None:
 SNK_SMALL void close_runs_code();
@@ -193,9 +196,9 @@ SNK_SMALL void close_runs_code();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, reached);
+    py::trace(tracer, reached);
 }
 
 // recursion_caught.py's top, which the initialisation runs.

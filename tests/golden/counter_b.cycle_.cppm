@@ -12,21 +12,26 @@ export module counter_b.cycle_;
 
 import snakehead;
 
+namespace snk::counter_b {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::counter_b
+
 export namespace snk::counter_b {
 
-inline constexpr const char* snk_file_ = "counter_b.py";
-
-inline snakehead::Int count{};
-inline snakehead::Int first{};
+inline Int count{};
+inline Int first{};
 
 // L7: def current() -> int:
-SNK_SMALL snakehead::Int current();
+SNK_SMALL Int current();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, count);
-    snakehead::trace(snk_h_tracer, first);
+    py::trace(tracer, count);
+    py::trace(tracer, first);
 }
 
 // counter_b.py's top, which the initialisation runs.
@@ -38,18 +43,23 @@ void snk_h_init();
 
 }  // namespace snk::counter_b
 
+namespace snk::counter_a {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::counter_a
+
 export namespace snk::counter_a {
 
-inline constexpr const char* snk_file_ = "counter_a.py";
-
-inline snakehead::Int count{};
-inline snakehead::Int seen{};
+inline Int count{};
+inline Int seen{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, count);
-    snakehead::trace(snk_h_tracer, seen);
+    py::trace(tracer, count);
+    py::trace(tracer, seen);
 }
 
 // counter_a.py's top, which the initialisation runs.

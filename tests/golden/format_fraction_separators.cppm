@@ -12,12 +12,17 @@ export module format_fraction_separators;
 
 import snakehead;
 
+namespace snk::format_fraction_separators {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::format_fraction_separators
+
 export namespace snk::format_fraction_separators {
 
-inline constexpr const char* snk_file_ = "format_fraction_separators.py";
-
 // L3: def show(x: float, spec: str) -> str:
-SNK_SMALL snakehead::str show(double x, snakehead::str spec);
+SNK_SMALL str show(double x, str spec);
 
 // L7: def main() -> None:
 void main();

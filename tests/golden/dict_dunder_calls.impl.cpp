@@ -18,21 +18,25 @@ import snakehead;
 
 namespace snk::dict_dunder_calls {
 
+using py::Exception, py::KeyError, py::Optional, py::ValueError;
+
+constexpr const char* snk_file_ = "dict_dunder_calls.py";
+
 // L7: def __init__(self, x: int, h: int) -> None:
-SNK_SMALL void V::init_(snakehead::Int x, snakehead::Int h)
+SNK_SMALL void V::init_(Int x, Int h)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->x = py::stored<Int>(this, x);
+    this->h = py::stored<Int>(this, h);
 }
 
 // L11: def __repr__(self) -> str:
-SNK_SMALL snakehead::str V::repr_()
+SNK_SMALL str V::repr_()
 {
-    SNK_DEF("__repr__", 11, snakehead::str);
+    SNK_DEF("__repr__", 11, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L12: return f"V({self.x})"
-    snakehead::str value_1 = snakehead::format("V(", x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("V(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
     return value_1;
 }
 
@@ -41,43 +45,41 @@ bool V::eq_(V* other)
 {
     SNK_DEF("__eq__", 14, bool);
 
-    snakehead::print_with(" ", "; ", "eq", x);  SNK_CHECK(15);
-    if (x == 13) {
+    py::print_with(" ", "; ", "eq", this->x);  SNK_CHECK(15);
+    if (this->x == 13) {
         // L17: raise ValueError("unlucky")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("unlucky"))), 17);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("unlucky"))), 17);
     }
-    return x == other->x;
+    return this->x == other->x;
 }
 
 // L20: def __hash__(self) -> int:
-snakehead::Int V::hash_()
+Int V::hash_()
 {
-    SNK_DEF("__hash__", 20, snakehead::Int);
+    SNK_DEF("__hash__", 20, Int);
 
-    snakehead::print_with(" ", "; ", "hash", x);  SNK_CHECK(21);
-    if (x < 0) {
+    py::print_with(" ", "; ", "hash", this->x);  SNK_CHECK(21);
+    if (this->x < 0) {
         // L23: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 23);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 23);
     }
-    return h;
+    return this->h;
 }
 
 // L116: def __init__(self, x: int) -> None:
-void K::init_(snakehead::Int x)
+void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L119: def __repr__(self) -> str:
-snakehead::str K::repr_()
+str K::repr_()
 {
-    SNK_DEF("__repr__", 119, snakehead::str);
+    SNK_DEF("__repr__", 119, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L120: return str(self.x)
-    snakehead::str tmp_1 = snakehead::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
+    str tmp_1 = py::to_str(this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
     return tmp_1;
 }
 
@@ -87,41 +89,41 @@ bool K::eq_(K* other)
     SNK_DEF_LEAF("__eq__", 122, bool);
 
     // L123: LOG[0] = (LOG[0] * 31 + self.x + 1) % 1000003
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(0, item_1), 123);
-    ::snk::dict_dunder_calls::LOG.set_unchecked(0,
-            snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(item_1 * 31, x),
-            snakehead::Int(1)), snakehead::Int(1000003)));
+    Int item_1{};
+    SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_1), 123);
+    dict_dunder_calls::LOG.set_unchecked(0,
+            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 31, this->x), Int(1)),
+            Int(1000003)));
     // L124: LOG[1] += 1
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(1, item_2), 124);
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.put(1, item_2 + 1), 124);
-    return x == other->x;
+    Int item_2{};
+    SNK_REQUIRE(dict_dunder_calls::LOG.item(1, item_2), 124);
+    SNK_REQUIRE(dict_dunder_calls::LOG.put(1, item_2 + 1), 124);
+    return this->x == other->x;
 }
 
 // L127: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
-    SNK_DEF_LEAF("__hash__", 127, snakehead::Int);
+    SNK_DEF_LEAF("__hash__", 127, Int);
 
     // L128: LOG[0] = (LOG[0] * 37 + self.x + 1) % 1000003
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(0, item_1), 128);
-    ::snk::dict_dunder_calls::LOG.set_unchecked(0,
-            snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::own::add<1>(item_1 * 37, x),
-            snakehead::Int(1)), snakehead::Int(1000003)));
+    Int item_1{};
+    SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_1), 128);
+    dict_dunder_calls::LOG.set_unchecked(0,
+            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 37, this->x), Int(1)),
+            Int(1000003)));
     // L129: LOG[1] += 1
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(1, item_2), 129);
-    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.put(1, item_2 + 1), 129);
-    return snakehead::small((x % 7).value() * 8);
+    Int item_2{};
+    SNK_REQUIRE(dict_dunder_calls::LOG.item(1, item_2), 129);
+    SNK_REQUIRE(dict_dunder_calls::LOG.put(1, item_2 + 1), 129);
+    return py::small((this->x % 7).value() * 8);
 }
 
 // L168: def __init__(self, x: int) -> None:
-void M::init_(snakehead::Int x)
+void M::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    act = 0;
+    this->x = py::stored<Int>(this, x);
+    this->act = 0;
 }
 
 // L172: def __eq__(self, other: object) -> bool:
@@ -129,151 +131,118 @@ bool M::eq_(M* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 172, bool);
 
-    snakehead::Unrooted unrooted_;
-    snakehead::Int act = this->act;
-    this->act = 0;
-            SNK_ROOTS(this, other, act, (snakehead::dict<M*, snakehead::Int>) item_1,
-                    (snakehead::dict<M*, snakehead::Int>) item_3);
+    py::Unrooted unrooted_;
+    Int act = this->act;
+    this->act = 0;  SNK_ROOTS(this, other, act, (dict<M*, Int>) item_1, (dict<M*, Int>) item_3);
     if (act == 1) {
         // L176: NOW[0].clear()
-        snakehead::dict<M*, snakehead::Int> item_1 =
-                snakehead::unfilled<snakehead::dict<M*, snakehead::Int>>();
-        SNK_REQUIRE(::snk::dict_dunder_calls::NOW.item(0, item_1), 176);  SNK_KEEP(item_1);
+        dict<M*, Int> item_1 = py::unfilled<dict<M*, Int>>();
+        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_1), 176);  SNK_KEEP(item_1);
         item_1.clear();  SNK_DROP(item_1); SNK_GC();
     } else if (act == 2) {
         for (std::int64_t i = 0; i < 30; ) {  SNK_GC_POLL(178);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, 30, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, 30, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L179: NOW[0][M(100 + i)] = i
-                snakehead::dict<M*, snakehead::Int> item_2 =
-                        snakehead::unfilled<snakehead::dict<M*, snakehead::Int>>();
-                SNK_REQUIRE(::snk::dict_dunder_calls::NOW.item(0, item_2), 179);
-                item_2.set(snakehead::init(snakehead::make<M>(), snakehead::small(100 + i)), i);
-                        SNK_CHECK(179);
+                dict<M*, Int> item_2 = py::unfilled<dict<M*, Int>>();
+                SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_2), 179);
+                item_2.set(py::init(py::make<M>(), py::small(100 + i)), i);  SNK_CHECK(179);
             }
         }
     } else if (act == 3) {
         // L181: del NOW[0][self]
-        snakehead::dict<M*, snakehead::Int> item_3 =
-                snakehead::unfilled<snakehead::dict<M*, snakehead::Int>>();
-        SNK_REQUIRE(::snk::dict_dunder_calls::NOW.item(0, item_3), 181);  SNK_KEEP(item_3);
+        dict<M*, Int> item_3 = py::unfilled<dict<M*, Int>>();
+        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_3), 181);  SNK_KEEP(item_3);
         item_3.erase(this);  SNK_DROP(item_3); SNK_CHECK_GC(181);
     }
-    return x == other->x;
+    return this->x == other->x;
 }
 
 // L184: def __hash__(self) -> int:
-snakehead::Int M::hash_()
+Int M::hash_()
 {
-    return x % 10;
+    return this->x % 10;
 }
 
 // L27: def calls() -> None:
 void calls()
 {
     SNK_DEF("calls", 27, void);
-    SNK_ROOTS((snakehead::stack<V>) v_obj, (V*) a, (V*) b, (V*) c,
-            (snakehead::dict<V*, snakehead::Int>) d, (snakehead::Int) item_1,
-            (snakehead::Int) item_2, (snakehead::Int) item_3, (snakehead::Int) item_4,
-            (snakehead::Optional<snakehead::Int>) tmp_1,
-            (snakehead::Optional<snakehead::Int>) tmp_2, (snakehead::Int) tmp_3,
-            (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::Int) tmp_6,
-            (snakehead::Int) tmp_7, (snakehead::dict<V*, snakehead::Int>) e,
-            (snakehead::dict<V*, snakehead::Int>) tmp_12,
-            (snakehead::dict<V*, snakehead::Int>) value_2,
-            (snakehead::dict<V*, snakehead::Int>) snk_u,
-            (snakehead::dict<V*, snakehead::Int>) tmp_13,
-            (snakehead::dict<V*, snakehead::Int>) tmp_14,
-            (snakehead::dict<V*, snakehead::Int>) tmp_16,
-            (snakehead::dict<V*, snakehead::Int>) snk_h_comp_47_23,
-            (snakehead::shadow::ErasedWide) snk_held_1, (V*) snk_h_v_k_47_23);
+    SNK_ROOTS((py::stack<V>) v_obj, (V*) a, (V*) b, (V*) c, (dict<V*, Int>) d, (Int) item_1,
+            (Int) item_2, (Int) item_3, (Int) item_4, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2,
+            (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (dict<V*, Int>) e,
+            (dict<V*, Int>) tmp_12, (dict<V*, Int>) value_2, (dict<V*, Int>) snk_u,
+            (dict<V*, Int>) tmp_13, (dict<V*, Int>) tmp_14, (dict<V*, Int>) tmp_16,
+            (dict<V*, Int>) comp, (py::shadow::ErasedWide) held, (V*) k);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    V* a = snakehead::init(snakehead::make<V>(), 1, 1);  SNK_KEEP(a);
-    V* b = snakehead::init(snakehead::make<V>(), 2, 1);  SNK_KEEP(b);
-    V* c = snakehead::init(snakehead::make<V>(), 3, 9);  SNK_KEEP(c);
-    snakehead::dict<V*, snakehead::Int> d =
-            snakehead::dict<V*, snakehead::Int>{{a, 1}, {b, 2}, {c, 3}};
-            SNK_KEEP(d); SNK_CHECK(31);
-    snakehead::print(d);  SNK_KEEP(d); SNK_CHECK_GC(32);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    V* a = py::init(py::make<V>(), 1, 1);  SNK_KEEP(a);
+    V* b = py::init(py::make<V>(), 2, 1);  SNK_KEEP(b);
+    V* c = py::init(py::make<V>(), 3, 9);  SNK_KEEP(c);
+    dict<V*, Int> d = dict<V*, Int>{{a, 1}, {b, 2}, {c, 3}};  SNK_KEEP(d); SNK_CHECK(31);
+    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(32);
     // L33: print(d[a], d[b], d[V(2, 1)])
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(d.item(a, item_1), 33);  SNK_KEEP(item_1); SNK_GC();
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(d.item(b, item_2), 33);  SNK_KEEP(item_2); SNK_GC();
-    snakehead::Int item_3{};
-    SNK_REQUIRE(d.item(snakehead::init(snakehead::make<V>(), 2, 1), item_3), 33);
-            SNK_KEEP(item_3); SNK_GC();
-    snakehead::print(item_1, item_2, item_3);  SNK_KEEP(item_1, item_2, item_3); SNK_CHECK_GC(33);
+    Int item_3{};
+    SNK_REQUIRE(d.item(py::init(py::make<V>(), 2, 1), item_3), 33);  SNK_KEEP(item_3); SNK_GC();
+    py::print(item_1, item_2, item_3);  SNK_KEEP(item_1, item_2, item_3); SNK_CHECK_GC(33);
     d.set(c, 4);  SNK_CHECK(34);
-    snakehead::print("set");  SNK_GC();
+    py::print("set");  SNK_GC();
     // L36: d[c] += 1
-    snakehead::Int item_4{};
+    Int item_4{};
     SNK_REQUIRE(d.item(c, item_4), 36);  SNK_KEEP(item_4); SNK_GC();
     d.set(c, item_4 + 1);  SNK_CHECK(0);
-    snakehead::print("aug");  SNK_GC();
+    py::print("aug");  SNK_GC();
     // L38: print(d.get(a), d.get(V(4, 1)), d.get(V(4, 1), 7))
-    snakehead::Optional<snakehead::Int> tmp_1 = d.get_or_none(a);
-            SNK_KEEP(tmp_1, a); SNK_CHECK_GC(38);
-    snakehead::Optional<snakehead::Int> tmp_2 =
-            d.get_or_none(snakehead::init(snakehead::make<V>(), 4, 1));
+    Optional<Int> tmp_1 = d.get_or_none(a);  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(38);
+    Optional<Int> tmp_2 = d.get_or_none(py::init(py::make<V>(), 4, 1));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-    snakehead::Int tmp_3 = d.get(snakehead::init(snakehead::make<V>(), 4, 1), 7);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    snakehead::print(::snk::dict_dunder_calls::union_text_(tmp_1),
-            ::snk::dict_dunder_calls::union_text_(tmp_2), tmp_3);
+    Int tmp_3 = d.get(py::init(py::make<V>(), 4, 1), 7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    py::print(dict_dunder_calls::union_text_(tmp_1), dict_dunder_calls::union_text_(tmp_2), tmp_3);
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(38);
     // L39: print(d.setdefault(b, 3), d.setdefault(V(5, 1), 3))
-    snakehead::Int tmp_4 = d.setdefault(b, 3);  SNK_KEEP(tmp_4, b); SNK_CHECK_GC(39);
-    snakehead::Int tmp_5 = d.setdefault(snakehead::init(snakehead::make<V>(), 5, 1), 3);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
-    snakehead::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(39);
+    Int tmp_4 = d.setdefault(b, 3);  SNK_KEEP(tmp_4, b); SNK_CHECK_GC(39);
+    Int tmp_5 = d.setdefault(py::init(py::make<V>(), 5, 1), 3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
+    py::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(39);
     // L40: print(d.pop(V(5, 1)), d.pop(V(6, 1), 9), a in d, V(7, 17) in d)
-    snakehead::Int tmp_6 = d.pop(snakehead::init(snakehead::make<V>(), 5, 1));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
-    snakehead::Int tmp_7 = d.pop(snakehead::init(snakehead::make<V>(), 6, 1), 9);
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
+    Int tmp_6 = d.pop(py::init(py::make<V>(), 5, 1));  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
+    Int tmp_7 = d.pop(py::init(py::make<V>(), 6, 1), 9);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
     bool tmp_8 = d.contains(a);  SNK_KEEP(a); SNK_CHECK_GC(40);
-    bool tmp_9 = d.contains(snakehead::init(v_obj.make(), 7, 17));  SNK_CHECK_GC(40);
-    snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9);  SNK_KEEP(tmp_6, tmp_7); SNK_CHECK_GC(40);
+    bool tmp_9 = d.contains(py::init(v_obj.make(), 7, 17));  SNK_CHECK_GC(40);
+    py::print(tmp_6, tmp_7, tmp_8, tmp_9);  SNK_KEEP(tmp_6, tmp_7); SNK_CHECK_GC(40);
     d.erase(a);  SNK_KEEP(a); SNK_CHECK_GC(41);
-    snakehead::print("del");  SNK_GC();
-    snakehead::dict<V*, snakehead::Int> e = d.copy();  SNK_KEEP(e); SNK_CHECK_GC(43);
+    py::print("del");  SNK_GC();
+    dict<V*, Int> e = d.copy();  SNK_KEEP(e); SNK_CHECK_GC(43);
     // L44: print(e == d, len(e))
-    bool value_1 = snakehead::py_eq(e, d);  SNK_KEEP(e, d); SNK_DROP(d); SNK_CHECK_GC(44);
-    snakehead::Int tmp_10 = snakehead::len(e);  SNK_CHECK(44);
-    snakehead::print(value_1, tmp_10);  SNK_GC();
+    bool value_1 = py::py_eq(e, d);  SNK_KEEP(e, d); SNK_DROP(d); SNK_CHECK_GC(44);
+    Int tmp_10 = py::len(e);  SNK_CHECK(44);
+    py::print(value_1, tmp_10);  SNK_GC();
     // L45: e.update({a: 3})
-    snakehead::dict<V*, snakehead::Int> tmp_11 = snakehead::dict<V*, snakehead::Int>{{a, 3}};
-            SNK_CHECK(45);
+    dict<V*, Int> tmp_11 = dict<V*, Int>{{a, 3}};  SNK_CHECK(45);
     e.update(tmp_11);  SNK_CHECK_GC(45);
     // L46: print(e | {b: 5})
-    snakehead::dict<V*, snakehead::Int> tmp_12 = snakehead::dict<V*, snakehead::Int>{{b, 5}};
-            SNK_KEEP(tmp_12); SNK_CHECK(46);
-    snakehead::dict<V*, snakehead::Int> value_2 = e | tmp_12;
-            SNK_KEEP(value_2); SNK_DROP(tmp_12); SNK_CHECK_GC(46);
-    snakehead::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(46);
+    dict<V*, Int> tmp_12 = dict<V*, Int>{{b, 5}};  SNK_KEEP(tmp_12); SNK_CHECK(46);
+    dict<V*, Int> value_2 = e | tmp_12;  SNK_KEEP(value_2); SNK_DROP(tmp_12); SNK_CHECK_GC(46);
+    py::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(46);
     // L47: print({**e, c: 1}, {k: 0 for k in [a, a, b]})
-    snakehead::dict<V*, snakehead::Int> snk_u = snakehead::dict<V*, snakehead::Int>();
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::dict<V*, snakehead::Int> tmp_13 = e.copy();
-            SNK_KEEP(tmp_13); SNK_DROP(e); SNK_CHECK_GC(47);
-    snakehead::dict<V*, snakehead::Int> tmp_14 = snakehead::dict_merged(snk_u, tmp_13);
+    dict<V*, Int> snk_u = dict<V*, Int>();  SNK_KEEP(snk_u); SNK_GC();
+    dict<V*, Int> tmp_13 = e.copy();  SNK_KEEP(tmp_13); SNK_DROP(e); SNK_CHECK_GC(47);
+    dict<V*, Int> tmp_14 = py::dict_merged(snk_u, tmp_13);
             SNK_KEEP(tmp_14, snk_u, tmp_13); SNK_DROP(snk_u, tmp_13); SNK_CHECK_GC(47);
-    snakehead::dict<V*, snakehead::Int> tmp_15 = snakehead::dict<V*, snakehead::Int>{{c, 1}};
-            SNK_DROP(c); SNK_CHECK(47);
-    snakehead::dict<V*, snakehead::Int> tmp_16 = snakehead::dict_merged(tmp_14, tmp_15);
+    dict<V*, Int> tmp_15 = dict<V*, Int>{{c, 1}};  SNK_DROP(c); SNK_CHECK(47);
+    dict<V*, Int> tmp_16 = py::dict_merged(tmp_14, tmp_15);
             SNK_KEEP(tmp_16, tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(47);
-    snakehead::dict<V*, snakehead::Int> snk_h_comp_47_23;  SNK_KEEP(snk_h_comp_47_23);
+    dict<V*, Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<V*>{a, a, b};  SNK_KEEP(snk_held_1);
-        for (V* snk_h_v_k_47_23 : snk_held_1) {  SNK_KEEP(snk_h_v_k_47_23); SNK_GC_POLL(47);
-            snk_h_comp_47_23.set(snk_h_v_k_47_23, 0);  SNK_CHECK(47);
+        auto&& held = list<V*>{a, a, b};  SNK_KEEP(held);
+        for (V* k : held) {  SNK_KEEP(k); SNK_GC_POLL(47);
+            comp.set(k, 0);  SNK_CHECK(47);
         }
     }
-    snakehead::print(tmp_16, snk_h_comp_47_23);
-            SNK_KEEP(snk_h_comp_47_23, tmp_16); SNK_DROP(snk_h_comp_47_23, tmp_16);
-            SNK_CHECK_GC(47);
+    py::print(tmp_16, comp);  SNK_KEEP(comp, tmp_16); SNK_DROP(comp, tmp_16); SNK_CHECK_GC(47);
 }
 
 // L50: def grows() -> None:
@@ -281,21 +250,18 @@ void grows()
 {
     SNK_DEF("grows", 50, void);
 
-    snakehead::dict<V*, snakehead::Int> d;
-            SNK_ROOTS(d, (snakehead::Int) tmp_1, (snakehead::list<snakehead::Int>) tmp_2);
+    dict<V*, Int> d;  SNK_ROOTS(d, (Int) tmp_1, (list<Int>) tmp_2);
     for (std::int64_t i = 0; i < 12; ) {  SNK_GC_POLL(52);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 12, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d.set(snakehead::init(snakehead::make<V>(), snakehead::small(100 + i),
-                    snakehead::small(i)), i);  SNK_CHECK(53);
+            d.set(py::init(py::make<V>(), py::small(100 + i), py::small(i)), i);  SNK_CHECK(53);
         }
     }
-    snakehead::print();  SNK_GC();
+    py::print();  SNK_GC();
     // L55: print(len(d), sum(d.values()))
-    snakehead::Int tmp_1 = snakehead::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(55);
-    snakehead::list<snakehead::Int> tmp_2 = d.values_view().list();
-            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(55);
-    snakehead::print(tmp_1, snakehead::list_sum(tmp_2));
+    Int tmp_1 = py::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(55);
+    list<Int> tmp_2 = d.values_view().list();  SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(55);
+    py::print(tmp_1, py::list_sum(tmp_2));
             SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(55);
 }
 
@@ -304,135 +270,118 @@ void raises()
 {
     SNK_DEF("raises", 58, void);
 
-    snakehead::dict<V*, snakehead::Int> d =
-            snakehead::dict<V*, snakehead::Int>{{snakehead::init(snakehead::make<V>(), 1, 1), 1},
-            {snakehead::init(snakehead::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
-            SNK_ROOTS(d, (V*) bad, (V*) late, (snakehead::Int) item_1,
-                    (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) item_2,
-                    (snakehead::Int) item_3, (snakehead::Optional<snakehead::Int>) tmp_7,
-                    (snakehead::dict<V*, snakehead::Int>) snk_h_comp_102_22,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (V*) snk_h_v_k_102_22,
-                    (snakehead::str) snk_h_print_arg1_107_12);
-    snakehead::print(d);  SNK_KEEP(d); SNK_CHECK_GC(60);
-    V* bad = snakehead::init(snakehead::make<V>(), -1, 0);  SNK_KEEP(bad);
-    V* late = snakehead::init(snakehead::make<V>(), 3, 2);  SNK_KEEP(late);
+    dict<V*, Int> d = dict<V*, Int>{{py::init(py::make<V>(), 1, 1), 1},
+            {py::init(py::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
+            SNK_ROOTS(d, (V*) bad, (V*) late, (Int) item_1, (Optional<Int>) tmp_1, (Int) item_2,
+                    (Int) item_3, (Optional<Int>) tmp_7, (dict<V*, Int>) comp,
+                    (py::shadow::ErasedWide) held, (V*) k, (str) print_arg1);
+    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(60);
+    V* bad = py::init(py::make<V>(), -1, 0);  SNK_KEEP(bad);
+    V* late = py::init(py::make<V>(), 3, 2);  SNK_KEEP(late);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(63);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 20, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 if (i == 0) {
                     d.set(bad, 1);  SNK_CHECK(66);
                 } else if (i == 1) {
                     // L68: print(d[bad])
-                    snakehead::Int item_1{};
+                    Int item_1{};
                     SNK_REQUIRE(d.item(bad, item_1), 68);  SNK_KEEP(item_1);
-                    snakehead::print(item_1);  SNK_KEEP(item_1); SNK_CHECK(68);
+                    py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK(68);
                 } else if (i == 2) {
                     // L70: print(d.get(bad), "got")
-                    snakehead::Optional<snakehead::Int> tmp_1 = d.get_or_none(bad);
-                            SNK_KEEP(tmp_1, bad); SNK_CHECK(70);
-                    snakehead::print(::snk::dict_dunder_calls::union_text_(tmp_1), "got");
+                    Optional<Int> tmp_1 = d.get_or_none(bad);  SNK_KEEP(tmp_1, bad); SNK_CHECK(70);
+                    py::print(dict_dunder_calls::union_text_(tmp_1), "got");
                             SNK_DROP(tmp_1); SNK_CHECK(70);
                 } else if (i == 3) {
                     // L72: print(d.get(bad, 4), "got")
-                    snakehead::Int tmp_2 = d.get(bad, 4);  SNK_KEEP(bad); SNK_CHECK(72);
-                    snakehead::print(tmp_2, "got");  SNK_CHECK(72);
+                    Int tmp_2 = d.get(bad, 4);  SNK_KEEP(bad); SNK_CHECK(72);
+                    py::print(tmp_2, "got");  SNK_CHECK(72);
                 } else if (i == 4) {
                     // L74: print(d.pop(bad), "popped")
-                    snakehead::Int tmp_3 = d.pop(bad);  SNK_KEEP(bad); SNK_CHECK(74);
-                    snakehead::print(tmp_3, "popped");  SNK_CHECK(74);
+                    Int tmp_3 = d.pop(bad);  SNK_KEEP(bad); SNK_CHECK(74);
+                    py::print(tmp_3, "popped");  SNK_CHECK(74);
                 } else if (i == 5) {
                     // L76: print(d.pop(bad, 1), "popped")
-                    snakehead::Int tmp_4 = d.pop(bad, 1);  SNK_KEEP(bad); SNK_CHECK(76);
-                    snakehead::print(tmp_4, "popped");  SNK_CHECK(76);
+                    Int tmp_4 = d.pop(bad, 1);  SNK_KEEP(bad); SNK_CHECK(76);
+                    py::print(tmp_4, "popped");  SNK_CHECK(76);
                 } else if (i == 6) {
                     // L78: print(d.setdefault(bad, 1), "set")
-                    snakehead::Int tmp_5 = d.setdefault(bad, 1);  SNK_KEEP(bad); SNK_CHECK(78);
-                    snakehead::print(tmp_5, "set");  SNK_CHECK(78);
+                    Int tmp_5 = d.setdefault(bad, 1);  SNK_KEEP(bad); SNK_CHECK(78);
+                    py::print(tmp_5, "set");  SNK_CHECK(78);
                 } else if (i == 7) {
                     // L80: print(bad in d, "in")
                     bool tmp_6 = d.contains(bad);  SNK_KEEP(bad); SNK_CHECK(80);
-                    snakehead::print(tmp_6, "in");
+                    py::print(tmp_6, "in");
                 } else if (i == 8) {
                     d.erase(bad);  SNK_KEEP(bad); SNK_CHECK(82);
                 } else if (i == 9) {
                     // L84: d[bad] += 1
-                    snakehead::Int item_2{};
+                    Int item_2{};
                     SNK_REQUIRE(d.item(bad, item_2), 84);  SNK_KEEP(item_2);
                     d.set(bad, item_2 + 1);  SNK_CHECK(83);
                 } else if (i == 10) {
                     d.set(late, 1);  SNK_CHECK(86);
                 } else if (i == 11) {
                     // L88: print(d[late])
-                    snakehead::Int item_3{};
+                    Int item_3{};
                     SNK_REQUIRE(d.item(late, item_3), 88);  SNK_KEEP(item_3);
-                    snakehead::print(item_3);  SNK_KEEP(item_3); SNK_CHECK(88);
+                    py::print(item_3);  SNK_KEEP(item_3); SNK_CHECK(88);
                 } else if (i == 12) {
                     // L90: print(d.get(late), "got")
-                    snakehead::Optional<snakehead::Int> tmp_7 = d.get_or_none(late);
+                    Optional<Int> tmp_7 = d.get_or_none(late);
                             SNK_KEEP(tmp_7, late); SNK_CHECK(90);
-                    snakehead::print(::snk::dict_dunder_calls::union_text_(tmp_7), "got");
+                    py::print(dict_dunder_calls::union_text_(tmp_7), "got");
                             SNK_DROP(tmp_7); SNK_CHECK(90);
                 } else if (i == 13) {
                     // L92: print(d.pop(late, 1), "popped")
-                    snakehead::Int tmp_8 = d.pop(late, 1);  SNK_KEEP(late); SNK_CHECK(92);
-                    snakehead::print(tmp_8, "popped");  SNK_CHECK(92);
+                    Int tmp_8 = d.pop(late, 1);  SNK_KEEP(late); SNK_CHECK(92);
+                    py::print(tmp_8, "popped");  SNK_CHECK(92);
                 } else if (i == 14) {
                     // L94: print(d.setdefault(late, 1), "set")
-                    snakehead::Int tmp_9 = d.setdefault(late, 1);  SNK_KEEP(late); SNK_CHECK(94);
-                    snakehead::print(tmp_9, "set");  SNK_CHECK(94);
+                    Int tmp_9 = d.setdefault(late, 1);  SNK_KEEP(late); SNK_CHECK(94);
+                    py::print(tmp_9, "set");  SNK_CHECK(94);
                 } else if (i == 15) {
                     // L96: print(late in d, "in")
                     bool tmp_10 = d.contains(late);  SNK_KEEP(late); SNK_CHECK(96);
-                    snakehead::print(tmp_10, "in");
+                    py::print(tmp_10, "in");
                 } else if (i == 16) {
                     d.erase(late);  SNK_KEEP(late); SNK_CHECK(98);
                 } else if (i == 17) {
                     // L100: print({late: 1, V(13, 2): 1, bad: 1})
-                    snakehead::dict<V*, snakehead::Int> tmp_11 =
-                            snakehead::dict<V*, snakehead::Int>{{late, 1},
-                            {snakehead::init(snakehead::make<V>(), 13, 2), 1}, {bad, 1}};
-                            SNK_CHECK(100);
-                    snakehead::print(tmp_11);  SNK_CHECK(100);
+                    dict<V*, Int> tmp_11 = dict<V*, Int>{{late, 1},
+                            {py::init(py::make<V>(), 13, 2), 1}, {bad, 1}};  SNK_CHECK(100);
+                    py::print(tmp_11);  SNK_CHECK(100);
                 } else if (i == 18) {
                     // L102: print({k: 1 for k in [late, bad]})
-                    snakehead::dict<V*, snakehead::Int> snk_h_comp_102_22;
-                            SNK_KEEP(snk_h_comp_102_22);
+                    dict<V*, Int> comp;  SNK_KEEP(comp);
                     {
-                        auto&& snk_held_2 = snakehead::list<V*>{late, bad};  SNK_KEEP(snk_held_2);
-                        for (V* snk_h_v_k_102_22 : snk_held_2) {
-                                    SNK_KEEP(snk_h_v_k_102_22); SNK_GC_POLL(102);
-                            snk_h_comp_102_22.set(snk_h_v_k_102_22, 1);  SNK_CHECK(102);
+                        auto&& held = list<V*>{late, bad};  SNK_KEEP(held);
+                        for (V* k : held) {  SNK_KEEP(k); SNK_GC_POLL(102);
+                            comp.set(k, 1);  SNK_CHECK(102);
                         }
                     }
-                    snakehead::print(snk_h_comp_102_22);
-                            SNK_KEEP(snk_h_comp_102_22); SNK_DROP(snk_h_comp_102_22);
-                            SNK_CHECK(102);
+                    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(102);
                 } else if (i == 19) {
                     // L104: d.update({late: 2})
-                    snakehead::dict<V*, snakehead::Int> tmp_12 =
-                            snakehead::dict<V*, snakehead::Int>{{late, 2}};  SNK_CHECK(104);
+                    dict<V*, Int> tmp_12 = dict<V*, Int>{{late, 2}};  SNK_CHECK(104);
                     d.update(tmp_12);  SNK_CHECK(104);
                 }
-                snakehead::print("done", i);
-            } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::KeyError), e) {
+                py::print("done", i);
+            } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
                 // L107: print(i, type(e).__name__, e, len(d))
-                snakehead::str snk_h_print_arg1_107_12 =
-                        snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_h_print_arg1_107_12);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
                 // L107: print(i, type(e).__name__, e, len(d))
-                snakehead::Int tmp_13 = snakehead::len(d);  SNK_CHECK(107);
-                std::int64_t snk_h_print_arg3_107_12 = tmp_13.value();
-                snakehead::str snk_h_print_text2_107_12 = snakehead::exception_str(e);
-                        SNK_CHECK(107);
-                snakehead::print(i, snk_h_print_arg1_107_12, snk_h_print_text2_107_12,
-                        snk_h_print_arg3_107_12);
-                        SNK_KEEP(snk_h_print_arg1_107_12); SNK_DROP(snk_h_print_arg1_107_12);
-                        SNK_CHECK(107);
+                Int tmp_13 = py::len(d);  SNK_CHECK(107);
+                std::int64_t print_arg3 = tmp_13.value();
+                str print_text2 = py::exception_str(e);  SNK_CHECK(107);
+                py::print(i, print_arg1, print_text2, print_arg3);
+                        SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(107);
             } SNK_END_TRY
         }
     }
-    snakehead::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(108);
+    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(108);
 }
 
 // L133: def random_calls() -> None:
@@ -441,15 +390,13 @@ void random_calls()
     SNK_DEF("random_calls", 133, void);
 
     std::int64_t seed = 12345;
-    snakehead::dict<K*, snakehead::Int> d;
-            SNK_ROOTS(d, (K*) k, (snakehead::dict<K*, snakehead::Int>) e, (snakehead::Int) item_2);
+    dict<K*, Int> d;  SNK_ROOTS(d, (K*) k, (dict<K*, Int>) e, (Int) item_2);
     for (std::int64_t step = 0; step < 3000; ) {  SNK_GC_POLL(136);
-        const std::int64_t step_end_1 = snakehead::range_block_end(step, 3000, 1);
+        const std::int64_t step_end_1 = py::range_block_end(step, 3000, 1);
         for (; step < step_end_1; step++) {  SNK_GC();
-            seed = snakehead::mod64(seed * 1103515245 + 12345, std::int64_t{2147483648});
-            std::int64_t op = snakehead::mod64(snakehead::floordiv64(seed, 65536), 16);
-            K* k = snakehead::init(snakehead::make<K>(),
-                    snakehead::small(snakehead::mod64(snakehead::floordiv64(seed, 1048576), 40)));
+            seed = py::mod64(seed * 1103515245 + 12345, std::int64_t{2147483648});
+            std::int64_t op = py::mod64(py::floordiv64(seed, 65536), 16);
+            K* k = py::init(py::make<K>(), py::small(py::mod64(py::floordiv64(seed, 1048576), 40)));
                     SNK_KEEP(k);
             if (op < 6) {
                 d.set(k, step);  SNK_CHECK(141);
@@ -480,7 +427,7 @@ void random_calls()
                 //           d.clear()
                 bool and_1 = op == 11;
                 if (and_1) {
-                    snakehead::Int tmp_2 = snakehead::len(d);  SNK_CHECK(149);
+                    Int tmp_2 = py::len(d);  SNK_CHECK(149);
                     and_1 = tmp_2 > 0;
                 }
                 if (and_1) {
@@ -488,35 +435,30 @@ void random_calls()
                 } else if (op == 12) {
                     d = d.copy();  SNK_KEEP(d); SNK_CHECK(152);
                 } else if (op == 13) {
-                    snakehead::dict<K*, snakehead::Int> e =
-                            snakehead::dict<K*, snakehead::Int>{{k, 1},
-                            {snakehead::init(snakehead::make<K>(), 3), 2},
-                            {snakehead::init(snakehead::make<K>(), 10), 3}};
-                            SNK_KEEP(e); SNK_CHECK(154);
+                    dict<K*, Int> e = dict<K*, Int>{{k, 1}, {py::init(py::make<K>(), 3), 2},
+                            {py::init(py::make<K>(), 10), 3}};  SNK_KEEP(e); SNK_CHECK(154);
                     e.update(d);  SNK_KEEP(d); SNK_CHECK(155);
                     // L156: LOG[0] += len(e)
-                    snakehead::Int item_1{};
-                    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(0, item_1), 156);
-                    snakehead::Int tmp_3 = snakehead::len(e);  SNK_CHECK(156);
-                    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.put(0, item_1 + tmp_3), 156);
+                    Int item_1{};
+                    SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_1), 156);
+                    Int tmp_3 = py::len(e);  SNK_CHECK(156);
+                    SNK_REQUIRE(dict_dunder_calls::LOG.put(0, item_1 + tmp_3), 156);
                     d.update(e);  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK(157);
                 } else if (op == 14) {
                     // L159: LOG[0] += 1 if d == d.copy() else 0
-                    snakehead::Int item_2{};
-                    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.item(0, item_2), 159);
-                            SNK_KEEP(item_2);
-                    snakehead::dict<K*, snakehead::Int> tmp_4 = d.copy();  SNK_CHECK(159);
-                    bool value_1 = snakehead::py_eq(d, tmp_4);  SNK_KEEP(d); SNK_CHECK(159);
-                    SNK_REQUIRE(::snk::dict_dunder_calls::LOG.put(0,
-                            item_2 + (value_1 ? snakehead::Int(1) : snakehead::Int(0))), 159);
-                } else if (op == 15 && snakehead::mod64(step, 5) == 0) {
+                    Int item_2{};
+                    SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_2), 159);  SNK_KEEP(item_2);
+                    dict<K*, Int> tmp_4 = d.copy();  SNK_CHECK(159);
+                    bool value_1 = py::py_eq(d, tmp_4);  SNK_KEEP(d); SNK_CHECK(159);
+                    SNK_REQUIRE(dict_dunder_calls::LOG.put(0, item_2 + (value_1 ? Int(1) : Int(0))),
+                            159);
+                } else if (op == 15 && py::mod64(step, 5) == 0) {
                     d.clear();
                 }
             }
                     SNK_DROP(k);
-            if (snakehead::mod64(step, 300) == 0) {
-                snakehead::print(step, ::snk::dict_dunder_calls::LOG, d);
-                        SNK_KEEP(d); SNK_CHECK(163);
+            if (py::mod64(step, 300) == 0) {
+                py::print(step, dict_dunder_calls::LOG, d);  SNK_KEEP(d); SNK_CHECK(163);
             }
         }
     }
@@ -526,41 +468,37 @@ void random_calls()
 void changed()
 {
     SNK_DEF("changed", 191, void);
-    SNK_ROOTS((snakehead::dict<M*, snakehead::Int>) d, (M*) a,
-            (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) tmp_2,
-            (snakehead::list<snakehead::Int>) snk_h_comp_202_21, (M*) snk_h_v_k_202_21);
+    SNK_ROOTS((dict<M*, Int>) d, (M*) a, (Optional<Int>) tmp_1, (Int) tmp_2, (list<Int>) comp,
+            (M*) k);
 
     for (std::int64_t act = 0; act < 4; ) {  SNK_GC_POLL(192);
-        const std::int64_t act_end_1 = snakehead::range_block_end(act, 4, 1);
+        const std::int64_t act_end_1 = py::range_block_end(act, 4, 1);
         for (; act < act_end_1; act++) {  SNK_GC();
-            snakehead::dict<M*, snakehead::Int> d;  SNK_KEEP(d);
-            ::snk::dict_dunder_calls::NOW.set_slice(nullptr, nullptr,
-                    snakehead::list<snakehead::dict<M*, snakehead::Int>>{d});  SNK_CHECK(194);
-            M* a = snakehead::init(snakehead::make<M>(), 1);  SNK_KEEP(a);
+            dict<M*, Int> d;  SNK_KEEP(d);
+            dict_dunder_calls::NOW.set_slice(nullptr, nullptr, list<dict<M*, Int>>{d});
+                    SNK_CHECK(194);
+            M* a = py::init(py::make<M>(), 1);  SNK_KEEP(a);
             d.set(a, 1);  SNK_CHECK(196);
-            d.set(snakehead::init(snakehead::make<M>(), 11), 2);  SNK_CHECK(197);
-            a->act = snakehead::small(act);
+            d.set(py::init(py::make<M>(), 11), 2);  SNK_CHECK(197);
+            a->act = py::small(act);
             // L199: print(act, d.get(M(11)), len(d))
-            snakehead::Optional<snakehead::Int> tmp_1 =
-                    d.get_or_none(snakehead::init(snakehead::make<M>(), 11));
+            Optional<Int> tmp_1 = d.get_or_none(py::init(py::make<M>(), 11));
                     SNK_KEEP(tmp_1); SNK_CHECK(199);
-            snakehead::Int tmp_2 = snakehead::len(d);  SNK_KEEP(tmp_2); SNK_CHECK(199);
-            snakehead::print(act, ::snk::dict_dunder_calls::union_text_(tmp_1), tmp_2);
+            Int tmp_2 = py::len(d);  SNK_KEEP(tmp_2); SNK_CHECK(199);
+            py::print(act, dict_dunder_calls::union_text_(tmp_1), tmp_2);
                     SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(199);
-            a->act = snakehead::small(act);  SNK_DROP(a);
-            d.set(snakehead::init(snakehead::make<M>(), 1), 5);  SNK_CHECK(201);
+            a->act = py::small(act);  SNK_DROP(a);
+            d.set(py::init(py::make<M>(), 1), 5);  SNK_CHECK(201);
             // L202: print(sorted([k.x for k in d]), list(d.values())[-1])
-            snakehead::list<snakehead::Int> snk_h_comp_202_21;  SNK_KEEP(snk_h_comp_202_21);
-            for (M* snk_h_v_k_202_21 : d) {  SNK_KEEP(snk_h_v_k_202_21); SNK_GC_POLL(202);
-                snk_h_comp_202_21.append(snk_h_v_k_202_21->x);
+            list<Int> comp;  SNK_KEEP(comp);
+            for (M* k : d) {  SNK_KEEP(k); SNK_GC_POLL(202);
+                comp.append(k->x);
             }
-            snk_h_comp_202_21.sort(false);
-            snakehead::list<snakehead::Int> tmp_3 = d.values_view().list();
-                    SNK_DROP(d); SNK_CHECK(202);
-            snakehead::Int item_1{};
+            comp.sort(false);
+            list<Int> tmp_3 = d.values_view().list();  SNK_DROP(d); SNK_CHECK(202);
+            Int item_1{};
             SNK_REQUIRE(tmp_3.item(-1, item_1), 202);
-            snakehead::print(snk_h_comp_202_21, item_1);
-                    SNK_KEEP(snk_h_comp_202_21); SNK_DROP(snk_h_comp_202_21); SNK_CHECK(202);
+            py::print(comp, item_1);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(202);
         }
     }
 }
@@ -570,11 +508,11 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 205, void);
 
-    ::snk::dict_dunder_calls::calls();  SNK_CHECK_GC(206);
-    ::snk::dict_dunder_calls::grows();  SNK_CHECK(207);
-    ::snk::dict_dunder_calls::raises();  SNK_CHECK(208);
-    ::snk::dict_dunder_calls::random_calls();  SNK_CHECK(209);
-    ::snk::dict_dunder_calls::changed();  SNK_CHECK(210);
+    dict_dunder_calls::calls();  SNK_CHECK_GC(206);
+    dict_dunder_calls::grows();  SNK_CHECK(207);
+    dict_dunder_calls::raises();  SNK_CHECK(208);
+    dict_dunder_calls::random_calls();  SNK_CHECK(209);
+    dict_dunder_calls::changed();  SNK_CHECK(210);
 }
 
 // dict_dunder_calls.py's top, which the initialisation runs.
@@ -582,33 +520,31 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dict_dunder_calls::LOG = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{0, 0});
+    dict_dunder_calls::LOG = py::stored_global<list<Int>>(list<Int>{0, 0});
 
-    ::snk::dict_dunder_calls::NOW =
-            snakehead::stored_global<snakehead::list<snakehead::dict<M*, snakehead::Int>>>(
-            snakehead::list<snakehead::dict<M*, snakehead::Int>>());  SNK_GC();
+    dict_dunder_calls::NOW = py::stored_global<list<dict<M*, Int>>>(list<dict<M*, Int>>());
+            SNK_GC();
 
-    ::snk::dict_dunder_calls::main();  SNK_CHECK(213);
+    dict_dunder_calls::main();  SNK_CHECK(213);
 }
 
 // The module's initialisation (dict_dunder_calls.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -617,30 +553,30 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_dunder_calls::snk_h_init();  SNK_CHECK(112);
+    dict_dunder_calls::snk_h_init();  SNK_CHECK(112);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->h);
+    py::trace(t, this->x);
+    py::trace(t, this->h);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void M::trace_fields(snakehead::Tracer& t) const
+void M::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->act);
+    py::trace(t, this->x);
+    py::trace(t, this->act);
 }
 
 SNK_CLASS_TABLES(M, "M", "__main__");

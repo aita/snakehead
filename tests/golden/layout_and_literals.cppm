@@ -16,20 +16,24 @@ export module layout_and_literals;
 
 import snakehead;
 
+namespace snk::layout_and_literals {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+}  // namespace snk::layout_and_literals
+
 export namespace snk::layout_and_literals {
 
-inline constexpr const char* snk_file_ = "layout_and_literals.py";
-
-inline snakehead::dict<snakehead::str, snakehead::Int> d =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
 
 // L5: def tabs(x: bool) -> None:
 SNK_SMALL void tabs(bool x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, d);
 }
 
 // layout_and_literals.py's top, which the initialisation runs.

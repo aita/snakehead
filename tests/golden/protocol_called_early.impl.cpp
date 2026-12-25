@@ -14,105 +14,96 @@ import snakehead;
 
 namespace snk::protocol_called_early {
 
-// L35: def go(self) -> int:
-SNK_SMALL snakehead::Int After::go()
-{
-    SNK_DEF("go", 35, snakehead::Int);
-    SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (snakehead::Int) measure_1);
+using py::fn;
 
-    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+// L35: def go(self) -> int:
+SNK_SMALL Int After::go()
+{
+    SNK_DEF("go", 35, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) measure_1);
+
+    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     // L36: return measure(Bag([1]))
-    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(
-            snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1}));
+    Int measure_1 = protocol_called_early::measure<Bag*>(py::init(bag_obj.make(), list<Int>{1}));
             SNK_KEEP(measure_1); SNK_CHECK_GC(36);
     return measure_1;
 }
 
 // L39: def held(self) -> int:
-snakehead::Int After::held()
+Int After::held()
 {
-    SNK_DEF("held", 39, snakehead::Int);
+    SNK_DEF("held", 39, Int);
 
-    snakehead::fn<snakehead::Int()> f = lambda_closure_0{};
-            SNK_ROOTS(f, (snakehead::Int) result_1);
+    fn<Int()> f = lambda_closure_0{};  SNK_ROOTS(f, (Int) result_1);
     // L41: return f()
-    snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(41);
+    Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(41);
     return result_1;
 }
 
 // L8: def __init__(self, items: list[int]) -> None:
-void Bag::init_(snakehead::list<snakehead::Int> items)
+void Bag::init_(list<Int> items)
 {
-    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
+    this->items = py::stored<list<Int>>(this, items);
 }
 
 // L11: def size(self) -> int:
-snakehead::Int Bag::size()
+Int Bag::size()
 {
-    return snakehead::len(items);
+    return py::len(this->items);
 }
 
 // L14: def twice(self) -> int:
-snakehead::Int Bag::twice()
+Int Bag::twice()
 {
-    SNK_DEF("twice", 14, snakehead::Int);
+    SNK_DEF("twice", 14, Int);
 
     // L15: return measure(self) * 2
-    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(this);  SNK_CHECK(15);
+    Int measure_1 = protocol_called_early::measure<Bag*>(this);  SNK_CHECK(15);
     return measure_1 * 2;
 }
 
 // L17: def name(self) -> str:
-snakehead::str Bag::name()
+str Bag::name()
 {
     return "bag";
 }
 
 // L26: def go(self) -> str:
-snakehead::str Before::go()
+str Before::go()
 {
-    SNK_DEF("go", 26, snakehead::str);
-    SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (snakehead::stack<Bag>) bag_obj_1,
-            (snakehead::str) both_1);
+    SNK_DEF("go", 26, str);
+    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (str) both_1);
 
-    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    snakehead::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
+    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
     // L27: return both(Bag([1, 2]), Bag([3]))
-    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(
-            snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2}),
-            snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{3}));
-            SNK_KEEP(both_1); SNK_CHECK_GC(27);
+    str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>{1, 2}),
+            py::init(bag_obj_1.make(), list<Int>{3}));  SNK_KEEP(both_1); SNK_CHECK_GC(27);
     return both_1;
 }
 
 // L40: lambda:
-snakehead::Int lambda_closure_0::operator()()
+Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, snakehead::Int);
-    SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (snakehead::Int) measure_1);
+    SNK_DEF("<lambda>", 40, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) measure_1);
 
-    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     // L40: measure(Bag([1, 2, 3]))
-    snakehead::Int measure_1 = ::snk::protocol_called_early::measure<Bag*>(
-            snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{1, 2, 3}));
-            SNK_KEEP(measure_1); SNK_CHECK_GC(40);
+    Int measure_1 = protocol_called_early::measure<Bag*>(
+            py::init(bag_obj.make(), list<Int>{1, 2, 3}));  SNK_KEEP(measure_1); SNK_CHECK_GC(40);
     return measure_1;
 }
 
 // L44: def early() -> str:
-SNK_SMALL snakehead::str early()
+SNK_SMALL str early()
 {
-    SNK_DEF("early", 44, snakehead::str);
-    SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (snakehead::stack<Bag>) bag_obj_1,
-            (snakehead::str) both_1);
+    SNK_DEF("early", 44, str);
+    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (str) both_1);
 
-    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    snakehead::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
+    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
     // L45: return both(Bag([]), Bag([7, 7]))
-    snakehead::str both_1 = ::snk::protocol_called_early::both<Bag*, Bag*>(
-            snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>()),
-            snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>{7, 7}));
-            SNK_KEEP(both_1); SNK_CHECK_GC(45);
+    str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>()),
+            py::init(bag_obj_1.make(), list<Int>{7, 7}));  SNK_KEEP(both_1); SNK_CHECK_GC(45);
     return both_1;
 }
 
@@ -120,24 +111,23 @@ SNK_SMALL snakehead::str early()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<After>) after_obj, (snakehead::stack<After>) after_obj_1,
-            (snakehead::stack<Bag>) bag_obj, (snakehead::stack<Before>) before_obj,
-            (snakehead::Int) go_1, (snakehead::Int) held_1, (snakehead::Int) twice_1,
-            (snakehead::str) go_2);
+    SNK_ROOTS((py::stack<After>) after_obj, (py::stack<After>) after_obj_1,
+            (py::stack<Bag>) bag_obj, (py::stack<Before>) before_obj, (Int) go_1, (Int) held_1,
+            (Int) twice_1, (str) go_2);
 
-    snakehead::stack<After> after_obj;  SNK_KEEP(after_obj);
-    snakehead::stack<After> after_obj_1;  SNK_KEEP(after_obj_1);
-    snakehead::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    snakehead::stack<Before> before_obj;  SNK_KEEP(before_obj);
+    py::stack<After> after_obj;  SNK_KEEP(after_obj);
+    py::stack<After> after_obj_1;  SNK_KEEP(after_obj_1);
+    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Before> before_obj;  SNK_KEEP(before_obj);
 
     // L56: print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-    snakehead::Int go_1 = after_obj.make()->go();  SNK_KEEP(go_1); SNK_CHECK_GC(56);
-    snakehead::Int held_1 = after_obj_1.make()->held();  SNK_KEEP(held_1); SNK_CHECK_GC(56);
-    snakehead::Int twice_1 = snakehead::init(bag_obj.make(),
-            snakehead::list<snakehead::Int>{1, 2})->twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(56);
-    snakehead::str go_2 = before_obj.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(56);
-    snakehead::str early_1 = ::snk::protocol_called_early::early();  SNK_CHECK(56);
-    snakehead::print(go_1, held_1, twice_1, go_2, early_1);
+    Int go_1 = after_obj.make()->go();  SNK_KEEP(go_1); SNK_CHECK_GC(56);
+    Int held_1 = after_obj_1.make()->held();  SNK_KEEP(held_1); SNK_CHECK_GC(56);
+    Int twice_1 = py::init(bag_obj.make(), list<Int>{1, 2})->twice();
+            SNK_KEEP(twice_1); SNK_CHECK_GC(56);
+    str go_2 = before_obj.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(56);
+    str early_1 = protocol_called_early::early();  SNK_CHECK(56);
+    py::print(go_1, held_1, twice_1, go_2, early_1);
             SNK_KEEP(go_1, go_2, held_1, twice_1); SNK_DROP(go_2); SNK_CHECK_GC(56);
 }
 
@@ -145,14 +135,14 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -161,34 +151,30 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_called_early::snk_h_init();  SNK_CHECK(56);
+    protocol_called_early::snk_h_init();  SNK_CHECK(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bag::trace_fields(snakehead::Tracer& t) const
+void Bag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Before::trace_fields(snakehead::Tracer&) const {}
+void Before::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Before::gc_type{sizeof(Before), nullptr, nullptr, false, 0,
-        &Before::descriptor};
-const snakehead::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_type, "__main__",
-        snakehead::type_id("__main__", "Before"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Before>};
+const py::GcType Before::gc_type{sizeof(Before), nullptr, nullptr, false, 0, &Before::descriptor};
+const py::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_type, "__main__",
+        py::type_id("__main__", "Before"), py::Kind::Class, 0, py::object_offset_of<Before>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void After::trace_fields(snakehead::Tracer&) const {}
+void After::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType After::gc_type{sizeof(After), nullptr, nullptr, false, 0,
-        &After::descriptor};
-const snakehead::Descriptor After::descriptor{"After", nullptr, &After::gc_type, "__main__",
-        snakehead::type_id("__main__", "After"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<After>};
+const py::GcType After::gc_type{sizeof(After), nullptr, nullptr, false, 0, &After::descriptor};
+const py::Descriptor After::descriptor{"After", nullptr, &After::gc_type, "__main__",
+        py::type_id("__main__", "After"), py::Kind::Class, 0, py::object_offset_of<After>};
 
 }  // namespace snk::protocol_called_early

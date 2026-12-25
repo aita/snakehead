@@ -8,4 +8,4 @@ def filterfalse(names: Iterator[str], pat: str) -> list[str]: may raise IndexErr
 def fnmatchcase(name: str, pat: str) -> bool: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
 def translate(pat: str) -> str: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
 def $init() -> None: may allocate
-cpp-interface 39f732808a683b8f34cfb49f3c2b61a4
+cpp-interface 4873df156ff59024f866409ffade420f

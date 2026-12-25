@@ -15,9 +15,13 @@ export module fixed_u64_past_int64;
 
 import snakehead;
 
-export namespace snk::fixed_u64_past_int64 {
+namespace snk::fixed_u64_past_int64 {
 
-inline constexpr const char* snk_file_ = "fixed_u64_past_int64.py";
+namespace py = snakehead;
+
+}  // namespace snk::fixed_u64_past_int64
+
+export namespace snk::fixed_u64_past_int64 {
 
 // L6: def main() -> None:
 void main();

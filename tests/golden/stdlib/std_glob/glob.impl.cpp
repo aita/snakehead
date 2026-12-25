@@ -29,8 +29,10 @@ import snakehead_pattern;
 
 namespace snk::glob {
 
-_iglob::_iglob(snakehead::str pathname, snakehead::str root_dir, bool recursive, bool dironly,
-        bool include_hidden)
+using py::Int, py::OSError, py::none, py::tuple_of;
+using py::operator*;
+
+_iglob::_iglob(str pathname, str root_dir, bool recursive, bool dironly, bool include_hidden)
     : pathname(pathname),
       root_dir(root_dir),
       recursive(recursive),
@@ -40,28 +42,27 @@ _iglob::_iglob(snakehead::str pathname, snakehead::str root_dir, bool recursive,
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _iglob::snk_h_step(snakehead::str& out)
+bool _iglob::snk_h_step(str& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L83: dirname, basename = os.path.split(pathname)
         values_1 = ::snk::os::path::split(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                std::in_place_index<1>, pathname});  SNK_GC(); SNK_LEAVE_PASS();
+                std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                pathname});  SNK_GC(); SNK_LEAVE_PASS();
         dirname = values_1.first;
         basename = values_1.second;
         if (!::snk::snakehead_pattern::has_magic(pathname)) {
-            if (snakehead::len(basename) != 0) {
+            if (py::len(basename) != 0) {
                 // L86: if os.path.lexists(_join(root_dir, pathname)):
                 //          yield pathname
                 lexists_1 = ::snk::posixpath::lexists(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                        std::in_place_index<1>, ::snk::glob::_join(root_dir, pathname)});
-                        SNK_GC(); SNK_LEAVE_PASS();
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        glob::_join(root_dir, pathname)});  SNK_GC(); SNK_LEAVE_PASS();
                 if (lexists_1) {
                     // L87: yield pathname
                     out = pathname;  SNK_KEEP(out);
@@ -74,9 +75,9 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 //          # Patterns ending with a slash should match only directories
                 //          yield pathname
                 isdir_1 = ::snk::posixpath::isdir(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
-                        snakehead::str>{std::in_place_index<2>,
-                        ::snk::glob::_join(root_dir, dirname)});  SNK_GC(); SNK_LEAVE_PASS();
+                        std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+                        std::in_place_index<2>, glob::_join(root_dir, dirname)});
+                        SNK_GC(); SNK_LEAVE_PASS();
                 if (isdir_1) {
                     // L90: yield pathname
                     out = pathname;  SNK_KEEP(out);
@@ -88,11 +89,11 @@ bool _iglob::snk_h_step(snakehead::str& out)
             state = -1;
             return false;
         }
-        if (snakehead::len(dirname) == 0) {
+        if (py::len(dirname) == 0) {
             // L93: for name in _glob_in(root_dir, basename, recursive, dironly, include_hidden):
             //          yield name
-            _glob_in_1 = ::snk::glob::_glob_in(root_dir, basename, recursive, dironly,
-                    include_hidden);  SNK_GC(); SNK_LEAVE_PASS();
+            _glob_in_1 = glob::_glob_in(root_dir, basename, recursive, dironly, include_hidden);
+                    SNK_GC(); SNK_LEAVE_PASS();
             name_seq_1 = _glob_in_1;
             name_it_1 = name_seq_1.begin();  SNK_GC();
             while (name_it_1 != name_seq_1.end()) {  SNK_GC();
@@ -109,14 +110,13 @@ bool _iglob::snk_h_step(snakehead::str& out)
             return false;
         }
         if (dirname != pathname && ::snk::snakehead_pattern::has_magic(dirname)) {
-            _iglob_1 = snakehead::make<::snk::glob::_iglob>(dirname, root_dir, recursive, true,
-                    include_hidden);
+            _iglob_1 = py::make<glob::_iglob>(dirname, root_dir, recursive, true, include_hidden);
             while (_iglob_1->snk_h_next(found)) {  SNK_GC(); SNK_LEAVE_POLL();
                 // L101: for name in _glob_in(_join(root_dir, found), basename, recursive, dironly,
                 //         include_hidden):
                 //           yield os.path.join(found, name)
-                _glob_in_2 = ::snk::glob::_glob_in(::snk::glob::_join(root_dir, found), basename,
-                        recursive, dironly, include_hidden);  SNK_LEAVE_PASS();
+                _glob_in_2 = glob::_glob_in(glob::_join(root_dir, found), basename, recursive,
+                        dironly, include_hidden);  SNK_LEAVE_PASS();
                 name_seq_2 = _glob_in_2;
                 name_it_2 = name_seq_2.begin();
                 while (name_it_2 != name_seq_2.end()) {  SNK_GC();
@@ -124,11 +124,10 @@ bool _iglob::snk_h_step(snakehead::str& out)
                     ++name_it_2;  SNK_LEAVE_POLL();
                     // L102: yield os.path.join(found, name)
                     out = ::snk::os::path::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, found},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, name}});  SNK_KEEP(out);
                     state = 4;
                     return true;
@@ -140,8 +139,8 @@ bool _iglob::snk_h_step(snakehead::str& out)
             // L104: for name in _glob_in(_join(root_dir, dirname), basename, recursive, dironly,
             //         include_hidden):
             //           yield os.path.join(dirname, name)
-            _glob_in_3 = ::snk::glob::_glob_in(::snk::glob::_join(root_dir, dirname), basename,
-                    recursive, dironly, include_hidden);  SNK_GC(); SNK_LEAVE_PASS();
+            _glob_in_3 = glob::_glob_in(glob::_join(root_dir, dirname), basename, recursive,
+                    dironly, include_hidden);  SNK_GC(); SNK_LEAVE_PASS();
             name_seq_3 = _glob_in_3;
             name_it_3 = name_seq_3.begin();  SNK_GC();
             while (name_it_3 != name_seq_3.end()) {  SNK_GC();
@@ -149,12 +148,11 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 ++name_it_3;  SNK_LEAVE_POLL();
                 // L105: yield os.path.join(dirname, name)
                 out = ::snk::os::path::join(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                        std::in_place_index<1>, dirname},
-                        snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                        snakehead::str>>{
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                        std::in_place_index<1>, name}});  SNK_KEEP(out);
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        dirname},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        name}});  SNK_KEEP(out);
                 state = 5;
                 return true;
             case 5:;  SNK_LEAVE_PASS();
@@ -167,26 +165,26 @@ bool _iglob::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _iglob::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _iglob::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _iglob::next(snakehead::str& out)
+bool _iglob::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -194,8 +192,8 @@ bool _iglob::next(snakehead::str& out)
 
 namespace snk::glob {
 
-iglob::iglob(snakehead::str pathname,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> root_dir,
+iglob::iglob(str pathname,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> root_dir,
         bool recursive, bool include_hidden)
     : pathname(pathname),
       root_dir(root_dir),
@@ -205,24 +203,22 @@ iglob::iglob(snakehead::str pathname,
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool iglob::snk_h_step(snakehead::str& out)
+bool iglob::snk_h_step(str& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        root = root_dir == snakehead::none ? ""
+        root = root_dir == none ? ""
                 : ::snk::snakehead_files::fspath(
-                snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
-                snakehead::str>>(root_dir));
-        skip = snakehead::len(pathname) == 0 || recursive && pathname.slice(0, 2) == "**";
+                py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(root_dir));
+        skip = py::len(pathname) == 0 || recursive && pathname.slice(0, 2) == "**";
         first = true;
-        _iglob_1 = snakehead::make<::snk::glob::_iglob>(pathname, root, recursive, false,
-                include_hidden);
+        _iglob_1 = py::make<glob::_iglob>(pathname, root, recursive, false, include_hidden);
         while (_iglob_1->snk_h_next(found)) {
-            if (!(first && skip && snakehead::len(found) == 0)) {
+            if (!(first && skip && py::len(found) == 0)) {
                 // L78: yield found
                 out = found;  SNK_KEEP(out);
                 state = 1;
@@ -238,20 +234,20 @@ bool iglob::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool iglob::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool iglob::snk_h_next(str& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool iglob::next(snakehead::str& out)
+bool iglob::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -278,24 +274,23 @@ bool iglob::next(snakehead::str& out)
 //
 // If `recursive` is true, the pattern '**' will match any files and
 // zero or more directories and subdirectories.
-snakehead::list<snakehead::str> glob(snakehead::str pathname,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> root_dir,
+list<str> glob(str pathname,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> root_dir,
         bool recursive, bool include_hidden)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
     // L45: return list(iglob(pathname, root_dir=root_dir, recursive=recursive,
     //         include_hidden=include_hidden))
-    snakehead::list<snakehead::str> snk_h_comp_45_16;
-    snakehead::str snk_h_elt_45_16;
-    ::snk::glob::iglob* iglob_1 = snakehead::make<::snk::glob::iglob>(pathname, root_dir, recursive,
-            include_hidden);
-            SNK_ROOTS_IN(snakehead::ctx(), root_dir, snk_h_comp_45_16, snk_h_elt_45_16, iglob_1);
-    while (iglob_1->snk_h_next(snk_h_elt_45_16)) {  SNK_KEEP(snk_h_elt_45_16);
-        snk_h_comp_45_16.append(snk_h_elt_45_16);
+    list<str> comp;
+    str elt;
+    glob::iglob* iglob_1 = py::make<glob::iglob>(pathname, root_dir, recursive, include_hidden);
+            SNK_ROOTS_IN(py::ctx(), root_dir, comp, elt, iglob_1);
+    while (iglob_1->snk_h_next(elt)) {  SNK_KEEP(elt);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_45_16); SNK_CHECK(45);
-    return snk_h_comp_45_16;
+            SNK_KEEP(elt); SNK_CHECK(45);
+    return comp;
 }
 
 }  // namespace snk::glob
@@ -305,52 +300,48 @@ namespace snk::glob {
 // L108: def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden:
 //         bool) -> list[str]:
 // The names, or for ** the paths, under a literal directory that match basename.
-snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str basename,
-        bool recursive, bool dironly, bool include_hidden)
+list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool include_hidden)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), dirname, basename,
-            (snakehead::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
-            (snakehead::list<snakehead::str>) found, (::snk::snakehead_pattern::Pattern*) pattern,
-            (snakehead::list<snakehead::str>) snk_h_comp_123_11,
-            (snakehead::list<snakehead::str>) _names_1, (snakehead::str) snk_h_v_name_123_11);
+    SNK_LIB_FRAME(list<str>);
+    SNK_ROOTS_IN(py::ctx(), dirname, basename,
+            (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (list<str>) found,
+            (::snk::snakehead_pattern::Pattern*) pattern, (list<str>) comp, (list<str>) _names_1,
+            (str) name);
 
-    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     if (!::snk::snakehead_pattern::has_magic(basename)) {
         // L113: there = os.path.lexists(_join(dirname, basename)) if basename else
         //         os.path.isdir(dirname)
         bool value_1;
-        if (snakehead::len(basename) != 0) {
+        if (py::len(basename) != 0) {
             bool lexists_1 = ::snk::posixpath::lexists(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, ::snk::glob::_join(dirname, basename)});
-                    SNK_CHECK(113);
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    glob::_join(dirname, basename)});  SNK_CHECK(113);
             value_1 = lexists_1;
         } else {
             bool isdir_1 = ::snk::posixpath::isdir(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+                    std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, dirname});  SNK_CHECK(113);
             value_1 = isdir_1;
         }
         bool there = value_1;
-        return there ? snakehead::list<snakehead::str>{basename}
-                : snakehead::list<snakehead::str>();
+        return there ? list<str>{basename} : list<str>();
     }
     if (recursive && basename == "**") {
-        snakehead::list<snakehead::str> found;  SNK_KEEP(found);
+        list<str> found;  SNK_KEEP(found);
         // L117: if not dirname or os.path.isdir(dirname):
         //           found.append("")
-        bool or_1 = snakehead::len(dirname) == 0;
+        bool or_1 = py::len(dirname) == 0;
         if (!or_1) {
             bool isdir_2 = ::snk::posixpath::isdir(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
+                    std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, dirname});  SNK_CHECK(117);
             or_1 = isdir_2;
         }
         if (or_1) {
             found.append("");
         }
-        ::snk::glob::_below(found, dirname, "", dironly, include_hidden);  SNK_CHECK(119);
+        glob::_below(found, dirname, "", dironly, include_hidden);  SNK_CHECK(119);
         return found;
     }
     // L121: hidden = include_hidden or basename[0] == "."
@@ -362,78 +353,74 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
     }
     bool hidden = or_2;
     ::snk::snakehead_pattern::Pattern* pattern =
-            snakehead::init_rooted(pattern_obj.make(),
-            ::snk::os::path::normcase(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            basename}), false, "");  SNK_KEEP(pattern); SNK_DROP(basename); SNK_CHECK(122);
-    snakehead::list<snakehead::str> snk_h_comp_123_11;  SNK_KEEP(snk_h_comp_123_11);
+            py::init_rooted(pattern_obj.make(),
+            ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, basename}), false, "");
+            SNK_KEEP(pattern); SNK_DROP(basename); SNK_CHECK(122);
+    list<str> comp;  SNK_KEEP(comp);
     // L123: [name for name in _names(dirname, dironly)
     //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
-    snakehead::list<snakehead::str> _names_1 = ::snk::glob::_names(dirname, dironly);
+    list<str> _names_1 = glob::_names(dirname, dironly);
             SNK_KEEP(_names_1); SNK_DROP(dirname); SNK_CHECK(123);
-    for (snakehead::str snk_h_v_name_123_11 : _names_1) {  SNK_KEEP(snk_h_v_name_123_11);
+    for (str name : _names_1) {  SNK_KEEP(name);
         // L123: [name for name in _names(dirname, dironly)
         //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
         bool or_3 = hidden;
         if (!or_3) {
             char32_t code_2{};
-            SNK_REQUIRE(snk_h_v_name_123_11.code(0, code_2), 124);
+            SNK_REQUIRE(name.code(0, code_2), 124);
             or_3 = code_2 != U'.';
         }
         if (or_3) {
             bool matches_1 = pattern->matches(
-                    ::snk::os::path::normcase(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, snk_h_v_name_123_11}));  SNK_CHECK(124);
+                    ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
+                    std::in_place_index<1>, name}));  SNK_CHECK(124);
             if (matches_1) {
-                snk_h_comp_123_11.append(snk_h_v_name_123_11);
+                comp.append(name);
             }
         }
     }
-    return snk_h_comp_123_11;
+    return comp;
 }
 
 // L127: def _names(dirname: str, dironly: bool) -> list[str]:
 // The names in a directory, or its directories' alone.
-snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly)
+list<str> _names(str dirname, bool dironly)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
-    snakehead::list<snakehead::str> result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), dirname, result,
-                    (snakehead::list<snakehead::str>) snk_h_comp_130_15,
-                    (::snk::os::DirEntry*) snk_h_v_entry_130_15,
+    list<str> result = {};
+            SNK_ROOTS_IN(py::ctx(), dirname, result, (list<str>) comp, (::snk::os::DirEntry*) entry,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1);
     SNK_TRY {
-        snakehead::list<snakehead::str> snk_h_comp_130_15;  SNK_KEEP(snk_h_comp_130_15);
-        ::snk::os::DirEntry* snk_h_v_entry_130_15 = nullptr;
+        list<str> comp;  SNK_KEEP(comp);
+        ::snk::os::DirEntry* entry = nullptr;
         // L130: [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not
         //         dironly or entry.is_dir()]
         ::snk::os::ScandirIterator* scandir_1 =
                 ::snk::os::scandir(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<1>, snakehead::len(dirname) != 0 ? dirname
-                : ::snk::os::path::curdir});  SNK_CHECK(130);
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<1>, py::len(dirname) != 0 ? dirname : ::snk::os::path::curdir});
+                SNK_CHECK(130);
         ::snk::os::ScandirIterator_Zusnk_iterate* ScandirIterator_snk_iterate_1 =
-                snakehead::make<::snk::os::ScandirIterator_Zusnk_iterate>(
-                scandir_1->snk_u_ZuZuiter_Zu());  SNK_KEEP(ScandirIterator_snk_iterate_1);
-        while (ScandirIterator_snk_iterate_1->snk_h_next(snk_h_v_entry_130_15)) {
-                    SNK_KEEP(snk_h_v_entry_130_15);
+                py::make<::snk::os::ScandirIterator_Zusnk_iterate>(scandir_1->snk_u_ZuZuiter_Zu());
+                SNK_KEEP(ScandirIterator_snk_iterate_1);
+        while (ScandirIterator_snk_iterate_1->snk_h_next(entry)) {  SNK_KEEP(entry);
             // L130: [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not
             //         dironly or entry.is_dir()]
             bool or_1 = !dironly;
             if (!or_1) {
-                bool is_dir_1 = snk_h_v_entry_130_15->is_dir(true);  SNK_CHECK(130);
+                bool is_dir_1 = entry->is_dir(true);  SNK_CHECK(130);
                 or_1 = is_dir_1;
             }
             if (or_1) {
-                snk_h_comp_130_15.append(snk_h_v_entry_130_15->name);
+                comp.append(entry->name);
             }
         }
-                SNK_KEEP(snk_h_v_entry_130_15); SNK_CHECK(130);
-        result = snk_h_comp_130_15;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OSError) {
-        result = snakehead::list<snakehead::str>();  SNK_KEEP(result);
+                SNK_KEEP(entry); SNK_CHECK(130);
+        result = comp;  SNK_KEEP(result);
+    } SNK_EXCEPT(OSError) {
+        result = list<str>();  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -441,21 +428,18 @@ snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly)
 // L135: def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden:
 //         bool) -> None:
 // Appends the paths under a directory, relative to the one the search began at.
-void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snakehead::str prefix,
-        bool dironly, bool include_hidden)
+void _below(list<str> found, str dirname, str prefix, bool dironly, bool include_hidden)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(found, dirname, prefix, (snakehead::list<snakehead::str>) _names_1,
-            (snakehead::str) name, (snakehead::str) path);
+    SNK_ROOTS(found, dirname, prefix, (list<str>) _names_1, (str) name, (str) path);
 
     // L137: for name in _names(dirname, dironly):
     //           if include_hidden or name[0] != ".":
     //               path = _join(prefix, name)
     //               found.append(path)
     //               _below(found, _join(dirname, name), path, dironly, include_hidden)
-    snakehead::list<snakehead::str> _names_1 = ::snk::glob::_names(dirname, dironly);
-            SNK_KEEP(_names_1); SNK_CHECK_GC(137);
-    for (snakehead::str name : _names_1) {  SNK_KEEP(name); SNK_GC_POLL(137);
+    list<str> _names_1 = glob::_names(dirname, dironly);  SNK_KEEP(_names_1); SNK_CHECK_GC(137);
+    for (str name : _names_1) {  SNK_KEEP(name); SNK_GC_POLL(137);
         // L138: if include_hidden or name[0] != ".":
         //           path = _join(prefix, name)
         //           found.append(path)
@@ -467,28 +451,28 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
             or_1 = code_1 != U'.';
         }
         if (or_1) {
-            snakehead::str path = ::snk::glob::_join(prefix, name);  SNK_KEEP(path);
+            str path = glob::_join(prefix, name);  SNK_KEEP(path);
             found.append(path);
-            ::snk::glob::_below(found, ::snk::glob::_join(dirname, name), path, dironly,
-                    include_hidden);  SNK_DROP(path); SNK_CHECK(141);
+            glob::_below(found, glob::_join(dirname, name), path, dironly, include_hidden);
+                    SNK_DROP(path); SNK_CHECK(141);
         }
     }
 }
 
 // L144: def _join(dirname: str, basename: str) -> str:
-SNK_SMALL snakehead::str _join(snakehead::str dirname, snakehead::str basename)
+SNK_SMALL str _join(str dirname, str basename)
 {
-    if (snakehead::len(dirname) == 0) {
+    if (py::len(dirname) == 0) {
         return basename;
     }
-    if (snakehead::len(basename) == 0) {
+    if (py::len(basename) == 0) {
         return dirname;
     }
-            SNK_ROOTS_IN(snakehead::ctx(), dirname, basename);
-    return ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            SNK_ROOTS_IN(py::ctx(), dirname, basename);
+    return ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, dirname},
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             basename}});
 }
 
@@ -498,27 +482,24 @@ namespace snk::glob {
 
 // L153: def escape(pathname: str) -> str:
 // Escape all special characters.
-snakehead::str escape(snakehead::str pathname)
+str escape(str pathname)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), pathname, (snakehead::shadow::ErasedWide) snk_held_28,
-            (snakehead::list<snakehead::str>) snk_h_comp_159_27,
-            (snakehead::shadow::ErasedWide) snk_held_29, (snakehead::str) snk_h_v_c_159_27);
+    SNK_ROOTS_IN(py::ctx(), pathname, (py::shadow::ErasedWide) held, (list<str>) comp,
+            (py::shadow::ErasedWide) held_2, (str) c);
 
-    auto snk_held_28 = ::snk::os::path::splitdrive(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            pathname});  SNK_KEEP(snk_held_28); SNK_DROP(pathname);
-    auto& [drive, rest] = snk_held_28;
+    auto held = ::snk::os::path::splitdrive(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, pathname});
+            SNK_KEEP(held); SNK_DROP(pathname);
+    auto& [drive, rest] = held;
     // L159: return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
-    snakehead::list<snakehead::str> snk_h_comp_159_27;  SNK_KEEP(snk_h_comp_159_27);
+    list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_29 = rest.chars();  SNK_KEEP(snk_held_29);
-        for (snakehead::str snk_h_v_c_159_27 : snk_held_29) {  SNK_KEEP(snk_h_v_c_159_27);
-            snk_h_comp_159_27.append(snakehead::text_has("*?[", snk_h_v_c_159_27)
-                    ? snakehead::format("[", snk_h_v_c_159_27, "]") : snk_h_v_c_159_27);
-                    SNK_KEEP(snk_h_v_c_159_27);
+        auto&& held_2 = rest.chars();  SNK_KEEP(held_2);
+        for (str c : held_2) {  SNK_KEEP(c);
+            comp.append(py::text_has("*?[", c) ? py::format("[", c, "]") : c);  SNK_KEEP(c);
         }
     }
-    return drive + snakehead::str("").join(snk_h_comp_159_27);
+    return drive + str("").join(comp);
 }
 
 // L162: def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str
@@ -534,109 +515,92 @@ snakehead::str escape(snakehead::str pathname)
 // If a str of separator characters is given to `seps`, they will be
 // used to split the pattern into segments and match path separators.  If
 // not given, os.path.sep and os.path.altsep (where available) are used.
-snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden,
-        snakehead::Optional<snakehead::str> seps)
+str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L175: used = [os.sep] if seps is None else [c for c in seps]
-    snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
-            SNK_ROOTS_IN(snakehead::ctx(), pat, seps, value_1,
-                    (snakehead::list<snakehead::str>) snk_h_comp_175_41,
-                    (snakehead::shadow::ErasedWide) snk_held_30,
-                    (snakehead::list<snakehead::str>) used,
-                    (snakehead::Optional<snakehead::str>) altsep,
-                    (snakehead::list<snakehead::str>) snk_h_comp_179_27,
-                    (snakehead::str) snk_h_v_s_179_27, (snakehead::str) escaped_seps,
-                    (snakehead::str) any_sep, (snakehead::str) not_sep,
-                    (snakehead::str) one_last_segment, (snakehead::str) one_segment,
-                    (snakehead::str) any_segments, (snakehead::str) any_last_segments,
-                    (snakehead::list<snakehead::str>) results,
-                    (snakehead::shadow::ErasedWide) snk_held_31, (snakehead::str) s,
-                    (snakehead::str) item_1, (snakehead::list<snakehead::str>) parts,
-                    (snakehead::str) snk_h_counted198_21,
-                    (snakehead::shadow::ErasedWide) snk_held_32,
-                    (
-                    std::pair<snakehead::list<snakehead::str>,
-                    snakehead::list<snakehead::Int>>) translate_part_1, (snakehead::str) res);
-    if (seps == snakehead::none) {
-        value_1 = snakehead::list<snakehead::str>{::snk::os::path::sep};  SNK_KEEP(value_1);
+    list<str> value_1 = py::unset<list<str>>();
+            SNK_ROOTS_IN(py::ctx(), pat, seps, value_1, (list<str>) comp,
+                    (py::shadow::ErasedWide) held, (list<str>) used, (Optional<str>) altsep,
+                    (list<str>) comp_2, (str) s_2, (str) escaped_seps, (str) any_sep, (str) not_sep,
+                    (str) one_last_segment, (str) one_segment, (str) any_segments,
+                    (str) any_last_segments, (list<str>) results, (py::shadow::ErasedWide) held_2,
+                    (str) s, (str) item_1, (list<str>) parts, (str) counted198_21,
+                    (py::shadow::ErasedWide) held_3,
+                    (std::pair<list<str>, list<Int>>) translate_part_1, (str) res);
+    if (seps == none) {
+        value_1 = list<str>{::snk::os::path::sep};  SNK_KEEP(value_1);
     } else {
-        snakehead::list<snakehead::str> snk_h_comp_175_41;  SNK_KEEP(snk_h_comp_175_41);
+        list<str> comp;  SNK_KEEP(comp);
         {
-            auto&& snk_held_30 = (*seps).chars();  SNK_KEEP(snk_held_30, seps);
-            for (snakehead::str snk_h_v_c_175_41 : snk_held_30) {
-                snk_h_comp_175_41.append(snk_h_v_c_175_41);
+            auto&& held = (*seps).chars();  SNK_KEEP(held, seps);
+            for (str c : held) {
+                comp.append(c);
             }
         }
-        value_1 = snk_h_comp_175_41;  SNK_KEEP(value_1); SNK_DROP(snk_h_comp_175_41);
+        value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
     }
-    snakehead::list<snakehead::str> used = value_1;  SNK_KEEP(used);
-    snakehead::Optional<snakehead::str> altsep = ::snk::os::path::altsep;  SNK_KEEP(altsep);
-    if (seps == snakehead::none && altsep != snakehead::none) {
+    list<str> used = value_1;  SNK_KEEP(used);
+    Optional<str> altsep = ::snk::os::path::altsep;  SNK_KEEP(altsep);
+    if (seps == none && altsep != none) {
         used.append(*altsep);  SNK_KEEP(altsep);
     }
     // L179: escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
-    snakehead::list<snakehead::str> snk_h_comp_179_27;  SNK_KEEP(snk_h_comp_179_27);
-    for (snakehead::str snk_h_v_s_179_27 : used) {  SNK_KEEP(snk_h_v_s_179_27);
-        snk_h_comp_179_27.append(::snk::snakehead_pattern::SPECIAL.contains(snk_h_v_s_179_27)
-                ? "\\" + snk_h_v_s_179_27 : snk_h_v_s_179_27);  SNK_KEEP(snk_h_v_s_179_27);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (str s_2 : used) {  SNK_KEEP(s_2);
+        comp_2.append(::snk::snakehead_pattern::SPECIAL.contains(s_2) ? "\\" + s_2 : s_2);
+                SNK_KEEP(s_2);
     }
-    snakehead::str escaped_seps = snakehead::str("").join(snk_h_comp_179_27);
-            SNK_KEEP(escaped_seps, snk_h_comp_179_27);
-    snakehead::str any_sep = snakehead::len(used) > 1 ? snakehead::format("[", escaped_seps, "]")
-            : escaped_seps;  SNK_KEEP(any_sep, escaped_seps);
-    snakehead::str not_sep = snakehead::format("[^", escaped_seps, "]");
-            SNK_KEEP(not_sep, escaped_seps);
-    snakehead::str one_last_segment;  SNK_KEEP(one_last_segment);
-    snakehead::str one_segment;  SNK_KEEP(one_segment);
-    snakehead::str any_segments;  SNK_KEEP(any_segments);
-    snakehead::str any_last_segments;  SNK_KEEP(any_last_segments);
+    str escaped_seps = str("").join(comp_2);  SNK_KEEP(escaped_seps, comp_2);
+    str any_sep = py::len(used) > 1 ? py::format("[", escaped_seps, "]") : escaped_seps;
+            SNK_KEEP(any_sep, escaped_seps);
+    str not_sep = py::format("[^", escaped_seps, "]");  SNK_KEEP(not_sep, escaped_seps);
+    str one_last_segment;  SNK_KEEP(one_last_segment);
+    str one_segment;  SNK_KEEP(one_segment);
+    str any_segments;  SNK_KEEP(any_segments);
+    str any_last_segments;  SNK_KEEP(any_last_segments);
     if (include_hidden) {
-        one_last_segment = snakehead::format(not_sep, "+");  SNK_KEEP(one_last_segment, not_sep);
-        one_segment = snakehead::format(one_last_segment, any_sep);
+        one_last_segment = py::format(not_sep, "+");  SNK_KEEP(one_last_segment, not_sep);
+        one_segment = py::format(one_last_segment, any_sep);
                 SNK_KEEP(one_segment, any_sep, one_last_segment);
-        any_segments = snakehead::format("(?:.+", any_sep, ")?");  SNK_KEEP(any_segments, any_sep);
+        any_segments = py::format("(?:.+", any_sep, ")?");  SNK_KEEP(any_segments, any_sep);
         any_last_segments = ".*";  SNK_KEEP(any_last_segments);
     } else {
-        one_last_segment = snakehead::format("[^", escaped_seps, ".]", not_sep, "*");
+        one_last_segment = py::format("[^", escaped_seps, ".]", not_sep, "*");
                 SNK_KEEP(one_last_segment, escaped_seps, not_sep);
-        one_segment = snakehead::format(one_last_segment, any_sep);
+        one_segment = py::format(one_last_segment, any_sep);
                 SNK_KEEP(one_segment, any_sep, one_last_segment);
-        any_segments = snakehead::format("(?:", one_segment, ")*");
-                SNK_KEEP(any_segments, one_segment);
-        any_last_segments = snakehead::format(any_segments, "(?:", one_last_segment, ")?");
+        any_segments = py::format("(?:", one_segment, ")*");  SNK_KEEP(any_segments, one_segment);
+        any_last_segments = py::format(any_segments, "(?:", one_last_segment, ")?");
                 SNK_KEEP(any_last_segments, any_segments, one_last_segment);
     }
 
-    snakehead::list<snakehead::str> results;  SNK_KEEP(results);
+    list<str> results;  SNK_KEEP(results);
     {
-        auto&& snk_held_31 = used.slice(1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_held_31);
-        for (snakehead::str s : snk_held_31) {  SNK_KEEP(s);
+        auto&& held_2 = used.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held_2);
+        for (str s : held_2) {  SNK_KEEP(s);
             pat = pat.replace(s, used.unchecked(0));  SNK_KEEP(pat, s);
         }
     }
     // L196: parts = pat.split(used[0])
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(used.item(0, item_1), 196);  SNK_KEEP(item_1);
-    snakehead::list<snakehead::str> parts = pat.split(item_1);
-            SNK_KEEP(parts, item_1); SNK_CHECK(196);
-    std::int64_t last_part_idx = snakehead::len(parts).value() - 1;
-    std::int64_t snk_h_count198_21 = 0;
-    for (snakehead::str snk_h_counted198_21 : parts) {  SNK_KEEP(snk_h_counted198_21);
-        auto snk_held_32 = std::pair<snakehead::Int, snakehead::str>{snk_h_count198_21,
-                snk_h_counted198_21};  SNK_KEEP(snk_held_32);
-        auto& [idx, part] = snk_held_32;
-        snk_h_count198_21 += 1;
+    list<str> parts = pat.split(item_1);  SNK_KEEP(parts, item_1); SNK_CHECK(196);
+    std::int64_t last_part_idx = py::len(parts).value() - 1;
+    std::int64_t count198_21 = 0;
+    for (str counted198_21 : parts) {  SNK_KEEP(counted198_21);
+        auto held_3 = std::pair<Int, str>{count198_21, counted198_21};  SNK_KEEP(held_3);
+        auto& [idx, part] = held_3;
+        count198_21 += 1;
         if (part == "*") {
-            results.append(idx < snakehead::small(last_part_idx) ? one_segment : one_last_segment);
+            results.append(idx < py::small(last_part_idx) ? one_segment : one_last_segment);
         } else if (recursive && part == "**") {
-            if (idx < snakehead::small(last_part_idx)) {
+            if (idx < py::small(last_part_idx)) {
                 // L203: if parts[idx + 1] != "**":
                 //           results.append(any_segments)
-                snakehead::str item_2{};
+                str item_2{};
                 SNK_REQUIRE(parts.item(idx.value() + 1, item_2), 203);
                 if (item_2 != "**") {
                     results.append(any_segments);
@@ -645,26 +609,24 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
                 results.append(any_last_segments);
             }
         } else {
-            if (snakehead::len(part) != 0) {
-                if (!include_hidden && snakehead::text_has("*?", part.code_unchecked(0))) {
+            if (py::len(part) != 0) {
+                if (!include_hidden && py::text_has("*?", part.code_unchecked(0))) {
                     results.append("(?!\\.)");
                 }
                 // L211: results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
-                std::pair<snakehead::list<snakehead::str>,
-                        snakehead::list<snakehead::Int>> translate_part_1 =
-                        ::snk::snakehead_pattern::translate_part(part,
-                        snakehead::format(not_sep, "*"), not_sep);
-                        SNK_KEEP(translate_part_1, not_sep); SNK_CHECK(211);
+                std::pair<list<str>, list<Int>> translate_part_1 =
+                        ::snk::snakehead_pattern::translate_part(part, py::format(not_sep, "*"),
+                        not_sep);  SNK_KEEP(translate_part_1, not_sep); SNK_CHECK(211);
                 results.extend(std::get<0>(translate_part_1));
                         SNK_KEEP(translate_part_1); SNK_DROP(translate_part_1);
             }
-            if (idx < snakehead::small(last_part_idx)) {
+            if (idx < py::small(last_part_idx)) {
                 results.append(any_sep);
             }
         }
     }
-    snakehead::str res = snakehead::str("").join(results);  SNK_KEEP(res, results);
-    return snakehead::format("(?s:", res, ")\\z");
+    str res = str("").join(results);  SNK_KEEP(res, results);
+    return py::format("(?s:", res, ")\\z");
 }
 
 // ../../stdlib/glob.py's top, which the initialisation runs.
@@ -680,60 +642,60 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void _iglob::trace_fields(snakehead::Tracer& t) const
+void _iglob::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->pathname);
-    snakehead::trace(t, this->root_dir);
-    snakehead::trace(t, this->recursive);
-    snakehead::trace(t, this->dironly);
-    snakehead::trace(t, this->include_hidden);
-    snakehead::trace(t, this->dirname);
-    snakehead::trace(t, this->basename);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->found);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->isdir_1);
-    snakehead::trace(t, this->lexists_1);
-    snakehead::trace(t, this->_glob_in_1);
-    snakehead::trace(t, this->name_seq_1);
-    snakehead::trace(t, this->name_it_1);
-    snakehead::trace(t, this->_glob_in_3);
-    snakehead::trace(t, this->name_seq_3);
-    snakehead::trace(t, this->name_it_3);
-    snakehead::trace(t, this->_iglob_1);
-    snakehead::trace(t, this->_glob_in_2);
-    snakehead::trace(t, this->name_seq_2);
-    snakehead::trace(t, this->name_it_2);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->pathname);
+    py::trace(t, this->root_dir);
+    py::trace(t, this->recursive);
+    py::trace(t, this->dironly);
+    py::trace(t, this->include_hidden);
+    py::trace(t, this->dirname);
+    py::trace(t, this->basename);
+    py::trace(t, this->name);
+    py::trace(t, this->found);
+    py::trace(t, this->values_1);
+    py::trace(t, this->isdir_1);
+    py::trace(t, this->lexists_1);
+    py::trace(t, this->_glob_in_1);
+    py::trace(t, this->name_seq_1);
+    py::trace(t, this->name_it_1);
+    py::trace(t, this->_glob_in_3);
+    py::trace(t, this->name_seq_3);
+    py::trace(t, this->name_it_3);
+    py::trace(t, this->_iglob_1);
+    py::trace(t, this->_glob_in_2);
+    py::trace(t, this->name_seq_2);
+    py::trace(t, this->name_it_2);
 }
 
 SNK_GENERATOR_TABLES(_iglob, "_iglob");
 
-void iglob::trace_fields(snakehead::Tracer& t) const
+void iglob::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->pathname);
-    snakehead::trace(t, this->root_dir);
-    snakehead::trace(t, this->recursive);
-    snakehead::trace(t, this->include_hidden);
-    snakehead::trace(t, this->root);
-    snakehead::trace(t, this->skip);
-    snakehead::trace(t, this->first);
-    snakehead::trace(t, this->found);
-    snakehead::trace(t, this->_iglob_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->pathname);
+    py::trace(t, this->root_dir);
+    py::trace(t, this->recursive);
+    py::trace(t, this->include_hidden);
+    py::trace(t, this->root);
+    py::trace(t, this->skip);
+    py::trace(t, this->first);
+    py::trace(t, this->found);
+    py::trace(t, this->_iglob_1);
 }
 
 SNK_GENERATOR_TABLES(iglob, "iglob");

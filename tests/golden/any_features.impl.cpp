@@ -20,36 +20,40 @@ import snakehead;
 
 namespace snk::any_features {
 
+using py::dict, py::fn;
+
+constexpr const char* snk_file_ = "any_features.py";
+
 // (the __init__ @dataclass generates)
-void Event::init_(snakehead::str kind, snakehead::Any payload)
+void Event::init_(str kind, Any payload)
 {
-    this->kind = snakehead::stored<snakehead::str>(this, kind);
-    this->payload = snakehead::stored<snakehead::Any>(this, payload);
+    this->kind = py::stored<str>(this, kind);
+    this->payload = py::stored<Any>(this, payload);
 }
 
 // L18: def __init__(self, label: str) -> None:
-SNK_SMALL void Node::init_(snakehead::str label)
+SNK_SMALL void Node::init_(str label)
 {
     SNK_DEF("__init__", 18, void);
 
-    this->label = snakehead::stored<snakehead::str>(this, label);
-    data = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+    this->label = py::stored<str>(this, label);
+    this->data = py::stored<Any>(this, Any());
 }
 
 // L22: def take(self, v: Any) -> None:
-SNK_SMALL void Node::take(snakehead::Any v)
+SNK_SMALL void Node::take(Any v)
 {
-    data = snakehead::stored<snakehead::Any>(this, v);
+    this->data = py::stored<Any>(this, v);
 }
 
 // L25: def data_or(self, default: int) -> int:
-SNK_SMALL snakehead::Int Node::data_or(snakehead::Int default_)
+SNK_SMALL Int Node::data_or(Int default_)
 {
-    SNK_DEF("data_or", 25, snakehead::Int);
+    SNK_DEF("data_or", 25, Int);
 
-    if (snakehead::any_is_int(data)) {
+    if (py::any_is_int(this->data)) {
         // L27: return self.data
-        snakehead::Int tmp_1 = snakehead::unbox_int(data, "field 'data' of 'Node'");  SNK_CHECK(27);
+        Int tmp_1 = py::unbox_int(this->data, "field 'data' of 'Node'");  SNK_CHECK(27);
         return tmp_1;
     }
     return default_;
@@ -58,45 +62,45 @@ SNK_SMALL snakehead::Int Node::data_or(snakehead::Int default_)
 values::values() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool values::snk_h_step(snakehead::Any& out)
+bool values::snk_h_step(Any& out)
 {
     SNK_PART_OF("values", 51);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L52: yield 1
-        out = snakehead::box(snakehead::Int(1));  SNK_KEEP(out); SNK_GC();
+        out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 52);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 52);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L53: yield "two"
-        out = snakehead::box(snakehead::str("two"));  SNK_KEEP(out); SNK_GC();
+        out = py::box(str("two"));  SNK_KEEP(out); SNK_GC();
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 53);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 53);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L54: yield None
-        out = snakehead::Any();  SNK_KEEP(out); SNK_GC();
+        out = Any();  SNK_KEEP(out); SNK_GC();
         state = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -104,56 +108,56 @@ bool values::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool values::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool values::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool values::next(snakehead::Any& out)
+bool values::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L31: def kind_of(v: Any = None) -> str:
-snakehead::str kind_of(snakehead::Any v)
+str kind_of(Any v)
 {
-    SNK_DEF("kind_of", 31, snakehead::str);
+    SNK_DEF("kind_of", 31, str);
 
     if (v.is_none()) {
         return "None";
     }
-    if (snakehead::any_is_bool(v)) {
+    if (py::any_is_bool(v)) {
         return "bool";
     }
-    if (snakehead::any_is_int(v)) {
+    if (py::any_is_int(v)) {
         return "int";
     }
-    if (snakehead::any_is_float(v)) {
+    if (py::any_is_float(v)) {
         return "float";
     }
-    if (snakehead::any_is_str(v)) {
+    if (py::any_is_str(v)) {
         return "str";
     }
-    if (snakehead::any_is_list(v)) {
+    if (py::any_is_list(v)) {
         return "list";
     }
-    if (snakehead::any_is_dict(v)) {
+    if (py::any_is_dict(v)) {
         return "dict";
     }
-    if (snakehead::any_is_object<Node>(v)) {
+    if (py::any_is_object<Node>(v)) {
         return "Node";
     }
     return "object";
@@ -161,51 +165,49 @@ snakehead::str kind_of(snakehead::Any v)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-SNK_SMALL snakehead::Any tag(snakehead::Int n)
+SNK_SMALL Any tag(Int n)
 {
-    SNK_DEF("tag", 70, snakehead::Any);
+    SNK_DEF("tag", 70, Any);
 
     if (n > 0) {
-        return snakehead::box(n);
+        return py::box(n);
     }
-    return snakehead::Any();
+    return Any();
 }
 
 // L76: def maybe(n: int) -> int | str | None:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n)
+SNK_SMALL std::variant<Int, str, std::monostate> maybe(Int n)
 {
     if (n > 0) {
-        return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-                n};
+        return std::variant<Int, str, std::monostate>{std::in_place_index<0>, n};
     }
     if (n < 0) {
-        return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-                "negative"};
+        return std::variant<Int, str, std::monostate>{std::in_place_index<1>, "negative"};
     }
-    return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
+    return std::variant<Int, str, std::monostate>{std::in_place_index<2>};
 }
 
-snakehead::str lambda_closure_0::operator()(snakehead::Any x)
+str lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 104, snakehead::str);
+    SNK_DEF("<lambda>", 104, str);
 
     // L104: "num" if isinstance(x, (int, float)) else kind_of(x)
-    snakehead::str value_1;
-    if (snakehead::any_is_int(x) || snakehead::any_is_float(x)) {
+    str value_1;
+    if (py::any_is_int(x) || py::any_is_float(x)) {
         value_1 = "num";
     } else {
-        snakehead::str kind_of_1 = ::snk::any_features::kind_of(x);  SNK_CHECK(104);
+        str kind_of_1 = any_features::kind_of(x);  SNK_CHECK(104);
         value_1 = kind_of_1;
     }
     return value_1;
 }
 
-void note_closure_1::operator()(snakehead::Any v)
+void note_closure_1::operator()(Any v)
 {
     SNK_DEF("note", 109, void);
 
     // L110: seen.append(kind_of(v))
-    snakehead::str kind_of_1 = ::snk::any_features::kind_of(v);  SNK_CHECK(110);
+    str kind_of_1 = any_features::kind_of(v);  SNK_CHECK(110);
     seen.append(kind_of_1);
 }
 
@@ -213,275 +215,237 @@ void note_closure_1::operator()(snakehead::Any v)
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((snakehead::stack<Event>) event_obj, (snakehead::stack<Event>) event_obj_1,
-            (snakehead::stack<Node>) node_obj,
-            (snakehead::stack<Holder<snakehead::Any>>) holder_obj, (Event*) e,
-            (snakehead::str) snk_u, (snakehead::str) kind_of_1, (snakehead::str) kind_of_2,
-            (snakehead::Int) tmp_1, (Node*) n, (snakehead::Int) data_or_1,
-            (snakehead::Int) data_or_2, (Node*) node_1, (Node*) tmp_2,
-            (std::pair<snakehead::str, snakehead::Any>) pair,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) tmp_3,
-            (snakehead::fn<snakehead::str(snakehead::Any)>) f,
-            (snakehead::fn<snakehead::str(snakehead::Any)>) g, (snakehead::str) result_1,
-            (snakehead::str) result_2, (snakehead::str) result_3, (snakehead::str) result_4,
-            (snakehead::str) result_5, (snakehead::list<snakehead::str>) seen,
-            (snakehead::fn<void(snakehead::Any)>) note, (snakehead::Any) v,
-            (::snk::any_features::values*) values_1, (snakehead::Any) k, (snakehead::Int) tmp_4,
-            (Holder<snakehead::Any>*) h, (snakehead::Any) held, (snakehead::str) tmp_5,
-            (snakehead::Any) tag_1, (snakehead::str) kind_of_3, (snakehead::Any) tag_2,
-            (snakehead::str) kind_of_4, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Int) i, (snakehead::list<snakehead::Any>) flags, (snakehead::Int) ints,
-            (snakehead::Any) x, (snakehead::Any) x_item_1,
-            (snakehead::dict<snakehead::str, snakehead::Any>) m, (snakehead::Any) c,
-            (snakehead::str) kind_of_6, (snakehead::Any) p, (snakehead::str) kind_of_7,
-            (snakehead::list<snakehead::Any>) mixed,
-            (snakehead::list<snakehead::Int>) snk_h_comp_149_12, (snakehead::Any) snk_h_v_x_149_12,
-            (snakehead::list<snakehead::Int>) small, (snakehead::str) kind_of_8,
-            (snakehead::list<snakehead::Any>) again, (snakehead::Any) x_item_2,
-            (snakehead::list<snakehead::str>) snk_h_comp_155_10, (snakehead::Any) snk_h_v_x_155_10);
+    SNK_ROOTS((py::stack<Event>) event_obj, (py::stack<Event>) event_obj_1,
+            (py::stack<Node>) node_obj, (py::stack<Holder<Any>>) holder_obj, (Event*) e,
+            (str) snk_u, (str) kind_of_1, (str) kind_of_2, (Int) tmp_1, (Node*) n, (Int) data_or_1,
+            (Int) data_or_2, (Node*) node_1, (Node*) tmp_2, (std::pair<str, Any>) pair,
+            (py::shadow::ErasedWide) held_2, (Int) tmp_3, (fn<str(Any)>) f, (fn<str(Any)>) g,
+            (str) result_1, (str) result_2, (str) result_3, (str) result_4, (str) result_5,
+            (list<str>) seen, (fn<void(Any)>) note, (Any) v, (any_features::values*) values_1,
+            (Any) k, (Int) tmp_4, (Holder<Any>*) h, (Any) held, (str) tmp_5, (Any) tag_1,
+            (str) kind_of_3, (Any) tag_2, (str) kind_of_4, (py::shadow::ErasedWide) held_3, (Int) i,
+            (list<Any>) flags, (Int) ints, (Any) x, (Any) x_item_1, (dict<str, Any>) m, (Any) c,
+            (str) kind_of_6, (Any) p, (str) kind_of_7, (list<Any>) mixed, (list<Int>) comp,
+            (Any) x_2, (list<Int>) small, (str) kind_of_8, (list<Any>) again, (Any) x_item_2,
+            (list<str>) comp_2, (Any) x_3);
 
-    snakehead::stack<Event> event_obj;  SNK_KEEP(event_obj);
-    snakehead::stack<Event> event_obj_1;  SNK_KEEP(event_obj_1);
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    snakehead::stack<Holder<snakehead::Any>> holder_obj;  SNK_KEEP(holder_obj);
-    Event* e = snakehead::init_rooted(event_obj.make(), "click", snakehead::box(snakehead::Int(3)));
-            SNK_KEEP(e); SNK_GC();
+    py::stack<Event> event_obj;  SNK_KEEP(event_obj);
+    py::stack<Event> event_obj_1;  SNK_KEEP(event_obj_1);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Holder<Any>> holder_obj;  SNK_KEEP(holder_obj);
+    Event* e = py::init_rooted(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
     // L86: print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
-    snakehead::str snk_u = e->kind;  SNK_KEEP(snk_u);
-    snakehead::str kind_of_1 = ::snk::any_features::kind_of(e->payload);
-            SNK_KEEP(kind_of_1); SNK_CHECK(86);
-    snakehead::str kind_of_2 = ::snk::any_features::kind_of(
-            snakehead::init_rooted(event_obj_1.make(), "none", snakehead::Any())->payload);
+    str snk_u = e->kind;  SNK_KEEP(snk_u);
+    str kind_of_1 = any_features::kind_of(e->payload);  SNK_KEEP(kind_of_1); SNK_CHECK(86);
+    str kind_of_2 = any_features::kind_of(
+            py::init_rooted(event_obj_1.make(), "none", Any())->payload);
             SNK_KEEP(kind_of_2); SNK_CHECK_GC(86);
-    snakehead::print(snk_u, kind_of_1, kind_of_2);
+    py::print(snk_u, kind_of_1, kind_of_2);
             SNK_KEEP(kind_of_1, kind_of_2, snk_u); SNK_CHECK_GC(86);
-    if (snakehead::any_is_int(e->payload)) {
+    if (py::any_is_int(e->payload)) {
         // L88: print("payload", e.payload * 7)
-        snakehead::Int tmp_1 = snakehead::unbox_int(e->payload, "field 'payload' of 'Event'");
+        Int tmp_1 = py::unbox_int(e->payload, "field 'payload' of 'Event'");
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
-        snakehead::print("payload", tmp_1 * 7);  SNK_CHECK_GC(88);
+        py::print("payload", tmp_1 * 7);  SNK_CHECK_GC(88);
     }
             SNK_GC();
 
-    Node* n = snakehead::init(node_obj.make(), "root");  SNK_KEEP(n); SNK_CHECK_GC(90);
+    Node* n = py::init(node_obj.make(), "root");  SNK_KEEP(n); SNK_CHECK_GC(90);
     // L91: print(n.data_or(-1))
-    snakehead::Int data_or_1 = n->data_or(-1);  SNK_KEEP(data_or_1); SNK_CHECK(91);
-    snakehead::print(data_or_1);  SNK_KEEP(data_or_1); SNK_CHECK_GC(91);
-    n->take(snakehead::box(snakehead::Int(41)));  SNK_GC();
+    Int data_or_1 = n->data_or(-1);  SNK_KEEP(data_or_1); SNK_CHECK(91);
+    py::print(data_or_1);  SNK_KEEP(data_or_1); SNK_CHECK_GC(91);
+    n->take(py::box(Int(41)));  SNK_GC();
     // L93: print(n.data_or(-1))
-    snakehead::Int data_or_2 = n->data_or(-1);  SNK_KEEP(data_or_2); SNK_CHECK(93);
-    snakehead::print(data_or_2);  SNK_KEEP(data_or_2); SNK_CHECK_GC(93);
+    Int data_or_2 = n->data_or(-1);  SNK_KEEP(data_or_2); SNK_CHECK(93);
+    py::print(data_or_2);  SNK_KEEP(data_or_2); SNK_CHECK_GC(93);
     // L94: n.take(Node("child"))
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), "child");
-            SNK_KEEP(node_1); SNK_CHECK(94);
-    n->take(snakehead::box(node_1));  SNK_KEEP(node_1); SNK_GC();
-    if (snakehead::any_is_object<Node>(n->data)) {
+    Node* node_1 = py::init(py::make<Node>(), "child");  SNK_KEEP(node_1); SNK_CHECK(94);
+    n->take(py::box(node_1));  SNK_KEEP(node_1); SNK_GC();
+    if (py::any_is_object<Node>(n->data)) {
         // L96: print("child", n.data.label)
-        Node* tmp_2 = snakehead::unbox_object<Node>(n->data, "field 'data' of 'Node'");
+        Node* tmp_2 = py::unbox_object<Node>(n->data, "field 'data' of 'Node'");
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(96);
-        snakehead::print("child", tmp_2->label);  SNK_DROP(tmp_2); SNK_CHECK_GC(96);
+        py::print("child", tmp_2->label);  SNK_DROP(tmp_2); SNK_CHECK_GC(96);
     }
             SNK_GC();
 
-    std::pair<snakehead::str, snakehead::Any> pair =
-            std::pair<snakehead::str, snakehead::Any>{"answer", snakehead::box(snakehead::Int(42))};
+    std::pair<str, Any> pair = std::pair<str, Any>{"answer", py::box(Int(42))};
             SNK_KEEP(pair); SNK_GC();
-    auto snk_held_1 = pair;  SNK_KEEP(snk_held_1);
-    auto& [name, value] = snk_held_1;
-    if (snakehead::any_is_int(value)) {
+    auto held_2 = pair;  SNK_KEEP(held_2);
+    auto& [name, value] = held_2;
+    if (py::any_is_int(value)) {
         // L101: print(name, value)
-        snakehead::Int tmp_3 = snakehead::unbox_int(value, nullptr);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(101);
-        snakehead::print(name, tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(101);
+        Int tmp_3 = py::unbox_int(value, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(101);
+        py::print(name, tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(101);
     }
             SNK_GC();
 
-    snakehead::fn<snakehead::str(snakehead::Any)> f = ::snk::any_features::kind_of;  SNK_KEEP(f);
-    snakehead::fn<snakehead::str(snakehead::Any)> g = lambda_closure_0{};  SNK_KEEP(g);
+    fn<str(Any)> f = any_features::kind_of;  SNK_KEEP(f);
+    fn<str(Any)> g = lambda_closure_0{};  SNK_KEEP(g);
     // L105: print(f(1.5), f([1]), g(2), g("s"), g(None))
-    snakehead::str result_1 = f(snakehead::box(1.5));  SNK_KEEP(result_1); SNK_CHECK_GC(105);
-    snakehead::str result_2 =
-            f(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
-            SNK_KEEP(result_2); SNK_CHECK_GC(105);
-    snakehead::str result_3 = g(snakehead::box(snakehead::Int(2)));
-            SNK_KEEP(result_3); SNK_CHECK_GC(105);
-    snakehead::str result_4 = g(snakehead::box(snakehead::str("s")));
-            SNK_KEEP(result_4); SNK_CHECK_GC(105);
-    snakehead::str result_5 = g(snakehead::Any());  SNK_KEEP(result_5); SNK_CHECK_GC(105);
-    snakehead::print(result_1, result_2, result_3, result_4, result_5);
+    str result_1 = f(py::box(1.5));  SNK_KEEP(result_1); SNK_CHECK_GC(105);
+    str result_2 = f(py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(result_2); SNK_CHECK_GC(105);
+    str result_3 = g(py::box(Int(2)));  SNK_KEEP(result_3); SNK_CHECK_GC(105);
+    str result_4 = g(py::box(str("s")));  SNK_KEEP(result_4); SNK_CHECK_GC(105);
+    str result_5 = g(Any());  SNK_KEEP(result_5); SNK_CHECK_GC(105);
+    py::print(result_1, result_2, result_3, result_4, result_5);
             SNK_KEEP(result_1, result_2, result_3, result_4, result_5); SNK_CHECK_GC(105);
 
-    snakehead::list<snakehead::str> seen;  SNK_KEEP(seen);
+    list<str> seen;  SNK_KEEP(seen);
 
-    snakehead::fn<void(snakehead::Any)> note = note_closure_1{seen};  SNK_KEEP(note);
-    snakehead::Any v;  SNK_KEEP(v);
+    fn<void(Any)> note = note_closure_1{seen};  SNK_KEEP(note);
+    Any v;  SNK_KEEP(v);
 
-    ::snk::any_features::values* values_1 = snakehead::make<::snk::any_features::values>();
-            SNK_KEEP(values_1);
+    any_features::values* values_1 = py::make<any_features::values>();  SNK_KEEP(values_1);
     while (values_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(112);
 
         note(v);  SNK_KEEP(v); SNK_CHECK(113);
     }
             SNK_KEEP(v); SNK_CHECK(112);
-    snakehead::print(seen);  SNK_KEEP(seen); SNK_CHECK_GC(114);
+    py::print(seen);  SNK_KEEP(seen); SNK_CHECK_GC(114);
 
-    snakehead::Any k = ::snk::any_features::keep<snakehead::Any>(e->payload);  SNK_KEEP(k);
-    if (snakehead::any_is_int(k)) {  SNK_KEEP(k);
+    Any k = any_features::keep<Any>(e->payload);  SNK_KEEP(k);
+    if (py::any_is_int(k)) {  SNK_KEEP(k);
         // L118: print("kept", k)
-        snakehead::Int tmp_4 = snakehead::unbox_int(k, nullptr);
-                SNK_KEEP(tmp_4, k); SNK_CHECK_GC(118);
-        snakehead::print("kept", tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(118);
+        Int tmp_4 = py::unbox_int(k, nullptr);  SNK_KEEP(tmp_4, k); SNK_CHECK_GC(118);
+        py::print("kept", tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(118);
     } else {  SNK_KEEP(k);
     }
             SNK_GC();
-    Holder<snakehead::Any>* h = snakehead::init(holder_obj.make(),
-            snakehead::box(snakehead::str("held")));  SNK_KEEP(h); SNK_GC();
-    snakehead::Any held = h->get();  SNK_KEEP(held);
-    if (snakehead::any_is_str(held)) {  SNK_KEEP(held);
+    Holder<Any>* h = py::init(holder_obj.make(), py::box(str("held")));  SNK_KEEP(h); SNK_GC();
+    Any held = h->get();  SNK_KEEP(held);
+    if (py::any_is_str(held)) {  SNK_KEEP(held);
         // L122: print(held)
-        snakehead::str tmp_5 = snakehead::unbox_str(held, nullptr);
-                SNK_KEEP(tmp_5, held); SNK_CHECK_GC(122);
-        snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(122);
+        str tmp_5 = py::unbox_str(held, nullptr);  SNK_KEEP(tmp_5, held); SNK_CHECK_GC(122);
+        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(122);
     } else {  SNK_KEEP(held);
     }
             SNK_GC();
 
     // L124: print(kind_of(tag(5)), kind_of(tag(0)))
-    snakehead::Any tag_1 = ::snk::any_features::tag(5);  SNK_KEEP(tag_1); SNK_CHECK(124);
-    snakehead::str kind_of_3 = ::snk::any_features::kind_of(tag_1);
-            SNK_KEEP(kind_of_3); SNK_CHECK(124);
-    snakehead::Any tag_2 = ::snk::any_features::tag(0);  SNK_KEEP(tag_2); SNK_CHECK(124);
-    snakehead::str kind_of_4 = ::snk::any_features::kind_of(tag_2);
-            SNK_KEEP(kind_of_4); SNK_CHECK(124);
-    snakehead::print(kind_of_3, kind_of_4);  SNK_KEEP(kind_of_3, kind_of_4); SNK_CHECK_GC(124);
+    Any tag_1 = any_features::tag(5);  SNK_KEEP(tag_1); SNK_CHECK(124);
+    str kind_of_3 = any_features::kind_of(tag_1);  SNK_KEEP(kind_of_3); SNK_CHECK(124);
+    Any tag_2 = any_features::tag(0);  SNK_KEEP(tag_2); SNK_CHECK(124);
+    str kind_of_4 = any_features::kind_of(tag_2);  SNK_KEEP(kind_of_4); SNK_CHECK(124);
+    py::print(kind_of_3, kind_of_4);  SNK_KEEP(kind_of_3, kind_of_4); SNK_CHECK_GC(124);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, -1, 0};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int i : snk_held_2) {  SNK_KEEP(i); SNK_GC_POLL(125);
+        auto&& held_3 = list<Int>{1, -1, 0};  SNK_KEEP(held_3);
+        for (Int i : held_3) {  SNK_KEEP(i); SNK_GC_POLL(125);
             // L126: print(kind_of(maybe(i)))
-            snakehead::str kind_of_5 = ::snk::any_features::kind_of(
-                    std::visit([](const auto& v) { return snakehead::box(v); },
-                    ::snk::any_features::maybe(i)));  SNK_CHECK(126);
-            snakehead::print(kind_of_5);  SNK_CHECK(126);
+            str kind_of_5 = any_features::kind_of(
+                    std::visit([](const auto& v) { return py::box(v); }, any_features::maybe(i)));
+                    SNK_CHECK(126);
+            py::print(kind_of_5);  SNK_CHECK(126);
         }
     }
             SNK_DROP(e, f, g, h, held, k, kind_of_1, kind_of_2);
             SNK_DROP(kind_of_3, kind_of_4, node_1, note, pair, result_1, result_2, result_3);
             SNK_DROP(result_4, result_5, seen, snk_u, tag_1, tag_2, v, values_1);
 
-    snakehead::list<snakehead::Any> flags{snakehead::box(true), snakehead::box(snakehead::Int(1)),
-            snakehead::box(false), snakehead::box(snakehead::Int(0))};  SNK_KEEP(flags); SNK_GC();
-    snakehead::Int ints = 0;  SNK_KEEP(ints);
+    list<Any> flags{py::box(true), py::box(Int(1)), py::box(false), py::box(Int(0))};
+            SNK_KEEP(flags); SNK_GC();
+    Int ints = 0;  SNK_KEEP(ints);
     std::int64_t bools = 0;
-    snakehead::Any x;  SNK_KEEP(x);
-    for (snakehead::Any x_item_1 : flags) {  SNK_KEEP(x_item_1); SNK_GC();
+    Any x;  SNK_KEEP(x);
+    for (Any x_item_1 : flags) {  SNK_KEEP(x_item_1); SNK_GC();
         x = x_item_1;  SNK_KEEP(x); SNK_POLL(131);
-        if (snakehead::any_is_bool(x)) {  SNK_KEEP(x);
+        if (py::any_is_bool(x)) {  SNK_KEEP(x);
             bools += 1;
         } else {  SNK_KEEP(x);
-            if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
+            if (py::any_is_int(x)) {  SNK_KEEP(x);
                 // L135: ints += x + 1
-                snakehead::Int tmp_6 = snakehead::unbox_int(x, nullptr);
-                        SNK_KEEP(x); SNK_CHECK(135);
+                Int tmp_6 = py::unbox_int(x, nullptr);  SNK_KEEP(x); SNK_CHECK(135);
                 ints += tmp_6 + 1;  SNK_KEEP(ints);
             } else {  SNK_KEEP(x);
             }
         }
     }
             SNK_DROP(flags);
-    snakehead::print("bools", bools, "ints", ints);  SNK_KEEP(ints); SNK_CHECK_GC(136);
+    py::print("bools", bools, "ints", ints);  SNK_KEEP(ints); SNK_CHECK_GC(136);
 
-    snakehead::dict<snakehead::str, snakehead::Any> m;  SNK_KEEP(m);
-    m.set("n", snakehead::box(snakehead::Int(1)));  SNK_GC();
+    dict<str, Any> m;  SNK_KEEP(m);
+    m.set("n", py::box(Int(1)));  SNK_GC();
     // L140: m["n"] = m["n"]
-    snakehead::Any item_1{};
+    Any item_1{};
     SNK_REQUIRE(m.item("n", item_1), 140);
     m.set("n", item_1);
-    snakehead::Any c = m.setdefault("c", snakehead::box(snakehead::str("x")));
-            SNK_KEEP(c); SNK_GC();
+    Any c = m.setdefault("c", py::box(str("x")));  SNK_KEEP(c); SNK_GC();
     // L142: print(kind_of(c), len(m), "n" in m)
-    snakehead::str kind_of_6 = ::snk::any_features::kind_of(c);
-            SNK_KEEP(kind_of_6); SNK_DROP(c); SNK_CHECK(142);
-    snakehead::print(kind_of_6, snakehead::len(m), m.contains("n"));
+    str kind_of_6 = any_features::kind_of(c);  SNK_KEEP(kind_of_6); SNK_DROP(c); SNK_CHECK(142);
+    py::print(kind_of_6, py::len(m), m.contains("n"));
             SNK_KEEP(kind_of_6); SNK_DROP(kind_of_6); SNK_CHECK_GC(142);
-    snakehead::Any p = m.pop("n");  SNK_KEEP(p); SNK_DROP(n); SNK_CHECK_GC(143);
+    Any p = m.pop("n");  SNK_KEEP(p); SNK_DROP(n); SNK_CHECK_GC(143);
     // L144: print(kind_of(p), len(m))
-    snakehead::str kind_of_7 = ::snk::any_features::kind_of(p);
-            SNK_KEEP(kind_of_7); SNK_DROP(p); SNK_CHECK(144);
-    snakehead::print(kind_of_7, snakehead::len(m));
+    str kind_of_7 = any_features::kind_of(p);  SNK_KEEP(kind_of_7); SNK_DROP(p); SNK_CHECK(144);
+    py::print(kind_of_7, py::len(m));
             SNK_KEEP(kind_of_7); SNK_DROP(kind_of_7, m); SNK_CHECK_GC(144);
 
-    snakehead::list<snakehead::Any> mixed{snakehead::box(snakehead::Int(3)),
-            snakehead::box(snakehead::str("a")), snakehead::box(4.0), snakehead::box(true),
-            snakehead::box(snakehead::Int(5))};  SNK_KEEP(mixed); SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_comp_149_12;  SNK_KEEP(snk_h_comp_149_12);
-    for (snakehead::Any snk_h_v_x_149_12 : mixed) {  SNK_KEEP(snk_h_v_x_149_12); SNK_GC_POLL(149);
-        if (snakehead::any_is_int(snk_h_v_x_149_12) && !snakehead::any_is_bool(snk_h_v_x_149_12)) {
-                    SNK_KEEP(snk_h_v_x_149_12);
+    list<Any> mixed{py::box(Int(3)), py::box(str("a")), py::box(4.0), py::box(true),
+            py::box(Int(5))};  SNK_KEEP(mixed); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Any x_2 : mixed) {  SNK_KEEP(x_2); SNK_GC_POLL(149);
+        if (py::any_is_int(x_2) && !py::any_is_bool(x_2)) {  SNK_KEEP(x_2);
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
-            snakehead::Int tmp_7 = snakehead::unbox_int(snk_h_v_x_149_12, nullptr);
-                    SNK_KEEP(snk_h_v_x_149_12); SNK_CHECK(149);
-            snk_h_comp_149_12.append(tmp_7 * 2);
-        } else {  SNK_KEEP(snk_h_v_x_149_12);
+            Int tmp_7 = py::unbox_int(x_2, nullptr);  SNK_KEEP(x_2); SNK_CHECK(149);
+            comp.append(tmp_7 * 2);
+        } else {  SNK_KEEP(x_2);
         }
     }
-    snakehead::list<snakehead::Int> small = snk_h_comp_149_12;
-            SNK_KEEP(small); SNK_DROP(snk_h_comp_149_12);
+    list<Int> small = comp;  SNK_KEEP(small); SNK_DROP(comp);
     // L150: print(small, kind_of())
-    snakehead::str kind_of_8 = ::snk::any_features::kind_of(snakehead::Any());
-            SNK_KEEP(kind_of_8); SNK_CHECK_GC(150);
-    snakehead::print(small, kind_of_8);
+    str kind_of_8 = any_features::kind_of(Any());  SNK_KEEP(kind_of_8); SNK_CHECK_GC(150);
+    py::print(small, kind_of_8);
             SNK_KEEP(kind_of_8, small); SNK_DROP(kind_of_8, small); SNK_CHECK_GC(150);
-    snakehead::list<snakehead::Any> again;  SNK_KEEP(again);
-    for (snakehead::Any x_item_2 : mixed) {  SNK_KEEP(x_item_2); SNK_GC();
+    list<Any> again;  SNK_KEEP(again);
+    for (Any x_item_2 : mixed) {  SNK_KEEP(x_item_2); SNK_GC();
         x = x_item_2;  SNK_KEEP(x); SNK_POLL(152);
-        if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
+        if (py::any_is_int(x)) {  SNK_KEEP(x);
             again.append(x);
         } else {  SNK_KEEP(x);
         }
     }
             SNK_DROP(mixed, x);
     // L155: print([kind_of(x) for x in again])
-    snakehead::list<snakehead::str> snk_h_comp_155_10;  SNK_KEEP(snk_h_comp_155_10);
-    for (snakehead::Any snk_h_v_x_155_10 : again) {  SNK_KEEP(snk_h_v_x_155_10); SNK_GC_POLL(155);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (Any x_3 : again) {  SNK_KEEP(x_3); SNK_GC_POLL(155);
         // L155: [kind_of(x) for x in again])
-        snakehead::str kind_of_9 = ::snk::any_features::kind_of(snk_h_v_x_155_10);  SNK_CHECK(155);
-        snk_h_comp_155_10.append(kind_of_9);
+        str kind_of_9 = any_features::kind_of(x_3);  SNK_CHECK(155);
+        comp_2.append(kind_of_9);
     }
             SNK_DROP(again);
-    snakehead::print(snk_h_comp_155_10);
-            SNK_KEEP(snk_h_comp_155_10); SNK_DROP(snk_h_comp_155_10); SNK_CHECK_GC(155);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(155);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Event::trace_fields(snakehead::Tracer& t) const
+void Event::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->payload);
+    py::trace(t, this->kind);
+    py::trace(t, this->payload);
 }
 
 SNK_CLASS_TABLES(Event, "Event", "__main__");
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->data);
+    py::trace(t, this->label);
+    py::trace(t, this->data);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void values::trace_fields(snakehead::Tracer& t) const
+void values::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(values, "values");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void note_closure_1::trace_fields(snakehead::Tracer& t) const
+void note_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->seen);
+    py::trace(t, this->seen);
 }
 
 }  // namespace snk::any_features

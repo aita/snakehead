@@ -15,12 +15,17 @@ export module tuple_of_ops;
 
 import snakehead;
 
+namespace snk::tuple_of_ops {
+
+namespace py = snakehead;
+using py::Int, py::tuple_of;
+
+}  // namespace snk::tuple_of_ops
+
 export namespace snk::tuple_of_ops {
 
-inline constexpr const char* snk_file_ = "tuple_of_ops.py";
-
 // L5: def collect(*args: int) -> tuple[int, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args);
+SNK_SMALL tuple_of<Int> collect(tuple_of<Int> args);
 
 // L9: def main() -> None:
 void main();

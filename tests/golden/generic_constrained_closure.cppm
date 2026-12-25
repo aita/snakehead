@@ -18,6 +18,13 @@ export module generic_constrained_closure;
 
 import snakehead;
 
+namespace snk::generic_constrained_closure {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list;
+
+}  // namespace snk::generic_constrained_closure
+
 export namespace snk::generic_constrained_closure {
 
 inline constexpr const char* snk_file_ = "generic_constrained_closure.py";
@@ -26,85 +33,85 @@ struct Calc;
 
 // L25: lambda v:
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(Int v);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: lambda v:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(Int v);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: lambda v:
 struct lambda_closure_6 {
-    snakehead::Int operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(Int v);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: lambda v:
 struct lambda_closure_7 {
     double operator()(double v);
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class Calc:
-struct Calc : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calc : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     template <class T> T scaled(T x);
 
-    template <class T> snakehead::list<T> tripled(snakehead::list<T> xs);
+    template <class T> list<T> tripled(list<T> xs);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class T> struct Box;
 
 // L38: lambda v:
 struct lambda_closure_8 {
-    snakehead::Int operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(Int v);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L38: lambda v:
 struct lambda_closure_9 {
     double operator()(double v);
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: def g(v: T) -> T:
 struct g_closure_10 {
-    snakehead::Int operator()(snakehead::Int v);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(Int v);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: def g(v: T) -> T:
 struct g_closure_11 {
     double operator()(double v);
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: lambda:
 struct lambda_closure_12 {
-    Box<snakehead::Int>* self_;
-    snakehead::Int operator()();
-    void trace_fields(snakehead::Tracer& t) const;
+    Box<Int>* self_;
+    Int operator()();
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: lambda:
 struct lambda_closure_13 {
     Box<double>* self_;
     double operator()();
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Box[T: (int, float)]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     // L34: def __init__(self, x: T) -> None:
@@ -116,157 +123,153 @@ struct Box : snakehead::Object {
 
     T from_self();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    this->x = snakehead::stored<T>(this, x);
+    this->x = py::stored<T>(this, x);
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
-template <> inline snakehead::Int Calc::scaled<snakehead::Int>(snakehead::Int x)
+template <> inline Int Calc::scaled<Int>(Int x)
 {
-    SNK_DEF("scaled", 22, snakehead::Int);
+    SNK_DEF("scaled", 22, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_4{};  SNK_ROOTS(x, f);
-    return snakehead::own::add<1>(x * 2, f(snakehead::Int(1)));
+    fn<Int(Int)> f = lambda_closure_4{};  SNK_ROOTS(x, f);
+    return py::own::add<1>(x * 2, f(Int(1)));
 }
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline double Calc::scaled<double>(double x)
 {
     SNK_DEF("scaled", 22, double);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_5{};
+    fn<Int(Int)> f = lambda_closure_5{};
     // L26: return x * 2 + f(1)
     double value_1{};  SNK_ROOTS(f);
-    SNK_REQUIRE(snakehead::to_float(f(snakehead::Int(1)), value_1), 26);  SNK_DROP(f); SNK_GC();
+    SNK_REQUIRE(py::to_float(f(Int(1)), value_1), 26);  SNK_DROP(f); SNK_GC();
     return x * 2.0 + value_1;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
-template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>(
-        snakehead::list<snakehead::Int> xs)
+template <> inline list<Int> Calc::tripled<Int>(list<Int> xs)
 {
-    SNK_DEF("tripled", 28, snakehead::list<snakehead::Int>);
+    SNK_DEF("tripled", 28, list<Int>);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_6{};
-    snakehead::list<snakehead::Int> snk_h_comp_30_15;
-            SNK_ROOTS(xs, g, snk_h_comp_30_15, (snakehead::Int) snk_h_v_x_30_15);
-    for (snakehead::Int snk_h_v_x_30_15 : xs) {  SNK_KEEP(snk_h_v_x_30_15); SNK_GC_POLL(30);
-        snk_h_comp_30_15.append(g(snk_h_v_x_30_15));  SNK_KEEP(snk_h_v_x_30_15);
+    fn<Int(Int)> g = lambda_closure_6{};
+    list<Int> comp;  SNK_ROOTS(xs, g, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
+        comp.append(g(x));  SNK_KEEP(x);
     }
-    return snk_h_comp_30_15;
+    return comp;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
-template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list<double> xs)
+template <> inline list<double> Calc::tripled<double>(list<double> xs)
 {
-    SNK_DEF("tripled", 28, snakehead::list<double>);
+    SNK_DEF("tripled", 28, list<double>);
 
-    snakehead::fn<double(double)> g = lambda_closure_7{};
-    snakehead::list<double> snk_h_comp_30_15;  SNK_ROOTS(xs, g, snk_h_comp_30_15);
-    for (double snk_h_v_x_30_15 : xs) {  SNK_GC_POLL(30);
-        snk_h_comp_30_15.append(g(snk_h_v_x_30_15));
+    fn<double(double)> g = lambda_closure_7{};
+    list<double> comp;  SNK_ROOTS(xs, g, comp);
+    for (double x : xs) {  SNK_GC_POLL(30);
+        comp.append(g(x));
     }
-    return snk_h_comp_30_15;
+    return comp;
 }
 // L37: def scaled(self) -> T:
-template <> snakehead::Int Box<snakehead::Int>::scaled();
+template <> Int Box<Int>::scaled();
 // L37: def scaled(self) -> T:
 template <> double Box<double>::scaled();
 // L41: def nested(self) -> T:
-template <> snakehead::Int Box<snakehead::Int>::nested();
+template <> Int Box<Int>::nested();
 // L41: def nested(self) -> T:
 template <> double Box<double>::nested();
 // L46: def from_self(self) -> T:
-template <> snakehead::Int Box<snakehead::Int>::from_self();
+template <> Int Box<Int>::from_self();
 // L46: def from_self(self) -> T:
 template <> double Box<double>::from_self();
 
 // L11: lambda v:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: lambda v:
 struct lambda_closure_1 {
     double operator()(double v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> snakehead::list<T> doubled(snakehead::list<T> xs);
+template <class T> list<T> doubled(list<T> xs);
 
-template <> inline snakehead::list<snakehead::Int> doubled<snakehead::Int>(
-        snakehead::list<snakehead::Int> xs)
+template <> inline list<Int> doubled<Int>(list<Int> xs)
 {
-    SNK_DEF("doubled", 10, snakehead::list<snakehead::Int>);
+    SNK_DEF("doubled", 10, list<Int>);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};
-    snakehead::list<snakehead::Int> snk_h_comp_12_11;
-            SNK_ROOTS(xs, f, snk_h_comp_12_11, (snakehead::Int) snk_h_v_x_12_11);
-    for (snakehead::Int snk_h_v_x_12_11 : xs) {  SNK_KEEP(snk_h_v_x_12_11); SNK_GC_POLL(12);
-        snk_h_comp_12_11.append(f(snk_h_v_x_12_11));  SNK_KEEP(snk_h_v_x_12_11);
+    fn<Int(Int)> f = lambda_closure_0{};
+    list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(12);
+        comp.append(f(x));  SNK_KEEP(x);
     }
-    return snk_h_comp_12_11;
+    return comp;
 }
 
-template <> inline snakehead::list<double> doubled<double>(snakehead::list<double> xs)
+template <> inline list<double> doubled<double>(list<double> xs)
 {
-    SNK_DEF("doubled", 10, snakehead::list<double>);
+    SNK_DEF("doubled", 10, list<double>);
 
-    snakehead::fn<double(double)> f = lambda_closure_1{};
-    snakehead::list<double> snk_h_comp_12_11;  SNK_ROOTS(xs, f, snk_h_comp_12_11);
-    for (double snk_h_v_x_12_11 : xs) {  SNK_GC_POLL(12);
-        snk_h_comp_12_11.append(f(snk_h_v_x_12_11));
+    fn<double(double)> f = lambda_closure_1{};
+    list<double> comp;  SNK_ROOTS(xs, f, comp);
+    for (double x : xs) {  SNK_GC_POLL(12);
+        comp.append(f(x));
     }
-    return snk_h_comp_12_11;
+    return comp;
 }
 
 // L16: def by(k: int) -> int:
 struct by_closure_2 {
-    snakehead::Int operator()(snakehead::Int k);
+    Int operator()(Int k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: def by(k: int) -> int:
 struct by_closure_3 {
-    snakehead::Int operator()(snakehead::Int k);
+    Int operator()(Int k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class T> T scaled(T x);
 
-template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x)
+template <> inline Int scaled<Int>(Int x)
 {
-    SNK_DEF("scaled", 15, snakehead::Int);
+    SNK_DEF("scaled", 15, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_2{};  SNK_ROOTS(x, by);
-    return x * by(snakehead::Int(1));
+    fn<Int(Int)> by = by_closure_2{};  SNK_ROOTS(x, by);
+    return x * by(Int(1));
 }
 
 template <> inline double scaled<double>(double x)
 {
     SNK_DEF("scaled", 15, double);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_3{};
+    fn<Int(Int)> by = by_closure_3{};
     // L18: return x * by(1)
     double value_1{};  SNK_ROOTS(by);
-    SNK_REQUIRE(snakehead::to_float(by(snakehead::Int(1)), value_1), 18);  SNK_DROP(by); SNK_GC();
+    SNK_REQUIRE(py::to_float(by(Int(1)), value_1), 18);  SNK_DROP(by); SNK_GC();
     return x * value_1;
 }
 

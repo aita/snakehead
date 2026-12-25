@@ -21,87 +21,83 @@ import snakehead;
 
 namespace snk::union_containers_equal {
 
+using py::none;
+
+constexpr const char* snk_file_ = "union_containers_equal.py";
+
 // (the __init__ @dataclass generates)
-void A::init_(snakehead::Int x)
+void A::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format("A(x=", x, ")");
+    return py::format("A(x=", x, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool A::eq_(const A* snk_h_other) const
+bool A::eq_(const A* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x;
+    return this == other || x == other->x;
 }
 
 // (the __init__ @dataclass generates)
-void B::init_(snakehead::Int x)
+void B::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __eq__ @dataclass generates)
-bool B::eq_(const B* snk_h_other) const
+bool B::eq_(const B* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x;
+    return this == other || x == other->x;
 }
 
 // L17: def dicts(n: dict[str, int] | None, m: dict[str, int] | None) -> bool:
-SNK_SMALL bool dicts(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> n,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> m)
+SNK_SMALL bool dicts(Optional<dict<str, Int>> n, Optional<dict<str, Int>> m)
 {
     SNK_DEF("dicts", 17, bool);
 
-    return snakehead::py_eq(n, m);
+    return py::py_eq(n, m);
 }
 
 // L21: def several(n: list[int] | dict[str, int] | None, m: list[int] | dict[str, int] | None) ->
 //         bool:
-SNK_SMALL bool several(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::list<snakehead::Int>, std::monostate> n,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::list<snakehead::Int>, std::monostate> m)
+SNK_SMALL bool several(std::variant<dict<str, Int>, list<Int>, std::monostate> n,
+        std::variant<dict<str, Int>, list<Int>, std::monostate> m)
 {
     SNK_DEF("several", 21, bool);
 
-    return snakehead::py_eq(n, m);
+    return py::py_eq(n, m);
 }
 
 // L27: def of_class(n: dict[str, A] | A, m: dict[str, A] | A) -> bool:
-SNK_SMALL bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n,
-        std::variant<A*, snakehead::dict<snakehead::str, A*>> m)
+SNK_SMALL bool of_class(std::variant<A*, dict<str, A*>> n, std::variant<A*, dict<str, A*>> m)
 {
     SNK_DEF("of_class", 27, bool);
 
-    return snakehead::py_eq(n, m);
+    return py::py_eq(n, m);
 }
 
 // L31: def tuples(n: tuple[int, str] | int, m: tuple[int, str] | int) -> bool:
-SNK_SMALL bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
-        std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m)
+SNK_SMALL bool tuples(std::variant<Int, std::pair<Int, str>> n,
+        std::variant<Int, std::pair<Int, str>> m)
 {
     SNK_DEF("tuples", 31, bool);
 
-    return snakehead::py_eq(n, m);
+    return py::py_eq(n, m);
 }
 
 // L35: def nested(n: list[tuple[int, dict[int, str]]] | None, m: list[tuple[int, dict[int, str]]] |
 //         None,) -> bool:
-SNK_SMALL bool nested(
-        snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-        snakehead::dict<snakehead::Int, snakehead::str>>>> n,
-        snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-        snakehead::dict<snakehead::Int, snakehead::str>>>> m)
+SNK_SMALL bool nested(Optional<list<std::pair<Int, dict<Int, str>>>> n,
+        Optional<list<std::pair<Int, dict<Int, str>>>> m)
 {
     SNK_DEF("nested", 35, bool);
 
-    return snakehead::py_eq(n, m);
+    return py::py_eq(n, m);
 }
 
 // L42: def partial(a: A | B, b: A | None) -> bool:
@@ -109,10 +105,11 @@ SNK_SMALL bool partial(std::variant<A*, B*> a, A* b)
 {
     SNK_DEF("partial", 42, bool);
 
-    return snakehead::py_eq(std::visit(
-            [](const auto& x) { return std::variant<A*, B*, std::monostate>{
+    return py::py_eq(
+            std::visit([](const auto& x) {
+             return std::variant<A*, B*, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a),
-            b == snakehead::none ? std::variant<A*, B*, std::monostate>{std::in_place_index<2>}
+            b == none ? std::variant<A*, B*, std::monostate>{std::in_place_index<2>}
             : std::variant<A*, B*, std::monostate>{std::in_place_index<0>, b});
 }
 
@@ -121,8 +118,7 @@ SNK_SMALL bool differ(A* a, std::variant<A*, B*> b)
 {
     SNK_DEF("differ", 46, bool);
 
-    return !snakehead::py_eq(a == snakehead::none
-            ? std::variant<A*, B*, std::monostate>{std::in_place_index<2>}
+    return !py::py_eq(a == none ? std::variant<A*, B*, std::monostate>{std::in_place_index<2>}
             : std::variant<A*, B*, std::monostate>{std::in_place_index<0>, a},
             std::visit([](const auto& x) {
              return std::variant<A*, B*, std::monostate>{
@@ -130,17 +126,16 @@ SNK_SMALL bool differ(A* a, std::variant<A*, B*> b)
 }
 
 // L50: def one_shared(a: int | A, b: str | A | None) -> bool:
-SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a,
-        std::variant<A*, snakehead::str, std::monostate> b)
+SNK_SMALL bool one_shared(std::variant<A*, Int> a, std::variant<A*, str, std::monostate> b)
 {
     SNK_DEF("one_shared", 50, bool);
 
-    return snakehead::py_eq(std::visit(
-            [](const auto& x) {
-             return std::variant<A*, snakehead::Int, snakehead::str, std::monostate>{
+    return py::py_eq(
+            std::visit([](const auto& x) {
+             return std::variant<A*, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a),
             std::visit([](const auto& x) {
-             return std::variant<A*, snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<A*, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, b));
 }
 
@@ -148,291 +143,218 @@ SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a,
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<A>) a_obj_1,
-            (snakehead::stack<A>) a_obj_2, (snakehead::stack<A>) a_obj_3,
-            (snakehead::stack<B>) b_obj, (snakehead::stack<A>) a_obj_4,
-            (snakehead::stack<A>) a_obj_5, (snakehead::stack<B>) b_obj_1,
-            (snakehead::stack<A>) a_obj_6, (snakehead::stack<A>) a_obj_7,
-            (snakehead::stack<A>) a_obj_8, (snakehead::stack<A>) a_obj_9,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>) d,
-            (snakehead::list<std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>>) xs,
-            (snakehead::list<std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>>) ys,
-            (
-            snakehead::list<std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            std::pair<snakehead::Int, snakehead::Int>>>) zs,
-            (
-            std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::str, bool>>,
-            snakehead::Int>>) nn);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2,
+            (py::stack<A>) a_obj_3, (py::stack<B>) b_obj, (py::stack<A>) a_obj_4,
+            (py::stack<A>) a_obj_5, (py::stack<B>) b_obj_1, (py::stack<A>) a_obj_6,
+            (py::stack<A>) a_obj_7, (py::stack<A>) a_obj_8, (py::stack<A>) a_obj_9,
+            (Optional<dict<str, Int>>) d, (list<std::variant<A*, dict<str, Int>>>) xs,
+            (list<std::variant<A*, dict<str, Int>>>) ys,
+            (list<std::variant<dict<Int, str>, std::pair<Int, Int>>>) zs,
+            (std::variant<str, std::pair<Optional<dict<str, bool>>, Int>>) nn);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    snakehead::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
-    snakehead::stack<A> a_obj_3;  SNK_KEEP(a_obj_3);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
-    snakehead::stack<A> a_obj_5;  SNK_KEEP(a_obj_5);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    snakehead::stack<A> a_obj_6;  SNK_KEEP(a_obj_6);
-    snakehead::stack<A> a_obj_7;  SNK_KEEP(a_obj_7);
-    snakehead::stack<A> a_obj_8;  SNK_KEEP(a_obj_8);
-    snakehead::stack<A> a_obj_9;  SNK_KEEP(a_obj_9);
-    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> d =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}};  SNK_KEEP(d);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
+    py::stack<A> a_obj_3;  SNK_KEEP(a_obj_3);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
+    py::stack<A> a_obj_5;  SNK_KEEP(a_obj_5);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<A> a_obj_6;  SNK_KEEP(a_obj_6);
+    py::stack<A> a_obj_7;  SNK_KEEP(a_obj_7);
+    py::stack<A> a_obj_8;  SNK_KEEP(a_obj_8);
+    py::stack<A> a_obj_9;  SNK_KEEP(a_obj_9);
+    Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}};
+            SNK_KEEP(d);
     // L56: print(
     //          dicts({"a": 1}, {"a": 1}),
     //          dicts({"a": 1}, {"a": 2}),
     //          dicts({"a": 1}, None),
     //          dicts(None, None),
     //      )
-    bool dicts_1 = ::snk::union_containers_equal::dicts(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});  SNK_CHECK(57);
-    bool dicts_2 = ::snk::union_containers_equal::dicts(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}}});  SNK_CHECK(58);
-    bool dicts_3 = ::snk::union_containers_equal::dicts(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing});  SNK_CHECK(59);
-    bool dicts_4 = ::snk::union_containers_equal::dicts(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing});  SNK_CHECK(60);
-    snakehead::print(
-            snakehead::line_arg(dicts_1),
-            snakehead::line_arg(dicts_2),
-            snakehead::line_arg(dicts_3),
-            snakehead::line_arg(dicts_4));  SNK_GC();
+    bool dicts_1 = union_containers_equal::dicts(
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}},
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}});  SNK_CHECK(57);
+    bool dicts_2 = union_containers_equal::dicts(
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}},
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 2}}});  SNK_CHECK(58);
+    bool dicts_3 = union_containers_equal::dicts(
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}},
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(59);
+    bool dicts_4 = union_containers_equal::dicts(Optional<dict<str, Int>>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(60);
+    py::print(
+            py::line_arg(dicts_1),
+            py::line_arg(dicts_2),
+            py::line_arg(dicts_3),
+            py::line_arg(dicts_4));  SNK_GC();
     // L62: print(dicts({"a": 1, "b": 2}, {"b": 2, "a": 1}), d == {"a": 1}, d != {"b": 1})
-    bool dicts_5 = ::snk::union_containers_equal::dicts(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}}},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}, {"a", 1}}});  SNK_CHECK(62);
-    snakehead::print(dicts_5, snakehead::py_eq(d,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
-            !snakehead::py_eq(d,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}}));  SNK_KEEP(d); SNK_GC();
+    bool dicts_5 = union_containers_equal::dicts(
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}, {"b", 2}}},
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 2}, {"a", 1}}});  SNK_CHECK(62);
+    py::print(dicts_5, py::py_eq(d, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}),
+            !py::py_eq(d, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}}}));
+            SNK_KEEP(d); SNK_GC();
     // L63: print(
     //          several([1], [1]),
     //          several({"a": 1}, {"a": 1}),
     //          several([1], {"a": 1}),
     //          several({"a": 1}, {"b": 1}),
     //      )
-    bool several_1 = ::snk::union_containers_equal::several(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}});
-            SNK_CHECK(64);
-    bool several_2 = ::snk::union_containers_equal::several(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});  SNK_CHECK(65);
-    bool several_3 = ::snk::union_containers_equal::several(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});  SNK_CHECK(66);
-    bool several_4 = ::snk::union_containers_equal::several(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}}});  SNK_CHECK(67);
-    snakehead::print(
-            snakehead::line_arg(several_1),
-            snakehead::line_arg(several_2),
-            snakehead::line_arg(several_3),
-            snakehead::line_arg(several_4));  SNK_GC();
+    bool several_1 = union_containers_equal::several(
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<1>,
+            list<Int>{1}},
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<1>,
+            list<Int>{1}});  SNK_CHECK(64);
+    bool several_2 = union_containers_equal::several(
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}}},
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}}});  SNK_CHECK(65);
+    bool several_3 = union_containers_equal::several(
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<1>,
+            list<Int>{1}},
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}}});  SNK_CHECK(66);
+    bool several_4 = union_containers_equal::several(
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}}},
+            std::variant<dict<str, Int>, list<Int>, std::monostate>{std::in_place_index<0>,
+            dict<str, Int>{{"b", 1}}});  SNK_CHECK(67);
+    py::print(
+            py::line_arg(several_1),
+            py::line_arg(several_2),
+            py::line_arg(several_3),
+            py::line_arg(several_4));  SNK_GC();
     // L69: print(
     //          of_class({"a": A(1)}, {"a": A(1)}),
     //          of_class(A(1), A(1)),
     //          of_class({"a": A(1)}, {"a": A(2)}),
     //      )
-    bool of_class_1 = ::snk::union_containers_equal::of_class(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>,
-            snakehead::dict<snakehead::str, A*>{
-            {"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}},
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>,
-            snakehead::dict<snakehead::str, A*>{
-            {"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}});  SNK_CHECK_GC(70);
-    bool of_class_2 = ::snk::union_containers_equal::of_class(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<0>,
-            snakehead::init_rooted(a_obj.make(), 1)},
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<0>,
-            snakehead::init_rooted(a_obj_1.make(), 1)});  SNK_CHECK_GC(71);
-    bool of_class_3 = ::snk::union_containers_equal::of_class(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>,
-            snakehead::dict<snakehead::str, A*>{
-            {"a", snakehead::init_rooted(snakehead::make<A>(), 1)}}},
-            std::variant<A*, snakehead::dict<snakehead::str, A*>>{std::in_place_index<1>,
-            snakehead::dict<snakehead::str, A*>{
-            {"a", snakehead::init_rooted(snakehead::make<A>(), 2)}}});  SNK_CHECK_GC(72);
-    snakehead::print(
-            snakehead::line_arg(of_class_1),
-            snakehead::line_arg(of_class_2),
-            snakehead::line_arg(of_class_3));  SNK_GC();
-    snakehead::list<std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>> xs{
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<1>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 1)}};
-            SNK_KEEP(xs); SNK_GC();
-    snakehead::list<std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>> ys{
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<1>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 1)}};
-            SNK_KEEP(ys); SNK_GC();
-    snakehead::print(snakehead::py_eq(xs, ys),
-            snakehead::py_contains(xs,
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<1>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}),
-            snakehead::py_contains(xs,
-            std::variant<A*, snakehead::dict<snakehead::str, snakehead::Int>>{
-            std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), 2)}));
-            SNK_KEEP(xs, ys); SNK_DROP(ys); SNK_GC();
+    bool of_class_1 = union_containers_equal::of_class(
+            std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
+            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}},
+            std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
+            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}});  SNK_CHECK_GC(70);
+    bool of_class_2 = union_containers_equal::of_class(
+            std::variant<A*, dict<str, A*>>{std::in_place_index<0>,
+            py::init_rooted(a_obj.make(), 1)},
+            std::variant<A*, dict<str, A*>>{std::in_place_index<0>,
+            py::init_rooted(a_obj_1.make(), 1)});  SNK_CHECK_GC(71);
+    bool of_class_3 = union_containers_equal::of_class(
+            std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
+            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}},
+            std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
+            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 2)}}});  SNK_CHECK_GC(72);
+    py::print(
+            py::line_arg(of_class_1),
+            py::line_arg(of_class_2),
+            py::line_arg(of_class_3));  SNK_GC();
+    list<std::variant<A*, dict<str, Int>>> xs{
+            std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}},
+            std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
+            py::init_rooted(py::make<A>(), 1)}};  SNK_KEEP(xs); SNK_GC();
+    list<std::variant<A*, dict<str, Int>>> ys{
+            std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}},
+            std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
+            py::init_rooted(py::make<A>(), 1)}};  SNK_KEEP(ys); SNK_GC();
+    py::print(py::py_eq(xs, ys), py::py_contains(xs,
+            std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}}),
+            py::py_contains(xs, std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
+            py::init_rooted(py::make<A>(), 2)}));  SNK_KEEP(xs, ys); SNK_DROP(ys); SNK_GC();
     // L77: print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
-    bool tuples_1 = ::snk::union_containers_equal::tuples(
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{
-            std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}},
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{
-            std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}});
-            SNK_CHECK(77);
-    bool tuples_2 = ::snk::union_containers_equal::tuples(
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{
-            std::in_place_index<1>, std::pair<snakehead::Int, snakehead::str>{1, "a"}},
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>>{
-            std::in_place_index<0>, 1});  SNK_CHECK(77);
-    snakehead::print(tuples_1, tuples_2);  SNK_GC();
+    bool tuples_1 = union_containers_equal::tuples(
+            std::variant<Int, std::pair<Int, str>>{std::in_place_index<1>,
+            std::pair<Int, str>{1, "a"}},
+            std::variant<Int, std::pair<Int, str>>{std::in_place_index<1>,
+            std::pair<Int, str>{1, "a"}});  SNK_CHECK(77);
+    bool tuples_2 = union_containers_equal::tuples(
+            std::variant<Int, std::pair<Int, str>>{std::in_place_index<1>,
+            std::pair<Int, str>{1, "a"}},
+            std::variant<Int, std::pair<Int, str>>{std::in_place_index<0>, 1});  SNK_CHECK(77);
+    py::print(tuples_1, tuples_2);  SNK_GC();
     // L78: print(
     //          nested([(1, {2: "x"})], [(1, {2: "x"})]),
     //          nested([(1, {2: "x"})], [(1, {2: "y"})]),
     //      )
-    bool nested_1 = ::snk::union_containers_equal::nested(
-            snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>>{snakehead::some,
-            snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>{
-            std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1,
-            snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}},
-            snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>>{snakehead::some,
-            snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>{
-            std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1,
-            snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}});  SNK_CHECK(79);
-    bool nested_2 = ::snk::union_containers_equal::nested(
-            snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>>{snakehead::some,
-            snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>{
-            std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1,
-            snakehead::dict<snakehead::Int, snakehead::str>{{2, "x"}}}}},
-            snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>>{snakehead::some,
-            snakehead::list<std::pair<snakehead::Int,
-            snakehead::dict<snakehead::Int, snakehead::str>>>{
-            std::pair<snakehead::Int, snakehead::dict<snakehead::Int, snakehead::str>>{1,
-            snakehead::dict<snakehead::Int, snakehead::str>{{2, "y"}}}}});  SNK_CHECK(80);
-    snakehead::print(
-            snakehead::line_arg(nested_1),
-            snakehead::line_arg(nested_2));  SNK_GC();
-    snakehead::list<std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            std::pair<snakehead::Int, snakehead::Int>>> zs{
-            std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            std::pair<snakehead::Int, snakehead::Int>>{std::in_place_index<1>,
-            std::pair<snakehead::Int, snakehead::Int>{1, 2}},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::str>,
-            std::pair<snakehead::Int, snakehead::Int>>{std::in_place_index<0>,
-            snakehead::dict<snakehead::Int, snakehead::str>{{3, "c"}}}};  SNK_KEEP(zs);
-    std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::str, bool>>,
-            snakehead::Int>> nn =
-            std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::str, bool>>, snakehead::Int>>{
-            std::in_place_index<1>,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::str, bool>>, snakehead::Int>{
-            snakehead::Optional<snakehead::dict<snakehead::str, bool>>{snakehead::some,
-            snakehead::dict<snakehead::str, bool>{{"k", true}}}, 1}};  SNK_KEEP(nn);
-    snakehead::print(::snk::union_containers_equal::union_text_(d), xs, zs,
-            ::snk::union_containers_equal::union_text_(nn));
+    bool nested_1 = union_containers_equal::nested(
+            Optional<list<std::pair<Int, dict<Int, str>>>>{py::some,
+            list<std::pair<Int, dict<Int, str>>>{
+            std::pair<Int, dict<Int, str>>{1, dict<Int, str>{{2, "x"}}}}},
+            Optional<list<std::pair<Int, dict<Int, str>>>>{py::some,
+            list<std::pair<Int, dict<Int, str>>>{
+            std::pair<Int, dict<Int, str>>{1, dict<Int, str>{{2, "x"}}}}});  SNK_CHECK(79);
+    bool nested_2 = union_containers_equal::nested(
+            Optional<list<std::pair<Int, dict<Int, str>>>>{py::some,
+            list<std::pair<Int, dict<Int, str>>>{
+            std::pair<Int, dict<Int, str>>{1, dict<Int, str>{{2, "x"}}}}},
+            Optional<list<std::pair<Int, dict<Int, str>>>>{py::some,
+            list<std::pair<Int, dict<Int, str>>>{
+            std::pair<Int, dict<Int, str>>{1, dict<Int, str>{{2, "y"}}}}});  SNK_CHECK(80);
+    py::print(
+            py::line_arg(nested_1),
+            py::line_arg(nested_2));  SNK_GC();
+    list<std::variant<dict<Int, str>, std::pair<Int, Int>>> zs{
+            std::variant<dict<Int, str>, std::pair<Int, Int>>{std::in_place_index<1>,
+            std::pair<Int, Int>{1, 2}},
+            std::variant<dict<Int, str>, std::pair<Int, Int>>{std::in_place_index<0>,
+            dict<Int, str>{{3, "c"}}}};  SNK_KEEP(zs);
+    std::variant<str, std::pair<Optional<dict<str, bool>>, Int>> nn =
+            std::variant<str, std::pair<Optional<dict<str, bool>>, Int>>{std::in_place_index<1>,
+            std::pair<Optional<dict<str, bool>>, Int>{
+            Optional<dict<str, bool>>{py::some, dict<str, bool>{{"k", true}}}, 1}};  SNK_KEEP(nn);
+    py::print(union_containers_equal::union_text_(d), xs, zs,
+            union_containers_equal::union_text_(nn));
             SNK_KEEP(xs, zs); SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84);
     // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
-    bool partial_1 = ::snk::union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_2.make(), 1)},
-            snakehead::init_rooted(a_obj_3.make(), 1));  SNK_CHECK_GC(85);
-    bool partial_2 = ::snk::union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(b_obj.make(), 1)},
-            snakehead::init_rooted(a_obj_4.make(), 1));  SNK_CHECK_GC(85);
-    bool partial_3 = ::snk::union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(a_obj_5.make(), 1)},
+    bool partial_1 = union_containers_equal::partial(
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_2.make(), 1)},
+            py::init_rooted(a_obj_3.make(), 1));  SNK_CHECK_GC(85);
+    bool partial_2 = union_containers_equal::partial(
+            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(b_obj.make(), 1)},
+            py::init_rooted(a_obj_4.make(), 1));  SNK_CHECK_GC(85);
+    bool partial_3 = union_containers_equal::partial(
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_5.make(), 1)},
             nullptr);  SNK_CHECK_GC(85);
-    snakehead::print(partial_1, partial_2, partial_3);  SNK_GC();
+    py::print(partial_1, partial_2, partial_3);  SNK_GC();
     // L86: print(
     //          differ(None, B(1)),
     //          differ(A(2), A(2)),
     //          one_shared(1, "a"),
     //          one_shared(A(1), A(1)),
     //      )
-    bool differ_1 = ::snk::union_containers_equal::differ(nullptr,
-            std::variant<A*, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(b_obj_1.make(), 1)});  SNK_CHECK_GC(87);
-    bool differ_2 = ::snk::union_containers_equal::differ(snakehead::init_rooted(a_obj_6.make(), 2),
-            std::variant<A*, B*>{std::in_place_index<0>,
-            snakehead::init_rooted(a_obj_7.make(), 2)});  SNK_CHECK_GC(88);
-    bool one_shared_1 = ::snk::union_containers_equal::one_shared(
-            std::variant<A*, snakehead::Int>{std::in_place_index<1>, 1},
-            std::variant<A*, snakehead::str, std::monostate>{std::in_place_index<1>, "a"});
-            SNK_CHECK(89);
-    bool one_shared_2 = ::snk::union_containers_equal::one_shared(
-            std::variant<A*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init_rooted(a_obj_8.make(), 1)},
-            std::variant<A*, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::init_rooted(a_obj_9.make(), 1)});  SNK_CHECK_GC(90);
-    snakehead::print(
-            snakehead::line_arg(differ_1),
-            snakehead::line_arg(differ_2),
-            snakehead::line_arg(one_shared_1),
-            snakehead::line_arg(one_shared_2));  SNK_GC();
+    bool differ_1 = union_containers_equal::differ(nullptr,
+            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(b_obj_1.make(), 1)});
+            SNK_CHECK_GC(87);
+    bool differ_2 = union_containers_equal::differ(py::init_rooted(a_obj_6.make(), 2),
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_7.make(), 2)});
+            SNK_CHECK_GC(88);
+    bool one_shared_1 = union_containers_equal::one_shared(
+            std::variant<A*, Int>{std::in_place_index<1>, 1},
+            std::variant<A*, str, std::monostate>{std::in_place_index<1>, "a"});  SNK_CHECK(89);
+    bool one_shared_2 = union_containers_equal::one_shared(
+            std::variant<A*, Int>{std::in_place_index<0>, py::init_rooted(a_obj_8.make(), 1)},
+            std::variant<A*, str, std::monostate>{std::in_place_index<0>,
+            py::init_rooted(a_obj_9.make(), 1)});  SNK_CHECK_GC(90);
+    py::print(
+            py::line_arg(differ_1),
+            py::line_arg(differ_2),
+            py::line_arg(one_shared_1),
+            py::line_arg(one_shared_2));  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");

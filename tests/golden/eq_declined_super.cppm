@@ -16,42 +16,41 @@ import snakehead;
 
 namespace snk::eq_declined_super {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
 
 }  // namespace snk::eq_declined_super
 
 export namespace snk::eq_declined_super {
 
-inline constexpr const char* snk_file_ = "eq_declined_super.py";
-
 // L3: class Draft:
-struct Draft : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> n{};
+struct Draft : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L4: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
+    SNK_SMALL void init_(Optional<Int> n);
 
     // L7: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Draft* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Named(Draft):
 struct Named : Draft {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L14: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def main() -> None:

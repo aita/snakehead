@@ -14,56 +14,58 @@ import snakehead;
 
 namespace snk::dataclass_repr_own_str {
 
+constexpr const char* snk_file_ = "dataclass_repr_own_str.py";
+
 // (the __init__ @dataclass generates)
-void A::init_(snakehead::Int x)
+void A::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format("A(x=", x, ")");
+    return py::format("A(x=", x, ")");
 }
 
 // L10: def __str__(self) -> str:
-SNK_SMALL snakehead::str A::str_()
+SNK_SMALL str A::str_()
 {
     return "A!";
 }
 
 // (the __init__ @dataclass generates)
-void B::init_(snakehead::Int x)
+void B::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str B::repr_() const
+str B::repr_() const
 {
-    return snakehead::format("B(x=", x, ")");
+    return py::format("B(x=", x, ")");
 }
 
 // L18: def __str__(self) -> str:
-SNK_SMALL snakehead::str B::str_()
+SNK_SMALL str B::str_()
 {
     return "B!";
 }
 
 // (the __init__ @dataclass generates)
-void C::init_(snakehead::Int x)
+void C::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str C::repr_() const
+str C::repr_() const
 {
-    return snakehead::format("C(x=", x, ")");
+    return py::format("C(x=", x, ")");
 }
 
 // L26: def __str__(self) -> str:
-SNK_SMALL snakehead::str C::str_()
+SNK_SMALL str C::str_()
 {
     return "C!";
 }
@@ -72,20 +74,17 @@ SNK_SMALL snakehead::str C::str_()
 void main()
 {
     SNK_DEF("main", 30, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj, (snakehead::stack<C>) c_obj,
-            (snakehead::stack<C>) c_obj_1);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj,
+            (py::stack<C>) c_obj_1);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    snakehead::print(snakehead::str(repr_text(snakehead::init_rooted(a_obj.make(), 1))));
-            SNK_CHECK_GC(31);
-    snakehead::print(snakehead::format(
-            snakehead::str(repr_text(snakehead::init_rooted(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
-    snakehead::print(snakehead::format(
-            snakehead::str(repr_text(snakehead::init_rooted(c_obj.make(), 1)))),
-            snakehead::init_rooted(c_obj_1.make(), 2)->str_());  SNK_CHECK_GC(33);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
+    py::print(str(repr_text(py::init_rooted(a_obj.make(), 1))));  SNK_CHECK_GC(31);
+    py::print(py::format(str(repr_text(py::init_rooted(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
+    py::print(py::format(str(repr_text(py::init_rooted(c_obj.make(), 1)))),
+            py::init_rooted(c_obj_1.make(), 2)->str_());  SNK_CHECK_GC(33);
 }
 
 // dataclass_repr_own_str.py's top, which the initialisation runs.
@@ -93,21 +92,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dataclass_repr_own_str::main();  SNK_CHECK_GC(36);
+    dataclass_repr_own_str::main();  SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (dataclass_repr_own_str.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -116,28 +115,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dataclass_repr_own_str::snk_h_init();  SNK_CHECK(36);
+    dataclass_repr_own_str::snk_h_init();  SNK_CHECK(36);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");

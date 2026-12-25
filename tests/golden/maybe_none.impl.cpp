@@ -21,62 +21,65 @@ import snakehead;
 
 namespace snk::maybe_none {
 
+using py::AttributeError, py::Exception, py::KeyError, py::TypeError, py::dict, py::none;
+using py::operator*;
+
 // L9: def __init__(self, name: str) -> None:
-SNK_SMALL void Node::init_(snakehead::str name)
+SNK_SMALL void Node::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L12: def shout(self) -> str:
-SNK_SMALL snakehead::str Node::shout()
+SNK_SMALL str Node::shout()
 {
-    SNK_DEF("shout", 12, snakehead::str);  SNK_ROOTS(this);
+    SNK_DEF("shout", 12, str);  SNK_ROOTS(this);
 
-    return name.upper();
+    return this->name.upper();
 }
 
 // L17: def __init__(self, value: str | Any) -> None:
-SNK_SMALL void Holder::init_(snakehead::Optional<snakehead::str> value)
+SNK_SMALL void Holder::init_(Optional<str> value)
 {
-    this->value = snakehead::stored<snakehead::Optional<snakehead::str>>(this, value);
+    this->value = py::stored<Optional<str>>(this, value);
 }
 
 // L20: def show(self) -> str:
-SNK_SMALL snakehead::str Holder::show()
+SNK_SMALL str Holder::show()
 {
-    SNK_DEF("show", 20, snakehead::str);
+    SNK_DEF("show", 20, str);
 
     // L21: return "none" if self.value is None else self.value.upper()
-    snakehead::str value_1;  SNK_ROOTS(this, value_1);
-    if (value == snakehead::none) {
+    str value_1;  SNK_ROOTS(this, value_1);
+    if (this->value == none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Holder'", "str",
+        SNK_REQUIRE(py::holds_member<0>(this->value, "field 'value' of 'Holder'", "str",
                 "str|NoneType"), 21);
-        value_1 = (*value).upper();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = (*this->value).upper();  SNK_KEEP(value_1); SNK_GC();
     }
     return value_1;
 }
 
-names::names(snakehead::Int k) : k(k) {}
+names::names(Int k) : k(k) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool names::snk_h_step(snakehead::Optional<snakehead::str>& out)
+bool names::snk_h_step(Optional<str>& out)
 {
     SNK_PART_OF("names", 48);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(0);
+        i_from_1 = Int(0);
         i_to_1 = k;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L50: yield text(i - 1)
-            text_1 = ::snk::maybe_none::text(i - 1);  SNK_LEAVE_CHECK(50);
+            text_1 = maybe_none::text(i - 1);  SNK_LEAVE_CHECK(50);
             out = text_1;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -89,602 +92,525 @@ bool names::snk_h_step(snakehead::Optional<snakehead::str>& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool names::snk_h_next(snakehead::Optional<snakehead::str>& out)
+SNK_ALWAYS_INLINE bool names::snk_h_next(Optional<str>& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool names::next(snakehead::Optional<snakehead::str>& out)
+bool names::next(Optional<str>& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L24: def text(x: int) -> str | Any:
-SNK_SMALL snakehead::Optional<snakehead::str> text(snakehead::Int x)
+SNK_SMALL Optional<str> text(Int x)
 {
-    SNK_DEF("text", 24, snakehead::Optional<snakehead::str>);
+    SNK_DEF("text", 24, Optional<str>);
 
     // L25: return None if x < 0 else "text" + str(x)
-    snakehead::Optional<snakehead::str> value_1;  SNK_ROOTS(x, value_1, (snakehead::str) value_2);
+    Optional<str> value_1;  SNK_ROOTS(x, value_1, (str) value_2);
     if (x < 0) {
-        value_1 = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        snakehead::str value_2 = snakehead::format("text", x);
-                SNK_KEEP(value_2, x); SNK_CHECK_GC(25);
-        value_1 = snakehead::Optional<snakehead::str>{snakehead::some, value_2};  SNK_KEEP(value_1);
+        str value_2 = py::format("text", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(25);
+        value_1 = Optional<str>{py::some, value_2};  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L28: def number(x: int) -> int | Any:
-SNK_SMALL snakehead::Optional<snakehead::Int> number(snakehead::Int x)
+SNK_SMALL Optional<Int> number(Int x)
 {
-    SNK_DEF("number", 28, snakehead::Optional<snakehead::Int>);
+    SNK_DEF("number", 28, Optional<Int>);
 
-    return x < 0 ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
-            : snakehead::Optional<snakehead::Int>{snakehead::some, x};
+    return x < 0 ? Optional<Int>{py::nothing} : Optional<Int>{py::some, x};
 }
 
 // L32: def node(x: int) -> Node | Any:
-SNK_SMALL Node* node(snakehead::Int x)
+SNK_SMALL Node* node(Int x)
 {
-    SNK_DEF("node", 32, Node*);  SNK_ROOTS(x, (Node*) value_1, (snakehead::str) value_2);
+    SNK_DEF("node", 32, Node*);  SNK_ROOTS(x, (Node*) value_1, (str) value_2);
 
     // L33: return None if x < 0 else Node("n" + str(x))
     Node* value_1;
     if (x < 0) {
         value_1 = nullptr;  SNK_KEEP(value_1);
     } else {
-        snakehead::str value_2 = snakehead::format("n", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(33);
-        value_1 = snakehead::init(snakehead::make<Node>(), value_2);  SNK_KEEP(value_1);
+        str value_2 = py::format("n", x);  SNK_KEEP(value_2, x); SNK_CHECK_GC(33);
+        value_1 = py::init(py::make<Node>(), value_2);  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L36: def words(x: int) -> list[str] | Any:
-SNK_SMALL snakehead::Optional<snakehead::list<snakehead::str>> words(snakehead::Int x)
+SNK_SMALL Optional<list<str>> words(Int x)
 {
-    SNK_DEF("words", 36, snakehead::Optional<snakehead::list<snakehead::str>>);
+    SNK_DEF("words", 36, Optional<list<str>>);
 
     // L37: return None if x < 0 else ["a", "b"] * x
-    snakehead::Optional<snakehead::list<snakehead::str>> value_1 =
-            snakehead::unset<snakehead::Optional<snakehead::list<snakehead::str>>>();
+    Optional<list<str>> value_1 = py::unset<Optional<list<str>>>();
     if (x < 0) {
-        value_1 = snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing};
+        value_1 = Optional<list<str>>{py::nothing};
     } else {
-        snakehead::list<snakehead::str> value_2 = snakehead::list<snakehead::str>{"a", "b"} * x;
-                SNK_CHECK(37); SNK_GC_WITH(value_1, value_2);
-        value_1 = snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some, value_2};
+        list<str> value_2 = list<str>{"a", "b"} * x;  SNK_CHECK(37); SNK_GC_WITH(value_1, value_2);
+        value_1 = Optional<list<str>>{py::some, value_2};
     }
     return value_1;
 }
 
 // L40: def length(s: str) -> int:
-SNK_SMALL snakehead::Int length(snakehead::str s)
+SNK_SMALL Int length(str s)
 {
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 // L44: def pick(x: int) -> str:
-SNK_SMALL snakehead::str pick(snakehead::Int x)
+SNK_SMALL str pick(Int x)
 {
-    SNK_DEF("pick", 44, snakehead::str);  SNK_ROOTS((snakehead::Optional<snakehead::str>) text_1);
+    SNK_DEF("pick", 44, str);  SNK_ROOTS((Optional<str>) text_1);
 
     // L45: return text(x)
-    snakehead::Optional<snakehead::str> text_1 = ::snk::maybe_none::text(x);
-            SNK_KEEP(text_1); SNK_CHECK(45);
-    SNK_REQUIRE(snakehead::not_none_or(text_1, "expected str, got NoneType"), 45);
+    Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK(45);
+    SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 45);
             SNK_KEEP(text_1); SNK_GC(); SNK_GC();
-    return snakehead::not_none(text_1);
+    return py::not_none(text_1);
 }
 
 // L65: def generic(x: int) -> None:
-void generic(snakehead::Int x)
+void generic(Int x)
 {
     SNK_DEF("generic", 65, void);
-    SNK_ROOTS(x, (snakehead::Optional<snakehead::str>) text_1,
-            (snakehead::Optional<snakehead::str>) snk_u,
-            (snakehead::Optional<snakehead::str>) value_1, (snakehead::str) snk_u_1,
-            (snakehead::Optional<snakehead::str>) text_3,
-            (snakehead::Optional<snakehead::str>) text_4, (snakehead::str) twice_1,
-            (snakehead::Optional<snakehead::str>) text_5, (snakehead::str) twice_2, (Node*) node_1);
+    SNK_ROOTS(x, (Optional<str>) text_1, (Optional<str>) snk_u, (Optional<str>) value_1,
+            (str) snk_u_1, (Optional<str>) text_3, (Optional<str>) text_4, (str) twice_1,
+            (Optional<str>) text_5, (str) twice_2, (Node*) node_1);
 
     // L66: print(same(text(x)), same(text(1)).upper(), same([text(x)]))
-    snakehead::Optional<snakehead::str> text_1 = ::snk::maybe_none::text(x);
-            SNK_KEEP(text_1); SNK_CHECK_GC(66);
-    snakehead::Optional<snakehead::str> snk_u =
-            ::snk::maybe_none::same<snakehead::Optional<snakehead::str>>(text_1);
+    Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK_GC(66);
+    Optional<str> snk_u = maybe_none::same<Optional<str>>(text_1);
             SNK_KEEP(snk_u); SNK_DROP(text_1);
-    snakehead::Optional<snakehead::str> text_2 = ::snk::maybe_none::text(1);  SNK_CHECK(66);
-    snakehead::Optional<snakehead::str> value_1 =
-            ::snk::maybe_none::same<snakehead::Optional<snakehead::str>>(text_2);
-            SNK_KEEP(value_1);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "upper"), 66);
-    snakehead::str snk_u_1 = snakehead::not_none(value_1).upper();
-            SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_GC();
-    snakehead::Optional<snakehead::str> text_3 = ::snk::maybe_none::text(x);
-            SNK_KEEP(text_3); SNK_CHECK(66);
-    snakehead::print(::snk::maybe_none::union_text_(snk_u), snk_u_1,
-            ::snk::maybe_none::same<snakehead::list<snakehead::Optional<snakehead::str>>>(
-            snakehead::list<snakehead::Optional<snakehead::str>>{text_3}));
+    Optional<str> text_2 = maybe_none::text(1);  SNK_CHECK(66);
+    Optional<str> value_1 = maybe_none::same<Optional<str>>(text_2);  SNK_KEEP(value_1);
+    SNK_REQUIRE(py::not_none_attr_ok(value_1, "upper"), 66);
+    str snk_u_1 = py::not_none(value_1).upper();  SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_GC();
+    Optional<str> text_3 = maybe_none::text(x);  SNK_KEEP(text_3); SNK_CHECK(66);
+    py::print(maybe_none::union_text_(snk_u), snk_u_1,
+            maybe_none::same<list<Optional<str>>>(list<Optional<str>>{text_3}));
             SNK_KEEP(snk_u_1); SNK_DROP(snk_u, snk_u_1, text_3); SNK_CHECK_GC(66);
     SNK_TRY {
         // L68: print(twice(text(x), "-"), twice("-", text(x)), shown(node(x)))
-        snakehead::Optional<snakehead::str> text_4 = ::snk::maybe_none::text(x);
-                SNK_KEEP(text_4); SNK_CHECK(68);
-        SNK_REQUIRE(snakehead::not_none_or(text_4, "expected str, got NoneType"), 68);
+        Optional<str> text_4 = maybe_none::text(x);  SNK_KEEP(text_4); SNK_CHECK(68);
+        SNK_REQUIRE(py::not_none_or(text_4, "expected str, got NoneType"), 68);
                 SNK_KEEP(text_4); SNK_GC();
-        snakehead::str twice_1 = ::snk::maybe_none::twice<snakehead::str>(
-                snakehead::not_none(text_4), "-");
+        str twice_1 = maybe_none::twice<str>(py::not_none(text_4), "-");
                 SNK_KEEP(twice_1); SNK_DROP(text_4); SNK_CHECK(68);
-        snakehead::Optional<snakehead::str> text_5 = ::snk::maybe_none::text(x);
-                SNK_KEEP(text_5); SNK_CHECK(68);
-        SNK_REQUIRE(snakehead::not_none_or(text_5, "expected str, got NoneType"), 68);
+        Optional<str> text_5 = maybe_none::text(x);  SNK_KEEP(text_5); SNK_CHECK(68);
+        SNK_REQUIRE(py::not_none_or(text_5, "expected str, got NoneType"), 68);
                 SNK_KEEP(text_5); SNK_GC();
-        snakehead::str twice_2 = ::snk::maybe_none::twice<snakehead::str>("-",
-                snakehead::not_none(text_5));  SNK_KEEP(twice_2); SNK_DROP(text_5); SNK_CHECK(68);
-        Node* node_1 = ::snk::maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(68);
-        SNK_REQUIRE(snakehead::not_none_or(node_1, "expected Node, got NoneType"), 68);
+        str twice_2 = maybe_none::twice<str>("-", py::not_none(text_5));
+                SNK_KEEP(twice_2); SNK_DROP(text_5); SNK_CHECK(68);
+        Node* node_1 = maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(68);
+        SNK_REQUIRE(py::not_none_or(node_1, "expected Node, got NoneType"), 68);
                 SNK_KEEP(node_1); SNK_GC();
-        snakehead::str shown_1 = ::snk::maybe_none::shown<Node*>(snakehead::not_none(node_1));
+        str shown_1 = maybe_none::shown<Node*>(py::not_none(node_1));
                 SNK_DROP(node_1); SNK_CHECK(68);
-        snakehead::print(twice_1, twice_2, shown_1);
+        py::print(twice_1, twice_2, shown_1);
                 SNK_KEEP(twice_1, twice_2); SNK_DROP(twice_1, twice_2); SNK_CHECK_GC(68);
-    } SNK_EXCEPT(snakehead::TypeError) {
-        snakehead::print("TypeError");  SNK_GC();
-    } SNK_EXCEPT(snakehead::AttributeError) {
-        snakehead::print("AttributeError");  SNK_GC();
+    } SNK_EXCEPT(TypeError) {
+        py::print("TypeError");  SNK_GC();
+    } SNK_EXCEPT(AttributeError) {
+        py::print("AttributeError");  SNK_GC();
     } SNK_END_TRY
 }
 
 // L75: def uses(x: int) -> None:
-void uses(snakehead::Int x)
+void uses(Int x)
 {
     SNK_DEF("uses", 75, void);
-    SNK_ROOTS(x, (snakehead::Optional<snakehead::str>) t, (snakehead::Optional<snakehead::Int>) n,
-            (Node*) node_1, (snakehead::str) value_1, (Holder*) h, (snakehead::str) show_1,
-            (snakehead::Optional<snakehead::str>) w);
+    SNK_ROOTS(x, (Optional<str>) t, (Optional<Int>) n, (Node*) node_1, (str) value_1, (Holder*) h,
+            (str) show_1, (Optional<str>) w);
 
-    snakehead::Optional<snakehead::str> t = ::snk::maybe_none::text(x);
-            SNK_KEEP(t); SNK_CHECK_GC(76);
-    snakehead::Optional<snakehead::Int> n = ::snk::maybe_none::number(x);
-            SNK_KEEP(n); SNK_CHECK(77);
+    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(76);
+    Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(77);
     // L78: print(t, n, node(x) is None, t is None, n is not None)
-    Node* node_1 = ::snk::maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(78);
-    snakehead::print(::snk::maybe_none::union_text_(t), ::snk::maybe_none::union_text_(n),
-            node_1 == snakehead::none, t == snakehead::none, n != snakehead::none);
-            SNK_DROP(node_1); SNK_CHECK_GC(78);
+    Node* node_1 = maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(78);
+    py::print(maybe_none::union_text_(t), maybe_none::union_text_(n), node_1 == none, t == none,
+            n != none);  SNK_DROP(node_1); SNK_CHECK_GC(78);
     // L79: print(f"[{t}] {t!r} {n}", str(t), repr(t))
-    snakehead::str value_1 = snakehead::format("[", ::snk::maybe_none::union_text_(t), "] ",
-            snakehead::str(::snk::maybe_none::union_repr_(t)), " ",
-            ::snk::maybe_none::union_text_(n));  SNK_KEEP(value_1); SNK_CHECK_GC(79);
-    snakehead::print(value_1, snakehead::str(::snk::maybe_none::union_text_(t)),
-            snakehead::str(::snk::maybe_none::union_repr_(t)));
+    str value_1 = py::format("[", maybe_none::union_text_(t), "] ", str(maybe_none::union_repr_(t)),
+            " ", maybe_none::union_text_(n));  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+    py::print(value_1, str(maybe_none::union_text_(t)), str(maybe_none::union_repr_(t)));
             SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(79);
-    snakehead::print(t == snakehead::Optional<snakehead::str>{snakehead::some, "text1"},
-            snakehead::Optional<snakehead::str>{snakehead::some, "text1"} == t,
-            t != snakehead::Optional<snakehead::str>{snakehead::some, "text1"},
-            t == snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_GC();
-    if (t != snakehead::none) {
-        snakehead::print("some", *t, (*t).upper(), snakehead::len(*t));
-                SNK_KEEP(t); SNK_CHECK_GC(82);
+    py::print(t == Optional<str>{py::some, "text1"}, Optional<str>{py::some, "text1"} == t,
+            t != Optional<str>{py::some, "text1"}, t == Optional<str>{py::nothing});  SNK_GC();
+    if (t != none) {
+        py::print("some", *t, (*t).upper(), py::len(*t));  SNK_KEEP(t); SNK_CHECK_GC(82);
     }
-    if (snakehead::truthy(t)) {  SNK_KEEP(t);
-        snakehead::print("true", *t, *t + "!");  SNK_KEEP(t); SNK_CHECK_GC(84);
+    if (py::truthy(t)) {  SNK_KEEP(t);
+        py::print("true", *t, *t + "!");  SNK_KEEP(t); SNK_CHECK_GC(84);
     } else {  SNK_KEEP(t);
     }
             SNK_GC();
-    if (!snakehead::truthy(t)) {  SNK_KEEP(t);
-        snakehead::print("false", ::snk::maybe_none::union_text_(t));  SNK_CHECK_GC(86);
+    if (!py::truthy(t)) {  SNK_KEEP(t);
+        py::print("false", maybe_none::union_text_(t));  SNK_CHECK_GC(86);
     } else {  SNK_KEEP(t);
     }
             SNK_GC();
-    snakehead::print(snakehead::truthy(t) ? "yes" : "no",
-            t == snakehead::Optional<snakehead::str>{snakehead::some, "text1"} ||
-            t == snakehead::Optional<snakehead::str>{snakehead::some, "b"},
-            t != snakehead::none && snakehead::list<snakehead::str>{"text1"}.contains(*t),
-            t == snakehead::none ||
-            !snakehead::dict<snakehead::str, snakehead::Int>{{"text1", 1}}.contains(*t));
+    py::print(py::truthy(t) ? "yes" : "no",
+            t == Optional<str>{py::some, "text1"} || t == Optional<str>{py::some, "b"},
+            t != none && list<str>{"text1"}.contains(*t),
+            t == none || !dict<str, Int>{{"text1", 1}}.contains(*t));
             SNK_KEEP(t); SNK_CHECK_GC(87);
-    snakehead::print(snakehead::list<snakehead::Optional<snakehead::str>>{t,
-            snakehead::Optional<snakehead::str>{snakehead::some, "x"}},
-            snakehead::list<snakehead::Optional<snakehead::str>>{
-            snakehead::Optional<snakehead::str>{snakehead::some, "x"}, t},
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>{
-            {"k", snakehead::Optional<snakehead::str>{snakehead::some, "v"}}, {"t", t}},
-            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::Int>>{t,
-            n});  SNK_DROP(n); SNK_CHECK_GC(88);
-    Holder* h = snakehead::init(snakehead::make<Holder>(), t);  SNK_KEEP(h);
+    py::print(list<Optional<str>>{t, Optional<str>{py::some, "x"}},
+            list<Optional<str>>{Optional<str>{py::some, "x"}, t},
+            dict<str, Optional<str>>{{"k", Optional<str>{py::some, "v"}}, {"t", t}},
+            std::pair<Optional<str>, Optional<Int>>{t, n});  SNK_DROP(n); SNK_CHECK_GC(88);
+    Holder* h = py::init(py::make<Holder>(), t);  SNK_KEEP(h);
     // L90: print(h.show(), h.value)
-    snakehead::str show_1 = h->show();  SNK_KEEP(show_1); SNK_CHECK(90);
-    snakehead::print(show_1, ::snk::maybe_none::union_text_(h->value));
+    str show_1 = h->show();  SNK_KEEP(show_1); SNK_CHECK(90);
+    py::print(show_1, maybe_none::union_text_(h->value));
             SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(90);
-    if (h->value != snakehead::none) {
+    if (h->value != none) {
         // L92: print(h.value.lower())
-        SNK_REQUIRE(snakehead::holds_member<0>(h->value, "field 'value' of 'Holder'", "str",
+        SNK_REQUIRE(py::holds_member<0>(h->value, "field 'value' of 'Holder'", "str",
                 "str|NoneType"), 92);
-        snakehead::print((*h->value).lower());  SNK_CHECK_GC(92);
+        py::print((*h->value).lower());  SNK_CHECK_GC(92);
     }
-    h->value = snakehead::stored<snakehead::Optional<snakehead::str>>(h,
-            snakehead::Optional<snakehead::str>{snakehead::some, "set"});
+    h->value = py::stored<Optional<str>>(h, Optional<str>{py::some, "set"});
     // L94: print(h.value.upper())
-    SNK_REQUIRE(snakehead::holds_member<0>(h->value, "field 'value' of 'Holder'", "str",
-            "str|NoneType"), 94);
-    snakehead::print((*h->value).upper());  SNK_DROP(h); SNK_CHECK_GC(94);
-    snakehead::Optional<snakehead::str> w = x > 0 ? t
-            : snakehead::Optional<snakehead::str>{snakehead::some, "less"};
-            SNK_KEEP(w); SNK_DROP(t, x);
-    snakehead::print(::snk::maybe_none::union_text_(w));  SNK_DROP(w); SNK_CHECK_GC(96);
+    SNK_REQUIRE(py::holds_member<0>(h->value, "field 'value' of 'Holder'", "str", "str|NoneType"),
+            94);
+    py::print((*h->value).upper());  SNK_DROP(h); SNK_CHECK_GC(94);
+    Optional<str> w = x > 0 ? t : Optional<str>{py::some, "less"};  SNK_KEEP(w); SNK_DROP(t, x);
+    py::print(maybe_none::union_text_(w));  SNK_DROP(w); SNK_CHECK_GC(96);
 }
 
 // L99: def errors(x: int) -> None:
-void errors(snakehead::Int x)
+void errors(Int x)
 {
     SNK_DEF("errors", 99, void);
-    SNK_ROOTS(x, (snakehead::Optional<snakehead::str>) t, (snakehead::Optional<snakehead::Int>) n,
-            (snakehead::Int) value_2, (snakehead::Optional<snakehead::str>) text_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) c, (Node*) node_1,
-            (Node*) node_2, (Node*) node_3,
-            (snakehead::Optional<snakehead::list<snakehead::str>>) words_1,
-            (snakehead::Optional<snakehead::list<snakehead::str>>) words_2, (snakehead::Int) snk_u,
-            (snakehead::str) tmp_5, (snakehead::str) tmp_6, (snakehead::list<snakehead::Int>) tmp_7,
-            (snakehead::Int) snk_h_sum_of_comp_168_26, (snakehead::Int) snk_h_elt_168_26_from_1,
-            (snakehead::Int) snk_h_elt_168_26_to_1,
-            (snakehead::RangeLoop<true>) snk_h_elt_168_26_range_1,
-            (snakehead::Int) snk_h_elt_168_26_big_1, (snakehead::Int) lshift_1,
-            (snakehead::Optional<snakehead::list<snakehead::str>>) words_3,
-            (snakehead::dict<snakehead::str, snakehead::Int>) tmp_8, (snakehead::str) snk_u_2);
+    SNK_ROOTS(x, (Optional<str>) t, (Optional<Int>) n, (Int) value_2, (Optional<str>) text_1,
+            (py::shadow::ErasedWide) held, (str) c, (Node*) node_1, (Node*) node_2, (Node*) node_3,
+            (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
+            (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) elt_to_1,
+            (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (Int) lshift_1,
+            (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) snk_u_2);
 
-    snakehead::Optional<snakehead::str> t = ::snk::maybe_none::text(x);
-            SNK_KEEP(t); SNK_CHECK_GC(100);
-    snakehead::Optional<snakehead::Int> n = ::snk::maybe_none::number(x);
-            SNK_KEEP(n); SNK_CHECK(101);
+    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(100);
+    Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(101);
     for (std::int64_t k = 0; k < 35; ) {  SNK_GC_POLL(102);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 35, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 35, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
                     // L105: print(t.upper())
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(t, "upper"), 105);
-                    snakehead::print(snakehead::not_none(t).upper());  SNK_CHECK(105);
+                    SNK_REQUIRE(py::not_none_attr_ok(t, "upper"), 105);
+                    py::print(py::not_none(t).upper());  SNK_CHECK(105);
                 } else if (k == 1) {
                     // L107: print(t + "x")
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "unsupported operand type(s) for +: 'NoneType' and 'str'"), 107);
                             SNK_KEEP(t);
-                    snakehead::print(snakehead::not_none(t) + "x");  SNK_CHECK(107);
+                    py::print(py::not_none(t) + "x");  SNK_CHECK(107);
                 } else if (k == 2) {
                     // L109: print("x" + t)
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "can only concatenate str (not \"NoneType\") to str"), 109);
                             SNK_KEEP(t);
-                    snakehead::print("x" + snakehead::not_none(t));  SNK_CHECK(109);
+                    py::print("x" + py::not_none(t));  SNK_CHECK(109);
                 } else if (k == 3) {
                     // L111: print(n + 1)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for +: 'NoneType' and 'int'"), 111);
                             SNK_KEEP(n);
-                    snakehead::print(snakehead::not_none(n) + 1);  SNK_CHECK(111);
+                    py::print(py::not_none(n) + 1);  SNK_CHECK(111);
                 } else if (k == 4) {
                     // L113: print(1 - n)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for -: 'int' and 'NoneType'"), 113);
                             SNK_KEEP(n);
-                    snakehead::print(1 - snakehead::not_none(n));  SNK_CHECK(113);
+                    py::print(1 - py::not_none(n));  SNK_CHECK(113);
                 } else if (k == 5) {
                     // L115: print(n * 2.5)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for *: 'NoneType' and 'float'"), 115);
                             SNK_KEEP(n);
                     double value_1{};
-                    SNK_REQUIRE(snakehead::to_float(snakehead::not_none(n), value_1), 115);
-                    snakehead::print(value_1 * 2.5);
+                    SNK_REQUIRE(py::to_float(py::not_none(n), value_1), 115);
+                    py::print(value_1 * 2.5);
                 } else if (k == 6) {
                     // L117: print(-n)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
-                            "bad operand type for unary -: 'NoneType'"), 117);  SNK_KEEP(n);
-                    snakehead::print(-snakehead::not_none(n));  SNK_CHECK(117);
+                    SNK_REQUIRE(py::not_none_or(n, "bad operand type for unary -: 'NoneType'"),
+                            117);  SNK_KEEP(n);
+                    py::print(-py::not_none(n));  SNK_CHECK(117);
                 } else if (k == 7) {
                     // L119: print(t[0])
-                    SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
-                            119);  SNK_KEEP(t);
-                    snakehead::str item_1{};
-                    SNK_REQUIRE(snakehead::not_none(t).item(0, item_1), 119);
-                    snakehead::print(item_1);  SNK_CHECK(119);
+                    SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not subscriptable"), 119);
+                            SNK_KEEP(t);
+                    str item_1{};
+                    SNK_REQUIRE(py::not_none(t).item(0, item_1), 119);
+                    py::print(item_1);  SNK_CHECK(119);
                 } else if (k == 8) {
                     // L121: print(t[1:])
-                    SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
-                            121);  SNK_KEEP(t);
-                    snakehead::print(snakehead::not_none(t).slice(1,
-                            snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not subscriptable"), 121);
+                            SNK_KEEP(t);
+                    py::print(py::not_none(t).slice(1,
+                            py::int_constant<std::int64_t{9223372036854775807}>()));
                             SNK_CHECK(121);
                 } else if (k == 9) {
                     // L123: print(len(t))
-                    SNK_REQUIRE(snakehead::not_none_or(t, "object of type 'NoneType' has no len()"),
-                            123);  SNK_KEEP(t);
-                    snakehead::print(snakehead::len(snakehead::not_none(t)));
+                    SNK_REQUIRE(py::not_none_or(t, "object of type 'NoneType' has no len()"), 123);
+                            SNK_KEEP(t);
+                    py::print(py::len(py::not_none(t)));
                 } else if (k == 10) {
                     // L125: print(int(t[4:]) if t is not None else int(text(-1)))
-                    snakehead::Int value_2;  SNK_KEEP(value_2);
-                    if (t != snakehead::none) {
-                        snakehead::Int tmp_1 = snakehead::parse_int(
+                    Int value_2;  SNK_KEEP(value_2);
+                    if (t != none) {
+                        Int tmp_1 = py::parse_int(
                                 (*t).slice(4,
-                                snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                                py::int_constant<std::int64_t{9223372036854775807}>()));
                                 SNK_KEEP(t); SNK_CHECK(125);
                         value_2 = tmp_1;  SNK_KEEP(value_2);
                     } else {
-                        snakehead::Optional<snakehead::str> text_1 = ::snk::maybe_none::text(-1);
+                        Optional<str> text_1 = maybe_none::text(-1);
                                 SNK_KEEP(text_1); SNK_CHECK(125);
-                        SNK_REQUIRE(snakehead::not_none_or(text_1,
+                        SNK_REQUIRE(py::not_none_or(text_1,
                                 "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"),
                                 125);  SNK_KEEP(text_1);
-                        snakehead::Int tmp_2 = snakehead::parse_int(snakehead::not_none(text_1));
+                        Int tmp_2 = py::parse_int(py::not_none(text_1));
                                 SNK_DROP(text_1); SNK_CHECK(125);
                         value_2 = tmp_2;  SNK_KEEP(value_2);
                     }
-                    snakehead::print(value_2);  SNK_KEEP(value_2); SNK_CHECK(125);
+                    py::print(value_2);  SNK_KEEP(value_2); SNK_CHECK(125);
                 } else if (k == 11) {
                     // L127: print(float(n))
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "float() argument must be a string or a real number, not 'NoneType'"),
                             127);  SNK_KEEP(n);
                     double value_3{};
-                    SNK_REQUIRE(snakehead::to_float(snakehead::not_none(n), value_3), 127);
-                    snakehead::print(value_3);
+                    SNK_REQUIRE(py::to_float(py::not_none(n), value_3), 127);
+                    py::print(value_3);
                 } else if (k == 12) {
                     // L129: print(n < 5)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "'<' not supported between instances of 'NoneType' and 'int'"), 129);
                             SNK_KEEP(n);
-                    snakehead::print(snakehead::not_none(n) < 5);
+                    py::print(py::not_none(n) < 5);
                 } else if (k == 13) {
                     // L131: print("t" >= t)
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "'>=' not supported between instances of 'str' and 'NoneType'"), 131);
                             SNK_KEEP(t);
-                    snakehead::print("t" >= snakehead::not_none(t));
+                    py::print("t" >= py::not_none(t));
                 } else if (k == 14) {
                     // L133: for c in t:
                     //           print(c, end=" ")
-                    SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not iterable"),
-                            133);  SNK_KEEP(t);
+                    SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not iterable"), 133);
+                            SNK_KEEP(t);
                     {
-                        auto&& snk_held_1 = snakehead::not_none(t).chars();  SNK_KEEP(snk_held_1);
-                        for (snakehead::str c : snk_held_1) {  SNK_KEEP(c); SNK_GC_POLL(133);
-                            snakehead::print_with(" ", " ", c);  SNK_KEEP(c); SNK_CHECK(134);
+                        auto&& held = py::not_none(t).chars();  SNK_KEEP(held);
+                        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(133);
+                            py::print_with(" ", " ", c);  SNK_KEEP(c); SNK_CHECK(134);
                         }
                     }
-                    snakehead::print();
+                    py::print();
                 } else if (k == 15) {
                     // L137: print(node(x).name)
-                    Node* node_1 = ::snk::maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(137);
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(node_1, "name"), 137);
-                    snakehead::print(snakehead::not_none(node_1)->name);
-                            SNK_DROP(node_1); SNK_CHECK(137);
+                    Node* node_1 = maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(137);
+                    SNK_REQUIRE(py::not_none_attr_ok(node_1, "name"), 137);
+                    py::print(py::not_none(node_1)->name);  SNK_DROP(node_1); SNK_CHECK(137);
                 } else if (k == 16) {
                     // L139: print(node(x).shout())
-                    Node* node_2 = ::snk::maybe_none::node(x);  SNK_KEEP(node_2); SNK_CHECK(139);
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(node_2, "shout"), 139);
-                    snakehead::str shout_1 = snakehead::not_none(node_2)->shout();
-                            SNK_DROP(node_2); SNK_CHECK(139);
-                    snakehead::print(shout_1);  SNK_CHECK(139);
+                    Node* node_2 = maybe_none::node(x);  SNK_KEEP(node_2); SNK_CHECK(139);
+                    SNK_REQUIRE(py::not_none_attr_ok(node_2, "shout"), 139);
+                    str shout_1 = py::not_none(node_2)->shout();  SNK_DROP(node_2); SNK_CHECK(139);
+                    py::print(shout_1);  SNK_CHECK(139);
                 } else if (k == 17) {
                     // L141: node(x).name = "z"
-                    Node* node_3 = ::snk::maybe_none::node(x);  SNK_KEEP(node_3); SNK_CHECK(141);
-                    SNK_REQUIRE(snakehead::not_none_store_ok(node_3, "name"), 141);
-                            SNK_KEEP(node_3);
-                    snakehead::not_none(node_3)->name =
-                            snakehead::stored<snakehead::str>(snakehead::not_none(node_3), "z");
+                    Node* node_3 = maybe_none::node(x);  SNK_KEEP(node_3); SNK_CHECK(141);
+                    SNK_REQUIRE(py::not_none_store_ok(node_3, "name"), 141);  SNK_KEEP(node_3);
+                    py::not_none(node_3)->name = py::stored<str>(py::not_none(node_3), "z");
                             SNK_DROP(node_3);
-                    snakehead::print("stored");
+                    py::print("stored");
                 } else if (k == 18) {
                     // L144: print(words(x)[0])
-                    snakehead::Optional<snakehead::list<snakehead::str>> words_1 =
-                            ::snk::maybe_none::words(x);  SNK_KEEP(words_1); SNK_CHECK(144);
-                    SNK_REQUIRE(snakehead::not_none_or(words_1,
-                            "'NoneType' object is not subscriptable"), 144);  SNK_KEEP(words_1);
-                    snakehead::str item_2{};
-                    SNK_REQUIRE(snakehead::not_none(words_1).item(0, item_2), 144);
-                            SNK_DROP(words_1);
-                    snakehead::print(item_2);  SNK_CHECK(144);
+                    Optional<list<str>> words_1 = maybe_none::words(x);
+                            SNK_KEEP(words_1); SNK_CHECK(144);
+                    SNK_REQUIRE(py::not_none_or(words_1, "'NoneType' object is not subscriptable"),
+                            144);  SNK_KEEP(words_1);
+                    str item_2{};
+                    SNK_REQUIRE(py::not_none(words_1).item(0, item_2), 144);  SNK_DROP(words_1);
+                    py::print(item_2);  SNK_CHECK(144);
                 } else if (k == 19) {
                     // L146: print(sorted(words(x), reverse=True))
-                    snakehead::Optional<snakehead::list<snakehead::str>> words_2 =
-                            ::snk::maybe_none::words(x);  SNK_KEEP(words_2); SNK_CHECK(146);
-                    SNK_REQUIRE(snakehead::not_none_or(words_2,
-                            "'NoneType' object is not iterable"), 146);  SNK_KEEP(words_2);
-                    snakehead::print(snakehead::sorted(snakehead::not_none(words_2), true));
+                    Optional<list<str>> words_2 = maybe_none::words(x);
+                            SNK_KEEP(words_2); SNK_CHECK(146);
+                    SNK_REQUIRE(py::not_none_or(words_2, "'NoneType' object is not iterable"), 146);
+                            SNK_KEEP(words_2);
+                    py::print(py::sorted(py::not_none(words_2), true));
                             SNK_DROP(words_2); SNK_CHECK(146);
                 } else if (k == 20) {
                     // L148: print("t" in t)
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "argument of type 'NoneType' is not a container or iterable"), 148);
                             SNK_KEEP(t);
-                    snakehead::print(snakehead::not_none(t).contains("t"));
+                    py::print(py::not_none(t).contains("t"));
                 } else if (k == 21) {
                     // L150: print(t in "a text1 b")
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "'in <string>' requires string as left operand, not NoneType"), 150);
                             SNK_KEEP(t);
-                    snakehead::print(snakehead::text_has("a text1 b", snakehead::not_none(t)));
+                    py::print(py::text_has("a text1 b", py::not_none(t)));
                 } else if (k == 22) {
                     // L152: print(abs(n), chr(97 + n))
-                    SNK_REQUIRE(snakehead::not_none_or(n, "bad operand type for abs(): 'NoneType'"),
-                            152);  SNK_KEEP(n);
-                    snakehead::Int snk_u = snakehead::abs_int(snakehead::not_none(n));
-                            SNK_KEEP(snk_u);
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n, "bad operand type for abs(): 'NoneType'"), 152);
+                            SNK_KEEP(n);
+                    Int snk_u = py::abs_int(py::not_none(n));  SNK_KEEP(snk_u);
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for +: 'int' and 'NoneType'"), 152);
                             SNK_KEEP(n);
-                    snakehead::str tmp_3 = snakehead::chr(97 + snakehead::not_none(n));
-                            SNK_CHECK(152);
-                    snakehead::print(snk_u, tmp_3);  SNK_KEEP(snk_u); SNK_CHECK(152);
+                    str tmp_3 = py::chr(97 + py::not_none(n));  SNK_CHECK(152);
+                    py::print(snk_u, tmp_3);  SNK_KEEP(snk_u); SNK_CHECK(152);
                 } else if (k == 23) {
                     // L154: print(ord(t[0]))
-                    SNK_REQUIRE(snakehead::not_none_or(t, "'NoneType' object is not subscriptable"),
-                            154);  SNK_KEEP(t);
-                    snakehead::str item_3{};
-                    SNK_REQUIRE(snakehead::not_none(t).item(0, item_3), 154);
-                    snakehead::Int tmp_4 = snakehead::ord(item_3);  SNK_CHECK(154);
-                    snakehead::print(tmp_4);
+                    SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not subscriptable"), 154);
+                            SNK_KEEP(t);
+                    str item_3{};
+                    SNK_REQUIRE(py::not_none(t).item(0, item_3), 154);
+                    Int tmp_4 = py::ord(item_3);  SNK_CHECK(154);
+                    py::print(tmp_4);
                 } else if (k == 24) {
                     // L156: print(t * 2)
-                    SNK_REQUIRE(snakehead::not_none_or(t,
+                    SNK_REQUIRE(py::not_none_or(t,
                             "unsupported operand type(s) for *: 'NoneType' and 'int'"), 156);
                             SNK_KEEP(t);
-                    snakehead::str value_4 = snakehead::not_none(t) * 2;  SNK_CHECK(156);
-                    snakehead::print(value_4);  SNK_CHECK(156);
+                    str value_4 = py::not_none(t) * 2;  SNK_CHECK(156);
+                    py::print(value_4);  SNK_CHECK(156);
                 } else if (k == 25) {
                     // L158: print("ab" * n)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "can't multiply sequence by non-int of type 'NoneType'"), 158);
                             SNK_KEEP(n);
-                    snakehead::str value_5 = snakehead::str("ab") * snakehead::not_none(n);
-                            SNK_CHECK(158);
-                    snakehead::print(value_5);  SNK_CHECK(158);
+                    str value_5 = str("ab") * py::not_none(n);  SNK_CHECK(158);
+                    py::print(value_5);  SNK_CHECK(158);
                 } else if (k == 26) {
                     // L160: print(hex(n))
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 160);
                             SNK_KEEP(n);
-                    snakehead::print(snakehead::format(
-                            snakehead::format_int(snakehead::not_none(n), "#x")));  SNK_CHECK(160);
+                    py::print(py::format(py::format_int(py::not_none(n), "#x")));  SNK_CHECK(160);
                 } else if (k == 27) {
                     // L162: print(round(n))
-                    SNK_REQUIRE(snakehead::not_none_or(n,
-                            "type NoneType doesn't define __round__ method"), 162);  SNK_KEEP(n);
-                    snakehead::print(snakehead::not_none(n));  SNK_CHECK(162);
+                    SNK_REQUIRE(py::not_none_or(n, "type NoneType doesn't define __round__ method"),
+                            162);  SNK_KEEP(n);
+                    py::print(py::not_none(n));  SNK_CHECK(162);
                 } else if (k == 28) {
                     // L164: print("%s %s" % (t, n))
-                    snakehead::str tmp_5 = snakehead::str(::snk::maybe_none::union_text_(t));
-                            SNK_KEEP(tmp_5);
-                    snakehead::str tmp_6 = snakehead::str(::snk::maybe_none::union_text_(n));
-                            SNK_KEEP(tmp_6); SNK_CHECK(164);
-                    snakehead::print(snakehead::format(tmp_5, " ", tmp_6));
+                    str tmp_5 = str(maybe_none::union_text_(t));  SNK_KEEP(tmp_5);
+                    str tmp_6 = str(maybe_none::union_text_(n));  SNK_KEEP(tmp_6); SNK_CHECK(164);
+                    py::print(py::format(tmp_5, " ", tmp_6));
                             SNK_KEEP(tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK(164);
                 } else if (k == 29) {
                     // L166: print([1, 2, 3][n])
-                    snakehead::list<snakehead::Int> tmp_7 =
-                            snakehead::list<snakehead::Int>{1, 2, 3};  SNK_KEEP(tmp_7);
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    list<Int> tmp_7 = list<Int>{1, 2, 3};  SNK_KEEP(tmp_7);
+                    SNK_REQUIRE(py::not_none_or(n,
                             "list indices must be integers or slices, not NoneType"), 166);
                             SNK_KEEP(n);
-                    snakehead::Int item_4{};
-                    SNK_REQUIRE(tmp_7.item(snakehead::not_none(n), item_4), 166);  SNK_DROP(tmp_7);
-                    snakehead::print(item_4);  SNK_CHECK(166);
+                    Int item_4{};
+                    SNK_REQUIRE(tmp_7.item(py::not_none(n), item_4), 166);  SNK_DROP(tmp_7);
+                    py::print(item_4);  SNK_CHECK(166);
                 } else if (k == 30) {
                     // L168: print(sum(range(n)))
-                    snakehead::Int snk_h_sum_of_comp_168_26 = 0;
-                            SNK_KEEP(snk_h_sum_of_comp_168_26);
+                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
                     // L168: range(n)))
-                    snakehead::Int snk_h_elt_168_26_from_1 = snakehead::Int(0);
-                            SNK_KEEP(snk_h_elt_168_26_from_1);
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
+                    SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 168);
                             SNK_KEEP(n);
-                    snakehead::Int snk_h_elt_168_26_to_1 = snakehead::not_none(n);
-                            SNK_KEEP(snk_h_elt_168_26_to_1);
-                    std::int64_t snk_h_elt_168_26_a_1 = 0;
-                    std::int64_t snk_h_elt_168_26_b_1 = 0;
-                    bool snk_h_elt_168_26_cut_1 = false;
-                    snakehead::range_bounds(snk_h_elt_168_26_from_1, snk_h_elt_168_26_to_1, 1,
-                            snk_h_elt_168_26_a_1, snk_h_elt_168_26_b_1, nullptr,
-                            &snk_h_elt_168_26_cut_1);
-                            SNK_KEEP(snk_h_elt_168_26_from_1, snk_h_elt_168_26_to_1);
-                    if (snk_h_elt_168_26_cut_1) {
-                        snakehead::RangeLoop<true> snk_h_elt_168_26_range_1 =
-                                snakehead::RangeLoop<true>(snk_h_elt_168_26_from_1,
-                                snk_h_elt_168_26_to_1, 1);
-                                SNK_KEEP(snk_h_elt_168_26_range_1, snk_h_elt_168_26_from_1);
-                                SNK_KEEP(snk_h_elt_168_26_to_1);
-                        snakehead::Int snk_h_elt_168_26_big_1;  SNK_KEEP(snk_h_elt_168_26_big_1);
-                        for (; snk_h_elt_168_26_range_1.next(snk_h_elt_168_26_big_1); ) {
-                                    SNK_KEEP(snk_h_elt_168_26_big_1);
-                                    SNK_KEEP_MOVED(snk_h_elt_168_26_range_1); SNK_GC_POLL(168);
-                            snk_h_sum_of_comp_168_26 += snk_h_elt_168_26_big_1;
-                                    SNK_KEEP(snk_h_sum_of_comp_168_26);
+                    Int elt_to_1 = py::not_none(n);  SNK_KEEP(elt_to_1);
+                    std::int64_t elt_a_1 = 0;
+                    std::int64_t elt_b_1 = 0;
+                    bool elt_cut_1 = false;
+                    py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr,
+                            &elt_cut_1);  SNK_KEEP(elt_from_1, elt_to_1);
+                    if (elt_cut_1) {
+                        py::RangeLoop<true> elt_range_1 =
+                                py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                                SNK_KEEP(elt_range_1, elt_from_1, elt_to_1);
+                        Int elt_big_1;  SNK_KEEP(elt_big_1);
+                        for (; elt_range_1.next(elt_big_1); ) {
+                                    SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1);
+                                    SNK_GC_POLL(168);
+                            sum_of_comp += elt_big_1;  SNK_KEEP(sum_of_comp);
                         }
                     } else {
-                        for (std::int64_t snk_h_elt_168_26 = snk_h_elt_168_26_a_1;
-                                snk_h_elt_168_26 < snk_h_elt_168_26_b_1; ) {  SNK_GC_POLL(168);
-                            const std::int64_t snk_h_elt_168_26_end_1 =
-                                    snakehead::range_block_end(snk_h_elt_168_26,
-                                    snk_h_elt_168_26_b_1, 1);
-                            for (; snk_h_elt_168_26 < snk_h_elt_168_26_end_1; snk_h_elt_168_26++) {
-                                snk_h_sum_of_comp_168_26 += snk_h_elt_168_26;
-                                        SNK_KEEP(snk_h_sum_of_comp_168_26);
-                                        SNK_GC_BIG(snk_h_sum_of_comp_168_26);
-                                        SNK_KEEP(snk_h_sum_of_comp_168_26);
+                        for (std::int64_t elt = elt_a_1; elt < elt_b_1; ) {  SNK_GC_POLL(168);
+                            const std::int64_t elt_end_1 = py::range_block_end(elt, elt_b_1, 1);
+                            for (; elt < elt_end_1; elt++) {
+                                sum_of_comp += elt;
+                                        SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+                                        SNK_KEEP(sum_of_comp);
                             }
                         }
                     }
-                    snakehead::print(snk_h_sum_of_comp_168_26);
-                            SNK_KEEP(snk_h_sum_of_comp_168_26); SNK_CHECK(168);
+                    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK(168);
                 } else if (k == 31) {
                     // L170: print(1 << n, n & 1, n // 1)
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for <<: 'int' and 'NoneType'"), 170);
                             SNK_KEEP(n);
-                    snakehead::Int lshift_1{};
-                    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::not_none(n),
-                            lshift_1), 170);  SNK_KEEP(lshift_1);
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    Int lshift_1{};
+                    SNK_REQUIRE(py::lshift(Int(1), py::not_none(n), lshift_1), 170);
+                            SNK_KEEP(lshift_1);
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for &: 'NoneType' and 'int'"), 170);
                             SNK_KEEP(n);
                     std::int64_t snk_u_1 = static_cast<std::int64_t>(
-                            snakehead::not_none(n).low_bits() & 1ULL);
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                            py::not_none(n).low_bits() & 1ULL);
+                    SNK_REQUIRE(py::not_none_or(n,
                             "unsupported operand type(s) for //: 'NoneType' and 'int'"), 170);
                             SNK_KEEP(n);
-                    snakehead::print(lshift_1, snk_u_1,
-                            snakehead::floordiv(snakehead::not_none(n), snakehead::Int(1)));
+                    py::print(lshift_1, snk_u_1, py::floordiv(py::not_none(n), Int(1)));
                             SNK_KEEP(lshift_1); SNK_CHECK(170);
                 } else if (k == 32) {
                     // L172: print(max(n, 3))
-                    SNK_REQUIRE(snakehead::not_none_or(n,
+                    SNK_REQUIRE(py::not_none_or(n,
                             "'>' not supported between instances of 'int' and 'NoneType'"), 172);
                             SNK_KEEP(n);
-                    snakehead::print(snakehead::max_of<snakehead::Int>(snakehead::not_none(n), 3));
-                            SNK_CHECK(172);
+                    py::print(py::max_of<Int>(py::not_none(n), 3));  SNK_CHECK(172);
                 } else if (k == 33) {
                     // L174: print("-".join(words(x)))
-                    snakehead::Optional<snakehead::list<snakehead::str>> words_3 =
-                            ::snk::maybe_none::words(x);  SNK_KEEP(words_3); SNK_CHECK(174);
-                    SNK_REQUIRE(snakehead::not_none_or(words_3, "can only join an iterable"), 174);
+                    Optional<list<str>> words_3 = maybe_none::words(x);
+                            SNK_KEEP(words_3); SNK_CHECK(174);
+                    SNK_REQUIRE(py::not_none_or(words_3, "can only join an iterable"), 174);
                             SNK_KEEP(words_3);
-                    snakehead::print(snakehead::str("-").join(snakehead::not_none(words_3)));
+                    py::print(str("-").join(py::not_none(words_3)));
                             SNK_DROP(words_3); SNK_CHECK(174);
                 } else if (k == 34) {
                     // L176: print({"text1": 5}[t])
-                    snakehead::dict<snakehead::str, snakehead::Int> tmp_8 =
-                            snakehead::dict<snakehead::str, snakehead::Int>{{"text1", 5}};
-                            SNK_KEEP(tmp_8);
-                    SNK_REQUIRE(snakehead::not_none_key(t), 176);  SNK_KEEP(t);
-                    snakehead::Int item_5{};
-                    SNK_REQUIRE(tmp_8.item(snakehead::not_none(t), item_5), 176);  SNK_DROP(tmp_8);
-                    snakehead::print(item_5);  SNK_CHECK(176);
+                    dict<str, Int> tmp_8 = dict<str, Int>{{"text1", 5}};  SNK_KEEP(tmp_8);
+                    SNK_REQUIRE(py::not_none_key(t), 176);  SNK_KEEP(t);
+                    Int item_5{};
+                    SNK_REQUIRE(tmp_8.item(py::not_none(t), item_5), 176);  SNK_DROP(tmp_8);
+                    py::print(item_5);  SNK_CHECK(176);
                 }
-            } SNK_EXCEPT_OF(snakehead::Exception,
-                    (snakehead::TypeError, snakehead::AttributeError, snakehead::KeyError), e) {
+            } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError, KeyError), e) {
                 // L178: print(k, type(e).__name__, e)
-                snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u_2);
-                snakehead::str tmp_9 = snakehead::exception_str(e);  SNK_CHECK(178);
-                snakehead::print(k, snk_u_2, tmp_9);
-                        SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK(178);
+                str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2);
+                str tmp_9 = py::exception_str(e);  SNK_CHECK(178);
+                py::print(k, snk_u_2, tmp_9);  SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK(178);
             } SNK_END_TRY
         }
     }
@@ -692,41 +618,36 @@ void errors(snakehead::Int x)
 
 // L181: def passed(x: int) -> None:
 // Snakehead's own text: CPython finds the None later, or never.
-void passed(snakehead::Int x)
+void passed(Int x)
 {
     SNK_DEF("passed", 181, void);
-    SNK_ROOTS(x, (snakehead::Optional<snakehead::str>) text_1,
-            (snakehead::Optional<snakehead::str>) text_2, (snakehead::str) s,
-            (snakehead::str) pick_1);
+    SNK_ROOTS(x, (Optional<str>) text_1, (Optional<str>) text_2, (str) s, (str) pick_1);
 
     SNK_TRY {
         // L184: print(length(text(x)))
-        snakehead::Optional<snakehead::str> text_1 = ::snk::maybe_none::text(x);
-                SNK_KEEP(text_1); SNK_CHECK(184);
-        SNK_REQUIRE(snakehead::not_none_or(text_1, "expected str, got NoneType"), 184);
+        Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK(184);
+        SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 184);
                 SNK_KEEP(text_1); SNK_GC(); SNK_GC();
-        snakehead::print(::snk::maybe_none::length(snakehead::not_none(text_1)));
-                SNK_DROP(text_1); SNK_CHECK_GC(184);
-    } SNK_EXCEPT(snakehead::TypeError) {
-        snakehead::print("TypeError");  SNK_GC();
+        py::print(maybe_none::length(py::not_none(text_1)));  SNK_DROP(text_1); SNK_CHECK_GC(184);
+    } SNK_EXCEPT(TypeError) {
+        py::print("TypeError");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L188: s: str = text(x)
-        snakehead::Optional<snakehead::str> text_2 = ::snk::maybe_none::text(x);
-                SNK_KEEP(text_2); SNK_CHECK(188);
-        SNK_REQUIRE(snakehead::not_none_or(text_2, "expected str, got NoneType"), 188);
+        Optional<str> text_2 = maybe_none::text(x);  SNK_KEEP(text_2); SNK_CHECK(188);
+        SNK_REQUIRE(py::not_none_or(text_2, "expected str, got NoneType"), 188);
                 SNK_KEEP(text_2); SNK_GC(); SNK_GC();
-        snakehead::str s = snakehead::not_none(text_2);  SNK_KEEP(s); SNK_DROP(text_2);
-        snakehead::print(s.upper());  SNK_DROP(s); SNK_CHECK_GC(189);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::TypeError, snakehead::AttributeError)) {
-        snakehead::print("raised");  SNK_GC();
+        str s = py::not_none(text_2);  SNK_KEEP(s); SNK_DROP(text_2);
+        py::print(s.upper());  SNK_DROP(s); SNK_CHECK_GC(189);
+    } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError)) {
+        py::print("raised");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L193: print(pick(x).upper())
-        snakehead::str pick_1 = ::snk::maybe_none::pick(x);  SNK_KEEP(pick_1); SNK_CHECK_GC(193);
-        snakehead::print(pick_1.upper());  SNK_DROP(pick_1); SNK_CHECK_GC(193);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::TypeError, snakehead::AttributeError)) {
-        snakehead::print("raised");  SNK_GC();
+        str pick_1 = maybe_none::pick(x);  SNK_KEEP(pick_1); SNK_CHECK_GC(193);
+        py::print(pick_1.upper());  SNK_DROP(pick_1); SNK_CHECK_GC(193);
+    } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError)) {
+        py::print("raised");  SNK_GC();
     } SNK_END_TRY
 }
 
@@ -734,116 +655,97 @@ void passed(snakehead::Int x)
 void main()
 {
     SNK_DEF("main", 198, void);
-    SNK_ROOTS((snakehead::list<snakehead::Optional<snakehead::str>>) snk_h_comp_207_9,
-            (snakehead::list<snakehead::Optional<snakehead::str>>) xs,
-            (snakehead::list<snakehead::str>) snk_h_comp_208_14,
-            (snakehead::Optional<snakehead::str>) snk_h_v_x_208_14,
-            (snakehead::list<snakehead::Optional<snakehead::str>>) snk_h_comp_209_15,
-            (snakehead::Optional<snakehead::str>) snk_h_elt_209_15,
-            (::snk::maybe_none::names*) names_1,
-            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) d,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Optional<snakehead::str>) item_1,
-            (snakehead::Optional<snakehead::str>) text_3);
+    SNK_ROOTS((list<Optional<str>>) comp, (list<Optional<str>>) xs, (list<str>) comp_2,
+            (Optional<str>) x, (list<Optional<str>>) comp_3, (Optional<str>) elt,
+            (maybe_none::names*) names_1, (dict<str, Optional<str>>) d,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Optional<str>) item_1,
+            (Optional<str>) text_3);
 
-    ::snk::maybe_none::uses(1);  SNK_CHECK_GC(199);
-    ::snk::maybe_none::uses(-1);  SNK_CHECK(200);
-    ::snk::maybe_none::errors(1);  SNK_CHECK(201);
-    ::snk::maybe_none::errors(-1);  SNK_CHECK(202);
-    ::snk::maybe_none::generic(1);  SNK_CHECK(203);
-    ::snk::maybe_none::passed(1);  SNK_CHECK(204);
-    ::snk::maybe_none::generic(-1);  SNK_CHECK(205);
-    ::snk::maybe_none::passed(-1);  SNK_CHECK(206);
-    snakehead::list<snakehead::Optional<snakehead::str>> snk_h_comp_207_9;
-            SNK_KEEP(snk_h_comp_207_9);
-    for (std::int64_t snk_h_v_i_207_9 = -1; snk_h_v_i_207_9 < 2; ) {  SNK_GC_POLL(207);
-        const std::int64_t snk_h_v_i_207_9_end_1 =
-                snakehead::range_block_end(snk_h_v_i_207_9, 2, 1);
-        for (; snk_h_v_i_207_9 < snk_h_v_i_207_9_end_1; snk_h_v_i_207_9++) {  SNK_GC();
+    maybe_none::uses(1);  SNK_CHECK_GC(199);
+    maybe_none::uses(-1);  SNK_CHECK(200);
+    maybe_none::errors(1);  SNK_CHECK(201);
+    maybe_none::errors(-1);  SNK_CHECK(202);
+    maybe_none::generic(1);  SNK_CHECK(203);
+    maybe_none::passed(1);  SNK_CHECK(204);
+    maybe_none::generic(-1);  SNK_CHECK(205);
+    maybe_none::passed(-1);  SNK_CHECK(206);
+    list<Optional<str>> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = -1; i < 2; ) {  SNK_GC_POLL(207);
+        const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L207: [text(i) for i in range(-1, 2)]
-            snakehead::Optional<snakehead::str> text_1 =
-                    ::snk::maybe_none::text(snakehead::small(snk_h_v_i_207_9));  SNK_CHECK(207);
-            snk_h_comp_207_9.append(text_1);
+            Optional<str> text_1 = maybe_none::text(py::small(i));  SNK_CHECK(207);
+            comp.append(text_1);
         }
     }
-    snakehead::list<snakehead::Optional<snakehead::str>> xs = snk_h_comp_207_9;
-            SNK_KEEP(xs); SNK_DROP(snk_h_comp_207_9);
+    list<Optional<str>> xs = comp;  SNK_KEEP(xs); SNK_DROP(comp);
     // L208: print(xs, [x for x in xs if x is not None])
-    snakehead::list<snakehead::str> snk_h_comp_208_14;  SNK_KEEP(snk_h_comp_208_14);
-    for (snakehead::Optional<snakehead::str> snk_h_v_x_208_14 : xs) {
-                SNK_KEEP(snk_h_v_x_208_14); SNK_POLL(208);
-        if (snk_h_v_x_208_14 != snakehead::none) {  SNK_GC();
-            snk_h_comp_208_14.append(*snk_h_v_x_208_14);  SNK_KEEP(snk_h_v_x_208_14);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_POLL(208);
+        if (x != none) {  SNK_GC();
+            comp_2.append(*x);  SNK_KEEP(x);
         }
     }
-    snakehead::print(xs, snk_h_comp_208_14);
-            SNK_KEEP(snk_h_comp_208_14, xs); SNK_DROP(snk_h_comp_208_14, xs); SNK_CHECK_GC(208);
+    py::print(xs, comp_2);  SNK_KEEP(comp_2, xs); SNK_DROP(comp_2, xs); SNK_CHECK_GC(208);
     // L209: print(list(names(3)))
-    snakehead::list<snakehead::Optional<snakehead::str>> snk_h_comp_209_15;
-            SNK_KEEP(snk_h_comp_209_15);
-    snakehead::Optional<snakehead::str> snk_h_elt_209_15;  SNK_KEEP(snk_h_elt_209_15);
-    ::snk::maybe_none::names* names_1 = snakehead::make<::snk::maybe_none::names>(3);
-            SNK_KEEP(names_1);
-    while (names_1->snk_h_next(snk_h_elt_209_15)) {  SNK_KEEP(snk_h_elt_209_15); SNK_GC_POLL(209);
-        snk_h_comp_209_15.append(snk_h_elt_209_15);
+    list<Optional<str>> comp_3;  SNK_KEEP(comp_3);
+    Optional<str> elt;  SNK_KEEP(elt);
+    maybe_none::names* names_1 = py::make<maybe_none::names>(3);  SNK_KEEP(names_1);
+    while (names_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(209);
+        comp_3.append(elt);
     }
-            SNK_KEEP(snk_h_elt_209_15); SNK_DROP(names_1, snk_h_elt_209_15); SNK_CHECK(209);
-    snakehead::print(snk_h_comp_209_15);
-            SNK_KEEP(snk_h_comp_209_15); SNK_DROP(snk_h_comp_209_15); SNK_CHECK_GC(209);
+            SNK_KEEP(elt); SNK_DROP(names_1, elt); SNK_CHECK(209);
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(209);
     // L210: d: dict[str, str | Any] = {"a": text(1), "b": None}
-    snakehead::Optional<snakehead::str> text_2 = ::snk::maybe_none::text(1);  SNK_CHECK(210);
-    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> d =
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>{{"a", text_2},
-            {"b", snakehead::Optional<snakehead::str>{snakehead::nothing}}};  SNK_KEEP(d);
+    Optional<str> text_2 = maybe_none::text(1);  SNK_CHECK(210);
+    dict<str, Optional<str>> d = dict<str, Optional<str>>{{"a", text_2},
+            {"b", Optional<str>{py::nothing}}};  SNK_KEEP(d);
     {
-        auto&& snk_held_3 = d.items();  SNK_KEEP(snk_held_3); SNK_GC();
-        for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2); SNK_GC();
-            auto& [k, v] = snk_held_2;  SNK_POLL(211);
-            snakehead::print(k, ::snk::maybe_none::union_text_(v));  SNK_CHECK(212);
+        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(211);
+            py::print(k, maybe_none::union_text_(v));  SNK_CHECK(212);
         }
     }
     // L213: print(d["a"].upper(), d.get("b"))
-    snakehead::Optional<snakehead::str> item_1{};
+    Optional<str> item_1{};
     SNK_REQUIRE(d.item("a", item_1), 213);  SNK_KEEP(item_1);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(item_1, "upper"), 213);
-    snakehead::print(snakehead::not_none(item_1).upper(),
-            ::snk::maybe_none::union_text_(
-            d.get("b", snakehead::Optional<snakehead::str>{snakehead::nothing})));
+    SNK_REQUIRE(py::not_none_attr_ok(item_1, "upper"), 213);
+    py::print(py::not_none(item_1).upper(),
+            maybe_none::union_text_(d.get("b", Optional<str>{py::nothing})));
             SNK_DROP(item_1); SNK_CHECK_GC(213);
     // L214: ys: list[str | None] = [text(0), text(-1)]
-    snakehead::Optional<snakehead::str> text_3 = ::snk::maybe_none::text(0);
-            SNK_KEEP(text_3); SNK_CHECK(214);
-    snakehead::Optional<snakehead::str> text_4 = ::snk::maybe_none::text(-1);  SNK_CHECK(214);
-    snakehead::list<snakehead::Optional<snakehead::str>> ys{text_3, text_4};  SNK_DROP(text_3);
-    snakehead::print(ys);  SNK_CHECK_GC(215);
+    Optional<str> text_3 = maybe_none::text(0);  SNK_KEEP(text_3); SNK_CHECK(214);
+    Optional<str> text_4 = maybe_none::text(-1);  SNK_CHECK(214);
+    list<Optional<str>> ys{text_3, text_4};  SNK_DROP(text_3);
+    py::print(ys);  SNK_CHECK_GC(215);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
+    py::trace(t, this->value);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
-void names::trace_fields(snakehead::Tracer& t) const
+void names::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Optional<snakehead::str>, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
-    snakehead::trace(t, this->text_1);
+    Generator<Optional<str>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->k);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
+    py::trace(t, this->text_1);
 }
 
 SNK_GENERATOR_TABLES(names, "names");

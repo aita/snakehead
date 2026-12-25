@@ -32,64 +32,69 @@ export module super_init_skipped_pattern;
 
 import snakehead;
 
+namespace snk::super_init_skipped_pattern {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::str;
+
+}  // namespace snk::super_init_skipped_pattern
+
 export namespace snk::super_init_skipped_pattern {
 
-inline constexpr const char* snk_file_ = "super_init_skipped_pattern.py";
-
 // L21: class Say:
-struct Say : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Say : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L22: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class Quiet(Say):
 struct Quiet : Say {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
     // L27: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L70: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L71: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L75: class Child(Base):
 struct Child : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int extra{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int extra{};
 
     // L76: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L82: class Shown:
-struct Shown : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shown : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ready{};
 
     // L83: def __init__(self) -> None:
@@ -98,14 +103,14 @@ struct Shown : snakehead::Object {
     // L87: def show(self) -> None:
     virtual void show();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L91: class Later(Shown):
 struct Later : Shown {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int late{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int late{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L92: def __init__(self) -> None:
@@ -114,20 +119,20 @@ struct Later : Shown {
     // L96: def show(self) -> None:
     SNK_SMALL void show() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def first(v: Say | int) -> str:
-SNK_SMALL snakehead::str first(std::variant<Say*, snakehead::Int> v);
+SNK_SMALL str first(std::variant<Say*, Int> v);
 
 // L43: def last(v: Say | None) -> str:
-SNK_SMALL snakehead::str last(Say* v);
+SNK_SMALL str last(Say* v);
 
 // L52: def again(v: Say) -> str:
-SNK_SMALL snakehead::str again(Say* v);
+SNK_SMALL str again(Say* v);
 
 // L62: def of_any(v: Any) -> str:
-SNK_SMALL snakehead::str of_any(snakehead::Any v);
+SNK_SMALL str of_any(Any v);
 
 // L106: def main() -> None:
 void main();

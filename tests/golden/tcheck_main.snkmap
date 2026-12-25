@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file tcheck_shapes.cppm tcheck_shapes.py
-21 5 class Shape:
+26 5 class Shape:
 file tcheck_shapes.impl.cpp tcheck_shapes.py
-19 6 def __init__(self, sides: int) -> None:
-21 7 self.sides = sides
-25 9 def label(self) -> str:
-30 10 return str(self.sides) + " sides"
-f 26 33 9 label
-36 2 print("shapes top")
-f 37 41 1 <module>
+21 6 def __init__(self, sides: int) -> None:
+23 7 self.sides = sides
+27 9 def label(self) -> str:
+32 10 return str(self.sides) + " sides"
+f 28 34 9 label
+37 2 print("shapes top")
+f 38 42 1 <module>
 file tcheck_b.impl.cpp tcheck_b.py
-20 9 def __init__(self, n: int) -> None:
-24 10 super().__init__(n)
-25 11 self.n = n
-f 21 26 9 __init__
-29 13 def text(self) -> str:
-35 14 return tcheck_a.describe(self) + " " + str(self.n)
-f 30 40 13 text
+22 9 def __init__(self, n: int) -> None:
+26 10 super().__init__(n)
+27 11 self.n = n
+f 23 28 9 __init__
+31 13 def text(self) -> str:
+36 14 return tcheck_a.describe(self) + " " + str(self.n)
+f 32 40 13 text
 43 2 import tcheck_a
 48 3 from tcheck_shapes import Shape
 50 5 print("b top")
 f 44 51 1 <module>
 55 2 import tcheck_a
 file tcheck_a.impl.cpp tcheck_a.py
-22 13 def describe(s: Shape) -> str:
-27 14 return "a " + s.label()
-f 23 29 13 describe
-32 17 def named(x: B) -> str:
-37 18 return "named " + x.text()
-f 33 39 17 named
-42 10 print("a top", TYPE_CHECKING)
-f 43 47 1 <module>
+24 13 def describe(s: Shape) -> str:
+29 14 return "a " + s.label()
+f 25 31 13 describe
+34 17 def named(x: B) -> str:
+39 18 return "named " + x.text()
+f 35 41 17 named
+44 10 print("a top", TYPE_CHECKING)
+f 45 49 1 <module>
 file tcheck_main.cppm tcheck_main.py
 0 17 main()
 file tcheck_main.impl.cpp tcheck_main.py
 0 17 main()
-23 10 def main() -> None:
-35 11 print(tcheck_a.describe(Shape(3)))
-39 12 print(tcheck_b.B(7).text())
-43 13 print(tcheck_a.named(tcheck_b.B(5)))
-f 24 46 10 main
-49 3 import tcheck_a
-54 4 import tcheck_b
-55 5 from tcheck_shapes import Shape
-57 7 print("main top")
-f 50 58 1 <module>
-62 3 import tcheck_a
-76 10 def main() -> None:
-81 17 main()
+27 10 def main() -> None:
+38 11 print(tcheck_a.describe(Shape(3)))
+42 12 print(tcheck_b.B(7).text())
+46 13 print(tcheck_a.named(tcheck_b.B(5)))
+f 28 49 10 main
+52 3 import tcheck_a
+57 4 import tcheck_b
+58 5 from tcheck_shapes import Shape
+60 7 print("main top")
+f 53 61 1 <module>
+65 3 import tcheck_a
+79 10 def main() -> None:
+84 17 main()
 file tcheck_b.cycle_.cppm tcheck_b.py
-27 8 class B(Shape):
+32 8 class B(Shape):
 file tcheck_b.cycle_.cppm tcheck_a.py

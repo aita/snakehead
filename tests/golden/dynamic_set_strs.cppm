@@ -15,19 +15,23 @@ export module dynamic_set_strs;
 
 import snakehead;
 
+namespace snk::dynamic_set_strs {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
+
+}  // namespace snk::dynamic_set_strs
+
 export namespace snk::dynamic_set_strs {
 
-inline constexpr const char* snk_file_ = "dynamic_set_strs.py";
-
-inline snakehead::list<snakehead::Any> xs = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::Int> d =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline list<Any> xs = list<Any>::of_object(nullptr);
+inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, xs);
+    py::trace(tracer, d);
 }
 
 // dynamic_set_strs.py's top, which the initialisation runs.

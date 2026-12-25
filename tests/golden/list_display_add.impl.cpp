@@ -19,34 +19,36 @@ import snakehead;
 
 namespace snk::list_display_add {
 
+constexpr const char* snk_file_ = "list_display_add.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format("A(x=", x, ")");
+    return py::format("A(x=", x, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool A::eq_(const A& snk_h_other) const
+bool A::eq_(const A& other) const
 {
-    return x == snk_h_other.x;
+    return x == other.x;
 }
 
 // (the __init__ @dataclass generates)
-void B::init_(snakehead::str y)
+void B::init_(str y)
 {
-    this->y = snakehead::stored<snakehead::str>(this, y);
+    this->y = py::stored<str>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str B::repr_() const
+str B::repr_() const
 {
-    return snakehead::format("B(y=", snakehead::repr(y), ")");
+    return py::format("B(y=", py::repr(y), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool B::eq_(const B* snk_h_other) const
+bool B::eq_(const B* other) const
 {
-    return this == snk_h_other || y == snk_h_other->y;
+    return this == other || y == other->y;
 }
 
 // L36: def __init__(self) -> None:
@@ -54,30 +56,26 @@ SNK_SMALL void H::init_()
 {
     SNK_DEF("__init__", 36, void);  SNK_ROOTS(this);
 
-    xs = snakehead::stored<snakehead::list<std::variant<A, B*>>>(this,
-            snakehead::list<std::variant<A, B*>>());  SNK_GC();
+    this->xs = py::stored<list<std::variant<A, B*>>>(this, list<std::variant<A, B*>>());  SNK_GC();
 }
 
 // L17: def f(xs: list[A | B]) -> list[A | B]:
-SNK_SMALL snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A, B*>> xs)
+SNK_SMALL list<std::variant<A, B*>> f(list<std::variant<A, B*>> xs)
 {
-    SNK_DEF("f", 17, snakehead::list<std::variant<A, B*>>);
+    SNK_DEF("f", 17, list<std::variant<A, B*>>);
 
-    return xs + snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<0>, A{1}}};
+    return xs + list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}}};
 }
 
 // L21: def g(xs: list[A | B]) -> list[A | B]:
-SNK_SMALL snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A, B*>> xs)
+SNK_SMALL list<std::variant<A, B*>> g(list<std::variant<A, B*>> xs)
 {
-    SNK_DEF("g", 21, snakehead::list<std::variant<A, B*>>);  SNK_ROOTS(xs);
+    SNK_DEF("g", 21, list<std::variant<A, B*>>);  SNK_ROOTS(xs);
 
-    return snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "0")}} + xs +
-            snakehead::list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "2")}};
+    return list<std::variant<A, B*>>{
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "0")}} + xs +
+            list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "2")}};
 }
 
 // list_display_add.py's top, which the initialisation runs.
@@ -85,124 +83,92 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(
-            snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<0>, A{0}}});
-            SNK_ROOTS((snakehead::list<std::variant<A, B*>>) f_1,
-                    (snakehead::list<snakehead::Int>) snk_u,
-                    (snakehead::list<snakehead::Optional<snakehead::Int>>) snk_u_1,
-                    (snakehead::list<std::variant<A, B*>>) g_2, (H*) h_1,
-                    (snakehead::list<std::variant<A, B*>>) old_1);
+    list_display_add::xs = py::stored_global<list<std::variant<A, B*>>>(
+            list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{0}}});
+            SNK_ROOTS((list<std::variant<A, B*>>) f_1, (list<Int>) snk_u,
+                    (list<Optional<Int>>) snk_u_1, (list<std::variant<A, B*>>) g_2, (H*) h_1,
+                    (list<std::variant<A, B*>>) old_1);
     // L26: print(f(xs), g(xs))
-    snakehead::list<std::variant<A, B*>> f_1 =
-            ::snk::list_display_add::f(::snk::list_display_add::xs);
+    list<std::variant<A, B*>> f_1 = list_display_add::f(list_display_add::xs);
             SNK_KEEP(f_1); SNK_CHECK_GC(26);
-    snakehead::list<std::variant<A, B*>> g_1 =
-            ::snk::list_display_add::g(::snk::list_display_add::xs);  SNK_CHECK(26);
-    snakehead::print(f_1, g_1);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK_GC(26);
-    ::snk::list_display_add::xs += snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "z")}};  SNK_GC();
-    ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(
-            ::snk::list_display_add::xs);
-    ::snk::list_display_add::xs.extend(
-            snakehead::list<std::variant<A, B*>>{
+    list<std::variant<A, B*>> g_1 = list_display_add::g(list_display_add::xs);  SNK_CHECK(26);
+    py::print(f_1, g_1);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK_GC(26);
+    list_display_add::xs += list<std::variant<A, B*>>{
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "z")}};
+            SNK_GC();
+    list_display_add::xs = py::stored_global<list<std::variant<A, B*>>>(list_display_add::xs);
+    list_display_add::xs.extend(list<std::variant<A, B*>>{
             std::variant<A, B*>{std::in_place_index<0>, A{4}}});  SNK_GC();
-    ::snk::list_display_add::ys =
-            snakehead::stored_global<snakehead::list<snakehead::Optional<snakehead::Int>>>(
-            snakehead::list<snakehead::Optional<snakehead::Int>>{
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1}});
-    snakehead::print(::snk::list_display_add::xs,
-            ::snk::list_display_add::ys + snakehead::list<snakehead::Optional<snakehead::Int>>{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}},
-            snakehead::list<snakehead::Optional<snakehead::Int>>{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}} + ::snk::list_display_add::ys);
+    list_display_add::ys = py::stored_global<list<Optional<Int>>>(
+            list<Optional<Int>>{Optional<Int>{py::some, 1}});
+    py::print(list_display_add::xs, list_display_add::ys +
+            list<Optional<Int>>{Optional<Int>{py::nothing}},
+            list<Optional<Int>>{Optional<Int>{py::nothing}} + list_display_add::ys);
             SNK_CHECK_GC(30);
-    ::snk::list_display_add::n = 3;
+    list_display_add::n = 3;
     // L32: print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
-    snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1, 2} +
-            snakehead::list<snakehead::Int>{::snk::list_display_add::n};  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<snakehead::Optional<snakehead::Int>> snk_u_1 = ::snk::list_display_add::ys +
-            (::snk::list_display_add::n > 2
-            ? snakehead::list<snakehead::Optional<snakehead::Int>>{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}}
-            : snakehead::list<snakehead::Optional<snakehead::Int>>());  SNK_KEEP(snk_u_1); SNK_GC();
-    bool snk_u_2 = snakehead::py_eq(::snk::list_display_add::xs +
-            snakehead::list<std::variant<A, B*>>(), ::snk::list_display_add::xs);  SNK_GC();
-    snakehead::list<std::variant<A, B*>> g_2 =
-            ::snk::list_display_add::g(snakehead::list<std::variant<A, B*>>());
+    list<Int> snk_u = list<Int>{1, 2} + list<Int>{list_display_add::n};  SNK_KEEP(snk_u); SNK_GC();
+    list<Optional<Int>> snk_u_1 = list_display_add::ys +
+            (list_display_add::n > 2 ? list<Optional<Int>>{Optional<Int>{py::nothing}}
+            : list<Optional<Int>>());  SNK_KEEP(snk_u_1); SNK_GC();
+    bool snk_u_2 = py::py_eq(list_display_add::xs + list<std::variant<A, B*>>(),
+            list_display_add::xs);  SNK_GC();
+    list<std::variant<A, B*>> g_2 = list_display_add::g(list<std::variant<A, B*>>());
             SNK_KEEP(g_2); SNK_CHECK_GC(32);
-    snakehead::print(snk_u, snk_u_1, snk_u_2,
-            g_2 + snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<0>, A{7}}});
+    py::print(snk_u, snk_u_1, snk_u_2,
+            g_2 + list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{7}}});
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(g_2, snk_u, snk_u_1); SNK_CHECK_GC(32);
 
     // L40: h = H()
-    H* h_1 = snakehead::init_rooted(snakehead::make<H>());  SNK_KEEP(h_1); SNK_CHECK_GC(40);
-    ::snk::list_display_add::h = snakehead::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(40);
-    ::snk::list_display_add::h->xs += snakehead::list<std::variant<A, B*>>{
+    H* h_1 = py::init_rooted(py::make<H>());  SNK_KEEP(h_1); SNK_CHECK_GC(40);
+    list_display_add::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(40);
+    list_display_add::h->xs += list<std::variant<A, B*>>{
             std::variant<A, B*>{std::in_place_index<0>, A{1}}};  SNK_GC();
-    ::snk::list_display_add::h->xs =
-            snakehead::stored<snakehead::list<std::variant<A, B*>>>(::snk::list_display_add::h,
-            snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "q")}} + ::snk::list_display_add::h->xs);
-            SNK_GC();
-    ::snk::list_display_add::d =
-            snakehead::stored_global<snakehead::dict<snakehead::str,
-            snakehead::list<std::variant<A, B*>>>>(
-            snakehead::dict<snakehead::str, snakehead::list<std::variant<A, B*>>>{
-            {"k", snakehead::list<std::variant<A, B*>>()}});  SNK_GC();
+    list_display_add::h->xs = py::stored<list<std::variant<A, B*>>>(list_display_add::h,
+            list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<1>,
+            py::init_rooted(py::make<B>(), "q")}} + list_display_add::h->xs);  SNK_GC();
+    list_display_add::d = py::stored_global<dict<str, list<std::variant<A, B*>>>>(
+            dict<str, list<std::variant<A, B*>>>{{"k", list<std::variant<A, B*>>()}});  SNK_GC();
     // L44: d["k"] += [B("v")]
-    snakehead::list<std::variant<A, B*>> item_1 =
-            snakehead::unfilled<snakehead::list<std::variant<A, B*>>>();
-    SNK_REQUIRE(::snk::list_display_add::d.item("k", item_1), 44);
-    snakehead::list<std::variant<A, B*>> old_1 = item_1;  SNK_KEEP(old_1);
-    old_1 += snakehead::list<std::variant<A, B*>>{
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "v")}};  SNK_KEEP(old_1); SNK_GC();
-    ::snk::list_display_add::d.set("k", old_1);  SNK_DROP(old_1);
-    ::snk::list_display_add::zs =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>>>(
-            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>());
+    list<std::variant<A, B*>> item_1 = py::unfilled<list<std::variant<A, B*>>>();
+    SNK_REQUIRE(list_display_add::d.item("k", item_1), 44);
+    list<std::variant<A, B*>> old_1 = item_1;  SNK_KEEP(old_1);
+    old_1 += list<std::variant<A, B*>>{
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "v")}};
+            SNK_KEEP(old_1); SNK_GC();
+    list_display_add::d.set("k", old_1);  SNK_DROP(old_1);
+    list_display_add::zs = py::stored_global<list<std::pair<str, Optional<Int>>>>(
+            list<std::pair<str, Optional<Int>>>());  SNK_GC();
+    list_display_add::zs += list<std::pair<str, Optional<Int>>>{
+            std::pair<str, Optional<Int>>{"a", Optional<Int>{py::nothing}}};  SNK_GC();
+    list_display_add::zs = py::stored_global<list<std::pair<str, Optional<Int>>>>(
+            list_display_add::zs);
+    list_display_add::zs = py::stored_global<list<std::pair<str, Optional<Int>>>>(
+            list_display_add::zs + list<std::pair<str, Optional<Int>>>{
+            std::pair<str, Optional<Int>>{"b", Optional<Int>{py::some, 1}}});  SNK_GC();
+    list_display_add::fl = py::stored_global<list<double>>(list<double>{1.5} + list<double>{2.5});
             SNK_GC();
-    ::snk::list_display_add::zs += snakehead::list<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>>{
-            std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"a",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}}};  SNK_GC();
-    ::snk::list_display_add::zs =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>>>(::snk::list_display_add::zs);
-    ::snk::list_display_add::zs =
-            snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>>>(::snk::list_display_add::zs +
-            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>{
-            std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"b",
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1}}});  SNK_GC();
-    ::snk::list_display_add::fl = snakehead::stored_global<snakehead::list<double>>(
-            snakehead::list<double>{1.5} + snakehead::list<double>{2.5});  SNK_GC();
-    snakehead::print(::snk::list_display_add::h->xs, ::snk::list_display_add::d,
-            ::snk::list_display_add::zs, ::snk::list_display_add::fl);  SNK_CHECK_GC(49);
+    py::print(list_display_add::h->xs, list_display_add::d, list_display_add::zs,
+            list_display_add::fl);  SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (list_display_add.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -211,29 +177,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::list_display_add::snk_h_init();  SNK_CHECK(25);
+    list_display_add::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-const snakehead::Descriptor A::descriptor{"A", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Value};
+const py::Descriptor A::descriptor{"A", nullptr, nullptr, "__main__", py::type_id("__main__", "A"),
+        py::Kind::Value};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->y);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");

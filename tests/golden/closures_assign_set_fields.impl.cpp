@@ -15,10 +15,12 @@ import snakehead;
 
 namespace snk::closures_assign_set_fields {
 
+constexpr const char* snk_file_ = "closures_assign_set_fields.py";
+
 // L8: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(snakehead::Int x)
+SNK_SMALL void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L13: def __init__(self) -> None:
@@ -26,50 +28,45 @@ SNK_SMALL void H::init_()
 {
     SNK_DEF("__init__", 13, void);
 
-    s = snakehead::stored<snakehead::set<K*>>(this,
-            snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2), snakehead::init(snakehead::make<K>(), 3)});
-    d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(this,
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
-            {snakehead::init(snakehead::make<K>(), 2), 2}});
+    this->s = py::stored<set<K*>>(this,
+            set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2),
+            py::init(py::make<K>(), 3)});
+    this->d = py::stored<dict<K*, Int>>(this,
+            dict<K*, Int>{{py::init(py::make<K>(), 1), 1}, {py::init(py::make<K>(), 2), 2}});
 }
 
 void act_closure_0::operator()()
 {
     SNK_DEF("act", 25, void);
 
-    h->s = snakehead::stored<snakehead::set<K*>>(h,
-            snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 70),
-            snakehead::init(snakehead::make<K>(), 71), snakehead::init(snakehead::make<K>(), 72),
-            snakehead::init(snakehead::make<K>(), 73), snakehead::init(snakehead::make<K>(), 74),
-            snakehead::init(snakehead::make<K>(), 75), snakehead::init(snakehead::make<K>(), 76)});
+    h->s =
+            py::stored<set<K*>>(h, set<K*>{py::init(py::make<K>(), 70), py::init(py::make<K>(), 71),
+            py::init(py::make<K>(), 72), py::init(py::make<K>(), 73), py::init(py::make<K>(), 74),
+            py::init(py::make<K>(), 75), py::init(py::make<K>(), 76)});
     // L27: G[0] ^= o
-    snakehead::set<K*> item_1 = snakehead::unfilled<snakehead::set<K*>>();
-    SNK_REQUIRE(::snk::closures_assign_set_fields::G.item(0, item_1), 27);
-    snakehead::set<K*> old_1 = item_1;  SNK_ROOTS(old_1);
+    set<K*> item_1 = py::unfilled<set<K*>>();
+    SNK_REQUIRE(closures_assign_set_fields::G.item(0, item_1), 27);
+    set<K*> old_1 = item_1;  SNK_ROOTS(old_1);
     old_1 ^= o;  SNK_KEEP(old_1);
-    SNK_REQUIRE(::snk::closures_assign_set_fields::G.put(0, old_1), 27);  SNK_DROP(old_1); SNK_GC();
+    SNK_REQUIRE(closures_assign_set_fields::G.put(0, old_1), 27);  SNK_DROP(old_1); SNK_GC();
 }
 
 // L21: def f(op: int) -> None:
-void f(snakehead::Int op)
+void f(Int op)
 {
-    SNK_DEF("f", 21, void);
-    SNK_ROOTS(op, (H*) h, (snakehead::fn<void()>) act, (snakehead::Int) snk_u,
-            (snakehead::set<K*>) item_1);
+    SNK_DEF("f", 21, void);  SNK_ROOTS(op, (H*) h, (fn<void()>) act, (Int) snk_u, (set<K*>) item_1);
 
-    H* h = snakehead::init_rooted(snakehead::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(22);
-    snakehead::set<K*> o = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3),
-            snakehead::init(snakehead::make<K>(), 4)};
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(22);
+    set<K*> o = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 4)};
 
-    snakehead::fn<void()> act = act_closure_0{h, o};  SNK_KEEP(act);
+    fn<void()> act = act_closure_0{h, o};  SNK_KEEP(act);
 
     act();  SNK_DROP(act); SNK_CHECK_GC(29);
     // L30: print(op, len(h.s), len(G[0]))
-    snakehead::Int snk_u = snakehead::len(h->s);  SNK_KEEP(snk_u); SNK_DROP(h);
-    snakehead::set<K*> item_1 = snakehead::unfilled<snakehead::set<K*>>();
-    SNK_REQUIRE(::snk::closures_assign_set_fields::G.item(0, item_1), 30);  SNK_KEEP(item_1);
-    snakehead::print(op, snk_u, snakehead::len(item_1));
+    Int snk_u = py::len(h->s);  SNK_KEEP(snk_u); SNK_DROP(h);
+    set<K*> item_1 = py::unfilled<set<K*>>();
+    SNK_REQUIRE(closures_assign_set_fields::G.item(0, item_1), 30);  SNK_KEEP(item_1);
+    py::print(op, snk_u, py::len(item_1));
             SNK_KEEP(op, snk_u); SNK_DROP(item_1, op); SNK_CHECK_GC(30);
 }
 
@@ -77,21 +74,20 @@ void act_closure_1::operator()()
 {
     SNK_DEF("act", 36, void);
 
-    h->d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(h,
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 8), 8}});
+    h->d = py::stored<dict<K*, Int>>(h, dict<K*, Int>{{py::init(py::make<K>(), 8), 8}});
 }
 
 // L33: def j() -> None:
 void j()
 {
-    SNK_DEF("j", 33, void);  SNK_ROOTS((H*) h, (snakehead::fn<void()>) act);
+    SNK_DEF("j", 33, void);  SNK_ROOTS((H*) h, (fn<void()>) act);
 
-    H* h = snakehead::init_rooted(snakehead::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(34);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(34);
 
-    snakehead::fn<void()> act = act_closure_1{h};  SNK_KEEP(act);
+    fn<void()> act = act_closure_1{h};  SNK_KEEP(act);
 
     act();  SNK_DROP(act); SNK_CHECK_GC(39);
-    snakehead::print(snakehead::len(h->d));  SNK_DROP(h); SNK_GC();
+    py::print(py::len(h->d));  SNK_DROP(h); SNK_GC();
 }
 
 // closures_assign_set_fields.py's top, which the initialisation runs.
@@ -99,37 +95,34 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::closures_assign_set_fields::ACT =
-            snakehead::stored_global<snakehead::list<snakehead::fn<void()>>>(
-            snakehead::list<snakehead::fn<void()>>());  SNK_GC();
+    closures_assign_set_fields::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());
+            SNK_GC();
 
-    ::snk::closures_assign_set_fields::G =
-            snakehead::stored_global<snakehead::list<snakehead::set<K*>>>(
-            snakehead::list<snakehead::set<K*>>{
-            snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2), snakehead::init(snakehead::make<K>(), 3)}});
+    closures_assign_set_fields::G = py::stored_global<list<set<K*>>>(
+            list<set<K*>>{set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2),
+            py::init(py::make<K>(), 3)}});
 
-    ::snk::closures_assign_set_fields::f(1);  SNK_CHECK(43);
-    ::snk::closures_assign_set_fields::j();  SNK_CHECK(44);
+    closures_assign_set_fields::f(1);  SNK_CHECK(43);
+    closures_assign_set_fields::j();  SNK_CHECK(44);
 }
 
 // The module's initialisation (closures_assign_set_fields.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -138,35 +131,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::closures_assign_set_fields::snk_h_init();  SNK_CHECK(4);
+    closures_assign_set_fields::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->s);
+    py::trace(t, this->d);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
 
-void act_closure_0::trace_fields(snakehead::Tracer& t) const
+void act_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->o);
+    py::trace(t, this->h);
+    py::trace(t, this->o);
 }
 
-void act_closure_1::trace_fields(snakehead::Tracer& t) const
+void act_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->h);
+    py::trace(t, this->h);
 }
 
 }  // namespace snk::closures_assign_set_fields

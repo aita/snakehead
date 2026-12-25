@@ -17,73 +17,74 @@ import snakehead;
 
 namespace snk::bytes_literals {
 
+using py::bytearray, py::list;
+
+constexpr const char* snk_file_ = "bytes_literals.py";
+
 // (the __init__ @dataclass generates)
-void Packet::init_(snakehead::bytes head, snakehead::bytes body)
+void Packet::init_(bytes head, bytes body)
 {
-    this->head = snakehead::stored<snakehead::bytes>(this, head);
-    this->body = snakehead::stored<snakehead::bytes>(this, body);
+    this->head = py::stored<bytes>(this, head);
+    this->body = py::stored<bytes>(this, body);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Packet::repr_() const
+str Packet::repr_() const
 {
-    return snakehead::format("Packet(head=", head, ", body=", body, ")");
+    return py::format("Packet(head=", head, ", body=", body, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Packet::str_()
+str Packet::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Packet::eq_(const Packet* snk_h_other) const
+bool Packet::eq_(const Packet* other) const
 {
-    return this == snk_h_other || head == snk_h_other->head && body == snk_h_other->body;
+    return this == other || head == other->head && body == other->body;
 }
 
 // L16: def pick(k: int) -> bytes:
-SNK_SMALL snakehead::bytes pick(snakehead::Int k)
+SNK_SMALL bytes pick(Int k)
 {
     if (k % 3 == 0) {
-        return snakehead::bytes_literal<"zero">();
+        return py::bytes_literal<"zero">();
     }
-    return k % 3 == 1 ? snakehead::bytes_literal<"">()
-            : snakehead::bytes_literal<"\000\000two\000">();
+    return k % 3 == 1 ? py::bytes_literal<"">() : py::bytes_literal<"\000\000two\000">();
 }
 
 // L22: def joined(rounds: int) -> bytes:
-snakehead::bytes joined(snakehead::Int rounds)
+bytes joined(Int rounds)
 {
-    SNK_DEF("joined", 22, snakehead::bytes);
-    SNK_ROOTS(rounds, (snakehead::bytes) out_, (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-            (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1,
-            (snakehead::bytes) piece);
+    SNK_DEF("joined", 22, bytes);
+    SNK_ROOTS(rounds, (bytes) out_, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
+            (Int) k_big_1, (bytes) piece);
 
-    snakehead::bytes out_ = snakehead::bytes_literal<"">();  SNK_KEEP(out_); SNK_GC();
+    bytes out_ = py::bytes_literal<"">();  SNK_KEEP(out_); SNK_GC();
     // L24: for k in range(rounds):
     //          out += pick(k) + b"|"
     //          piece = b"some bytes"
     //          if piece.startswith(b"some") and b"\0" not in piece:
     //              out += piece[k % 5 : 7]
-    snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-    snakehead::Int k_to_1 = rounds;  SNK_KEEP(k_to_1); SNK_DROP(rounds);
+    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+    Int k_to_1 = rounds;  SNK_KEEP(k_to_1); SNK_DROP(rounds);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
-    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
-        snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
-        snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+        Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(24);
-            out_ += ::snk::bytes_literals::pick(k_big_1) + snakehead::bytes_literal<"|">();
-                    SNK_KEEP(out_);
-            snakehead::bytes piece = snakehead::bytes_literal<"some bytes">();  SNK_KEEP(piece);
-            if (piece.startswith(snakehead::bytes_literal<"some">()) &&
-                    !piece.contains(snakehead::bytes_literal<"\000">())) {
+            out_ += bytes_literals::pick(k_big_1) + py::bytes_literal<"|">();  SNK_KEEP(out_);
+            bytes piece = py::bytes_literal<"some bytes">();  SNK_KEEP(piece);
+            if (piece.startswith(py::bytes_literal<"some">()) &&
+                    !piece.contains(py::bytes_literal<"\000">())) {
                 out_ += piece.slice(k_big_1 % 5, 7);  SNK_KEEP(out_);
             }
                     SNK_DROP(piece);
@@ -91,14 +92,13 @@ snakehead::bytes joined(snakehead::Int rounds)
                 SNK_GC();
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(24);
-            const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
+            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
             for (; k < k_end_1; k++) {  SNK_GC();
-                out_ += ::snk::bytes_literals::pick(k) + snakehead::bytes_literal<"|">();
-                        SNK_KEEP(out_);
-                snakehead::bytes piece = snakehead::bytes_literal<"some bytes">();  SNK_KEEP(piece);
-                if (piece.startswith(snakehead::bytes_literal<"some">()) &&
-                        !piece.contains(snakehead::bytes_literal<"\000">())) {
-                    out_ += piece.slice(snakehead::Int(k) % 5, 7);  SNK_KEEP(out_);
+                out_ += bytes_literals::pick(k) + py::bytes_literal<"|">();  SNK_KEEP(out_);
+                bytes piece = py::bytes_literal<"some bytes">();  SNK_KEEP(piece);
+                if (piece.startswith(py::bytes_literal<"some">()) &&
+                        !piece.contains(py::bytes_literal<"\000">())) {
+                    out_ += piece.slice(Int(k) % 5, 7);  SNK_KEEP(out_);
                 }
                         SNK_DROP(piece);
             }
@@ -109,13 +109,12 @@ snakehead::bytes joined(snakehead::Int rounds)
 
 // L32: def in_a_job(rounds: int) -> str:
 // The same literals, read by another heap's code.
-SNK_SMALL snakehead::str in_a_job(snakehead::Int rounds)
+SNK_SMALL str in_a_job(Int rounds)
 {
-    SNK_DEF("in_a_job", 32, snakehead::str);  SNK_ROOTS((snakehead::bytes) joined_1);
+    SNK_DEF("in_a_job", 32, str);  SNK_ROOTS((bytes) joined_1);
 
     // L34: return joined(rounds).hex()
-    snakehead::bytes joined_1 = ::snk::bytes_literals::joined(rounds);
-            SNK_KEEP(joined_1); SNK_CHECK_GC(34);
+    bytes joined_1 = bytes_literals::joined(rounds);  SNK_KEEP(joined_1); SNK_CHECK_GC(34);
     return joined_1.hex();
 }
 
@@ -123,128 +122,104 @@ SNK_SMALL snakehead::str in_a_job(snakehead::Int rounds)
 void main()
 {
     SNK_DEF("main", 37, void);
-    SNK_ROOTS((snakehead::stack<Packet>) packet_obj, (snakehead::stack<Packet>) packet_obj_1,
-            (snakehead::Int) snk_u, (snakehead::Int) item_1, (snakehead::bytes) joined_1,
-            (snakehead::list<snakehead::bytes>) snk_h_comp_40_11,
-            (snakehead::list<snakehead::bytes>) kept,
-            (snakehead::list<snakehead::bytes>) snk_h_comp_42_18,
-            (snakehead::list<snakehead::bytes>) garbage, (snakehead::Int) item_2,
-            (snakehead::Int) item_3, (snakehead::Int) snk_u_1,
-            (snakehead::dict<snakehead::bytes, snakehead::Int>) snk_h_comp_45_70, (Packet*) p,
-            (snakehead::str) snk_h_print_text0_47_4, (snakehead::bytearray) changed,
-            (snakehead::Executor*) snk_h_executor_52_9, (snakehead::Executor*) pool,
-            (snakehead::list<snakehead::Future<snakehead::str>*>) snk_h_comp_53_15,
-            (snakehead::list<snakehead::Future<snakehead::str>*>) jobs,
-            (snakehead::list<snakehead::str>) snk_h_comp_54_14,
-            (snakehead::Future<snakehead::str>*) snk_h_v_j_54_14);
+    SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, (Int) snk_u,
+            (Int) item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept,
+            (list<bytes>) comp_2, (list<bytes>) garbage, (Int) item_2, (Int) item_3, (Int) snk_u_1,
+            (dict<bytes, Int>) comp_3, (Packet*) p, (str) print_text0, (bytearray) changed,
+            (py::Executor*) executor, (py::Executor*) pool, (list<py::Future<str>*>) comp_4,
+            (list<py::Future<str>*>) jobs, (list<str>) comp_5, (py::Future<str>*) j);
 
-    snakehead::stack<Packet> packet_obj;  SNK_KEEP(packet_obj);
-    snakehead::stack<Packet> packet_obj_1;  SNK_KEEP(packet_obj_1);
+    py::stack<Packet> packet_obj;  SNK_KEEP(packet_obj);
+    py::stack<Packet> packet_obj_1;  SNK_KEEP(packet_obj_1);
     // L38: print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
-    snakehead::Int snk_u = snakehead::len(::snk::bytes_literals::MAGIC);  SNK_KEEP(snk_u);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::bytes_literals::MAGIC.item(0, item_1), 38);  SNK_KEEP(item_1);
-    snakehead::print(::snk::bytes_literals::MAGIC, snk_u, item_1,
-            ::snk::bytes_literals::MAGIC.slice(1, 4));  SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(38);
+    Int snk_u = py::len(bytes_literals::MAGIC);  SNK_KEEP(snk_u);
+    Int item_1{};
+    SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);  SNK_KEEP(item_1);
+    py::print(bytes_literals::MAGIC, snk_u, item_1, bytes_literals::MAGIC.slice(1, 4));
+            SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(38);
     // L39: print(joined(9))
-    snakehead::bytes joined_1 = ::snk::bytes_literals::joined(9);
-            SNK_KEEP(joined_1); SNK_CHECK(39);
-    snakehead::print(joined_1);  SNK_KEEP(joined_1); SNK_GC();
-    snakehead::list<snakehead::bytes> snk_h_comp_40_11;  SNK_KEEP(snk_h_comp_40_11);
-    for (std::int64_t snk_h_v_k_40_11 = 0; snk_h_v_k_40_11 < 6; ) {  SNK_GC_POLL(40);
-        const std::int64_t snk_h_v_k_40_11_end_1 =
-                snakehead::range_block_end(snk_h_v_k_40_11, 6, 1);
-        for (; snk_h_v_k_40_11 < snk_h_v_k_40_11_end_1; snk_h_v_k_40_11++) {  SNK_GC();
-            snk_h_comp_40_11.append(::snk::bytes_literals::pick(snakehead::small(snk_h_v_k_40_11)));
+    bytes joined_1 = bytes_literals::joined(9);  SNK_KEEP(joined_1); SNK_CHECK(39);
+    py::print(joined_1);  SNK_KEEP(joined_1); SNK_GC();
+    list<bytes> comp;  SNK_KEEP(comp);
+    for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(40);
+        const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            comp.append(bytes_literals::pick(py::small(k)));
         }
     }
-    snakehead::list<snakehead::bytes> kept = snk_h_comp_40_11;  SNK_KEEP(kept);
+    list<bytes> kept = comp;  SNK_KEEP(kept);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(41);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 3, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            snakehead::list<snakehead::bytes> snk_h_comp_42_18;  SNK_KEEP(snk_h_comp_42_18);
-            for (std::int64_t snk_h_v_ZuZu42_18 = 0; snk_h_v_ZuZu42_18 < 2000;
-                    snk_h_v_ZuZu42_18++) {  SNK_GC();
-                snk_h_comp_42_18.append(snakehead::bytes_literal<"x">() * 1000);
+            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            for (std::int64_t ZuZu42_18 = 0; ZuZu42_18 < 2000; ZuZu42_18++) {  SNK_GC();
+                comp_2.append(py::bytes_literal<"x">() * 1000);
             }
-            snakehead::list<snakehead::bytes> garbage = snk_h_comp_42_18;
-                    SNK_KEEP(garbage); SNK_DROP(snk_h_comp_42_18);
+            list<bytes> garbage = comp_2;  SNK_KEEP(garbage); SNK_DROP(comp_2);
             kept.append(garbage[-1].slice(0, 2));  SNK_DROP(garbage);
         }
     }
-    snakehead::print(kept, kept.unchecked(0) == kept.unchecked(3),
-            ::snk::bytes_literals::pick(0) == snakehead::bytes_literal<"zero">());
+    py::print(kept, kept.unchecked(0) == kept.unchecked(3),
+            bytes_literals::pick(0) == py::bytes_literal<"zero">());
             SNK_KEEP(kept); SNK_CHECK_GC(44);
     // L45: print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in
     //         range(5)})
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::bytes_literals::TABLE.item(snakehead::bytes_literal<"on">() +
-            snakehead::bytes_literal<"e">(), item_2), 45);  SNK_KEEP(item_2); SNK_GC();
-    snakehead::Int item_3{};
-    SNK_REQUIRE(::snk::bytes_literals::TABLE.item(::snk::bytes_literals::pick(1), item_3), 45);
-            SNK_KEEP(item_3);
-    snakehead::Int snk_u_1 = ::snk::bytes_literals::TABLE.get(snakehead::bytes_literal<"none">(),
-            9);  SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::dict<snakehead::bytes, snakehead::Int> snk_h_comp_45_70;  SNK_KEEP(snk_h_comp_45_70);
-    for (std::int64_t snk_h_v_k_45_70 = 0; snk_h_v_k_45_70 < 5; ) {  SNK_GC_POLL(45);
-        const std::int64_t snk_h_v_k_45_70_end_1 =
-                snakehead::range_block_end(snk_h_v_k_45_70, 5, 1);
-        for (; snk_h_v_k_45_70 < snk_h_v_k_45_70_end_1; snk_h_v_k_45_70++) {  SNK_GC();
-            snk_h_comp_45_70.set(::snk::bytes_literals::pick(snakehead::small(snk_h_v_k_45_70)),
-                    snk_h_v_k_45_70);
+    Int item_2{};
+    SNK_REQUIRE(bytes_literals::TABLE.item(py::bytes_literal<"on">() + py::bytes_literal<"e">(),
+            item_2), 45);  SNK_KEEP(item_2); SNK_GC();
+    Int item_3{};
+    SNK_REQUIRE(bytes_literals::TABLE.item(bytes_literals::pick(1), item_3), 45);  SNK_KEEP(item_3);
+    Int snk_u_1 = bytes_literals::TABLE.get(py::bytes_literal<"none">(), 9);
+            SNK_KEEP(snk_u_1); SNK_GC();
+    dict<bytes, Int> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t k_2 = 0; k_2 < 5; ) {  SNK_GC_POLL(45);
+        const std::int64_t k_end_1_2 = py::range_block_end(k_2, 5, 1);
+        for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
+            comp_3.set(bytes_literals::pick(py::small(k_2)), k_2);
         }
     }
-    snakehead::print(item_2, item_3, snk_u_1, snk_h_comp_45_70);
-            SNK_KEEP(item_2, item_3, snk_h_comp_45_70, snk_u_1); SNK_CHECK_GC(45);
-    Packet* p = snakehead::init_rooted(packet_obj.make(), snakehead::bytes_literal<"h">(),
-            snakehead::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
+    py::print(item_2, item_3, snk_u_1, comp_3);
+            SNK_KEEP(item_2, item_3, comp_3, snk_u_1); SNK_CHECK_GC(45);
+    Packet* p = py::init_rooted(packet_obj.make(), py::bytes_literal<"h">(),
+            py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
-    bool snk_h_print_arg1_47_4 = p->eq_(
-            snakehead::init_rooted(packet_obj_1.make(), snakehead::bytes_literal<"h">(),
-            snakehead::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
-    bool snk_h_print_arg2_47_4 = snakehead::hash_bytes(p->body) ==
-            snakehead::hash_bytes(snakehead::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
-    snakehead::str snk_h_print_text0_47_4 = p->str_();  SNK_KEEP(snk_h_print_text0_47_4);
-    snakehead::print(snk_h_print_text0_47_4, snk_h_print_arg1_47_4, snk_h_print_arg2_47_4);
-            SNK_KEEP(snk_h_print_text0_47_4); SNK_CHECK_GC(47);
-    snakehead::bytearray changed = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
+    bool print_arg1 =
+            p->eq_(py::init_rooted(packet_obj_1.make(), py::bytes_literal<"h">(),
+            py::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
+    bool print_arg2 = py::hash_bytes(p->body) ==
+            py::hash_bytes(py::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
+    str print_text0 = p->str_();  SNK_KEEP(print_text0);
+    py::print(print_text0, print_arg1, print_arg2);  SNK_KEEP(print_text0); SNK_CHECK_GC(47);
+    bytearray changed = bytearray::of_view(py::bytes_literal<"abc">());
             SNK_KEEP(changed); SNK_GC();
-    changed += snakehead::bytes_literal<"def">();  SNK_KEEP(changed);
+    changed += py::bytes_literal<"def">();  SNK_KEEP(changed);
     SNK_REQUIRE(changed.put(0, 90), 50);  SNK_GC();
-    snakehead::print(changed, snakehead::bytes_literal<"abc">(),
-            snakehead::bytes_literal<"trigraph\?\?/">(),
-            snakehead::bytes_literal<"{}'%s'\177\200">());  SNK_KEEP(changed); SNK_GC();
-    snakehead::Executor* snk_h_executor_52_9 = snakehead::make_executor(2);
-            SNK_KEEP(snk_h_executor_52_9); SNK_CHECK_GC(52);
+    py::print(changed, py::bytes_literal<"abc">(), py::bytes_literal<"trigraph\?\?/">(),
+            py::bytes_literal<"{}'%s'\177\200">());  SNK_KEEP(changed); SNK_GC();
+    py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(52);
     SNK_TRY {
-        snakehead::Executor* pool = snk_h_executor_52_9;  SNK_KEEP(pool);
-        snakehead::list<snakehead::Future<snakehead::str>*> snk_h_comp_53_15;
-                SNK_KEEP(snk_h_comp_53_15);
-        for (std::int64_t snk_h_v_k_53_15 = 0; snk_h_v_k_53_15 < 4; snk_h_v_k_53_15++) {  SNK_GC();
+        py::Executor* pool = executor;  SNK_KEEP(pool);
+        list<py::Future<str>*> comp_4;  SNK_KEEP(comp_4);
+        for (std::int64_t k_3 = 0; k_3 < 4; k_3++) {  SNK_GC();
             // L53: [pool.submit(in_a_job, k) for k in range(4)]
-            snakehead::Future<snakehead::str>* tmp_1 =
-                    snakehead::submit_job(pool,
-                    +[](snakehead::Int a0) -> snakehead::str {
-                     return ::snk::bytes_literals::in_a_job(a0); }, snk_h_v_k_53_15);
+            py::Future<str>* tmp_1 = py::submit_job(pool,
+                    +[](Int a0) -> str { return bytes_literals::in_a_job(a0); }, k_3);
                     SNK_KEEP(pool); SNK_CHECK(53);
-            snk_h_comp_53_15.append(tmp_1);
+            comp_4.append(tmp_1);
         }
                 SNK_DROP(pool);
-        snakehead::list<snakehead::Future<snakehead::str>*> jobs = snk_h_comp_53_15;
-                SNK_KEEP(jobs); SNK_DROP(snk_h_comp_53_15);
+        list<py::Future<str>*> jobs = comp_4;  SNK_KEEP(jobs); SNK_DROP(comp_4);
         // L54: print([j.result() for j in jobs])
-        snakehead::list<snakehead::str> snk_h_comp_54_14;  SNK_KEEP(snk_h_comp_54_14);
-        for (snakehead::Future<snakehead::str>* snk_h_v_j_54_14 : jobs) {
-                    SNK_KEEP(snk_h_v_j_54_14); SNK_GC_POLL(54);
+        list<str> comp_5;  SNK_KEEP(comp_5);
+        for (py::Future<str>* j : jobs) {  SNK_KEEP(j); SNK_GC_POLL(54);
             // L54: [j.result() for j in jobs])
-            snakehead::str tmp_2 = snk_h_v_j_54_14->result();  SNK_CHECK(54);
-            snk_h_comp_54_14.append(tmp_2);
+            str tmp_2 = j->result();  SNK_CHECK(54);
+            comp_5.append(tmp_2);
         }
                 SNK_DROP(jobs);
-        snakehead::print(snk_h_comp_54_14);
-                SNK_KEEP(snk_h_comp_54_14); SNK_DROP(snk_h_comp_54_14); SNK_CHECK_GC(54);
+        py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(54);
     } SNK_FINALLY {
-        snk_h_executor_52_9->shutdown(true);
+        executor->shutdown(true);
     } SNK_END_TRY
 }
 
@@ -253,32 +228,30 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::bytes_literals::MAGIC = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"\211PNG\015\012\032\012">());  SNK_GC();
-    ::snk::bytes_literals::TABLE =
-            snakehead::stored_global<snakehead::dict<snakehead::bytes, snakehead::Int>>(
-            snakehead::dict<snakehead::bytes, snakehead::Int>{
-            {snakehead::bytes_literal<"one">(), 1}, {snakehead::bytes_literal<"\000">(), 0},
-            {snakehead::bytes_literal<"">(), -1}});  SNK_GC();
+    bytes_literals::MAGIC = py::stored_global<bytes>(
+            py::bytes_literal<"\211PNG\015\012\032\012">());  SNK_GC();
+    bytes_literals::TABLE = py::stored_global<dict<bytes, Int>>(
+            dict<bytes, Int>{{py::bytes_literal<"one">(), 1}, {py::bytes_literal<"\000">(), 0},
+            {py::bytes_literal<"">(), -1}});  SNK_GC();
 }
 
 // The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -287,16 +260,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bytes_literals::snk_h_init();  SNK_CHECK(37);
-    ::snk::bytes_literals::main();  SNK_CHECK(58);
+    bytes_literals::snk_h_init();  SNK_CHECK(37);
+    bytes_literals::main();  SNK_CHECK(58);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Packet::trace_fields(snakehead::Tracer& t) const
+void Packet::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->head);
-    snakehead::trace(t, this->body);
+    py::trace(t, this->head);
+    py::trace(t, this->body);
 }
 
 SNK_CLASS_TABLES(Packet, "Packet", "__main__");

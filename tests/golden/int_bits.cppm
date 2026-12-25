@@ -15,22 +15,27 @@ export module int_bits;
 
 import snakehead;
 
+namespace snk::int_bits {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::int_bits
+
 export namespace snk::int_bits {
 
-inline constexpr const char* snk_file_ = "int_bits.py";
-
-inline snakehead::Int HUGE_{};
+inline Int HUGE_{};
 
 // L9: def bits(x: int) -> int:
-SNK_SMALL snakehead::Int bits(snakehead::Int x);
+SNK_SMALL Int bits(Int x);
 
 // L13: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HUGE_);
+    py::trace(tracer, HUGE_);
 }
 
 // int_bits.py's top, which the initialisation runs.

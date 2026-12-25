@@ -52,104 +52,95 @@ import snakehead;
 
 namespace snk::pprint {
 
+using py::Iterator, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::none;
+using py::operator*;
+
 // L48: def write(self, text):
-SNK_SMALL void Output_::write(snakehead::Any text)
+SNK_SMALL void Output_::write(Any text)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::print_with(" ", "", text);  SNK_CHECK(49);
+    py::print_with(" ", "", text);  SNK_CHECK(49);
 }
 
 // L55: def __init__(self):
 SNK_SMALL void Text_::init_()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    _parts = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::list<snakehead::Any>()));
+    this->_parts = py::stored<Any>(this, py::box(list<Any>()));
 }
 
 // L58: def write(self, text):
-SNK_SMALL void Text_::write(snakehead::Any text)
+SNK_SMALL void Text_::write(Any text)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-            SNK_ROOTS_IN(snakehead::ctx(), this);
-    snakehead::dyn::callmethod(site_append_1, _parts, {text});  SNK_CHECK(59);
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS_IN(py::ctx(), this);
+    py::dyn::callmethod(site_append_1, this->_parts, {text});  SNK_CHECK(59);
 }
 
 // L61: def getvalue(self):
-SNK_SMALL snakehead::Any Text_::getvalue()
+SNK_SMALL Any Text_::getvalue()
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
-            SNK_ROOTS_IN(snakehead::ctx(), this);
+    static constinit const py::dyn::Site site_join_1{"join"};  SNK_ROOTS_IN(py::ctx(), this);
     // L62: return "".join(self._parts)
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str("")), {_parts}));
+    str tmp_1 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {this->_parts}));
             SNK_CHECK(62);
-    return snakehead::box(tmp_1);
+    return py::box(tmp_1);
 }
 
 // L115: def __init__(self, obj):
-SNK_SMALL void _safe_key::init_(snakehead::Any obj)
+SNK_SMALL void _safe_key::init_(Any obj)
 {
-    this->obj = snakehead::stored<snakehead::Any>(this, obj);
+    this->obj = py::stored<Any>(this, obj);
 }
 
 // L118: def __lt__(self, other):
-bool _safe_key::snk_u_ZuZult_Zu(snakehead::Any other)
+bool _safe_key::snk_u_ZuZult_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;
-    static constinit const snakehead::dyn::Site site_obj_1{"obj"};
-    static constinit const snakehead::dyn::Site site_obj_2{"obj"};
-    static constinit const snakehead::dyn::Site site_obj_3{"obj"};
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_obj_1{"obj"};
+    static constinit const py::dyn::Site site_obj_2{"obj"};
+    static constinit const py::dyn::Site site_obj_3{"obj"};
     bool result = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_3, (snakehead::str) tmp_4, (snakehead::Any) tmp_5,
-                    (snakehead::Any) tmp_6, (snakehead::Any) tmp_7, (snakehead::Any) tmp_8,
-                    (snakehead::Any) tmp_9, (snakehead::str) tmp_10, (snakehead::Any) tmp_11,
-                    (snakehead::Any) tmp_12, (snakehead::Any) tmp_13);
+            SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13);
     SNK_TRY {
         // L120: return self.obj < other.obj
-        snakehead::Any snk_u = obj;  SNK_KEEP(snk_u);
-        snakehead::Any tmp_1 = snakehead::dyn::getattr(site_obj_1, other);  SNK_CHECK(120);
-        bool tmp_2 = snakehead::dyn::lt(snk_u, tmp_1);  SNK_CHECK(120);
+        Any snk_u = this->obj;  SNK_KEEP(snk_u);
+        Any tmp_1 = py::dyn::getattr(site_obj_1, other);  SNK_CHECK(120);
+        bool tmp_2 = py::dyn::lt(snk_u, tmp_1);  SNK_CHECK(120);
         result = tmp_2;
-    } SNK_EXCEPT(snakehead::TypeError) {
+    } SNK_EXCEPT(TypeError) {
         // L122: return ((str(type(self.obj)), id(self.obj)) < \ (end of line)
         //               (str(type(other.obj)), id(other.obj)))
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {obj});
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {this->obj});
                 SNK_KEEP(tmp_3); SNK_CHECK(122);
-        snakehead::str tmp_4 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(29), "", {tmp_3}));
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
                 SNK_KEEP(tmp_4); SNK_CHECK(122);
-        snakehead::Any tmp_5 = snakehead::box(tmp_4);  SNK_KEEP(tmp_5, tmp_4);
-        snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {obj});
+        Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5, tmp_4);
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "id", {this->obj});
                 SNK_KEEP(tmp_6); SNK_CHECK(122);
-        snakehead::Any tmp_7 = snakehead::box(
-                std::pair<snakehead::Any, snakehead::Any>{tmp_5, tmp_6});  SNK_KEEP(tmp_7);
+        Any tmp_7 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_KEEP(tmp_7);
         bool chain_1 = false;
-        snakehead::Any tmp_8 = snakehead::dyn::getattr(site_obj_2, other);
-                SNK_KEEP(tmp_8); SNK_CHECK(123);
-        snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {tmp_8});
+        Any tmp_8 = py::dyn::getattr(site_obj_2, other);  SNK_KEEP(tmp_8); SNK_CHECK(123);
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "type", {tmp_8});
                 SNK_KEEP(tmp_9); SNK_CHECK(123);
-        snakehead::str tmp_10 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(29), "", {tmp_9}));
+        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
                 SNK_KEEP(tmp_10); SNK_CHECK(123);
-        snakehead::Any tmp_11 = snakehead::box(
-                snakehead::line_arg(tmp_10));  SNK_KEEP(tmp_11);
-        snakehead::Any tmp_12 = snakehead::dyn::getattr(site_obj_3, other);
-                SNK_KEEP(tmp_12); SNK_CHECK(123);
-        snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {tmp_12});
+        Any tmp_11 = py::box(
+                py::line_arg(tmp_10));  SNK_KEEP(tmp_11);
+        Any tmp_12 = py::dyn::getattr(site_obj_3, other);  SNK_KEEP(tmp_12); SNK_CHECK(123);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "id", {tmp_12});
                 SNK_KEEP(tmp_13);
                 SNK_DROP(tmp_10, tmp_12, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK(123);
-        chain_1 = snakehead::dyn::lt(tmp_7,
-                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_11, tmp_13}));
+        chain_1 = py::dyn::lt(tmp_7, py::box(std::pair<Any, Any>{tmp_11, tmp_13}));
         result = chain_1;
     } SNK_END_TRY
     return result;
@@ -186,201 +177,176 @@ namespace snk::pprint {
 //
 // underscore_numbers
 // If true, digit groups are separated with underscores.
-void PrettyPrinter::init_(snakehead::Any indent, snakehead::Any width,
-        snakehead::Optional<snakehead::Int> depth, snakehead::Any stream, bool compact,
+void PrettyPrinter::init_(Any indent, Any width, Optional<Int> depth, Any stream, bool compact,
         bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, indent, width, depth, stream, (snakehead::Int) tmp_1,
-            (snakehead::Int) tmp_2);
+    SNK_ROOTS_IN(py::ctx(), this, indent, width, depth, stream, (Int) tmp_1, (Int) tmp_2);
 
     // L174: indent = int(indent)
-    snakehead::Int tmp_1 = snakehead::dyn::whole_of(indent);  SNK_KEEP(tmp_1); SNK_CHECK(174);
-    indent = snakehead::box(tmp_1);  SNK_KEEP(indent, tmp_1);
+    Int tmp_1 = py::dyn::whole_of(indent);  SNK_KEEP(tmp_1); SNK_CHECK(174);
+    indent = py::box(tmp_1);  SNK_KEEP(indent, tmp_1);
     // L175: width = int(width)
-    snakehead::Int tmp_2 = snakehead::dyn::whole_of(width);  SNK_KEEP(tmp_2); SNK_CHECK(175);
-    width = snakehead::box(tmp_2);  SNK_KEEP(width, tmp_2);
+    Int tmp_2 = py::dyn::whole_of(width);  SNK_KEEP(tmp_2); SNK_CHECK(175);
+    width = py::box(tmp_2);  SNK_KEEP(width, tmp_2);
     // L176: if indent < 0:
     //           raise ValueError('indent must be >= 0')
-    bool tmp_3 = snakehead::dyn::lt(indent, snakehead::box(snakehead::Int(0)));  SNK_CHECK(176);
+    bool tmp_3 = py::dyn::lt(indent, py::box(Int(0)));  SNK_CHECK(176);
     if (tmp_3) {
         // L177: raise ValueError('indent must be >= 0')
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("indent must be >= 0"))), 177);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("indent must be >= 0"))), 177);
     }
-    if (depth != snakehead::none && *depth <= 0) {  SNK_KEEP(depth);
+    if (depth != none && *depth <= 0) {  SNK_KEEP(depth);
         // L179: raise ValueError('depth must be > 0')
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("depth must be > 0"))), 179);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("depth must be > 0"))), 179);
     } else {  SNK_KEEP(depth);
     }
     // L180: if not width:
     //           raise ValueError('width must be != 0')
-    bool tmp_4 = snakehead::dyn::truth(width);  SNK_CHECK(180);
+    bool tmp_4 = py::dyn::truth(width);  SNK_CHECK(180);
     if (!tmp_4) {
         // L181: raise ValueError('width must be != 0')
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("width must be != 0"))), 181);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("width must be != 0"))), 181);
     }
-    _depth = snakehead::stored<snakehead::Any>(this,
-            std::visit([](const auto& v) { return snakehead::box(v); }, depth));
+    this->_depth = py::stored<Any>(this,
+            std::visit([](const auto& v) { return py::box(v); }, depth));
             SNK_KEEP(depth); SNK_DROP(depth);
-    _indent_per_level = snakehead::stored<snakehead::Any>(this, indent);  SNK_DROP(indent);
-    _width = snakehead::stored<snakehead::Any>(this, width);  SNK_DROP(width);
-    _stream = snakehead::stored<snakehead::Any>(this,
-            stream.is_none() ? snakehead::box(snakehead::make<Output_>()) : stream);
+    this->_indent_per_level = py::stored<Any>(this, indent);  SNK_DROP(indent);
+    this->_width = py::stored<Any>(this, width);  SNK_DROP(width);
+    this->_stream = py::stored<Any>(this, stream.is_none() ? py::box(py::make<Output_>()) : stream);
             SNK_DROP(stream);
-    _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(true));
-    _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
-    _compact = snakehead::stored<snakehead::Any>(this, snakehead::box(compact));
-    _sort_dicts = snakehead::stored<snakehead::Any>(this, snakehead::box(sort_dicts));
-    _underscore_numbers = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(underscore_numbers));
+    this->_readable = py::stored<Any>(this, py::box(true));
+    this->_recursive = py::stored<Any>(this, py::box(false));
+    this->_compact = py::stored<Any>(this, py::box(compact));
+    this->_sort_dicts = py::stored<Any>(this, py::box(sort_dicts));
+    this->_underscore_numbers = py::stored<Any>(this, py::box(underscore_numbers));
 }
 
 // L192: def pprint(self, object: Any) -> None:
-SNK_SMALL void PrettyPrinter::pprint(snakehead::Any object)
+SNK_SMALL void PrettyPrinter::pprint(Any object)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_1{"write"};
     // L193: self._format(object, self._stream, 0, 0, {}, 0)
-    snakehead::Any stream = _stream;
-            SNK_ROOTS_IN(snakehead::ctx(), this, object, stream, (snakehead::Any) indent,
-                    (snakehead::Any) allowance, (snakehead::Any) tmp_1);
-    snakehead::Any indent = snakehead::box(snakehead::Int(0));  SNK_KEEP(indent);
-    snakehead::Any allowance = snakehead::box(snakehead::Int(0));  SNK_KEEP(allowance);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(193);
-    _format(object, stream, indent, allowance, tmp_1, snakehead::box(snakehead::Int(0)));
+    Any stream = this->_stream;
+            SNK_ROOTS_IN(py::ctx(), this, object, stream, (Any) indent, (Any) allowance,
+                    (Any) tmp_1);
+    Any indent = py::box(Int(0));  SNK_KEEP(indent);
+    Any allowance = py::box(Int(0));  SNK_KEEP(allowance);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(193);
+    _format(object, stream, indent, allowance, tmp_1, py::box(Int(0)));
             SNK_DROP(allowance, indent, object, stream, tmp_1); SNK_CHECK(193);
-    snakehead::dyn::callmethod(site_write_1, _stream, {snakehead::box(snakehead::str("\n"))});
-            SNK_CHECK(194);
+    py::dyn::callmethod(site_write_1, this->_stream, {py::box(str("\n"))});  SNK_CHECK(194);
 }
 
 // L196: def pformat(self, object: Any) -> str:
-snakehead::str PrettyPrinter::pformat(snakehead::Any object)
+str PrettyPrinter::pformat(Any object)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    static constinit const snakehead::dyn::Site site_getvalue_1{"getvalue"};
-    snakehead::Any sio = snakehead::dyn::unbound();  SNK_CHECK(197);
-            SNK_ROOTS_IN(snakehead::ctx(), this, object, sio, (snakehead::Any) indent,
-                    (snakehead::Any) allowance, (snakehead::Any) tmp_1);
-    sio = snakehead::box(snakehead::init_rooted(snakehead::make<Text_>()));  SNK_KEEP(sio);
+    static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
+    Any sio = py::dyn::unbound();  SNK_CHECK(197);
+            SNK_ROOTS_IN(py::ctx(), this, object, sio, (Any) indent, (Any) allowance, (Any) tmp_1);
+    sio = py::box(py::init_rooted(py::make<Text_>()));  SNK_KEEP(sio);
     // L198: self._format(object, sio, 0, 0, {}, 0)
-    snakehead::Any indent = snakehead::box(snakehead::Int(0));  SNK_KEEP(indent);
-    snakehead::Any allowance = snakehead::box(snakehead::Int(0));  SNK_KEEP(allowance);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(198);
-    _format(object, sio, indent, allowance, tmp_1, snakehead::box(snakehead::Int(0)));
+    Any indent = py::box(Int(0));  SNK_KEEP(indent);
+    Any allowance = py::box(Int(0));  SNK_KEEP(allowance);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(198);
+    _format(object, sio, indent, allowance, tmp_1, py::box(Int(0)));
             SNK_DROP(allowance, indent, object, tmp_1); SNK_CHECK(198);
     // L199: return sio.getvalue()
-    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_getvalue_1, sio, {});  SNK_CHECK(199);
-    snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(199);
+    Any tmp_2 = py::dyn::callmethod(site_getvalue_1, sio, {});  SNK_CHECK(199);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(199);
     return tmp_3;
 }
 
 // L201: def isrecursive(self, object: Any) -> bool:
-SNK_SMALL bool PrettyPrinter::isrecursive(snakehead::Any object)
+SNK_SMALL bool PrettyPrinter::isrecursive(Any object)
 {
-    SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), this, object, (snakehead::Any) tmp_1, (snakehead::Any) format_1);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, object, (Any) tmp_1, (Any) format_1);
 
     // L202: return self.format(object, {}, 0, 0)[2]
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(202);
-    snakehead::Any format_1 = format(object, tmp_1, snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::Int(0)));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(202);
+    Any format_1 = format(object, tmp_1, py::box(Int(0)), py::box(Int(0)));
             SNK_KEEP(format_1); SNK_DROP(object, tmp_1); SNK_CHECK(202);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(format_1, snakehead::box(snakehead::Int(2)));
-            SNK_CHECK(202);
-    bool tmp_3 = snakehead::dyn::to_bool(tmp_2);  SNK_CHECK(202);
+    Any tmp_2 = py::dyn::getitem(format_1, py::box(Int(2)));  SNK_CHECK(202);
+    bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(202);
     return tmp_3;
 }
 
 // L204: def isreadable(self, object: Any) -> bool:
-bool PrettyPrinter::isreadable(snakehead::Any object)
+bool PrettyPrinter::isreadable(Any object)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(205);
-    snakehead::Any readable = snakehead::dyn::unbound();  SNK_CHECK(205);
-    snakehead::Any recursive = snakehead::dyn::unbound();  SNK_CHECK(205);
-            SNK_ROOTS_IN(snakehead::ctx(), this, object, s, readable, recursive,
-                    (snakehead::Any) tmp_1, (snakehead::Any) format_1,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_1,
-                    (snakehead::Any) snk_h_boolop_206_15);
+    Any s = py::dyn::unbound();  SNK_CHECK(205);
+    Any readable = py::dyn::unbound();  SNK_CHECK(205);
+    Any recursive = py::dyn::unbound();  SNK_CHECK(205);
+            SNK_ROOTS_IN(py::ctx(), this, object, s, readable, recursive, (Any) tmp_1,
+                    (Any) format_1, (std::tuple<Any, Any, Any>) values_1, (Any) boolop);
     // L205: s, readable, recursive = self.format(object, {}, 0, 0)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(205);
-    snakehead::Any format_1 = format(object, tmp_1, snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::Int(0)));  SNK_KEEP(format_1); SNK_CHECK(205);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 =
-            [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-            snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)};
-            }(snakehead::dyn::unpacked(format_1, 3));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(205);
+    Any format_1 = format(object, tmp_1, py::box(Int(0)), py::box(Int(0)));
+            SNK_KEEP(format_1); SNK_CHECK(205);
+    std::tuple<Any, Any, Any> values_1 =
+            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(format_1, 3));
             SNK_KEEP(values_1); SNK_DROP(format_1, object, tmp_1); SNK_CHECK(205);
     s = std::get<0>(values_1);  SNK_KEEP(s, values_1); SNK_DROP(s);
     readable = std::get<1>(values_1);  SNK_KEEP(readable, values_1);
     recursive = std::get<2>(values_1);  SNK_KEEP(recursive, values_1); SNK_DROP(values_1);
     // L206: return readable and not recursive
-    snakehead::Any snk_h_boolop_206_15 = readable;
-            SNK_KEEP(snk_h_boolop_206_15); SNK_DROP(readable);
+    Any boolop = readable;  SNK_KEEP(boolop); SNK_DROP(readable);
     // L206: readable and not recursive
-    bool tmp_2 = snakehead::dyn::truth(snk_h_boolop_206_15);  SNK_CHECK(206);
+    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(206);
     if (tmp_2) {
         // L206: not recursive
-        bool tmp_3 = snakehead::dyn::truth(recursive);  SNK_CHECK(206);
-        snk_h_boolop_206_15 = snakehead::box(!tmp_3);  SNK_KEEP(snk_h_boolop_206_15);
+        bool tmp_3 = py::dyn::truth(recursive);  SNK_CHECK(206);
+        boolop = py::box(!tmp_3);  SNK_KEEP(boolop);
     }
-    bool tmp_4 = snakehead::dyn::to_bool(snk_h_boolop_206_15);  SNK_CHECK(206);
+    bool tmp_4 = py::dyn::to_bool(boolop);  SNK_CHECK(206);
     return tmp_4;
 }
 
 // L208: def _format(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakehead::Any indent,
-        snakehead::Any allowance, snakehead::Any context, snakehead::Any level)
+void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_write_2{"write"};
-    snakehead::Any objid = snakehead::dyn::unbound();  SNK_CHECK(209);
-    snakehead::Any rep = snakehead::dyn::unbound();  SNK_CHECK(209);
-    snakehead::Any max_width = snakehead::dyn::unbound();  SNK_CHECK(209);
-    snakehead::Any typ = snakehead::dyn::unbound();  SNK_CHECK(209);
-    snakehead::Any p = snakehead::dyn::unbound();  SNK_CHECK(209);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    Any objid = py::dyn::unbound();  SNK_CHECK(209);
+    Any rep = py::dyn::unbound();  SNK_CHECK(209);
+    Any max_width = py::dyn::unbound();  SNK_CHECK(209);
+    Any typ = py::dyn::unbound();  SNK_CHECK(209);
+    Any p = py::dyn::unbound();  SNK_CHECK(209);
             SNK_ROOTS(this, object, stream, indent, allowance, context, level, objid, rep,
-                    max_width, typ, p, (snakehead::Any) tmp_2, (snakehead::Int) tmp_3,
-                    (snakehead::Any) tmp_5, (snakehead::Any) value_1, (snakehead::Any) tmp_7,
-                    (snakehead::Any) tmp_8, (snakehead::Any) value_2, (snakehead::Any) tmp_10,
-                    (snakehead::Any) tmp_11, (snakehead::Any) value_3, (snakehead::Any) tmp_13,
-                    (snakehead::Any) value_4, (snakehead::Any) tmp_15, (snakehead::Any) tmp_16,
-                    (snakehead::Any) tmp_18, (snakehead::Any) value_5, (snakehead::Any) tmp_20,
-                    (snakehead::Any) tmp_21);
-    objid = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {object});
-            SNK_KEEP(objid); SNK_CHECK_GC(209);
+                    max_width, typ, p, (Any) tmp_2, (Int) tmp_3, (Any) tmp_5, (Any) value_1,
+                    (Any) tmp_7, (Any) tmp_8, (Any) value_2, (Any) tmp_10, (Any) tmp_11,
+                    (Any) value_3, (Any) tmp_13, (Any) value_4, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_18, (Any) value_5, (Any) tmp_20, (Any) tmp_21);
+    objid = py::dyn::run(py::dyn::Op(49), "id", {object});  SNK_KEEP(objid); SNK_CHECK_GC(209);
     // L210: if objid in context:
     //           stream.write(_recursion(object))
     //           self._recursive = True
     //           self._readable = False
     //           return
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "", {objid, context}));  SNK_CHECK_GC(210);
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {objid, context}));
+            SNK_CHECK_GC(210);
     if (tmp_1) {
         // L211: stream.write(_recursion(object))
-        snakehead::Any _recursion_1 = ::snk::pprint::_recursion(object);  SNK_CHECK(211);
-        snakehead::dyn::callmethod(site_write_1, stream, {_recursion_1});  SNK_CHECK(211);
-        _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(true));  SNK_GC();
-        _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(false));  SNK_GC();
+        Any _recursion_1 = pprint::_recursion(object);  SNK_CHECK(211);
+        py::dyn::callmethod(site_write_1, stream, {_recursion_1});  SNK_CHECK(211);
+        this->_recursive = py::stored<Any>(this, py::box(true));  SNK_GC();
+        this->_readable = py::stored<Any>(this, py::box(false));  SNK_GC();
         return;
     }
     rep = _repr(object, context, level);  SNK_KEEP(rep); SNK_CHECK(215);
     // L216: max_width = self._width - indent - allowance
-    snakehead::Any tmp_2 = snakehead::dyn::sub(_width, indent);  SNK_KEEP(tmp_2); SNK_CHECK(216);
-    max_width = snakehead::dyn::sub(tmp_2, allowance);  SNK_KEEP(max_width); SNK_CHECK(216);
+    Any tmp_2 = py::dyn::sub(this->_width, indent);  SNK_KEEP(tmp_2); SNK_CHECK(216);
+    max_width = py::dyn::sub(tmp_2, allowance);  SNK_KEEP(max_width); SNK_CHECK(216);
     // L217: if len(rep) > max_width:
     //           typ = type(object)
     //           p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
@@ -391,159 +357,138 @@ void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakeh
     //               p(object, stream, indent, allowance, context, level + 1)
     //               del context[objid]
     //               return
-    snakehead::Int tmp_3 = snakehead::dyn::len(rep);  SNK_KEEP(tmp_3); SNK_CHECK(217);
-    bool tmp_4 = snakehead::dyn::gt(snakehead::box(tmp_3), max_width);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(217);
+    Int tmp_3 = py::dyn::len(rep);  SNK_KEEP(tmp_3); SNK_CHECK(217);
+    bool tmp_4 = py::dyn::gt(py::box(tmp_3), max_width);  SNK_KEEP(tmp_3); SNK_CHECK_GC(217);
     if (tmp_4) {
-        typ = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {object});
-                SNK_KEEP(typ); SNK_CHECK_GC(218);
+        typ = py::dyn::run(py::dyn::Op(49), "type", {object});  SNK_KEEP(typ); SNK_CHECK_GC(218);
         // L219: p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
         //            self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
         //            self._pprint_set if typ is set or typ is frozenset else None)
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("dict"))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(219);
-        bool tmp_6 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_5}));  SNK_CHECK_GC(219);
-        snakehead::Any value_1;  SNK_KEEP(value_1);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(219);
+        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_5}));
+                SNK_CHECK_GC(219);
+        Any value_1;  SNK_KEEP(value_1);
         if (tmp_6) {
-            snakehead::Any tmp_7 = snakehead::dyn::function(
-                    snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any, snakehead::Any,
-                    snakehead::Any)>(snakehead::bind_method(this, &PrettyPrinter::_pprint_dict)),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_7 = py::dyn::function(
+                    fn<void(Any, Any, Any, Any, Any, Any)>(
+                    py::bind_method(this, &PrettyPrinter::_pprint_dict)),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false},
                     {"allowance", 0, false}, {"context", 0, false}, {"level", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"PrettyPrinter._pprint_dict", ps,
-                    6}; return &info; }(),
+                    static constexpr py::dyn::FuncInfo info{"PrettyPrinter._pprint_dict", ps, 6};
+                    return &info; }(),
                     [](
-                    const snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any, snakehead::Any,
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     f(a[0], a[1], a[2], a[3], a[4], a[5]); return snakehead::Any(); });
+                    const fn<void(Any, Any, Any, Any, Any,
+                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     f(a[0], a[1], a[2], a[3], a[4], a[5]); return Any(); });
                     SNK_KEEP(tmp_7); SNK_CHECK_GC(219);
             value_1 = tmp_7;  SNK_KEEP(value_1); SNK_DROP(tmp_7);
         } else {
-            snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                    {snakehead::box(snakehead::str("list"))});  SNK_KEEP(tmp_8); SNK_CHECK_GC(219);
-            bool tmp_9 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_8}));
+            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+                    SNK_KEEP(tmp_8); SNK_CHECK_GC(219);
+            bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_8}));
                     SNK_CHECK_GC(219);
-            snakehead::Any value_2;  SNK_KEEP(value_2);
+            Any value_2;  SNK_KEEP(value_2);
             if (tmp_9) {
-                snakehead::Any tmp_10 = snakehead::dyn::function(
-                        snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                        snakehead::Any, snakehead::Any,
-                        snakehead::Any)>(snakehead::bind_method(this,
-                        &PrettyPrinter::_pprint_list)),
-                        []() -> const snakehead::dyn::FuncInfo* {
-                         static constexpr snakehead::dyn::Param ps[] =
+                Any tmp_10 = py::dyn::function(
+                        fn<void(Any, Any, Any, Any, Any, Any)>(
+                        py::bind_method(this, &PrettyPrinter::_pprint_list)),
+                        []() -> const py::dyn::FuncInfo* {
+                         static constexpr py::dyn::Param ps[] =
                         {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false},
                         {"allowance", 0, false}, {"context", 0, false}, {"level", 0, false}};
-                        static constexpr snakehead::dyn::FuncInfo info{"PrettyPrinter._pprint_list",
-                        ps, 6}; return &info; }(),
+                        static constexpr py::dyn::FuncInfo info{"PrettyPrinter._pprint_list", ps,
+                        6}; return &info; }(),
                         [](
-                        const snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                        snakehead::Any, snakehead::Any,
-                        snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                         f(a[0], a[1], a[2], a[3], a[4], a[5]); return snakehead::Any(); });
+                        const fn<void(Any, Any, Any, Any, Any,
+                        Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                         f(a[0], a[1], a[2], a[3], a[4], a[5]); return Any(); });
                         SNK_KEEP(tmp_10); SNK_CHECK_GC(219);
                 value_2 = tmp_10;  SNK_KEEP(value_2); SNK_DROP(tmp_10);
             } else {
-                snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                        {snakehead::box(snakehead::str("tuple"))});
+                Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
                         SNK_KEEP(tmp_11); SNK_CHECK_GC(220);
-                bool tmp_12 = snakehead::dyn::as_bool(
-                        snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_11}));
+                bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_11}));
                         SNK_CHECK_GC(220);
-                snakehead::Any value_3;  SNK_KEEP(value_3);
+                Any value_3;  SNK_KEEP(value_3);
                 if (
                         tmp_12) {
-                    snakehead::Any tmp_13 = snakehead::dyn::function(
-                            snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                            snakehead::Any, snakehead::Any,
-                            snakehead::Any)>(snakehead::bind_method(this,
-                            &PrettyPrinter::_pprint_tuple)),
-                            []() -> const snakehead::dyn::FuncInfo* {
-                             static constexpr snakehead::dyn::Param ps[] =
+                    Any tmp_13 = py::dyn::function(
+                            fn<void(Any, Any, Any, Any, Any, Any)>(
+                            py::bind_method(this, &PrettyPrinter::_pprint_tuple)),
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
                             {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false},
                             {"allowance", 0, false}, {"context", 0, false}, {"level", 0, false}};
-                            static constexpr snakehead::dyn::FuncInfo info{
-                            "PrettyPrinter._pprint_tuple", ps, 6}; return &info; }(),
+                            static constexpr py::dyn::FuncInfo info{"PrettyPrinter._pprint_tuple",
+                            ps, 6}; return &info; }(),
                             [](
-                            const snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                            snakehead::Any, snakehead::Any,
-                            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                             f(a[0], a[1], a[2], a[3], a[4], a[5]); return snakehead::Any(); });
+                            const fn<void(Any, Any, Any, Any, Any,
+                            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             f(a[0], a[1], a[2], a[3], a[4], a[5]); return Any(); });
                             SNK_KEEP(tmp_13); SNK_CHECK_GC(220);
                     value_3 = tmp_13;  SNK_KEEP(value_3); SNK_DROP(tmp_13);
                 } else {
-                    bool tmp_14 = snakehead::dyn::as_bool(
-                            snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                            {typ, snakehead::box(&snakehead::StrObject::descriptor)}));
-                            SNK_CHECK_GC(220);
-                    snakehead::Any value_4;  SNK_KEEP(value_4);
+                    bool tmp_14 = py::dyn::as_bool(
+                            py::dyn::run(py::dyn::Op(21), "",
+                            {typ, py::box(&py::StrObject::descriptor)}));  SNK_CHECK_GC(220);
+                    Any value_4;  SNK_KEEP(value_4);
                     if (tmp_14) {
-                        snakehead::Any tmp_15 = snakehead::dyn::function(
-                                snakehead::fn<void(snakehead::Any, snakehead::Any, snakehead::Any,
-                                snakehead::Any, snakehead::Any,
-                                snakehead::Any)>(snakehead::bind_method(this,
-                                &PrettyPrinter::_pprint_str)),
-                                []() -> const snakehead::dyn::FuncInfo* {
-                                 static constexpr snakehead::dyn::Param ps[] =
+                        Any tmp_15 = py::dyn::function(
+                                fn<void(Any, Any, Any, Any, Any, Any)>(
+                                py::bind_method(this, &PrettyPrinter::_pprint_str)),
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
                                 {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false},
                                 {"allowance", 0, false}, {"context", 0, false},
                                 {"level", 0, false}};
-                                static constexpr snakehead::dyn::FuncInfo info{
-                                "PrettyPrinter._pprint_str", ps, 6}; return &info; }(),
+                                static constexpr py::dyn::FuncInfo info{"PrettyPrinter._pprint_str",
+                                ps, 6}; return &info; }(),
                                 [](
-                                const snakehead::fn<void(snakehead::Any, snakehead::Any,
-                                snakehead::Any, snakehead::Any, snakehead::Any,
-                                snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                 f(a[0], a[1], a[2], a[3], a[4], a[5]); return snakehead::Any(); });
+                                const fn<void(Any, Any, Any, Any, Any,
+                                Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                 f(a[0], a[1], a[2], a[3], a[4], a[5]); return Any(); });
                                 SNK_KEEP(tmp_15); SNK_CHECK_GC(220);
                         value_4 = tmp_15;  SNK_KEEP(value_4); SNK_DROP(tmp_15);
                     } else {
-                        snakehead::Any tmp_16 = snakehead::dyn::run(snakehead::dyn::Op(49),
-                                "typeobj", {snakehead::box(snakehead::str("set"))});
-                                SNK_KEEP(tmp_16); SNK_CHECK_GC(221);
-                        bool tmp_17 = snakehead::dyn::as_bool(
-                                snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_16}));
+                        Any tmp_16 = py::dyn::run(py::dyn::Op(49), "typeobj",
+                                {py::box(str("set"))});  SNK_KEEP(tmp_16); SNK_CHECK_GC(221);
+                        bool tmp_17 = py::dyn::as_bool(
+                                py::dyn::run(py::dyn::Op(21), "", {typ, tmp_16}));
                                 SNK_CHECK_GC(221);
                         bool or_1 =
                                 tmp_17;
                         if (!or_1) {
-                            snakehead::Any tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(49),
-                                    "typeobj", {snakehead::box(snakehead::str("frozenset"))});
+                            Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj",
+                                    {py::box(str("frozenset"))});
                                     SNK_KEEP(tmp_18); SNK_CHECK_GC(221);
-                            bool tmp_19 = snakehead::dyn::as_bool(
-                                    snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_18}));
+                            bool tmp_19 = py::dyn::as_bool(
+                                    py::dyn::run(py::dyn::Op(21), "", {typ, tmp_18}));
                                     SNK_DROP(tmp_18); SNK_CHECK_GC(221);
                             or_1 = tmp_19;
                         }
-                        snakehead::Any value_5;  SNK_KEEP(value_5);
+                        Any value_5;  SNK_KEEP(value_5);
                         if (or_1) {
-                            snakehead::Any tmp_20 = snakehead::dyn::function(
-                                    snakehead::fn<void(snakehead::Any, snakehead::Any,
-                                    snakehead::Any, snakehead::Any, snakehead::Any,
-                                    snakehead::Any)>(snakehead::bind_method(this,
-                                    &PrettyPrinter::_pprint_set)),
-                                    []() -> const snakehead::dyn::FuncInfo* {
-                                     static constexpr snakehead::dyn::Param ps[] =
+                            Any tmp_20 = py::dyn::function(
+                                    fn<void(Any, Any, Any, Any, Any, Any)>(
+                                    py::bind_method(this, &PrettyPrinter::_pprint_set)),
+                                    []() -> const py::dyn::FuncInfo* {
+                                     static constexpr py::dyn::Param ps[] =
                                     {{"object", 0, false}, {"stream", 0, false},
                                     {"indent", 0, false}, {"allowance", 0, false},
                                     {"context", 0, false}, {"level", 0, false}};
-                                    static constexpr snakehead::dyn::FuncInfo info{
+                                    static constexpr py::dyn::FuncInfo info{
                                     "PrettyPrinter._pprint_set", ps, 6}; return &info; }(),
                                     [](
-                                    const snakehead::fn<void(snakehead::Any, snakehead::Any,
-                                    snakehead::Any, snakehead::Any, snakehead::Any,
-                                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                     f(a[0], a[1], a[2], a[3], a[4], a[5]); return snakehead::Any();
-                                    });  SNK_KEEP(tmp_20); SNK_CHECK_GC(221);
+                                    const fn<void(Any, Any, Any, Any, Any,
+                                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                     f(a[0], a[1], a[2], a[3], a[4], a[5]); return Any(); });
+                                    SNK_KEEP(tmp_20); SNK_CHECK_GC(221);
                             value_5 = tmp_20;  SNK_KEEP(value_5); SNK_DROP(tmp_20);
                         } else {
-                            value_5 = snakehead::Any();  SNK_KEEP(value_5); SNK_GC();
+                            value_5 = Any();  SNK_KEEP(value_5); SNK_GC();
                         }
                                 SNK_DROP(tmp_16);
                         value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
@@ -558,14 +503,11 @@ void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakeh
         }
         p = value_1;  SNK_KEEP(p);
         if (!p.is_none()) {
-            snakehead::dyn::setitem(context, objid, snakehead::box(snakehead::Int(1)));
-                    SNK_CHECK_GC(223);
+            py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK_GC(223);
             // L224: p(object, stream, indent, allowance, context, level + 1)
-            snakehead::Any tmp_21 = snakehead::dyn::add(level, snakehead::box(snakehead::Int(1)));
-                    SNK_KEEP(tmp_21); SNK_CHECK_GC(224);
-            snakehead::dyn::call(p, {object, stream, indent, allowance, context, tmp_21});
-                    SNK_CHECK(224);
-            snakehead::dyn::run(snakehead::dyn::Op(46), "", {context, objid});
+            Any tmp_21 = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(tmp_21); SNK_CHECK_GC(224);
+            py::dyn::call(p, {object, stream, indent, allowance, context, tmp_21});  SNK_CHECK(224);
+            py::dyn::run(py::dyn::Op(46), "", {context, objid});
                     SNK_DROP(tmp_21); SNK_CHECK_GC(225);
             return;
         }
@@ -573,42 +515,39 @@ void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakeh
     }
             SNK_DROP(allowance, context, indent, level, max_width, object, objid, p);
             SNK_DROP(tmp_2, typ);
-    snakehead::dyn::callmethod(site_write_2, stream, {rep});  SNK_CHECK(227);
+    py::dyn::callmethod(site_write_2, stream, {rep});  SNK_CHECK(227);
 }
 
 // L229: def _pprint_dict(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_pprint_dict(snakehead::Any object, snakehead::Any stream,
-        snakehead::Any indent, snakehead::Any allowance, snakehead::Any context,
-        snakehead::Any level)
+void PrettyPrinter::_pprint_dict(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_items_1{"items"};
-    static constinit const snakehead::dyn::Site site_items_2{"items"};
-    snakehead::Any write = snakehead::dyn::unbound();  SNK_CHECK(230);
-    snakehead::Any length = snakehead::dyn::unbound();  SNK_CHECK(230);
-    snakehead::Any items = snakehead::dyn::unbound();  SNK_CHECK(230);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
+    Any write = py::dyn::unbound();  SNK_CHECK(230);
+    Any length = py::dyn::unbound();  SNK_CHECK(230);
+    Any items = py::dyn::unbound();  SNK_CHECK(230);
             SNK_ROOTS(this, object, stream, indent, allowance, context, level, write, length, items,
-                    (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::Int) tmp_4,
-                    (snakehead::Any) tmp_7, (snakehead::Any) tmp_8, (snakehead::Any) tmp_9);
-    write = snakehead::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(230);
-    snakehead::dyn::call(write, {snakehead::box(snakehead::str("{"))});  SNK_CHECK_GC(231);
+                    (Any) tmp_2, (Any) tmp_3, (Int) tmp_4, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
+    write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(230);
+    py::dyn::call(write, {py::box(str("{"))});  SNK_CHECK_GC(231);
     // L232: if self._indent_per_level > 1:
     //           write((self._indent_per_level - 1) * ' ')
-    bool tmp_1 = snakehead::dyn::gt(_indent_per_level, snakehead::box(snakehead::Int(1)));
-            SNK_CHECK_GC(232);
+    bool tmp_1 = py::dyn::gt(this->_indent_per_level, py::box(Int(1)));  SNK_CHECK_GC(232);
     if (tmp_1) {
         // L233: write((self._indent_per_level - 1) * ' ')
-        snakehead::Any tmp_2 = snakehead::dyn::sub(_indent_per_level,
-                snakehead::box(snakehead::Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(233);
-        snakehead::Any tmp_3 = snakehead::dyn::mul(tmp_2, snakehead::box(snakehead::str(" ")));
+        Any tmp_2 = py::dyn::sub(this->_indent_per_level, py::box(Int(1)));
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(233);
+        Any tmp_3 = py::dyn::mul(tmp_2, py::box(str(" ")));
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(233);
-        snakehead::dyn::call(write, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(233);
+        py::dyn::call(write, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(233);
     }
     // L234: length = len(object)
-    snakehead::Int tmp_4 = snakehead::dyn::len(object);  SNK_KEEP(tmp_4); SNK_CHECK(234);
-    length = snakehead::box(tmp_4);  SNK_KEEP(length, tmp_4); SNK_GC();
+    Int tmp_4 = py::dyn::len(object);  SNK_KEEP(tmp_4); SNK_CHECK(234);
+    length = py::box(tmp_4);  SNK_KEEP(length, tmp_4); SNK_GC();
     // L235: if length:
     //           if self._sort_dicts:
     //               items = sorted(object.items(), key=_safe_tuple)
@@ -616,130 +555,116 @@ void PrettyPrinter::_pprint_dict(snakehead::Any object, snakehead::Any stream,
     //               items = object.items()
     //           self._format_dict_items(items, stream, indent, allowance + 1,
     //                                   context, level)
-    bool tmp_5 = snakehead::dyn::truth(length);  SNK_CHECK(235);
+    bool tmp_5 = py::dyn::truth(length);  SNK_CHECK(235);
     if (tmp_5) {
         // L236: if self._sort_dicts:
         //           items = sorted(object.items(), key=_safe_tuple)
         //       else:
         //           items = object.items()
-        bool tmp_6 = snakehead::dyn::truth(_sort_dicts);  SNK_CHECK(236);
+        bool tmp_6 = py::dyn::truth(this->_sort_dicts);  SNK_CHECK(236);
         if (tmp_6) {
             // L237: items = sorted(object.items(), key=_safe_tuple)
-            snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_items_1, object, {});
+            Any tmp_7 = py::dyn::callmethod(site_items_1, object, {});
                     SNK_KEEP(tmp_7); SNK_CHECK(237);
-            snakehead::Any tmp_8 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::pprint::_safe_tuple>,
-                    snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::pprint::_safe_tuple,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1};
-                    return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+            Any tmp_8 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&pprint::_safe_tuple>,
+                    fn<Any(Any)>>(pprint::_safe_tuple,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info;
+                    }(),
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(237);
-            items = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key", {tmp_7, tmp_8});
+            items = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_7, tmp_8});
                     SNK_KEEP(items); SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(237);
         } else {
-            items = snakehead::dyn::callmethod(site_items_2, object, {});
-                    SNK_KEEP(items); SNK_CHECK(239);
+            items = py::dyn::callmethod(site_items_2, object, {});  SNK_KEEP(items); SNK_CHECK(239);
         }
         // L240: self._format_dict_items(items, stream, indent, allowance + 1,
         //                               context, level)
-        snakehead::Any tmp_9 = snakehead::dyn::add(allowance, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(240);
+        Any tmp_9 = py::dyn::add(allowance, py::box(Int(1)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(240);
         _format_dict_items(items, stream, indent, tmp_9, context, level);
                 SNK_DROP(tmp_9); SNK_CHECK(240);
     }
             SNK_DROP(allowance, context, indent, items, length, level, object, stream);
-    snakehead::dyn::call(write, {snakehead::box(snakehead::str("}"))});
-            SNK_DROP(write); SNK_CHECK_GC(242);
+    py::dyn::call(write, {py::box(str("}"))});  SNK_DROP(write); SNK_CHECK_GC(242);
 }
 
 // L244: def _pprint_list(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_pprint_list(snakehead::Any object, snakehead::Any stream,
-        snakehead::Any indent, snakehead::Any allowance, snakehead::Any context,
-        snakehead::Any level)
+void PrettyPrinter::_pprint_list(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_write_2{"write"};
-            SNK_ROOTS(this, object, stream, indent, allowance, context, level,
-                    (snakehead::Any) tmp_1);
-    snakehead::dyn::callmethod(site_write_1, stream, {snakehead::box(snakehead::str("["))});
-            SNK_CHECK_GC(245);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+            SNK_ROOTS(this, object, stream, indent, allowance, context, level, (Any) tmp_1);
+    py::dyn::callmethod(site_write_1, stream, {py::box(str("["))});  SNK_CHECK_GC(245);
     // L246: self._format_items(object, stream, indent, allowance + 1,
     //                          context, level)
-    snakehead::Any tmp_1 = snakehead::dyn::add(allowance, snakehead::box(snakehead::Int(1)));
+    Any tmp_1 = py::dyn::add(allowance, py::box(Int(1)));
             SNK_KEEP(tmp_1); SNK_DROP(allowance); SNK_CHECK_GC(246);
     _format_items(object, stream, indent, tmp_1, context, level);
             SNK_DROP(context, indent, level, object, tmp_1); SNK_CHECK(246);
-    snakehead::dyn::callmethod(site_write_2, stream, {snakehead::box(snakehead::str("]"))});
+    py::dyn::callmethod(site_write_2, stream, {py::box(str("]"))});
             SNK_DROP(stream); SNK_CHECK_GC(248);
 }
 
 // L250: def _pprint_tuple(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_pprint_tuple(snakehead::Any object, snakehead::Any stream,
-        snakehead::Any indent, snakehead::Any allowance, snakehead::Any context,
-        snakehead::Any level)
+void PrettyPrinter::_pprint_tuple(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_write_2{"write"};
-    snakehead::Any endchar = snakehead::dyn::unbound();  SNK_CHECK(251);
-            SNK_ROOTS(this, object, stream, indent, allowance, context, level, endchar,
-                    (snakehead::Int) tmp_1, (snakehead::Int) tmp_2, (snakehead::Any) tmp_3);
-    snakehead::dyn::callmethod(site_write_1, stream, {snakehead::box(snakehead::str("("))});
-            SNK_CHECK_GC(251);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    Any endchar = py::dyn::unbound();  SNK_CHECK(251);
+            SNK_ROOTS(this, object, stream, indent, allowance, context, level, endchar, (Int) tmp_1,
+                    (Int) tmp_2, (Any) tmp_3);
+    py::dyn::callmethod(site_write_1, stream, {py::box(str("("))});  SNK_CHECK_GC(251);
     // L252: endchar = ',)' if len(object) == 1 else ')'
-    snakehead::Int tmp_1 = snakehead::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK(252);
-    endchar = snakehead::box(tmp_1 == 1 ? snakehead::str(",)") : snakehead::str(")"));
-            SNK_KEEP(endchar); SNK_GC();
+    Int tmp_1 = py::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK(252);
+    endchar = py::box(tmp_1 == 1 ? str(",)") : str(")"));  SNK_KEEP(endchar); SNK_GC();
     // L253: self._format_items(object, stream, indent, allowance + len(endchar),
     //                          context, level)
-    snakehead::Int tmp_2 = snakehead::dyn::len(endchar);  SNK_KEEP(tmp_2); SNK_CHECK(253);
-    snakehead::Any tmp_3 = snakehead::dyn::add(allowance, snakehead::box(tmp_2));
+    Int tmp_2 = py::dyn::len(endchar);  SNK_KEEP(tmp_2); SNK_CHECK(253);
+    Any tmp_3 = py::dyn::add(allowance, py::box(tmp_2));
             SNK_KEEP(tmp_3, tmp_2); SNK_DROP(allowance); SNK_CHECK_GC(253);
     _format_items(object, stream, indent, tmp_3, context, level);
             SNK_DROP(context, indent, level, object, tmp_3); SNK_CHECK(253);
-    snakehead::dyn::callmethod(site_write_2, stream, {endchar});  SNK_CHECK(255);
+    py::dyn::callmethod(site_write_2, stream, {endchar});  SNK_CHECK(255);
 }
 
 // L257: def _pprint_set(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_pprint_set(snakehead::Any object, snakehead::Any stream, snakehead::Any indent,
-        snakehead::Any allowance, snakehead::Any context, snakehead::Any level)
+void PrettyPrinter::_pprint_set(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_write_2{"write"};
-    static constinit const snakehead::dyn::Site site_name_1{"__name__"};
-    static constinit const snakehead::dyn::Site site_write_3{"write"};
-    static constinit const snakehead::dyn::Site site_name_2{"__name__"};
-    static constinit const snakehead::dyn::Site site_write_4{"write"};
-    snakehead::Any typ = snakehead::dyn::unbound();  SNK_CHECK(258);
-    snakehead::Any endchar = snakehead::dyn::unbound();  SNK_CHECK(258);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_write_3{"write"};
+    static constinit const py::dyn::Site site_name_2{"__name__"};
+    static constinit const py::dyn::Site site_write_4{"write"};
+    Any typ = py::dyn::unbound();  SNK_CHECK(258);
+    Any endchar = py::dyn::unbound();  SNK_CHECK(258);
             SNK_ROOTS(this, object, stream, indent, allowance, context, level, typ, endchar,
-                    (snakehead::Int) tmp_1, (snakehead::str) tmp_2, (snakehead::Any) tmp_3,
-                    (snakehead::Any) tmp_5, (snakehead::Any) tmp_6, (snakehead::Int) tmp_8,
-                    (snakehead::Int) tmp_9, (snakehead::Any) tmp_10);
+                    (Int) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Int) tmp_8,
+                    (Int) tmp_9, (Any) tmp_10);
     // L258: if not len(object):
     //           stream.write(repr(object))
     //           return
-    snakehead::Int tmp_1 = snakehead::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK_GC(258);
+    Int tmp_1 = py::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK_GC(258);
     if (!(tmp_1 != 0)) {
         // L259: stream.write(repr(object))
-        snakehead::str tmp_2 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(30), "", {object}));
+        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {object}));
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(259);
-        snakehead::dyn::callmethod(site_write_1, stream, {snakehead::box(tmp_2)});
+        py::dyn::callmethod(site_write_1, stream, {py::box(tmp_2)});
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(259);
         return;
     }
-    typ = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {object});
-            SNK_KEEP(typ); SNK_CHECK_GC(261);
+    typ = py::dyn::run(py::dyn::Op(49), "type", {object});  SNK_KEEP(typ); SNK_CHECK_GC(261);
     // L262: if typ is set:
     //           stream.write('{')
     //           endchar = '}'
@@ -747,117 +672,101 @@ void PrettyPrinter::_pprint_set(snakehead::Any object, snakehead::Any stream, sn
     //           stream.write(typ.__name__ + '({')
     //           endchar = '})'
     //           indent += len(typ.__name__) + 1
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-            {snakehead::box(snakehead::str("set"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(262);
-    bool tmp_4 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_3}));  SNK_CHECK_GC(262);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(262);
+    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_3}));
+            SNK_CHECK_GC(262);
     if (tmp_4) {
-        snakehead::dyn::callmethod(site_write_2, stream, {snakehead::box(snakehead::str("{"))});
-                SNK_CHECK_GC(263);
-        endchar = snakehead::box(snakehead::str("}"));  SNK_KEEP(endchar); SNK_GC();
+        py::dyn::callmethod(site_write_2, stream, {py::box(str("{"))});  SNK_CHECK_GC(263);
+        endchar = py::box(str("}"));  SNK_KEEP(endchar); SNK_GC();
     } else {
         // L266: stream.write(typ.__name__ + '({')
-        snakehead::Any tmp_5 = snakehead::dyn::getattr(site_name_1, typ);
-                SNK_KEEP(tmp_5); SNK_CHECK(266);
-        snakehead::Any tmp_6 = snakehead::dyn::add(tmp_5, snakehead::box(snakehead::str("({")));
+        Any tmp_5 = py::dyn::getattr(site_name_1, typ);  SNK_KEEP(tmp_5); SNK_CHECK(266);
+        Any tmp_6 = py::dyn::add(tmp_5, py::box(str("({")));
                 SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(266);
-        snakehead::dyn::callmethod(site_write_3, stream, {tmp_6});  SNK_DROP(tmp_6); SNK_CHECK(266);
-        endchar = snakehead::box(snakehead::str("})"));  SNK_KEEP(endchar); SNK_GC();
+        py::dyn::callmethod(site_write_3, stream, {tmp_6});  SNK_DROP(tmp_6); SNK_CHECK(266);
+        endchar = py::box(str("})"));  SNK_KEEP(endchar); SNK_GC();
         // L268: indent += len(typ.__name__) + 1
-        snakehead::Any tmp_7 = snakehead::dyn::getattr(site_name_2, typ);  SNK_CHECK(268);
-        snakehead::Int tmp_8 = snakehead::dyn::len(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(268);
-        indent = snakehead::dyn::iadd(indent, snakehead::box(tmp_8 + 1));
-                SNK_KEEP(indent); SNK_CHECK_GC(268);
+        Any tmp_7 = py::dyn::getattr(site_name_2, typ);  SNK_CHECK(268);
+        Int tmp_8 = py::dyn::len(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(268);
+        indent = py::dyn::iadd(indent, py::box(tmp_8 + 1));  SNK_KEEP(indent); SNK_CHECK_GC(268);
     }
-    object = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key",
-            {object, snakehead::box(&_safe_key::descriptor)});
+    object = py::dyn::run(py::dyn::Op(49), "sorted/key", {object, py::box(&_safe_key::descriptor)});
             SNK_KEEP(object); SNK_DROP(tmp_3, typ); SNK_CHECK_GC(269);
     // L270: self._format_items(object, stream, indent, allowance + len(endchar),
     //                          context, level)
-    snakehead::Int tmp_9 = snakehead::dyn::len(endchar);  SNK_KEEP(tmp_9); SNK_CHECK(270);
-    snakehead::Any tmp_10 = snakehead::dyn::add(allowance, snakehead::box(tmp_9));
+    Int tmp_9 = py::dyn::len(endchar);  SNK_KEEP(tmp_9); SNK_CHECK(270);
+    Any tmp_10 = py::dyn::add(allowance, py::box(tmp_9));
             SNK_KEEP(tmp_10, tmp_9); SNK_DROP(allowance); SNK_CHECK_GC(270);
     _format_items(object, stream, indent, tmp_10, context, level);
             SNK_DROP(context, indent, level, object, tmp_10); SNK_CHECK(270);
-    snakehead::dyn::callmethod(site_write_4, stream, {endchar});  SNK_CHECK(272);
+    py::dyn::callmethod(site_write_4, stream, {endchar});  SNK_CHECK(272);
 }
 
 // L274: def _pprint_str(self, object, stream, indent, allowance, context, level):
-void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, snakehead::Any indent,
-        snakehead::Any allowance, snakehead::Any context, snakehead::Any level)
+void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    static constinit const snakehead::dyn::Site site_splitlines_1{"splitlines"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    static constinit const snakehead::dyn::Site site_append_3{"append"};
-    snakehead::Any write = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any chunks = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any lines = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any max_width1 = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any max_width = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any line = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any rep = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any parts = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any max_width2 = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any current = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any j = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any part = snakehead::dyn::unbound();  SNK_CHECK(275);
-    snakehead::Any candidate = snakehead::dyn::unbound();  SNK_CHECK(275);
-            SNK_ROOTS_IN(snakehead::ctx(), this, object, stream, indent, allowance, context, level,
-                    write, chunks, lines, max_width1, max_width, i, line, rep, parts, max_width2,
-                    current, j, part, candidate, (snakehead::Int) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::Any) snk_h_chained284_8, (snakehead::Int) snk_h_count285_23,
-                    (snakehead::Any) snk_h_counted285_23,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_4,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) tmp_5,
-                    (snakehead::Int) tmp_6, (snakehead::Int) tmp_8,
-                    (snakehead::Int) snk_h_count295_31, (snakehead::Any) snk_h_counted295_31,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_10,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) tmp_11,
-                    (snakehead::Int) tmp_13, (snakehead::str) tmp_15, (snakehead::str) tmp_18,
-                    (snakehead::str) tmp_20, (snakehead::Int) tmp_21,
-                    (snakehead::Int) snk_h_count312_22, (snakehead::Any) snk_h_counted312_22,
-                    (snakehead::Iterator<snakehead::Any>*) generator_3,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Any) snk_u);
-    write = snakehead::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(275);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};
+    Any write = py::dyn::unbound();  SNK_CHECK(275);
+    Any chunks = py::dyn::unbound();  SNK_CHECK(275);
+    Any lines = py::dyn::unbound();  SNK_CHECK(275);
+    Any max_width1 = py::dyn::unbound();  SNK_CHECK(275);
+    Any max_width = py::dyn::unbound();  SNK_CHECK(275);
+    Any i = py::dyn::unbound();  SNK_CHECK(275);
+    Any line = py::dyn::unbound();  SNK_CHECK(275);
+    Any rep = py::dyn::unbound();  SNK_CHECK(275);
+    Any parts = py::dyn::unbound();  SNK_CHECK(275);
+    Any max_width2 = py::dyn::unbound();  SNK_CHECK(275);
+    Any current = py::dyn::unbound();  SNK_CHECK(275);
+    Any j = py::dyn::unbound();  SNK_CHECK(275);
+    Any part = py::dyn::unbound();  SNK_CHECK(275);
+    Any candidate = py::dyn::unbound();  SNK_CHECK(275);
+            SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, write,
+                    chunks, lines, max_width1, max_width, i, line, rep, parts, max_width2, current,
+                    j, part, candidate, (Int) tmp_1, (str) tmp_2, (Any) chained284_8,
+                    (Int) count285_23, (Any) counted285_23, (Iterator<Any>*) tmp_4,
+                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) tmp_5,
+                    (Int) tmp_6, (Int) tmp_8, (Int) count295_31, (Any) counted295_31,
+                    (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_2,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_11, (Int) tmp_13, (str) tmp_15,
+                    (str) tmp_18, (str) tmp_20, (Int) tmp_21, (Int) count312_22,
+                    (Any) counted312_22, (Iterator<Any>*) generator_3,
+                    (py::shadow::ErasedWide) held_3, (Any) snk_u);
+    write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(275);
     // L276: if not len(object):
     //           write(repr(object))
     //           return
-    snakehead::Int tmp_1 = snakehead::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK(276);
+    Int tmp_1 = py::dyn::len(object);  SNK_KEEP(tmp_1); SNK_CHECK(276);
     if (!(tmp_1 != 0)) {
         // L277: write(repr(object))
-        snakehead::str tmp_2 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(30), "", {object}));
+        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {object}));
                 SNK_KEEP(tmp_2); SNK_CHECK(277);
-        snakehead::dyn::call(write, {snakehead::box(tmp_2)});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK(277);
+        py::dyn::call(write, {py::box(tmp_2)});  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK(277);
         return;
     }
-    chunks = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(chunks);
-    lines = snakehead::dyn::callmethod(site_splitlines_1, object, {snakehead::box(true)});
+    chunks = py::box(list<Any>());  SNK_KEEP(chunks);
+    lines = py::dyn::callmethod(site_splitlines_1, object, {py::box(true)});
             SNK_KEEP(lines); SNK_CHECK(280);
     // L281: if level == 1:
     //           indent += 1
     //           allowance += 1
-    bool tmp_3 = snakehead::dyn::eq(level, snakehead::box(snakehead::Int(1)));  SNK_CHECK(281);
+    bool tmp_3 = py::dyn::eq(level, py::box(Int(1)));  SNK_CHECK(281);
     if (tmp_3) {
-        indent = snakehead::dyn::iadd(indent, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(indent); SNK_CHECK(282);
-        allowance = snakehead::dyn::iadd(allowance, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(allowance); SNK_CHECK(283);
+        indent = py::dyn::iadd(indent, py::box(Int(1)));  SNK_KEEP(indent); SNK_CHECK(282);
+        allowance = py::dyn::iadd(allowance, py::box(Int(1)));  SNK_KEEP(allowance); SNK_CHECK(283);
     }
-    snakehead::Any snk_h_chained284_8 = snakehead::dyn::sub(_width, indent);
-            SNK_KEEP(snk_h_chained284_8); SNK_CHECK(284);
-    max_width1 = snk_h_chained284_8;  SNK_KEEP(max_width1);
-    max_width = snk_h_chained284_8;  SNK_KEEP(max_width);
-    snakehead::Int snk_h_count285_23 = 0;  SNK_KEEP(snk_h_count285_23);
-    snakehead::Any snk_h_counted285_23;  SNK_KEEP(snk_h_counted285_23);
+    Any chained284_8 = py::dyn::sub(this->_width, indent);  SNK_KEEP(chained284_8); SNK_CHECK(284);
+    max_width1 = chained284_8;  SNK_KEEP(max_width1);
+    max_width = chained284_8;  SNK_KEEP(max_width);
+    Int count285_23 = 0;  SNK_KEEP(count285_23);
+    Any counted285_23;  SNK_KEEP(counted285_23);
     // L285: for i, line in enumerate(lines):
     //           rep = repr(line)
     //           if i == len(lines) - 1:
@@ -880,29 +789,26 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
     //                       current = candidate
     //               if current:
     //                   chunks.append(repr(current))
-    snakehead::Iterator<snakehead::Any>* tmp_4 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {lines}));
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
             SNK_KEEP(tmp_4); SNK_CHECK(285);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_counted285_23)) {  SNK_KEEP(snk_h_counted285_23);
-        auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{
-                snakehead::box(snk_h_count285_23), snk_h_counted285_23};
-                SNK_KEEP(snk_held_1, snk_h_count285_23);
-        auto& [_dyn_i_285_8, _dyn_line_285_8] = snk_held_1;
-        snk_h_count285_23 += 1;  SNK_KEEP(snk_h_count285_23);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    while (generator_1->next(counted285_23)) {  SNK_KEEP(counted285_23);
+        auto held = std::pair<Any, Any>{py::box(count285_23), counted285_23};
+                SNK_KEEP(held, count285_23);
+        auto& [_dyn_i_285_8, _dyn_line_285_8] = held;
+        count285_23 += 1;  SNK_KEEP(count285_23);
         i = _dyn_i_285_8;  SNK_KEEP(i);
         line = _dyn_line_285_8;  SNK_KEEP(line);
         // L286: rep = repr(line)
-        snakehead::str tmp_5 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(30), "", {line}));
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {line}));
                 SNK_KEEP(tmp_5); SNK_CHECK(286);
-        rep = snakehead::box(tmp_5);  SNK_KEEP(rep, tmp_5);
+        rep = py::box(tmp_5);  SNK_KEEP(rep, tmp_5);
         // L287: if i == len(lines) - 1:
         //           max_width1 -= allowance
-        snakehead::Int tmp_6 = snakehead::dyn::len(lines);  SNK_KEEP(tmp_6); SNK_CHECK(287);
-        bool tmp_7 = snakehead::dyn::eq(i, snakehead::box(tmp_6 - 1));  SNK_CHECK(287);
+        Int tmp_6 = py::dyn::len(lines);  SNK_KEEP(tmp_6); SNK_CHECK(287);
+        bool tmp_7 = py::dyn::eq(i, py::box(tmp_6 - 1));  SNK_CHECK(287);
         if (tmp_7) {
-            max_width1 = snakehead::dyn::isub(max_width1, allowance);
+            max_width1 = py::dyn::isub(max_width1, allowance);
                     SNK_KEEP(max_width1); SNK_CHECK(288);
         }
         // L289: if len(rep) <= max_width1:
@@ -923,17 +829,16 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
         //                   current = candidate
         //           if current:
         //               chunks.append(repr(current))
-        snakehead::Int tmp_8 = snakehead::dyn::len(rep);  SNK_KEEP(tmp_8); SNK_CHECK(289);
-        bool tmp_9 = snakehead::dyn::le(snakehead::box(tmp_8), max_width1);
-                SNK_KEEP(tmp_8); SNK_CHECK(289);
+        Int tmp_8 = py::dyn::len(rep);  SNK_KEEP(tmp_8); SNK_CHECK(289);
+        bool tmp_9 = py::dyn::le(py::box(tmp_8), max_width1);  SNK_KEEP(tmp_8); SNK_CHECK(289);
         if (tmp_9) {
-            snakehead::dyn::callmethod(site_append_1, chunks, {rep});  SNK_CHECK(290);
+            py::dyn::callmethod(site_append_1, chunks, {rep});  SNK_CHECK(290);
         } else {
-            parts = ::snk::pprint::_words(line);  SNK_KEEP(parts); SNK_CHECK(292);
+            parts = pprint::_words(line);  SNK_KEEP(parts); SNK_CHECK(292);
             max_width2 = max_width;  SNK_KEEP(max_width2);
-            current = snakehead::box(snakehead::str(""));  SNK_KEEP(current);
-            snakehead::Int snk_h_count295_31 = 0;  SNK_KEEP(snk_h_count295_31);
-            snakehead::Any snk_h_counted295_31;  SNK_KEEP(snk_h_counted295_31);
+            current = py::box(str(""));  SNK_KEEP(current);
+            Int count295_31 = 0;  SNK_KEEP(count295_31);
+            Any counted295_31;  SNK_KEEP(counted295_31);
             // L295: for j, part in enumerate(parts):
             //           candidate = current + part
             //           if j == len(parts) - 1 and i == len(lines) - 1:
@@ -944,32 +849,26 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
             //               current = part
             //           else:
             //               current = candidate
-            snakehead::Iterator<snakehead::Any>* tmp_10 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {parts}));  SNK_KEEP(tmp_10); SNK_CHECK(295);
-            snakehead::Iterator<snakehead::Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2);
-            while (generator_2->next(snk_h_counted295_31)) {  SNK_KEEP(snk_h_counted295_31);
-                auto snk_held_2 = std::pair<snakehead::Any, snakehead::Any>{
-                        snakehead::box(snk_h_count295_31), snk_h_counted295_31};
-                        SNK_KEEP(snk_held_2, snk_h_count295_31);
-                auto& [_dyn_j_295_16, _dyn_part_295_16] = snk_held_2;
-                snk_h_count295_31 += 1;  SNK_KEEP(snk_h_count295_31);
+            Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {parts}));
+                    SNK_KEEP(tmp_10); SNK_CHECK(295);
+            Iterator<Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2);
+            while (generator_2->next(counted295_31)) {  SNK_KEEP(counted295_31);
+                auto held_2 = std::pair<Any, Any>{py::box(count295_31), counted295_31};
+                        SNK_KEEP(held_2, count295_31);
+                auto& [_dyn_j_295_16, _dyn_part_295_16] = held_2;
+                count295_31 += 1;  SNK_KEEP(count295_31);
                 j = _dyn_j_295_16;  SNK_KEEP(j);
                 part = _dyn_part_295_16;  SNK_KEEP(part);
-                candidate = snakehead::dyn::add(current, part);
-                        SNK_KEEP(candidate); SNK_CHECK(296);
+                candidate = py::dyn::add(current, part);  SNK_KEEP(candidate); SNK_CHECK(296);
                 // L297: if j == len(parts) - 1 and i == len(lines) - 1:
                 //           max_width2 -= allowance
-                snakehead::Int tmp_11 = snakehead::dyn::len(parts);
-                        SNK_KEEP(tmp_11); SNK_CHECK(297);
-                bool tmp_12 = snakehead::dyn::eq(j, snakehead::box(tmp_11 - 1));  SNK_CHECK(297);
+                Int tmp_11 = py::dyn::len(parts);  SNK_KEEP(tmp_11); SNK_CHECK(297);
+                bool tmp_12 = py::dyn::eq(j, py::box(tmp_11 - 1));  SNK_CHECK(297);
                 if (tmp_12) {
-                    snakehead::Int tmp_13 = snakehead::dyn::len(lines);
-                            SNK_KEEP(tmp_13); SNK_CHECK(297);
-                    bool tmp_14 = snakehead::dyn::eq(i, snakehead::box(tmp_13 - 1));
-                            SNK_CHECK(297);
+                    Int tmp_13 = py::dyn::len(lines);  SNK_KEEP(tmp_13); SNK_CHECK(297);
+                    bool tmp_14 = py::dyn::eq(i, py::box(tmp_13 - 1));  SNK_CHECK(297);
                     if (tmp_14) {
-                        max_width2 = snakehead::dyn::isub(max_width2, allowance);
+                        max_width2 = py::dyn::isub(max_width2, allowance);
                                 SNK_KEEP(max_width2); SNK_CHECK(298);
                     }
                 }
@@ -979,21 +878,18 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                 //           current = part
                 //       else:
                 //           current = candidate
-                snakehead::str tmp_15 = snakehead::dyn::as_str(
-                        snakehead::dyn::run(snakehead::dyn::Op(30), "", {candidate}));
+                str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {candidate}));
                         SNK_KEEP(tmp_15); SNK_CHECK(299);
-                bool tmp_16 = snakehead::dyn::gt(snakehead::box(snakehead::len(tmp_15)),
-                        max_width2);  SNK_CHECK(299);
+                bool tmp_16 = py::dyn::gt(py::box(py::len(tmp_15)), max_width2);  SNK_CHECK(299);
                 if (tmp_16) {
                     // L300: if current:
                     //           chunks.append(repr(current))
-                    bool tmp_17 = snakehead::dyn::truth(current);  SNK_CHECK(300);
+                    bool tmp_17 = py::dyn::truth(current);  SNK_CHECK(300);
                     if (tmp_17) {
                         // L301: chunks.append(repr(current))
-                        snakehead::str tmp_18 = snakehead::dyn::as_str(
-                                snakehead::dyn::run(snakehead::dyn::Op(30), "", {current}));
+                        str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {current}));
                                 SNK_KEEP(tmp_18); SNK_CHECK(301);
-                        snakehead::dyn::callmethod(site_append_2, chunks, {snakehead::box(tmp_18)});
+                        py::dyn::callmethod(site_append_2, chunks, {py::box(tmp_18)});
                                 SNK_KEEP(tmp_18); SNK_DROP(tmp_18); SNK_CHECK(301);
                     }
                     current = part;  SNK_KEEP(current);
@@ -1002,121 +898,109 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                 }
                         SNK_DROP(tmp_15);
             }
-                    SNK_KEEP(snk_h_counted295_31); SNK_CHECK(295);
+                    SNK_KEEP(counted295_31); SNK_CHECK(295);
             // L305: if current:
             //           chunks.append(repr(current))
-            bool tmp_19 = snakehead::dyn::truth(current);  SNK_CHECK(305);
+            bool tmp_19 = py::dyn::truth(current);  SNK_CHECK(305);
             if (tmp_19) {
                 // L306: chunks.append(repr(current))
-                snakehead::str tmp_20 = snakehead::dyn::as_str(
-                        snakehead::dyn::run(snakehead::dyn::Op(30), "", {current}));
+                str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {current}));
                         SNK_KEEP(tmp_20); SNK_CHECK(306);
-                snakehead::dyn::callmethod(site_append_3, chunks, {snakehead::box(tmp_20)});
+                py::dyn::callmethod(site_append_3, chunks, {py::box(tmp_20)});
                         SNK_KEEP(tmp_20); SNK_DROP(tmp_20); SNK_CHECK(306);
             }
-                    SNK_DROP(generator_2, snk_h_counted295_31, tmp_10);
+                    SNK_DROP(generator_2, counted295_31, tmp_10);
         }
                 SNK_DROP(tmp_5);
     }
-            SNK_KEEP(snk_h_counted285_23); SNK_CHECK(285);
+            SNK_KEEP(counted285_23); SNK_CHECK(285);
     // L307: if len(chunks) == 1:
     //           write(rep)
     //           return
-    snakehead::Int tmp_21 = snakehead::dyn::len(chunks);  SNK_KEEP(tmp_21); SNK_CHECK(307);
+    Int tmp_21 = py::dyn::len(chunks);  SNK_KEEP(tmp_21); SNK_CHECK(307);
     if (tmp_21 == 1) {
         // L308: write(rep)
-        snakehead::Any tmp_22 = snakehead::dyn::bound(rep, "rep");  SNK_CHECK(308);
-        snakehead::dyn::call(write, {tmp_22});  SNK_CHECK(308);
+        Any tmp_22 = py::dyn::bound(rep, "rep");  SNK_CHECK(308);
+        py::dyn::call(write, {tmp_22});  SNK_CHECK(308);
         return;
     }
     // L310: if level == 1:
     //           write('(')
-    bool tmp_23 = snakehead::dyn::eq(level, snakehead::box(snakehead::Int(1)));  SNK_CHECK(310);
+    bool tmp_23 = py::dyn::eq(level, py::box(Int(1)));  SNK_CHECK(310);
     if (tmp_23) {
-        snakehead::dyn::call(write, {snakehead::box(snakehead::str("("))});  SNK_CHECK(311);
+        py::dyn::call(write, {py::box(str("("))});  SNK_CHECK(311);
     }
-    snakehead::Int snk_h_count312_22 = 0;  SNK_KEEP(snk_h_count312_22);
-    snakehead::Any snk_h_counted312_22;  SNK_KEEP(snk_h_counted312_22);
+    Int count312_22 = 0;  SNK_KEEP(count312_22);
+    Any counted312_22;  SNK_KEEP(counted312_22);
     // L312: for i, rep in enumerate(chunks):
     //           if i > 0:
     //               write('\n' + ' '*indent)
     //           write(rep)
-    snakehead::Iterator<snakehead::Any>* tmp_24 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {chunks}));
+    Iterator<Any>* tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {chunks}));
             SNK_DROP(allowance, candidate, chunks, context, current, generator_1, j, line);
-            SNK_DROP(lines, max_width, max_width1, max_width2, object, part, parts);
-            SNK_DROP(snk_h_chained284_8, snk_h_counted285_23, stream, tmp_4); SNK_CHECK(312);
-    snakehead::Iterator<snakehead::Any>* generator_3 = tmp_24;  SNK_KEEP(generator_3);
-    while (generator_3->next(snk_h_counted312_22)) {  SNK_KEEP(snk_h_counted312_22);
-        auto snk_held_3 = std::pair<snakehead::Any, snakehead::Any>{
-                snakehead::box(snk_h_count312_22), snk_h_counted312_22};
-                SNK_KEEP(snk_held_3, snk_h_count312_22);
-        auto& [_dyn_i_312_8, _dyn_rep_312_8] = snk_held_3;
-        snk_h_count312_22 += 1;  SNK_KEEP(snk_h_count312_22);
+            SNK_DROP(lines, max_width, max_width1, max_width2, object, part, parts, chained284_8);
+            SNK_DROP(counted285_23, stream, tmp_4); SNK_CHECK(312);
+    Iterator<Any>* generator_3 = tmp_24;  SNK_KEEP(generator_3);
+    while (generator_3->next(counted312_22)) {  SNK_KEEP(counted312_22);
+        auto held_3 = std::pair<Any, Any>{py::box(count312_22), counted312_22};
+                SNK_KEEP(held_3, count312_22);
+        auto& [_dyn_i_312_8, _dyn_rep_312_8] = held_3;
+        count312_22 += 1;  SNK_KEEP(count312_22);
         i = _dyn_i_312_8;  SNK_KEEP(i);
         rep = _dyn_rep_312_8;  SNK_KEEP(rep);
         // L313: if i > 0:
         //           write('\n' + ' '*indent)
-        bool tmp_25 = snakehead::dyn::gt(i, snakehead::box(snakehead::Int(0)));  SNK_CHECK(313);
+        bool tmp_25 = py::dyn::gt(i, py::box(Int(0)));  SNK_CHECK(313);
         if (tmp_25) {
             // L314: write('\n' + ' '*indent)
-            snakehead::Any snk_u = snakehead::box(snakehead::str("\n"));  SNK_KEEP(snk_u);
-            snakehead::Any tmp_26 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")),
-                    indent);  SNK_CHECK(314);
-            snakehead::Any tmp_27 = snakehead::dyn::add(snk_u, tmp_26);
-                    SNK_DROP(snk_u); SNK_CHECK(314);
-            snakehead::dyn::call(write, {tmp_27});  SNK_CHECK(314);
+            Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u);
+            Any tmp_26 = py::dyn::mul(py::box(str(" ")), indent);  SNK_CHECK(314);
+            Any tmp_27 = py::dyn::add(snk_u, tmp_26);  SNK_DROP(snk_u); SNK_CHECK(314);
+            py::dyn::call(write, {tmp_27});  SNK_CHECK(314);
         }
-        snakehead::dyn::call(write, {rep});  SNK_CHECK(315);
+        py::dyn::call(write, {rep});  SNK_CHECK(315);
     }
-            SNK_KEEP(snk_h_counted312_22);
-            SNK_DROP(generator_3, i, indent, rep, snk_h_counted312_22); SNK_CHECK(312);
+            SNK_KEEP(counted312_22); SNK_DROP(generator_3, i, indent, rep, counted312_22);
+            SNK_CHECK(312);
     // L316: if level == 1:
     //           write(')')
-    bool tmp_28 = snakehead::dyn::eq(level, snakehead::box(snakehead::Int(1)));
-            SNK_DROP(level); SNK_CHECK(316);
+    bool tmp_28 = py::dyn::eq(level, py::box(Int(1)));  SNK_DROP(level); SNK_CHECK(316);
     if (tmp_28) {
-        snakehead::dyn::call(write, {snakehead::box(snakehead::str(")"))});  SNK_CHECK(317);
+        py::dyn::call(write, {py::box(str(")"))});  SNK_CHECK(317);
     }
 }
 
 // L319: def _format_dict_items(self, items, stream, indent, allowance, context, level):
-void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stream,
-        snakehead::Any indent, snakehead::Any allowance, snakehead::Any context,
-        snakehead::Any level)
+void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any allowance,
+        Any context, Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
-    snakehead::Any write = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any delimnl = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any last_index = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any key = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any ent = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any last = snakehead::dyn::unbound();  SNK_CHECK(321);
-    snakehead::Any rep = snakehead::dyn::unbound();  SNK_CHECK(321);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    Any write = py::dyn::unbound();  SNK_CHECK(321);
+    Any delimnl = py::dyn::unbound();  SNK_CHECK(321);
+    Any last_index = py::dyn::unbound();  SNK_CHECK(321);
+    Any i = py::dyn::unbound();  SNK_CHECK(321);
+    Any key = py::dyn::unbound();  SNK_CHECK(321);
+    Any ent = py::dyn::unbound();  SNK_CHECK(321);
+    Any last = py::dyn::unbound();  SNK_CHECK(321);
+    Any rep = py::dyn::unbound();  SNK_CHECK(321);
             SNK_ROOTS(this, items, stream, indent, allowance, context, level, write, delimnl,
-                    last_index, i, key, ent, last, rep, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_1, (snakehead::Int) tmp_2,
-                    (snakehead::Int) snk_h_count325_29, (snakehead::Any) snk_h_counted325_29,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Any) _dyn_i_325_8,
-                    (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) tmp_5,
-                    (snakehead::Any) tmp_6, (snakehead::Any) tmp_7);
-    write = snakehead::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(321);
-    indent = snakehead::dyn::iadd(indent, _indent_per_level);  SNK_KEEP(indent); SNK_CHECK(322);
+                    last_index, i, key, ent, last, rep, (Any) snk_u, (Any) tmp_1, (Int) tmp_2,
+                    (Int) count325_29, (Any) counted325_29, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) _dyn_i_325_8,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_5, (Any) tmp_6, (Any) tmp_7);
+    write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(321);
+    indent = py::dyn::iadd(indent, this->_indent_per_level);  SNK_KEEP(indent); SNK_CHECK(322);
     // L323: delimnl = ',\n' + ' ' * indent
-    snakehead::Any snk_u = snakehead::box(snakehead::str(",\n"));  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any tmp_1 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")), indent);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(323);
-    delimnl = snakehead::dyn::add(snk_u, tmp_1);  SNK_KEEP(delimnl); SNK_CHECK(323);
+    Any snk_u = py::box(str(",\n"));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::mul(py::box(str(" ")), indent);  SNK_KEEP(tmp_1); SNK_CHECK_GC(323);
+    delimnl = py::dyn::add(snk_u, tmp_1);  SNK_KEEP(delimnl); SNK_CHECK(323);
     // L324: last_index = len(items) - 1
-    snakehead::Int tmp_2 = snakehead::dyn::len(items);  SNK_KEEP(tmp_2); SNK_CHECK(324);
-    last_index = snakehead::box(tmp_2 - 1);  SNK_KEEP(last_index); SNK_GC();
-    snakehead::Int snk_h_count325_29 = 0;  SNK_KEEP(snk_h_count325_29);
-    snakehead::Any snk_h_counted325_29;  SNK_KEEP(snk_h_counted325_29);
+    Int tmp_2 = py::dyn::len(items);  SNK_KEEP(tmp_2); SNK_CHECK(324);
+    last_index = py::box(tmp_2 - 1);  SNK_KEEP(last_index); SNK_GC();
+    Int count325_29 = 0;  SNK_KEEP(count325_29);
+    Any counted325_29;  SNK_KEEP(counted325_29);
     // L325: for i, (key, ent) in enumerate(items):
     //           last = i == last_index
     //           rep = self._repr(key, context, level)
@@ -1127,118 +1011,105 @@ void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stre
     //                        context, level)
     //           if not last:
     //               write(delimnl)
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {items}));
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {items}));
             SNK_KEEP(tmp_3); SNK_DROP(items, snk_u, tmp_1); SNK_CHECK_GC(325);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-    while (generator_1->next(snk_h_counted325_29)) {
-                SNK_KEEP(snk_h_counted325_29); SNK_GC_POLL(325);
-        auto snk_held_4 = std::pair<snakehead::Any, snakehead::Any>{
-                snakehead::box(snk_h_count325_29), snk_h_counted325_29};
-                SNK_KEEP(snk_held_4, snk_h_count325_29);
-        auto& [snk_h_unpacked325_12_0, snk_h_unpacked325_15_1] = snk_held_4;
-        snakehead::Any _dyn_i_325_8 = snk_h_unpacked325_12_0;  SNK_KEEP(_dyn_i_325_8);
-        auto snk_held_5 = snakehead::dyn::as_pair(
-                snakehead::dyn::unpacked(snk_h_unpacked325_15_1, 2));  SNK_KEEP(snk_held_5);
-        auto& [_dyn_key_325_8, _dyn_ent_325_8] = snk_held_5;  SNK_CHECK(325);
-        snk_h_count325_29 += 1;  SNK_KEEP(snk_h_count325_29);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+    while (generator_1->next(counted325_29)) {  SNK_KEEP(counted325_29); SNK_GC_POLL(325);
+        auto held = std::pair<Any, Any>{py::box(count325_29), counted325_29};
+                SNK_KEEP(held, count325_29);
+        auto& [unpacked325, unpacked325_2] = held;
+        Any _dyn_i_325_8 = unpacked325;  SNK_KEEP(_dyn_i_325_8);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked325_2, 2));  SNK_KEEP(held_2);
+        auto& [_dyn_key_325_8, _dyn_ent_325_8] = held_2;  SNK_CHECK(325);
+        count325_29 += 1;  SNK_KEEP(count325_29);
         i = _dyn_i_325_8;  SNK_KEEP(i); SNK_DROP(_dyn_i_325_8);
         key = _dyn_key_325_8;  SNK_KEEP(key);
         ent = _dyn_ent_325_8;  SNK_KEEP(ent);
         // L326: last = i == last_index
-        bool tmp_4 = snakehead::dyn::eq(i, last_index);  SNK_CHECK(326);
-        last = snakehead::box(tmp_4);  SNK_KEEP(last);
+        bool tmp_4 = py::dyn::eq(i, last_index);  SNK_CHECK(326);
+        last = py::box(tmp_4);  SNK_KEEP(last);
         rep = _repr(key, context, level);  SNK_KEEP(rep); SNK_CHECK(327);
-        snakehead::dyn::call(write, {rep});  SNK_CHECK(328);
-        snakehead::dyn::call(write, {snakehead::box(snakehead::str(": "))});  SNK_CHECK(329);
+        py::dyn::call(write, {rep});  SNK_CHECK(328);
+        py::dyn::call(write, {py::box(str(": "))});  SNK_CHECK(329);
         // L330: self._format(ent, stream, indent + len(rep) + 2,
         //                    allowance if last else 1,
         //                    context, level)
-        snakehead::Int tmp_5 = snakehead::dyn::len(rep);  SNK_KEEP(tmp_5); SNK_CHECK(330);
-        snakehead::Any tmp_6 = snakehead::dyn::add(indent, snakehead::box(tmp_5));
-                SNK_KEEP(tmp_6, tmp_5); SNK_CHECK(330);
-        snakehead::Any tmp_7 = snakehead::dyn::add(tmp_6, snakehead::box(snakehead::Int(2)));
+        Int tmp_5 = py::dyn::len(rep);  SNK_KEEP(tmp_5); SNK_CHECK(330);
+        Any tmp_6 = py::dyn::add(indent, py::box(tmp_5));  SNK_KEEP(tmp_6, tmp_5); SNK_CHECK(330);
+        Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(2)));
                 SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(330);
-        bool tmp_8 = snakehead::dyn::truth(last);  SNK_CHECK(331);
+        bool tmp_8 = py::dyn::truth(last);  SNK_CHECK(331);
         _format(ent, stream, tmp_7,
-                tmp_8 ? allowance : snakehead::box(snakehead::Int(1)), context, level);
+                tmp_8 ? allowance : py::box(Int(1)), context, level);
                 SNK_DROP(tmp_7); SNK_CHECK(331);
         // L333: if not last:
         //           write(delimnl)
-        bool tmp_9 = snakehead::dyn::truth(last);  SNK_CHECK(333);
+        bool tmp_9 = py::dyn::truth(last);  SNK_CHECK(333);
         if (!tmp_9) {
-            snakehead::dyn::call(write, {delimnl});  SNK_CHECK(334);
+            py::dyn::call(write, {delimnl});  SNK_CHECK(334);
         }
     }
-            SNK_KEEP(snk_h_counted325_29); SNK_CHECK(325);
+            SNK_KEEP(counted325_29); SNK_CHECK(325);
 }
 
 // L336: def _format_items(self, items, stream, indent, allowance, context, level):
-void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
-        snakehead::Any indent, snakehead::Any allowance, snakehead::Any context,
-        snakehead::Any level)
+void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowance, Any context,
+        Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    static constinit const snakehead::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_1{"write"};
     bool returning = false;
-    snakehead::Any write = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any delimnl = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any delim = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any width = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any max_width = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any it = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any next_ent = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any last = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any ent = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any rep = snakehead::dyn::unbound();  SNK_CHECK(337);
-    snakehead::Any w = snakehead::dyn::unbound();  SNK_CHECK(337);
+    Any write = py::dyn::unbound();  SNK_CHECK(337);
+    Any delimnl = py::dyn::unbound();  SNK_CHECK(337);
+    Any delim = py::dyn::unbound();  SNK_CHECK(337);
+    Any width = py::dyn::unbound();  SNK_CHECK(337);
+    Any max_width = py::dyn::unbound();  SNK_CHECK(337);
+    Any it = py::dyn::unbound();  SNK_CHECK(337);
+    Any next_ent = py::dyn::unbound();  SNK_CHECK(337);
+    Any last = py::dyn::unbound();  SNK_CHECK(337);
+    Any ent = py::dyn::unbound();  SNK_CHECK(337);
+    Any rep = py::dyn::unbound();  SNK_CHECK(337);
+    Any w = py::dyn::unbound();  SNK_CHECK(337);
             SNK_ROOTS(this, items, stream, indent, allowance, context, level, write, delimnl, delim,
-                    width, max_width, it, next_ent, last, ent, rep, w, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Any) snk_u, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5, (snakehead::Any) snk_h_chained343_8,
-                    (snakehead::Any) tmp_6, (snakehead::Int) tmp_12);
-    write = snakehead::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(337);
-    indent = snakehead::dyn::iadd(indent, _indent_per_level);  SNK_KEEP(indent); SNK_CHECK(338);
+                    width, max_width, it, next_ent, last, ent, rep, w, (Any) tmp_2, (Any) tmp_3,
+                    (Any) snk_u, (Any) tmp_4, (Any) tmp_5, (Any) chained343_8, (Any) tmp_6,
+                    (Int) tmp_12);
+    write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(337);
+    indent = py::dyn::iadd(indent, this->_indent_per_level);  SNK_KEEP(indent); SNK_CHECK(338);
     // L339: if self._indent_per_level > 1:
     //           write((self._indent_per_level - 1) * ' ')
-    bool tmp_1 = snakehead::dyn::gt(_indent_per_level, snakehead::box(snakehead::Int(1)));
-            SNK_CHECK_GC(339);
+    bool tmp_1 = py::dyn::gt(this->_indent_per_level, py::box(Int(1)));  SNK_CHECK_GC(339);
     if (tmp_1) {
         // L340: write((self._indent_per_level - 1) * ' ')
-        snakehead::Any tmp_2 = snakehead::dyn::sub(_indent_per_level,
-                snakehead::box(snakehead::Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(340);
-        snakehead::Any tmp_3 = snakehead::dyn::mul(tmp_2, snakehead::box(snakehead::str(" ")));
+        Any tmp_2 = py::dyn::sub(this->_indent_per_level, py::box(Int(1)));
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(340);
+        Any tmp_3 = py::dyn::mul(tmp_2, py::box(str(" ")));
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(340);
-        snakehead::dyn::call(write, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(340);
+        py::dyn::call(write, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(340);
     }
     // L341: delimnl = ',\n' + ' ' * indent
-    snakehead::Any snk_u = snakehead::box(snakehead::str(",\n"));  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any tmp_4 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")), indent);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(341);
-    delimnl = snakehead::dyn::add(snk_u, tmp_4);  SNK_KEEP(delimnl); SNK_CHECK(341);
-    delim = snakehead::box(snakehead::str(""));  SNK_KEEP(delim); SNK_GC();
+    Any snk_u = py::box(str(",\n"));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::dyn::mul(py::box(str(" ")), indent);  SNK_KEEP(tmp_4); SNK_CHECK_GC(341);
+    delimnl = py::dyn::add(snk_u, tmp_4);  SNK_KEEP(delimnl); SNK_CHECK(341);
+    delim = py::box(str(""));  SNK_KEEP(delim); SNK_GC();
     // L343: width = max_width = self._width - indent + 1
-    snakehead::Any tmp_5 = snakehead::dyn::sub(_width, indent);  SNK_KEEP(tmp_5); SNK_CHECK(343);
-    snakehead::Any snk_h_chained343_8 =
-            snakehead::dyn::add(tmp_5, snakehead::box(snakehead::Int(1)));
-            SNK_KEEP(snk_h_chained343_8); SNK_CHECK_GC(343);
-    width = snk_h_chained343_8;  SNK_KEEP(width);
-    max_width = snk_h_chained343_8;  SNK_KEEP(max_width);
-    it = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {items});
-            SNK_KEEP(it); SNK_CHECK_GC(344);
+    Any tmp_5 = py::dyn::sub(this->_width, indent);  SNK_KEEP(tmp_5); SNK_CHECK(343);
+    Any chained343_8 = py::dyn::add(tmp_5, py::box(Int(1)));
+            SNK_KEEP(chained343_8); SNK_CHECK_GC(343);
+    width = chained343_8;  SNK_KEEP(width);
+    max_width = chained343_8;  SNK_KEEP(max_width);
+    it = py::dyn::run(py::dyn::Op(49), "iter", {items});  SNK_KEEP(it); SNK_CHECK_GC(344);
     SNK_TRY {
         // L346: next_ent = next(it)
-        snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {it});
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(346);
+        Any tmp_6 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_6); SNK_CHECK_GC(346);
         next_ent = tmp_6;  SNK_KEEP(next_ent); SNK_DROP(tmp_6);
-    } SNK_EXCEPT(snakehead::StopIteration) {
+    } SNK_EXCEPT(StopIteration) {
         returning = true;
     } SNK_END_TRY
     if (returning)
         return;
-    last = snakehead::box(false);  SNK_KEEP(last); SNK_GC();
+    last = py::box(false);  SNK_KEEP(last); SNK_GC();
     // L350: while not last:
     //           ent = next_ent
     //           try:
@@ -1266,22 +1137,21 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
     //                        allowance if last else 1,
     //                        context, level)
     while (true) {  SNK_GC();
-        bool tmp_7 = snakehead::dyn::truth(last);  SNK_CHECK(350);
+        bool tmp_7 = py::dyn::truth(last);  SNK_CHECK(350);
         if (!(!tmp_7))
             break;  SNK_POLL(350);
         ent = next_ent;  SNK_KEEP(ent);
         SNK_TRY {
             // L353: next_ent = next(it)
-            snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {it});
-                    SNK_CHECK(353);
+            Any tmp_8 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(353);
             next_ent = tmp_8;  SNK_KEEP(next_ent);
-        } SNK_EXCEPT(snakehead::StopIteration) {
-            last = snakehead::box(true);  SNK_KEEP(last);
+        } SNK_EXCEPT(StopIteration) {
+            last = py::box(true);  SNK_KEEP(last);
             // L356: max_width -= allowance
-            snakehead::Any tmp_9 = snakehead::dyn::isub(max_width, allowance);  SNK_CHECK(356);
+            Any tmp_9 = py::dyn::isub(max_width, allowance);  SNK_CHECK(356);
             max_width = tmp_9;  SNK_KEEP(max_width);
             // L357: width -= allowance
-            snakehead::Any tmp_10 = snakehead::dyn::isub(width, allowance);  SNK_CHECK(357);
+            Any tmp_10 = py::dyn::isub(width, allowance);  SNK_CHECK(357);
             width = tmp_10;  SNK_KEEP(width);
         } SNK_END_TRY
         // L358: if self._compact:
@@ -1297,22 +1167,22 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
         //               delim = ', '
         //               write(rep)
         //               continue
-        bool tmp_11 = snakehead::dyn::truth(_compact);  SNK_CHECK(358);
+        bool tmp_11 = py::dyn::truth(this->_compact);  SNK_CHECK(358);
         if (tmp_11) {
             rep = _repr(ent, context, level);  SNK_KEEP(rep); SNK_CHECK(359);
             // L360: w = len(rep) + 2
-            snakehead::Int tmp_12 = snakehead::dyn::len(rep);  SNK_KEEP(tmp_12); SNK_CHECK(360);
-            w = snakehead::box(tmp_12 + 2);  SNK_KEEP(w);
+            Int tmp_12 = py::dyn::len(rep);  SNK_KEEP(tmp_12); SNK_CHECK(360);
+            w = py::box(tmp_12 + 2);  SNK_KEEP(w);
             // L361: if width < w:
             //           width = max_width
             //           if delim:
             //               delim = delimnl
-            bool tmp_13 = snakehead::dyn::lt(width, w);  SNK_CHECK(361);
+            bool tmp_13 = py::dyn::lt(width, w);  SNK_CHECK(361);
             if (tmp_13) {
                 width = max_width;  SNK_KEEP(width);
                 // L363: if delim:
                 //           delim = delimnl
-                bool tmp_14 = snakehead::dyn::truth(delim);  SNK_CHECK(363);
+                bool tmp_14 = py::dyn::truth(delim);  SNK_CHECK(363);
                 if (tmp_14) {
                     delim = delimnl;  SNK_KEEP(delim);
                 }
@@ -1323,66 +1193,60 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
             //           delim = ', '
             //           write(rep)
             //           continue
-            bool tmp_15 = snakehead::dyn::ge(width, w);  SNK_CHECK(365);
+            bool tmp_15 = py::dyn::ge(width, w);  SNK_CHECK(365);
             if (tmp_15) {
-                width = snakehead::dyn::isub(width, w);  SNK_KEEP(width); SNK_CHECK(366);
-                snakehead::dyn::call(write, {delim});  SNK_CHECK(367);
-                delim = snakehead::box(snakehead::str(", "));  SNK_KEEP(delim);
-                snakehead::dyn::call(write, {rep});  SNK_CHECK(369);
+                width = py::dyn::isub(width, w);  SNK_KEEP(width); SNK_CHECK(366);
+                py::dyn::call(write, {delim});  SNK_CHECK(367);
+                delim = py::box(str(", "));  SNK_KEEP(delim);
+                py::dyn::call(write, {rep});  SNK_CHECK(369);
                 continue;
             }
         }
-        snakehead::dyn::call(write, {delim});  SNK_CHECK(371);
+        py::dyn::call(write, {delim});  SNK_CHECK(371);
         delim = delimnl;  SNK_KEEP(delim);
         // L373: self._format(ent, stream, indent,
         //                    allowance if last else 1,
         //                    context, level)
-        bool tmp_16 = snakehead::dyn::truth(last);  SNK_CHECK(374);
+        bool tmp_16 = py::dyn::truth(last);  SNK_CHECK(374);
         _format(ent, stream, indent,
-                tmp_16 ? allowance : snakehead::box(snakehead::Int(1)), context, level);
-                SNK_CHECK(374);
+                tmp_16 ? allowance : py::box(Int(1)), context, level);  SNK_CHECK(374);
     }
 }
 
 // L377: def _repr(self, object, context, level):
-snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any context,
-        snakehead::Any level)
+Any PrettyPrinter::_repr(Any object, Any context, Any level)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_copy_1{"copy"};
-    snakehead::Any repr = snakehead::dyn::unbound();  SNK_CHECK(378);
-    snakehead::Any readable = snakehead::dyn::unbound();  SNK_CHECK(378);
-    snakehead::Any recursive = snakehead::dyn::unbound();  SNK_CHECK(378);
-            SNK_ROOTS_IN(snakehead::ctx(), this, object, context, level, repr, readable, recursive,
-                    (snakehead::Any) tmp_1, (snakehead::Any) format_1,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_1);
+    static constinit const py::dyn::Site site_copy_1{"copy"};
+    Any repr = py::dyn::unbound();  SNK_CHECK(378);
+    Any readable = py::dyn::unbound();  SNK_CHECK(378);
+    Any recursive = py::dyn::unbound();  SNK_CHECK(378);
+            SNK_ROOTS_IN(py::ctx(), this, object, context, level, repr, readable, recursive,
+                    (Any) tmp_1, (Any) format_1, (std::tuple<Any, Any, Any>) values_1);
     // L378: repr, readable, recursive = self.format(object, context.copy(),
     //                                               self._depth, level)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_copy_1, context, {});
-            SNK_KEEP(tmp_1); SNK_CHECK(378);
-    snakehead::Any format_1 = format(object, tmp_1,
-            snakehead::line_arg(_depth), level);  SNK_KEEP(format_1); SNK_CHECK(379);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 =
-            [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-            snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)};
-            }(snakehead::dyn::unpacked(format_1, 3));
+    Any tmp_1 = py::dyn::callmethod(site_copy_1, context, {});  SNK_KEEP(tmp_1); SNK_CHECK(378);
+    Any format_1 = format(object, tmp_1,
+            py::line_arg(this->_depth), level);  SNK_KEEP(format_1); SNK_CHECK(379);
+    std::tuple<Any, Any, Any> values_1 =
+            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(format_1, 3));
             SNK_KEEP(values_1); SNK_DROP(context, format_1, level, object, tmp_1); SNK_CHECK(379);
     repr = std::get<0>(values_1);  SNK_KEEP(repr, values_1);
     readable = std::get<1>(values_1);  SNK_KEEP(readable, values_1);
     recursive = std::get<2>(values_1);  SNK_KEEP(recursive, values_1); SNK_DROP(values_1);
     // L380: if not readable:
     //           self._readable = False
-    bool tmp_2 = snakehead::dyn::truth(readable);  SNK_DROP(readable); SNK_CHECK(380);
+    bool tmp_2 = py::dyn::truth(readable);  SNK_DROP(readable); SNK_CHECK(380);
     if (!tmp_2) {
-        _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
+        this->_readable = py::stored<Any>(this, py::box(false));
     }
     // L382: if recursive:
     //           self._recursive = True
-    bool tmp_3 = snakehead::dyn::truth(recursive);  SNK_DROP(recursive); SNK_CHECK(382);
+    bool tmp_3 = py::dyn::truth(recursive);  SNK_DROP(recursive); SNK_CHECK(382);
     if (tmp_3) {
-        _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(true));
+        this->_recursive = py::stored<Any>(this, py::box(true));
     }
     return repr;
 }
@@ -1391,109 +1255,90 @@ snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any contex
 // Format object for a specific context, returning a string
 // and flags indicating whether the representation is 'readable'
 // and whether the object represents a recursive construct.
-snakehead::Any PrettyPrinter::format(snakehead::Any object, snakehead::Any context,
-        snakehead::Any maxlevels, snakehead::Any level)
+Any PrettyPrinter::format(Any object, Any context, Any maxlevels, Any level)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);  SNK_ROOTS(this, (snakehead::Any) _safe_repr_1);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) _safe_repr_1);
 
     // L391: return self._safe_repr(object, context, maxlevels, level)
-    snakehead::Any _safe_repr_1 = _safe_repr(object, context, maxlevels, level);
+    Any _safe_repr_1 = _safe_repr(object, context, maxlevels, level);
             SNK_KEEP(_safe_repr_1); SNK_CHECK_GC(391);
     return _safe_repr_1;
 }
 
 // L393: def _safe_repr(self, object, context, maxlevels, level):
-snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any context,
-        snakehead::Any maxlevels, snakehead::Any level)
+Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_items_1{"items"};
-    static constinit const snakehead::dyn::Site site_items_2{"items"};
-    static constinit const snakehead::dyn::Site site_join_1{"join"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    static constinit const snakehead::dyn::Site site_join_2{"join"};
-    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
-    snakehead::Any typ = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any objid = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any readable = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any recursive = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any components = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any append = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any items = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any k = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any krepr = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any kreadable = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any krecur = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any vrepr = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any vreadable = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any vrecur = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any format = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any o = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any orepr = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any oreadable = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any orecur = snakehead::dyn::unbound();  SNK_CHECK(395);
-    snakehead::Any rep = snakehead::dyn::unbound();  SNK_CHECK(395);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
+    static constinit const py::dyn::Site site_join_1{"join"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_join_2{"join"};
+    static constinit const py::dyn::Site site_startswith_1{"startswith"};
+    Any typ = py::dyn::unbound();  SNK_CHECK(395);
+    Any objid = py::dyn::unbound();  SNK_CHECK(395);
+    Any readable = py::dyn::unbound();  SNK_CHECK(395);
+    Any recursive = py::dyn::unbound();  SNK_CHECK(395);
+    Any components = py::dyn::unbound();  SNK_CHECK(395);
+    Any append = py::dyn::unbound();  SNK_CHECK(395);
+    Any items = py::dyn::unbound();  SNK_CHECK(395);
+    Any k = py::dyn::unbound();  SNK_CHECK(395);
+    Any v = py::dyn::unbound();  SNK_CHECK(395);
+    Any krepr = py::dyn::unbound();  SNK_CHECK(395);
+    Any kreadable = py::dyn::unbound();  SNK_CHECK(395);
+    Any krecur = py::dyn::unbound();  SNK_CHECK(395);
+    Any vrepr = py::dyn::unbound();  SNK_CHECK(395);
+    Any vreadable = py::dyn::unbound();  SNK_CHECK(395);
+    Any vrecur = py::dyn::unbound();  SNK_CHECK(395);
+    Any format = py::dyn::unbound();  SNK_CHECK(395);
+    Any o = py::dyn::unbound();  SNK_CHECK(395);
+    Any orepr = py::dyn::unbound();  SNK_CHECK(395);
+    Any oreadable = py::dyn::unbound();  SNK_CHECK(395);
+    Any orecur = py::dyn::unbound();  SNK_CHECK(395);
+    Any rep = py::dyn::unbound();  SNK_CHECK(395);
             SNK_ROOTS_GROUPS((this, object, context, maxlevels, level, typ, objid, readable,
                     recursive, components, append, items, k, v, krepr, kreadable, krecur, vrepr,
-                    vreadable, vrecur, format, o, orepr, oreadable, orecur, rep,
-                    (snakehead::str) tmp_3, (snakehead::Any) tmp_4, (snakehead::str) tmp_5,
-                    (snakehead::Any) tmp_6, (snakehead::Any) tmp_7, (snakehead::Any) tmp_12,
-                    (snakehead::Any) tmp_13, (snakehead::Any) tmp_15, (snakehead::Any) _recursion_1,
-                    (snakehead::Any) tmp_18, (snakehead::Any) tmp_19,
-                    (snakehead::Any) snk_h_item420_16,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_20,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::Any) format_1,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_1,
-                    (snakehead::Any) format_2,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_2,
-                    (snakehead::Any) snk_h_boolop_426_27, (snakehead::Any) snk_u,
-                    (snakehead::str) tmp_26, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_27,
-                    (snakehead::Any) tmp_28, (snakehead::Any) tmp_30, (snakehead::Any) tmp_32,
-                    (snakehead::Int) tmp_35, (snakehead::Any) tmp_39, (snakehead::Any) tmp_40,
-                    (snakehead::Any) tmp_42, (snakehead::Any) _recursion_2,
-                    (snakehead::Any) _dyn_o_454_12, (snakehead::Iterator<snakehead::Any>*) tmp_44,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Any) format_3,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_3,
-                    (snakehead::str) tmp_47), ((snakehead::Any) tmp_48, (snakehead::str) tmp_49,
-                    (snakehead::Any) tmp_51, (snakehead::Any) tmp_53));
-    typ = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {object});
-            SNK_KEEP(typ); SNK_CHECK_GC(395);
+                    vreadable, vrecur, format, o, orepr, oreadable, orecur, rep, (str) tmp_3,
+                    (Any) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_15, (Any) _recursion_1, (Any) tmp_18, (Any) tmp_19, (Any) item420_16,
+                    (Iterator<Any>*) tmp_20, (Iterator<Any>*) generator_1,
+                    (py::shadow::ErasedWide) held, (Any) format_1,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) format_2,
+                    (std::tuple<Any, Any, Any>) values_2, (Any) boolop, (Any) snk_u, (str) tmp_26,
+                    (Any) snk_u_1, (Any) tmp_27, (Any) tmp_28, (Any) tmp_30, (Any) tmp_32,
+                    (Int) tmp_35, (Any) tmp_39, (Any) tmp_40, (Any) tmp_42, (Any) _recursion_2,
+                    (Any) _dyn_o_454_12, (Iterator<Any>*) tmp_44, (Iterator<Any>*) generator_2,
+                    (Any) format_3, (std::tuple<Any, Any, Any>) values_3, (str) tmp_47),
+                    ((Any) tmp_48, (str) tmp_49, (Any) tmp_51, (Any) tmp_53));
+    typ = py::dyn::run(py::dyn::Op(49), "type", {object});  SNK_KEEP(typ); SNK_CHECK_GC(395);
     // L396: if typ is int:
     //           if self._underscore_numbers:
     //               return f"{object:_d}", True, False
     //           else:
     //               return repr(object), True, False
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "",
-            {typ, snakehead::box(&snakehead::int_type)}));  SNK_CHECK_GC(396);
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, py::box(&py::int_type)}));
+            SNK_CHECK_GC(396);
     if (tmp_1) {
         // L397: if self._underscore_numbers:
         //           return f"{object:_d}", True, False
         //       else:
         //           return repr(object), True, False
-        bool tmp_2 = snakehead::dyn::truth(_underscore_numbers);  SNK_CHECK(397);
+        bool tmp_2 = py::dyn::truth(this->_underscore_numbers);  SNK_CHECK(397);
         if (tmp_2) {
             // L398: return f"{object:_d}", True, False
-            snakehead::str tmp_3 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(33), "_d", {object}));
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "_d", {object}));
                     SNK_KEEP(tmp_3); SNK_CHECK_GC(398);
-            snakehead::Any tmp_4 = snakehead::box(snakehead::format(tmp_3));
+            Any tmp_4 = py::box(py::format(tmp_3));
                     SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_GC();
-            return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_4,
-                    snakehead::box(true), snakehead::box(false)});
+            return py::box(std::tuple<Any, Any, Any>{tmp_4, py::box(true), py::box(false)});
         } else {
             // L400: return repr(object), True, False
-            snakehead::str tmp_5 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(30), "", {object}));
+            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {object}));
                     SNK_KEEP(tmp_5); SNK_CHECK_GC(400);
-            snakehead::Any tmp_6 = snakehead::box(tmp_5);
-                    SNK_KEEP(tmp_6, tmp_5); SNK_DROP(tmp_5); SNK_GC();
-            return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_6,
-                    snakehead::box(true), snakehead::box(false)});
+            Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6, tmp_5); SNK_DROP(tmp_5); SNK_GC();
+            return py::box(std::tuple<Any, Any, Any>{tmp_6, py::box(true), py::box(false)});
         }
     }
 
@@ -1526,88 +1371,73 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
     //                   recursive = True
     //           del context[objid]
     //           return "{%s}" % ", ".join(components), readable, recursive
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-            {snakehead::box(snakehead::str("dict"))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(402);
-    bool tmp_8 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_7}));  SNK_CHECK_GC(402);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(402);
+    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_7}));
+            SNK_CHECK_GC(402);
     if (tmp_8) {
         // L403: if not object:
         //           return "{}", True, False
-        bool tmp_9 = snakehead::dyn::truth(object);  SNK_CHECK(403);
+        bool tmp_9 = py::dyn::truth(object);  SNK_CHECK(403);
         if (!tmp_9) {
-            return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::box(snakehead::str("{}")), snakehead::box(true),
-                    snakehead::box(false)});
+            return py::box(std::tuple<Any, Any, Any>{py::box(str("{}")), py::box(true),
+                    py::box(false)});
         }
-        objid = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {object});
-                SNK_KEEP(objid); SNK_CHECK_GC(405);
+        objid = py::dyn::run(py::dyn::Op(49), "id", {object});  SNK_KEEP(objid); SNK_CHECK_GC(405);
         // L406: if maxlevels and level >= maxlevels:
         //           return "{...}", False, objid in context
-        bool tmp_10 = snakehead::dyn::truth(maxlevels);  SNK_CHECK(406);
+        bool tmp_10 = py::dyn::truth(maxlevels);  SNK_CHECK(406);
         if (tmp_10) {
-            bool tmp_11 = snakehead::dyn::ge(level, maxlevels);  SNK_CHECK(406);
+            bool tmp_11 = py::dyn::ge(level, maxlevels);  SNK_CHECK(406);
             if (tmp_11) {
                 // L407: return "{...}", False, objid in context
-                snakehead::Any tmp_12 = snakehead::box(snakehead::str("{...}"));
-                        SNK_KEEP(tmp_12); SNK_GC();
-                snakehead::Any tmp_13 = snakehead::box(false);  SNK_KEEP(tmp_13); SNK_GC();
-                bool tmp_14 = snakehead::dyn::as_bool(
-                        snakehead::dyn::run(snakehead::dyn::Op(19), "", {objid, context}));
+                Any tmp_12 = py::box(str("{...}"));  SNK_KEEP(tmp_12); SNK_GC();
+                Any tmp_13 = py::box(false);  SNK_KEEP(tmp_13); SNK_GC();
+                bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {objid, context}));
                         SNK_CHECK_GC(407);
-                snakehead::Any tmp_15 = snakehead::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
-                return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                        tmp_12, tmp_13, tmp_15});
+                Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
+                return py::box(std::tuple<Any, Any, Any>{tmp_12, tmp_13, tmp_15});
             }
         }
         // L408: if objid in context:
         //           return _recursion(object), False, True
-        bool tmp_16 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(19), "", {objid, context}));
+        bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {objid, context}));
                 SNK_CHECK_GC(408);
         if (tmp_16) {
             // L409: return _recursion(object), False, True
-            snakehead::Any _recursion_1 = ::snk::pprint::_recursion(object);
-                    SNK_KEEP(_recursion_1); SNK_CHECK(409);
-            return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    _recursion_1, snakehead::box(false), snakehead::box(true)});
+            Any _recursion_1 = pprint::_recursion(object);  SNK_KEEP(_recursion_1); SNK_CHECK(409);
+            return py::box(std::tuple<Any, Any, Any>{_recursion_1, py::box(false), py::box(true)});
         }
-        snakehead::dyn::setitem(context, objid, snakehead::box(snakehead::Int(1)));
-                SNK_CHECK_GC(410);
-        readable = snakehead::box(true);  SNK_KEEP(readable); SNK_GC();
-        recursive = snakehead::box(false);  SNK_KEEP(recursive); SNK_GC();
-        components = snakehead::box(snakehead::list<snakehead::Any>());
-                SNK_KEEP(components); SNK_GC();
-        append = snakehead::dyn::getattr(site_append_1, components);
-                SNK_KEEP(append); SNK_CHECK(414);
-        level = snakehead::dyn::iadd(level, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(level); SNK_CHECK_GC(415);
+        py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK_GC(410);
+        readable = py::box(true);  SNK_KEEP(readable); SNK_GC();
+        recursive = py::box(false);  SNK_KEEP(recursive); SNK_GC();
+        components = py::box(list<Any>());  SNK_KEEP(components); SNK_GC();
+        append = py::dyn::getattr(site_append_1, components);  SNK_KEEP(append); SNK_CHECK(414);
+        level = py::dyn::iadd(level, py::box(Int(1)));  SNK_KEEP(level); SNK_CHECK_GC(415);
         // L416: if self._sort_dicts:
         //           items = sorted(object.items(), key=_safe_tuple)
         //       else:
         //           items = object.items()
-        bool tmp_17 = snakehead::dyn::truth(_sort_dicts);  SNK_CHECK(416);
+        bool tmp_17 = py::dyn::truth(this->_sort_dicts);  SNK_CHECK(416);
         if (tmp_17) {
             // L417: items = sorted(object.items(), key=_safe_tuple)
-            snakehead::Any tmp_18 = snakehead::dyn::callmethod(site_items_1, object, {});
+            Any tmp_18 = py::dyn::callmethod(site_items_1, object, {});
                     SNK_KEEP(tmp_18); SNK_CHECK(417);
-            snakehead::Any tmp_19 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::pprint::_safe_tuple>,
-                    snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::pprint::_safe_tuple,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1};
-                    return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+            Any tmp_19 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&pprint::_safe_tuple>,
+                    fn<Any(Any)>>(pprint::_safe_tuple,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info;
+                    }(),
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_19); SNK_CHECK_GC(417);
-            items = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key", {tmp_18, tmp_19});
+            items = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_18, tmp_19});
                     SNK_KEEP(items); SNK_DROP(tmp_18, tmp_19); SNK_CHECK_GC(417);
         } else {
-            items = snakehead::dyn::callmethod(site_items_2, object, {});
-                    SNK_KEEP(items); SNK_CHECK(419);
+            items = py::dyn::callmethod(site_items_2, object, {});  SNK_KEEP(items); SNK_CHECK(419);
         }
-        snakehead::Any snk_h_item420_16;  SNK_KEEP(snk_h_item420_16);
+        Any item420_16;  SNK_KEEP(item420_16);
         // L420: for k, v in items:
         //           krepr, kreadable, krecur = self.format(
         //               k, context, maxlevels, level)
@@ -1617,86 +1447,77 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
         //           readable = readable and kreadable and vreadable
         //           if krecur or vrecur:
         //               recursive = True
-        snakehead::Iterator<snakehead::Any>* tmp_20 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {items}));
+        Iterator<Any>* tmp_20 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {items}));
                 SNK_KEEP(tmp_20); SNK_CHECK_GC(420);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_20;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_item420_16)) {  SNK_KEEP(snk_h_item420_16); SNK_GC_POLL(420);
-            auto snk_held_6 = snakehead::dyn::as_pair(
-                    snakehead::dyn::unpacked(snk_h_item420_16, 2));  SNK_KEEP(snk_held_6);
-            auto& [_dyn_k_420_12, _dyn_v_420_12] = snk_held_6;  SNK_CHECK(420);
+        Iterator<Any>* generator_1 = tmp_20;  SNK_KEEP(generator_1);
+        while (generator_1->next(item420_16)) {  SNK_KEEP(item420_16); SNK_GC_POLL(420);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item420_16, 2));  SNK_KEEP(held);
+            auto& [_dyn_k_420_12, _dyn_v_420_12] = held;  SNK_CHECK(420);
             k = _dyn_k_420_12;  SNK_KEEP(k);
             v = _dyn_v_420_12;  SNK_KEEP(v);
             // L421: krepr, kreadable, krecur = self.format(
             //           k, context, maxlevels, level)
-            snakehead::Any format_1 = this->format(k, context, maxlevels, level);
+            Any format_1 = this->format(k, context, maxlevels, level);
                     SNK_KEEP(format_1); SNK_CHECK(421);
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 =
-                    [](const snakehead::Any& t) {
-                     return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-                    snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(format_1, 3));
+            std::tuple<Any, Any, Any> values_1 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(format_1, 3));
                     SNK_KEEP(values_1); SNK_CHECK(421);
             krepr = std::get<0>(values_1);  SNK_KEEP(krepr, values_1);
             kreadable = std::get<1>(values_1);  SNK_KEEP(kreadable, values_1);
             krecur = std::get<2>(values_1);  SNK_KEEP(krecur, values_1);
             // L423: vrepr, vreadable, vrecur = self.format(
             //           v, context, maxlevels, level)
-            snakehead::Any format_2 = this->format(v, context, maxlevels, level);
+            Any format_2 = this->format(v, context, maxlevels, level);
                     SNK_KEEP(format_2); SNK_CHECK(423);
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2 =
-                    [](const snakehead::Any& t) {
-                     return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-                    snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(format_2, 3));
+            std::tuple<Any, Any, Any> values_2 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(format_2, 3));
                     SNK_KEEP(values_2); SNK_DROP(format_1, format_2, values_1); SNK_CHECK(423);
             vrepr = std::get<0>(values_2);  SNK_KEEP(vrepr, values_2);
             vreadable = std::get<1>(values_2);  SNK_KEEP(vreadable, values_2);
             vrecur = std::get<2>(values_2);  SNK_KEEP(vrecur, values_2); SNK_DROP(values_2);
             // L425: append("%s: %s" % (krepr, vrepr))
-            snakehead::Any tmp_21 = snakehead::dyn::mod(snakehead::box(snakehead::str("%s: %s")),
-                    snakehead::box(std::pair<snakehead::Any, snakehead::Any>{krepr, vrepr}));
-                    SNK_CHECK(425);
-            snakehead::dyn::call(append, {tmp_21});  SNK_CHECK(425);
+            Any tmp_21 = py::dyn::mod(py::box(str("%s: %s")),
+                    py::box(std::pair<Any, Any>{krepr, vrepr}));  SNK_CHECK(425);
+            py::dyn::call(append, {tmp_21});  SNK_CHECK(425);
             // L426: readable = readable and kreadable and vreadable
-            snakehead::Any snk_h_boolop_426_27 = readable;  SNK_KEEP(snk_h_boolop_426_27);
+            Any boolop = readable;  SNK_KEEP(boolop);
             // L426: readable and kreadable and vreadable
-            bool tmp_22 = snakehead::dyn::truth(snk_h_boolop_426_27);  SNK_CHECK(426);
+            bool tmp_22 = py::dyn::truth(boolop);  SNK_CHECK(426);
             if (tmp_22) {
-                snk_h_boolop_426_27 = kreadable;  SNK_KEEP(snk_h_boolop_426_27);
+                boolop = kreadable;  SNK_KEEP(boolop);
                 // L426: readable and kreadable and vreadable
-                bool tmp_23 = snakehead::dyn::truth(snk_h_boolop_426_27);  SNK_CHECK(426);
+                bool tmp_23 = py::dyn::truth(boolop);  SNK_CHECK(426);
                 if (tmp_23) {
-                    snk_h_boolop_426_27 = vreadable;  SNK_KEEP(snk_h_boolop_426_27);
+                    boolop = vreadable;  SNK_KEEP(boolop);
                 }
             }
-            readable = snk_h_boolop_426_27;  SNK_KEEP(readable); SNK_DROP(snk_h_boolop_426_27);
+            readable = boolop;  SNK_KEEP(readable); SNK_DROP(boolop);
             // L427: if krecur or vrecur:
             //           recursive = True
-            bool tmp_24 = snakehead::dyn::truth(krecur);  SNK_CHECK(427);
+            bool tmp_24 = py::dyn::truth(krecur);  SNK_CHECK(427);
             bool or_1 = tmp_24;
             if (!or_1) {
-                bool tmp_25 = snakehead::dyn::truth(vrecur);  SNK_CHECK(427);
+                bool tmp_25 = py::dyn::truth(vrecur);  SNK_CHECK(427);
                 or_1 = tmp_25;
             }
             if (or_1) {
-                recursive = snakehead::box(true);  SNK_KEEP(recursive);
+                recursive = py::box(true);  SNK_KEEP(recursive);
             }
         }
-                SNK_KEEP(snk_h_item420_16); SNK_CHECK(420);
-        snakehead::dyn::run(snakehead::dyn::Op(46), "", {context, objid});
-                SNK_DROP(generator_1, snk_h_item420_16, tmp_20); SNK_CHECK_GC(429);
+                SNK_KEEP(item420_16); SNK_CHECK(420);
+        py::dyn::run(py::dyn::Op(46), "", {context, objid});
+                SNK_DROP(generator_1, item420_16, tmp_20); SNK_CHECK_GC(429);
         // L430: return "{%s}" % ", ".join(components), readable, recursive
-        snakehead::Any snk_u = snakehead::box(snakehead::str("{%s}"));  SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_26 = snakehead::dyn::as_str(
-                snakehead::dyn::callmethod(site_join_1, snakehead::box(snakehead::str(", ")),
-                {components}));  SNK_KEEP(tmp_26); SNK_CHECK_GC(430);
-        snakehead::Any snk_u_1 = snakehead::box(tmp_26);
-                SNK_KEEP(snk_u_1, tmp_26); SNK_DROP(tmp_26); SNK_GC();
-        snakehead::Any tmp_27 = snakehead::dyn::mod(snk_u, snk_u_1);
+        Any snk_u = py::box(str("{%s}"));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_26 =
+                py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {components}));
+                SNK_KEEP(tmp_26); SNK_CHECK_GC(430);
+        Any snk_u_1 = py::box(tmp_26);  SNK_KEEP(snk_u_1, tmp_26); SNK_DROP(tmp_26); SNK_GC();
+        Any tmp_27 = py::dyn::mod(snk_u, snk_u_1);
                 SNK_KEEP(tmp_27); SNK_DROP(snk_u, snk_u_1); SNK_CHECK(430);
-        return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_27,
-                readable, recursive});
+        return py::box(std::tuple<Any, Any, Any>{tmp_27, readable, recursive});
     }
 
     // L432: if typ is list or typ is tuple:
@@ -1731,16 +1552,15 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
     //                   recursive = True
     //           del context[objid]
     //           return format % ", ".join(components), readable, recursive
-    snakehead::Any tmp_28 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-            {snakehead::box(snakehead::str("list"))});  SNK_KEEP(tmp_28); SNK_CHECK_GC(432);
-    bool tmp_29 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_28}));  SNK_CHECK_GC(432);
+    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+            SNK_KEEP(tmp_28); SNK_CHECK_GC(432);
+    bool tmp_29 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_28}));
+            SNK_CHECK_GC(432);
     bool or_2 = tmp_29;
     if (!or_2) {
-        snakehead::Any tmp_30 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("tuple"))});  SNK_KEEP(tmp_30); SNK_CHECK_GC(432);
-        bool tmp_31 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_30}));
+        Any tmp_30 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
+                SNK_KEEP(tmp_30); SNK_CHECK_GC(432);
+        bool tmp_31 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_30}));
                 SNK_DROP(tmp_30); SNK_CHECK_GC(432);
         or_2 = tmp_31;
     }
@@ -1755,20 +1575,19 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
         //           if not object:
         //               return "()", True, False
         //           format = "(%s)"
-        snakehead::Any tmp_32 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("list"))});  SNK_KEEP(tmp_32); SNK_CHECK_GC(433);
-        bool tmp_33 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {typ, tmp_32}));  SNK_CHECK_GC(433);
+        Any tmp_32 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+                SNK_KEEP(tmp_32); SNK_CHECK_GC(433);
+        bool tmp_33 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_32}));
+                SNK_CHECK_GC(433);
         if (tmp_33) {
             // L434: if not object:
             //           return "[]", True, False
-            bool tmp_34 = snakehead::dyn::truth(object);  SNK_CHECK(434);
+            bool tmp_34 = py::dyn::truth(object);  SNK_CHECK(434);
             if (!tmp_34) {
-                return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                        snakehead::box(snakehead::str("[]")), snakehead::box(true),
-                        snakehead::box(false)});
+                return py::box(std::tuple<Any, Any, Any>{py::box(str("[]")), py::box(true),
+                        py::box(false)});
             }
-            format = snakehead::box(snakehead::str("[%s]"));  SNK_KEEP(format); SNK_GC();
+            format = py::box(str("[%s]"));  SNK_KEEP(format); SNK_GC();
         } else {
             // L437: elif len(object) == 1:
             //           format = "(%s,)"
@@ -1776,66 +1595,53 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             //           if not object:
             //               return "()", True, False
             //           format = "(%s)"
-            snakehead::Int tmp_35 = snakehead::dyn::len(object);  SNK_KEEP(tmp_35); SNK_CHECK(437);
+            Int tmp_35 = py::dyn::len(object);  SNK_KEEP(tmp_35); SNK_CHECK(437);
             if (tmp_35 == 1) {
-                format = snakehead::box(snakehead::str("(%s,)"));  SNK_KEEP(format); SNK_GC();
+                format = py::box(str("(%s,)"));  SNK_KEEP(format); SNK_GC();
             } else {
                 // L440: if not object:
                 //           return "()", True, False
-                bool tmp_36 = snakehead::dyn::truth(object);  SNK_CHECK(440);
+                bool tmp_36 = py::dyn::truth(object);  SNK_CHECK(440);
                 if (!tmp_36) {
-                    return snakehead::box(
-                            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                            snakehead::box(snakehead::str("()")), snakehead::box(true),
-                            snakehead::box(false)});
+                    return py::box(std::tuple<Any, Any, Any>{py::box(str("()")), py::box(true),
+                            py::box(false)});
                 }
-                format = snakehead::box(snakehead::str("(%s)"));  SNK_KEEP(format); SNK_GC();
+                format = py::box(str("(%s)"));  SNK_KEEP(format); SNK_GC();
             }
         }
-        objid = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {object});
-                SNK_KEEP(objid); SNK_CHECK_GC(443);
+        objid = py::dyn::run(py::dyn::Op(49), "id", {object});  SNK_KEEP(objid); SNK_CHECK_GC(443);
         // L444: if maxlevels and level >= maxlevels:
         //           return format % "...", False, objid in context
-        bool tmp_37 = snakehead::dyn::truth(maxlevels);  SNK_CHECK(444);
+        bool tmp_37 = py::dyn::truth(maxlevels);  SNK_CHECK(444);
         if (tmp_37) {
-            bool tmp_38 = snakehead::dyn::ge(level, maxlevels);  SNK_CHECK(444);
+            bool tmp_38 = py::dyn::ge(level, maxlevels);  SNK_CHECK(444);
             if (tmp_38) {
                 // L445: return format % "...", False, objid in context
-                snakehead::Any tmp_39 = snakehead::dyn::mod(format,
-                        snakehead::box(snakehead::str("...")));
+                Any tmp_39 = py::dyn::mod(format, py::box(str("...")));
                         SNK_KEEP(tmp_39); SNK_CHECK_GC(445);
-                snakehead::Any tmp_40 = snakehead::box(false);  SNK_KEEP(tmp_40); SNK_GC();
-                bool tmp_41 = snakehead::dyn::as_bool(
-                        snakehead::dyn::run(snakehead::dyn::Op(19), "", {objid, context}));
+                Any tmp_40 = py::box(false);  SNK_KEEP(tmp_40); SNK_GC();
+                bool tmp_41 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {objid, context}));
                         SNK_CHECK_GC(445);
-                snakehead::Any tmp_42 = snakehead::box(tmp_41);  SNK_KEEP(tmp_42); SNK_GC();
-                return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                        tmp_39, tmp_40, tmp_42});
+                Any tmp_42 = py::box(tmp_41);  SNK_KEEP(tmp_42); SNK_GC();
+                return py::box(std::tuple<Any, Any, Any>{tmp_39, tmp_40, tmp_42});
             }
         }
         // L446: if objid in context:
         //           return _recursion(object), False, True
-        bool tmp_43 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(19), "", {objid, context}));
+        bool tmp_43 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {objid, context}));
                 SNK_CHECK_GC(446);
         if (tmp_43) {
             // L447: return _recursion(object), False, True
-            snakehead::Any _recursion_2 = ::snk::pprint::_recursion(object);
-                    SNK_KEEP(_recursion_2); SNK_CHECK(447);
-            return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    _recursion_2, snakehead::box(false), snakehead::box(true)});
+            Any _recursion_2 = pprint::_recursion(object);  SNK_KEEP(_recursion_2); SNK_CHECK(447);
+            return py::box(std::tuple<Any, Any, Any>{_recursion_2, py::box(false), py::box(true)});
         }
-        snakehead::dyn::setitem(context, objid, snakehead::box(snakehead::Int(1)));
-                SNK_CHECK_GC(448);
-        readable = snakehead::box(true);  SNK_KEEP(readable); SNK_GC();
-        recursive = snakehead::box(false);  SNK_KEEP(recursive); SNK_GC();
-        components = snakehead::box(snakehead::list<snakehead::Any>());
-                SNK_KEEP(components); SNK_GC();
-        append = snakehead::dyn::getattr(site_append_2, components);
-                SNK_KEEP(append); SNK_CHECK(452);
-        level = snakehead::dyn::iadd(level, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(level); SNK_CHECK_GC(453);
-        snakehead::Any _dyn_o_454_12;  SNK_KEEP(_dyn_o_454_12);
+        py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK_GC(448);
+        readable = py::box(true);  SNK_KEEP(readable); SNK_GC();
+        recursive = py::box(false);  SNK_KEEP(recursive); SNK_GC();
+        components = py::box(list<Any>());  SNK_KEEP(components); SNK_GC();
+        append = py::dyn::getattr(site_append_2, components);  SNK_KEEP(append); SNK_CHECK(452);
+        level = py::dyn::iadd(level, py::box(Int(1)));  SNK_KEEP(level); SNK_CHECK_GC(453);
+        Any _dyn_o_454_12;  SNK_KEEP(_dyn_o_454_12);
         // L454: for o in object:
         //           orepr, oreadable, orecur = self.format(
         //               o, context, maxlevels, level)
@@ -1844,118 +1650,109 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
         //               readable = False
         //           if orecur:
         //               recursive = True
-        snakehead::Iterator<snakehead::Any>* tmp_44 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {object}));
+        Iterator<Any>* tmp_44 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {object}));
                 SNK_KEEP(tmp_44); SNK_CHECK_GC(454);
-        snakehead::Iterator<snakehead::Any>* generator_2 = tmp_44;  SNK_KEEP(generator_2);
+        Iterator<Any>* generator_2 = tmp_44;  SNK_KEEP(generator_2);
         while (generator_2->next(_dyn_o_454_12)) {  SNK_KEEP(_dyn_o_454_12); SNK_GC_POLL(454);
             o = _dyn_o_454_12;  SNK_KEEP(o);
             // L455: orepr, oreadable, orecur = self.format(
             //           o, context, maxlevels, level)
-            snakehead::Any format_3 = this->format(o, context, maxlevels, level);
+            Any format_3 = this->format(o, context, maxlevels, level);
                     SNK_KEEP(format_3); SNK_CHECK(455);
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 =
-                    [](const snakehead::Any& t) {
-                     return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-                    snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-                    snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(format_3, 3));
+            std::tuple<Any, Any, Any> values_3 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(format_3, 3));
                     SNK_KEEP(values_3); SNK_DROP(format_3); SNK_CHECK(455);
             orepr = std::get<0>(values_3);  SNK_KEEP(orepr, values_3);
             oreadable = std::get<1>(values_3);  SNK_KEEP(oreadable, values_3);
             orecur = std::get<2>(values_3);  SNK_KEEP(orecur, values_3); SNK_DROP(values_3);
-            snakehead::dyn::call(append, {orepr});  SNK_CHECK(457);
+            py::dyn::call(append, {orepr});  SNK_CHECK(457);
             // L458: if not oreadable:
             //           readable = False
-            bool tmp_45 = snakehead::dyn::truth(oreadable);  SNK_CHECK(458);
+            bool tmp_45 = py::dyn::truth(oreadable);  SNK_CHECK(458);
             if (!tmp_45) {
-                readable = snakehead::box(false);  SNK_KEEP(readable);
+                readable = py::box(false);  SNK_KEEP(readable);
             }
             // L460: if orecur:
             //           recursive = True
-            bool tmp_46 = snakehead::dyn::truth(orecur);  SNK_CHECK(460);
+            bool tmp_46 = py::dyn::truth(orecur);  SNK_CHECK(460);
             if (tmp_46) {
-                recursive = snakehead::box(true);  SNK_KEEP(recursive);
+                recursive = py::box(true);  SNK_KEEP(recursive);
             }
         }
                 SNK_KEEP(_dyn_o_454_12); SNK_CHECK(454);
-        snakehead::dyn::run(snakehead::dyn::Op(46), "", {context, objid});
+        py::dyn::run(py::dyn::Op(46), "", {context, objid});
                 SNK_DROP(_dyn_o_454_12, generator_2, tmp_32, tmp_44); SNK_CHECK_GC(462);
         // L463: return format % ", ".join(components), readable, recursive
-        snakehead::str tmp_47 = snakehead::dyn::as_str(
-                snakehead::dyn::callmethod(site_join_2, snakehead::box(snakehead::str(", ")),
-                {components}));  SNK_KEEP(tmp_47); SNK_CHECK_GC(463);
-        snakehead::Any tmp_48 = snakehead::dyn::mod(format, snakehead::box(tmp_47));
+        str tmp_47 =
+                py::dyn::as_str(py::dyn::callmethod(site_join_2, py::box(str(", ")), {components}));
+                SNK_KEEP(tmp_47); SNK_CHECK_GC(463);
+        Any tmp_48 = py::dyn::mod(format, py::box(tmp_47));
                 SNK_KEEP(tmp_48, tmp_47); SNK_DROP(tmp_47); SNK_CHECK_GC(463);
-        return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_48,
-                readable, recursive});
+        return py::box(std::tuple<Any, Any, Any>{tmp_48, readable, recursive});
     }
 
     // L465: rep = repr(object)
-    snakehead::str tmp_49 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(30), "", {object}));
+    str tmp_49 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {object}));
             SNK_KEEP(tmp_49);
             SNK_DROP(append, components, context, format, items, k, kreadable, krecur);
             SNK_DROP(krepr, level, maxlevels, o, object, objid, oreadable, orecur);
             SNK_DROP(orepr, readable, recursive, tmp_28, tmp_7, typ, v, vreadable);
             SNK_DROP(vrecur, vrepr); SNK_CHECK_GC(465);
-    rep = snakehead::box(tmp_49);  SNK_KEEP(rep, tmp_49); SNK_DROP(tmp_49); SNK_GC();
+    rep = py::box(tmp_49);  SNK_KEEP(rep, tmp_49); SNK_DROP(tmp_49); SNK_GC();
     // L466: return rep, (rep != '' and not rep.startswith('<')), False
-    bool tmp_50 = snakehead::dyn::ne(rep, snakehead::box(snakehead::str("")));  SNK_CHECK_GC(466);
+    bool tmp_50 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(466);
     bool and_1 = tmp_50;
     if (and_1) {
-        snakehead::Any tmp_51 = snakehead::dyn::callmethod(site_startswith_1, rep,
-                {snakehead::box(snakehead::str("<"))});  SNK_KEEP(tmp_51); SNK_CHECK_GC(466);
-        bool tmp_52 = snakehead::dyn::truth(tmp_51);  SNK_DROP(tmp_51); SNK_CHECK(466);
+        Any tmp_51 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
+                SNK_KEEP(tmp_51); SNK_CHECK_GC(466);
+        bool tmp_52 = py::dyn::truth(tmp_51);  SNK_DROP(tmp_51); SNK_CHECK(466);
         and_1 = !tmp_52;
     }
-    snakehead::Any tmp_53 = snakehead::box(and_1);  SNK_KEEP(tmp_53); SNK_GC();
-    return snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{rep, tmp_53,
-            snakehead::box(false)});
+    Any tmp_53 = py::box(and_1);  SNK_KEEP(tmp_53); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{rep, tmp_53, py::box(false)});
 }
 
 // L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
 //         None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool
 //         = False) -> None:
-SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream, snakehead::Int indent,
-        snakehead::Int width, snakehead::Optional<snakehead::Int> depth, bool compact,
-        bool sort_dicts, bool underscore_numbers)
+SNK_SMALL void pprint(Any object, Any stream, Int indent, Int width, Optional<Int> depth,
+        bool compact, bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_pprint_1{"pprint"};
-    snakehead::Any printer = snakehead::dyn::unbound();  SNK_CHECK(67);
-            SNK_ROOTS_IN(snakehead::ctx(), object, stream, indent, width, depth, printer);
+    static constinit const py::dyn::Site site_pprint_1{"pprint"};
+    Any printer = py::dyn::unbound();  SNK_CHECK(67);
+            SNK_ROOTS_IN(py::ctx(), object, stream, indent, width, depth, printer);
     // L68: printer = PrettyPrinter(
     //          stream=stream, indent=indent, width=width, depth=depth,
     //          compact=compact, sort_dicts=sort_dicts,
     //          underscore_numbers=underscore_numbers)
     PrettyPrinter* prettyprinter_1 =
-            snakehead::init_rooted(snakehead::make<PrettyPrinter>(), snakehead::box(indent),
-            snakehead::box(width), depth, stream, compact, sort_dicts, underscore_numbers);
+            py::init_rooted(py::make<PrettyPrinter>(), py::box(indent), py::box(width), depth,
+            stream, compact, sort_dicts, underscore_numbers);
             SNK_KEEP(indent, width); SNK_DROP(depth, indent, stream, width); SNK_CHECK(68);
-    printer = snakehead::box(prettyprinter_1);  SNK_KEEP(printer);
-    snakehead::dyn::callmethod(site_pprint_1, printer, {object});  SNK_CHECK(72);
+    printer = py::box(prettyprinter_1);  SNK_KEEP(printer);
+    py::dyn::callmethod(site_pprint_1, printer, {object});  SNK_CHECK(72);
 }
 
 // L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
 //         compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
-SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent, snakehead::Int width,
-        snakehead::Optional<snakehead::Int> depth, bool compact, bool sort_dicts,
-        bool underscore_numbers)
+SNK_SMALL str pformat(Any object, Int indent, Int width, Optional<Int> depth, bool compact,
+        bool sort_dicts, bool underscore_numbers)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), object, indent, width, depth, (PrettyPrinter*) prettyprinter_1);
+    SNK_LIB_FRAME(str);
+    SNK_ROOTS_IN(py::ctx(), object, indent, width, depth, (PrettyPrinter*) prettyprinter_1);
 
     // L78: return PrettyPrinter(indent=indent, width=width, depth=depth,
     //                           compact=compact, sort_dicts=sort_dicts,
     //                           underscore_numbers=underscore_numbers).pformat(object)
     PrettyPrinter* prettyprinter_1 =
-            snakehead::init_rooted(snakehead::make<PrettyPrinter>(), snakehead::box(indent),
-            snakehead::box(width), depth, snakehead::Any(), compact, sort_dicts,
-            underscore_numbers);
+            py::init_rooted(py::make<PrettyPrinter>(), py::box(indent), py::box(width), depth,
+            Any(), compact, sort_dicts, underscore_numbers);
             SNK_KEEP(prettyprinter_1, indent, width); SNK_DROP(depth, indent, width); SNK_CHECK(78);
-    snakehead::str pformat_1 = prettyprinter_1->pformat(object);  SNK_CHECK(78);
+    str pformat_1 = prettyprinter_1->pformat(object);  SNK_CHECK(78);
     return pformat_1;
 }
 
@@ -1963,97 +1760,87 @@ SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent, s
 //         = None, *, compact: bool = False, sort_dicts: bool = False, underscore_numbers: bool =
 //         False) -> None:
 // Pretty-print a Python object
-void pp(snakehead::Any object, snakehead::Any stream, snakehead::Int indent, snakehead::Int width,
-        snakehead::Optional<snakehead::Int> depth, bool compact, bool sort_dicts,
-        bool underscore_numbers)
+void pp(Any object, Any stream, Int indent, Int width, Optional<Int> depth, bool compact,
+        bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::pprint::pprint(object, stream, indent, width, depth, compact, sort_dicts,
-            underscore_numbers);  SNK_CHECK(86);
+    pprint::pprint(object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers);
+            SNK_CHECK(86);
 }
 
 // L90: def saferepr(object: Any) -> str:
 // Version of repr() which can handle recursive data structures.
-snakehead::str saferepr(snakehead::Any object)
+str saferepr(Any object)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), object, (snakehead::stack<PrettyPrinter>) prettyprinter_obj,
-            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (snakehead::Any) tmp_1,
-            (snakehead::Any) _safe_repr_1);
+    SNK_LIB_FRAME(str);
+    SNK_ROOTS_IN(py::ctx(), object, (py::stack<PrettyPrinter>) prettyprinter_obj,
+            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (Any) tmp_1,
+            (Any) _safe_repr_1);
 
-    snakehead::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
+    py::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
     // L92: return PrettyPrinter()._safe_repr(object, {}, None, 0)[0]
     PrettyPrinter* prettyprinter_1 =
-            snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(80)),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
-            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(92);
+            py::init_rooted(prettyprinter_obj.make(), py::box(Int(1)), py::box(Int(80)),
+            Optional<Int>{py::nothing}, Any(), false, true, false);
+            SNK_KEEP(prettyprinter_1); SNK_CHECK(92);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(92);
-    snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
-            snakehead::box(snakehead::Int(0)));
+    Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, Any(), py::box(Int(0)));
             SNK_KEEP(_safe_repr_1); SNK_DROP(object, self_1, tmp_1); SNK_CHECK(92);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(_safe_repr_1, snakehead::box(snakehead::Int(0)));
-            SNK_CHECK(92);
-    snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(92);
+    Any tmp_2 = py::dyn::getitem(_safe_repr_1, py::box(Int(0)));  SNK_CHECK(92);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(92);
     return tmp_3;
 }
 
 // L95: def isreadable(object: Any) -> bool:
 // Determine if saferepr(object) is readable by eval().
-bool isreadable(snakehead::Any object)
+bool isreadable(Any object)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), object, (snakehead::stack<PrettyPrinter>) prettyprinter_obj,
-            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (snakehead::Any) tmp_1,
-            (snakehead::Any) _safe_repr_1);
+    SNK_ROOTS_IN(py::ctx(), object, (py::stack<PrettyPrinter>) prettyprinter_obj,
+            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (Any) tmp_1,
+            (Any) _safe_repr_1);
 
-    snakehead::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
+    py::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
     // L97: return PrettyPrinter()._safe_repr(object, {}, None, 0)[1]
     PrettyPrinter* prettyprinter_1 =
-            snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(80)),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
-            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(97);
+            py::init_rooted(prettyprinter_obj.make(), py::box(Int(1)), py::box(Int(80)),
+            Optional<Int>{py::nothing}, Any(), false, true, false);
+            SNK_KEEP(prettyprinter_1); SNK_CHECK(97);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(97);
-    snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
-            snakehead::box(snakehead::Int(0)));
+    Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, Any(), py::box(Int(0)));
             SNK_KEEP(_safe_repr_1); SNK_DROP(object, self_1, tmp_1); SNK_CHECK(97);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(_safe_repr_1, snakehead::box(snakehead::Int(1)));
-            SNK_CHECK(97);
-    bool tmp_3 = snakehead::dyn::to_bool(tmp_2);  SNK_CHECK(97);
+    Any tmp_2 = py::dyn::getitem(_safe_repr_1, py::box(Int(1)));  SNK_CHECK(97);
+    bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(97);
     return tmp_3;
 }
 
 // L100: def isrecursive(object: Any) -> bool:
 // Determine if object requires a recursive representation.
-bool isrecursive(snakehead::Any object)
+bool isrecursive(Any object)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), object, (snakehead::stack<PrettyPrinter>) prettyprinter_obj,
-            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (snakehead::Any) tmp_1,
-            (snakehead::Any) _safe_repr_1);
+    SNK_ROOTS_IN(py::ctx(), object, (py::stack<PrettyPrinter>) prettyprinter_obj,
+            (PrettyPrinter*) prettyprinter_1, (PrettyPrinter*) self_1, (Any) tmp_1,
+            (Any) _safe_repr_1);
 
-    snakehead::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
+    py::stack<PrettyPrinter> prettyprinter_obj;  SNK_KEEP(prettyprinter_obj);
     // L102: return PrettyPrinter()._safe_repr(object, {}, None, 0)[2]
     PrettyPrinter* prettyprinter_1 =
-            snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(80)),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
-            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(102);
+            py::init_rooted(prettyprinter_obj.make(), py::box(Int(1)), py::box(Int(80)),
+            Optional<Int>{py::nothing}, Any(), false, true, false);
+            SNK_KEEP(prettyprinter_1); SNK_CHECK(102);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(102);
-    snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
-            snakehead::box(snakehead::Int(0)));
+    Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, Any(), py::box(Int(0)));
             SNK_KEEP(_safe_repr_1); SNK_DROP(object, self_1, tmp_1); SNK_CHECK(102);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(_safe_repr_1, snakehead::box(snakehead::Int(2)));
-            SNK_CHECK(102);
-    bool tmp_3 = snakehead::dyn::to_bool(tmp_2);  SNK_CHECK(102);
+    Any tmp_2 = py::dyn::getitem(_safe_repr_1, py::box(Int(2)));  SNK_CHECK(102);
+    bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(102);
     return tmp_3;
 }
 
@@ -2062,21 +1849,20 @@ bool isrecursive(snakehead::Any object)
 namespace snk::pprint {
 
 // L126: def _words(line):
-snakehead::Any _words(snakehead::Any line)
+Any _words(Any line)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_isspace_1{"isspace"};
-    static constinit const snakehead::dyn::Site site_isspace_2{"isspace"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    snakehead::Any parts = snakehead::dyn::unbound();  SNK_CHECK(127);
-    snakehead::Any start = snakehead::dyn::unbound();  SNK_CHECK(127);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(127);
-            SNK_ROOTS_IN(snakehead::ctx(), line, parts, start, i, (snakehead::Int) tmp_1,
-                    (snakehead::Int) tmp_3, (snakehead::Int) tmp_8);
-    parts = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(parts);
-    start = snakehead::box(snakehead::Int(0));  SNK_KEEP(start);
-    i = snakehead::box(snakehead::Int(0));  SNK_KEEP(i);
+    static constinit const py::dyn::Site site_isspace_1{"isspace"};
+    static constinit const py::dyn::Site site_isspace_2{"isspace"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    Any parts = py::dyn::unbound();  SNK_CHECK(127);
+    Any start = py::dyn::unbound();  SNK_CHECK(127);
+    Any i = py::dyn::unbound();  SNK_CHECK(127);
+            SNK_ROOTS_IN(py::ctx(), line, parts, start, i, (Int) tmp_1, (Int) tmp_3, (Int) tmp_8);
+    parts = py::box(list<Any>());  SNK_KEEP(parts);
+    start = py::box(Int(0));  SNK_KEEP(start);
+    i = py::box(Int(0));  SNK_KEEP(i);
     // L130: while i < len(line):
     //           while i < len(line) and not line[i].isspace():
     //               i += 1
@@ -2085,52 +1871,45 @@ snakehead::Any _words(snakehead::Any line)
     //           parts.append(line[start:i])
     //           start = i
     while (true) {
-        snakehead::Int tmp_1 = snakehead::dyn::len(line);  SNK_KEEP(tmp_1); SNK_CHECK(130);
-        bool tmp_2 = snakehead::dyn::lt(i, snakehead::box(tmp_1));  SNK_KEEP(tmp_1); SNK_CHECK(130);
+        Int tmp_1 = py::dyn::len(line);  SNK_KEEP(tmp_1); SNK_CHECK(130);
+        bool tmp_2 = py::dyn::lt(i, py::box(tmp_1));  SNK_KEEP(tmp_1); SNK_CHECK(130);
         if (!tmp_2)
             break;
         // L131: while i < len(line) and not line[i].isspace():
         //           i += 1
         while (true) {
-            snakehead::Int tmp_3 = snakehead::dyn::len(line);  SNK_KEEP(tmp_3); SNK_CHECK(131);
-            bool tmp_4 = snakehead::dyn::lt(i, snakehead::box(tmp_3));
-                    SNK_KEEP(tmp_3); SNK_CHECK(131);
+            Int tmp_3 = py::dyn::len(line);  SNK_KEEP(tmp_3); SNK_CHECK(131);
+            bool tmp_4 = py::dyn::lt(i, py::box(tmp_3));  SNK_KEEP(tmp_3); SNK_CHECK(131);
             bool and_1 = tmp_4;
             if (and_1) {
-                snakehead::Any tmp_5 = snakehead::dyn::getitem(line, i);  SNK_CHECK(131);
-                snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_isspace_1, tmp_5, {});
-                        SNK_CHECK(131);
-                bool tmp_7 = snakehead::dyn::truth(tmp_6);  SNK_CHECK(131);
+                Any tmp_5 = py::dyn::getitem(line, i);  SNK_CHECK(131);
+                Any tmp_6 = py::dyn::callmethod(site_isspace_1, tmp_5, {});  SNK_CHECK(131);
+                bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(131);
                 and_1 = !tmp_7;
             }
             if (!and_1)
                 break;
-            i = snakehead::dyn::iadd(i, snakehead::box(snakehead::Int(1)));
-                    SNK_KEEP(i); SNK_CHECK(132);
+            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(132);
         }
         // L133: while i < len(line) and line[i].isspace():
         //           i += 1
         while (true) {
-            snakehead::Int tmp_8 = snakehead::dyn::len(line);  SNK_KEEP(tmp_8); SNK_CHECK(133);
-            bool tmp_9 = snakehead::dyn::lt(i, snakehead::box(tmp_8));
-                    SNK_KEEP(tmp_8); SNK_CHECK(133);
+            Int tmp_8 = py::dyn::len(line);  SNK_KEEP(tmp_8); SNK_CHECK(133);
+            bool tmp_9 = py::dyn::lt(i, py::box(tmp_8));  SNK_KEEP(tmp_8); SNK_CHECK(133);
             bool and_2 = tmp_9;
             if (and_2) {
-                snakehead::Any tmp_10 = snakehead::dyn::getitem(line, i);  SNK_CHECK(133);
-                snakehead::Any tmp_11 = snakehead::dyn::callmethod(site_isspace_2, tmp_10, {});
-                        SNK_CHECK(133);
-                bool tmp_12 = snakehead::dyn::truth(tmp_11);  SNK_CHECK(133);
+                Any tmp_10 = py::dyn::getitem(line, i);  SNK_CHECK(133);
+                Any tmp_11 = py::dyn::callmethod(site_isspace_2, tmp_10, {});  SNK_CHECK(133);
+                bool tmp_12 = py::dyn::truth(tmp_11);  SNK_CHECK(133);
                 and_2 = tmp_12;
             }
             if (!and_2)
                 break;
-            i = snakehead::dyn::iadd(i, snakehead::box(snakehead::Int(1)));
-                    SNK_KEEP(i); SNK_CHECK(134);
+            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(134);
         }
         // L135: parts.append(line[start:i])
-        snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                {line, start, i, snakehead::Any()});  SNK_CHECK(135);
-        snakehead::dyn::callmethod(site_append_1, parts, {tmp_13});  SNK_CHECK(135);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(44), "", {line, start, i, Any()});  SNK_CHECK(135);
+        py::dyn::callmethod(site_append_1, parts, {tmp_13});  SNK_CHECK(135);
         start = i;  SNK_KEEP(start);
     }
     return parts;
@@ -2138,45 +1917,36 @@ snakehead::Any _words(snakehead::Any line)
 
 // L140: def _safe_tuple(t):
 // Helper function for comparing 2-tuples
-snakehead::Any _safe_tuple(snakehead::Any t)
+Any _safe_tuple(Any t)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), t, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-            (snakehead::Any) tmp_3, (snakehead::Any) tmp_4);
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L142: return _safe_key(t[0]), _safe_key(t[1])
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(t, snakehead::box(snakehead::Int(0)));
-            SNK_KEEP(tmp_1); SNK_CHECK(142);
-    snakehead::Any tmp_2 = snakehead::box(snakehead::init(snakehead::make<_safe_key>(), tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1);
-    snakehead::Any tmp_3 = snakehead::dyn::getitem(t, snakehead::box(snakehead::Int(1)));
-            SNK_KEEP(tmp_3); SNK_DROP(t); SNK_CHECK(142);
-    snakehead::Any tmp_4 = snakehead::box(snakehead::init(snakehead::make<_safe_key>(), tmp_3));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3);
-    return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_2, tmp_4});
+    Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(142);
+    Any tmp_2 = py::box(py::init(py::make<_safe_key>(), tmp_1));  SNK_KEEP(tmp_2); SNK_DROP(tmp_1);
+    Any tmp_3 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_DROP(t); SNK_CHECK(142);
+    Any tmp_4 = py::box(py::init(py::make<_safe_key>(), tmp_3));  SNK_KEEP(tmp_4); SNK_DROP(tmp_3);
+    return py::box(std::pair<Any, Any>{tmp_2, tmp_4});
 }
 
 // L469: def _recursion(object):
-SNK_SMALL snakehead::Any _recursion(snakehead::Any object)
+SNK_SMALL Any _recursion(Any object)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), object, (snakehead::Any) snk_u, (snakehead::str) tmp_1,
-            (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), object, (Any) snk_u, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L470: return ("<Recursion on %s with id=%s>"
     //               % (type(object).__name__, id(object)))
-    snakehead::Any snk_u = snakehead::box(snakehead::str("<Recursion on %s with id=%s>"));
-            SNK_KEEP(snk_u);
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "typename", {object}));
+    Any snk_u = py::box(str("<Recursion on %s with id=%s>"));  SNK_KEEP(snk_u);
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {object}));
             SNK_KEEP(tmp_1); SNK_CHECK(471);
-    snakehead::Any tmp_2 = snakehead::box(
-            snakehead::line_arg(tmp_1));  SNK_KEEP(tmp_2);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {object});
+    Any tmp_2 = py::box(
+            py::line_arg(tmp_1));  SNK_KEEP(tmp_2);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {object});
             SNK_KEEP(tmp_3); SNK_DROP(object, tmp_1); SNK_CHECK(471);
-    snakehead::Any snk_u_1 = snakehead::box(
-            std::pair<snakehead::Any, snakehead::Any>{tmp_2, tmp_3});  SNK_DROP(tmp_2, tmp_3);
-    snakehead::Any tmp_4 = snakehead::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(471);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_2, tmp_3});  SNK_DROP(tmp_2, tmp_3);
+    Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(471);
     return tmp_4;
 }
 
@@ -2187,84 +1957,82 @@ namespace snk::pprint {
 // ../../stdlib/pprint.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::pprint::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    pprint::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
 }
 
 // The module's initialisation (../../stdlib/pprint.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Output_::trace_fields(snakehead::Tracer& t) const
+void Output_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Output_::gc_type{sizeof(Output_), &snakehead::trace_object<Output_>,
-        nullptr, false, 0, &Output_::descriptor};
-const snakehead::Descriptor Output_::descriptor{"pprint._Output", nullptr, &Output_::gc_type,
-        "pprint", snakehead::type_id("pprint", "_Output"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Output_>};
+const py::GcType Output_::gc_type{sizeof(Output_), &py::trace_object<Output_>, nullptr, false, 0,
+        &Output_::descriptor};
+const py::Descriptor Output_::descriptor{"pprint._Output", nullptr, &Output_::gc_type, "pprint",
+        py::type_id("pprint", "_Output"), py::Kind::Class, 0, py::object_offset_of<Output_>};
 
-void Text_::trace_fields(snakehead::Tracer& t) const
+void Text_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_parts);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->_parts);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Text_::gc_type{sizeof(Text_), &snakehead::trace_object<Text_>, nullptr,
-        false, 0, &Text_::descriptor};
-const snakehead::Descriptor Text_::descriptor{"pprint._Text", nullptr, &Text_::gc_type, "pprint",
-        snakehead::type_id("pprint", "_Text"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Text_>};
+const py::GcType Text_::gc_type{sizeof(Text_), &py::trace_object<Text_>, nullptr, false, 0,
+        &Text_::descriptor};
+const py::Descriptor Text_::descriptor{"pprint._Text", nullptr, &Text_::gc_type, "pprint",
+        py::type_id("pprint", "_Text"), py::Kind::Class, 0, py::object_offset_of<Text_>};
 
-void _safe_key::trace_fields(snakehead::Tracer& t) const
+void _safe_key::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->obj);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType _safe_key::gc_type{sizeof(_safe_key), &snakehead::trace_object<_safe_key>,
-        nullptr, false, 0, &_safe_key::descriptor};
-const snakehead::Descriptor _safe_key::descriptor{"pprint._safe_key", nullptr, &_safe_key::gc_type,
-        "pprint", snakehead::type_id("pprint", "_safe_key"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_safe_key>};
+const py::GcType _safe_key::gc_type{sizeof(_safe_key), &py::trace_object<_safe_key>, nullptr, false,
+        0, &_safe_key::descriptor};
+const py::Descriptor _safe_key::descriptor{"pprint._safe_key", nullptr, &_safe_key::gc_type,
+        "pprint", py::type_id("pprint", "_safe_key"), py::Kind::Class, 0,
+        py::object_offset_of<_safe_key>};
 
-void PrettyPrinter::trace_fields(snakehead::Tracer& t) const
+void PrettyPrinter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_depth);
-    snakehead::trace(t, this->_indent_per_level);
-    snakehead::trace(t, this->_width);
-    snakehead::trace(t, this->_stream);
-    snakehead::trace(t, this->_readable);
-    snakehead::trace(t, this->_recursive);
-    snakehead::trace(t, this->_compact);
-    snakehead::trace(t, this->_sort_dicts);
-    snakehead::trace(t, this->_underscore_numbers);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->_depth);
+    py::trace(t, this->_indent_per_level);
+    py::trace(t, this->_width);
+    py::trace(t, this->_stream);
+    py::trace(t, this->_readable);
+    py::trace(t, this->_recursive);
+    py::trace(t, this->_compact);
+    py::trace(t, this->_sort_dicts);
+    py::trace(t, this->_underscore_numbers);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType PrettyPrinter::gc_type{sizeof(PrettyPrinter),
-        &snakehead::trace_object<PrettyPrinter>, nullptr, false, 0, &PrettyPrinter::descriptor};
-const snakehead::Descriptor PrettyPrinter::descriptor{"pprint.PrettyPrinter", nullptr,
-        &PrettyPrinter::gc_type, "pprint", snakehead::type_id("pprint", "PrettyPrinter"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<PrettyPrinter>};
+const py::GcType PrettyPrinter::gc_type{sizeof(PrettyPrinter), &py::trace_object<PrettyPrinter>,
+        nullptr, false, 0, &PrettyPrinter::descriptor};
+const py::Descriptor PrettyPrinter::descriptor{"pprint.PrettyPrinter", nullptr,
+        &PrettyPrinter::gc_type, "pprint", py::type_id("pprint", "PrettyPrinter"), py::Kind::Class,
+        0, py::object_offset_of<PrettyPrinter>};
 
 }  // namespace snk::pprint

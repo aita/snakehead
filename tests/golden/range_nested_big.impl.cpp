@@ -15,38 +15,38 @@ import snakehead;
 
 namespace snk::range_nested_big {
 
-// L3: def up(a: int, b: int, c: int) -> list[int]:
-snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead::Int c)
-{
-    SNK_DEF("up", 3, snakehead::list<snakehead::Int>);
+constexpr const char* snk_file_ = "range_nested_big.py";
 
-    snakehead::list<snakehead::Int> out_;
-    snakehead::Int i_from_1 = a;
-    snakehead::Int i_to_1 = a + 2;
-    snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+// L3: def up(a: int, b: int, c: int) -> list[int]:
+list<Int> up(Int a, Int b, Int c)
+{
+    SNK_DEF("up", 3, list<Int>);
+
+    list<Int> out_;
+    Int i_from_1 = a;
+    Int i_to_1 = a + 2;
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
             SNK_GC_WITH(b, c, out_, i_range_1);
     {
-        snakehead::Int i;
+        Int i;
         for (; i_range_1.next(i); ) {  SNK_GC_WITH(b, c, out_, i_range_1, i); SNK_POLL(5);
-            snakehead::Int j_from_1 = b;
-            snakehead::Int j_to_1 = b + 3;
-            snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
+            Int j_from_1 = b;
+            Int j_to_1 = b + 3;
+            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
             {
-                snakehead::Int j;
+                Int j;
                 for (; j_range_1.next(j); ) {
                             SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j); SNK_POLL(6);
-                    snakehead::Int k_from_1 = c;
-                    snakehead::Int k_to_1 = c + 2;
-                    snakehead::RangeLoop<true> k_range_1 =
-                            snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+                    Int k_from_1 = c;
+                    Int k_to_1 = c + 2;
+                    py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                     {
-                        snakehead::Int k;
+                        Int k;
                         for (; k_range_1.next(k); ) {
                                     SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j, k_range_1,
                                             k);
                                     SNK_POLL(7);
-                            out_.append(snakehead::own::add<1>(
-                                    snakehead::own::add<3>(i * 100, j * 10), k));
+                            out_.append(py::own::add<1>(py::own::add<3>(i * 100, j * 10), k));
                         }
                     }
                     out_.append(j);
@@ -59,11 +59,11 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
 }
 
 // L13: def down(a: int, b: int, c: int) -> list[int]:
-snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehead::Int c)
+list<Int> down(Int a, Int b, Int c)
 {
-    SNK_DEF("down", 13, snakehead::list<snakehead::Int>);
+    SNK_DEF("down", 13, list<Int>);
 
-    snakehead::list<snakehead::Int> out_;
+    list<Int> out_;
     // L15: for i in reversed(range(a, a + 2)):
     //          for j in range(b, b - 3, -1):
     //              if j % 5 == 4:
@@ -73,31 +73,29 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
     //                      break
     //                  out.append(i - j + k)
     //          out.append(i)
-    snakehead::Int i_from_1 = a;
-    snakehead::Int i_to_1 = a + 2;
-    snakehead::Int i_by_1 = snakehead::Int(1);
-            SNK_ROOTS(b, c, out_, i_from_1, i_to_1, i_by_1, (snakehead::RangeLoop<false>) i_range_1,
-                    (snakehead::Int) i_big_1, (snakehead::RangeLoop<false>) j_range_2,
-                    (snakehead::Int) j, (snakehead::Int) k_from_2, (snakehead::Int) k_to_2,
-                    (snakehead::Int) k_by_2, (snakehead::RangeLoop<false>) k_range_2,
-                    (snakehead::Int) k_big_2, (snakehead::RangeLoop<false>) j_range_1,
-                    (snakehead::Int) k_from_1, (snakehead::Int) k_to_1, (snakehead::Int) k_by_1,
-                    (snakehead::RangeLoop<false>) k_range_1, (snakehead::Int) k_big_1);
-    const bool i_past_1 = snakehead::range_past(i_from_1, i_to_1, i_by_1);
+    Int i_from_1 = a;
+    Int i_to_1 = a + 2;
+    Int i_by_1 = Int(1);
+            SNK_ROOTS(b, c, out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
+                    (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_2,
+                    (Int) k_to_2, (Int) k_by_2, (py::RangeLoop<false>) k_range_2, (Int) k_big_2,
+                    (py::RangeLoop<false>) j_range_1, (Int) k_from_1, (Int) k_to_1, (Int) k_by_1,
+                    (py::RangeLoop<false>) k_range_1, (Int) k_big_1);
+    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);
             SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
     if (i_past_1) {
-        snakehead::RangeLoop<false> i_range_1 =
-                snakehead::RangeLoop<false>(snakehead::range_last(i_from_1, i_to_1, i_by_1),
-                i_from_1 - i_by_1, -1);  SNK_KEEP(i_range_1, i_from_1, i_to_1, i_by_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        py::RangeLoop<false> i_range_1 =
+                py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
+                -1);  SNK_KEEP(i_range_1, i_from_1, i_to_1, i_by_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
-            snakehead::Int j_from_2 = b;
-            snakehead::Int j_to_2 = b - 3;
-            snakehead::RangeLoop<false> j_range_2 =
-                    snakehead::RangeLoop<false>(j_from_2, j_to_2, -1);  SNK_KEEP(j_range_2);
+            Int j_from_2 = b;
+            Int j_to_2 = b - 3;
+            py::RangeLoop<false> j_range_2 = py::RangeLoop<false>(j_from_2, j_to_2, -1);
+                    SNK_KEEP(j_range_2);
             {
-                snakehead::Int j;  SNK_KEEP(j);
+                Int j;  SNK_KEEP(j);
                 for (; j_range_2.next(j); ) {
                             SNK_KEEP(j); SNK_KEEP_MOVED(j_range_2); SNK_GC_POLL(16);
                     if (j % 5 == 4) {
@@ -107,23 +105,23 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
                     //          if k % 3 == 0:
                     //              break
                     //          out.append(i - j + k)
-                    snakehead::Int k_from_2 = c;  SNK_KEEP(k_from_2);
-                    snakehead::Int k_to_2 = c + 3;  SNK_KEEP(k_to_2);
-                    snakehead::Int k_by_2 = snakehead::Int(1);  SNK_KEEP(k_by_2);
-                    const bool k_past_2 = snakehead::range_past(k_from_2, k_to_2, k_by_2);
+                    Int k_from_2 = c;  SNK_KEEP(k_from_2);
+                    Int k_to_2 = c + 3;  SNK_KEEP(k_to_2);
+                    Int k_by_2 = Int(1);  SNK_KEEP(k_by_2);
+                    const bool k_past_2 = py::range_past(k_from_2, k_to_2, k_by_2);
                             SNK_KEEP(k_from_2, k_to_2, k_by_2);
                     {
-                        snakehead::RangeLoop<false> k_range_2 =
-                                snakehead::RangeLoop<false>(
-                                snakehead::range_last(k_from_2, k_to_2, k_by_2), k_from_2 - k_by_2,
-                                -1);  SNK_KEEP(k_range_2, k_from_2, k_to_2, k_by_2);
-                        snakehead::Int k_big_2;  SNK_KEEP(k_big_2);
+                        py::RangeLoop<false> k_range_2 =
+                                py::RangeLoop<false>(py::range_last(k_from_2, k_to_2, k_by_2),
+                                k_from_2 - k_by_2, -1);
+                                SNK_KEEP(k_range_2, k_from_2, k_to_2, k_by_2);
+                        Int k_big_2;  SNK_KEEP(k_big_2);
                         for (; k_range_2.next(k_big_2); ) {
                                     SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2); SNK_GC_POLL(19);
                             if (k_big_2 % 3 == 0) {
                                 break;
                             }
-                            out_.append(snakehead::own::add<1>(i_big_1 - j, k_big_2));
+                            out_.append(py::own::add<1>(i_big_1 - j, k_big_2));
                         }
                     }
                 }
@@ -132,19 +130,19 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
         }
                 SNK_GC();
     } else {
-        std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
                 SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
-        for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1, i_by_1).value();
-                i_left_1 != 0; ) {  SNK_GC_POLL(15);
-            std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
+        for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
+                    SNK_GC_POLL(15);
+            std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
             i_left_1 -= i_block_1;
-            for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {  SNK_GC();
-                snakehead::Int j_from_1 = b;
-                snakehead::Int j_to_1 = b - 3;
-                snakehead::RangeLoop<false> j_range_1 =
-                        snakehead::RangeLoop<false>(j_from_1, j_to_1, -1);  SNK_KEEP(j_range_1);
+            for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+                Int j_from_1 = b;
+                Int j_to_1 = b - 3;
+                py::RangeLoop<false> j_range_1 = py::RangeLoop<false>(j_from_1, j_to_1, -1);
+                        SNK_KEEP(j_range_1);
                 {
-                    snakehead::Int j;  SNK_KEEP(j);
+                    Int j;  SNK_KEEP(j);
                     for (; j_range_1.next(j); ) {
                                 SNK_KEEP(j); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(16);
                         if (j % 5 == 4) {
@@ -154,37 +152,34 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
                         //          if k % 3 == 0:
                         //              break
                         //          out.append(i - j + k)
-                        snakehead::Int k_from_1 = c;  SNK_KEEP(k_from_1);
-                        snakehead::Int k_to_1 = c + 3;  SNK_KEEP(k_to_1);
-                        snakehead::Int k_by_1 = snakehead::Int(1);  SNK_KEEP(k_by_1);
-                        const bool k_past_1 = snakehead::range_past(k_from_1, k_to_1, k_by_1);
+                        Int k_from_1 = c;  SNK_KEEP(k_from_1);
+                        Int k_to_1 = c + 3;  SNK_KEEP(k_to_1);
+                        Int k_by_1 = Int(1);  SNK_KEEP(k_by_1);
+                        const bool k_past_1 = py::range_past(k_from_1, k_to_1, k_by_1);
                                 SNK_KEEP(k_from_1, k_to_1, k_by_1);
                         if (k_past_1) {
-                            snakehead::RangeLoop<false> k_range_1 =
-                                    snakehead::RangeLoop<false>(
-                                    snakehead::range_last(k_from_1, k_to_1, k_by_1),
+                            py::RangeLoop<false> k_range_1 =
+                                    py::RangeLoop<false>(py::range_last(k_from_1, k_to_1, k_by_1),
                                     k_from_1 - k_by_1, -1);
                                     SNK_KEEP(k_range_1, k_from_1, k_to_1, k_by_1);
-                            snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+                            Int k_big_1;  SNK_KEEP(k_big_1);
                             for (; k_range_1.next(k_big_1); ) {
                                         SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                                         SNK_GC_POLL(19);
                                 if (k_big_1 % 3 == 0) {
                                     break;
                                 }
-                                out_.append(snakehead::own::add<1>(i - j, k_big_1));
+                                out_.append(py::own::add<1>(i - j, k_big_1));
                             }
                         } else {
-                            std::uint64_t k_left_1 =
-                                    snakehead::range_count(k_from_1, k_to_1, k_by_1);
+                            std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
                                     SNK_KEEP(k_from_1, k_to_1, k_by_1);
-                            for (std::int64_t k = snakehead::range_last(k_from_1, k_to_1,
-                                    k_by_1).value(); k_left_1-- != 0;
-                                    k = snakehead::range_next(k, -1)) {  SNK_GC_POLL(19);
-                                if (snakehead::Int(k) % 3 == 0) {
+                            for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value();
+                                    k_left_1-- != 0; k = py::range_next(k, -1)) {  SNK_GC_POLL(19);
+                                if (Int(k) % 3 == 0) {
                                     break;
                                 }
-                                out_.append(snakehead::own::add<1>(i - j, snakehead::Int(k)));
+                                out_.append(py::own::add<1>(i - j, Int(k)));
                             }
                         }
                     }
@@ -202,37 +197,30 @@ void main()
 {
     SNK_DEF("main", 27, void);
 
-    snakehead::list<snakehead::Int> values{0, 5, std::int64_t{9223372036854775806},
+    list<Int> values{0, 5, std::int64_t{9223372036854775806},
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {1u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-            &snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
-            return snakehead::bigint::constant_int(k); }())};
-            SNK_ROOTS(values, (snakehead::Int) a, (snakehead::Int) b, (snakehead::Int) c,
-                    (snakehead::Int) snk_u, (snakehead::list<snakehead::Int>) down_1,
-                    (snakehead::list<snakehead::Int>) snk_u_1);
-    for (snakehead::Int a : values) {  SNK_KEEP(a); SNK_GC_POLL(29);
-        for (snakehead::Int b : values) {  SNK_KEEP(b); SNK_GC_POLL(30);
-            for (snakehead::Int c : values) {  SNK_KEEP(c); SNK_GC_POLL(31);
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())};
+            SNK_ROOTS(values, (Int) a, (Int) b, (Int) c, (Int) snk_u, (list<Int>) down_1,
+                    (list<Int>) snk_u_1);
+    for (Int a : values) {  SNK_KEEP(a); SNK_GC_POLL(29);
+        for (Int b : values) {  SNK_KEEP(b); SNK_GC_POLL(30);
+            for (Int c : values) {  SNK_KEEP(c); SNK_GC_POLL(31);
                 // L32: print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
-                snakehead::list<snakehead::Int> up_1 = ::snk::range_nested_big::up(a, b, c);
-                        SNK_CHECK(32);
-                snakehead::Int snk_u = snakehead::list_sum(up_1);  SNK_KEEP(snk_u);
-                snakehead::list<snakehead::Int> down_1 = ::snk::range_nested_big::down(a, b, c);
+                list<Int> up_1 = range_nested_big::up(a, b, c);  SNK_CHECK(32);
+                Int snk_u = py::list_sum(up_1);  SNK_KEEP(snk_u);
+                list<Int> down_1 = range_nested_big::down(a, b, c);
                         SNK_KEEP(down_1); SNK_CHECK(32);
-                snakehead::list<snakehead::Int> snk_u_1 = down_1.slice(0, 4);
-                        SNK_KEEP(snk_u_1); SNK_DROP(down_1);
-                snakehead::list<snakehead::Int> down_2 = ::snk::range_nested_big::down(a, b, c);
-                        SNK_CHECK(32);
-                snakehead::Int snk_u_2 = snakehead::len(down_2);
-                snakehead::print(snk_u, snk_u_1, snk_u_2);
+                list<Int> snk_u_1 = down_1.slice(0, 4);  SNK_KEEP(snk_u_1); SNK_DROP(down_1);
+                list<Int> down_2 = range_nested_big::down(a, b, c);  SNK_CHECK(32);
+                Int snk_u_2 = py::len(down_2);
+                py::print(snk_u, snk_u_1, snk_u_2);
                         SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(32);
             }
         }
@@ -244,21 +232,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::range_nested_big::main();  SNK_CHECK_GC(35);
+    range_nested_big::main();  SNK_CHECK_GC(35);
 }
 
 // The module's initialisation (range_nested_big.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -267,7 +255,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::range_nested_big::snk_h_init();  SNK_CHECK(35);
+    range_nested_big::snk_h_init();  SNK_CHECK(35);
 }
 
 }  // namespace snk::range_nested_big

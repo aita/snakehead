@@ -1,51 +1,51 @@
 snakehead-sourcemap 1
 file addons.cppm addons.py
-21 5 class Plugin:
-36 13 class Upper(Plugin):
-51 22 class Settings:
+26 5 class Plugin:
+41 13 class Upper(Plugin):
+56 22 class Settings:
 file addons.impl.cpp addons.py
-19 6 def __init__(self, n: int) -> None:
-21 7 self.n = n
-25 9 def run(self) -> str:
-30 10 return "plugin " + str(self.n)
-f 26 32 9 run
-35 14 def run(self) -> str:
-40 15 return "UPPER " + str(self.n)
-f 36 42 14 run
-45 17 def shout(self, word: str) -> str:
-49 18 return word.upper()
-f 46 50 17 shout
-59 26 DEFAULT = 2
+21 6 def __init__(self, n: int) -> None:
+23 7 self.n = n
+27 9 def run(self) -> str:
+32 10 return "plugin " + str(self.n)
+f 28 34 9 run
+37 14 def run(self) -> str:
+42 15 return "UPPER " + str(self.n)
+f 38 44 14 run
+47 17 def shout(self, word: str) -> str:
+51 18 return word.upper()
+f 48 52 17 shout
+61 26 DEFAULT = 2
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py
 0 34 main()
-22 9 def load(name: str) -> None:
-41 10 try:
-44 11 t = reflect.find_type(name, Plugin)
-l 42 139
-141 13 print("TypeError:", e)
-143 14 return
-l 140 144
-145 10 try:
-147 15 if t is None:
-148 16 print(name, "not found")
-149 17 return
-153 18 p = t(3)
-170 19 print(name, t.__name__, t.__module__, p.run())
-175 20 try:
-179 21 shout = reflect.method(p, "shout", str, str)
-221 22 print(shout("hi"))
-l 176 224
-226 24 print("AttributeError:", e)
-l 225 229
-f 23 230 9 load
-233 27 def main() -> None:
-238 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-243 29 load(name)
-246 30 print(get_type_hints(Settings))
-f 234 248 27 main
-251 5 from addons import Plugin, Settings
-f 252 256 1 <module>
-274 27 def main() -> None:
-279 34 main()
+26 9 def load(name: str) -> None:
+38 10 try:
+41 11 t = reflect.find_type(name, Plugin)
+l 39 129
+131 13 print("TypeError:", e)
+133 14 return
+l 130 134
+135 10 try:
+137 15 if t is None:
+138 16 print(name, "not found")
+139 17 return
+143 18 p = t(3)
+161 19 print(name, t.__name__, t.__module__, p.run())
+166 20 try:
+169 21 shout = reflect.method(p, "shout", str, str)
+205 22 print(shout("hi"))
+l 167 207
+209 24 print("AttributeError:", e)
+l 208 211
+f 27 212 9 load
+215 27 def main() -> None:
+219 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+223 29 load(name)
+226 30 print(get_type_hints(Settings))
+f 216 227 27 main
+230 5 from addons import Plugin, Settings
+f 231 235 1 <module>
+253 27 def main() -> None:
+258 34 main()

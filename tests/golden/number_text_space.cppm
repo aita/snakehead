@@ -13,12 +13,17 @@ export module number_text_space;
 
 import snakehead;
 
+namespace snk::number_text_space {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::number_text_space
+
 export namespace snk::number_text_space {
 
-inline constexpr const char* snk_file_ = "number_text_space.py";
-
 // L3: def f(s: str) -> None:
-void f(snakehead::str s);
+void f(str s);
 
 // L22: def main() -> None:
 void main();

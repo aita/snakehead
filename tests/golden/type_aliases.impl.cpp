@@ -20,10 +20,14 @@ import snakehead;
 
 namespace snk::type_aliases {
 
+using py::Optional, py::dict, py::none;
+
+constexpr const char* snk_file_ = "type_aliases.py";
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Ship::init_(snakehead::str name)
+SNK_SMALL void Ship::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L29: def add(a: Vec, b: Vec) -> Vec:
@@ -35,43 +39,43 @@ SNK_SMALL std::pair<double, double> add(std::pair<double, double> a, std::pair<d
 }
 
 // L33: def length(path: Path) -> float:
-double length(snakehead::list<std::pair<double, double>> path)
+double length(list<std::pair<double, double>> path)
 {
     SNK_DEF("length", 33, double);
 
     double total = 0.0;
     for (std::pair<double, double> p : path) {  SNK_POLL(35);
-        total += snakehead::abs(std::get<0>(p)) + snakehead::abs(std::get<1>(p));
+        total += py::abs(std::get<0>(p)) + py::abs(std::get<1>(p));
     }
     return total;
 }
 
 // L40: def first(ships: list[Target]) -> Optional[Ship]:
-SNK_SMALL Ship* first(snakehead::list<Ship*> ships)
+SNK_SMALL Ship* first(list<Ship*> ships)
 {
-    if (snakehead::len(ships) == 0) {
+    if (py::len(ships) == 0) {
         return nullptr;
     }
     return ships.unchecked(0);
 }
 
 // L46: def describe(s: MaybeShip) -> str:
-SNK_SMALL snakehead::str describe(Ship* s)
+SNK_SMALL str describe(Ship* s)
 {
-    if (s == snakehead::none) {
+    if (s == none) {
         return "nobody";
     }
     return s->name;
 }
 
 // L52: def show(x: Score) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
+SNK_SMALL str show(std::variant<Int, str> x)
 {
-    SNK_DEF("show", 52, snakehead::str);  SNK_ROOTS(x, (snakehead::str) value_1);
+    SNK_DEF("show", 52, str);  SNK_ROOTS(x, (str) value_1);
 
     if (x.index() == 0) {
         // L54: return "int " + str(x)
-        snakehead::str value_1 = snakehead::format("int ", *std::get_if<0>(&x));
+        str value_1 = py::format("int ", *std::get_if<0>(&x));
                 SNK_KEEP(value_1, x); SNK_CHECK_GC(54);
         return value_1;
     }
@@ -79,7 +83,7 @@ SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
 }
 
 // L58: def mode_name(m: Mode) -> str:
-SNK_SMALL snakehead::str mode_name(snakehead::str m)
+SNK_SMALL str mode_name(str m)
 {
     return m;
 }
@@ -91,84 +95,65 @@ void main()
 
     // L63: print(add((1.0, 2.0), (0.5, 0.25)))
     std::pair<double, double> add_1 =
-            ::snk::type_aliases::add(std::pair<double, double>{1.0, 2.0},
+            type_aliases::add(std::pair<double, double>{1.0, 2.0},
             std::pair<double, double>{0.5, 0.25});  SNK_CHECK(63);
-            SNK_ROOTS(
-                    (snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>) g,
-                    (snakehead::Int) item_1, (snakehead::str) show_1,
-                    (snakehead::list<Box<snakehead::Int>*>) bs,
-                    (snakehead::Int) snk_h_sum_of_comp_71_13,
-                    (Box<snakehead::Int>*) snk_h_v_b_71_13, (Ship*) item_2,
-                    (snakehead::Optional<snakehead::Int>) o,
-                    (snakehead::Optional<snakehead::Int>) u, (Ship*) w);
-    snakehead::print(add_1);  SNK_GC();
+            SNK_ROOTS((dict<std::pair<Int, Int>, Int>) g, (Int) item_1, (str) show_1,
+                    (list<Box<Int>*>) bs, (Int) sum_of_comp, (Box<Int>*) b, (Ship*) item_2,
+                    (Optional<Int>) o, (Optional<Int>) u, (Ship*) w);
+    py::print(add_1);  SNK_GC();
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
-    double length_1 = ::snk::type_aliases::length(
-            snakehead::list<std::pair<double, double>>{std::pair<double, double>{1.0, -1.0},
+    double length_1 = type_aliases::length(
+            list<std::pair<double, double>>{std::pair<double, double>{1.0, -1.0},
             std::pair<double, double>{2.0, 0.5}});  SNK_CHECK(64);
-    snakehead::print(length_1);  SNK_GC();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> g =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::Int>{0, 0}, 1}};  SNK_KEEP(g);
-    g.set(std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3);
+    py::print(length_1);  SNK_GC();
+    dict<std::pair<Int, Int>, Int> g =
+            dict<std::pair<Int, Int>, Int>{{std::pair<Int, Int>{0, 0}, 1}};  SNK_KEEP(g);
+    g.set(std::pair<Int, Int>{1, 2}, 3);
     // L67: print(g[(1, 2)], len(g))
-    snakehead::Int item_1{};
-    SNK_REQUIRE(g.item(std::pair<snakehead::Int, snakehead::Int>{1, 2}, item_1), 67);
-            SNK_KEEP(item_1);
-    snakehead::print(item_1, snakehead::len(g));  SNK_KEEP(item_1); SNK_DROP(g); SNK_CHECK_GC(67);
-    snakehead::print(::snk::type_aliases::describe(
-            ::snk::type_aliases::first(snakehead::list<Ship*>{
-            snakehead::init(snakehead::make<Ship>(), "a"),
-            snakehead::init(snakehead::make<Ship>(), "b")})),
-            ::snk::type_aliases::describe(::snk::type_aliases::first(snakehead::list<Ship*>())));
-            SNK_CHECK_GC(68);
+    Int item_1{};
+    SNK_REQUIRE(g.item(std::pair<Int, Int>{1, 2}, item_1), 67);  SNK_KEEP(item_1);
+    py::print(item_1, py::len(g));  SNK_KEEP(item_1); SNK_DROP(g); SNK_CHECK_GC(67);
+    py::print(type_aliases::describe(
+            type_aliases::first(list<Ship*>{py::init(py::make<Ship>(), "a"),
+            py::init(py::make<Ship>(), "b")})),
+            type_aliases::describe(type_aliases::first(list<Ship*>())));  SNK_CHECK_GC(68);
     // L69: print(show(3), show("x"))
-    snakehead::str show_1 = ::snk::type_aliases::show(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3});
+    str show_1 = type_aliases::show(std::variant<Int, str>{std::in_place_index<0>, 3});
             SNK_KEEP(show_1); SNK_CHECK(69);
-    snakehead::str show_2 = ::snk::type_aliases::show(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"});
+    str show_2 = type_aliases::show(std::variant<Int, str>{std::in_place_index<1>, "x"});
             SNK_CHECK(69);
-    snakehead::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(69);
-    snakehead::list<Box<snakehead::Int>*> bs{
-            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
-            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 2)};  SNK_KEEP(bs);
+    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(69);
+    list<Box<Int>*> bs{py::init(py::make<Box<Int>>(), 1), py::init(py::make<Box<Int>>(), 2)};
+            SNK_KEEP(bs);
     // L71: print(sum(b.item for b in bs))
-    snakehead::Int snk_h_sum_of_comp_71_13 = 0;  SNK_KEEP(snk_h_sum_of_comp_71_13);
-    for (Box<snakehead::Int>* snk_h_v_b_71_13 : bs) {  SNK_KEEP(snk_h_v_b_71_13); SNK_POLL(71);
-        snk_h_sum_of_comp_71_13 += snk_h_v_b_71_13->item;
-                SNK_KEEP(snk_h_sum_of_comp_71_13); SNK_GC_BIG(snk_h_sum_of_comp_71_13);
-                SNK_KEEP(snk_h_sum_of_comp_71_13);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (Box<Int>* b : bs) {  SNK_KEEP(b); SNK_POLL(71);
+        sum_of_comp += b->item;
+                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(bs);
-    snakehead::print(snk_h_sum_of_comp_71_13);  SNK_KEEP(snk_h_sum_of_comp_71_13); SNK_CHECK_GC(71);
-    snakehead::dict<snakehead::str, Ship*> names =
-            snakehead::dict<snakehead::str, Ship*>{
-            {"s", snakehead::init(snakehead::make<Ship>(), "s")}};
+    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(71);
+    dict<str, Ship*> names = dict<str, Ship*>{{"s", py::init(py::make<Ship>(), "s")}};
     // L73: print(names["s"].name, mode_name("run"))
     Ship* item_2 = nullptr;
     SNK_REQUIRE(names.item("s", item_2), 73);  SNK_KEEP(item_2);
-    snakehead::print(item_2->name, ::snk::type_aliases::mode_name("run"));
-            SNK_DROP(item_2); SNK_CHECK_GC(73);
-    snakehead::Optional<snakehead::Int> o = snakehead::Optional<snakehead::Int>{snakehead::nothing};
-            SNK_KEEP(o);
-    snakehead::Optional<snakehead::Int> u = snakehead::Optional<snakehead::Int>{snakehead::some, 4};
-            SNK_KEEP(u);
-    snakehead::print(::snk::type_aliases::union_text_(o), ::snk::type_aliases::union_text_(u));
+    py::print(item_2->name, type_aliases::mode_name("run"));  SNK_DROP(item_2); SNK_CHECK_GC(73);
+    Optional<Int> o = Optional<Int>{py::nothing};  SNK_KEEP(o);
+    Optional<Int> u = Optional<Int>{py::some, 4};  SNK_KEEP(u);
+    py::print(type_aliases::union_text_(o), type_aliases::union_text_(u));
             SNK_DROP(o, u); SNK_CHECK_GC(76);
     Ship* w = nullptr;  SNK_KEEP(w);
     std::int64_t k = 3;
-    snakehead::print(w == snakehead::none, k + 1,
-            ::snk::type_aliases::describe(
-            ::snk::type_aliases::first(snakehead::list<Ship*>{
-            snakehead::init(snakehead::make<Ship>(), "z")})));  SNK_DROP(w); SNK_CHECK_GC(79);
+    py::print(w == none, k + 1,
+            type_aliases::describe(type_aliases::first(
+            list<Ship*>{py::init(py::make<Ship>(), "z")})));  SNK_DROP(w); SNK_CHECK_GC(79);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Ship::trace_fields(snakehead::Tracer& t) const
+void Ship::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Ship, "Ship", "__main__");

@@ -21,145 +21,150 @@ export module shadow_super_init;
 
 import snakehead;
 
+namespace snk::shadow_super_init {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::str;
+
+}  // namespace snk::shadow_super_init
+
 export namespace snk::shadow_super_init {
 
-inline constexpr const char* snk_file_ = "shadow_super_init.py";
-
-snakehead::str text(snakehead::Int k);
+str text(Int k);
 
 // L9: class Quiet:
-struct Quiet : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Quiet : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L10: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L13: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
-    void init_(snakehead::Int k);
+    void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Derived(Base):
 struct Derived : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L29: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Between(Base):
 struct Between : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Below(Between):
 struct Below : Between {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int twice{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int twice{};
 
     // L38: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: @dataclass
 // L44: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: @dataclass
 // L55: class Named(Point):
 struct Named : Point {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y, snakehead::str name);
+    void init_(Int x, Int y, str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L59: class Placed(Point):
 struct Placed : Point {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L60: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: class Checked:
-struct Checked : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+struct Checked : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
     // L69: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L75: class Strict(Checked):
 struct Strict : Checked {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int tag{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int tag{};
 
     // L76: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Quiet* quiet{};
 
 // L64: def text(k: int) -> str:
-SNK_SMALL snakehead::str text(snakehead::Int k);
+SNK_SMALL str text(Int k);
 
 // L81: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, quiet);
+    py::trace(tracer, quiet);
 }
 
 // shadow_super_init.py's top, which the initialisation runs.

@@ -16,95 +16,82 @@ import snakehead;
 
 namespace snk::range_counter_division {
 
-// L7: def halves(n: int) -> list[float]:
-snakehead::list<double> halves(snakehead::Int n)
-{
-    SNK_DEF("halves", 7, snakehead::list<double>);
+using py::OverflowError, py::str;
 
-    snakehead::list<double> snk_h_comp_8_11;
+constexpr const char* snk_file_ = "range_counter_division.py";
+
+// L7: def halves(n: int) -> list[float]:
+list<double> halves(Int n)
+{
+    SNK_DEF("halves", 7, list<double>);
+
+    list<double> comp;
     // L8: [i / 2 for i in range(n)]
-    snakehead::Int snk_h_v_i_8_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_8_11_to_1 = n;
-    std::int64_t snk_h_v_i_8_11_a_1 = 0;
-    std::int64_t snk_h_v_i_8_11_b_1 = 0;
-    bool snk_h_v_i_8_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_8_11_from_1, snk_h_v_i_8_11_to_1, 1, snk_h_v_i_8_11_a_1,
-            snk_h_v_i_8_11_b_1, nullptr, &snk_h_v_i_8_11_cut_1);
-    if (snk_h_v_i_8_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_8_11_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_8_11_from_1, snk_h_v_i_8_11_to_1, 1);
-                SNK_GC_WITH(snk_h_comp_8_11, snk_h_v_i_8_11_range_1);
-        snakehead::Int snk_h_v_i_8_11_big_1;
-        for (; snk_h_v_i_8_11_range_1.next(snk_h_v_i_8_11_big_1); ) {
-                    SNK_GC_WITH(snk_h_comp_8_11, snk_h_v_i_8_11_range_1, snk_h_v_i_8_11_big_1);
-                    SNK_POLL(8);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(8);
             // L8: [i / 2 for i in range(n)]
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(snk_h_v_i_8_11_big_1, 2, truediv_1), 8);
-            snk_h_comp_8_11.append(truediv_1);
+            SNK_REQUIRE(py::truediv(i_big_1, 2, truediv_1), 8);
+            comp.append(truediv_1);
         }
-                SNK_GC_WITH(snk_h_comp_8_11);
+                SNK_GC_WITH(comp);
     } else {
-        for (std::int64_t snk_h_v_i_8_11 = snk_h_v_i_8_11_a_1; snk_h_v_i_8_11 < snk_h_v_i_8_11_b_1;
-                ) {  SNK_GC_WITH(snk_h_comp_8_11); SNK_POLL(8);
-            const std::int64_t snk_h_v_i_8_11_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_8_11, snk_h_v_i_8_11_b_1, 1);
-            for (; snk_h_v_i_8_11 < snk_h_v_i_8_11_end_1; snk_h_v_i_8_11++) {
-                        SNK_GC_WITH(snk_h_comp_8_11);
-                snk_h_comp_8_11.append(snakehead::truediv(snk_h_v_i_8_11, 2));
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(8);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+                comp.append(py::truediv(i, 2));
             }
         }
     }
-    return snk_h_comp_8_11;
+    return comp;
 }
 
 // L11: def pairs(n: int) -> list[tuple[float, bool]]:
-snakehead::list<std::pair<double, bool>> pairs(snakehead::Int n)
+list<std::pair<double, bool>> pairs(Int n)
 {
-    SNK_DEF("pairs", 11, snakehead::list<std::pair<double, bool>>);
+    SNK_DEF("pairs", 11, list<std::pair<double, bool>>);
 
-    snakehead::list<std::pair<double, bool>> snk_h_comp_12_11;
+    list<std::pair<double, bool>> comp;
     // L12: [((i + 1) / 2, i == 1) for i in range(n)]
-    snakehead::Int snk_h_v_i_12_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_12_11_to_1 = n;
-    std::int64_t snk_h_v_i_12_11_a_1 = 0;
-    std::int64_t snk_h_v_i_12_11_b_1 = 0;
-    bool snk_h_v_i_12_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_12_11_from_1, snk_h_v_i_12_11_to_1, 1, snk_h_v_i_12_11_a_1,
-            snk_h_v_i_12_11_b_1, nullptr, &snk_h_v_i_12_11_cut_1);
-    if (snk_h_v_i_12_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_12_11_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_12_11_from_1, snk_h_v_i_12_11_to_1, 1);
-                SNK_GC_WITH(snk_h_comp_12_11, snk_h_v_i_12_11_range_1);
-        snakehead::Int snk_h_v_i_12_11_big_1;
-        for (; snk_h_v_i_12_11_range_1.next(snk_h_v_i_12_11_big_1); ) {
-                    SNK_GC_WITH(snk_h_comp_12_11, snk_h_v_i_12_11_range_1, snk_h_v_i_12_11_big_1);
-                    SNK_POLL(12);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(12);
             // L12: [((i + 1) / 2, i == 1) for i in range(n)]
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(snk_h_v_i_12_11_big_1 + 1, 2, truediv_1), 12);
-            snk_h_comp_12_11.append(std::pair<double, bool>{truediv_1, snk_h_v_i_12_11_big_1 == 1});
+            SNK_REQUIRE(py::truediv(i_big_1 + 1, 2, truediv_1), 12);
+            comp.append(std::pair<double, bool>{truediv_1, i_big_1 == 1});
         }
-                SNK_GC_WITH(snk_h_comp_12_11);
+                SNK_GC_WITH(comp);
     } else {
-        for (std::int64_t snk_h_v_i_12_11 = snk_h_v_i_12_11_a_1;
-                snk_h_v_i_12_11 < snk_h_v_i_12_11_b_1; ) {
-                    SNK_GC_WITH(snk_h_comp_12_11); SNK_POLL(12);
-            const std::int64_t snk_h_v_i_12_11_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_12_11, snk_h_v_i_12_11_b_1, 1);
-            for (; snk_h_v_i_12_11 < snk_h_v_i_12_11_end_1; snk_h_v_i_12_11++) {
-                        SNK_GC_WITH(snk_h_comp_12_11);
-                snk_h_comp_12_11.append(std::pair<double, bool>{
-                        snakehead::truediv(snakehead::Int(snk_h_v_i_12_11) + 1, 2),
-                        snk_h_v_i_12_11 == 1});
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(12);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+                comp.append(std::pair<double, bool>{py::truediv(Int(i) + 1, 2), i == 1});
             }
         }
     }
-    return snk_h_comp_12_11;
+    return comp;
 }
 
 // L15: def loop(n: int) -> float:
-double loop(snakehead::Int n)
+double loop(Int n)
 {
     SNK_DEF("loop", 15, double);
 
@@ -113,40 +100,39 @@ double loop(snakehead::Int n)
     //          total += i / 4
     //          for j in range(i):
     //              total += (i + j) / 8 + j / 2
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(i_range_1);
-        snakehead::Int i_big_1;
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(17);
             // L18: total += i / 4
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(i_big_1, 4, truediv_1), 18);
+            SNK_REQUIRE(py::truediv(i_big_1, 4, truediv_1), 18);
             total += truediv_1;
             // L19: for j in range(i):
             //          total += (i + j) / 8 + j / 2
-            snakehead::Int j_from_1 = snakehead::Int(0);
-            snakehead::Int j_to_1 = i_big_1;
+            Int j_from_1 = Int(0);
+            Int j_to_1 = i_big_1;
             std::int64_t j_a_1 = 0;
             std::int64_t j_b_1 = 0;
             bool j_cut_1 = false;
-            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
             {
-                snakehead::RangeLoop<true> j_range_1 =
-                        snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-                snakehead::Int j_big_1;
+                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                Int j_big_1;
                 for (; j_range_1.next(j_big_1); ) {
                             SNK_GC_WITH(i_range_1, i_big_1, j_range_1, j_big_1); SNK_POLL(19);
                     // L20: total += (i + j) / 8 + j / 2
                     double truediv_2{};
-                    SNK_REQUIRE(snakehead::truediv(i_big_1 + j_big_1, 8, truediv_2), 20);
+                    SNK_REQUIRE(py::truediv(i_big_1 + j_big_1, 8, truediv_2), 20);
                     double truediv_3{};
-                    SNK_REQUIRE(snakehead::truediv(j_big_1, 2, truediv_3), 20);
+                    SNK_REQUIRE(py::truediv(j_big_1, 2, truediv_3), 20);
                     total += truediv_2 + truediv_3;
                 }
             }
@@ -154,14 +140,13 @@ double loop(snakehead::Int n)
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(17);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                total += snakehead::truediv(i, 4);
+                total += py::truediv(i, 4);
                 for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(19);
-                    const std::int64_t j_end_1 = snakehead::range_block_end(j, i, 1);
+                    const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
                     for (; j < j_end_1; j++) {  SNK_GC();
-                        total += snakehead::truediv(snakehead::Int(i) + j, 8) +
-                                snakehead::truediv(j, 2);
+                        total += py::truediv(Int(i) + j, 8) + py::truediv(j, 2);
                     }
                 }
             }
@@ -171,80 +156,72 @@ double loop(snakehead::Int n)
 }
 
 // L24: def past(a: int, b: int) -> list[float]:
-snakehead::list<double> past(snakehead::Int a, snakehead::Int b)
+list<double> past(Int a, Int b)
 {
-    SNK_DEF("past", 24, snakehead::list<double>);
+    SNK_DEF("past", 24, list<double>);
 
-    snakehead::list<double> snk_h_comp_25_11;
-    snakehead::Int snk_h_v_i_25_11_from_1 = a;
-    snakehead::Int snk_h_v_i_25_11_to_1 = b;
-    snakehead::RangeLoop<true> snk_h_v_i_25_11_range_1 =
-            snakehead::RangeLoop<true>(snk_h_v_i_25_11_from_1, snk_h_v_i_25_11_to_1, 1);
-            SNK_GC_WITH(snk_h_comp_25_11, snk_h_v_i_25_11_range_1);
+    list<double> comp;
+    Int i_from_1 = a;
+    Int i_to_1 = b;
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+            SNK_GC_WITH(comp, i_range_1);
     {
-        snakehead::Int snk_h_v_i_25_11;
-        for (; snk_h_v_i_25_11_range_1.next(snk_h_v_i_25_11); ) {
-                    SNK_GC_WITH(snk_h_comp_25_11, snk_h_v_i_25_11_range_1, snk_h_v_i_25_11);
-                    SNK_POLL(25);
+        Int i;
+        for (; i_range_1.next(i); ) {  SNK_GC_WITH(comp, i_range_1, i); SNK_POLL(25);
             // L25: [i / 2 for i in range(a, b)]
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(snk_h_v_i_25_11, 2, truediv_1), 25);
-            snk_h_comp_25_11.append(truediv_1);
+            SNK_REQUIRE(py::truediv(i, 2, truediv_1), 25);
+            comp.append(truediv_1);
         }
-                SNK_GC_WITH(snk_h_comp_25_11);
+                SNK_GC_WITH(comp);
     }
-    return snk_h_comp_25_11;
+    return comp;
 }
 
 // range_counter_division.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::list<double>) halves_1,
-            (snakehead::list<std::pair<double, bool>>) pairs_1, (snakehead::str) tmp_1);
+    SNK_ROOTS((list<double>) halves_1, (list<std::pair<double, bool>>) pairs_1, (str) tmp_1);
 
     // L28: print(halves(4), pairs(3), loop(5))
 
-    snakehead::list<double> halves_1 = ::snk::range_counter_division::halves(4);
+    list<double> halves_1 = range_counter_division::halves(4);
             SNK_KEEP(halves_1); SNK_CHECK_GC(28);
-    snakehead::list<std::pair<double, bool>> pairs_1 = ::snk::range_counter_division::pairs(3);
+    list<std::pair<double, bool>> pairs_1 = range_counter_division::pairs(3);
             SNK_KEEP(pairs_1); SNK_CHECK(28);
-    double loop_1 = ::snk::range_counter_division::loop(5);  SNK_CHECK(28);
-    snakehead::print(halves_1, pairs_1, loop_1);
+    double loop_1 = range_counter_division::loop(5);  SNK_CHECK(28);
+    py::print(halves_1, pairs_1, loop_1);
             SNK_KEEP(halves_1, pairs_1); SNK_DROP(halves_1, pairs_1); SNK_CHECK_GC(28);
     // L29: print(past(2**70, 2**70 + 2))
-    snakehead::list<double> past_1 =
-            ::snk::range_counter_division::past(
+    list<double> past_1 = range_counter_division::past(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {2u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(29);
-    snakehead::print(past_1);  SNK_GC();
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {2u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(29);
+    py::print(past_1);  SNK_GC();
     SNK_TRY {
         // L31: print(past(2**1100, 2**1100 + 1))
-        snakehead::list<double> past_2 =
-                ::snk::range_counter_division::past(
+        list<double> past_2 = range_counter_division::past(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<37> k{
-                &snakehead::bigint::Big::gc_type, 37, 37,
+                []() noexcept { static constexpr py::bigint::Constant<37> k{
+                &py::bigint::Big::gc_type, 37, 37,
                 {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
                 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                return snakehead::bigint::constant_int(k); }()),
+                return py::bigint::constant_int(k); }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<37> k{
-                &snakehead::bigint::Big::gc_type, 37, 37,
+                []() noexcept { static constexpr py::bigint::Constant<37> k{
+                &py::bigint::Big::gc_type, 37, 37,
                 {1u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
                 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(31);
-        snakehead::print(past_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+                return py::bigint::constant_int(k); }()));  SNK_CHECK(31);
+        py::print(past_2);  SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
         // L33: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 
@@ -252,14 +229,14 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -268,7 +245,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::range_counter_division::snk_h_init();  SNK_CHECK(28);
+    range_counter_division::snk_h_init();  SNK_CHECK(28);
 }
 
 }  // namespace snk::range_counter_division

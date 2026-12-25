@@ -18,222 +18,202 @@ import binascii;
 
 namespace snk::std_base64 {
 
+using py::Int, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "std_base64.py";
+
 // std_base64.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2, (snakehead::bytes) tmp_3,
-            (snakehead::bytes) tmp_4, (snakehead::bytes) tmp_5, (snakehead::bytes) tmp_6,
-            (snakehead::bytes) tmp_7, (snakehead::list<snakehead::Int>) snk_h_comp_5_73,
-            (snakehead::bytes) tmp_8, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::bytes) data_item_1, (snakehead::bytes) data_1,
-            (snakehead::bytes) b64encode_1, (snakehead::bytes) standard_b64encode_1,
-            (snakehead::bytes) urlsafe_b64encode_1, (snakehead::bytes) data_4,
-            (snakehead::bytes) b64encode_2, (snakehead::bytes) data_5,
-            (snakehead::bytes) b64encode_3, (snakehead::bytes) b64decode_1,
-            (snakehead::bytes) data_6, (snakehead::bytes) urlsafe_b64decode_1,
-            (snakehead::bytes) data_8, (snakehead::bytes) data_9, (snakehead::bytes) b64encode_4,
-            (snakehead::bytes) b64decode_2, (snakehead::bytes) data_10,
-            (snakehead::bytes) b32encode_1, (snakehead::bytes) b32hexencode_1,
-            (snakehead::bytes) b32encode_2, (snakehead::bytes) b32decode_1,
-            (snakehead::bytes) data_15, (snakehead::bytes) b32hexencode_2,
-            (snakehead::bytes) b32hexdecode_1, (snakehead::bytes) data_17,
-            (snakehead::bytes) b16decode_1, (snakehead::bytes) data_19,
-            (snakehead::bytes) b85encode_1, (snakehead::bytes) b85encode_2,
-            (snakehead::bytes) b85decode_1, (snakehead::bytes) data_23,
-            (snakehead::bytes) encodebytes_1, (snakehead::bytes) decodebytes_1,
-            (snakehead::bytes) data_26, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::bytes) text_item_1, (snakehead::shadow::ErasedWide) snk_held_3,
-            (std::pair<bool, snakehead::bytes>) snk_h_item17_8, (snakehead::bytes) text_1,
-            (snakehead::bytes) text_3, (snakehead::shadow::ErasedWide) snk_held_4,
-            (snakehead::bytes) text_item_2, (snakehead::bytes) b16decode_2,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::bytes) text_item_3);
+    SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+            (bytes) tmp_6, (bytes) tmp_7, (list<Int>) comp, (bytes) tmp_8,
+            (py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) data_1, (bytes) b64encode_1,
+            (bytes) standard_b64encode_1, (bytes) urlsafe_b64encode_1, (bytes) data_4,
+            (bytes) b64encode_2, (bytes) data_5, (bytes) b64encode_3, (bytes) b64decode_1,
+            (bytes) data_6, (bytes) urlsafe_b64decode_1, (bytes) data_8, (bytes) data_9,
+            (bytes) b64encode_4, (bytes) b64decode_2, (bytes) data_10, (bytes) b32encode_1,
+            (bytes) b32hexencode_1, (bytes) b32encode_2, (bytes) b32decode_1, (bytes) data_15,
+            (bytes) b32hexencode_2, (bytes) b32hexdecode_1, (bytes) data_17, (bytes) b16decode_1,
+            (bytes) data_19, (bytes) b85encode_1, (bytes) b85encode_2, (bytes) b85decode_1,
+            (bytes) data_23, (bytes) encodebytes_1, (bytes) decodebytes_1, (bytes) data_26,
+            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (py::shadow::ErasedWide) held_3,
+            (std::pair<bool, bytes>) item17_8, (bytes) text_1, (bytes) text_3,
+            (py::shadow::ErasedWide) held_4, (bytes) text_item_2, (bytes) b16decode_2,
+            (py::shadow::ErasedWide) held_5, (bytes) text_item_3);
 
     ::snk::base64::snk_h_init();  SNK_GC();
     ::snk::binascii::snk_h_init();
 
     // L5: samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)),
     //         b"\xff" * 7, b"\0" * 9]
-    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
-    snakehead::bytes tmp_2 = snakehead::bytes_literal<"f">();  SNK_KEEP(tmp_2); SNK_GC();
-    snakehead::bytes tmp_3 = snakehead::bytes_literal<"fo">();  SNK_KEEP(tmp_3); SNK_GC();
-    snakehead::bytes tmp_4 = snakehead::bytes_literal<"foo">();  SNK_KEEP(tmp_4); SNK_GC();
-    snakehead::bytes tmp_5 = snakehead::bytes_literal<"foob">();  SNK_KEEP(tmp_5); SNK_GC();
-    snakehead::bytes tmp_6 = snakehead::bytes_literal<"fooba">();  SNK_KEEP(tmp_6); SNK_GC();
-    snakehead::bytes tmp_7 = snakehead::bytes_literal<"foobar">();  SNK_KEEP(tmp_7); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
+    bytes tmp_2 = py::bytes_literal<"f">();  SNK_KEEP(tmp_2); SNK_GC();
+    bytes tmp_3 = py::bytes_literal<"fo">();  SNK_KEEP(tmp_3); SNK_GC();
+    bytes tmp_4 = py::bytes_literal<"foo">();  SNK_KEEP(tmp_4); SNK_GC();
+    bytes tmp_5 = py::bytes_literal<"foob">();  SNK_KEEP(tmp_5); SNK_GC();
+    bytes tmp_6 = py::bytes_literal<"fooba">();  SNK_KEEP(tmp_6); SNK_GC();
+    bytes tmp_7 = py::bytes_literal<"foobar">();  SNK_KEEP(tmp_7); SNK_GC();
 
-    snakehead::list<snakehead::Int> snk_h_comp_5_73;  SNK_KEEP(snk_h_comp_5_73);
+    list<Int> comp;  SNK_KEEP(comp);
 
-    for (std::int64_t snk_h_elt_5_73 = 0; snk_h_elt_5_73 < 256; snk_h_elt_5_73++) {  SNK_GC();
+    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
 
-        snk_h_comp_5_73.append(snakehead::small(snk_h_elt_5_73));
+        comp.append(py::small(elt));
     }
-    snakehead::bytes tmp_8 = snakehead::bytes::of_ints(snk_h_comp_5_73);
-            SNK_KEEP(tmp_8, snk_h_comp_5_73); SNK_DROP(snk_h_comp_5_73); SNK_CHECK_GC(5);
-    ::snk::std_base64::samples = snakehead::stored_global<snakehead::list<snakehead::bytes>>(
-            snakehead::list<snakehead::bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
-            tmp_8, snakehead::bytes_literal<"\377">() * 7, snakehead::bytes_literal<"\000">() * 9});
+    bytes tmp_8 = bytes::of_ints(comp);  SNK_KEEP(tmp_8, comp); SNK_DROP(comp); SNK_CHECK_GC(5);
+    std_base64::samples = py::stored_global<list<bytes>>(
+            list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
+            py::bytes_literal<"\377">() * 7, py::bytes_literal<"\000">() * 9});
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_GC();
     {
-        auto&& snk_held_1 = ::snk::std_base64::samples;  SNK_KEEP(snk_held_1);
-        for (snakehead::bytes data_item_1 : snk_held_1) {  SNK_KEEP(data_item_1); SNK_GC();
-            ::snk::std_base64::data = data_item_1;  SNK_POLL(6);
-            ::snk::std_base64::snk_h_set_data = true;
+        auto&& held = std_base64::samples;  SNK_KEEP(held);
+        for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
+            std_base64::data = data_item_1;  SNK_POLL(6);
+            std_base64::snk_h_set_data = true;
             // L7: print(base64.b64encode(data), base64.standard_b64encode(data),
             //         base64.urlsafe_b64encode(data),
             //           base64.b64encode(data, b"*&"))
-            snakehead::bytes data_1 = ::snk::std_base64::data;  SNK_KEEP(data_1);
-            snakehead::bytes b64encode_1 =
-                    ::snk::base64::b64encode(data_1, snakehead::bytes_literal<"">());
+            bytes data_1 = std_base64::data;  SNK_KEEP(data_1);
+            bytes b64encode_1 = ::snk::base64::b64encode(data_1, py::bytes_literal<"">());
                     SNK_KEEP(b64encode_1); SNK_DROP(data_1); SNK_CHECK(7);
-            snakehead::bytes data_2 = ::snk::std_base64::data;
-            snakehead::bytes standard_b64encode_1 = ::snk::base64::standard_b64encode(data_2);
+            bytes data_2 = std_base64::data;
+            bytes standard_b64encode_1 = ::snk::base64::standard_b64encode(data_2);
                     SNK_KEEP(standard_b64encode_1); SNK_CHECK(7);
-            snakehead::bytes data_3 = ::snk::std_base64::data;
-            snakehead::bytes urlsafe_b64encode_1 = ::snk::base64::urlsafe_b64encode(data_3);
+            bytes data_3 = std_base64::data;
+            bytes urlsafe_b64encode_1 = ::snk::base64::urlsafe_b64encode(data_3);
                     SNK_KEEP(urlsafe_b64encode_1); SNK_CHECK(7);
-            snakehead::bytes data_4 = ::snk::std_base64::data;  SNK_KEEP(data_4);
-            snakehead::bytes b64encode_2 =
-                    ::snk::base64::b64encode(data_4, snakehead::bytes_literal<"*&">());
+            bytes data_4 = std_base64::data;  SNK_KEEP(data_4);
+            bytes b64encode_2 = ::snk::base64::b64encode(data_4, py::bytes_literal<"*&">());
                     SNK_KEEP(b64encode_2); SNK_DROP(data_4); SNK_CHECK(8);
-            snakehead::print(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1,
-                    snakehead::line_arg(b64encode_2));
+            py::print(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1,
+                    py::line_arg(b64encode_2));
                     SNK_KEEP(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1);
                     SNK_DROP(b64encode_1, b64encode_2, standard_b64encode_1, urlsafe_b64encode_1);
             // L9: print(base64.b64decode(base64.b64encode(data)) == data,
             //         base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
             //           base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
-            snakehead::bytes data_5 = ::snk::std_base64::data;  SNK_KEEP(data_5);
-            snakehead::bytes b64encode_3 =
-                    ::snk::base64::b64encode(data_5, snakehead::bytes_literal<"">());
+            bytes data_5 = std_base64::data;  SNK_KEEP(data_5);
+            bytes b64encode_3 = ::snk::base64::b64encode(data_5, py::bytes_literal<"">());
                     SNK_KEEP(b64encode_3); SNK_DROP(data_5); SNK_CHECK(9);
-            snakehead::bytes b64decode_1 =
-                    ::snk::base64::b64decode(b64encode_3, snakehead::bytes_literal<"">(), false);
-                    SNK_KEEP(b64decode_1); SNK_DROP(b64encode_3); SNK_CHECK(9);
-            snakehead::bytes data_6 = ::snk::std_base64::data;  SNK_KEEP(data_6);
-            snakehead::bytes data_7 = ::snk::std_base64::data;
-            snakehead::bytes urlsafe_b64encode_2 = ::snk::base64::urlsafe_b64encode(data_7);
-                    SNK_CHECK(9);
-            snakehead::bytes urlsafe_b64decode_1 =
-                    ::snk::base64::urlsafe_b64decode(urlsafe_b64encode_2);
+            bytes b64decode_1 = ::snk::base64::b64decode(b64encode_3, py::bytes_literal<"">(),
+                    false);  SNK_KEEP(b64decode_1); SNK_DROP(b64encode_3); SNK_CHECK(9);
+            bytes data_6 = std_base64::data;  SNK_KEEP(data_6);
+            bytes data_7 = std_base64::data;
+            bytes urlsafe_b64encode_2 = ::snk::base64::urlsafe_b64encode(data_7);  SNK_CHECK(9);
+            bytes urlsafe_b64decode_1 = ::snk::base64::urlsafe_b64decode(urlsafe_b64encode_2);
                     SNK_KEEP(urlsafe_b64decode_1); SNK_CHECK(9);
-            snakehead::bytes data_8 = ::snk::std_base64::data;  SNK_KEEP(data_8);
-            snakehead::bytes data_9 = ::snk::std_base64::data;  SNK_KEEP(data_9);
-            snakehead::bytes b64encode_4 =
-                    ::snk::base64::b64encode(data_9, snakehead::bytes_literal<"*&">());
+            bytes data_8 = std_base64::data;  SNK_KEEP(data_8);
+            bytes data_9 = std_base64::data;  SNK_KEEP(data_9);
+            bytes b64encode_4 = ::snk::base64::b64encode(data_9, py::bytes_literal<"*&">());
                     SNK_KEEP(b64encode_4); SNK_DROP(data_9); SNK_CHECK(10);
-            snakehead::bytes b64decode_2 =
-                    ::snk::base64::b64decode(b64encode_4, snakehead::bytes_literal<"*&">(), true);
-                    SNK_KEEP(b64decode_2); SNK_DROP(b64encode_4); SNK_CHECK(10);
-            snakehead::bytes data_10 = ::snk::std_base64::data;  SNK_KEEP(data_10);
-            snakehead::print(b64decode_1 == data_6, urlsafe_b64decode_1 == data_8,
+            bytes b64decode_2 = ::snk::base64::b64decode(b64encode_4, py::bytes_literal<"*&">(),
+                    true);  SNK_KEEP(b64decode_2); SNK_DROP(b64encode_4); SNK_CHECK(10);
+            bytes data_10 = std_base64::data;  SNK_KEEP(data_10);
+            py::print(b64decode_1 == data_6, urlsafe_b64decode_1 == data_8,
                     b64decode_2 == data_10);
                     SNK_DROP(b64decode_1, b64decode_2, data_10, data_6, data_8);
                     SNK_DROP(urlsafe_b64decode_1);
             // L11: print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
-            snakehead::bytes data_11 = ::snk::std_base64::data;
-            snakehead::bytes b32encode_1 = ::snk::base64::b32encode(data_11);
+            bytes data_11 = std_base64::data;
+            bytes b32encode_1 = ::snk::base64::b32encode(data_11);
                     SNK_KEEP(b32encode_1); SNK_CHECK(11);
-            snakehead::bytes data_12 = ::snk::std_base64::data;
-            snakehead::bytes b32hexencode_1 = ::snk::base64::b32hexencode(data_12);
+            bytes data_12 = std_base64::data;
+            bytes b32hexencode_1 = ::snk::base64::b32hexencode(data_12);
                     SNK_KEEP(b32hexencode_1); SNK_CHECK(11);
-            snakehead::bytes data_13 = ::snk::std_base64::data;
-            snakehead::bytes b16encode_1 = ::snk::base64::b16encode(data_13);  SNK_CHECK(11);
-            snakehead::print(b32encode_1, b32hexencode_1, b16encode_1);
+            bytes data_13 = std_base64::data;
+            bytes b16encode_1 = ::snk::base64::b16encode(data_13);  SNK_CHECK(11);
+            py::print(b32encode_1, b32hexencode_1, b16encode_1);
                     SNK_KEEP(b32encode_1, b32hexencode_1); SNK_DROP(b32encode_1, b32hexencode_1);
             // L12: print(base64.b32decode(base64.b32encode(data)) == data,
             //         base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
             //            base64.b16decode(base64.b16encode(data)) == data)
-            snakehead::bytes data_14 = ::snk::std_base64::data;
-            snakehead::bytes b32encode_2 = ::snk::base64::b32encode(data_14);
+            bytes data_14 = std_base64::data;
+            bytes b32encode_2 = ::snk::base64::b32encode(data_14);
                     SNK_KEEP(b32encode_2); SNK_CHECK(12);
-            snakehead::bytes b32decode_1 =
-                    ::snk::base64::b32decode(b32encode_2, false, snakehead::bytes_literal<"">());
+            bytes b32decode_1 = ::snk::base64::b32decode(b32encode_2, false,
+                    py::bytes_literal<"">());
                     SNK_KEEP(b32decode_1); SNK_DROP(b32encode_2); SNK_CHECK(12);
-            snakehead::bytes data_15 = ::snk::std_base64::data;  SNK_KEEP(data_15);
-            snakehead::bytes data_16 = ::snk::std_base64::data;
-            snakehead::bytes b32hexencode_2 = ::snk::base64::b32hexencode(data_16);
+            bytes data_15 = std_base64::data;  SNK_KEEP(data_15);
+            bytes data_16 = std_base64::data;
+            bytes b32hexencode_2 = ::snk::base64::b32hexencode(data_16);
                     SNK_KEEP(b32hexencode_2); SNK_CHECK(12);
-            snakehead::bytes b32hexdecode_1 =
-                    ::snk::base64::b32hexdecode(b32hexencode_2.lower(), true);
+            bytes b32hexdecode_1 = ::snk::base64::b32hexdecode(b32hexencode_2.lower(), true);
                     SNK_KEEP(b32hexdecode_1); SNK_DROP(b32hexencode_2); SNK_CHECK(12);
-            snakehead::bytes data_17 = ::snk::std_base64::data;  SNK_KEEP(data_17);
-            snakehead::bytes data_18 = ::snk::std_base64::data;
-            snakehead::bytes b16encode_2 = ::snk::base64::b16encode(data_18);  SNK_CHECK(13);
-            snakehead::bytes b16decode_1 = ::snk::base64::b16decode(b16encode_2, false);
+            bytes data_17 = std_base64::data;  SNK_KEEP(data_17);
+            bytes data_18 = std_base64::data;
+            bytes b16encode_2 = ::snk::base64::b16encode(data_18);  SNK_CHECK(13);
+            bytes b16decode_1 = ::snk::base64::b16decode(b16encode_2, false);
                     SNK_KEEP(b16decode_1); SNK_CHECK(13);
-            snakehead::bytes data_19 = ::snk::std_base64::data;  SNK_KEEP(data_19);
-            snakehead::print(b32decode_1 == data_15, b32hexdecode_1 == data_17,
+            bytes data_19 = std_base64::data;  SNK_KEEP(data_19);
+            py::print(b32decode_1 == data_15, b32hexdecode_1 == data_17,
                     b16decode_1 == data_19);
                     SNK_DROP(b16decode_1, b32decode_1, b32hexdecode_1, data_15, data_17, data_19);
             // L14: print(base64.b85encode(data), base64.b85encode(data, True),
             //         base64.b85decode(base64.b85encode(data)) == data)
-            snakehead::bytes data_20 = ::snk::std_base64::data;
-            snakehead::bytes b85encode_1 = ::snk::base64::b85encode(data_20, false);
+            bytes data_20 = std_base64::data;
+            bytes b85encode_1 = ::snk::base64::b85encode(data_20, false);
                     SNK_KEEP(b85encode_1); SNK_CHECK(14);
-            snakehead::bytes data_21 = ::snk::std_base64::data;
-            snakehead::bytes b85encode_2 = ::snk::base64::b85encode(data_21, true);
+            bytes data_21 = std_base64::data;
+            bytes b85encode_2 = ::snk::base64::b85encode(data_21, true);
                     SNK_KEEP(b85encode_2); SNK_CHECK(14);
-            snakehead::bytes data_22 = ::snk::std_base64::data;
-            snakehead::bytes b85encode_3 = ::snk::base64::b85encode(data_22, false);  SNK_CHECK(14);
-            snakehead::bytes b85decode_1 = ::snk::base64::b85decode(b85encode_3);
+            bytes data_22 = std_base64::data;
+            bytes b85encode_3 = ::snk::base64::b85encode(data_22, false);  SNK_CHECK(14);
+            bytes b85decode_1 = ::snk::base64::b85decode(b85encode_3);
                     SNK_KEEP(b85decode_1); SNK_CHECK(14);
-            snakehead::bytes data_23 = ::snk::std_base64::data;  SNK_KEEP(data_23);
-            snakehead::print(b85encode_1, b85encode_2, b85decode_1 == data_23);
+            bytes data_23 = std_base64::data;  SNK_KEEP(data_23);
+            py::print(b85encode_1, b85encode_2, b85decode_1 == data_23);
                     SNK_KEEP(b85encode_1, b85encode_2);
                     SNK_DROP(b85decode_1, b85encode_1, b85encode_2, data_23);
             // L15: print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) ==
             //         data)
-            snakehead::bytes data_24 = ::snk::std_base64::data;
-            snakehead::bytes encodebytes_1 = ::snk::base64::encodebytes(data_24);
+            bytes data_24 = std_base64::data;
+            bytes encodebytes_1 = ::snk::base64::encodebytes(data_24);
                     SNK_KEEP(encodebytes_1); SNK_CHECK(15);
-            snakehead::bytes data_25 = ::snk::std_base64::data;
-            snakehead::bytes encodebytes_2 = ::snk::base64::encodebytes(data_25);  SNK_CHECK(15);
-            snakehead::bytes decodebytes_1 = ::snk::base64::decodebytes(encodebytes_2);
+            bytes data_25 = std_base64::data;
+            bytes encodebytes_2 = ::snk::base64::encodebytes(data_25);  SNK_CHECK(15);
+            bytes decodebytes_1 = ::snk::base64::decodebytes(encodebytes_2);
                     SNK_KEEP(decodebytes_1); SNK_CHECK(15);
-            snakehead::bytes data_26 = ::snk::std_base64::data;  SNK_KEEP(data_26);
-            snakehead::print(encodebytes_1, decodebytes_1 == data_26);
+            bytes data_26 = std_base64::data;  SNK_KEEP(data_26);
+            py::print(encodebytes_1, decodebytes_1 == data_26);
                     SNK_KEEP(encodebytes_1); SNK_DROP(data_26, decodebytes_1, encodebytes_1);
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::bytes>{
-                snakehead::bytes_literal<"MZXW6===">(), snakehead::bytes_literal<"mzxw6===">(),
-                snakehead::bytes_literal<"MZXW6==">(), snakehead::bytes_literal<"MZXW6YQ">(),
-                snakehead::bytes_literal<"1ZXW6===">(), snakehead::bytes_literal<"========">(),
-                snakehead::bytes_literal<"M1======">(), snakehead::bytes_literal<"MY======">()};
-                SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::bytes text_item_1 : snk_held_2) {  SNK_KEEP(text_item_1); SNK_GC();
-            ::snk::std_base64::text = text_item_1;  SNK_POLL(16);
-            ::snk::std_base64::snk_h_set_text = true;
+        auto&& held_2 = list<bytes>{py::bytes_literal<"MZXW6===">(),
+                py::bytes_literal<"mzxw6===">(), py::bytes_literal<"MZXW6==">(),
+                py::bytes_literal<"MZXW6YQ">(), py::bytes_literal<"1ZXW6===">(),
+                py::bytes_literal<"========">(), py::bytes_literal<"M1======">(),
+                py::bytes_literal<"MY======">()};  SNK_KEEP(held_2); SNK_GC();
+        for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
+            std_base64::text = text_item_1;  SNK_POLL(16);
+            std_base64::snk_h_set_text = true;
             {
-                auto&& snk_held_3 = snakehead::list<std::pair<bool, snakehead::bytes>>{
-                        std::pair<bool, snakehead::bytes>{false, snakehead::bytes_literal<"I">()},
-                        std::pair<bool, snakehead::bytes>{true, snakehead::bytes_literal<"L">()}};
-                        SNK_KEEP(snk_held_3);
-                for (std::pair<bool, snakehead::bytes> snk_h_item17_8 : snk_held_3) {
-                            SNK_KEEP(snk_h_item17_8); SNK_GC_POLL(17);
+                auto&& held_3 = list<std::pair<bool, bytes>>{
+                        std::pair<bool, bytes>{false, py::bytes_literal<"I">()},
+                        std::pair<bool, bytes>{true, py::bytes_literal<"L">()}};  SNK_KEEP(held_3);
+                for (std::pair<bool, bytes> item17_8 : held_3) {
+                            SNK_KEEP(item17_8); SNK_GC_POLL(17);
                     // L17: for fold, mapped in [(False, b"I"), (True, b"L")]:
-                    std::pair<bool, snakehead::bytes> values_1 = snk_h_item17_8;
-                    ::snk::std_base64::fold = values_1.first;
-                    ::snk::std_base64::mapped =
-                            snakehead::stored_global<snakehead::bytes>(values_1.second);
-                    ::snk::std_base64::snk_h_set_fold = true;
-                    ::snk::std_base64::snk_h_set_mapped = true;
+                    std::pair<bool, bytes> values_1 = item17_8;
+                    std_base64::fold = values_1.first;
+                    std_base64::mapped = py::stored_global<bytes>(values_1.second);
+                    std_base64::snk_h_set_fold = true;
+                    std_base64::snk_h_set_mapped = true;
                     SNK_TRY {
                         // L19: print(text, base64.b32decode(text, fold, mapped))
-                        snakehead::bytes text_1 = ::snk::std_base64::text;  SNK_KEEP(text_1);
-                        snakehead::bytes text_2 = ::snk::std_base64::text;
-                        bool fold_1 = ::snk::std_base64::fold;
-                        snakehead::bytes mapped_1 = ::snk::std_base64::mapped;
-                        snakehead::bytes b32decode_2 =
-                                ::snk::base64::b32decode(text_2, fold_1, mapped_1);  SNK_CHECK(19);
-                        snakehead::print(text_1, b32decode_2);  SNK_KEEP(text_1); SNK_DROP(text_1);
+                        bytes text_1 = std_base64::text;  SNK_KEEP(text_1);
+                        bytes text_2 = std_base64::text;
+                        bool fold_1 = std_base64::fold;
+                        bytes mapped_1 = std_base64::mapped;
+                        bytes b32decode_2 = ::snk::base64::b32decode(text_2, fold_1, mapped_1);
+                                SNK_CHECK(19);
+                        py::print(text_1, b32decode_2);  SNK_KEEP(text_1); SNK_DROP(text_1);
                     } SNK_EXCEPT(::snk::binascii::Error, e) {
                         // L21: print(text, e)
-                        snakehead::bytes text_3 = ::snk::std_base64::text;  SNK_KEEP(text_3);
-                        snakehead::str tmp_9 = snakehead::exception_str(e);  SNK_CHECK(21);
-                        snakehead::print(text_3, tmp_9);
+                        bytes text_3 = std_base64::text;  SNK_KEEP(text_3);
+                        str tmp_9 = py::exception_str(e);  SNK_CHECK(21);
+                        py::print(text_3, tmp_9);
                                 SNK_KEEP(text_3); SNK_DROP(text_3); SNK_CHECK(21);
                     } SNK_END_TRY
                 }
@@ -241,45 +221,42 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"0A">(),
-                snakehead::bytes_literal<"0a">(), snakehead::bytes_literal<"0">(),
-                snakehead::bytes_literal<"0G">()};  SNK_KEEP(snk_held_4); SNK_GC();
-        for (snakehead::bytes text_item_2 : snk_held_4) {  SNK_KEEP(text_item_2); SNK_GC();
-            ::snk::std_base64::text = text_item_2;  SNK_POLL(22);
-            ::snk::std_base64::snk_h_set_text = true;
+        auto&& held_4 = list<bytes>{py::bytes_literal<"0A">(), py::bytes_literal<"0a">(),
+                py::bytes_literal<"0">(), py::bytes_literal<"0G">()};  SNK_KEEP(held_4); SNK_GC();
+        for (bytes text_item_2 : held_4) {  SNK_KEEP(text_item_2); SNK_GC();
+            std_base64::text = text_item_2;  SNK_POLL(22);
+            std_base64::snk_h_set_text = true;
             SNK_TRY {
                 // L24: print(base64.b16decode(text), base64.b16decode(text, True))
-                snakehead::bytes text_4 = ::snk::std_base64::text;
-                snakehead::bytes b16decode_2 = ::snk::base64::b16decode(text_4, false);
+                bytes text_4 = std_base64::text;
+                bytes b16decode_2 = ::snk::base64::b16decode(text_4, false);
                         SNK_KEEP(b16decode_2); SNK_CHECK(24);
-                snakehead::bytes text_5 = ::snk::std_base64::text;
-                snakehead::bytes b16decode_3 = ::snk::base64::b16decode(text_5, true);
-                        SNK_CHECK(24);
-                snakehead::print(b16decode_2, b16decode_3);
-                        SNK_KEEP(b16decode_2); SNK_DROP(b16decode_2);
+                bytes text_5 = std_base64::text;
+                bytes b16decode_3 = ::snk::base64::b16decode(text_5, true);  SNK_CHECK(24);
+                py::print(b16decode_2, b16decode_3);  SNK_KEEP(b16decode_2); SNK_DROP(b16decode_2);
             } SNK_EXCEPT(::snk::binascii::Error, e) {
                 // L26: print(e)
-                snakehead::str tmp_10 = snakehead::exception_str(e);  SNK_CHECK(26);
-                snakehead::print(tmp_10);  SNK_CHECK(26);
+                str tmp_10 = py::exception_str(e);  SNK_CHECK(26);
+                py::print(tmp_10);  SNK_CHECK(26);
             } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"~~~~~">(),
-                snakehead::bytes_literal<"ab,de">(), snakehead::bytes_literal<"a">(),
-                snakehead::bytes_literal<"abcdefg">()};  SNK_KEEP(snk_held_5); SNK_GC();
-        for (snakehead::bytes text_item_3 : snk_held_5) {  SNK_KEEP(text_item_3); SNK_GC();
-            ::snk::std_base64::text = text_item_3;  SNK_POLL(27);
-            ::snk::std_base64::snk_h_set_text = true;
+        auto&& held_5 = list<bytes>{py::bytes_literal<"~~~~~">(), py::bytes_literal<"ab,de">(),
+                py::bytes_literal<"a">(), py::bytes_literal<"abcdefg">()};
+                SNK_KEEP(held_5); SNK_GC();
+        for (bytes text_item_3 : held_5) {  SNK_KEEP(text_item_3); SNK_GC();
+            std_base64::text = text_item_3;  SNK_POLL(27);
+            std_base64::snk_h_set_text = true;
             SNK_TRY {
                 // L29: print(base64.b85decode(text))
-                snakehead::bytes text_6 = ::snk::std_base64::text;
-                snakehead::bytes b85decode_2 = ::snk::base64::b85decode(text_6);  SNK_CHECK(29);
-                snakehead::print(b85decode_2);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                bytes text_6 = std_base64::text;
+                bytes b85decode_2 = ::snk::base64::b85decode(text_6);  SNK_CHECK(29);
+                py::print(b85decode_2);
+            } SNK_EXCEPT(ValueError, e) {
                 // L31: print(e)
-                snakehead::str tmp_11 = snakehead::exception_str(e);  SNK_CHECK(31);
-                snakehead::print(tmp_11);  SNK_CHECK(31);
+                str tmp_11 = py::exception_str(e);  SNK_CHECK(31);
+                py::print(tmp_11);  SNK_CHECK(31);
             } SNK_END_TRY
         }
     }
@@ -289,19 +266,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -311,7 +288,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_base64::snk_h_init();  SNK_CHECK(2);
+    std_base64::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_base64

@@ -18,11 +18,13 @@ import snakehead;
 
 namespace snk::global_set_by_call {
 
+constexpr const char* snk_file_ = "global_set_by_call.py";
+
 // L6: def setx() -> None:
 SNK_SMALL void setx()
 {
-    ::snk::global_set_by_call::X = 5;
-    ::snk::global_set_by_call::snk_h_set_X = true;
+    global_set_by_call::X = 5;
+    global_set_by_call::snk_h_set_X = true;
 }
 
 // L11: def show() -> None:
@@ -31,9 +33,9 @@ SNK_SMALL void show()
     SNK_DEF("show", 11, void);
 
     // L12: print("X is", X)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::global_set_by_call::snk_h_set_X,
-            snakehead::FaultKind::NameError, "name 'X' is not defined"), 12);
-    snakehead::print("X is", ::snk::global_set_by_call::X);  SNK_CHECK(12);
+    SNK_REQUIRE(py::var_is_set(global_set_by_call::snk_h_set_X, py::FaultKind::NameError,
+            "name 'X' is not defined"), 12);
+    py::print("X is", global_set_by_call::X);  SNK_CHECK(12);
 }
 
 // L20: def main() -> None:
@@ -41,7 +43,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 20, void);
 
-    ::snk::global_set_by_call::show();  SNK_CHECK(21);
+    global_set_by_call::show();  SNK_CHECK(21);
 }
 
 // global_set_by_call.py's top, which the initialisation runs.
@@ -49,29 +51,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::global_set_by_call::setx();
-    ::snk::global_set_by_call::show();  SNK_CHECK(16);
-    ::snk::global_set_by_call::X = 1;
-    ::snk::global_set_by_call::snk_h_set_X = true;
+    global_set_by_call::setx();
+    global_set_by_call::show();  SNK_CHECK(16);
+    global_set_by_call::X = 1;
+    global_set_by_call::snk_h_set_X = true;
 }
 
 // The module's initialisation (global_set_by_call.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -80,8 +82,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::global_set_by_call::snk_h_init();  SNK_CHECK(20);
-    ::snk::global_set_by_call::main();  SNK_CHECK(25);
+    global_set_by_call::snk_h_init();  SNK_CHECK(20);
+    global_set_by_call::main();  SNK_CHECK(25);
 }
 
 }  // namespace snk::global_set_by_call

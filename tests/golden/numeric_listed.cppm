@@ -12,50 +12,57 @@ export module numeric_listed;
 
 import snakehead;
 
+namespace snk::numeric_listed {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::numeric_listed
+
 export namespace snk::numeric_listed {
 
 inline constexpr const char* snk_file_ = "numeric_listed.py";
 
 // L10: class Vec[T: Numeric]:
 template <class T>
-struct Vec : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Vec : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     void init_(T x);
 
     T twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Vec<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Vec<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Vec<T>::gc_type{sizeof(Vec<T>),
-        &snakehead::trace_object<Vec<T>>, nullptr, false, 0, &Vec<T>::descriptor};
-template <class T> const snakehead::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Vec"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Vec<T>>};
+template <class T> const py::GcType Vec<T>::gc_type{sizeof(Vec<T>), &py::trace_object<Vec<T>>,
+        nullptr, false, 0, &Vec<T>::descriptor};
+template <class T> const py::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
+        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, 0,
+        py::object_offset_of<Vec<T>>};
 // L11: def __init__(self, x: T) -> None:
-template <> void Vec<snakehead::Int>::init_(snakehead::Int x);
+template <> void Vec<Int>::init_(Int x);
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<double>::init_(double x);
 // L14: def twice(self) -> T:
-template <> snakehead::Int Vec<snakehead::Int>::twice();
+template <> Int Vec<Int>::twice();
 // L14: def twice(self) -> T:
 template <> double Vec<double>::twice();
 
 template <class T> T poly(T x);
 
-template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
+template <> inline Int poly<Int>(Int x)
 {
-    SNK_DEF("poly", 6, snakehead::Int);
+    SNK_DEF("poly", 6, Int);
 
-    return snakehead::own::add<1>(x * x, snakehead::Int(1));
+    return py::own::add<1>(x * x, Int(1));
 }
 
 template <> inline double poly<double>(double x)
@@ -69,7 +76,7 @@ template <> inline std::int32_t poly<std::int32_t>(std::int32_t x)
 {
     SNK_DEF("poly", 6, std::int32_t);
 
-    return snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(x, x),
+    return py::fixed_add<std::int32_t>(py::fixed_mul<std::int32_t>(x, x),
             static_cast<std::int32_t>(1));
 }
 
@@ -79,7 +86,7 @@ template <class T> T both(T x)
     SNK_DEF("both", 18, T);
 
     // L19: return poly(x)
-    T poly_1 = ::snk::numeric_listed::poly<T>(x);  SNK_CHECK(19);
+    T poly_1 = numeric_listed::poly<T>(x);  SNK_CHECK(19);
     return poly_1;
 }
 
@@ -88,7 +95,7 @@ template <class T> T made(T x)
 {
     SNK_DEF("made", 22, T);
 
-    return snakehead::init(snakehead::make<Vec<T>>(), x)->twice();
+    return py::init(py::make<Vec<T>>(), x)->twice();
 }
 
 // numeric_listed.py's top, which the initialisation runs.

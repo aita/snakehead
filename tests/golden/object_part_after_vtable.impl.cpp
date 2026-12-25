@@ -27,91 +27,89 @@ import snakehead;
 
 namespace snk::object_part_after_vtable {
 
+using py::Any, py::dict;
+
+constexpr const char* snk_file_ = "object_part_after_vtable.py";
+
 // (the class defaults an object of this class reads where it has not set the field)
 Point::Point()
 {
     this->Point::x = 1;
-    snakehead::give_default(this->Point::fields_set_, 0, 1);
+    py::give_default(this->Point::fields_set_, 0, 1);
     this->Point::y = 0.5;
-    snakehead::give_default(this->Point::fields_set_, 1, 1);
+    py::give_default(this->Point::fields_set_, 1, 1);
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(snakehead::Int x, double y)
+void Point::init_(Int x, double y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, x);
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
+    py::set_field(this, &Point::x, &Point::fields_set_, 0) = py::stored<Int>(this, x);
+    py::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
 }
 
 // (the class defaults an object of this class reads where it has not set the field)
 Labelled::Labelled()
 {
     this->Labelled::label = "p";
-    snakehead::give_default(this->Labelled::fields_set_, 0, 1);
+    py::give_default(this->Labelled::fields_set_, 0, 1);
 }
 
 // (the __init__ @dataclass generates)
-void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
+void Labelled::init_(Int x, double y, str label)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, x);
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
-    snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(this, label);
+    py::set_field(this, &Point::x, &Point::fields_set_, 0) = py::stored<Int>(this, x);
+    py::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
+    py::set_field(this, &Labelled::label, &Labelled::fields_set_, 0) = py::stored<str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Labelled::repr_() const
+str Labelled::repr_() const
 {
-    if (!snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x"))
-        return snakehead::str();
-    if (!snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y"))
-        return snakehead::str();
-    if (!snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
-        return snakehead::str();
-    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", label=",
-            snakehead::repr(label), ")");
+    if (!py::require_readable(this, &Point::fields_set_, 0, 1, "x"))
+        return str();
+    if (!py::require_readable(this, &Point::fields_set_, 1, 1, "y"))
+        return str();
+    if (!py::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
+        return str();
+    return py::format(py::type_qual_name(type), "(x=", x, ", y=", y, ", label=", py::repr(label),
+            ")");
 }
 
 // (the __init__ @dataclass generates)
-void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::Int tag)
+void Tagged::init_(Int x, double y, str label, Int tag)
 {
     this->fields_order_.mark_each({0, 1, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, x);
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
-    snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(this, label);
-    this->tag = snakehead::stored<snakehead::Int>(this, tag);
+    py::set_field(this, &Point::x, &Point::fields_set_, 0) = py::stored<Int>(this, x);
+    py::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
+    py::set_field(this, &Labelled::label, &Labelled::fields_set_, 0) = py::stored<str>(this, label);
+    this->tag = py::stored<Int>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Tagged::repr_() const
+str Tagged::repr_() const
 {
-    if (!snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x"))
-        return snakehead::str();
-    if (!snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y"))
-        return snakehead::str();
-    if (!snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
-        return snakehead::str();
-    return snakehead::format("Tagged(x=", x, ", y=", y, ", label=", snakehead::repr(label),
-            ", tag=", tag, ")");
+    if (!py::require_readable(this, &Point::fields_set_, 0, 1, "x"))
+        return str();
+    if (!py::require_readable(this, &Point::fields_set_, 1, 1, "y"))
+        return str();
+    if (!py::require_readable(this, &Labelled::fields_set_, 0, 1, "label"))
+        return str();
+    return py::format("Tagged(x=", x, ", y=", y, ", label=", py::repr(label), ", tag=", tag, ")");
 }
 
 // L33: def __init__(self) -> None:
 SNK_SMALL void Skipping::init_()
 {
-    snakehead::stamp_field(extra, this->fields_order_, 3) = 3;
+    py::stamp_field(this->extra, this->fields_order_, 3) = 3;
 }
 
 // L38: def __init__(self, n: int) -> None:
-SNK_SMALL void Shape::init_(snakehead::Int n)
+SNK_SMALL void Shape::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    w = 1.25;
+    this->n = py::stored<Int>(this, n);
+    this->w = 1.25;
 }
 
 // L42: def area(self) -> float:
@@ -121,8 +119,8 @@ double Shape::area()
 
     // L43: return self.n * self.w
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 43);
-    return value_1 * w;
+    SNK_REQUIRE(py::to_float(this->n, value_1), 43);
+    return value_1 * this->w;
 }
 
 // L47: def area(self) -> float:
@@ -132,27 +130,25 @@ SNK_SMALL double Square::area()
 
     // L48: return self.n * self.n * self.w
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n * n, value_1), 48);
-    return value_1 * w;
+    SNK_REQUIRE(py::to_float(this->n * this->n, value_1), 48);
+    return value_1 * this->w;
 }
 
 // L51: def names(p: Point) -> list[str]:
-snakehead::list<snakehead::str> names(Point* p)
+list<str> names(Point* p)
 {
-    SNK_DEF("names", 51, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 51, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(out_, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    list<str> out_;
+            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L53: for k, v in vars(p).items():
     //          out.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     {
-        auto&& snk_held_2 = tmp_1.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(53);
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(53);
             out_.append(k);
         }
     }
@@ -164,104 +160,91 @@ void main()
 {
     SNK_DEF("main", 58, void);
 
-    snakehead::list<Labelled*> kept;
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Shape>(), 0)};
-            SNK_ROOTS(kept, shapes, (snakehead::str) tmp_1,
-                    (snakehead::list<snakehead::str>) names_1, (snakehead::str) tmp_2,
-                    (snakehead::list<snakehead::str>) names_2, (Labelled*) s,
-                    (snakehead::Any) label, (snakehead::str) tmp_3,
-                    (snakehead::list<snakehead::str>) names_3, (snakehead::str) value_1,
-                    (snakehead::str) tmp_4, (Shape*) snk_h_v_sh_75_14, (snakehead::Int) total,
-                    (Labelled*) p, (snakehead::Int) value_2);
+    list<Labelled*> kept;
+    list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
+            SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2,
+                    (list<str>) names_2, (Labelled*) s, (Any) label, (str) tmp_3,
+                    (list<str>) names_3, (str) value_1, (str) tmp_4, (Shape*) sh, (Int) total,
+                    (Labelled*) p, (Int) value_2);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(61);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 200, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            kept.append(snakehead::init_rooted(snakehead::make<Labelled>(), snakehead::small(i),
-                    static_cast<double>(i) * 0.25, snakehead::format("l", i)));  SNK_CHECK(62);
-            if (snakehead::mod64(i, 3) != 2) {
-                kept.append(snakehead::init(snakehead::make<Skipping>()));  SNK_CHECK(64);
+            kept.append(py::init_rooted(py::make<Labelled>(), py::small(i),
+                    static_cast<double>(i) * 0.25, py::format("l", i)));  SNK_CHECK(62);
+            if (py::mod64(i, 3) != 2) {
+                kept.append(py::init(py::make<Skipping>()));  SNK_CHECK(64);
             } else {
-                kept.append(snakehead::init_rooted(snakehead::make<Tagged>(), snakehead::small(i),
-                        0.5, "p", 7));  SNK_CHECK(66);
+                kept.append(py::init_rooted(py::make<Tagged>(), py::small(i), 0.5, "p", 7));
+                        SNK_CHECK(66);
             }
-            if (snakehead::mod64(i, 2) == 0) {
-                shapes.append(snakehead::init(snakehead::make<Square>(), snakehead::small(i)));
+            if (py::mod64(i, 2) == 0) {
+                shapes.append(py::init(py::make<Square>(), py::small(i)));
             } else {
-                shapes.append(snakehead::init(snakehead::make<Shape>(), snakehead::small(i)));
+                shapes.append(py::init(py::make<Shape>(), py::small(i)));
             }
         }
     }
     // L71: print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-    snakehead::str tmp_1 = snakehead::str(repr_text(kept.unchecked(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    snakehead::list<snakehead::str> names_1 =
-            ::snk::object_part_after_vtable::names(kept.unchecked(2));
+    str tmp_1 = str(repr_text(kept.unchecked(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    list<str> names_1 = object_part_after_vtable::names(kept.unchecked(2));
             SNK_KEEP(names_1); SNK_CHECK(71);
-    snakehead::str tmp_2 = snakehead::str(repr_text(kept.unchecked(5)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
-    snakehead::list<snakehead::str> names_2 =
-            ::snk::object_part_after_vtable::names(
-            snakehead::init_rooted(snakehead::make<Point>(), 4, 0.5));
+    str tmp_2 = str(repr_text(kept.unchecked(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
+    list<str> names_2 = object_part_after_vtable::names(py::init_rooted(py::make<Point>(), 4, 0.5));
             SNK_KEEP(names_2); SNK_CHECK_GC(71);
-    snakehead::print(tmp_1, names_1, tmp_2, names_2);
+    py::print(tmp_1, names_1, tmp_2, names_2);
             SNK_KEEP(names_1, names_2, tmp_1, tmp_2); SNK_DROP(names_1, names_2, tmp_1, tmp_2);
             SNK_CHECK_GC(71);
     Labelled* s = kept.unchecked(3);  SNK_KEEP(s);
-    snakehead::Any label = snakehead::reflect::getattr_or(s,
-            snakehead::list<snakehead::str>{"label"}.unchecked(0),
-            snakehead::box(snakehead::str("?")));  SNK_KEEP(label, s); SNK_CHECK_GC(73);
+    Any label = py::reflect::getattr_or(s, list<str>{"label"}.unchecked(0), py::box(str("?")));
+            SNK_KEEP(label, s); SNK_CHECK_GC(73);
     // L74: print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s,
     //         Labelled))
-    snakehead::str tmp_3 = snakehead::str(repr_text(s));  SNK_KEEP(tmp_3, s); SNK_CHECK_GC(74);
-    snakehead::list<snakehead::str> names_3 = ::snk::object_part_after_vtable::names(s);
+    str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3, s); SNK_CHECK_GC(74);
+    list<str> names_3 = object_part_after_vtable::names(s);
             SNK_KEEP(names_3); SNK_DROP(s); SNK_CHECK(74);
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (snakehead::any_is_str(label)) {  SNK_KEEP(label);
-        snakehead::str tmp_4 = snakehead::unbox_str(label, nullptr);
-                SNK_KEEP(tmp_4, label); SNK_CHECK_GC(74);
+    str value_1;  SNK_KEEP(value_1);
+    if (py::any_is_str(label)) {  SNK_KEEP(label);
+        str tmp_4 = py::unbox_str(label, nullptr);  SNK_KEEP(tmp_4, label); SNK_CHECK_GC(74);
         value_1 = tmp_4;  SNK_KEEP(value_1); SNK_DROP(tmp_4);
     } else {  SNK_KEEP(label);
         value_1 = "";  SNK_KEEP(value_1);
     }
             SNK_DROP(label); SNK_GC();
-    snakehead::print(tmp_3, names_3, value_1, true);
+    py::print(tmp_3, names_3, value_1, true);
             SNK_KEEP(names_3, tmp_3, value_1); SNK_DROP(names_3, tmp_3, value_1); SNK_CHECK_GC(74);
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
-    double snk_h_sum_of_comp_75_14 = 0.0;
-    double snk_h_low_of_comp_75_14 = 0.0;
-    for (Shape* snk_h_v_sh_75_14 : shapes) {  SNK_KEEP(snk_h_v_sh_75_14); SNK_GC_POLL(75);
-        double snk_h_item_of_comp_75_14 = snk_h_v_sh_75_14->area();  SNK_CHECK(75);
-        double snk_h_next_of_comp_75_14 = snk_h_sum_of_comp_75_14 + snk_h_item_of_comp_75_14;
-        if (snakehead::abs(snk_h_sum_of_comp_75_14) >= snakehead::abs(snk_h_item_of_comp_75_14)) {
-            snk_h_low_of_comp_75_14 += snk_h_sum_of_comp_75_14 - snk_h_next_of_comp_75_14 +
-                    snk_h_item_of_comp_75_14;
+    double sum_of_comp = 0.0;
+    double low_of_comp = 0.0;
+    for (Shape* sh : shapes) {  SNK_KEEP(sh); SNK_GC_POLL(75);
+        double item_of_comp = sh->area();  SNK_CHECK(75);
+        double next_of_comp = sum_of_comp + item_of_comp;
+        if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
+            low_of_comp += sum_of_comp - next_of_comp + item_of_comp;
         } else {
-            snk_h_low_of_comp_75_14 += snk_h_item_of_comp_75_14 - snk_h_next_of_comp_75_14 +
-                    snk_h_sum_of_comp_75_14;
+            low_of_comp += item_of_comp - next_of_comp + sum_of_comp;
         }
-        snk_h_sum_of_comp_75_14 = snk_h_next_of_comp_75_14;
+        sum_of_comp = next_of_comp;
     }
             SNK_DROP(shapes);
-    if (snk_h_low_of_comp_75_14 != 0.0 &&
-            snk_h_low_of_comp_75_14 - snk_h_low_of_comp_75_14 == 0.0) {
-        snk_h_sum_of_comp_75_14 += snk_h_low_of_comp_75_14;
+    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+        sum_of_comp += low_of_comp;
     }
-    snakehead::print(snk_h_sum_of_comp_75_14);  SNK_GC();
-    snakehead::Int total = 0;  SNK_KEEP(total);
+    py::print(sum_of_comp);  SNK_GC();
+    Int total = 0;  SNK_KEEP(total);
     for (Labelled* p : kept) {  SNK_KEEP(p); SNK_POLL(77);
         // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-        snakehead::Int value_2;  SNK_KEEP(value_2);
-        if (!snakehead::is<Skipping>(p)) {
-            SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
-            value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
+        Int value_2;  SNK_KEEP(value_2);
+        if (!py::is<Skipping>(p)) {
+            SNK_REQUIRE(py::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
+            value_2 = py::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
                     SNK_KEEP(value_2);
         } else {  SNK_GC();
-            value_2 = snakehead::Int(0);  SNK_KEEP(value_2);
+            value_2 = Int(0);  SNK_KEEP(value_2);
         }
         total += value_2;  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
     }
             SNK_DROP(kept);
-    snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(79);
+    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(79);
 }
 
 // object_part_after_vtable.py's top, which the initialisation runs.
@@ -269,21 +252,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::object_part_after_vtable::main();  SNK_CHECK_GC(82);
+    object_part_after_vtable::main();  SNK_CHECK_GC(82);
 }
 
 // The module's initialisation (object_part_after_vtable.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -292,87 +275,85 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::object_part_after_vtable::snk_h_init();  SNK_CHECK(82);
+    object_part_after_vtable::snk_h_init();  SNK_CHECK(82);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-        false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Point>, 0, nullptr, &Point_table_};
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point>, 0, nullptr,
+        &Point_table_};
 
-void Labelled::trace_fields(snakehead::Tracer& t) const
+void Labelled::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    snakehead::trace(t, this->label);
+    py::trace(t, this->label);
 }
 
-const snakehead::GcType Labelled::gc_type{sizeof(Labelled), &snakehead::trace_object<Labelled>,
+const py::GcType Labelled::gc_type{sizeof(Labelled), &py::trace_object<Labelled>,
         Point::gc_type.finalize, false, 0, &Labelled::descriptor};
-const snakehead::Descriptor Labelled::descriptor{"Labelled", &Point::descriptor, &Labelled::gc_type,
-        "__main__", snakehead::type_id("__main__", "Labelled"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Labelled>, 1, snakehead::ancestors<Point>, &Labelled_table_};
+const py::Descriptor Labelled::descriptor{"Labelled", &Point::descriptor, &Labelled::gc_type,
+        "__main__", py::type_id("__main__", "Labelled"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Labelled>, 1,
+        py::ancestors<Point>, &Labelled_table_};
 
-void Tagged::trace_fields(snakehead::Tracer& t) const
+void Tagged::trace_fields(py::Tracer& t) const
 {
     Labelled::trace_fields(t);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
-const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>,
+const py::GcType Tagged::gc_type{sizeof(Tagged), &py::trace_object<Tagged>,
         Labelled::gc_type.finalize, false, 0, &Tagged::descriptor};
-const snakehead::Descriptor Tagged::descriptor{"Tagged", &Labelled::descriptor, &Tagged::gc_type,
-        "__main__", snakehead::type_id("__main__", "Tagged"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Tagged>, 2, snakehead::ancestors<Point, Labelled>,
-        &Tagged_table_};
+const py::Descriptor Tagged::descriptor{"Tagged", &Labelled::descriptor, &Tagged::gc_type,
+        "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Tagged>, 2,
+        py::ancestors<Point, Labelled>, &Tagged_table_};
 
-void Skipping::trace_fields(snakehead::Tracer& t) const
+void Skipping::trace_fields(py::Tracer& t) const
 {
     Labelled::trace_fields(t);
-    snakehead::trace(t, this->extra);
+    py::trace(t, this->extra);
 }
 
-const snakehead::GcType Skipping::gc_type{sizeof(Skipping), &snakehead::trace_object<Skipping>,
+const py::GcType Skipping::gc_type{sizeof(Skipping), &py::trace_object<Skipping>,
         Labelled::gc_type.finalize, false, 0, &Skipping::descriptor};
-const snakehead::Descriptor Skipping::descriptor{"Skipping", &Labelled::descriptor,
-        &Skipping::gc_type, "__main__", snakehead::type_id("__main__", "Skipping"),
-        snakehead::Kind::Class, snakehead::DescFlags::closed, snakehead::object_offset_of<Skipping>,
-        2, snakehead::ancestors<Point, Labelled>, &Skipping_table_};
+const py::Descriptor Skipping::descriptor{"Skipping", &Labelled::descriptor, &Skipping::gc_type,
+        "__main__", py::type_id("__main__", "Skipping"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Skipping>, 2, py::ancestors<Point, Labelled>, &Skipping_table_};
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->w);
+    py::trace(t, this->n);
+    py::trace(t, this->w);
 }
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-        false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Shape>, 0, nullptr, &Shape_table_};
+const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
+        &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Shape>, 0, nullptr,
+        &Shape_table_};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>, &Square_table_};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>, &Square_table_};
 
 }  // namespace snk::object_part_after_vtable

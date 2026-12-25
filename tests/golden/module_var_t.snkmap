@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file module_var_t.cppm module_var_t.py
 file module_var_t.impl.cpp module_var_t.py
-19 3 t: list[int] = [1, 2, 3]
-25 4 print(t)
-26 5 print(t[0] + t[2])
-f 20 28 1 <module>
+21 3 t: list[int] = [1, 2, 3]
+26 4 print(t)
+27 5 print(t[0] + t[2])
+f 22 28 1 <module>
 32 3 t: list[int] = [1, 2, 3]

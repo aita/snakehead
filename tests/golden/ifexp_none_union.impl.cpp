@@ -20,19 +20,22 @@ import snakehead;
 
 namespace snk::ifexp_none_union {
 
-// L11: def f(flag: bool) -> str:
-SNK_SMALL snakehead::str f(bool flag)
-{
-    SNK_DEF_LEAF("f", 11, snakehead::str);
+using py::none;
+using py::operator*;
 
-    snakehead::Optional<snakehead::str> z = flag
-            ? snakehead::Optional<snakehead::str>{snakehead::some, "q"}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing};
-    if (z == snakehead::none) {
+constexpr const char* snk_file_ = "ifexp_none_union.py";
+
+// L11: def f(flag: bool) -> str:
+SNK_SMALL str f(bool flag)
+{
+    SNK_DEF_LEAF("f", 11, str);
+
+    Optional<str> z = flag ? Optional<str>{py::some, "q"} : Optional<str>{py::nothing};
+    if (z == none) {
         return "none";
     }
     // L15: return z * 2
-    snakehead::str value_1 = *z * 2;  SNK_CHECK(15);
+    str value_1 = *z * 2;  SNK_CHECK(15);
     return value_1;
 }
 
@@ -41,40 +44,37 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::ifexp_none_union::c = snakehead::len(snakehead::sys::argv) > 5;
-    ::snk::ifexp_none_union::x = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
-            ::snk::ifexp_none_union::c ? snakehead::Optional<snakehead::str>{snakehead::some, "b"}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing});
-    ::snk::ifexp_none_union::y = snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
-            ::snk::ifexp_none_union::c ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
-            : snakehead::Optional<snakehead::Int>{snakehead::some, 3});
-            SNK_ROOTS((snakehead::str) f_1);
-    snakehead::print(::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::x),
-            ::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::y));  SNK_CHECK_GC(8);
+    ifexp_none_union::c = py::len(py::sys::argv) > 5;
+    ifexp_none_union::x = py::stored_global<Optional<str>>(ifexp_none_union::c
+            ? Optional<str>{py::some, "b"} : Optional<str>{py::nothing});
+    ifexp_none_union::y = py::stored_global<Optional<Int>>(ifexp_none_union::c
+            ? Optional<Int>{py::nothing} : Optional<Int>{py::some, 3});  SNK_ROOTS((str) f_1);
+    py::print(ifexp_none_union::union_text_(ifexp_none_union::x),
+            ifexp_none_union::union_text_(ifexp_none_union::y));  SNK_CHECK_GC(8);
 
     // L18: print(f(True), f(False))
-    snakehead::str f_1 = ::snk::ifexp_none_union::f(true);  SNK_KEEP(f_1); SNK_CHECK(18);
-    snakehead::str f_2 = ::snk::ifexp_none_union::f(false);  SNK_CHECK(18);
-    snakehead::print(f_1, f_2);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK_GC(18);
+    str f_1 = ifexp_none_union::f(true);  SNK_KEEP(f_1); SNK_CHECK(18);
+    str f_2 = ifexp_none_union::f(false);  SNK_CHECK(18);
+    py::print(f_1, f_2);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (ifexp_none_union.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -84,7 +84,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::ifexp_none_union::snk_h_init();  SNK_CHECK(5);
+    ifexp_none_union::snk_h_init();  SNK_CHECK(5);
 }
 
 }  // namespace snk::ifexp_none_union

@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file creatures.cppm creatures.py
-24 7 class Animal:
-39 15 class Dog(Animal):
-54 24 class Puppy(Dog):
-67 31 class Tag:
-90 37 class Badge(Tag):
-108 41 class Spot(NamedTuple):
+29 7 class Animal:
+44 15 class Dog(Animal):
+59 24 class Puppy(Dog):
+72 31 class Tag:
+95 37 class Badge(Tag):
+113 41 class Spot(NamedTuple):
 file creatures.impl.cpp creatures.py
-22 8 def __init__(self, name: str) -> None:
-24 9 self.name = name
-28 11 def sound(self) -> str:
-30 12 return "..."
-34 16 def __init__(self, name: str, tricks: int) -> None:
-38 17 super().__init__(name)
-39 18 self.tricks = tricks
-f 35 40 16 __init__
-43 20 def sound(self) -> str:
-45 21 return "woof"
-49 25 def __init__(self, name: str) -> None:
-53 26 super().__init__(name, 0)
-54 27 self.age_weeks = 8
-f 50 55 25 __init__
-g 64
-g 71
-g 77
-g 90
+24 8 def __init__(self, name: str) -> None:
+26 9 self.name = name
+30 11 def sound(self) -> str:
+32 12 return "..."
+36 16 def __init__(self, name: str, tricks: int) -> None:
+40 17 super().__init__(name)
+41 18 self.tricks = tricks
+f 37 42 16 __init__
+45 20 def sound(self) -> str:
+47 21 return "woof"
+51 25 def __init__(self, name: str) -> None:
+55 26 super().__init__(name, 0)
+56 27 self.age_weeks = 8
+f 52 57 25 __init__
+g 66
+g 72
+g 78
+g 91
 g 97
 g 105
 111 46 def tricks_of(a: Animal) -> int:
@@ -36,65 +36,65 @@ g 105
 f 121 126 53 kind
 file kinds.cppm kinds.py
 0 85 main()
-27 13 class Cat(Animal):
-42 22 class Lion(Cat):
-55 54 class Medal(Badge):
+32 13 class Cat(Animal):
+47 22 class Lion(Cat):
+60 54 class Medal(Badge):
 file kinds.impl.cpp kinds.py
 0 85 main()
-25 14 def __init__(self, name: str, lives: int) -> None:
-29 15 super().__init__(name)
-30 16 self.lives = lives
-f 26 31 14 __init__
-34 18 def sound(self) -> str:
-36 19 return "meow"
-40 23 def __init__(self, name: str) -> None:
-44 24 super().__init__(name, 9)
-45 25 self.mane = True
-f 41 46 23 __init__
-g 57
-g 64
-73 28 def describe(a: Animal) -> str:
-79 29 if isinstance(a, Lion):
-81 30 return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
-86 31 if isinstance(a, creatures.Puppy):
-88 32 return f"{a.name} the puppy, {a.age_weeks} weeks"
-93 33 if type(a) is Dog:
-95 34 return f"{a.name} the dog, {a.tricks} tricks"
-100 35 if isinstance(a, Cat):
-102 36 return f"{a.name} the cat, {a.lives} lives"
-106 37 return a.name
-f 74 107 28 describe
-110 40 def attributes(a: Animal) -> None:
-114 42 print(hasattr(a, "name"), getattr(a, "name"))
-115 44 if hasattr(a, "lives"):
-116 45 print("lives:", a.lives)
-119 46 print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
-131 47 if isinstance(a, Cat):
-132 48 setattr(a, "lives", a.lives - 1)
-134 49 print("now", getattr(a, "lives"))
-136 50 setattr(a, "name", a.name.upper())
-f 111 137 40 attributes
-140 58 def tags() -> None:
+29 14 def __init__(self, name: str, lives: int) -> None:
+33 15 super().__init__(name)
+34 16 self.lives = lives
+f 30 35 14 __init__
+38 18 def sound(self) -> str:
+40 19 return "meow"
+44 23 def __init__(self, name: str) -> None:
+48 24 super().__init__(name, 9)
+49 25 self.mane = True
+f 45 50 23 __init__
+g 61
+g 68
+77 28 def describe(a: Animal) -> str:
+82 29 if isinstance(a, Lion):
+84 30 return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
+89 31 if isinstance(a, creatures.Puppy):
+91 32 return f"{a.name} the puppy, {a.age_weeks} weeks"
+96 33 if type(a) is Dog:
+98 34 return f"{a.name} the dog, {a.tricks} tricks"
+103 35 if isinstance(a, Cat):
+105 36 return f"{a.name} the cat, {a.lives} lives"
+109 37 return a.name
+f 78 110 28 describe
+113 40 def attributes(a: Animal) -> None:
+117 42 print(hasattr(a, "name"), getattr(a, "name"))
+118 44 if hasattr(a, "lives"):
+119 45 print("lives:", a.lives)
+122 46 print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
+133 47 if isinstance(a, Cat):
+134 48 setattr(a, "lives", a.lives - 1)
+136 49 print("now", getattr(a, "lives"))
+138 50 setattr(a, "name", a.name.upper())
+f 114 139 40 attributes
+142 58 def tags() -> None:
 151 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
-156 60 for t in all_tags:
-158 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-168 62 if isinstance(t, Medal):
-169 63 print("medal", t.metal, t.level)
-171 64 elif isinstance(t, Badge):
-172 65 print("badge", t.level)
-176 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-190 67 s = Spot(1, 2)
-192 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 141 203 58 tags
-206 71 def main() -> None:
-212 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-224 73 for a in zoo:
-226 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-233 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-244 76 attributes(a)
-245 77 print(a.name)
-247 78 leo = zoo[3]
-249 79 print(getattr(leo, "mane"))
-253 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-254 81 tags()
-f 207 255 71 main
+154 60 for t in all_tags:
+156 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+162 62 if isinstance(t, Medal):
+163 63 print("medal", t.metal, t.level)
+165 64 elif isinstance(t, Badge):
+166 65 print("badge", t.level)
+169 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+182 67 s = Spot(1, 2)
+184 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 143 191 58 tags
+194 71 def main() -> None:
+200 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+211 73 for a in zoo:
+213 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+220 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+227 76 attributes(a)
+228 77 print(a.name)
+230 78 leo = zoo[3]
+232 79 print(getattr(leo, "mane"))
+236 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+237 81 tags()
+f 195 238 71 main

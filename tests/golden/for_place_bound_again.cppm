@@ -15,110 +15,117 @@ export module for_place_bound_again;
 
 import snakehead;
 
+namespace snk::for_place_bound_again {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::for_place_bound_again
+
 export namespace snk::for_place_bound_again {
 
 inline constexpr const char* snk_file_ = "for_place_bound_again.py";
 
 // L5: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L6: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class World:
-struct World : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Node*> events{};
+struct World : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Node*> events{};
 
     // L11: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    void init_(Int n);
 
     // L14: def run(self) -> int:
-    snakehead::Int run();
+    Int run();
 
     // L22: def big(self) -> int:
-    snakehead::Int big();
+    Int big();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class Pile[T]:
 template <class T>
-struct Pile : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<T> xs{};
+struct Pile : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<T> xs{};
 
     // L31: def __init__(self, xs: list[T]) -> None:
-    void init_(snakehead::list<T> xs);
+    void init_(list<T> xs);
 
     // L34: def walk(self) -> list[T]:
-    snakehead::list<T> walk();
+    list<T> walk();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def __init__(self, xs: list[T]) -> None:
-template <class T> void Pile<T>::init_(snakehead::list<T> xs)
+template <class T> void Pile<T>::init_(list<T> xs)
 {
-    this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
+    this->xs = py::stored<list<T>>(this, xs);
 }
 
 // L34: def walk(self) -> list[T]:
-template <class T> snakehead::list<T> Pile<T>::walk()
+template <class T> list<T> Pile<T>::walk()
 {
-    SNK_DEF("walk", 34, snakehead::list<T>);
+    SNK_DEF("walk", 34, list<T>);
 
-    snakehead::list<T> out_;
+    list<T> out_;
     {
-        auto snk_held_3 = xs;
-        for (T x : snk_held_3) {  SNK_GC_WITH(this, out_, snk_held_3, x); SNK_POLL(36);
-            xs = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{x});
+        auto held = this->xs;
+        for (T x : held) {  SNK_GC_WITH(this, out_, held, x); SNK_POLL(36);
+            this->xs = py::stored<list<T>>(this, list<T>{x});
             out_.append(x);
         }
     }
     return out_;
 }
 
-template <class T> void Pile<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Pile<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-template <class T> const snakehead::GcType Pile<T>::gc_type{sizeof(Pile<T>),
-        &snakehead::trace_object<Pile<T>>, nullptr, false, 0, &Pile<T>::descriptor};
-template <class T> const snakehead::Descriptor Pile<T>::descriptor{"Pile", nullptr,
-        &Pile<T>::gc_type, "__main__", snakehead::type_id("__main__", "Pile"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Pile<T>>};
+template <class T> const py::GcType Pile<T>::gc_type{sizeof(Pile<T>), &py::trace_object<Pile<T>>,
+        nullptr, false, 0, &Pile<T>::descriptor};
+template <class T> const py::Descriptor Pile<T>::descriptor{"Pile", nullptr, &Pile<T>::gc_type,
+        "__main__", py::type_id("__main__", "Pile"), py::Kind::Class, 0,
+        py::object_offset_of<Pile<T>>};
 
-inline snakehead::list<Node*> shared = snakehead::list<Node*>::of_object(nullptr);
+inline list<Node*> shared = list<Node*>::of_object(nullptr);
 
 // L42: def local() -> int:
-snakehead::Int local();
+Int local();
 
 // L51: def numbered() -> int:
-snakehead::Int numbered();
+Int numbered();
 
 // L60: def keys() -> str:
-snakehead::str keys();
+str keys();
 
 // L72: def of_module() -> int:
-snakehead::Int of_module();
+Int of_module();
 
 // L81: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, shared);
+    py::trace(tracer, shared);
 }
 
 // for_place_bound_again.py's top, which the initialisation runs.

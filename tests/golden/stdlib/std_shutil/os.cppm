@@ -38,367 +38,334 @@ import snakehead_osbase;
 
 namespace snk::os {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Object,
+        py::Optional, py::fn, py::list, py::str;
 
 // snakehead.ffi: the C types of the module's cdata
-constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
-        nullptr, -1, nullptr, nullptr, false};
-constexpr snakehead::ffi::CType ffi_type_char_P_{"char *", snakehead::ffi::CKind::pointer,
-        sizeof(void*), &ffi_type_char_, -1, nullptr};
-constexpr snakehead::ffi::CType ffi_type_struct_Ssys_file_Msnakehead_system_{"struct sys_file",
-        snakehead::ffi::CKind::record, 0, nullptr, -1, nullptr};
-constexpr snakehead::ffi::CType ffi_type_struct_Ssys_file_P_Msnakehead_system_{"struct sys_file *",
-        snakehead::ffi::CKind::pointer, sizeof(void*),
-        &ffi_type_struct_Ssys_file_Msnakehead_system_, -1, nullptr};
+constexpr py::ffi::CType ffi_type_char_{"char", py::ffi::CKind::number, sizeof(char), nullptr, -1,
+        nullptr, nullptr, false};
+constexpr py::ffi::CType ffi_type_char_P_{"char *", py::ffi::CKind::pointer, sizeof(void*),
+        &ffi_type_char_, -1, nullptr};
+constexpr py::ffi::CType ffi_type_struct_Ssys_file_Msnakehead_system_{"struct sys_file",
+        py::ffi::CKind::record, 0, nullptr, -1, nullptr};
+constexpr py::ffi::CType ffi_type_struct_Ssys_file_P_Msnakehead_system_{"struct sys_file *",
+        py::ffi::CKind::pointer, sizeof(void*), &ffi_type_struct_Ssys_file_Msnakehead_system_, -1,
+        nullptr};
 
 // snakehead.ffi: the C functions of snakehead_system (snakehead_system_build.py), linked (the C
 //         translation unit of the module defines each pointer)
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept;
 
 // snakehead_system.lib.sys_strerror (linked): sys_strerror(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_is_windows (linked): sys_is_windows() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept;
 
 // snakehead_system.lib.sys_no_children (linked): sys_no_children() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept;
 
 // snakehead_system.lib.sys_utf8_whole (linked): sys_utf8_whole(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_open (linked): sys_open(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_size_left (linked): sys_size_left(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_isatty (linked): sys_isatty(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_read (linked): sys_read(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_read_on (linked): sys_read_on(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(Int a0, Int a1,
+        Int a2) noexcept;
 
 // snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_truncate (linked): sys_truncate(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(snakehead::Int a0,
-        snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(Int a0, Int a1) noexcept;
 
 // snakehead_system.lib.sys_errno (linked): sys_errno(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_getcwd (linked): sys_getcwd() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept;
 
 // snakehead_system.lib.sys_chdir (linked): sys_chdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_mkdir (linked): sys_mkdir(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_rmdir (linked): sys_rmdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_unlink (linked): sys_unlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_rename (linked): sys_rename(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_link (linked): sys_link(const char *, const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1) noexcept;
 
 // snakehead_system.lib.sys_symlink (linked): sys_symlink(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_readlink (linked): sys_readlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_chmod (linked): sys_chmod(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_access (linked): sys_access(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_utime (linked): sys_utime(const char *, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const py::ffi::CData* a0, Int a1,
+        Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_stat (linked): sys_stat(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_fstat (linked): sys_fstat(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_stat_field (linked): sys_stat_field(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_listdir (linked): sys_listdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_write_fd (linked): sys_write_fd(int64_t, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(Int a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_dup (linked): sys_dup(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_pipe (linked): sys_pipe() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept;
 
 // snakehead_system.lib.sys_umask (linked): sys_umask(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_pid (linked): sys_pid(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_random (linked): sys_random(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_environ (linked): sys_environ(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_setenv (linked): sys_setenv(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.sys_cpus (linked): sys_cpus() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept;
 
 // snakehead_system.lib.sys_terminal (linked): sys_terminal(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(Int a0) noexcept;
 
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
-        snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(Int a0, Int a1) noexcept;
 
 // snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(Int a0) noexcept;
 
 // snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
-        snakehead::Int a2) noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_file_new_(Int a0, Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
-void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept;
+void ffi_fn_snakehead_system_file_free_(const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_crowded (linked): file_crowded() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept;
 
 // snakehead_system.lib.file_buffer (linked): file_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.file_pending (linked): file_pending(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_put (linked): file_put(sys_file *, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.child_start (linked): child_start(sys_file *, const char *, int64_t, const
 //         char *, int64_t, const char *, int64_t, const char *, int64_t, int64_t, int64_t, const
 //         char *, int64_t, int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        const snakehead::ffi::CData* a3, snakehead::Int a4, const snakehead::ffi::CData* a5,
-        snakehead::Int a6, const snakehead::ffi::CData* a7, snakehead::Int a8, snakehead::Int a9,
-        snakehead::Int a10, const snakehead::ffi::CData* a11, snakehead::Int a12,
-        snakehead::Int a13, snakehead::Int a14, snakehead::Int a15) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, const py::ffi::CData* a3, Int a4,
+        const py::ffi::CData* a5, Int a6, const py::ffi::CData* a7, Int a8, Int a9, Int a10,
+        const py::ffi::CData* a11, Int a12, Int a13, Int a14, Int a15) noexcept;
 
 // snakehead_system.lib.child_step (linked): child_step() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept;
 
 // snakehead_system.lib.child_poll (linked): child_poll(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.child_sleep (linked): child_sleep(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.child_signal (linked): child_signal(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.child_ready (linked): child_ready(int64_t, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2, snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(Int a0, Int a1, Int a2,
+        Int a3) noexcept;
 
 // snakehead_system.lib.sys_signal_name (linked): sys_signal_name(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(
-        snakehead::Int a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(Int a0) noexcept;
 
 // snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
-        snakehead::Int a1) noexcept;
+py::ffi::CData* ffi_fn_snakehead_system_random_take_(const py::ffi::CData* a0, Int a1) noexcept;
 
 // snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 // snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept;
 
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
-        const snakehead::ffi::CData* a0) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
+        const py::ffi::CData* a0) noexcept;
 
 // snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const py::ffi::CData* a0,
+        Int a1) noexcept;
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept;
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept;
 
 }  // namespace snk::os
 
@@ -411,9 +378,9 @@ struct DirEntry;
 
 namespace snk::os {
 
-std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries(snakehead::str p);
-snakehead::Int _kind_of(snakehead::str p);
-snakehead::Int _nanoseconds(double seconds);
+std::pair<str, list<str>> _entries(str p);
+Int _kind_of(str p);
+Int _nanoseconds(double seconds);
 
 }  // namespace snk::os
 
@@ -423,22 +390,22 @@ constexpr std::int64_t X_OK_ = 1;
 
 // L181: class DirEntry:
 // What scandir() gives for each name in a directory.
-struct DirEntry : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::str path{};
-    snakehead::str _kind{};
+struct DirEntry : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    str path{};
+    str _kind{};
 
     // L184: def __init__(self, directory: str, name: str, kind: str) -> None:
-    SNK_SMALL void init_(snakehead::str directory, snakehead::str name, snakehead::str kind);
+    SNK_SMALL void init_(str directory, str name, str kind);
 
     // L189: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L192: def __fspath__(self) -> str:
     // Returns the path for the entry.
-    SNK_SMALL snakehead::str snk_u_ZuZufspath_Zu();
+    SNK_SMALL str snk_u_ZuZufspath_Zu();
 
     // L196: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
     // Return True if the entry is a directory; cached per entry.
@@ -462,20 +429,20 @@ struct DirEntry : snakehead::Object {
 
     // L220: def inode(self) -> int:
     // Return inode of the entry; cached per entry.
-    SNK_SMALL snakehead::Int inode();
+    SNK_SMALL Int inode();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L232: class ScandirIterator:
 // The entries of a directory: iterated, and closed by `with`.
-struct ScandirIterator : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<DirEntry*> _entries{};
-    snakehead::Int _next{};
+struct ScandirIterator : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<DirEntry*> _entries{};
+    Int _next{};
 
-    SNK_SMALL void init_(snakehead::list<DirEntry*> entries);
+    SNK_SMALL void init_(list<DirEntry*> entries);
 
     SNK_SMALL ScandirIterator* snk_u_ZuZuiter_Zu();
 
@@ -485,11 +452,11 @@ struct ScandirIterator : snakehead::Object {
 
     SNK_SMALL ScandirIterator* enter_();
 
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    SNK_SMALL snakehead::Iterator<DirEntry*>* _snk_iterate();
+    SNK_SMALL Iterator<DirEntry*>* _snk_iterate();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::os
@@ -498,19 +465,16 @@ namespace snk::os {
 
 // L272: class _Place:
 // A directory walk() has still to list, or one listed whose names wait (topdown false).
-struct Place_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str path{};
-    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>> listed{};
+struct Place_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str path{};
+    Optional<std::tuple<str, list<str>, list<str>>> listed{};
 
     // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
-    SNK_SMALL void init_(snakehead::str path,
-            snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>> listed);
+    SNK_SMALL void init_(str path, Optional<std::tuple<str, list<str>, list<str>>> listed);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::os
@@ -519,38 +483,38 @@ export namespace snk::os {
 
 // L687: class terminal_size:
 // A tuple of (columns, lines) for holding terminal window size
-struct terminal_size : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int columns{};
-    snakehead::Int lines{};
+struct terminal_size : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int columns{};
+    Int lines{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L690: def __init__(self, size: tuple[int, int]) -> None:
-    SNK_SMALL void init_(std::pair<snakehead::Int, snakehead::Int> size);
+    SNK_SMALL void init_(std::pair<Int, Int> size);
 
     // L693: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str name{};
-inline snakehead::str linesep{};
-inline snakehead::Int O_RDONLY_{};
-inline snakehead::Int O_WRONLY_{};
-inline snakehead::Int O_RDWR_{};
-inline snakehead::Int O_APPEND_{};
-inline snakehead::Int O_CREAT_{};
-inline snakehead::Int O_EXCL_{};
-inline snakehead::Int O_TRUNC_{};
-inline snakehead::Int O_NONBLOCK_{};
-inline snakehead::Int O_CLOEXEC_{};
-inline snakehead::Int O_NOFOLLOW_{};
-inline snakehead::Int O_DIRECTORY_{};
-inline snakehead::Int O_BINARY{};
+inline str name{};
+inline str linesep{};
+inline Int O_RDONLY_{};
+inline Int O_WRONLY_{};
+inline Int O_RDWR_{};
+inline Int O_APPEND_{};
+inline Int O_CREAT_{};
+inline Int O_EXCL_{};
+inline Int O_TRUNC_{};
+inline Int O_NONBLOCK_{};
+inline Int O_CLOEXEC_{};
+inline Int O_NOFOLLOW_{};
+inline Int O_DIRECTORY_{};
+inline Int O_BINARY{};
 
 // L280: def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None =
 //         None, followlinks: bool = False) -> Iterator[tuple[str, list[str], list[str]]]:
@@ -592,77 +556,67 @@ inline snakehead::Int O_BINARY{};
 // to abort the walk.  Note that the filename is available as the
 // filename attribute of the exception object.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct walk final
-        : snakehead::Generator<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-        snakehead::list<snakehead::str>>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct walk final : Generator<std::tuple<str, list<str>, list<str>>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<::snk::snakehead_files::PathLike*, snakehead::str> top;
+    std::variant<::snk::snakehead_files::PathLike*, str> top;
     bool topdown;
-    snakehead::fn<void(snakehead::OSError*)> onerror;
+    fn<void(OSError*)> onerror;
     bool followlinks;
-    snakehead::list<Place_*> left;
+    list<Place_*> left;
     Place_* place = nullptr;
-    snakehead::str here;
-    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>> listed;
-    snakehead::list<snakehead::str> dirs;
-    snakehead::list<snakehead::str> files;
-    snakehead::list<snakehead::str> below;
-    snakehead::str kinds;
-    snakehead::list<snakehead::str> names;
+    str here;
+    Optional<std::tuple<str, list<str>, list<str>>> listed;
+    list<str> dirs;
+    list<str> files;
+    list<str> below;
+    str kinds;
+    list<str> names;
     bool failed;
-    snakehead::OSError* e = nullptr;
+    OSError* e = nullptr;
     std::int64_t snk_h_count343_24 = 0;
-    snakehead::str snk_h_counted343_24;
-    snakehead::Int i;
-    snakehead::str entry;
+    str snk_h_counted343_24;
+    Int i;
+    str entry;
     DirEntry* found = nullptr;
-    snakehead::str child;
-    snakehead::str p;
-    snakehead::list<snakehead::str> snk_h_counted343_24_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted343_24_it_1;
-    std::pair<snakehead::Int, snakehead::str> values_2;
-    char32_t code_1 = snakehead::unset<char32_t>();
+    str child;
+    str p;
+    list<str> snk_h_counted343_24_seq_1;
+    py::iterator_of<list<str>> snk_h_counted343_24_it_1;
+    std::pair<Int, str> values_2;
+    char32_t code_1 = py::unset<char32_t>();
     bool is_dir_1;
     bool and_1;
     bool or_1;
     bool is_symlink_1;
-    snakehead::Iterator<snakehead::str>* generator_2 = nullptr;
-    snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
+    Iterator<str>* generator_2 = nullptr;
+    Iterator<str>* generator_1 = nullptr;
     bool or_2;
     bool islink_1;
 
-    walk(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> top, bool topdown = true,
-            snakehead::fn<void(snakehead::OSError*)> onerror = nullptr, bool followlinks = false);
+    walk(std::variant<::snk::snakehead_files::PathLike*, str> top, bool topdown = true,
+            fn<void(OSError*)> onerror = nullptr, bool followlinks = false);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(
-            std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out);
+    bool snk_h_step(std::tuple<str, list<str>, list<str>>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(
-            std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::tuple<str, list<str>, list<str>>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(
-            std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out) override;
+    bool next(std::tuple<str, list<str>, list<str>>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L242: def __next__(self) -> DirEntry:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct ScandirIterator_Zusnk_iterate final
-        : snakehead::Generator<DirEntry*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct ScandirIterator_Zusnk_iterate final : Generator<DirEntry*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     ScandirIterator* self = nullptr;
@@ -681,13 +635,12 @@ struct ScandirIterator_Zusnk_iterate final
     // The next value into `out`, or false when the generator is finished.
     bool next(DirEntry*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L91: def mkdir(path: StrPath, mode: int = 0o777) -> None:
 // Create a directory.
-void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        snakehead::Int mode = 511);
+void mkdir(std::variant<::snk::snakehead_files::PathLike*, str> path, Int mode = 511);
 
 // L99: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
 // makedirs(name [, mode=0o777][, exist_ok=False])
@@ -697,12 +650,12 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 // will be created if it does not exist. If the target directory already
 // exists, raise an OSError if exist_ok is False. Otherwise no exception is
 // raised.  This is recursive.
-void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> name,
-        snakehead::Int mode = 511, bool exist_ok = false);
+void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mode = 511,
+        bool exist_ok = false);
 
 // L129: def rmdir(path: StrPath) -> None:
 // Remove a directory.
-void rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+void rmdir(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 }  // namespace snk::os
 
@@ -710,7 +663,7 @@ namespace snk::os {
 
 // L159: def _entries(p: str) -> tuple[str, list[str]]:
 // The names in a directory, and a letter for each: what the system says it is.
-std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries(snakehead::str p);
+std::pair<str, list<str>> _entries(str p);
 
 }  // namespace snk::os
 
@@ -721,9 +674,9 @@ export namespace snk::os {
 //
 // The list is in arbitrary order.  It does not include the special
 // entries '.' and '..' even if they are present in the directory.
-SNK_SMALL snakehead::list<snakehead::str> listdir(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> path =
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+SNK_SMALL list<str> listdir(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> path =
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
         std::in_place_index<2>});
 
 }  // namespace snk::os
@@ -731,7 +684,7 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(
 namespace snk::os {
 
 // L225: def _kind_of(p: str) -> int:
-snakehead::Int _kind_of(snakehead::str p);
+Int _kind_of(str p);
 
 }  // namespace snk::os
 
@@ -745,19 +698,18 @@ export namespace snk::os {
 // all other circumstances they will be str.
 //
 // If path is None, uses the path='.'.
-ScandirIterator* scandir(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> path =
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> path =
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
         std::in_place_index<2>});
 
 // L369: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
-void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // L382: def rename(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory.
-void rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
+void rename(std::variant<::snk::snakehead_files::PathLike*, str> src,
+        std::variant<::snk::snakehead_files::PathLike*, str> dst);
 
 // L431: def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
 // Create a symbolic link pointing to src named dst.
@@ -766,19 +718,16 @@ void rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
 // interpreted as a directory.  (On Windows, symlink requires
 // Windows 6.0 or greater, and raises a NotImplementedError otherwise.)
 // target_is_directory is ignored on non-Windows platforms.
-void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst,
-        bool target_is_directory = false);
+void symlink(std::variant<::snk::snakehead_files::PathLike*, str> src,
+        std::variant<::snk::snakehead_files::PathLike*, str> dst, bool target_is_directory = false);
 
 // L447: def chmod(path: StrPath, mode: int) -> None:
 // Change the access permissions of a file.
-void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        snakehead::Int mode);
+void chmod(std::variant<::snk::snakehead_files::PathLike*, str> path, Int mode);
 
 // L455: def access(path: StrPath, mode: int) -> bool:
 // Use the real uid/gid to test for access to a path.
-SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        snakehead::Int mode);
+SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, str> path, Int mode);
 
 // L460: def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] |
 //         None = None) -> None:
@@ -791,18 +740,17 @@ SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead:
 // since the epoch.
 // If times is None and ns is unspecified, utime uses the current time.
 // Specifying tuples for both times and ns is an error.
-void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        snakehead::Optional<std::pair<double, double>> times =
-        snakehead::Optional<std::pair<double, double>>{snakehead::nothing},
-        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> ns =
-        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing});
+void utime(std::variant<::snk::snakehead_files::PathLike*, str> path,
+        Optional<std::pair<double, double>> times =
+        Optional<std::pair<double, double>>{py::nothing},
+        Optional<std::pair<Int, Int>> ns = Optional<std::pair<Int, Int>>{py::nothing});
 
 }  // namespace snk::os
 
 namespace snk::os {
 
 // L484: def _nanoseconds(seconds: float) -> int:
-SNK_SMALL snakehead::Int _nanoseconds(double seconds);
+SNK_SMALL Int _nanoseconds(double seconds);
 
 }  // namespace snk::os
 
@@ -810,25 +758,25 @@ export namespace snk::os {
 
 // L697: def get_terminal_size(fd: int = 1, /) -> terminal_size:
 // Return the size of the terminal window as (columns, lines).
-terminal_size* get_terminal_size(snakehead::Int fd = 1);
+terminal_size* get_terminal_size(Int fd = 1);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, name);
-    snakehead::trace(snk_h_tracer, linesep);
-    snakehead::trace(snk_h_tracer, O_RDONLY_);
-    snakehead::trace(snk_h_tracer, O_WRONLY_);
-    snakehead::trace(snk_h_tracer, O_RDWR_);
-    snakehead::trace(snk_h_tracer, O_APPEND_);
-    snakehead::trace(snk_h_tracer, O_CREAT_);
-    snakehead::trace(snk_h_tracer, O_EXCL_);
-    snakehead::trace(snk_h_tracer, O_TRUNC_);
-    snakehead::trace(snk_h_tracer, O_NONBLOCK_);
-    snakehead::trace(snk_h_tracer, O_CLOEXEC_);
-    snakehead::trace(snk_h_tracer, O_NOFOLLOW_);
-    snakehead::trace(snk_h_tracer, O_DIRECTORY_);
-    snakehead::trace(snk_h_tracer, O_BINARY);
+    py::trace(tracer, name);
+    py::trace(tracer, linesep);
+    py::trace(tracer, O_RDONLY_);
+    py::trace(tracer, O_WRONLY_);
+    py::trace(tracer, O_RDWR_);
+    py::trace(tracer, O_APPEND_);
+    py::trace(tracer, O_CREAT_);
+    py::trace(tracer, O_EXCL_);
+    py::trace(tracer, O_TRUNC_);
+    py::trace(tracer, O_NONBLOCK_);
+    py::trace(tracer, O_CLOEXEC_);
+    py::trace(tracer, O_NOFOLLOW_);
+    py::trace(tracer, O_DIRECTORY_);
+    py::trace(tracer, O_BINARY);
 }
 
 // ../../stdlib/os/__init__.py's top, which the initialisation runs.

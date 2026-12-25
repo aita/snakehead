@@ -43,10 +43,9 @@ import snakehead;
 namespace snk::contextlib {
 
 // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
-SNK_SMALL void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
+SNK_SMALL void suppress::init_(tuple_of<const py::Descriptor*> exceptions)
 {
-    _exceptions = snakehead::stored<snakehead::tuple_of<const snakehead::Descriptor*>>(this,
-            exceptions);
+    this->_exceptions = py::stored<tuple_of<const py::Descriptor*>>(this, exceptions);
 }
 
 // L295: def __enter__(self) -> None:
@@ -54,14 +53,13 @@ SNK_SMALL void suppress::enter_() {}
 
 // L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
 //         exctb: TracebackType | None) -> bool:
-bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
-        snakehead::Traceback*)
+bool suppress::exit_(const py::Descriptor* exctype, BaseException*, py::Traceback*)
 {
-    if (exctype == snakehead::none) {
+    if (exctype == none) {
         return false;
     }
-    for (const snakehead::Descriptor* e : _exceptions) {
-        if (snakehead::is_subtype(exctype, e)) {
+    for (const py::Descriptor* e : this->_exceptions) {
+        if (py::is_subtype(exctype, e)) {
             return true;
         }
     }
@@ -70,15 +68,15 @@ bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseExcept
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void suppress::trace_fields(snakehead::Tracer& t) const
+void suppress::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_exceptions);
+    py::trace(t, this->_exceptions);
 }
 
-const snakehead::GcType suppress::gc_type{sizeof(suppress), &snakehead::trace_object<suppress>,
-        nullptr, false, 0, &suppress::descriptor};
-const snakehead::Descriptor suppress::descriptor{"contextlib.suppress", nullptr, &suppress::gc_type,
-        "contextlib", snakehead::type_id("contextlib", "suppress"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<suppress>};
+const py::GcType suppress::gc_type{sizeof(suppress), &py::trace_object<suppress>, nullptr, false, 0,
+        &suppress::descriptor};
+const py::Descriptor suppress::descriptor{"contextlib.suppress", nullptr, &suppress::gc_type,
+        "contextlib", py::type_id("contextlib", "suppress"), py::Kind::Class, 0,
+        py::object_offset_of<suppress>};
 
 }  // namespace snk::contextlib

@@ -28,32 +28,32 @@ namespace snk::snakehead_pattern {
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    snakehead::store_global(::snk::snakehead_pattern::ANY, 0);
-    snakehead::store_global(::snk::snakehead_pattern::STAR, 1);
-    snakehead::store_global(::snk::snakehead_pattern::LITERAL, 2);
-    snakehead::store_global(::snk::snakehead_pattern::SET, 3);
-    snakehead::store_global(::snk::snakehead_pattern::NOT, 4);
-    snakehead::store_global(::snk::snakehead_pattern::NEVER, 5);
+    py::store_global(snakehead_pattern::ANY, 0);
+    py::store_global(snakehead_pattern::STAR, 1);
+    py::store_global(snakehead_pattern::LITERAL, 2);
+    py::store_global(snakehead_pattern::SET, 3);
+    py::store_global(snakehead_pattern::NOT, 4);
+    py::store_global(snakehead_pattern::NEVER, 5);
 
-    snakehead::store_global(::snk::snakehead_pattern::SPECIAL,
-            snakehead::stored_global<snakehead::str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014"));
+    py::store_global(snakehead_pattern::SPECIAL,
+            py::stored_global<str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014"));
 }
 
 // The module's initialisation (../../stdlib/snakehead_pattern.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 }  // namespace snk::snakehead_pattern

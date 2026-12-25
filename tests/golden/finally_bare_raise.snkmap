@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file finally_bare_raise.cppm finally_bare_raise.py
 file finally_bare_raise.impl.cpp finally_bare_raise.py
-21 5 def in_flight() -> None:
-25 6 try:
-27 7 raise KeyError("a")
-l 26 29
-31 9 print("handling", repr(e))
-33 10 try:
-35 11 raise ValueError("b")
-l 34 37
-39 13 raise
-l 38 40
-l 30 41
-f 22 42 5 in_flight
-45 16 def nothing_in_flight() -> None:
-49 17 try:
-51 18 raise KeyError("a")
-l 50 53
-55 20 print("handling", repr(e))
-57 21 try:
-58 22 print("body")
-l 58 59
-61 24 raise
-l 60 62
-l 54 63
-f 46 64 16 nothing_in_flight
-67 27 def main() -> None:
-73 28 try:
-74 29 in_flight()
-l 74 75
-77 31 print("caught", repr(v), repr(v.__context__))
-l 76 82
-83 32 try:
-84 33 nothing_in_flight()
-l 84 85
-87 35 print("caught", repr(k), repr(k.__context__))
-l 86 92
-f 68 93 27 main
-96 38 main()
-f 97 101 1 <module>
+25 5 def in_flight() -> None:
+29 6 try:
+31 7 raise KeyError("a")
+l 30 32
+34 9 print("handling", repr(e))
+36 10 try:
+38 11 raise ValueError("b")
+l 37 39
+41 13 raise
+l 40 42
+l 33 43
+f 26 44 5 in_flight
+47 16 def nothing_in_flight() -> None:
+51 17 try:
+53 18 raise KeyError("a")
+l 52 54
+56 20 print("handling", repr(e))
+58 21 try:
+59 22 print("body")
+l 59 60
+62 24 raise
+l 61 63
+l 55 64
+f 48 65 16 nothing_in_flight
+68 27 def main() -> None:
+72 28 try:
+73 29 in_flight()
+l 73 74
+76 31 print("caught", repr(v), repr(v.__context__))
+l 75 81
+82 32 try:
+83 33 nothing_in_flight()
+l 83 84
+86 35 print("caught", repr(k), repr(k.__context__))
+l 85 91
+f 69 92 27 main
+95 38 main()
+f 96 100 1 <module>

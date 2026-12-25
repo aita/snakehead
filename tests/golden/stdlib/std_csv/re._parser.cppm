@@ -32,9 +32,10 @@ import re._constants;
 
 namespace snk::re::_parser {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
-snakehead::str _ascii(snakehead::str text);
+str _ascii(str text);
 
 }  // namespace snk::re::_parser
 
@@ -42,53 +43,53 @@ export namespace snk::re::_parser {
 
 // L363: class Tokenizer:
 // The pattern's tokens: a character, or a backslash with the character after it.
-struct Tokenizer : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tokenizer : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool istext{};
-    snakehead::str string{};
-    snakehead::Int index{};
-    snakehead::Optional<snakehead::str> next{};
+    str string{};
+    Int index{};
+    Optional<str> next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
-    SNK_SMALL void init_(snakehead::str string, bool istext);
+    SNK_SMALL void init_(str string, bool istext);
 
     // L373: def _advance(self) -> None:
     void _advance();
 
     // L388: def match(self, char: str) -> bool:
-    SNK_SMALL bool match(snakehead::str char_);
+    SNK_SMALL bool match(str char_);
 
     // L394: def next_in(self, charset: str) -> bool:
     // Whether there is a next token and it is one of these characters.
-    SNK_SMALL bool next_in(snakehead::str charset);
+    SNK_SMALL bool next_in(str charset);
 
     // L399: def get(self) -> str | None:
-    SNK_SMALL snakehead::Optional<snakehead::str> get();
+    SNK_SMALL Optional<str> get();
 
     // L404: def take(self) -> str:
     // The next token, which there is.
-    SNK_SMALL snakehead::str take();
+    SNK_SMALL str take();
 
     // L411: def getwhile(self, n: int, charset: str) -> str:
-    snakehead::str getwhile(snakehead::Int n, snakehead::str charset);
+    str getwhile(Int n, str charset);
 
     // L419: def getuntil(self, terminator: str, name: str) -> str:
-    snakehead::str getuntil(snakehead::str terminator, snakehead::str name);
+    str getuntil(str terminator, str name);
 
     // L435: def tell(self) -> int:
-    SNK_SMALL snakehead::Int tell();
+    SNK_SMALL Int tell();
 
     // L439: def seek(self, index: int) -> None:
-    SNK_SMALL void seek(snakehead::Int index);
+    SNK_SMALL void seek(Int index);
 
     // L443: def error(self, msg: str, offset: int = 0) -> PatternError:
-    ::snk::re::_constants::PatternError* error(snakehead::str msg, snakehead::Int offset = 0);
+    ::snk::re::_constants::PatternError* error(str msg, Int offset = 0);
 
     // L448: def checkgroupname(self, name: str, offset: int) -> None:
-    void checkgroupname(snakehead::str name, snakehead::Int offset);
+    void checkgroupname(str name, Int offset);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_parser
@@ -97,17 +98,16 @@ namespace snk::re::_parser {
 
 // L46: def _escape_char(c: str) -> int:
 // The character \c stands for, -1 where it stands for none (CPython's ESCAPES).
-snakehead::Int _escape_char(snakehead::str c);
+Int _escape_char(str c);
 
 // L455: def _ascii(text: str) -> str:
-SNK_SMALL snakehead::str _ascii(snakehead::str text);
+SNK_SMALL str _ascii(str text);
 
 // L467: def _octal_error(source: Tokenizer, escape: str) -> PatternError:
-SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source,
-        snakehead::str escape);
+SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source, str escape);
 
 // L951: def _group_number(source: Tokenizer, digits: str) -> int:
-snakehead::Int _group_number(Tokenizer* source, snakehead::str digits);
+Int _group_number(Tokenizer* source, str digits);
 
 }  // namespace snk::re::_parser
 
@@ -118,124 +118,98 @@ export namespace snk::re::_parser {
 // Parse a replacement string into its literals and the groups between them.
 //
 // There is one literal more than there are groups: literals[0], groups[0], literals[1]...
-std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> parse_template(
-        snakehead::str source, bool istext, snakehead::Int groups,
-        snakehead::dict<snakehead::str, snakehead::Int> groupindex);
+std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int groups,
+        dict<str, Int> groupindex);
 
 // the names of class Tokenizer for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Tokenizer_fields_[] = {
-    {"istext",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tokenizer*>(o)->istext); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_Tokenizer_fields_[] = {
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Tokenizer*>(o)->istext = x; }, true},
-    {"string",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tokenizer*>(o)->string); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Tokenizer*>(o)->string = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"index",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tokenizer*>(o)->index); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Tokenizer*>(o)->index = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"next",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Tokenizer*>(o)->next); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
-        "str | None"); if (snakehead::raised()) return;
-        static_cast<Tokenizer*>(o)->next =
-        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
+    {"string", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->string); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->string = py::stored<str>(o, x); }, true},
+    {"index", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->index); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->index = py::stored<Int>(o, x); }, true},
+    {"next", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Tokenizer*>(o)->next); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->next = py::stored<Optional<str>>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params0_[] =
+inline const py::dyn::Param snk_dyn_Tokenizer_params0_[] =
         {{"string", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params2_[] = {{"char", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params3_[] = {{"charset", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params6_[] =
-        {{"n", 0, false}, {"charset", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params7_[] =
+inline const py::dyn::Param snk_dyn_Tokenizer_params2_[] = {{"char", 0, false}};
+inline const py::dyn::Param snk_dyn_Tokenizer_params3_[] = {{"charset", 0, false}};
+inline const py::dyn::Param snk_dyn_Tokenizer_params6_[] = {{"n", 0, false}, {"charset", 0, false}};
+inline const py::dyn::Param snk_dyn_Tokenizer_params7_[] =
         {{"terminator", 0, false}, {"name", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params9_[] = {{"index", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params10_[] =
+inline const py::dyn::Param snk_dyn_Tokenizer_params9_[] = {{"index", 0, false}};
+inline const py::dyn::Param snk_dyn_Tokenizer_params10_[] =
         {{"msg", 0, false}, {"offset", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_params11_[] =
+inline const py::dyn::Param snk_dyn_Tokenizer_params11_[] =
         {{"name", 0, false}, {"offset", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Tokenizer_methods_[] = {
+inline const py::dyn::Method snk_dyn_Tokenizer_methods_[] = {
     {"__init__", snk_dyn_Tokenizer_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Tokenizer*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        if (py::raised()) return Any(); static_cast<Tokenizer*>(o)->init_(a0_, a1_); return Any();
+        }},
     {"_advance", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Tokenizer*>(o)->_advance(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Tokenizer*>(o)->_advance(); return Any(); }},
     {"match", snk_dyn_Tokenizer_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Tokenizer*>(o)->match(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->match(a0_)); }},
     {"next_in", snk_dyn_Tokenizer_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Tokenizer*>(o)->next_in(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->next_in(a0_)); }},
     {"get", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Tokenizer*>(o)->get()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Tokenizer*>(o)->get()); }},
     {"take", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Tokenizer*>(o)->take()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tokenizer*>(o)->take()); }},
     {"getwhile", snk_dyn_Tokenizer_params6_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Tokenizer*>(o)->getwhile(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->getwhile(a0_, a1_)); }},
     {"getuntil", snk_dyn_Tokenizer_params7_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Tokenizer*>(o)->getuntil(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->getuntil(a0_, a1_)); }},
     {"tell", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Tokenizer*>(o)->tell()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tokenizer*>(o)->tell()); }},
     {"seek", snk_dyn_Tokenizer_params9_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Tokenizer*>(o)->seek(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Tokenizer*>(o)->seek(a0_); return Any(); }},
     {"error", snk_dyn_Tokenizer_params10_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Tokenizer*>(o)->error(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Tokenizer*>(o)->error(a0_, a1_));
+        }},
     {"checkgroupname", snk_dyn_Tokenizer_params11_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Tokenizer*>(o)->checkgroupname(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<Tokenizer*>(o)->checkgroupname(a0_, a1_);
+        return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Tokenizer_init_[] =
+inline const py::dyn::Param snk_dyn_Tokenizer_init_[] =
         {{"string", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
+inline const py::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
         snk_dyn_Tokenizer_fields_, 4, snk_dyn_Tokenizer_methods_, 12, nullptr, 0, nullptr,
         snk_dyn_Tokenizer_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Tokenizer>(), a0_, a1_))); }, "Tokenizer.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<Tokenizer>};
-inline const bool snk_dyn_Tokenizer_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_Tokenizer_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Tokenizer>(), a0_, a1_))); },
+        "Tokenizer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tokenizer>};
+inline const bool snk_dyn_Tokenizer_registered_ = py::dyn::register_class(&snk_dyn_Tokenizer_);
 
 }  // namespace snk::re::_parser

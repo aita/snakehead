@@ -15,12 +15,17 @@ export module containers;
 
 import snakehead;
 
+namespace snk::containers {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
+}  // namespace snk::containers
+
 export namespace snk::containers {
 
-inline constexpr const char* snk_file_ = "containers.py";
-
 // L5: def word_counts(words: list[str]) -> dict[str, int]:
-snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snakehead::str> words);
+dict<str, Int> word_counts(list<str> words);
 
 // L15: def main() -> None:
 void main();

@@ -19,22 +19,27 @@ import snakehead;
 
 namespace snk::bool_values {
 
+using py::dict, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "bool_values.py";
+
 // L7: def __init__(self, name: str | None) -> None:
-SNK_SMALL void Named::init_(snakehead::Optional<snakehead::str> name)
+SNK_SMALL void Named::init_(Optional<str> name)
 {
-    this->name = snakehead::stored<snakehead::Optional<snakehead::str>>(this, name);
+    this->name = py::stored<Optional<str>>(this, name);
 }
 
 // L10: def label(self) -> str:
-snakehead::str Named::label()
+str Named::label()
 {
-    SNK_DEF("label", 10, snakehead::str);
+    SNK_DEF("label", 10, str);
 
     // L11: return self.name or "unnamed"
-    snakehead::Optional<snakehead::str> snk_h_part_operand_11_15 = name;
-    snakehead::str snk_h_part_chosen_11_15 = snakehead::truthy(snk_h_part_operand_11_15)
-            ? *snk_h_part_operand_11_15 : "unnamed";  SNK_GC_WITH(snk_h_part_chosen_11_15);
-    return snk_h_part_chosen_11_15;
+    Optional<str> part_operand = this->name;
+    str part_chosen = py::truthy(part_operand) ? *part_operand : "unnamed";
+            SNK_GC_WITH(part_chosen);
+    return part_chosen;
 }
 
 // L34: def __init__(self, leaf: Named | None) -> None:
@@ -44,293 +49,239 @@ SNK_SMALL void Tree::init_(Named* leaf)
 }
 
 // L37: def text(self) -> str:
-SNK_SMALL snakehead::str Tree::text()
+SNK_SMALL str Tree::text()
 {
-    SNK_DEF("text", 37, snakehead::str);  SNK_ROOTS(this, (snakehead::str) label_1);
+    SNK_DEF("text", 37, str);  SNK_ROOTS(this, (str) label_1);
 
-    if (leaf != snakehead::none) {
+    if (this->leaf != none) {
         // L39: return self.leaf.label()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "label"), 39);
-        snakehead::str label_1 = snakehead::not_none(leaf)->label();
-                SNK_KEEP(label_1); SNK_CHECK_GC(39);
+        SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "label"), 39);
+        str label_1 = py::not_none(this->leaf)->label();  SNK_KEEP(label_1); SNK_CHECK_GC(39);
         return label_1;
     }
     return "bare";
 }
 
 // L14: def said(s: str) -> str:
-SNK_SMALL snakehead::str said(snakehead::str s)
+SNK_SMALL str said(str s)
 {
-    SNK_DEF("said", 14, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("said", 14, str);  SNK_ROOTS(s);
 
-    snakehead::print("said", snakehead::repr(s));  SNK_KEEP(s); SNK_CHECK_GC(15);
+    py::print("said", py::repr(s));  SNK_KEEP(s); SNK_CHECK_GC(15);
     return s;
 }
 
 // L19: def first(xs: list[int] | None) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> first(
-        snakehead::Optional<snakehead::list<snakehead::Int>> xs)
+SNK_SMALL list<Int> first(Optional<list<Int>> xs)
 {
-    SNK_DEF("first", 19, snakehead::list<snakehead::Int>);
+    SNK_DEF("first", 19, list<Int>);
 
-    return snakehead::truthy(xs) ? *xs : snakehead::list<snakehead::Int>{0};
+    return py::truthy(xs) ? *xs : list<Int>{0};
 }
 
 // L23: def limit(n: int | None) -> int:
-SNK_SMALL snakehead::Int limit(snakehead::Optional<snakehead::Int> n)
+SNK_SMALL Int limit(Optional<Int> n)
 {
-    n = snakehead::Optional<snakehead::Int>{snakehead::some,
-            snakehead::truthy(n) ? *n : snakehead::Int(10)};
+    n = Optional<Int>{py::some, py::truthy(n) ? *n : Int(10)};
     return *n;
 }
 
 // L43: def found(n: Named | None, s: str | None, k: int | None) -> str:
-snakehead::str found(Named* n, snakehead::Optional<snakehead::str> s,
-        snakehead::Optional<snakehead::Int> k)
+str found(Named* n, Optional<str> s, Optional<Int> k)
 {
-    SNK_DEF("found", 43, snakehead::str);
+    SNK_DEF("found", 43, str);
 
-    if (!(n != snakehead::none)) {
+    if (!(n != none)) {
         return "nothing";
     }
-            SNK_ROOTS(n, s, k, (snakehead::str) label_1, (snakehead::str) value_1,
-                    (snakehead::str) label_2, (snakehead::str) label_3, (snakehead::str) tmp_1);
-    if (snakehead::truthy(s) && snakehead::truthy(k)) {  SNK_KEEP(k, s);
+            SNK_ROOTS(n, s, k, (str) label_1, (str) value_1, (str) label_2, (str) label_3,
+                    (str) tmp_1);
+    if (py::truthy(s) && py::truthy(k)) {  SNK_KEEP(k, s);
         // L47: return n.label() + s.upper() + str(k + 1)
-        snakehead::str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK_GC(47);
-        snakehead::str value_1 = snakehead::format(label_1, (*s).upper(), *k + 1);
+        str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK_GC(47);
+        str value_1 = py::format(label_1, (*s).upper(), *k + 1);
                 SNK_KEEP(value_1, label_1, s, k); SNK_DROP(label_1); SNK_CHECK_GC(47);
         return value_1;
     } else {  SNK_KEEP(k, s);
     }
             SNK_GC();
-    if (!snakehead::truthy(s)) {  SNK_KEEP(s);
+    if (!py::truthy(s)) {  SNK_KEEP(s);
         // L49: return n.label() + " " + repr(s)
-        snakehead::str label_2 = n->label();  SNK_KEEP(label_2); SNK_CHECK(49);
-        return snakehead::format(label_2, " ", snakehead::str(::snk::bool_values::union_repr_(s)));
+        str label_2 = n->label();  SNK_KEEP(label_2); SNK_CHECK(49);
+        return py::format(label_2, " ", str(bool_values::union_repr_(s)));
     } else {  SNK_KEEP(s);
     }
             SNK_GC();
-    while (k == snakehead::none || *k != 0) {  SNK_KEEP(k); SNK_GC_POLL(50);
-        k = snakehead::Optional<snakehead::Int>{snakehead::some,
-                (snakehead::truthy(k) ? *k : snakehead::Int(3)) - 1};  SNK_KEEP(k, k);
+    while (k == none || *k != 0) {  SNK_KEEP(k); SNK_GC_POLL(50);
+        k = Optional<Int>{py::some, (py::truthy(k) ? *k : Int(3)) - 1};  SNK_KEEP(k, k);
     }
             SNK_KEEP(k); SNK_GC();
     // L52: return n.label() + s + str(k)
-    snakehead::str label_3 = n->label();  SNK_KEEP(label_3); SNK_DROP(n); SNK_CHECK(52);
-    snakehead::str tmp_1 = snakehead::str(::snk::bool_values::union_text_(k));
-            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(52);
-    return snakehead::format(label_3, *s, tmp_1);
+    str label_3 = n->label();  SNK_KEEP(label_3); SNK_DROP(n); SNK_CHECK(52);
+    str tmp_1 = str(bool_values::union_text_(k));  SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(52);
+    return py::format(label_3, *s, tmp_1);
 }
 
 // L55: def main() -> None:
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((snakehead::stack<Tree>) tree_obj, (snakehead::stack<Tree>) tree_obj_1,
-            (snakehead::str) snk_h_part_operand_56_10, (snakehead::str) value_1,
-            (snakehead::str) snk_h_part_operand_56_22, (snakehead::str) value_2,
-            (snakehead::str) snk_h_part_operand_57_10, (snakehead::str) value_3,
-            (snakehead::str) snk_h_part_operand_58_10, (snakehead::str) value_4,
-            (snakehead::str) snk_h_part_chosen_58_10, (snakehead::str) snk_h_part_operand_58_35,
-            (snakehead::str) value_5, (snakehead::str) label_1, (snakehead::str) label_2,
-            (snakehead::list<snakehead::Int>) first_1, (snakehead::list<snakehead::Int>) first_2,
-            (snakehead::Optional<snakehead::list<snakehead::Int>>) empty,
-            (snakehead::list<snakehead::Int>) ys,
-            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>) d, (Named*) n,
-            (snakehead::Optional<snakehead::str>) name, (snakehead::str) text_1,
-            (snakehead::str) text_2, (snakehead::str) found_1, (snakehead::str) found_2,
-            (snakehead::str) found_4, (snakehead::str) found_5);
+    SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, (str) part_operand,
+            (str) value_1, (str) part_operand_2, (str) value_2, (str) part_operand_3, (str) value_3,
+            (str) part_operand_4, (str) value_4, (str) part_chosen_3, (str) part_operand_5,
+            (str) value_5, (str) label_1, (str) label_2, (list<Int>) first_1, (list<Int>) first_2,
+            (Optional<list<Int>>) empty, (list<Int>) ys, (Optional<dict<str, Int>>) d, (Named*) n,
+            (Optional<str>) name, (str) text_1, (str) text_2, (str) found_1, (str) found_2,
+            (str) found_4, (str) found_5);
 
-    snakehead::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
-    snakehead::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
+    py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
+    py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
     // L56: print(said("") or said("b") or said("c"))
-    snakehead::str snk_h_part_operand_56_10 = ::snk::bool_values::said("");
-            SNK_KEEP(snk_h_part_operand_56_10); SNK_CHECK_GC(56);
+    str part_operand = bool_values::said("");  SNK_KEEP(part_operand); SNK_CHECK_GC(56);
     // L56: said("") or said("b") or said("c"))
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (snakehead::len(snk_h_part_operand_56_10) != 0) {
-        value_1 = snk_h_part_operand_56_10;  SNK_KEEP(value_1);
+    str value_1;  SNK_KEEP(value_1);
+    if (py::len(part_operand) != 0) {
+        value_1 = part_operand;  SNK_KEEP(value_1);
     } else {
-        snakehead::str snk_h_part_operand_56_22 = ::snk::bool_values::said("b");
-                SNK_KEEP(snk_h_part_operand_56_22); SNK_CHECK(56);
+        str part_operand_2 = bool_values::said("b");  SNK_KEEP(part_operand_2); SNK_CHECK(56);
         // L56: said("") or said("b") or said("c"))
-        snakehead::str value_2;  SNK_KEEP(value_2);
-        if (snakehead::len(snk_h_part_operand_56_22) != 0) {
-            value_2 = snk_h_part_operand_56_22;  SNK_KEEP(value_2);
+        str value_2;  SNK_KEEP(value_2);
+        if (py::len(part_operand_2) != 0) {
+            value_2 = part_operand_2;  SNK_KEEP(value_2);
         } else {
-            snakehead::str said_1 = ::snk::bool_values::said("c");  SNK_CHECK(56);
+            str said_1 = bool_values::said("c");  SNK_CHECK(56);
             value_2 = said_1;  SNK_KEEP(value_2);
         }
-                SNK_DROP(snk_h_part_operand_56_22);
-        snakehead::str snk_h_part_chosen_56_10 = value_2;  SNK_DROP(value_2);
-        value_1 = snk_h_part_chosen_56_10;  SNK_KEEP(value_1);
+                SNK_DROP(part_operand_2);
+        str part_chosen = value_2;  SNK_DROP(value_2);
+        value_1 = part_chosen;  SNK_KEEP(value_1);
     }
-            SNK_DROP(snk_h_part_operand_56_10);
-    snakehead::str snk_h_part_chosen_56_10 = value_1;  SNK_DROP(value_1);
-    snakehead::print(snk_h_part_chosen_56_10);  SNK_CHECK_GC(56);
+            SNK_DROP(part_operand);
+    str part_chosen = value_1;  SNK_DROP(value_1);
+    py::print(part_chosen);  SNK_CHECK_GC(56);
     // L57: print(said("a") or said("b"))
-    snakehead::str snk_h_part_operand_57_10 = ::snk::bool_values::said("a");
-            SNK_KEEP(snk_h_part_operand_57_10); SNK_CHECK(57);
+    str part_operand_3 = bool_values::said("a");  SNK_KEEP(part_operand_3); SNK_CHECK(57);
     // L57: said("a") or said("b"))
-    snakehead::str value_3;  SNK_KEEP(value_3);
-    if (snakehead::len(snk_h_part_operand_57_10) != 0) {
-        value_3 = snk_h_part_operand_57_10;  SNK_KEEP(value_3);
+    str value_3;  SNK_KEEP(value_3);
+    if (py::len(part_operand_3) != 0) {
+        value_3 = part_operand_3;  SNK_KEEP(value_3);
     } else {
-        snakehead::str said_2 = ::snk::bool_values::said("b");  SNK_CHECK(57);
+        str said_2 = bool_values::said("b");  SNK_CHECK(57);
         value_3 = said_2;  SNK_KEEP(value_3);
     }
-            SNK_DROP(snk_h_part_operand_57_10);
-    snakehead::str snk_h_part_chosen_57_10 = value_3;  SNK_DROP(value_3);
-    snakehead::print(snk_h_part_chosen_57_10);  SNK_CHECK_GC(57);
+            SNK_DROP(part_operand_3);
+    str part_chosen_2 = value_3;  SNK_DROP(value_3);
+    py::print(part_chosen_2);  SNK_CHECK_GC(57);
     // L58: print(said("a") and said("b"), said("") and said("b"))
-    snakehead::str snk_h_part_operand_58_10 = ::snk::bool_values::said("a");
-            SNK_KEEP(snk_h_part_operand_58_10); SNK_CHECK(58);
+    str part_operand_4 = bool_values::said("a");  SNK_KEEP(part_operand_4); SNK_CHECK(58);
     // L58: said("a") and said("b"), said("") and said("b"))
-    snakehead::str value_4;  SNK_KEEP(value_4);
-    if (snakehead::len(snk_h_part_operand_58_10) != 0) {
-        snakehead::str said_3 = ::snk::bool_values::said("b");  SNK_CHECK(58);
+    str value_4;  SNK_KEEP(value_4);
+    if (py::len(part_operand_4) != 0) {
+        str said_3 = bool_values::said("b");  SNK_CHECK(58);
         value_4 = said_3;  SNK_KEEP(value_4);
     } else {
-        value_4 = snk_h_part_operand_58_10;  SNK_KEEP(value_4);
+        value_4 = part_operand_4;  SNK_KEEP(value_4);
     }
-            SNK_DROP(snk_h_part_operand_58_10);
-    snakehead::str snk_h_part_chosen_58_10 = value_4;
-            SNK_KEEP(snk_h_part_chosen_58_10); SNK_DROP(value_4);
-    snakehead::str snk_h_part_operand_58_35 = ::snk::bool_values::said("");
-            SNK_KEEP(snk_h_part_operand_58_35); SNK_CHECK(58);
+            SNK_DROP(part_operand_4);
+    str part_chosen_3 = value_4;  SNK_KEEP(part_chosen_3); SNK_DROP(value_4);
+    str part_operand_5 = bool_values::said("");  SNK_KEEP(part_operand_5); SNK_CHECK(58);
     // L58: said("") and said("b"))
-    snakehead::str value_5;  SNK_KEEP(value_5);
-    if (snakehead::len(snk_h_part_operand_58_35) != 0) {
-        snakehead::str said_4 = ::snk::bool_values::said("b");  SNK_CHECK(58);
+    str value_5;  SNK_KEEP(value_5);
+    if (py::len(part_operand_5) != 0) {
+        str said_4 = bool_values::said("b");  SNK_CHECK(58);
         value_5 = said_4;  SNK_KEEP(value_5);
     } else {
-        value_5 = snk_h_part_operand_58_35;  SNK_KEEP(value_5);
+        value_5 = part_operand_5;  SNK_KEEP(value_5);
     }
-            SNK_DROP(snk_h_part_operand_58_35);
-    snakehead::str snk_h_part_chosen_58_35 = value_5;  SNK_DROP(value_5);
-    snakehead::print(snk_h_part_chosen_58_10, snk_h_part_chosen_58_35);
-            SNK_KEEP(snk_h_part_chosen_58_10); SNK_DROP(snk_h_part_chosen_58_10); SNK_CHECK_GC(58);
+            SNK_DROP(part_operand_5);
+    str part_chosen_4 = value_5;  SNK_DROP(value_5);
+    py::print(part_chosen_3, part_chosen_4);
+            SNK_KEEP(part_chosen_3); SNK_DROP(part_chosen_3); SNK_CHECK_GC(58);
     // L59: print(Named(None).label(), Named("").label(), Named("n").label())
-    snakehead::str label_1 = snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::nothing})->label();
+    str label_1 = py::init(py::make<Named>(), Optional<str>{py::nothing})->label();
             SNK_KEEP(label_1); SNK_CHECK(59);
-    snakehead::str label_2 = snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, ""})->label();
+    str label_2 = py::init(py::make<Named>(), Optional<str>{py::some, ""})->label();
             SNK_KEEP(label_2); SNK_CHECK(59);
-    snakehead::str label_3 = snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "n"})->label();  SNK_CHECK(59);
-    snakehead::print(label_1, label_2, label_3);
+    str label_3 = py::init(py::make<Named>(), Optional<str>{py::some, "n"})->label();
+            SNK_CHECK(59);
+    py::print(label_1, label_2, label_3);
             SNK_KEEP(label_1, label_2); SNK_DROP(label_1, label_2); SNK_CHECK_GC(59);
     // L60: print(first(None), first([]), first([3]))
-    snakehead::list<snakehead::Int> first_1 =
-            ::snk::bool_values::first(snakehead::Optional<snakehead::list<snakehead::Int>>{
-            snakehead::nothing});  SNK_KEEP(first_1); SNK_CHECK(60);
-    snakehead::list<snakehead::Int> first_2 =
-            ::snk::bool_values::first(snakehead::Optional<snakehead::list<snakehead::Int>>{
-            snakehead::some, snakehead::list<snakehead::Int>()});
+    list<Int> first_1 = bool_values::first(Optional<list<Int>>{py::nothing});
+            SNK_KEEP(first_1); SNK_CHECK(60);
+    list<Int> first_2 = bool_values::first(Optional<list<Int>>{py::some, list<Int>()});
             SNK_KEEP(first_2); SNK_CHECK_GC(60);
-    snakehead::list<snakehead::Int> first_3 =
-            ::snk::bool_values::first(snakehead::Optional<snakehead::list<snakehead::Int>>{
-            snakehead::some, snakehead::list<snakehead::Int>{3}});  SNK_CHECK(60);
-    snakehead::print(first_1, first_2, first_3);
+    list<Int> first_3 = bool_values::first(Optional<list<Int>>{py::some, list<Int>{3}});
+            SNK_CHECK(60);
+    py::print(first_1, first_2, first_3);
             SNK_KEEP(first_1, first_2); SNK_DROP(first_1, first_2); SNK_CHECK_GC(60);
-    snakehead::print(::snk::bool_values::limit(
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-            ::snk::bool_values::limit(snakehead::Optional<snakehead::Int>{snakehead::some, 0}),
-            ::snk::bool_values::limit(snakehead::Optional<snakehead::Int>{snakehead::some, 4}));
-            SNK_CHECK_GC(61);
-    std::int64_t x = (0 != 0 ? snakehead::Int(0) : snakehead::Int(7)).value();
-    std::int64_t y = (x != 0 ? snakehead::Int(x + 1) : snakehead::Int(x)).value();
-    snakehead::print(x, y);  SNK_GC();
-    snakehead::Optional<snakehead::list<snakehead::Int>> empty =
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing};
-            SNK_KEEP(empty);
-    snakehead::list<snakehead::Int> ys = snakehead::truthy(empty) ? *empty
-            : snakehead::list<snakehead::Int>();  SNK_KEEP(ys, empty); SNK_GC();
+    py::print(bool_values::limit(Optional<Int>{py::nothing}),
+            bool_values::limit(Optional<Int>{py::some, 0}),
+            bool_values::limit(Optional<Int>{py::some, 4}));  SNK_CHECK_GC(61);
+    std::int64_t x = (0 != 0 ? Int(0) : Int(7)).value();
+    std::int64_t y = (x != 0 ? Int(x + 1) : Int(x)).value();
+    py::print(x, y);  SNK_GC();
+    Optional<list<Int>> empty = Optional<list<Int>>{py::nothing};  SNK_KEEP(empty);
+    list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys, empty); SNK_GC();
     ys.append(1);
-    snakehead::print(ys, ::snk::bool_values::union_text_(empty));
+    py::print(ys, bool_values::union_text_(empty));
             SNK_KEEP(ys); SNK_DROP(empty, ys); SNK_CHECK_GC(68);
-    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> d =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing};  SNK_KEEP(d);
-    snakehead::print((snakehead::truthy(d) ? *d
-            : snakehead::dict<snakehead::str, snakehead::Int>()).get("a", 5));
+    Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::nothing};  SNK_KEEP(d);
+    py::print((py::truthy(d) ? *d : dict<str, Int>()).get("a", 5));
             SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(70);
     Named* n = nullptr;  SNK_KEEP(n);
     // L72: print((n or Named("other")).label())
-    snakehead::str label_4 = (n != snakehead::none && n != snakehead::none ? n
-            : snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "other"}))->label();
+    str label_4 = (n != none && n != none ? n
+            : py::init(py::make<Named>(), Optional<str>{py::some, "other"}))->label();
             SNK_CHECK(72);
-    snakehead::print(label_4);  SNK_CHECK_GC(72);
-    snakehead::Optional<snakehead::str> name = n != snakehead::none ? n->name
-            : snakehead::Optional<snakehead::str>{snakehead::some, "none"};
+    py::print(label_4);  SNK_CHECK_GC(72);
+    Optional<str> name = n != none ? n->name : Optional<str>{py::some, "none"};
             SNK_KEEP(name); SNK_DROP(n);
-    snakehead::print(::snk::bool_values::union_text_(name));  SNK_DROP(name); SNK_CHECK_GC(74);
+    py::print(bool_values::union_text_(name));  SNK_DROP(name); SNK_CHECK_GC(74);
     // L75: print(Tree(None).text(), Tree(Named("oak")).text())
-    snakehead::str text_1 = snakehead::init(tree_obj.make(), nullptr)->text();
-            SNK_KEEP(text_1); SNK_CHECK_GC(75);
-    snakehead::str text_2 = snakehead::init(tree_obj_1.make(),
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "oak"}))->text();
+    str text_1 = py::init(tree_obj.make(), nullptr)->text();  SNK_KEEP(text_1); SNK_CHECK_GC(75);
+    str text_2 = py::init(tree_obj_1.make(),
+            py::init(py::make<Named>(), Optional<str>{py::some, "oak"}))->text();
             SNK_KEEP(text_2); SNK_CHECK_GC(75);
-    snakehead::print(text_1, text_2);
+    py::print(text_1, text_2);
             SNK_KEEP(text_1, text_2); SNK_DROP(text_1, text_2); SNK_CHECK_GC(75);
     // L76: print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
-    snakehead::str found_1 = ::snk::bool_values::found(nullptr,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_KEEP(found_1); SNK_CHECK(76);
-    snakehead::str found_2 = ::snk::bool_values::found(
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}),
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    str found_1 = bool_values::found(nullptr, Optional<str>{py::nothing},
+            Optional<Int>{py::nothing});  SNK_KEEP(found_1); SNK_CHECK(76);
+    str found_2 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
+            Optional<str>{py::nothing}, Optional<Int>{py::some, 1});
             SNK_KEEP(found_2); SNK_CHECK(76);
-    snakehead::str found_3 = ::snk::bool_values::found(
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}),
-            snakehead::Optional<snakehead::str>{snakehead::some, ""},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(76);
-    snakehead::print(found_1, found_2, found_3);
+    str found_3 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
+            Optional<str>{py::some, ""}, Optional<Int>{py::some, 1});  SNK_CHECK(76);
+    py::print(found_1, found_2, found_3);
             SNK_KEEP(found_1, found_2); SNK_DROP(found_1, found_2); SNK_CHECK_GC(76);
     // L77: print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b",
     //         0))
-    snakehead::str found_4 = ::snk::bool_values::found(
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}),
-            snakehead::Optional<snakehead::str>{snakehead::some, "b"},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    str found_4 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
+            Optional<str>{py::some, "b"}, Optional<Int>{py::some, 1});
             SNK_KEEP(found_4); SNK_CHECK(77);
-    snakehead::str found_5 = ::snk::bool_values::found(
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}),
-            snakehead::Optional<snakehead::str>{snakehead::some, "b"},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    str found_5 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
+            Optional<str>{py::some, "b"}, Optional<Int>{py::nothing});
             SNK_KEEP(found_5); SNK_CHECK(77);
-    snakehead::str found_6 = ::snk::bool_values::found(
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}),
-            snakehead::Optional<snakehead::str>{snakehead::some, "b"},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 0});  SNK_CHECK(77);
-    snakehead::print(found_4, found_5, found_6);
+    str found_6 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
+            Optional<str>{py::some, "b"}, Optional<Int>{py::some, 0});  SNK_CHECK(77);
+    py::print(found_4, found_5, found_6);
             SNK_KEEP(found_4, found_5); SNK_DROP(found_4, found_5); SNK_CHECK_GC(77);
-    snakehead::print(0.0 != 0.0 ? 0.0 : 1.5, 2.5 != 0.0 ? 3.5 : 2.5);  SNK_GC();
+    py::print(0.0 != 0.0 ? 0.0 : 1.5, 2.5 != 0.0 ? 3.5 : 2.5);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Named, "Named", "__main__");
 
-void Tree::trace_fields(snakehead::Tracer& t) const
+void Tree::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->leaf);
+    py::trace(t, this->leaf);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");

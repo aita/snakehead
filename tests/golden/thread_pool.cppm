@@ -20,30 +20,35 @@ import concurrent.futures;
 import concurrent.futures._base;
 import threading;
 
+namespace snk::thread_pool {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::thread_pool
+
 export namespace snk::thread_pool {
 
-inline constexpr const char* snk_file_ = "thread_pool.py";
-
 // L11: def slow(ev: threading.Event) -> int:
-SNK_SMALL snakehead::Int slow(::snk::threading::Event* ev);
+SNK_SMALL Int slow(::snk::threading::Event* ev);
 
 // L16: def boom() -> int:
-snakehead::Int boom();
+Int boom();
 
 // L26: lambda f:
 struct lambda_closure_0 {
-    snakehead::list<snakehead::str> log;
-    void operator()(::snk::concurrent::futures::_base::Future<snakehead::Int>* f);
+    list<str> log;
+    void operator()(::snk::concurrent::futures::_base::Future<Int>* f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: lambda f:
 struct lambda_closure_1 {
-    snakehead::list<snakehead::str> log;
-    void operator()(::snk::concurrent::futures::_base::Future<snakehead::Int>* f);
+    list<str> log;
+    void operator()(::snk::concurrent::futures::_base::Future<Int>* f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def main() -> None:

@@ -22,105 +22,93 @@ import tomllib._parser;
 
 namespace snk::std_tomllib_typed {
 
+using py::Any, py::Int, py::Optional, py::ValueError, py::dict, py::str;
+
+constexpr const char* snk_file_ = "std_tomllib_typed.py";
+
 // L7: def main() -> None:
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((snakehead::dict<snakehead::str, snakehead::Any>) d, (snakehead::Any) title,
-            (snakehead::str) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
-            (::snk::io::TextIOWrapper*) f, (snakehead::dict<snakehead::str, snakehead::Any>) loaded,
+    SNK_ROOTS((dict<str, Any>) d, (Any) title, (str) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
+            (::snk::io::TextIOWrapper*) f, (dict<str, Any>) loaded,
             (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g,
-            (snakehead::dict<snakehead::str, snakehead::Any>) load_1,
-            (snakehead::Int) snk_h_print_arg1_23_8, (snakehead::Int) snk_h_print_arg2_23_8,
-            (snakehead::Int) snk_h_print_arg3_23_8, (snakehead::str) snk_h_print_arg4_23_8,
-            (snakehead::str) snk_h_print_text0_23_8, (snakehead::str) tmp_4);
+            (dict<str, Any>) load_1, (Int) print_arg1, (Int) print_arg2, (Int) print_arg3,
+            (str) print_arg4, (str) print_text0, (str) tmp_4);
 
-    snakehead::dict<snakehead::str, snakehead::Any> d =
-            ::snk::tomllib::_parser::loads(
+    dict<str, Any> d = ::snk::tomllib::_parser::loads(
             "title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
             ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
             SNK_KEEP(d); SNK_CHECK_GC(8);
     // L9: title = d["title"]
-    snakehead::Any item_1{};
+    Any item_1{};
     SNK_REQUIRE(d.item("title", item_1), 9);
-    snakehead::Any title = item_1;  SNK_KEEP(title);
-    if (snakehead::any_is_str(title)) {  SNK_KEEP(title);
+    Any title = item_1;  SNK_KEEP(title);
+    if (py::any_is_str(title)) {  SNK_KEEP(title);
         // L11: print(title.upper())
-        snakehead::str tmp_1 = snakehead::unbox_str(title, nullptr);
-                SNK_KEEP(tmp_1, title); SNK_CHECK_GC(11);
-        snakehead::print(tmp_1.upper());  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+        str tmp_1 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_1, title); SNK_CHECK_GC(11);
+        py::print(tmp_1.upper());  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     } else {  SNK_KEEP(title);
     }
             SNK_GC();
-    snakehead::print(d.contains("s"), snakehead::len(d));  SNK_GC();
-    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, "build"}, 511, true);  SNK_CHECK(13);
+    py::print(d.contains("s"), py::len(d));  SNK_GC();
+    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "build"}, 511, true);  SNK_CHECK(13);
     // L14: with open("build/std_tomllib.toml", "w") as f:
     //          f.write('a = [1]\n')
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "build/std_tomllib.toml"}, "w", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(14);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, "build/std_tomllib.toml"}, "w", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(14);
     ::snk::io::TextIOWrapper* tmp_2 =
-            snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
     SNK_WITH(tmp_2, 14, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         f->write("a = [1]\n");  SNK_CHECK(15);
     } SNK_END_WITH  SNK_PASS();
-    snakehead::dict<snakehead::str, snakehead::Any> loaded =
-            snakehead::unset<snakehead::dict<snakehead::str, snakehead::Any>>();  SNK_KEEP(loaded);
+    dict<str, Any> loaded = py::unset<dict<str, Any>>();  SNK_KEEP(loaded);
     // L16: with open("build/std_tomllib.toml", "rb") as g:
     //          loaded = tomllib.load(g)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "build/std_tomllib.toml"}, "rb", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(16);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, "build/std_tomllib.toml"}, "rb", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(16);
     ::snk::io::BufferedReader* tmp_3 =
-            snakehead::overload_member<1>(open_2, "open", "BufferedReader",
+            py::overload_member<1>(open_2, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     SNK_WITH(tmp_3, 16, ::snk::io::BufferedReader* g) {
                 SNK_KEEP(g);
         // L17: loaded = tomllib.load(g)
-        snakehead::dict<snakehead::str, snakehead::Any> load_1 =
-                ::snk::tomllib::_parser::load(snakehead::box(g),
+        dict<str, Any> load_1 = ::snk::tomllib::_parser::load(py::box(g),
                 ::snk::tomllib::_parser::snk_h_default_loadZd_parse_float);
                 SNK_KEEP(load_1); SNK_CHECK_GC(17);
         loaded = load_1;  SNK_KEEP(loaded); SNK_DROP(load_1);
     } SNK_END_WITH  SNK_PASS();
-    snakehead::print(snakehead::len(loaded), loaded.contains("a"));  SNK_GC();
-    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, "build/std_tomllib.toml"});  SNK_CHECK(19);
+    py::print(py::len(loaded), loaded.contains("a"));  SNK_GC();
+    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "build/std_tomllib.toml"});  SNK_CHECK(19);
     SNK_TRY {
         ::snk::tomllib::_parser::loads("x = ",
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);  SNK_CHECK(21);
     } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {
         // L23: print(e, e.pos, e.lineno, e.colno, e.msg)
-        snakehead::Int snk_h_print_arg1_23_8 = e->pos;  SNK_KEEP(snk_h_print_arg1_23_8);
-        snakehead::Int snk_h_print_arg2_23_8 = e->lineno;  SNK_KEEP(snk_h_print_arg2_23_8);
-        snakehead::Int snk_h_print_arg3_23_8 = e->colno;  SNK_KEEP(snk_h_print_arg3_23_8);
-        snakehead::str snk_h_print_arg4_23_8 = e->msg;  SNK_KEEP(snk_h_print_arg4_23_8);
-        snakehead::str snk_h_print_text0_23_8 = snakehead::exception_own_str(e);
-                SNK_KEEP(snk_h_print_text0_23_8); SNK_CHECK_GC(23);
-        snakehead::print(snk_h_print_text0_23_8, snk_h_print_arg1_23_8, snk_h_print_arg2_23_8,
-                snk_h_print_arg3_23_8, snk_h_print_arg4_23_8);
-                SNK_KEEP(snk_h_print_arg1_23_8, snk_h_print_arg2_23_8, snk_h_print_arg3_23_8);
-                SNK_KEEP(snk_h_print_arg4_23_8, snk_h_print_text0_23_8);
-                SNK_DROP(snk_h_print_arg4_23_8, snk_h_print_text0_23_8); SNK_CHECK_GC(23);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Int print_arg1 = e->pos;  SNK_KEEP(print_arg1);
+        Int print_arg2 = e->lineno;  SNK_KEEP(print_arg2);
+        Int print_arg3 = e->colno;  SNK_KEEP(print_arg3);
+        str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
+        str print_text0 = py::exception_own_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(23);
+        py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
+                SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_text0);
+                SNK_DROP(print_arg4, print_text0); SNK_CHECK_GC(23);
+    } SNK_EXCEPT(ValueError, e) {
         // L25: print("ValueError", e)
-        snakehead::str tmp_4 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
-        snakehead::print("ValueError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(25);
+        str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
+        py::print("ValueError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(25);
     } SNK_END_TRY
 }
 
@@ -134,21 +122,21 @@ void snk_h_top()
     ::snk::os::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::tomllib::snk_h_init();  SNK_CHECK(4);
 
-    ::snk::std_tomllib_typed::main();  SNK_CHECK(28);
+    std_tomllib_typed::main();  SNK_CHECK(28);
 }
 
 // The module's initialisation (std_tomllib_typed.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -157,7 +145,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_tomllib_typed::snk_h_init();  SNK_CHECK(1);
+    std_tomllib_typed::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_tomllib_typed

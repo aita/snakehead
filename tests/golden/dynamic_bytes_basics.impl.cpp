@@ -15,14 +15,18 @@ import snakehead;
 
 namespace snk::dynamic_bytes_basics {
 
+using py::Iterator, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_bytes_basics.py";
+
 // L22: def f(x: bytes) -> int:
-SNK_SMALL snakehead::Int f(snakehead::bytes x)
+SNK_SMALL Int f(bytes x)
 {
-    return snakehead::len(x);
+    return py::len(x);
 }
 
 // L26: def g(x: bytearray) -> None:
-SNK_SMALL void g(snakehead::bytearray x)
+SNK_SMALL void g(bytearray x)
 {
     SNK_DEF("g", 26, void);
 
@@ -34,220 +38,189 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const snakehead::dyn::Site site_get_1{"get"};
-    static constinit const snakehead::dyn::Site site_get_2{"get"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_lower_1{"lower"};
-    static constinit const snakehead::dyn::Site site_find_1{"find"};
-    static constinit const snakehead::dyn::Site site_decode_1{"decode"};
-    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
-            SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Int) tmp_3,
-                    (snakehead::Any) tmp_4, (snakehead::Any) tmp_5, (snakehead::Any) tmp_6,
-                    (snakehead::Any) tmp_7, (snakehead::Any) tmp_8, (snakehead::Any) tmp_9,
-                    (snakehead::Any) tmp_11, (snakehead::Int) tmp_12, (snakehead::Any) tmp_13,
-                    (snakehead::Any) tmp_14, (snakehead::Iterator<snakehead::Any>*) tmp_15,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_20,
-                    (snakehead::Any) tmp_21, (snakehead::Any) tmp_22, (snakehead::Any) tmp_23,
-                    (snakehead::Any) tmp_24, (snakehead::Any) tmp_25, (snakehead::bytes) tmp_26,
-                    (snakehead::Int) snk_u, (snakehead::bytearray) tmp_30, (snakehead::str) tmp_31,
-                    (snakehead::Any) tmp_33, (snakehead::Any) tmp_34, (snakehead::Any) tmp_36,
-                    (snakehead::Any) tmp_37, (snakehead::Int) snk_u_1, (snakehead::Any) snk_u_4,
-                    (snakehead::Any) tmp_39, (snakehead::bytes) tmp_40, (snakehead::bytes) tmp_41,
-                    (snakehead::Any) tmp_42, (snakehead::Any) tmp_43, (snakehead::Any) tmp_44,
-                    (snakehead::Any) tmp_45);
-    ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    static constinit const py::dyn::Site site_get_1{"get"};
+    static constinit const py::dyn::Site site_get_2{"get"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_lower_1{"lower"};
+    static constinit const py::dyn::Site site_find_1{"find"};
+    static constinit const py::dyn::Site site_decode_1{"decode"};
+    static constinit const py::dyn::Site site_hex_1{"hex"};
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_11, (Int) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Iterator<Any>*) tmp_15, (Iterator<Any>*) generator_1,
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25, (bytes) tmp_26, (Int) snk_u, (bytearray) tmp_30, (str) tmp_31,
+                    (Any) tmp_33, (Any) tmp_34, (Any) tmp_36, (Any) tmp_37, (Int) snk_u_1,
+                    (Any) snk_u_4, (Any) tmp_39, (bytes) tmp_40, (bytes) tmp_41, (Any) tmp_42,
+                    (Any) tmp_43, (Any) tmp_44, (Any) tmp_45);
+    dynamic_bytes_basics::name = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_bytes_basics::ba = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
             SNK_GC();
-    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
-    ::snk::dynamic_bytes_basics::name =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::bytes_literal<"POSS">()));  SNK_GC();
-    snakehead::print(::snk::dynamic_bytes_basics::name);  SNK_CHECK_GC(5);
+    py::print(dynamic_bytes_basics::name);  SNK_CHECK_GC(5);
     // L6: print(name[0], name[1:3], len(name), name[-1], name[::-1])
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(3)), snakehead::Any()});
+    Any tmp_1 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(0)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "",
+            {dynamic_bytes_basics::name, py::box(Int(1)), py::box(Int(3)), Any()});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-    snakehead::Int tmp_3 = snakehead::dyn::len(::snk::dynamic_bytes_basics::name);
-            SNK_KEEP(tmp_3); SNK_CHECK(6);
-    snakehead::Any tmp_4 = snakehead::dyn::getitem(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::Int(-1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {::snk::dynamic_bytes_basics::name, snakehead::Any(), snakehead::Any(),
-            snakehead::box(snakehead::Int(-1))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(6);
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    Int tmp_3 = py::dyn::len(dynamic_bytes_basics::name);  SNK_KEEP(tmp_3); SNK_CHECK(6);
+    Any tmp_4 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(-1)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(44), "",
+            {dynamic_bytes_basics::name, Any(), Any(), py::box(Int(-1))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(6);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(6);
     // L7: d = {name: 1, b"x": 2}
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::bytes_literal<"x">()), snakehead::box(snakehead::Int(2))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
-    ::snk::dynamic_bytes_basics::d = snakehead::stored_global<snakehead::Any>(tmp_6);  SNK_CHECK(7);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {dynamic_bytes_basics::name, py::box(Int(1)), py::box(py::bytes_literal<"x">()),
+            py::box(Int(2))});  SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
+    dynamic_bytes_basics::d = py::stored_global<Any>(tmp_6);  SNK_CHECK(7);
     // L8: print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
-    snakehead::Any tmp_7 = snakehead::dyn::getitem(::snk::dynamic_bytes_basics::d,
-            snakehead::box(snakehead::bytes_literal<"POSS">()));  SNK_KEEP(tmp_7); SNK_CHECK_GC(8);
-    snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_get_1, ::snk::dynamic_bytes_basics::d,
-            {snakehead::box(snakehead::bytes_literal<"x">())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(8);
-    snakehead::Any tmp_9 = snakehead::dyn::callmethod(site_get_2, ::snk::dynamic_bytes_basics::d,
-            {snakehead::box(snakehead::bytes_literal<"q">())});  SNK_KEEP(tmp_9); SNK_CHECK_GC(8);
-    bool tmp_10 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "",
-            {snakehead::box(snakehead::bytes_literal<"x">()), ::snk::dynamic_bytes_basics::d}));
-            SNK_CHECK_GC(8);
-    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, ::snk::dynamic_bytes_basics::d);
+    Any tmp_7 = py::dyn::getitem(dynamic_bytes_basics::d, py::box(py::bytes_literal<"POSS">()));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(8);
+    Any tmp_8 = py::dyn::callmethod(site_get_1, dynamic_bytes_basics::d,
+            {py::box(py::bytes_literal<"x">())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(8);
+    Any tmp_9 = py::dyn::callmethod(site_get_2, dynamic_bytes_basics::d,
+            {py::box(py::bytes_literal<"q">())});  SNK_KEEP(tmp_9); SNK_CHECK_GC(8);
+    bool tmp_10 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
+            {py::box(py::bytes_literal<"x">()), dynamic_bytes_basics::d}));  SNK_CHECK_GC(8);
+    py::print(tmp_7, tmp_8, tmp_9, tmp_10, dynamic_bytes_basics::d);
             SNK_KEEP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(8);
-    ::snk::dynamic_bytes_basics::ba =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"hello">())));
-            SNK_GC();
-    snakehead::dyn::setitem(::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::Int(72)));  SNK_CHECK_GC(10);
-    snakehead::dyn::run(snakehead::dyn::Op(45), "",
-            {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(3)), snakehead::Any(),
-            snakehead::box(snakehead::bytes_literal<"EYA">())});  SNK_CHECK_GC(11);
-    snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_bytes_basics::ba,
-            {snakehead::box(snakehead::Int(33))});  SNK_CHECK_GC(12);
+    dynamic_bytes_basics::ba = py::stored_global<Any>(
+            py::box(bytearray::of_view(py::bytes_literal<"hello">())));  SNK_GC();
+    py::dyn::setitem(dynamic_bytes_basics::ba, py::box(Int(0)), py::box(Int(72)));
+            SNK_CHECK_GC(10);
+    py::dyn::run(py::dyn::Op(45), "",
+            {dynamic_bytes_basics::ba, py::box(Int(1)), py::box(Int(3)), Any(),
+            py::box(py::bytes_literal<"EYA">())});  SNK_CHECK_GC(11);
+    py::dyn::callmethod(site_append_1, dynamic_bytes_basics::ba, {py::box(Int(33))});
+            SNK_CHECK_GC(12);
     // L13: ba += b"??"
-    snakehead::Any tmp_11 = snakehead::dyn::iadd(::snk::dynamic_bytes_basics::ba,
-            snakehead::box(snakehead::bytes_literal<"\?\?">()));
+    Any tmp_11 = py::dyn::iadd(dynamic_bytes_basics::ba, py::box(py::bytes_literal<"\?\?">()));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(13);
-    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(tmp_11);
-            SNK_CHECK(13);
+    dynamic_bytes_basics::ba = py::stored_global<Any>(tmp_11);  SNK_CHECK(13);
     // L14: print(ba, len(ba), ba[1], bytes(ba))
-    snakehead::Int tmp_12 = snakehead::dyn::len(::snk::dynamic_bytes_basics::ba);
-            SNK_KEEP(tmp_12); SNK_CHECK(14);
-    snakehead::Any tmp_13 = snakehead::dyn::getitem(::snk::dynamic_bytes_basics::ba,
-            snakehead::box(snakehead::Int(1)));  SNK_KEEP(tmp_13); SNK_CHECK_GC(14);
-    snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes",
-            {::snk::dynamic_bytes_basics::ba});  SNK_KEEP(tmp_14); SNK_CHECK_GC(14);
-    snakehead::print(::snk::dynamic_bytes_basics::ba, tmp_12, tmp_13, tmp_14);
+    Int tmp_12 = py::dyn::len(dynamic_bytes_basics::ba);  SNK_KEEP(tmp_12); SNK_CHECK(14);
+    Any tmp_13 = py::dyn::getitem(dynamic_bytes_basics::ba, py::box(Int(1)));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(14);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_basics::ba});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(14);
+    py::print(dynamic_bytes_basics::ba, tmp_12, tmp_13, tmp_14);
             SNK_KEEP(tmp_12, tmp_13, tmp_14); SNK_CHECK_GC(14);
     // L15: for c in name:
     //          print(c, end=" ")
-    snakehead::Iterator<snakehead::Any>* tmp_15 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-            {::snk::dynamic_bytes_basics::name}));  SNK_KEEP(tmp_15); SNK_CHECK_GC(15);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_15;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_15 = py::dyn::iterate(
+            py::dyn::run(py::dyn::Op(43), "", {dynamic_bytes_basics::name}));
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(15);
+    Iterator<Any>* generator_1 = tmp_15;  SNK_KEEP(generator_1);
     while (generator_1->next(c)) {  SNK_GC_POLL(15);
-        ::snk::dynamic_bytes_basics::snk_h_set_c = true;
+        dynamic_bytes_basics::snk_h_set_c = true;
         // L16: print(c, end=" ")
-        snakehead::Any c_1 = ::snk::dynamic_bytes_basics::c;
-        snakehead::print_with(" ", " ", c_1);  SNK_CHECK(16);
+        Any c_1 = dynamic_bytes_basics::c;
+        py::print_with(" ", " ", c_1);  SNK_CHECK(16);
     }
             SNK_CHECK(15);
-    snakehead::print();  SNK_GC();
+    py::print();  SNK_GC();
     // L18: print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-    bool tmp_16 = snakehead::dyn::eq(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::bytes_literal<"POSS">()));  SNK_CHECK_GC(18);
-    bool tmp_17 = snakehead::dyn::ne(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::bytes_literal<"x">()));  SNK_CHECK_GC(18);
-    bool tmp_18 = snakehead::dyn::lt(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::bytes_literal<"Q">()));  SNK_CHECK_GC(18);
-    bool tmp_19 = snakehead::dyn::eq(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::str("POSS")));  SNK_CHECK_GC(18);
-    snakehead::print(tmp_16, tmp_17, tmp_18, tmp_19);  SNK_GC();
+    bool tmp_16 = py::dyn::eq(dynamic_bytes_basics::name, py::box(py::bytes_literal<"POSS">()));
+            SNK_CHECK_GC(18);
+    bool tmp_17 = py::dyn::ne(dynamic_bytes_basics::name, py::box(py::bytes_literal<"x">()));
+            SNK_CHECK_GC(18);
+    bool tmp_18 = py::dyn::lt(dynamic_bytes_basics::name, py::box(py::bytes_literal<"Q">()));
+            SNK_CHECK_GC(18);
+    bool tmp_19 = py::dyn::eq(dynamic_bytes_basics::name, py::box(str("POSS")));  SNK_CHECK_GC(18);
+    py::print(tmp_16, tmp_17, tmp_18, tmp_19);  SNK_GC();
     // L19: print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-    snakehead::Any tmp_20 = snakehead::dyn::callmethod(site_lower_1,
-            ::snk::dynamic_bytes_basics::name, {});  SNK_KEEP(tmp_20); SNK_CHECK(19);
-    snakehead::Any tmp_21 = snakehead::dyn::callmethod(site_find_1,
-            ::snk::dynamic_bytes_basics::name, {snakehead::box(snakehead::bytes_literal<"S">())});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(19);
-    snakehead::Any tmp_22 = snakehead::dyn::callmethod(site_decode_1,
-            ::snk::dynamic_bytes_basics::name, {});  SNK_KEEP(tmp_22); SNK_CHECK(19);
-    snakehead::Any tmp_23 = snakehead::dyn::callmethod(site_hex_1,
-            ::snk::dynamic_bytes_basics::name, {});  SNK_KEEP(tmp_23); SNK_CHECK(19);
-    snakehead::Any tmp_24 = snakehead::dyn::add(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::bytes_literal<"!">()));  SNK_KEEP(tmp_24); SNK_CHECK_GC(19);
-    snakehead::Any tmp_25 = snakehead::dyn::mul(::snk::dynamic_bytes_basics::name,
-            snakehead::box(snakehead::Int(2)));  SNK_KEEP(tmp_25); SNK_CHECK_GC(19);
-    snakehead::print(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
+    Any tmp_20 = py::dyn::callmethod(site_lower_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_20); SNK_CHECK(19);
+    Any tmp_21 = py::dyn::callmethod(site_find_1, dynamic_bytes_basics::name,
+            {py::box(py::bytes_literal<"S">())});  SNK_KEEP(tmp_21); SNK_CHECK_GC(19);
+    Any tmp_22 = py::dyn::callmethod(site_decode_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_22); SNK_CHECK(19);
+    Any tmp_23 = py::dyn::callmethod(site_hex_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_23); SNK_CHECK(19);
+    Any tmp_24 = py::dyn::add(dynamic_bytes_basics::name, py::box(py::bytes_literal<"!">()));
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(19);
+    Any tmp_25 = py::dyn::mul(dynamic_bytes_basics::name, py::box(Int(2)));
+            SNK_KEEP(tmp_25); SNK_CHECK_GC(19);
+    py::print(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
             SNK_KEEP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25); SNK_CHECK_GC(19);
 
     // L30: print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba,
     //         bytearray))
-    snakehead::bytes tmp_26 = snakehead::dyn::to_bytes(::snk::dynamic_bytes_basics::name);
+    bytes tmp_26 = py::dyn::to_bytes(dynamic_bytes_basics::name);
             SNK_KEEP(tmp_26); SNK_CHECK_GC(30);
-    snakehead::Int snk_u = ::snk::dynamic_bytes_basics::f(tmp_26);  SNK_KEEP(snk_u);
-    bool tmp_27 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-            {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::str("bytes"))}));
-            SNK_CHECK_GC(30);
-    bool tmp_28 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-            {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::str("bytes"))}));
-            SNK_CHECK_GC(30);
-    bool tmp_29 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-            {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::str("bytearray"))}));
-            SNK_CHECK_GC(30);
-    snakehead::print(snk_u, tmp_27, tmp_28, tmp_29);  SNK_KEEP(snk_u); SNK_CHECK_GC(30);
+    Int snk_u = dynamic_bytes_basics::f(tmp_26);  SNK_KEEP(snk_u);
+    bool tmp_27 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+            {dynamic_bytes_basics::name, py::box(str("bytes"))}));  SNK_CHECK_GC(30);
+    bool tmp_28 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+            {dynamic_bytes_basics::ba, py::box(str("bytes"))}));  SNK_CHECK_GC(30);
+    bool tmp_29 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+            {dynamic_bytes_basics::ba, py::box(str("bytearray"))}));  SNK_CHECK_GC(30);
+    py::print(snk_u, tmp_27, tmp_28, tmp_29);  SNK_KEEP(snk_u); SNK_CHECK_GC(30);
     // L31: g(ba)
-    snakehead::bytearray tmp_30 = snakehead::dyn::to_bytearray(::snk::dynamic_bytes_basics::ba);
+    bytearray tmp_30 = py::dyn::to_bytearray(dynamic_bytes_basics::ba);
             SNK_KEEP(tmp_30); SNK_CHECK_GC(31);
-    ::snk::dynamic_bytes_basics::g(tmp_30);  SNK_CHECK(31);
+    dynamic_bytes_basics::g(tmp_30);  SNK_CHECK(31);
     // L32: print(ba, type(name).__name__, type(ba) is bytearray)
-    snakehead::str tmp_31 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "typename",
-            {::snk::dynamic_bytes_basics::name}));  SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
-    bool tmp_32 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "typeis",
-            {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::str("bytearray"))}));
-            SNK_CHECK_GC(32);
-    snakehead::print(::snk::dynamic_bytes_basics::ba, tmp_31, tmp_32);
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
+    str tmp_31 =
+            py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
+            {dynamic_bytes_basics::name}));  SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
+    bool tmp_32 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis",
+            {dynamic_bytes_basics::ba, py::box(str("bytearray"))}));  SNK_CHECK_GC(32);
+    py::print(dynamic_bytes_basics::ba, tmp_31, tmp_32);  SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
     // L33: print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-    snakehead::Any tmp_33 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_ofc",
-            {snakehead::box(snakehead::bytes_literal<"a">()),
-            snakehead::box(snakehead::bytes_literal<"b">()),
-            snakehead::box(snakehead::bytes_literal<"a">())});  SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
-    snakehead::Any tmp_34 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {snakehead::box(snakehead::bytes_literal<"b">()),
-            snakehead::box(snakehead::bytes_literal<"a">())});  SNK_KEEP(tmp_34); SNK_CHECK_GC(33);
-    bool tmp_35 = snakehead::dyn::eq(tmp_33, tmp_34);  SNK_CHECK(33);
-    snakehead::Any tmp_36 = snakehead::dyn::run(snakehead::dyn::Op(49), "hash",
-            {::snk::dynamic_bytes_basics::name});  SNK_KEEP(tmp_36); SNK_CHECK_GC(33);
-    snakehead::Any tmp_37 = snakehead::dyn::run(snakehead::dyn::Op(49), "hash",
-            {snakehead::box(snakehead::bytes_literal<"POSS">())});
+    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(py::bytes_literal<"a">()), py::box(py::bytes_literal<"b">()),
+            py::box(py::bytes_literal<"a">())});  SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
+    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "set_of",
+            {py::box(py::bytes_literal<"b">()), py::box(py::bytes_literal<"a">())});
+            SNK_KEEP(tmp_34); SNK_CHECK_GC(33);
+    bool tmp_35 = py::dyn::eq(tmp_33, tmp_34);  SNK_CHECK(33);
+    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_36); SNK_CHECK_GC(33);
+    Any tmp_37 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(py::bytes_literal<"POSS">())});
             SNK_KEEP(tmp_37); SNK_CHECK_GC(33);
-    bool tmp_38 = snakehead::dyn::eq(tmp_36, tmp_37);  SNK_CHECK(33);
-    snakehead::print(tmp_35, tmp_38);  SNK_GC();
-    ::snk::dynamic_bytes_basics::e =
-            snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());  SNK_GC();
+    bool tmp_38 = py::dyn::eq(tmp_36, tmp_37);  SNK_CHECK(33);
+    py::print(tmp_35, tmp_38);  SNK_GC();
+    dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());  SNK_GC();
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-    snakehead::Int snk_u_1 = snakehead::len(::snk::dynamic_bytes_basics::e);  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = ::snk::dynamic_bytes_basics::e == snakehead::bytes_literal<"">();  SNK_GC();
-    bool snk_u_3 = snakehead::box(::snk::dynamic_bytes_basics::e).is_none();  SNK_GC();
-    snakehead::Any snk_u_4 = snakehead::box(
-            snakehead::list<snakehead::Any>{snakehead::box(::snk::dynamic_bytes_basics::e),
-            snakehead::box(::snk::dynamic_bytes_basics::e)});  SNK_KEEP(snk_u_4); SNK_GC();
-    snakehead::Any tmp_39 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(::snk::dynamic_bytes_basics::e), snakehead::box(snakehead::Int(1))});
+    Int snk_u_1 = py::len(dynamic_bytes_basics::e);  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = dynamic_bytes_basics::e == py::bytes_literal<"">();  SNK_GC();
+    bool snk_u_3 = py::box(dynamic_bytes_basics::e).is_none();  SNK_GC();
+    Any snk_u_4 =
+            py::box(list<Any>{py::box(dynamic_bytes_basics::e), py::box(dynamic_bytes_basics::e)});
+            SNK_KEEP(snk_u_4); SNK_GC();
+    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(dynamic_bytes_basics::e), py::box(Int(1))});
             SNK_KEEP(tmp_39); SNK_CHECK_GC(35);
-    snakehead::print(::snk::dynamic_bytes_basics::e, snk_u_1,
-            snakehead::len(::snk::dynamic_bytes_basics::e) != 0, snk_u_2, snk_u_3, snk_u_4, tmp_39);
-            SNK_KEEP(snk_u_1, snk_u_4, tmp_39); SNK_CHECK_GC(35);
+    py::print(dynamic_bytes_basics::e, snk_u_1, py::len(dynamic_bytes_basics::e) != 0, snk_u_2,
+            snk_u_3, snk_u_4, tmp_39);  SNK_KEEP(snk_u_1, snk_u_4, tmp_39); SNK_CHECK_GC(35);
     // L36: print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name),
     //         sorted(name), max(name))
-    snakehead::bytes tmp_40 = snakehead::encode_utf8("s");  SNK_KEEP(tmp_40); SNK_CHECK_GC(36);
-    snakehead::bytes tmp_41 = snakehead::encode_latin1("é");  SNK_KEEP(tmp_41); SNK_CHECK_GC(36);
-    snakehead::Any tmp_42 = snakehead::dyn::run(snakehead::dyn::Op(49), "str",
-            {snakehead::box(snakehead::bytes_literal<"abc">()),
-            snakehead::box(snakehead::str("ascii"))});  SNK_KEEP(tmp_42); SNK_CHECK_GC(36);
-    snakehead::Any tmp_43 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {::snk::dynamic_bytes_basics::name});  SNK_KEEP(tmp_43); SNK_CHECK_GC(36);
-    snakehead::Any tmp_44 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
-            {::snk::dynamic_bytes_basics::name});  SNK_KEEP(tmp_44); SNK_CHECK_GC(36);
-    snakehead::Any tmp_45 = snakehead::dyn::run(snakehead::dyn::Op(49), "max",
-            {::snk::dynamic_bytes_basics::name});
+    bytes tmp_40 = py::encode_utf8("s");  SNK_KEEP(tmp_40); SNK_CHECK_GC(36);
+    bytes tmp_41 = py::encode_latin1("é");  SNK_KEEP(tmp_41); SNK_CHECK_GC(36);
+    Any tmp_42 = py::dyn::run(py::dyn::Op(49), "str",
+            {py::box(py::bytes_literal<"abc">()), py::box(str("ascii"))});
+            SNK_KEEP(tmp_42); SNK_CHECK_GC(36);
+    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_43); SNK_CHECK_GC(36);
+    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_44); SNK_CHECK_GC(36);
+    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_bytes_basics::name});
             SNK_KEEP(tmp_45);
             SNK_DROP(generator_1, snk_u_4, tmp_1, tmp_11, tmp_13, tmp_14, tmp_15, tmp_2);
             SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_30);
             SNK_DROP(tmp_31, tmp_33, tmp_34, tmp_36, tmp_37, tmp_39, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(36);
-    snakehead::print(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45);
+    py::print(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45);
             SNK_KEEP(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45);
             SNK_DROP(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45); SNK_CHECK_GC(36);
 }
@@ -256,19 +229,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -280,7 +253,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_bytes_basics::snk_h_init();  SNK_CHECK(0);
+    dynamic_bytes_basics::snk_h_init();  SNK_CHECK(0);
 }
 
 }  // namespace snk::dynamic_bytes_basics

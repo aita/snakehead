@@ -18,142 +18,143 @@ import collections;
 
 namespace snk::type_as_function {
 
+using py::ValueError, py::dict;
+
 // (the __init__ @dataclass generates)
-void Name::init_(snakehead::str text)
+void Name::init_(str text)
 {
-    this->text = snakehead::stored<snakehead::str>(this, text);
+    this->text = py::stored<str>(this, text);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Name::repr_() const
+str Name::repr_() const
 {
-    return snakehead::format("Name(text=", snakehead::repr(text), ")");
+    return py::format("Name(text=", py::repr(text), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Name::eq_(const Name* snk_h_other) const
+bool Name::eq_(const Name* other) const
 {
-    return this == snk_h_other || text == snk_h_other->text;
+    return this == other || text == other->text;
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_0::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 48, snakehead::Int);
+    SNK_DEF("<lambda>", 48, Int);
 
     // L48: int, "1 2 3"),
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(48);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(48);
     return tmp_1;
 }
 
-double lambda_closure_1::operator()(snakehead::str snk_h_shorter_arg0)
+double lambda_closure_1::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 49, double);
 
     // L49: float, "1 2.5"),
-    double tmp_1 = snakehead::parse_float(snk_h_shorter_arg0);  SNK_CHECK(49);
+    double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(49);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_2::operator()(snakehead::str snk_h_shorter_arg0)
+str lambda_closure_2::operator()(str shorter_arg0)
 {
-    return snk_h_shorter_arg0;
+    return shorter_arg0;
 }
 
-bool lambda_closure_3::operator()(snakehead::str snk_h_shorter_arg0)
+bool lambda_closure_3::operator()(str shorter_arg0)
 {
-    return snakehead::len(snk_h_shorter_arg0) != 0;
+    return py::len(shorter_arg0) != 0;
 }
 
-Name* lambda_closure_4::operator()(snakehead::str snk_h_shorter_arg0)
+Name* lambda_closure_4::operator()(str shorter_arg0)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), snk_h_shorter_arg0);
+    SNK_ROOTS_IN(py::ctx(), shorter_arg0);
 
-    return snakehead::init_rooted(snakehead::make<Name>(), snk_h_shorter_arg0);
+    return py::init_rooted(py::make<Name>(), shorter_arg0);
 }
 
-snakehead::Int lambda_closure_5::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_5::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 55, snakehead::Int);
+    SNK_DEF("<lambda>", 55, Int);
 
     // L55: int),
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(55);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(55);
     return tmp_1;
 }
 
-snakehead::str lambda_closure_6::operator()(snakehead::str snk_h_shorter_arg0)
+str lambda_closure_6::operator()(str shorter_arg0)
 {
-    return snk_h_shorter_arg0;
+    return shorter_arg0;
 }
 
-double lambda_closure_7::operator()(snakehead::str snk_h_shorter_arg0)
+double lambda_closure_7::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 57, double);
 
     // L57: float),
-    double tmp_1 = snakehead::parse_float(snk_h_shorter_arg0);  SNK_CHECK(57);
+    double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(57);
     return tmp_1;
 }
 
-snakehead::Int lambda_closure_8::operator()(double snk_h_shorter_arg0)
+Int lambda_closure_8::operator()(double shorter_arg0)
 {
-    SNK_DEF("<lambda>", 60, snakehead::Int);
+    SNK_DEF("<lambda>", 60, Int);
 
     // L60: int),
-    snakehead::Int tmp_1 = snakehead::to_int(snk_h_shorter_arg0);  SNK_CHECK(60);
+    Int tmp_1 = py::to_int(shorter_arg0);  SNK_CHECK(60);
     return tmp_1;
 }
 
-double lambda_closure_9::operator()(snakehead::str snk_h_shorter_arg0)
+double lambda_closure_9::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 61, double);
 
     // L61: float),
-    double tmp_1 = snakehead::parse_float(snk_h_shorter_arg0);  SNK_CHECK(61);
+    double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(61);
     return tmp_1;
 }
 
-bool lambda_closure_10::operator()(snakehead::Int snk_h_shorter_arg0)
+bool lambda_closure_10::operator()(Int shorter_arg0)
 {
-    return snk_h_shorter_arg0 != 0;
+    return shorter_arg0 != 0;
 }
 
-snakehead::str lambda_closure_11::operator()(snakehead::Int snk_h_shorter_arg0)
+str lambda_closure_11::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 63, snakehead::str);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("<lambda>", 63, str);  SNK_ROOTS((str) tmp_1);
 
     // L63: str),
-    snakehead::str tmp_1 = snakehead::to_str(snk_h_shorter_arg0);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
     return tmp_1;
 }
 
-snakehead::Int lambda_closure_12::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_12::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 66, snakehead::Int);
+    SNK_DEF("<lambda>", 66, Int);
 
     // L66: int, ["7"]),
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(66);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(66);
     return tmp_1;
 }
 
-double lambda_closure_13::operator()(snakehead::Int snk_h_shorter_arg0)
+double lambda_closure_13::operator()(Int shorter_arg0)
 {
     SNK_DEF_LEAF("<lambda>", 67, double);
 
     // L67: float, [3]),
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snk_h_shorter_arg0, value_1), 67);
+    SNK_REQUIRE(py::to_float(shorter_arg0, value_1), 67);
     return value_1;
 }
 
-snakehead::str lambda_closure_14::operator()(double snk_h_shorter_arg0)
+str lambda_closure_14::operator()(double shorter_arg0)
 {
-    SNK_DEF("<lambda>", 68, snakehead::str);
+    SNK_DEF("<lambda>", 68, str);
 
-    return snakehead::to_str(snk_h_shorter_arg0);
+    return py::to_str(shorter_arg0);
 }
 
-snakehead::Int lambda_closure_15::operator()()
+Int lambda_closure_15::operator()()
 {
     return 0;
 }
@@ -163,49 +164,49 @@ double lambda_closure_16::operator()()
     return 0.0;
 }
 
-snakehead::str lambda_closure_17::operator()()
+str lambda_closure_17::operator()()
 {
     return "";
 }
 
-snakehead::Int lambda_closure_18::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_18::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 73, snakehead::Int);
+    SNK_DEF("<lambda>", 73, Int);
 
     // L73: int).of("12"), Box(float).of("1e3"), maybe("4", int))
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(73);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
 
-double lambda_closure_19::operator()(snakehead::str snk_h_shorter_arg0)
+double lambda_closure_19::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 73, double);
 
     // L73: float).of("1e3"), maybe("4", int))
-    double tmp_1 = snakehead::parse_float(snk_h_shorter_arg0);  SNK_CHECK(73);
+    double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
 
-snakehead::Int lambda_closure_20::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_20::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 73, snakehead::Int);
+    SNK_DEF("<lambda>", 73, Int);
 
     // L73: int))
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(73);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
 
-snakehead::Int lambda_closure_21::operator()()
+Int lambda_closure_21::operator()()
 {
     return 0;
 }
 
-snakehead::Int lambda_closure_22::operator()(snakehead::str snk_h_shorter_arg0)
+Int lambda_closure_22::operator()(str shorter_arg0)
 {
-    SNK_DEF("<lambda>", 78, snakehead::Int);
+    SNK_DEF("<lambda>", 78, Int);
 
     // L78: int, "1 x")
-    snakehead::Int tmp_1 = snakehead::parse_int(snk_h_shorter_arg0);  SNK_CHECK(78);
+    Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(78);
     return tmp_1;
 }
 
@@ -213,46 +214,36 @@ snakehead::Int lambda_closure_22::operator()(snakehead::str snk_h_shorter_arg0)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Box<double>>) box_obj_1, (snakehead::list<snakehead::Int>) read_all_1,
-            (snakehead::list<double>) read_all_2, (snakehead::list<snakehead::str>) read_all_3,
-            (snakehead::list<bool>) read_all_4, (snakehead::list<Name*>) read_all_5,
-            (snakehead::Int) best_1, (snakehead::str) best_2,
-            (snakehead::list<snakehead::Int>) convert_1, (snakehead::list<double>) convert_2,
-            (snakehead::list<bool>) convert_3, (snakehead::list<snakehead::str>) convert_4,
-            (snakehead::Int) first_1, (snakehead::str) first_3, (snakehead::Int) make_1,
-            (snakehead::str) make_3, (snakehead::Int) of_1,
-            (snakehead::Optional<snakehead::Int>) maybe_1,
-            (snakehead::fn<snakehead::Int()>) default_factory,
-            (::snk::collections::defaultdict<snakehead::str, snakehead::Int>*) defaultdict_1,
-            (snakehead::str) tmp_1);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
+            (list<Int>) read_all_1, (list<double>) read_all_2, (list<str>) read_all_3,
+            (list<bool>) read_all_4, (list<Name*>) read_all_5, (Int) best_1, (str) best_2,
+            (list<Int>) convert_1, (list<double>) convert_2, (list<bool>) convert_3,
+            (list<str>) convert_4, (Int) first_1, (str) first_3, (Int) make_1, (str) make_3,
+            (Int) of_1, (Optional<Int>) maybe_1, (fn<Int()>) default_factory,
+            (::snk::collections::defaultdict<str, Int>*) defaultdict_1, (str) tmp_1);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
     // L47: print(
     //          read_all(int, "1 2 3"),
     //          read_all(float, "1 2.5"),
     //          read_all(str, "a b"),
     //          read_all(bool, "x"),
     //      )
-    snakehead::list<snakehead::Int> read_all_1 =
-            ::snk::type_as_function::read_all<snakehead::Int>(lambda_closure_0{}, "1 2 3");
+    list<Int> read_all_1 = type_as_function::read_all<Int>(lambda_closure_0{}, "1 2 3");
             SNK_KEEP(read_all_1); SNK_CHECK_GC(48);
-    snakehead::list<double> read_all_2 =
-            ::snk::type_as_function::read_all<double>(lambda_closure_1{}, "1 2.5");
+    list<double> read_all_2 = type_as_function::read_all<double>(lambda_closure_1{}, "1 2.5");
             SNK_KEEP(read_all_2); SNK_CHECK(49);
-    snakehead::list<snakehead::str> read_all_3 =
-            ::snk::type_as_function::read_all<snakehead::str>(lambda_closure_2{}, "a b");
+    list<str> read_all_3 = type_as_function::read_all<str>(lambda_closure_2{}, "a b");
             SNK_KEEP(read_all_3); SNK_CHECK(50);
-    snakehead::list<bool> read_all_4 =
-            ::snk::type_as_function::read_all<bool>(lambda_closure_3{}, "x");
+    list<bool> read_all_4 = type_as_function::read_all<bool>(lambda_closure_3{}, "x");
             SNK_KEEP(read_all_4); SNK_CHECK(51);
 
-    snakehead::print(
-            snakehead::line_arg(read_all_1),
-            snakehead::line_arg(read_all_2),
-            snakehead::line_arg(read_all_3),
-            snakehead::line_arg(read_all_4));
+    py::print(
+            py::line_arg(read_all_1),
+            py::line_arg(read_all_2),
+            py::line_arg(read_all_3),
+            py::line_arg(read_all_4));
             SNK_DROP(read_all_1, read_all_2, read_all_3, read_all_4); SNK_CHECK_GC(51);
     // L53: print(
     //          read_all(Name, "ann bob"),
@@ -260,51 +251,45 @@ void snk_h_top()
     //          best("3 20 1", str),
     //          best("3 20.5", float),
     //      )
-    snakehead::list<Name*> read_all_5 =
-            ::snk::type_as_function::read_all<Name*>(lambda_closure_4{}, "ann bob");
+    list<Name*> read_all_5 = type_as_function::read_all<Name*>(lambda_closure_4{}, "ann bob");
             SNK_KEEP(read_all_5); SNK_CHECK(54);
-    snakehead::Int best_1 = ::snk::type_as_function::best<snakehead::Int>("3 20 1",
-            lambda_closure_5{});  SNK_KEEP(best_1); SNK_CHECK(55);
-    snakehead::str best_2 = ::snk::type_as_function::best<snakehead::str>("3 20 1",
-            lambda_closure_6{});  SNK_KEEP(best_2); SNK_CHECK(56);
-    double best_3 = ::snk::type_as_function::best<double>("3 20.5", lambda_closure_7{});
-            SNK_CHECK(57);
-    snakehead::print(
-            snakehead::line_arg(read_all_5),
-            snakehead::line_arg(best_1),
-            snakehead::line_arg(best_2),
-            snakehead::line_arg(best_3));  SNK_DROP(best_2, read_all_5); SNK_CHECK_GC(57);
+    Int best_1 = type_as_function::best<Int>("3 20 1", lambda_closure_5{});
+            SNK_KEEP(best_1); SNK_CHECK(55);
+    str best_2 = type_as_function::best<str>("3 20 1", lambda_closure_6{});
+            SNK_KEEP(best_2); SNK_CHECK(56);
+    double best_3 = type_as_function::best<double>("3 20.5", lambda_closure_7{});  SNK_CHECK(57);
+    py::print(
+            py::line_arg(read_all_5),
+            py::line_arg(best_1),
+            py::line_arg(best_2),
+            py::line_arg(best_3));  SNK_DROP(best_2, read_all_5); SNK_CHECK_GC(57);
     // L59: print(
     //          convert([1.5, -2.5], int),
     //          convert(["1", "2"], float),
     //          convert([1, 0], bool),
     //          convert([1, 2], str),
     //      )
-    snakehead::list<double> xs = snakehead::list<double>{1.5, -2.5};
-    snakehead::fn<snakehead::Int(double)> f = lambda_closure_8{};
-    snakehead::list<snakehead::Int> convert_1 =
-            ::snk::type_as_function::convert<double, snakehead::Int>(xs, f);
+    list<double> xs = list<double>{1.5, -2.5};
+    fn<Int(double)> f = lambda_closure_8{};
+    list<Int> convert_1 = type_as_function::convert<double, Int>(xs, f);
             SNK_KEEP(convert_1); SNK_CHECK(60);
-    snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"1", "2"};
-    snakehead::fn<double(snakehead::str)> f_1 = lambda_closure_9{};
-    snakehead::list<double> convert_2 =
-            ::snk::type_as_function::convert<snakehead::str, double>(xs_1, f_1);
+    list<str> xs_1 = list<str>{"1", "2"};
+    fn<double(str)> f_1 = lambda_closure_9{};
+    list<double> convert_2 = type_as_function::convert<str, double>(xs_1, f_1);
             SNK_KEEP(convert_2); SNK_CHECK(61);
-    snakehead::list<snakehead::Int> xs_2 = snakehead::list<snakehead::Int>{1, 0};
-    snakehead::fn<bool(snakehead::Int)> f_2 = lambda_closure_10{};
-    snakehead::list<bool> convert_3 =
-            ::snk::type_as_function::convert<snakehead::Int, bool>(xs_2, f_2);
+    list<Int> xs_2 = list<Int>{1, 0};
+    fn<bool(Int)> f_2 = lambda_closure_10{};
+    list<bool> convert_3 = type_as_function::convert<Int, bool>(xs_2, f_2);
             SNK_KEEP(convert_3); SNK_CHECK(62);
-    snakehead::list<snakehead::Int> xs_3 = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::fn<snakehead::str(snakehead::Int)> f_3 = lambda_closure_11{};
-    snakehead::list<snakehead::str> convert_4 =
-            ::snk::type_as_function::convert<snakehead::Int, snakehead::str>(xs_3, f_3);
+    list<Int> xs_3 = list<Int>{1, 2};
+    fn<str(Int)> f_3 = lambda_closure_11{};
+    list<str> convert_4 = type_as_function::convert<Int, str>(xs_3, f_3);
             SNK_KEEP(convert_4); SNK_CHECK(63);
-    snakehead::print(
-            snakehead::line_arg(convert_1),
-            snakehead::line_arg(convert_2),
-            snakehead::line_arg(convert_3),
-            snakehead::line_arg(convert_4));
+    py::print(
+            py::line_arg(convert_1),
+            py::line_arg(convert_2),
+            py::line_arg(convert_3),
+            py::line_arg(convert_4));
             SNK_DROP(convert_1, convert_2, convert_3, convert_4); SNK_CHECK_GC(63);
     // L65: print(
     //          first(int, ["7"]),
@@ -314,62 +299,50 @@ void snk_h_top()
     //          make(float),
     //          make(str) == "",
     //      )
-    snakehead::fn<snakehead::Int(snakehead::str)> f_4 = lambda_closure_12{};
-    snakehead::Int first_1 = ::snk::type_as_function::first<snakehead::str, snakehead::Int>(f_4,
-            snakehead::list<snakehead::str>{"7"});  SNK_KEEP(first_1); SNK_CHECK(66);
-    snakehead::fn<double(snakehead::Int)> f_5 = lambda_closure_13{};
-    double first_2 = ::snk::type_as_function::first<snakehead::Int, double>(f_5,
-            snakehead::list<snakehead::Int>{3});  SNK_CHECK(67);
-    snakehead::fn<snakehead::str(double)> f_6 = lambda_closure_14{};
-    snakehead::str first_3 = ::snk::type_as_function::first<double, snakehead::str>(f_6,
-            snakehead::list<double>{2.0});  SNK_KEEP(first_3); SNK_CHECK(68);
-    snakehead::Int make_1 = ::snk::type_as_function::make<snakehead::Int>(lambda_closure_15{});
-            SNK_KEEP(make_1); SNK_CHECK(69);
-    double make_2 = ::snk::type_as_function::make<double>(lambda_closure_16{});  SNK_CHECK(70);
-    snakehead::str make_3 = ::snk::type_as_function::make<snakehead::str>(lambda_closure_17{});
-            SNK_KEEP(make_3); SNK_CHECK(71);
-    snakehead::print(
-            snakehead::line_arg(first_1),
-            snakehead::line_arg(first_2),
-            snakehead::line_arg(first_3),
-            snakehead::line_arg(make_1),
-            snakehead::line_arg(make_2),
+    fn<Int(str)> f_4 = lambda_closure_12{};
+    Int first_1 = type_as_function::first<str, Int>(f_4, list<str>{"7"});
+            SNK_KEEP(first_1); SNK_CHECK(66);
+    fn<double(Int)> f_5 = lambda_closure_13{};
+    double first_2 = type_as_function::first<Int, double>(f_5, list<Int>{3});  SNK_CHECK(67);
+    fn<str(double)> f_6 = lambda_closure_14{};
+    str first_3 = type_as_function::first<double, str>(f_6, list<double>{2.0});
+            SNK_KEEP(first_3); SNK_CHECK(68);
+    Int make_1 = type_as_function::make<Int>(lambda_closure_15{});  SNK_KEEP(make_1); SNK_CHECK(69);
+    double make_2 = type_as_function::make<double>(lambda_closure_16{});  SNK_CHECK(70);
+    str make_3 = type_as_function::make<str>(lambda_closure_17{});  SNK_KEEP(make_3); SNK_CHECK(71);
+    py::print(
+            py::line_arg(first_1),
+            py::line_arg(first_2),
+            py::line_arg(first_3),
+            py::line_arg(make_1),
+            py::line_arg(make_2),
             make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(71);
     // L73: print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-    snakehead::Int of_1 = snakehead::init(box_obj.make(), lambda_closure_18{})->of("12");
+    Int of_1 = py::init(box_obj.make(), lambda_closure_18{})->of("12");
             SNK_KEEP(of_1); SNK_CHECK_GC(73);
-    double of_2 = snakehead::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");
-            SNK_CHECK_GC(73);
-    snakehead::Optional<snakehead::Int> maybe_1 =
-            ::snk::type_as_function::maybe<snakehead::Int>("4", lambda_closure_20{});
+    double of_2 = py::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");  SNK_CHECK_GC(73);
+    Optional<Int> maybe_1 = type_as_function::maybe<Int>("4", lambda_closure_20{});
             SNK_KEEP(maybe_1); SNK_CHECK(73);
-    snakehead::print(of_1, of_2, ::snk::type_as_function::union_text_(maybe_1));
+    py::print(of_1, of_2, type_as_function::union_text_(maybe_1));
             SNK_KEEP(of_1); SNK_DROP(maybe_1); SNK_CHECK_GC(73);
     // L74: counts = defaultdict(int, {"a": 1})
-    snakehead::fn<snakehead::Int()> default_factory = lambda_closure_21{};
-            SNK_KEEP(default_factory);
-    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* defaultdict_1 =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::defaultdict<snakehead::str, snakehead::Int>>(),
-            default_factory, nullptr,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, "<class 'int'>");
+    fn<Int()> default_factory = lambda_closure_21{};  SNK_KEEP(default_factory);
+    ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
+            py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(), default_factory,
+            nullptr, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}, "<class 'int'>");
             SNK_KEEP(defaultdict_1); SNK_DROP(default_factory); SNK_CHECK_GC(74);
-    ::snk::type_as_function::counts =
-            snakehead::stored_global<::snk::collections::defaultdict<snakehead::str,
-            snakehead::Int>*>(defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(74);
-    snakehead::Int snk_h_aug_item75_0 = ::snk::type_as_function::counts->snk_u_ZuZugetitem_Zu("b");
-            SNK_CHECK(75);
-    snk_h_aug_item75_0 += 2;
-    ::snk::type_as_function::counts->snk_u_ZuZusetitem_Zu("b", snk_h_aug_item75_0);  SNK_CHECK(75);
-    snakehead::print(::snk::type_as_function::counts->_as_dict().copy());  SNK_CHECK_GC(76);
+    type_as_function::counts = py::stored_global<::snk::collections::defaultdict<str, Int>*>(
+            defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(74);
+    Int aug_item75_0 = type_as_function::counts->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(75);
+    aug_item75_0 += 2;
+    type_as_function::counts->snk_u_ZuZusetitem_Zu("b", aug_item75_0);  SNK_CHECK(75);
+    py::print(type_as_function::counts->_as_dict().copy());  SNK_CHECK_GC(76);
     SNK_TRY {
-        ::snk::type_as_function::read_all<snakehead::Int>(lambda_closure_22{}, "1 x");
-                SNK_CHECK(78);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        type_as_function::read_all<Int>(lambda_closure_22{}, "1 x");  SNK_CHECK(78);
+    } SNK_EXCEPT(ValueError, e) {
         // L80: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 
@@ -377,19 +350,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -399,62 +372,62 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::type_as_function::snk_h_init();  SNK_CHECK(3);
+    type_as_function::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Name::trace_fields(snakehead::Tracer& t) const
+void Name::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
+    py::trace(t, this->text);
 }
 
 SNK_CLASS_TABLES(Name, "Name", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_11::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_12::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_13::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_13::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_15::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_16::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_16::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_17::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_17::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_18::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_19::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_20::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_21::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_21::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_22::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_22::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::type_as_function

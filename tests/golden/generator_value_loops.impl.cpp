@@ -19,22 +19,24 @@ import snakehead;
 
 namespace snk::generator_value_loops {
 
-count::count(snakehead::Int n) : n(n) {}
+constexpr const char* snk_file_ = "generator_value_loops.py";
+
+count::count(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool count::snk_h_step(snakehead::Int& out)
+bool count::snk_h_step(Int& out)
 {
     SNK_PART_OF("count", 24);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(0);
+        i_from_1 = Int(0);
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L26: yield i
             out = i;  SNK_KEEP(out);
@@ -49,33 +51,33 @@ bool count::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool count::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool count::next(snakehead::Int& out)
+bool count::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-doubled::doubled(snakehead::Iterator<snakehead::Int>* src) : src(src) {}
+doubled::doubled(Iterator<Int>* src) : src(src) {}
 
 // L30: for: the body, to its next yield (false when it ends)
-bool doubled::body_1(snakehead::Int& out)
+bool doubled::body_1(Int& out)
 {
     SNK_PART_OF("doubled", 29);
 
@@ -91,8 +93,8 @@ bool doubled::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 31);
+            if (py::raised()) {
+                py::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
@@ -100,8 +102,8 @@ bool doubled::body_1(snakehead::Int& out)
                 break;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 30);
+        if (py::raised()) {
+            py::tb_here(&fn_, 30);
             tstate_1 = 0;
             return false;
         }
@@ -111,38 +113,38 @@ bool doubled::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool doubled::snk_h_step(snakehead::Int& out)
+bool doubled::snk_h_step(Int& out)
 {
     SNK_PART_OF("doubled", 29);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L30: for x in src:
         generator_1 = src;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 30);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 30);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L34: yield -1
         out = -1;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 34);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 34);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -150,26 +152,26 @@ bool doubled::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool doubled::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool doubled::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool doubled::next(snakehead::Int& out)
+bool doubled::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -180,10 +182,10 @@ void doubled::snk_h_release()
     hexc_1 = nullptr;
 }
 
-all_corners::all_corners(snakehead::list<Shape*> shapes) : shapes(shapes) {}
+all_corners::all_corners(list<Shape*> shapes) : shapes(shapes) {}
 
 // L39: for: the body, to its next yield (false when it ends)
-bool all_corners::body_1(snakehead::Int& out)
+bool all_corners::body_1(Int& out)
 {
     SNK_PART_OF("all_corners", 37);
 
@@ -199,8 +201,8 @@ bool all_corners::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 40);
+            if (py::raised()) {
+                py::tb_here(&fn_, 40);
                 tstate_1 = 0;
                 return false;
             }
@@ -208,8 +210,8 @@ bool all_corners::body_1(snakehead::Int& out)
                 break;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 39);
+        if (py::raised()) {
+            py::tb_here(&fn_, 39);
             tstate_1 = 0;
             return false;
         }
@@ -219,15 +221,15 @@ bool all_corners::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool all_corners::snk_h_step(snakehead::Int& out)
+bool all_corners::snk_h_step(Int& out)
 {
     SNK_PART_OF("all_corners", 37);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         sh_seq_1 = shapes;
         sh_it_1 = sh_seq_1.begin();  SNK_GC();
@@ -238,11 +240,11 @@ bool all_corners::snk_h_step(snakehead::Int& out)
             corners_1 = sh->corners();  SNK_LEAVE_CHECK(39);
             generator_1 = corners_1;
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
-            snakehead::close_generator(generator_1);  SNK_LEAVE_CHECK(39);
+            py::close_generator(generator_1);  SNK_LEAVE_CHECK(39);
         }
                 SNK_GC();
     }
@@ -251,26 +253,26 @@ bool all_corners::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool all_corners::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool all_corners::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool all_corners::next(snakehead::Int& out)
+bool all_corners::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -284,7 +286,7 @@ void all_corners::snk_h_release()
 Shape_corners::Shape_corners(Shape* self) : self(self) {}
 
 // L9: try (finally): the body, to its next yield (false when it ends)
-bool Shape_corners::body_1(snakehead::Int& out)
+bool Shape_corners::body_1(Int& out)
 {
     SNK_PART_OF("Shape_corners", 8);
 
@@ -295,8 +297,8 @@ bool Shape_corners::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 10);
+        if (py::raised()) {
+            py::tb_here(&fn_, 10);
             tstate_1 = 0;
             return false;
         }
@@ -306,31 +308,31 @@ bool Shape_corners::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Shape_corners::snk_h_step(snakehead::Int& out)
+bool Shape_corners::snk_h_step(Int& out)
 {
     SNK_PART_OF("Shape_corners", 8);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L9: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("shape done");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("shape done");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -339,26 +341,26 @@ bool Shape_corners::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Shape_corners::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Shape_corners::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Shape_corners::next(snakehead::Int& out)
+bool Shape_corners::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -374,7 +376,7 @@ void Shape_corners::snk_h_release()
 Square_corners::Square_corners(Square* self) : self(self) {}
 
 // L17: try (finally): the body, to its next yield (false when it ends)
-bool Square_corners::body_1(snakehead::Int& out)
+bool Square_corners::body_1(Int& out)
 {
     SNK_PART_OF("Square_corners", 16);
 
@@ -386,8 +388,8 @@ bool Square_corners::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 19);
+            if (py::raised()) {
+                py::tb_here(&fn_, 19);
                 tstate_1 = 0;
                 return false;
             }
@@ -398,31 +400,31 @@ bool Square_corners::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Square_corners::snk_h_step(snakehead::Int& out)
+bool Square_corners::snk_h_step(Int& out)
 {
     SNK_PART_OF("Square_corners", 16);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L17: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("square done");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("square done");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -431,26 +433,26 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Square_corners::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Square_corners::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Square_corners::next(snakehead::Int& out)
+bool Square_corners::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -464,19 +466,19 @@ void Square_corners::snk_h_release()
 }
 
 // L8: def corners(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Shape::corners()
+Iterator<Int>* Shape::corners()
 {
-    SNK_DEF("corners", 8, snakehead::Iterator<snakehead::Int>*);
+    SNK_DEF("corners", 8, Iterator<Int>*);
 
-    return snakehead::make<::snk::generator_value_loops::Shape_corners>(this);
+    return py::make<generator_value_loops::Shape_corners>(this);
 }
 
 // L16: def corners(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Square::corners()
+Iterator<Int>* Square::corners()
 {
-    SNK_DEF("corners", 16, snakehead::Iterator<snakehead::Int>*);
+    SNK_DEF("corners", 16, Iterator<Int>*);
 
-    return snakehead::make<::snk::generator_value_loops::Square_corners>(this);
+    return py::make<generator_value_loops::Square_corners>(this);
 }
 
 // L45: def main() -> None:
@@ -484,157 +486,147 @@ void main()
 {
     SNK_DEF("main", 45, void);
 
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src =
-            snakehead::make<::snk::generator_value_loops::count>(4);
-    snakehead::Int v;
-    ::snk::generator_value_loops::doubled* doubled_1 =
-            snakehead::make<::snk::generator_value_loops::doubled>(src);
-            SNK_ROOTS(src, v, doubled_1, (snakehead::Int) tmp_1, (snakehead::list<Shape*>) shapes,
-                    (snakehead::Int) c, (::snk::generator_value_loops::all_corners*) all_corners_1,
-                    (::snk::generator_value_loops::all_corners*) all_corners_2);
+    Generator<Int, py::NoneType, py::NoneType>* src = py::make<generator_value_loops::count>(4);
+    Int v;
+    generator_value_loops::doubled* doubled_1 = py::make<generator_value_loops::doubled>(src);
+            SNK_ROOTS(src, v, doubled_1, (Int) tmp_1, (list<Shape*>) shapes, (Int) c,
+                    (generator_value_loops::all_corners*) all_corners_1,
+                    (generator_value_loops::all_corners*) all_corners_2);
     SNK_TRY {
         while (doubled_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(47);
-            snakehead::print("doubled", v);  SNK_KEEP(v); SNK_CHECK(48);
+            py::print("doubled", v);  SNK_KEEP(v); SNK_CHECK(48);
         }
                 SNK_KEEP(v); SNK_CHECK_GC(47);
     } SNK_FINALLY {
-        snakehead::close_generator(doubled_1);  SNK_KEEP(doubled_1); SNK_GC();
+        py::close_generator(doubled_1);  SNK_KEEP(doubled_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(doubled_1); SNK_PASS();
     // L49: print("left", next(src))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(src);
-            SNK_KEEP(tmp_1, src); SNK_DROP(src); SNK_CHECK_GC(49);
-    snakehead::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-    snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
-            SNK_KEEP(shapes);
-    snakehead::Int c;  SNK_KEEP(c);
-    ::snk::generator_value_loops::all_corners* all_corners_1 =
-            snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
-            SNK_KEEP(all_corners_1);
+    Int tmp_1 = py::next_or_stop(src);  SNK_KEEP(tmp_1, src); SNK_DROP(src); SNK_CHECK_GC(49);
+    py::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    list<Shape*> shapes{py::make<Shape>(), py::make<Square>()};  SNK_KEEP(shapes);
+    Int c;  SNK_KEEP(c);
+    generator_value_loops::all_corners* all_corners_1 =
+            py::make<generator_value_loops::all_corners>(shapes);  SNK_KEEP(all_corners_1);
     SNK_TRY {
         while (all_corners_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(51);
-            snakehead::print("all", c);  SNK_KEEP(c); SNK_CHECK(52);
+            py::print("all", c);  SNK_KEEP(c); SNK_CHECK(52);
         }
                 SNK_KEEP(c); SNK_CHECK(51);
     } SNK_FINALLY {
-        snakehead::close_generator(all_corners_1);  SNK_KEEP(all_corners_1); SNK_GC();
+        py::close_generator(all_corners_1);  SNK_KEEP(all_corners_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(all_corners_1); SNK_PASS();
-    ::snk::generator_value_loops::all_corners* all_corners_2 =
-            snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
+    generator_value_loops::all_corners* all_corners_2 =
+            py::make<generator_value_loops::all_corners>(shapes);
             SNK_KEEP(all_corners_2); SNK_DROP(shapes);
     SNK_TRY {
         while (all_corners_2->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(53);
-            snakehead::print("first", c);  SNK_KEEP(c); SNK_CHECK(54);
+            py::print("first", c);  SNK_KEEP(c); SNK_CHECK(54);
             break;
         }
                 SNK_KEEP(c); SNK_CHECK(53);
     } SNK_FINALLY {
-        snakehead::close_generator(all_corners_2);  SNK_KEEP(all_corners_2); SNK_GC();
+        py::close_generator(all_corners_2);  SNK_KEEP(all_corners_2); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(all_corners_2); SNK_PASS();
-    snakehead::print("end");  SNK_GC();
+    py::print("end");  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer&) const {}
+void Shape::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
-        &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape>};
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
         &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
-void count::trace_fields(snakehead::Tracer& t) const
+void count::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
 }
 
 SNK_GENERATOR_TABLES(count, "count");
 
-void doubled::trace_fields(snakehead::Tracer& t) const
+void doubled::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->src);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->src);
+    py::trace(t, this->x);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType doubled::gc_type{sizeof(doubled), &snakehead::trace_object<doubled>,
-        nullptr, true, 0, &doubled::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<doubled>};
-const snakehead::Descriptor doubled::descriptor{"doubled", nullptr, &doubled::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<doubled>};
+const py::GcType doubled::gc_type{sizeof(doubled), &py::trace_object<doubled>, nullptr, true, 0,
+        &doubled::descriptor, nullptr, false, nullptr, &py::keep_suspended<doubled>};
+const py::Descriptor doubled::descriptor{"doubled", nullptr, &doubled::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<doubled>};
 
-void all_corners::trace_fields(snakehead::Tracer& t) const
+void all_corners::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->shapes);
-    snakehead::trace(t, this->sh);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->sh_seq_1);
-    snakehead::trace(t, this->sh_it_1);
-    snakehead::trace(t, this->corners_1);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->shapes);
+    py::trace(t, this->sh);
+    py::trace(t, this->c);
+    py::trace(t, this->sh_seq_1);
+    py::trace(t, this->sh_it_1);
+    py::trace(t, this->corners_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType all_corners::gc_type{sizeof(all_corners),
-        &snakehead::trace_object<all_corners>, nullptr, true, 0, &all_corners::descriptor, nullptr,
-        false, nullptr, &snakehead::keep_suspended<all_corners>};
-const snakehead::Descriptor all_corners::descriptor{"all_corners", nullptr, &all_corners::gc_type,
-        nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<all_corners>};
+const py::GcType all_corners::gc_type{sizeof(all_corners), &py::trace_object<all_corners>, nullptr,
+        true, 0, &all_corners::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<all_corners>};
+const py::Descriptor all_corners::descriptor{"all_corners", nullptr, &all_corners::gc_type, nullptr,
+        0, py::Kind::Class, 0, py::object_offset_of<all_corners>};
 
-void Shape_corners::trace_fields(snakehead::Tracer& t) const
+void Shape_corners::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType Shape_corners::gc_type{sizeof(Shape_corners),
-        &snakehead::trace_object<Shape_corners>, nullptr, true, 0, &Shape_corners::descriptor,
-        nullptr, false, nullptr, &snakehead::keep_suspended<Shape_corners>};
-const snakehead::Descriptor Shape_corners::descriptor{"Shape_corners", nullptr,
-        &Shape_corners::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape_corners>};
+const py::GcType Shape_corners::gc_type{sizeof(Shape_corners), &py::trace_object<Shape_corners>,
+        nullptr, true, 0, &Shape_corners::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<Shape_corners>};
+const py::Descriptor Shape_corners::descriptor{"Shape_corners", nullptr, &Shape_corners::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Shape_corners>};
 
-void Square_corners::trace_fields(snakehead::Tracer& t) const
+void Square_corners::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->i);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType Square_corners::gc_type{sizeof(Square_corners),
-        &snakehead::trace_object<Square_corners>, nullptr, true, 0, &Square_corners::descriptor,
-        nullptr, false, nullptr, &snakehead::keep_suspended<Square_corners>};
-const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr,
-        &Square_corners::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square_corners>};
+const py::GcType Square_corners::gc_type{sizeof(Square_corners), &py::trace_object<Square_corners>,
+        nullptr, true, 0, &Square_corners::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<Square_corners>};
+const py::Descriptor Square_corners::descriptor{"Square_corners", nullptr, &Square_corners::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Square_corners>};
 
 }  // namespace snk::generator_value_loops

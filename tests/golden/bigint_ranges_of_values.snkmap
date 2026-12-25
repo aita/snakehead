@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file bigint_ranges_of_values.cppm bigint_ranges_of_values.py
 file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
-20 3 def show(what: int) -> None:
-24 4 big = 2**70
-32 5 try:
-33 6 if what == 0:
-35 7 print(bytes([1, big]))
-38 8 elif what == 1:
-40 9 print(bytearray([-big]))
-45 10 elif what == 2:
-46 11 b = bytearray(b"ab")
-47 12 b[0] = big
-48 13 elif what == 3:
-50 14 print(int("12", big))
+24 3 def show(what: int) -> None:
+28 4 big = 2**70
+34 5 try:
+35 6 if what == 0:
+37 7 print(bytes([1, big]))
+39 8 elif what == 1:
+41 9 print(bytearray([-big]))
+46 10 elif what == 2:
+47 11 b = bytearray(b"ab")
+48 12 b[0] = big
+49 13 elif what == 3:
+51 14 print(int("12", big))
 53 15 elif what == 4:
 55 16 print(int("12", -big))
-58 17 elif what == 5:
-60 18 print(big in b"ab")
-64 20 b = bytearray()
-65 21 b.append(big)
-l 33 68
-70 23 print(what, e)
-l 69 72
-f 21 73 3 show
-76 26 for i in range(7):
-88 27 show(i)
-f 77 92 1 <module>
-96 26 for i in range(7):
+57 17 elif what == 5:
+59 18 print(big in b"ab")
+63 20 b = bytearray()
+64 21 b.append(big)
+l 35 67
+69 23 print(what, e)
+l 68 71
+f 25 72 3 show
+75 26 for i in range(7):
+87 27 show(i)
+f 76 91 1 <module>
+95 26 for i in range(7):

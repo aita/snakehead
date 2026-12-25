@@ -20,59 +20,56 @@ import snakehead;
 namespace snk::generic_constrained_methods {
 
 // L28: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L36: def main() -> None:
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((snakehead::stack<Calc>) calc_obj, (snakehead::stack<Counter>) counter_obj, (Calc*) c,
-            (snakehead::str) label_1, (snakehead::Int) total_1, (Counter*) k);
+    SNK_ROOTS((py::stack<Calc>) calc_obj, (py::stack<Counter>) counter_obj, (Calc*) c,
+            (str) label_1, (Int) total_1, (Counter*) k);
 
-    snakehead::stack<Calc> calc_obj;  SNK_KEEP(calc_obj);
-    snakehead::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<Calc> calc_obj;  SNK_KEEP(calc_obj);
+    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     Calc* c = calc_obj.make();  SNK_KEEP(c); SNK_GC();
-    snakehead::print(c->twice<snakehead::Int>(21), c->twice<double>(1.25));  SNK_CHECK_GC(38);
+    py::print(c->twice<Int>(21), c->twice<double>(1.25));  SNK_CHECK_GC(38);
     // L39: print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
-    double scale_1 = c->scale<snakehead::Int, snakehead::Int>(2, 3);  SNK_CHECK(39);
-    double scale_2 = c->scale<double, snakehead::Int>(2.5, 2);  SNK_CHECK(39);
-    double scale_3 = c->scale<snakehead::Int, double>(1, 0.5);  SNK_CHECK(39);
-    snakehead::print(scale_1, scale_2, scale_3);  SNK_GC();
+    double scale_1 = c->scale<Int, Int>(2, 3);  SNK_CHECK(39);
+    double scale_2 = c->scale<double, Int>(2.5, 2);  SNK_CHECK(39);
+    double scale_3 = c->scale<Int, double>(1, 0.5);  SNK_CHECK(39);
+    py::print(scale_1, scale_2, scale_3);  SNK_GC();
     // L40: print(c.label("hi"), c.label(3))
-    snakehead::str label_1 = c->label<snakehead::str>("hi");  SNK_KEEP(label_1); SNK_CHECK(40);
-    snakehead::str label_2 = c->label<snakehead::Int>(3);  SNK_CHECK(40);
-    snakehead::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(40);
+    str label_1 = c->label<str>("hi");  SNK_KEEP(label_1); SNK_CHECK(40);
+    str label_2 = c->label<Int>(3);  SNK_CHECK(40);
+    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(40);
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
-    snakehead::Int total_1 = c->total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
-            SNK_KEEP(total_1); SNK_CHECK(41);
-    double total_2 = c->total<double>(snakehead::list<double>{0.5, 0.25});  SNK_CHECK(41);
-    snakehead::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(41);
+    Int total_1 = c->total<Int>(list<Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK(41);
+    double total_2 = c->total<double>(list<double>{0.5, 0.25});  SNK_CHECK(41);
+    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(41);
     // L42: print(c.last_of([1.5, 2.5]))
-    double last_of_1 = c->last_of<double>(snakehead::list<double>{1.5, 2.5});
-            SNK_DROP(c); SNK_CHECK(42);
-    snakehead::print(last_of_1);  SNK_GC();
-    Counter* k = snakehead::init(counter_obj.make(), 0);  SNK_KEEP(k); SNK_GC();
+    double last_of_1 = c->last_of<double>(list<double>{1.5, 2.5});  SNK_DROP(c); SNK_CHECK(42);
+    py::print(last_of_1);  SNK_GC();
+    Counter* k = py::init(counter_obj.make(), 0);  SNK_KEEP(k); SNK_GC();
     // L44: print(k.add(3), k.add(2.5), k.n)
-    snakehead::Int add_1 = k->add<snakehead::Int>(3);
+    Int add_1 = k->add<Int>(3);
     double add_2 = k->add<double>(2.5);
-    snakehead::print(add_1, add_2, k->n);  SNK_DROP(k); SNK_CHECK_GC(44);
+    py::print(add_1, add_2, k->n);  SNK_DROP(k); SNK_CHECK_GC(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Calc::trace_fields(snakehead::Tracer&) const {}
+void Calc::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Calc::gc_type{sizeof(Calc), nullptr, nullptr, false, 0, &Calc::descriptor};
-const snakehead::Descriptor Calc::descriptor{"Calc", nullptr, &Calc::gc_type, "__main__",
-        snakehead::type_id("__main__", "Calc"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Calc>};
+const py::GcType Calc::gc_type{sizeof(Calc), nullptr, nullptr, false, 0, &Calc::descriptor};
+const py::Descriptor Calc::descriptor{"Calc", nullptr, &Calc::gc_type, "__main__",
+        py::type_id("__main__", "Calc"), py::Kind::Class, 0, py::object_offset_of<Calc>};
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");

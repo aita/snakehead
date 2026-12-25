@@ -19,38 +19,41 @@ export module threads_whole_reads;
 import snakehead;
 import threading;
 
+namespace snk::threads_whole_reads {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::set, py::str, py::tuple_of;
+
+}  // namespace snk::threads_whole_reads
+
 export namespace snk::threads_whole_reads {
 
-inline constexpr const char* snk_file_ = "threads_whole_reads.py";
-
-inline snakehead::list<snakehead::Int> ONES = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::bytes> BYTES =
-        snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> KEYS = snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::Int> TABLE =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
+inline list<Int> ONES = list<Int>::of_object(nullptr);
+inline list<str> WORDS = list<str>::of_object(nullptr);
+inline list<bytes> BYTES = list<bytes>::of_object(nullptr);
+inline set<Int> KEYS = set<Int>::of_object(nullptr);
+inline dict<Int, Int> TABLE = dict<Int, Int>::of_object(nullptr);
 
 // L13: def change(done: Event) -> None:
 void change(::snk::threading::Event* done);
 
 // L31: def count(*items: int) -> int:
-SNK_SMALL snakehead::Int count(snakehead::tuple_of<snakehead::Int> items);
+SNK_SMALL Int count(tuple_of<Int> items);
 
 // L35: def look(done: Event, torn: list[str]) -> None:
-void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn);
+void look(::snk::threading::Event* done, list<str> torn);
 
 // L76: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ONES);
-    snakehead::trace(snk_h_tracer, WORDS);
-    snakehead::trace(snk_h_tracer, BYTES);
-    snakehead::trace(snk_h_tracer, KEYS);
-    snakehead::trace(snk_h_tracer, TABLE);
+    py::trace(tracer, ONES);
+    py::trace(tracer, WORDS);
+    py::trace(tracer, BYTES);
+    py::trace(tracer, KEYS);
+    py::trace(tracer, TABLE);
 }
 
 // threads_whole_reads.py's top, which the initialisation runs.

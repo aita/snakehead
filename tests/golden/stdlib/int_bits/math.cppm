@@ -37,6 +37,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -48,7 +55,7 @@ namespace snk::math {
 
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL Int _bit_length(Int n);
 
 }  // namespace snk::math
 
@@ -56,7 +63,7 @@ export namespace snk::math {
 
 // L717: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
-snakehead::Int isqrt(snakehead::Int n);
+Int isqrt(Int n);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

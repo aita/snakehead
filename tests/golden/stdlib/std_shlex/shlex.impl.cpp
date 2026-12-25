@@ -34,64 +34,65 @@ import snakehead;
 
 namespace snk::shlex {
 
+using py::Iterator, py::NotImplementedError, py::RuntimeError, py::StopIteration, py::ValueError,
+        py::bytes, py::none;
+using py::operator*;
+
 // L30: def __init__(self, text):
-SNK_SMALL void Text_::init_(snakehead::Any text)
+SNK_SMALL void Text_::init_(Any text)
 {
-    this->text = snakehead::stored<snakehead::Any>(this, text);
-    pos = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(0)));
+    this->text = py::stored<Any>(this, text);
+    this->pos = py::stored<Any>(this, py::box(Int(0)));
 }
 
 // L34: def read(self, size):
-snakehead::Any Text_::read(snakehead::Any size)
+Any Text_::read(Any size)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any chars = snakehead::dyn::unbound();  SNK_CHECK(35);
+    Any chars = py::dyn::unbound();  SNK_CHECK(35);
     // L35: chars = self.text[self.pos:self.pos + size]
-    snakehead::Any snk_u = text;
-    snakehead::Any snk_u_1 = pos;
-            SNK_ROOTS_IN(snakehead::ctx(), this, size, chars, snk_u, snk_u_1,
-                    (snakehead::Any) tmp_1, (snakehead::Any) snk_h_aug_item36_8,
-                    (snakehead::Int) tmp_2);
-    snakehead::Any tmp_1 = snakehead::dyn::add(pos, size);  SNK_KEEP(tmp_1); SNK_CHECK(35);
-    chars = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {snk_u, snk_u_1, tmp_1, snakehead::Any()});
+    Any snk_u = this->text;
+    Any snk_u_1 = this->pos;
+            SNK_ROOTS_IN(py::ctx(), this, size, chars, snk_u, snk_u_1, (Any) tmp_1,
+                    (Any) aug_item36_8, (Int) tmp_2);
+    Any tmp_1 = py::dyn::add(this->pos, size);  SNK_KEEP(tmp_1); SNK_CHECK(35);
+    chars = py::dyn::run(py::dyn::Op(44), "", {snk_u, snk_u_1, tmp_1, Any()});
             SNK_KEEP(chars); SNK_DROP(size, snk_u, snk_u_1, tmp_1); SNK_CHECK(35);
-    snakehead::Any snk_h_aug_item36_8 = pos;  SNK_KEEP(snk_h_aug_item36_8);
+    Any aug_item36_8 = this->pos;  SNK_KEEP(aug_item36_8);
     // L36: self.pos += len(chars)
-    snakehead::Int tmp_2 = snakehead::dyn::len(chars);  SNK_KEEP(tmp_2); SNK_CHECK(36);
-    snk_h_aug_item36_8 = snakehead::dyn::iadd(snk_h_aug_item36_8, snakehead::box(tmp_2));
-            SNK_KEEP(snk_h_aug_item36_8, tmp_2); SNK_CHECK(36);
-    pos = snakehead::stored<snakehead::Any>(this, snk_h_aug_item36_8);
+    Int tmp_2 = py::dyn::len(chars);  SNK_KEEP(tmp_2); SNK_CHECK(36);
+    aug_item36_8 = py::dyn::iadd(aug_item36_8, py::box(tmp_2));
+            SNK_KEEP(aug_item36_8, tmp_2); SNK_CHECK(36);
+    this->pos = py::stored<Any>(this, aug_item36_8);
     return chars;
 }
 
 // L39: def readline(self):
-snakehead::Any Text_::readline()
+Any Text_::readline()
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    static constinit const snakehead::dyn::Site site_find_1{"find"};
-    snakehead::Any end = snakehead::dyn::unbound();  SNK_CHECK(40);
-    snakehead::Any line = snakehead::dyn::unbound();  SNK_CHECK(40);
-            SNK_ROOTS_IN(snakehead::ctx(), this, end, line, (snakehead::Any) value_1);
-    end = snakehead::dyn::callmethod(site_find_1, text,
-            {snakehead::box(snakehead::str("\n")), pos});  SNK_KEEP(end); SNK_CHECK(40);
+    static constinit const py::dyn::Site site_find_1{"find"};
+    Any end = py::dyn::unbound();  SNK_CHECK(40);
+    Any line = py::dyn::unbound();  SNK_CHECK(40);
+            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) value_1);
+    end = py::dyn::callmethod(site_find_1, this->text, {py::box(str("\n")), this->pos});
+            SNK_KEEP(end); SNK_CHECK(40);
     // L41: end = len(self.text) if end < 0 else end + 1
-    bool tmp_1 = snakehead::dyn::lt(end, snakehead::box(snakehead::Int(0)));  SNK_CHECK(41);
-    snakehead::Any value_1;  SNK_KEEP(value_1);
+    bool tmp_1 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(41);
+    Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        snakehead::Int tmp_2 = snakehead::dyn::len(text);  SNK_CHECK(41);
-        value_1 = snakehead::box(tmp_2);  SNK_KEEP(value_1);
+        Int tmp_2 = py::dyn::len(this->text);  SNK_CHECK(41);
+        value_1 = py::box(tmp_2);  SNK_KEEP(value_1);
     } else {
-        snakehead::Any tmp_3 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
-                SNK_CHECK(41);
+        Any tmp_3 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     end = value_1;  SNK_KEEP(end);
-    line = snakehead::dyn::run(snakehead::dyn::Op(44), "", {text, pos, end, snakehead::Any()});
+    line = py::dyn::run(py::dyn::Op(44), "", {this->text, this->pos, end, Any()});
             SNK_KEEP(line); SNK_CHECK(42);
-    pos = snakehead::stored<snakehead::Any>(this, end);
+    this->pos = py::stored<Any>(this, end);
     return line;
 }
 
@@ -99,14 +100,14 @@ snakehead::Any Text_::readline()
 SNK_SMALL void Text_::close() {}
 
 // L53: def read(self, size):
-void NoInput_::read(snakehead::Any size)
+void NoInput_::read(Any size)
 {
     SNK_LIB_FRAME(void);
 
     // L54: raise ValueError("a shlex needs a stream or a str to read: there is no standard input")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str(
-            "a shlex needs a stream or a str to read: there is no standard input"))), 54);
+    SNK_RAISE(py::exception_with<ValueError>(
+            py::box(str("a shlex needs a stream or a str to read: there is no standard input"))),
+            54);
 }
 
 // L56: def readline(self):
@@ -114,7 +115,7 @@ SNK_SMALL void NoInput_::readline()
 {
     SNK_LIB_FRAME(void);
 
-    read(snakehead::box(snakehead::Int(1)));  SNK_CHECK(57);
+    read(py::box(Int(1)));  SNK_CHECK(57);
 }
 
 // L59: def close(self):
@@ -126,81 +127,75 @@ namespace snk::shlex {
 
 // L66: def __init__(self, instream: Any = None, infile: Any = None, posix: bool = False,
 //         punctuation_chars: Any = False) -> None:
-void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
-        snakehead::Any punctuation_chars)
+void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_fromkeys_1{"fromkeys"};
-    static constinit const snakehead::dyn::Site site_maketrans_1{"maketrans"};
-    static constinit const snakehead::dyn::Site site_translate_1{"translate"};
-    snakehead::Any t = snakehead::dyn::unbound();  SNK_CHECK(68);
-            SNK_ROOTS_IN(snakehead::ctx(), this, instream, infile, punctuation_chars, t,
-                    (snakehead::Any) snk_u, (snakehead::Any) tmp_5, (snakehead::Any) tmp_6,
-                    (snakehead::Any) snk_u_1, (snakehead::Any) snk_u_2, (snakehead::Any) tmp_7);
-    if (snakehead::any_is_str(instream)) {  SNK_KEEP(instream);
-        instream = snakehead::box(snakehead::init(snakehead::make<Text_>(), instream));
-                SNK_KEEP(instream);
+    static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
+    static constinit const py::dyn::Site site_maketrans_1{"maketrans"};
+    static constinit const py::dyn::Site site_translate_1{"translate"};
+    Any t = py::dyn::unbound();  SNK_CHECK(68);
+            SNK_ROOTS_IN(py::ctx(), this, instream, infile, punctuation_chars, t, (Any) snk_u,
+                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_7);
+    if (py::any_is_str(instream)) {  SNK_KEEP(instream);
+        instream = py::box(py::init(py::make<Text_>(), instream));  SNK_KEEP(instream);
     } else {  SNK_KEEP(instream);
     }
     if (instream.is_none()) {
-        instream = snakehead::box(snakehead::make<NoInput_>());  SNK_KEEP(instream);
+        instream = py::box(py::make<NoInput_>());  SNK_KEEP(instream);
     }
-    this->instream = snakehead::stored<snakehead::Any>(this, instream);
-    this->infile = snakehead::stored<snakehead::Any>(this, infile);
-    this->posix = snakehead::stored<snakehead::Any>(this, snakehead::box(posix));
-    eof = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+    this->instream = py::stored<Any>(this, instream);
+    this->infile = py::stored<Any>(this, infile);
+    this->posix = py::stored<Any>(this, py::box(posix));
+    this->eof = py::stored<Any>(this, Any());
     if (posix) {
-        eof = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+        this->eof = py::stored<Any>(this, Any());
     } else {
-        eof = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("")));
+        this->eof = py::stored<Any>(this, py::box(str("")));
     }
-    commenters = snakehead::stored<snakehead::str>(this, "#");
-    wordchars = snakehead::stored<snakehead::str>(this,
+    this->commenters = py::stored<str>(this, "#");
+    this->wordchars = py::stored<str>(this,
             "abcdfeghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_");
     // L82: if self.posix:
     //          self.wordchars +=
     //         ('ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
     //                             'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ')
-    bool tmp_1 = snakehead::dyn::truth(this->posix);  SNK_CHECK(82);
+    bool tmp_1 = py::dyn::truth(this->posix);  SNK_CHECK(82);
     if (tmp_1) {
-        wordchars = snakehead::stored<snakehead::str>(this,
-                wordchars +
+        this->wordchars = py::stored<str>(this,
+                this->wordchars +
                 "ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ");
     }
-    whitespace = snakehead::stored<snakehead::str>(this, " \t\r\n");
-    whitespace_split = false;
-    quotes = snakehead::stored<snakehead::str>(this, "'\"");
-    escape = snakehead::stored<snakehead::str>(this, "\\");
-    escapedquotes = snakehead::stored<snakehead::str>(this, "\"");
-    state_ = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str(" ")));
-    pushback = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::list<snakehead::Any>()));
-    lineno = 1;
-    debug = 0;
-    token = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("")));
-    filestack = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::list<snakehead::Any>()));
-    source = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+    this->whitespace = py::stored<str>(this, " \t\r\n");
+    this->whitespace_split = false;
+    this->quotes = py::stored<str>(this, "'\"");
+    this->escape = py::stored<str>(this, "\\");
+    this->escapedquotes = py::stored<str>(this, "\"");
+    this->state_ = py::stored<Any>(this, py::box(str(" ")));
+    this->pushback = py::stored<Any>(this, py::box(list<Any>()));
+    this->lineno = 1;
+    this->debug = 0;
+    this->token = py::stored<Any>(this, py::box(str("")));
+    this->filestack = py::stored<Any>(this, py::box(list<Any>()));
+    this->source = py::stored<Any>(this, Any());
     // L97: if not punctuation_chars:
     //          punctuation_chars = ''
     //      elif punctuation_chars is True:
     //          punctuation_chars = '();<>|&'
-    bool tmp_2 = snakehead::dyn::truth(punctuation_chars);  SNK_CHECK(97);
+    bool tmp_2 = py::dyn::truth(punctuation_chars);  SNK_CHECK(97);
     if (!tmp_2) {
-        punctuation_chars = snakehead::box(snakehead::str(""));  SNK_KEEP(punctuation_chars);
+        punctuation_chars = py::box(str(""));  SNK_KEEP(punctuation_chars);
     } else {
         // L99: elif punctuation_chars is True:
         //          punctuation_chars = '();<>|&'
-        bool tmp_3 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                {punctuation_chars, snakehead::box(true)}));  SNK_CHECK(99);
+        bool tmp_3 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+                {punctuation_chars, py::box(true)}));  SNK_CHECK(99);
         if (tmp_3) {
-            punctuation_chars = snakehead::box(snakehead::str("();<>|&"));
-                    SNK_KEEP(punctuation_chars);
+            punctuation_chars = py::box(str("();<>|&"));  SNK_KEEP(punctuation_chars);
         }
     }
-    _punctuation_chars = snakehead::stored<snakehead::Any>(this, punctuation_chars);
+    this->_punctuation_chars = py::stored<Any>(this, punctuation_chars);
     // L102: if punctuation_chars:
     //           # _pushback_chars is a push back queue used by lookahead logic
     //           self._pushback_chars = []
@@ -209,88 +204,80 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
     //           #remove any punctuation chars from wordchars
     //           t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
     //           self.wordchars = self.wordchars.translate(t)
-    bool tmp_4 = snakehead::dyn::truth(punctuation_chars);  SNK_CHECK(102);
+    bool tmp_4 = py::dyn::truth(punctuation_chars);  SNK_CHECK(102);
     if (tmp_4) {
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                {snakehead::box(this), snakehead::box(snakehead::str("_pushback_chars")),
-                snakehead::box(snakehead::list<snakehead::Any>())});  SNK_CHECK(104);
-        wordchars = snakehead::stored<snakehead::str>(this, wordchars + "~-./*?=");
+        py::dyn::run(py::dyn::Op(49), "setattr",
+                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>())});
+                SNK_CHECK(104);
+        this->wordchars = py::stored<str>(this, this->wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
-        snakehead::Any snk_u = snakehead::box(wordchars);  SNK_KEEP(snk_u);
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("dict"))});  SNK_KEEP(tmp_5); SNK_CHECK(108);
-        snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_fromkeys_1, tmp_5,
-                {punctuation_chars});  SNK_KEEP(tmp_6); SNK_CHECK(108);
-        t = snakehead::dyn::callmethod(site_maketrans_1, snk_u, {tmp_6});
-                SNK_KEEP(t); SNK_CHECK(108);
+        Any snk_u = py::box(this->wordchars);  SNK_KEEP(snk_u);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+                SNK_KEEP(tmp_5); SNK_CHECK(108);
+        Any tmp_6 = py::dyn::callmethod(site_fromkeys_1, tmp_5, {punctuation_chars});
+                SNK_KEEP(tmp_6); SNK_CHECK(108);
+        t = py::dyn::callmethod(site_maketrans_1, snk_u, {tmp_6});  SNK_KEEP(t); SNK_CHECK(108);
         // L109: self.wordchars = self.wordchars.translate(t)
-        snakehead::Any snk_u_1 = snakehead::box(this);  SNK_KEEP(snk_u_1);
-        snakehead::Any snk_u_2 = snakehead::box(snakehead::str("wordchars"));  SNK_KEEP(snk_u_2);
-        snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_translate_1,
-                snakehead::box(wordchars), {t});  SNK_KEEP(tmp_7); SNK_CHECK(109);
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {snk_u_1, snk_u_2, tmp_7});
-                SNK_CHECK(109);
+        Any snk_u_1 = py::box(this);  SNK_KEEP(snk_u_1);
+        Any snk_u_2 = py::box(str("wordchars"));  SNK_KEEP(snk_u_2);
+        Any tmp_7 = py::dyn::callmethod(site_translate_1, py::box(this->wordchars), {t});
+                SNK_KEEP(tmp_7); SNK_CHECK(109);
+        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u_1, snk_u_2, tmp_7});  SNK_CHECK(109);
     }
 }
 
 // L112: def punctuation_chars(self):
-SNK_SMALL snakehead::Any shlex::punctuation_chars()
+SNK_SMALL Any shlex::punctuation_chars()
 {
-    return _punctuation_chars;
+    return this->_punctuation_chars;
 }
 
 // L115: def push_token(self, tok: str) -> None:
 // Push a token onto the stack popped by the get_token method
-SNK_SMALL void shlex::push_token(snakehead::str tok)
+SNK_SMALL void shlex::push_token(str tok)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_insert_1{"insert"};
-            SNK_ROOTS_IN(snakehead::ctx(), this, tok);
-    if (debug >= 1) {
-        snakehead::print("shlex: pushing token " + snakehead::repr(tok));
-                SNK_KEEP(tok); SNK_CHECK(118);
+    static constinit const py::dyn::Site site_insert_1{"insert"};
+            SNK_ROOTS_IN(py::ctx(), this, tok);
+    if (this->debug >= 1) {
+        py::print("shlex: pushing token " + py::repr(tok));  SNK_KEEP(tok); SNK_CHECK(118);
     }
-    snakehead::dyn::callmethod(site_insert_1, pushback,
-            {snakehead::box(snakehead::Int(0)), snakehead::box(tok)});
+    py::dyn::callmethod(site_insert_1, this->pushback, {py::box(Int(0)), py::box(tok)});
             SNK_KEEP(tok); SNK_CHECK(119);
 }
 
 // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
 // Push an input source onto the lexer's input source stack.
-void shlex::push_source(snakehead::Any newstream, snakehead::Optional<snakehead::str> newfile)
+void shlex::push_source(Any newstream, Optional<str> newfile)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_insert_1{"insert"};
-            SNK_ROOTS_IN(snakehead::ctx(), this, newstream, newfile);
-    if (snakehead::any_is_str(newstream)) {  SNK_KEEP(newstream);
-        newstream = snakehead::box(snakehead::init(snakehead::make<Text_>(), newstream));
-                SNK_KEEP(newstream);
+    static constinit const py::dyn::Site site_insert_1{"insert"};
+            SNK_ROOTS_IN(py::ctx(), this, newstream, newfile);
+    if (py::any_is_str(newstream)) {  SNK_KEEP(newstream);
+        newstream = py::box(py::init(py::make<Text_>(), newstream));  SNK_KEEP(newstream);
     } else {  SNK_KEEP(newstream);
     }
-    snakehead::dyn::callmethod(site_insert_1, filestack,
-            {snakehead::box(snakehead::Int(0)),
-            snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{infile,
-            instream, snakehead::box(lineno)})});  SNK_CHECK(125);
-    infile = snakehead::stored<snakehead::Any>(this,
-            std::visit([](const auto& v) { return snakehead::box(v); }, newfile));
-            SNK_KEEP(newfile);
-    instream = snakehead::stored<snakehead::Any>(this, newstream);  SNK_DROP(newstream);
-    lineno = 1;
-    if (debug != 0) {
-        if (newfile != snakehead::none) {
+    py::dyn::callmethod(site_insert_1, this->filestack,
+            {py::box(Int(0)),
+            py::box(std::tuple<Any, Any, Any>{this->infile, this->instream,
+            py::box(this->lineno)})});  SNK_CHECK(125);
+    this->infile = py::stored<Any>(this,
+            std::visit([](const auto& v) { return py::box(v); }, newfile));  SNK_KEEP(newfile);
+    this->instream = py::stored<Any>(this, newstream);  SNK_DROP(newstream);
+    this->lineno = 1;
+    if (this->debug != 0) {
+        if (newfile != none) {
             // L131: print('shlex: pushing to file %s' % (self.infile,))
-            snakehead::Any tmp_1 = snakehead::dyn::mod(
-                    snakehead::box(snakehead::str("shlex: pushing to file %s")),
-                    snakehead::box(std::tuple<snakehead::Any>{infile}));  SNK_CHECK(131);
-            snakehead::print(tmp_1);  SNK_CHECK(131);
+            Any tmp_1 = py::dyn::mod(py::box(str("shlex: pushing to file %s")),
+                    py::box(std::tuple<Any>{this->infile}));  SNK_CHECK(131);
+            py::print(tmp_1);  SNK_CHECK(131);
         } else {
             // L133: print('shlex: pushing to stream %s' % (self.instream,))
-            snakehead::Any tmp_2 = snakehead::dyn::mod(
-                    snakehead::box(snakehead::str("shlex: pushing to stream %s")),
-                    snakehead::box(std::tuple<snakehead::Any>{instream}));  SNK_CHECK(133);
-            snakehead::print(tmp_2);  SNK_CHECK(133);
+            Any tmp_2 = py::dyn::mod(py::box(str("shlex: pushing to stream %s")),
+                    py::box(std::tuple<Any>{this->instream}));  SNK_CHECK(133);
+            py::print(tmp_2);  SNK_CHECK(133);
         }
     }
 }
@@ -301,89 +288,78 @@ void shlex::pop_source()
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_close_1{"close"};
-    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Any) tmp_1,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) snk_held_1);
-    snakehead::dyn::callmethod(site_close_1, instream, {});  SNK_CHECK(137);
+    static constinit const py::dyn::Site site_close_1{"close"};
+    static constinit const py::dyn::Site site_pop_1{"pop"};
+            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (std::tuple<Any, Any, Any>) held);
+    py::dyn::callmethod(site_close_1, this->instream, {});  SNK_CHECK(137);
     // L138: (self.infile, self.instream, self.lineno) = self.filestack.pop(0)
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_pop_1, filestack,
-            {snakehead::box(snakehead::Int(0))});  SNK_KEEP(tmp_1); SNK_CHECK(138);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_1 =
-            [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{
-            snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)};
-            }(snakehead::dyn::unpacked(tmp_1, 3));  SNK_KEEP(snk_held_1); SNK_DROP(tmp_1);
-    auto& [snk_h_unpacked138_9_0, snk_h_unpacked138_22_1, snk_h_unpacked138_37_2] = snk_held_1;
-            SNK_CHECK(138);
-    infile = snakehead::stored<snakehead::Any>(this, snk_h_unpacked138_9_0);
-    instream = snakehead::stored<snakehead::Any>(this, snk_h_unpacked138_22_1);
+    Any tmp_1 = py::dyn::callmethod(site_pop_1, this->filestack, {py::box(Int(0))});
+            SNK_KEEP(tmp_1); SNK_CHECK(138);
+    std::tuple<Any, Any, Any> held =
+            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_1, 3));
+            SNK_KEEP(held); SNK_DROP(tmp_1);
+    auto& [unpacked138, unpacked138_2, unpacked138_3] = held;  SNK_CHECK(138);
+    this->infile = py::stored<Any>(this, unpacked138);
+    this->instream = py::stored<Any>(this, unpacked138_2);
     // L138: (self.infile, self.instream, self.lineno) = self.filestack.pop(0)
-    snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_unpacked138_37_2);  SNK_CHECK(138);
-    lineno = snakehead::stored<snakehead::Int>(this, tmp_2);
-    if (debug != 0) {
+    Int tmp_2 = py::dyn::to_int(unpacked138_3);  SNK_CHECK(138);
+    this->lineno = py::stored<Int>(this, tmp_2);
+    if (this->debug != 0) {
         // L140: print('shlex: popping to %s, line %d' \ (end of line)
         //             % (self.instream, self.lineno))
-        snakehead::Any tmp_3 = snakehead::dyn::mod(
-                snakehead::box(snakehead::str("shlex: popping to %s, line %d")),
-                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
-                instream, snakehead::box(lineno)}));  SNK_CHECK(141);
-        snakehead::print(tmp_3);  SNK_CHECK(141);
+        Any tmp_3 = py::dyn::mod(py::box(str("shlex: popping to %s, line %d")),
+                py::box(std::pair<Any, Any>{
+                this->instream, py::box(this->lineno)}));  SNK_CHECK(141);
+        py::print(tmp_3);  SNK_CHECK(141);
     }
-    state_ = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str(" ")));
+    this->state_ = py::stored<Any>(this, py::box(str(" ")));
 }
 
 // L144: def get_token(self) -> str | None:
-snakehead::Optional<snakehead::str> shlex::get_token()
+Optional<str> shlex::get_token()
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Optional<snakehead::str>);
+    SNK_LIB_DEF_RECURSIVE(Optional<str>);
 
-    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
-    snakehead::Any tok = snakehead::dyn::unbound();  SNK_CHECK(145);
-    snakehead::Any raw = snakehead::dyn::unbound();  SNK_CHECK(145);
-    snakehead::Any spec = snakehead::dyn::unbound();  SNK_CHECK(145);
-    snakehead::Any newfile = snakehead::dyn::unbound();  SNK_CHECK(145);
-    snakehead::Any newstream = snakehead::dyn::unbound();  SNK_CHECK(145);
-            SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (snakehead::str) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Optional<snakehead::str>) tmp_4,
-                    (snakehead::Optional<snakehead::str>) read_token_1,
-                    (snakehead::Optional<snakehead::str>) read_token_2,
-                    (std::pair<snakehead::Any, snakehead::Any>) values_1,
-                    (snakehead::Optional<snakehead::str>) get_token_1,
-                    (snakehead::Optional<snakehead::str>) get_token_2, (snakehead::str) tmp_14,
-                    (snakehead::Any) tmp_15, (snakehead::Optional<snakehead::str>) tmp_16);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
+    Any tok = py::dyn::unbound();  SNK_CHECK(145);
+    Any raw = py::dyn::unbound();  SNK_CHECK(145);
+    Any spec = py::dyn::unbound();  SNK_CHECK(145);
+    Any newfile = py::dyn::unbound();  SNK_CHECK(145);
+    Any newstream = py::dyn::unbound();  SNK_CHECK(145);
+            SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (str) tmp_2, (Any) tmp_3,
+                    (Optional<str>) tmp_4, (Optional<str>) read_token_1,
+                    (Optional<str>) read_token_2, (std::pair<Any, Any>) values_1,
+                    (Optional<str>) get_token_1, (Optional<str>) get_token_2, (str) tmp_14,
+                    (Any) tmp_15, (Optional<str>) tmp_16);
     // L146: if self.pushback:
     //           tok = self.pushback.pop(0)
     //           if self.debug >= 1:
     //               print("shlex: popping token " + repr(tok))
     //           return tok
-    bool tmp_1 = snakehead::dyn::truth(pushback);  SNK_CHECK_GC(146);
+    bool tmp_1 = py::dyn::truth(this->pushback);  SNK_CHECK_GC(146);
     if (tmp_1) {
-        tok = snakehead::dyn::callmethod(site_pop_1, pushback, {snakehead::box(snakehead::Int(0))});
+        tok = py::dyn::callmethod(site_pop_1, this->pushback, {py::box(Int(0))});
                 SNK_KEEP(tok); SNK_CHECK_GC(147);
-        if (debug >= 1) {
+        if (this->debug >= 1) {
             // L149: print("shlex: popping token " + repr(tok))
-            snakehead::str tmp_2 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(30), "", {tok}));
+            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tok}));
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
-            snakehead::print("shlex: popping token " + tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(149);
+            py::print("shlex: popping token " + tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(149);
         }
         // L150: return tok
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                {tok, snakehead::box(snakehead::str("str | None")),
-                snakehead::box(&snakehead::StrObject::descriptor),
-                snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
-        snakehead::Optional<snakehead::str> tmp_4 =
-                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_3, "str | None");
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
+                {tok, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+                py::box(&py::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
+        Optional<str> tmp_4 = py::dyn::to_union<Optional<str>>(tmp_3, "str | None");
                 SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
         return tmp_4;
     }
     // L152: raw = self.read_token()
-    snakehead::Optional<snakehead::str> read_token_1 = read_token();
-            SNK_KEEP(read_token_1); SNK_CHECK(152);
-    raw = std::visit([](const auto& v) { return snakehead::box(v); }, read_token_1);
+    Optional<str> read_token_1 = read_token();  SNK_KEEP(read_token_1); SNK_CHECK(152);
+    raw = std::visit([](const auto& v) { return py::box(v); }, read_token_1);
             SNK_KEEP(raw, read_token_1); SNK_GC();
-    if (!source.is_none()) {
+    if (!this->source.is_none()) {
         // L155: while raw == self.source:
         //           spec = self.sourcehook(self.read_token())
         //           if spec:
@@ -391,41 +367,34 @@ snakehead::Optional<snakehead::str> shlex::get_token()
         //               self.push_source(newstream, newfile)
         //           raw = self.get_token()
         while (true) {  SNK_GC();
-            bool tmp_5 = snakehead::dyn::eq(raw, source);  SNK_CHECK(155);
+            bool tmp_5 = py::dyn::eq(raw, this->source);  SNK_CHECK(155);
             if (!tmp_5)
                 break;  SNK_POLL(155);
             // L156: spec = self.sourcehook(self.read_token())
-            snakehead::Optional<snakehead::str> read_token_2 = read_token();
-                    SNK_KEEP(read_token_2); SNK_CHECK(156);
-            spec =
-                    sourcehook(std::visit([](const auto& v) { return snakehead::box(v); },
-                    read_token_2));  SNK_KEEP(spec, read_token_2); SNK_CHECK(156);
+            Optional<str> read_token_2 = read_token();  SNK_KEEP(read_token_2); SNK_CHECK(156);
+            spec = sourcehook(std::visit([](const auto& v) { return py::box(v); }, read_token_2));
+                    SNK_KEEP(spec, read_token_2); SNK_CHECK(156);
             // L157: if spec:
             //           (newfile, newstream) = spec
             //           self.push_source(newstream, newfile)
-            bool tmp_6 = snakehead::dyn::truth(spec);  SNK_CHECK(157);
+            bool tmp_6 = py::dyn::truth(spec);  SNK_CHECK(157);
             if (tmp_6) {
                 // L158: (newfile, newstream) = spec
-                std::pair<snakehead::Any, snakehead::Any> values_1 =
-                        snakehead::dyn::as_pair(snakehead::dyn::unpacked(spec, 2));
+                std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(spec, 2));
                         SNK_KEEP(values_1); SNK_CHECK(158);
                 newfile = values_1.first;  SNK_KEEP(newfile);
                 newstream = values_1.second;  SNK_KEEP(newstream);
                 // L159: self.push_source(newstream, newfile)
-                snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                        {newfile, snakehead::box(snakehead::str("str | None")),
-                        snakehead::box(&snakehead::StrObject::descriptor),
-                        snakehead::box(&snakehead::none_type)});
-                        SNK_DROP(values_1); SNK_CHECK(159);
-                snakehead::Optional<snakehead::str> tmp_8 =
-                        snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_7,
-                        "str | None");  SNK_CHECK(159);
+                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+                        {newfile, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+                        py::box(&py::none_type)});  SNK_DROP(values_1); SNK_CHECK(159);
+                Optional<str> tmp_8 = py::dyn::to_union<Optional<str>>(tmp_7, "str | None");
+                        SNK_CHECK(159);
                 push_source(newstream, tmp_8);  SNK_CHECK(159);
             }
             // L160: raw = self.get_token()
-            snakehead::Optional<snakehead::str> get_token_1 = get_token();
-                    SNK_KEEP(get_token_1); SNK_CHECK(160);
-            raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1);
+            Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(160);
+            raw = std::visit([](const auto& v) { return py::box(v); }, get_token_1);
                     SNK_KEEP(raw, get_token_1); SNK_DROP(get_token_1, read_token_2);
         }
     }
@@ -437,7 +406,7 @@ snakehead::Optional<snakehead::str> shlex::get_token()
     //               self.pop_source()
     //               raw = self.get_token()
     while (true) {  SNK_GC();
-        bool tmp_9 = snakehead::dyn::eq(raw, eof);  SNK_CHECK(162);
+        bool tmp_9 = py::dyn::eq(raw, this->eof);  SNK_CHECK(162);
         if (!tmp_9)
             break;  SNK_POLL(162);
         // L163: if not self.filestack:
@@ -445,128 +414,112 @@ snakehead::Optional<snakehead::str> shlex::get_token()
         //       else:
         //           self.pop_source()
         //           raw = self.get_token()
-        bool tmp_10 = snakehead::dyn::truth(filestack);  SNK_CHECK(163);
+        bool tmp_10 = py::dyn::truth(this->filestack);  SNK_CHECK(163);
         if (!tmp_10) {
             // L164: return self.eof
-            snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                    {eof, snakehead::box(snakehead::str("str | None")),
-                    snakehead::box(&snakehead::StrObject::descriptor),
-                    snakehead::box(&snakehead::none_type)});  SNK_CHECK(164);
-            snakehead::Optional<snakehead::str> tmp_12 =
-                    snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_11,
-                    "str | None");  SNK_CHECK(164);
+            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                    {this->eof, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+                    py::box(&py::none_type)});  SNK_CHECK(164);
+            Optional<str> tmp_12 = py::dyn::to_union<Optional<str>>(tmp_11, "str | None");
+                    SNK_CHECK(164);
             return tmp_12;
         } else {
             pop_source();  SNK_CHECK(166);
             // L167: raw = self.get_token()
-            snakehead::Optional<snakehead::str> get_token_2 = get_token();
-                    SNK_KEEP(get_token_2); SNK_CHECK(167);
-            raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_2);
+            Optional<str> get_token_2 = get_token();  SNK_KEEP(get_token_2); SNK_CHECK(167);
+            raw = std::visit([](const auto& v) { return py::box(v); }, get_token_2);
                     SNK_KEEP(raw, get_token_2); SNK_DROP(get_token_2);
         }
     }
-    if (debug >= 1) {
+    if (this->debug >= 1) {
         // L170: if raw != self.eof:
         //           print("shlex: token=" + repr(raw))
         //       else:
         //           print("shlex: token=EOF")
-        bool tmp_13 = snakehead::dyn::ne(raw, eof);  SNK_CHECK(170);
+        bool tmp_13 = py::dyn::ne(raw, this->eof);  SNK_CHECK(170);
         if (tmp_13) {
             // L171: print("shlex: token=" + repr(raw))
-            snakehead::str tmp_14 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(30), "", {raw}));
+            str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {raw}));
                     SNK_KEEP(tmp_14); SNK_CHECK_GC(171);
-            snakehead::print("shlex: token=" + tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(171);
+            py::print("shlex: token=" + tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(171);
         } else {
-            snakehead::print("shlex: token=EOF");  SNK_GC();
+            py::print("shlex: token=EOF");  SNK_GC();
         }
     }
     // L174: return raw
-    snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {raw, snakehead::box(snakehead::str("str | None")),
-            snakehead::box(&snakehead::StrObject::descriptor),
-            snakehead::box(&snakehead::none_type)});
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "union",
+            {raw, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+            py::box(&py::none_type)});
             SNK_KEEP(tmp_15); SNK_DROP(newfile, newstream, raw, read_token_1, spec, tok);
             SNK_CHECK_GC(174);
-    snakehead::Optional<snakehead::str> tmp_16 =
-            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_15, "str | None");
+    Optional<str> tmp_16 = py::dyn::to_union<Optional<str>>(tmp_15, "str | None");
             SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
     return tmp_16;
 }
 
 // L176: def read_token(self) -> str | None:
-snakehead::Optional<snakehead::str> shlex::read_token()
+Optional<str> shlex::read_token()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
+    SNK_LIB_FRAME(Optional<str>);
 
-    static constinit const snakehead::dyn::Site site_pushback_chars_1{"_pushback_chars"};
-    static constinit const snakehead::dyn::Site site_pushback_chars_2{"_pushback_chars"};
-    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
-    static constinit const snakehead::dyn::Site site_read_1{"read"};
-    static constinit const snakehead::dyn::Site site_readline_1{"readline"};
-    static constinit const snakehead::dyn::Site site_readline_2{"readline"};
-    static constinit const snakehead::dyn::Site site_pushback_chars_3{"_pushback_chars"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_pushback_chars_4{"_pushback_chars"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    static constinit const snakehead::dyn::Site site_insert_1{"insert"};
-    snakehead::Any quoted = snakehead::dyn::unbound();  SNK_CHECK(177);
-    snakehead::Any escapedstate = snakehead::dyn::unbound();  SNK_CHECK(177);
-    snakehead::Any nextchar = snakehead::dyn::unbound();  SNK_CHECK(177);
-    snakehead::Any result = snakehead::dyn::unbound();  SNK_CHECK(177);
-            SNK_ROOTS_IN(snakehead::ctx(), this, quoted, escapedstate, nextchar, result,
-                    (snakehead::str) tmp_9, (snakehead::str) tmp_13, (snakehead::str) tmp_16,
-                    (snakehead::str) tmp_18, (snakehead::str) tmp_23,
-                    (snakehead::Any) snk_h_aug_item237_24, (snakehead::Any) snk_h_aug_item247_20,
-                    (snakehead::str) tmp_30, (snakehead::str) tmp_32,
-                    (snakehead::Any) snk_h_aug_item258_20, (snakehead::Any) snk_h_aug_item259_16,
-                    (snakehead::str) tmp_38, (snakehead::str) tmp_42,
-                    (snakehead::Any) snk_h_aug_item284_24, (snakehead::str) tmp_49,
-                    (snakehead::str) tmp_55, (snakehead::Any) snk_h_aug_item298_20,
-                    (snakehead::str) tmp_67);
-    quoted = snakehead::box(false);  SNK_KEEP(quoted);
-    escapedstate = snakehead::box(snakehead::str(" "));  SNK_KEEP(escapedstate);
+    static constinit const py::dyn::Site site_pushback_chars_1{"_pushback_chars"};
+    static constinit const py::dyn::Site site_pushback_chars_2{"_pushback_chars"};
+    static constinit const py::dyn::Site site_pop_1{"pop"};
+    static constinit const py::dyn::Site site_read_1{"read"};
+    static constinit const py::dyn::Site site_readline_1{"readline"};
+    static constinit const py::dyn::Site site_readline_2{"readline"};
+    static constinit const py::dyn::Site site_pushback_chars_3{"_pushback_chars"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_pushback_chars_4{"_pushback_chars"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_insert_1{"insert"};
+    Any quoted = py::dyn::unbound();  SNK_CHECK(177);
+    Any escapedstate = py::dyn::unbound();  SNK_CHECK(177);
+    Any nextchar = py::dyn::unbound();  SNK_CHECK(177);
+    Any result = py::dyn::unbound();  SNK_CHECK(177);
+            SNK_ROOTS_IN(py::ctx(), this, quoted, escapedstate, nextchar, result, (str) tmp_9,
+                    (str) tmp_13, (str) tmp_16, (str) tmp_18, (str) tmp_23, (Any) aug_item237_24,
+                    (Any) aug_item247_20, (str) tmp_30, (str) tmp_32, (Any) aug_item258_20,
+                    (Any) aug_item259_16, (str) tmp_38, (str) tmp_42, (Any) aug_item284_24,
+                    (str) tmp_49, (str) tmp_55, (Any) aug_item298_20, (str) tmp_67);
+    quoted = py::box(false);  SNK_KEEP(quoted);
+    escapedstate = py::box(str(" "));  SNK_KEEP(escapedstate);
     while (true) {
         // L180: if self.punctuation_chars and self._pushback_chars:
         //           nextchar = self._pushback_chars.pop()
         //       else:
         //           nextchar = self.instream.read(1)
-        bool tmp_1 = snakehead::dyn::truth(punctuation_chars());  SNK_CHECK(180);
+        bool tmp_1 = py::dyn::truth(punctuation_chars());  SNK_CHECK(180);
         bool and_1 = tmp_1;
         if (and_1) {
-            snakehead::Any tmp_2 = snakehead::dyn::getattr(site_pushback_chars_1,
-                    snakehead::box(this));  SNK_CHECK(180);
-            bool tmp_3 = snakehead::dyn::truth(tmp_2);  SNK_CHECK(180);
+            Any tmp_2 = py::dyn::getattr(site_pushback_chars_1, py::box(this));  SNK_CHECK(180);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(180);
             and_1 = tmp_3;
         }
         if (and_1) {
             // L181: nextchar = self._pushback_chars.pop()
-            snakehead::Any tmp_4 = snakehead::dyn::getattr(site_pushback_chars_2,
-                    snakehead::box(this));  SNK_CHECK(181);
-            nextchar = snakehead::dyn::callmethod(site_pop_1, tmp_4, {});
+            Any tmp_4 = py::dyn::getattr(site_pushback_chars_2, py::box(this));  SNK_CHECK(181);
+            nextchar = py::dyn::callmethod(site_pop_1, tmp_4, {});
                     SNK_KEEP(nextchar); SNK_CHECK(181);
         } else {
-            nextchar = snakehead::dyn::callmethod(site_read_1, instream,
-                    {snakehead::box(snakehead::Int(1))});  SNK_KEEP(nextchar); SNK_CHECK(183);
+            nextchar = py::dyn::callmethod(site_read_1, this->instream, {py::box(Int(1))});
+                    SNK_KEEP(nextchar); SNK_CHECK(183);
         }
         // L184: if nextchar == '\n':
         //           self.lineno += 1
-        bool tmp_5 = snakehead::dyn::eq(nextchar, snakehead::box(snakehead::str("\n")));
-                SNK_CHECK(184);
+        bool tmp_5 = py::dyn::eq(nextchar, py::box(str("\n")));  SNK_CHECK(184);
         if (tmp_5) {
-            lineno += 1;
+            this->lineno += 1;
         }
-        if (debug >= 3) {
+        if (this->debug >= 3) {
             // L187: print("shlex: in state %r I see character: %r" % (self.state,
             //                                                         nextchar))
-            snakehead::Any tmp_6 = snakehead::dyn::mod(
-                    snakehead::box(snakehead::str("shlex: in state %r I see character: %r")),
-                    snakehead::box(std::pair<snakehead::Any, snakehead::Any>{state_, nextchar}));
-                    SNK_CHECK(187);
-            snakehead::print(tmp_6);  SNK_CHECK(187);
+            Any tmp_6 = py::dyn::mod(py::box(str("shlex: in state %r I see character: %r")),
+                    py::box(std::pair<Any, Any>{this->state_, nextchar}));  SNK_CHECK(187);
+            py::print(tmp_6);  SNK_CHECK(187);
         }
-        if (state_.is_none()) {
-            token = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("")));
+        if (this->state_.is_none()) {
+            this->token = py::stored<Any>(this, py::box(str("")));
             break;
         } else {
             // L192: elif self.state == ' ':
@@ -688,8 +641,7 @@ snakehead::Optional<snakehead::str> shlex::read_token()
             //                   break   # emit current token
             //               else:
             //                   continue
-            bool tmp_7 = snakehead::dyn::eq(state_, snakehead::box(snakehead::str(" ")));
-                    SNK_CHECK(192);
+            bool tmp_7 = py::dyn::eq(this->state_, py::box(str(" ")));  SNK_CHECK(192);
             if (tmp_7) {
                 // L193: if not nextchar:
                 //           self.state = None  # end of file
@@ -726,9 +678,9 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                 //               break   # emit current token
                 //           else:
                 //               continue
-                bool tmp_8 = snakehead::dyn::truth(nextchar);  SNK_CHECK(193);
+                bool tmp_8 = py::dyn::truth(nextchar);  SNK_CHECK(193);
                 if (!tmp_8) {
-                    state_ = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+                    this->state_ = py::stored<Any>(this, Any());
                     break;
                 } else {
                     // L196: elif nextchar in self.whitespace:
@@ -763,23 +715,22 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                     //               break   # emit current token
                     //           else:
                     //               continue
-                    snakehead::str tmp_9 = snakehead::dyn::to_str(nextchar);
-                            SNK_KEEP(tmp_9); SNK_CHECK(196);
-                    if (whitespace.contains(tmp_9)) {  SNK_KEEP(tmp_9);
-                        if (debug >= 2) {
-                            snakehead::print("shlex: I see whitespace in whitespace state");
+                    str tmp_9 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_9); SNK_CHECK(196);
+                    if (this->whitespace.contains(tmp_9)) {  SNK_KEEP(tmp_9);
+                        if (this->debug >= 2) {
+                            py::print("shlex: I see whitespace in whitespace state");
                         }
                         // L199: if self.token or (self.posix and quoted):
                         //           break   # emit current token
                         //       else:
                         //           continue
-                        bool tmp_10 = snakehead::dyn::truth(token);  SNK_CHECK(199);
+                        bool tmp_10 = py::dyn::truth(this->token);  SNK_CHECK(199);
                         bool or_1 = tmp_10;
                         if (!or_1) {
-                            bool tmp_11 = snakehead::dyn::truth(posix);  SNK_CHECK(199);
+                            bool tmp_11 = py::dyn::truth(this->posix);  SNK_CHECK(199);
                             bool and_2 = tmp_11;
                             if (and_2) {
-                                bool tmp_12 = snakehead::dyn::truth(quoted);  SNK_CHECK(199);
+                                bool tmp_12 = py::dyn::truth(quoted);  SNK_CHECK(199);
                                 and_2 = tmp_12;
                             }
                             or_1 = and_2;
@@ -815,12 +766,11 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                         //               break   # emit current token
                         //           else:
                         //               continue
-                        snakehead::str tmp_13 = snakehead::dyn::to_str(nextchar);
-                                SNK_KEEP(tmp_13); SNK_CHECK(203);
-                        if (commenters.contains(tmp_13)) {  SNK_KEEP(tmp_13);
-                            snakehead::dyn::callmethod(site_readline_1, instream, {});
+                        str tmp_13 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_13); SNK_CHECK(203);
+                        if (this->commenters.contains(tmp_13)) {  SNK_KEEP(tmp_13);
+                            py::dyn::callmethod(site_readline_1, this->instream, {});
                                     SNK_CHECK(204);
-                            lineno += 1;
+                            this->lineno += 1;
                         } else {  SNK_KEEP(tmp_13);
                             // L206: elif self.posix and nextchar in self.escape:
                             //           escapedstate = 'a'
@@ -844,17 +794,15 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                             //               break   # emit current token
                             //           else:
                             //               continue
-                            bool tmp_14 = snakehead::dyn::truth(posix);  SNK_CHECK(206);
+                            bool tmp_14 = py::dyn::truth(this->posix);  SNK_CHECK(206);
                             bool and_3 = tmp_14;
                             if (and_3) {
-                                snakehead::str tmp_15 = snakehead::dyn::to_str(nextchar);
-                                        SNK_CHECK(206);
-                                and_3 = escape.contains(tmp_15);
+                                str tmp_15 = py::dyn::to_str(nextchar);  SNK_CHECK(206);
+                                and_3 = this->escape.contains(tmp_15);
                             }
                             if (and_3) {
-                                escapedstate = snakehead::box(snakehead::str("a"));
-                                        SNK_KEEP(escapedstate);
-                                state_ = snakehead::stored<snakehead::Any>(this, nextchar);
+                                escapedstate = py::box(str("a"));  SNK_KEEP(escapedstate);
+                                this->state_ = py::stored<Any>(this, nextchar);
                             } else {
                                 // L209: elif nextchar in self.wordchars:
                                 //           self.token = nextchar
@@ -875,12 +823,11 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                snakehead::str tmp_16 = snakehead::dyn::to_str(nextchar);
+                                str tmp_16 = py::dyn::to_str(nextchar);
                                         SNK_KEEP(tmp_16); SNK_CHECK(209);
-                                if (wordchars.contains(tmp_16)) {  SNK_KEEP(tmp_16);
-                                    token = snakehead::stored<snakehead::Any>(this, nextchar);
-                                    state_ = snakehead::stored<snakehead::Any>(this,
-                                            snakehead::box(snakehead::str("a")));
+                                if (this->wordchars.contains(tmp_16)) {  SNK_KEEP(tmp_16);
+                                    this->token = py::stored<Any>(this, nextchar);
+                                    this->state_ = py::stored<Any>(this, py::box(str("a")));
                                 } else {  SNK_KEEP(tmp_16);
                                     // L212: elif nextchar in self.punctuation_chars:
                                     //           self.token = nextchar
@@ -898,13 +845,12 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                     //               break   # emit current token
                                     //           else:
                                     //               continue
-                                    bool tmp_17 = snakehead::dyn::as_bool(
-                                            snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                    bool tmp_17 = py::dyn::as_bool(
+                                            py::dyn::run(py::dyn::Op(19), "",
                                             {nextchar, punctuation_chars()}));  SNK_CHECK(212);
                                     if (tmp_17) {
-                                        token = snakehead::stored<snakehead::Any>(this, nextchar);
-                                        state_ = snakehead::stored<snakehead::Any>(this,
-                                                snakehead::box(snakehead::str("c")));
+                                        this->token = py::stored<Any>(this, nextchar);
+                                        this->state_ = py::stored<Any>(this, py::box(str("c")));
                                     } else {
                                         // L215: elif nextchar in self.quotes:
                                         //           if not self.posix:
@@ -919,41 +865,37 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        snakehead::str tmp_18 = snakehead::dyn::to_str(nextchar);
+                                        str tmp_18 = py::dyn::to_str(nextchar);
                                                 SNK_KEEP(tmp_18); SNK_CHECK(215);
-                                        if (quotes.contains(tmp_18)) {  SNK_KEEP(tmp_18);
+                                        if (this->quotes.contains(tmp_18)) {  SNK_KEEP(tmp_18);
                                             // L216: if not self.posix:
                                             //           self.token = nextchar
-                                            bool tmp_19 = snakehead::dyn::truth(posix);
+                                            bool tmp_19 = py::dyn::truth(this->posix);
                                                     SNK_CHECK(216);
                                             if (!tmp_19) {
-                                                token = snakehead::stored<snakehead::Any>(this,
-                                                        nextchar);
+                                                this->token = py::stored<Any>(this, nextchar);
                                             }
-                                            state_ = snakehead::stored<snakehead::Any>(this,
-                                                    nextchar);
+                                            this->state_ = py::stored<Any>(this, nextchar);
                                         } else {  SNK_KEEP(tmp_18);
-                                            if (whitespace_split) {
-                                                token = snakehead::stored<snakehead::Any>(this,
-                                                        nextchar);
-                                                state_ = snakehead::stored<snakehead::Any>(this,
-                                                        snakehead::box(snakehead::str("a")));
+                                            if (this->whitespace_split) {
+                                                this->token = py::stored<Any>(this, nextchar);
+                                                this->state_ = py::stored<Any>(this,
+                                                        py::box(str("a")));
                                             } else {
-                                                token = snakehead::stored<snakehead::Any>(this,
-                                                        nextchar);
+                                                this->token = py::stored<Any>(this, nextchar);
                                                 // L224: if self.token or (self.posix and quoted):
                                                 //           break   # emit current token
                                                 //       else:
                                                 //           continue
-                                                bool tmp_20 = snakehead::dyn::truth(token);
+                                                bool tmp_20 = py::dyn::truth(this->token);
                                                         SNK_CHECK(224);
                                                 bool or_2 = tmp_20;
                                                 if (!or_2) {
-                                                    bool tmp_21 = snakehead::dyn::truth(posix);
+                                                    bool tmp_21 = py::dyn::truth(this->posix);
                                                             SNK_CHECK(224);
                                                     bool and_4 = tmp_21;
                                                     if (and_4) {
-                                                        bool tmp_22 = snakehead::dyn::truth(quoted);
+                                                        bool tmp_22 = py::dyn::truth(quoted);
                                                                 SNK_CHECK(224);
                                                         and_4 = tmp_22;
                                                     }
@@ -1060,23 +1002,22 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                 //                   break   # emit current token
                 //               else:
                 //                   continue
-                snakehead::str tmp_23 = snakehead::dyn::to_str(state_);
-                        SNK_KEEP(tmp_23); SNK_CHECK(228);
-                if (quotes.contains(tmp_23)) {  SNK_KEEP(tmp_23);
-                    quoted = snakehead::box(true);  SNK_KEEP(quoted);
+                str tmp_23 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_23); SNK_CHECK(228);
+                if (this->quotes.contains(tmp_23)) {  SNK_KEEP(tmp_23);
+                    quoted = py::box(true);  SNK_KEEP(quoted);
                     // L230: if not nextchar:      # end of file
                     //           if self.debug >= 2:
                     //               print("shlex: I see EOF in quotes state")
                     //           # XXX what error should be raised here?
                     //           raise ValueError("No closing quotation")
-                    bool tmp_24 = snakehead::dyn::truth(nextchar);  SNK_CHECK(230);
+                    bool tmp_24 = py::dyn::truth(nextchar);  SNK_CHECK(230);
                     if (!tmp_24) {
-                        if (debug >= 2) {
-                            snakehead::print("shlex: I see EOF in quotes state");
+                        if (this->debug >= 2) {
+                            py::print("shlex: I see EOF in quotes state");
                         }
                         // L234: raise ValueError("No closing quotation")
-                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                                snakehead::box(snakehead::str("No closing quotation"))), 234);
+                        SNK_RAISE(py::exception_with<ValueError>(
+                                py::box(str("No closing quotation"))), 234);
                     }
                     // L235: if nextchar == self.state:
                     //           if not self.posix:
@@ -1091,7 +1032,7 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                     //           self.state = nextchar
                     //       else:
                     //           self.token += nextchar
-                    bool tmp_25 = snakehead::dyn::eq(nextchar, state_);  SNK_CHECK(235);
+                    bool tmp_25 = py::dyn::eq(nextchar, this->state_);  SNK_CHECK(235);
                     if (tmp_25) {
                         // L236: if not self.posix:
                         //           self.token += nextchar
@@ -1099,20 +1040,17 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                         //           break
                         //       else:
                         //           self.state = 'a'
-                        bool tmp_26 = snakehead::dyn::truth(posix);  SNK_CHECK(236);
+                        bool tmp_26 = py::dyn::truth(this->posix);  SNK_CHECK(236);
                         if (!tmp_26) {
-                            snakehead::Any snk_h_aug_item237_24 = token;
-                                    SNK_KEEP(snk_h_aug_item237_24);
-                            snk_h_aug_item237_24 = snakehead::dyn::iadd(snk_h_aug_item237_24,
-                                    nextchar);  SNK_KEEP(snk_h_aug_item237_24); SNK_CHECK(237);
-                            token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item237_24);
-                                    SNK_DROP(snk_h_aug_item237_24);
-                            state_ = snakehead::stored<snakehead::Any>(this,
-                                    snakehead::box(snakehead::str(" ")));
+                            Any aug_item237_24 = this->token;  SNK_KEEP(aug_item237_24);
+                            aug_item237_24 = py::dyn::iadd(aug_item237_24, nextchar);
+                                    SNK_KEEP(aug_item237_24); SNK_CHECK(237);
+                            this->token = py::stored<Any>(this, aug_item237_24);
+                                    SNK_DROP(aug_item237_24);
+                            this->state_ = py::stored<Any>(this, py::box(str(" ")));
                             break;
                         } else {
-                            state_ = snakehead::stored<snakehead::Any>(this,
-                                    snakehead::box(snakehead::str("a")));
+                            this->state_ = py::stored<Any>(this, py::box(str("a")));
                         }
                     } else {
                         // L242: elif (self.posix and nextchar in self.escape and self.state
@@ -1121,28 +1059,26 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                         //           self.state = nextchar
                         //       else:
                         //           self.token += nextchar
-                        bool tmp_27 = snakehead::dyn::truth(posix);  SNK_CHECK(242);
+                        bool tmp_27 = py::dyn::truth(this->posix);  SNK_CHECK(242);
                         bool and_5 = tmp_27;
                         if (and_5) {
-                            snakehead::str tmp_28 = snakehead::dyn::to_str(nextchar);
-                                    SNK_CHECK(242);
-                            and_5 = escape.contains(tmp_28);
+                            str tmp_28 = py::dyn::to_str(nextchar);  SNK_CHECK(242);
+                            and_5 = this->escape.contains(tmp_28);
                         }
                         if (and_5) {
-                            snakehead::str tmp_29 = snakehead::dyn::to_str(state_);  SNK_CHECK(242);
+                            str tmp_29 = py::dyn::to_str(this->state_);  SNK_CHECK(242);
                             and_5 =
-                                    escapedquotes.contains(tmp_29);
+                                    this->escapedquotes.contains(tmp_29);
                         }
                         if (and_5) {
-                            escapedstate = state_;  SNK_KEEP(escapedstate);
-                            state_ = snakehead::stored<snakehead::Any>(this, nextchar);
+                            escapedstate = this->state_;  SNK_KEEP(escapedstate);
+                            this->state_ = py::stored<Any>(this, nextchar);
                         } else {
-                            snakehead::Any snk_h_aug_item247_20 = token;
-                                    SNK_KEEP(snk_h_aug_item247_20);
-                            snk_h_aug_item247_20 = snakehead::dyn::iadd(snk_h_aug_item247_20,
-                                    nextchar);  SNK_KEEP(snk_h_aug_item247_20); SNK_CHECK(247);
-                            token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item247_20);
-                                    SNK_DROP(snk_h_aug_item247_20);
+                            Any aug_item247_20 = this->token;  SNK_KEEP(aug_item247_20);
+                            aug_item247_20 = py::dyn::iadd(aug_item247_20, nextchar);
+                                    SNK_KEEP(aug_item247_20); SNK_CHECK(247);
+                            this->token = py::stored<Any>(this, aug_item247_20);
+                                    SNK_DROP(aug_item247_20);
                         }
                     }
                 } else {  SNK_KEEP(tmp_23);
@@ -1209,54 +1145,49 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                     //                   break   # emit current token
                     //               else:
                     //                   continue
-                    snakehead::str tmp_30 = snakehead::dyn::to_str(state_);
-                            SNK_KEEP(tmp_30); SNK_CHECK(248);
-                    if (escape.contains(tmp_30)) {  SNK_KEEP(tmp_30);
+                    str tmp_30 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_30); SNK_CHECK(248);
+                    if (this->escape.contains(tmp_30)) {  SNK_KEEP(tmp_30);
                         // L249: if not nextchar:      # end of file
                         //           if self.debug >= 2:
                         //               print("shlex: I see EOF in escape state")
                         //           # XXX what error should be raised here?
                         //           raise ValueError("No escaped character")
-                        bool tmp_31 = snakehead::dyn::truth(nextchar);  SNK_CHECK(249);
+                        bool tmp_31 = py::dyn::truth(nextchar);  SNK_CHECK(249);
                         if (!tmp_31) {
-                            if (debug >= 2) {
-                                snakehead::print("shlex: I see EOF in escape state");
+                            if (this->debug >= 2) {
+                                py::print("shlex: I see EOF in escape state");
                             }
                             // L253: raise ValueError("No escaped character")
-                            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                                    snakehead::box(snakehead::str("No escaped character"))), 253);
+                            SNK_RAISE(py::exception_with<ValueError>(
+                                    py::box(str("No escaped character"))), 253);
                         }
                         // L256: if (escapedstate in self.quotes and
                         //               nextchar != self.state and nextchar != escapedstate):
                         //           self.token += self.state
-                        snakehead::str tmp_32 = snakehead::dyn::to_str(escapedstate);
+                        str tmp_32 = py::dyn::to_str(escapedstate);
                                 SNK_KEEP(tmp_32); SNK_CHECK(256);
-                        if (quotes.contains(tmp_32)) {  SNK_KEEP(tmp_32);
-                            bool tmp_33 = snakehead::dyn::ne(nextchar, state_);  SNK_CHECK(257);
+                        if (this->quotes.contains(tmp_32)) {  SNK_KEEP(tmp_32);
+                            bool tmp_33 = py::dyn::ne(nextchar, this->state_);  SNK_CHECK(257);
                             if (
                                     tmp_33) {
-                                bool tmp_34 = snakehead::dyn::ne(nextchar, escapedstate);
-                                        SNK_CHECK(257);
+                                bool tmp_34 = py::dyn::ne(nextchar, escapedstate);  SNK_CHECK(257);
                                 if (tmp_34) {
-                                    snakehead::Any snk_h_aug_item258_20 = token;
-                                            SNK_KEEP(snk_h_aug_item258_20);
-                                    snk_h_aug_item258_20 =
-                                            snakehead::dyn::iadd(snk_h_aug_item258_20, state_);
-                                            SNK_KEEP(snk_h_aug_item258_20); SNK_CHECK(258);
-                                    token = snakehead::stored<snakehead::Any>(this,
-                                            snk_h_aug_item258_20);  SNK_DROP(snk_h_aug_item258_20);
+                                    Any aug_item258_20 = this->token;  SNK_KEEP(aug_item258_20);
+                                    aug_item258_20 = py::dyn::iadd(aug_item258_20, this->state_);
+                                            SNK_KEEP(aug_item258_20); SNK_CHECK(258);
+                                    this->token = py::stored<Any>(this, aug_item258_20);
+                                            SNK_DROP(aug_item258_20);
                                 }
                             }
                         } else {  SNK_KEEP(tmp_32);
                         }
                                 SNK_DROP(tmp_32);
-                        snakehead::Any snk_h_aug_item259_16 = token;
-                                SNK_KEEP(snk_h_aug_item259_16);
-                        snk_h_aug_item259_16 = snakehead::dyn::iadd(snk_h_aug_item259_16, nextchar);
-                                SNK_KEEP(snk_h_aug_item259_16); SNK_CHECK(259);
-                        token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item259_16);
-                                SNK_DROP(snk_h_aug_item259_16);
-                        state_ = snakehead::stored<snakehead::Any>(this, escapedstate);
+                        Any aug_item259_16 = this->token;  SNK_KEEP(aug_item259_16);
+                        aug_item259_16 = py::dyn::iadd(aug_item259_16, nextchar);
+                                SNK_KEEP(aug_item259_16); SNK_CHECK(259);
+                        this->token = py::stored<Any>(this, aug_item259_16);
+                                SNK_DROP(aug_item259_16);
+                        this->state_ = py::stored<Any>(this, escapedstate);
                     } else {  SNK_KEEP(tmp_30);
                         // L261: elif self.state in ('a', 'c'):
                         //           if not nextchar:
@@ -1308,12 +1239,11 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                         //                   break   # emit current token
                         //               else:
                         //                   continue
-                        bool tmp_35 = snakehead::dyn::eq(state_,
-                                snakehead::box(snakehead::str("a")));  SNK_CHECK(261);
+                        bool tmp_35 = py::dyn::eq(this->state_, py::box(str("a")));  SNK_CHECK(261);
                         bool or_3 = tmp_35;
                         if (!or_3) {
-                            bool tmp_36 = snakehead::dyn::eq(state_,
-                                    snakehead::box(snakehead::str("c")));  SNK_CHECK(261);
+                            bool tmp_36 = py::dyn::eq(this->state_, py::box(str("c")));
+                                    SNK_CHECK(261);
                             or_3 = tmp_36;
                         }
                         if (or_3) {
@@ -1366,9 +1296,9 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                             //               break   # emit current token
                             //           else:
                             //               continue
-                            bool tmp_37 = snakehead::dyn::truth(nextchar);  SNK_CHECK(262);
+                            bool tmp_37 = py::dyn::truth(nextchar);  SNK_CHECK(262);
                             if (!tmp_37) {
-                                state_ = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+                                this->state_ = py::stored<Any>(this, Any());
                                 break;
                             } else {
                                 // L265: elif nextchar in self.whitespace:
@@ -1417,26 +1347,24 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                snakehead::str tmp_38 = snakehead::dyn::to_str(nextchar);
+                                str tmp_38 = py::dyn::to_str(nextchar);
                                         SNK_KEEP(tmp_38); SNK_CHECK(265);
-                                if (whitespace.contains(tmp_38)) {  SNK_KEEP(tmp_38);
-                                    if (debug >= 2) {
-                                        snakehead::print("shlex: I see whitespace in word state");
+                                if (this->whitespace.contains(tmp_38)) {  SNK_KEEP(tmp_38);
+                                    if (this->debug >= 2) {
+                                        py::print("shlex: I see whitespace in word state");
                                     }
-                                    state_ = snakehead::stored<snakehead::Any>(this,
-                                            snakehead::box(snakehead::str(" ")));
+                                    this->state_ = py::stored<Any>(this, py::box(str(" ")));
                                     // L269: if self.token or (self.posix and quoted):
                                     //           break   # emit current token
                                     //       else:
                                     //           continue
-                                    bool tmp_39 = snakehead::dyn::truth(token);  SNK_CHECK(269);
+                                    bool tmp_39 = py::dyn::truth(this->token);  SNK_CHECK(269);
                                     bool or_4 = tmp_39;
                                     if (!or_4) {
-                                        bool tmp_40 = snakehead::dyn::truth(posix);  SNK_CHECK(269);
+                                        bool tmp_40 = py::dyn::truth(this->posix);  SNK_CHECK(269);
                                         bool and_6 = tmp_40;
                                         if (and_6) {
-                                            bool tmp_41 = snakehead::dyn::truth(quoted);
-                                                    SNK_CHECK(269);
+                                            bool tmp_41 = py::dyn::truth(quoted);  SNK_CHECK(269);
                                             and_6 = tmp_41;
                                         }
                                         or_4 = and_6;
@@ -1486,35 +1414,34 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                     //               break   # emit current token
                                     //           else:
                                     //               continue
-                                    snakehead::str tmp_42 = snakehead::dyn::to_str(nextchar);
+                                    str tmp_42 = py::dyn::to_str(nextchar);
                                             SNK_KEEP(tmp_42); SNK_CHECK(273);
-                                    if (commenters.contains(tmp_42)) {  SNK_KEEP(tmp_42);
-                                        snakehead::dyn::callmethod(site_readline_2, instream, {});
+                                    if (this->commenters.contains(tmp_42)) {  SNK_KEEP(tmp_42);
+                                        py::dyn::callmethod(site_readline_2, this->instream, {});
                                                 SNK_CHECK(274);
-                                        lineno += 1;
+                                        this->lineno += 1;
                                         // L276: if self.posix:
                                         //           self.state = ' '
                                         //           if self.token or (self.posix and quoted):
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        bool tmp_43 = snakehead::dyn::truth(posix);  SNK_CHECK(276);
+                                        bool tmp_43 = py::dyn::truth(this->posix);  SNK_CHECK(276);
                                         if (tmp_43) {
-                                            state_ = snakehead::stored<snakehead::Any>(this,
-                                                    snakehead::box(snakehead::str(" ")));
+                                            this->state_ = py::stored<Any>(this, py::box(str(" ")));
                                             // L278: if self.token or (self.posix and quoted):
                                             //           break   # emit current token
                                             //       else:
                                             //           continue
-                                            bool tmp_44 = snakehead::dyn::truth(token);
+                                            bool tmp_44 = py::dyn::truth(this->token);
                                                     SNK_CHECK(278);
                                             bool or_5 = tmp_44;
                                             if (!or_5) {
-                                                bool tmp_45 = snakehead::dyn::truth(posix);
+                                                bool tmp_45 = py::dyn::truth(this->posix);
                                                         SNK_CHECK(278);
                                                 bool and_7 = tmp_45;
                                                 if (and_7) {
-                                                    bool tmp_46 = snakehead::dyn::truth(quoted);
+                                                    bool tmp_46 = py::dyn::truth(quoted);
                                                             SNK_CHECK(278);
                                                     and_7 = tmp_46;
                                                 }
@@ -1558,8 +1485,7 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        bool tmp_47 = snakehead::dyn::eq(state_,
-                                                snakehead::box(snakehead::str("c")));
+                                        bool tmp_47 = py::dyn::eq(this->state_, py::box(str("c")));
                                                 SNK_CHECK(282);
                                         if (tmp_47) {
                                             // L283: if nextchar in self.punctuation_chars:
@@ -1569,41 +1495,36 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                             //               self._pushback_chars.append(nextchar)
                                             //           self.state = ' '
                                             //           break
-                                            bool tmp_48 = snakehead::dyn::as_bool(
-                                                    snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                            bool tmp_48 = py::dyn::as_bool(
+                                                    py::dyn::run(py::dyn::Op(19), "",
                                                     {nextchar, punctuation_chars()}));
                                                     SNK_CHECK(283);
                                             if (tmp_48) {
-                                                snakehead::Any snk_h_aug_item284_24 = token;
-                                                        SNK_KEEP(snk_h_aug_item284_24);
-                                                snk_h_aug_item284_24 =
-                                                        snakehead::dyn::iadd(snk_h_aug_item284_24,
+                                                Any aug_item284_24 = this->token;
+                                                        SNK_KEEP(aug_item284_24);
+                                                aug_item284_24 = py::dyn::iadd(aug_item284_24,
                                                         nextchar);
-                                                        SNK_KEEP(snk_h_aug_item284_24);
-                                                        SNK_CHECK(284);
-                                                token = snakehead::stored<snakehead::Any>(this,
-                                                        snk_h_aug_item284_24);
-                                                        SNK_DROP(snk_h_aug_item284_24);
+                                                        SNK_KEEP(aug_item284_24); SNK_CHECK(284);
+                                                this->token = py::stored<Any>(this, aug_item284_24);
+                                                        SNK_DROP(aug_item284_24);
                                             } else {
                                                 // L286: if nextchar not in self.whitespace:
                                                 //           self._pushback_chars.append(nextchar)
-                                                snakehead::str tmp_49 =
-                                                        snakehead::dyn::to_str(nextchar);
+                                                str tmp_49 = py::dyn::to_str(nextchar);
                                                         SNK_KEEP(tmp_49); SNK_CHECK(286);
-                                                if (!whitespace.contains(tmp_49)) {
+                                                if (!this->whitespace.contains(tmp_49)) {
                                                             SNK_KEEP(tmp_49);
                                                     // L287: self._pushback_chars.append(nextchar)
-                                                    snakehead::Any tmp_50 =
-                                                            snakehead::dyn::getattr(
-                                                            site_pushback_chars_3,
-                                                            snakehead::box(this));  SNK_CHECK(287);
-                                                    snakehead::dyn::callmethod(site_append_1,
-                                                            tmp_50, {nextchar});  SNK_CHECK(287);
+                                                    Any tmp_50 = py::dyn::getattr(
+                                                            site_pushback_chars_3, py::box(this));
+                                                            SNK_CHECK(287);
+                                                    py::dyn::callmethod(site_append_1, tmp_50,
+                                                            {nextchar});  SNK_CHECK(287);
                                                 } else {  SNK_KEEP(tmp_49);
                                                 }
                                                         SNK_DROP(tmp_49);
-                                                state_ = snakehead::stored<snakehead::Any>(this,
-                                                        snakehead::box(snakehead::str(" ")));
+                                                this->state_ = py::stored<Any>(this,
+                                                        py::box(str(" ")));
                                                 break;
                                             }
                                         } else {
@@ -1631,18 +1552,16 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                             //               break   # emit current token
                                             //           else:
                                             //               continue
-                                            bool tmp_51 = snakehead::dyn::truth(posix);
+                                            bool tmp_51 = py::dyn::truth(this->posix);
                                                     SNK_CHECK(290);
                                             bool and_8 = tmp_51;
                                             if (and_8) {
-                                                snakehead::str tmp_52 =
-                                                        snakehead::dyn::to_str(nextchar);
+                                                str tmp_52 = py::dyn::to_str(nextchar);
                                                         SNK_CHECK(290);
-                                                and_8 = quotes.contains(tmp_52);
+                                                and_8 = this->quotes.contains(tmp_52);
                                             }
                                             if (and_8) {
-                                                state_ = snakehead::stored<snakehead::Any>(this,
-                                                        nextchar);
+                                                this->state_ = py::stored<Any>(this, nextchar);
                                             } else {
                                                 // L292: elif self.posix and nextchar in
                                                 //         self.escape:
@@ -1668,21 +1587,18 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                                 //               break   # emit current token
                                                 //           else:
                                                 //               continue
-                                                bool tmp_53 = snakehead::dyn::truth(posix);
+                                                bool tmp_53 = py::dyn::truth(this->posix);
                                                         SNK_CHECK(292);
                                                 bool and_9 = tmp_53;
                                                 if (and_9) {
-                                                    snakehead::str tmp_54 =
-                                                            snakehead::dyn::to_str(nextchar);
+                                                    str tmp_54 = py::dyn::to_str(nextchar);
                                                             SNK_CHECK(292);
-                                                    and_9 = escape.contains(tmp_54);
+                                                    and_9 = this->escape.contains(tmp_54);
                                                 }
                                                 if (and_9) {
-                                                    escapedstate = snakehead::box(
-                                                            snakehead::str("a"));
+                                                    escapedstate = py::box(str("a"));
                                                             SNK_KEEP(escapedstate);
-                                                    state_ = snakehead::stored<snakehead::Any>(this,
-                                                            nextchar);
+                                                    this->state_ = py::stored<Any>(this, nextchar);
                                                 } else {
                                                     // L295: elif (nextchar in self.wordchars or
                                                     //         nextchar in self.quotes
@@ -1705,25 +1621,22 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                                     //               break   # emit current token
                                                     //           else:
                                                     //               continue
-                                                    snakehead::str tmp_55 =
-                                                            snakehead::dyn::to_str(nextchar);
+                                                    str tmp_55 = py::dyn::to_str(nextchar);
                                                             SNK_KEEP(tmp_55); SNK_CHECK(295);
-                                                    bool or_6 = wordchars.contains(tmp_55);
+                                                    bool or_6 = this->wordchars.contains(tmp_55);
                                                             SNK_KEEP(tmp_55);
                                                     if (!or_6) {
-                                                        snakehead::str tmp_56 =
-                                                                snakehead::dyn::to_str(nextchar);
+                                                        str tmp_56 = py::dyn::to_str(nextchar);
                                                                 SNK_CHECK(295);
-                                                        or_6 = quotes.contains(tmp_56);
+                                                        or_6 = this->quotes.contains(tmp_56);
                                                     }
                                                     if (!or_6) {
                                                         bool and_10 =
-                                                                whitespace_split;
+                                                                this->whitespace_split;
                                                         if (and_10) {
-                                                            bool tmp_57 = snakehead::dyn::as_bool(
-                                                                    snakehead::dyn::run(
-                                                                    snakehead::dyn::Op(20), "",
-                                                                    {nextchar,
+                                                            bool tmp_57 = py::dyn::as_bool(
+                                                                    py::dyn::run(py::dyn::Op(20),
+                                                                    "", {nextchar,
                                                                     punctuation_chars()}));
                                                                     SNK_CHECK(297);
                                                             and_10 =
@@ -1733,65 +1646,60 @@ snakehead::Optional<snakehead::str> shlex::read_token()
                                                     }
                                                             SNK_DROP(tmp_55);
                                                     if (or_6) {
-                                                        snakehead::Any snk_h_aug_item298_20 = token;
-                                                                SNK_KEEP(snk_h_aug_item298_20);
-                                                        snk_h_aug_item298_20 =
-                                                                snakehead::dyn::iadd(
-                                                                snk_h_aug_item298_20, nextchar);
-                                                                SNK_KEEP(snk_h_aug_item298_20);
+                                                        Any aug_item298_20 = this->token;
+                                                                SNK_KEEP(aug_item298_20);
+                                                        aug_item298_20 =
+                                                                py::dyn::iadd(aug_item298_20,
+                                                                nextchar);
+                                                                SNK_KEEP(aug_item298_20);
                                                                 SNK_CHECK(298);
-                                                        token = snakehead::stored<snakehead::Any>(
-                                                                this, snk_h_aug_item298_20);
-                                                                SNK_DROP(snk_h_aug_item298_20);
+                                                        this->token = py::stored<Any>(this,
+                                                                aug_item298_20);
+                                                                SNK_DROP(aug_item298_20);
                                                     } else {
                                                         // L300: if self.punctuation_chars:
                                                         //           self._pushback_chars.append(nextchar)
                                                         //       else:
                                                         //           self.pushback.insert(0,
                                                         //         nextchar)
-                                                        bool tmp_58 = snakehead::dyn::truth(
+                                                        bool tmp_58 = py::dyn::truth(
                                                                 punctuation_chars());
                                                                 SNK_CHECK(300);
                                                         if (tmp_58) {
                                                             // L301: self._pushback_chars.append(nextchar)
-                                                            snakehead::Any tmp_59 =
-                                                                    snakehead::dyn::getattr(
+                                                            Any tmp_59 = py::dyn::getattr(
                                                                     site_pushback_chars_4,
-                                                                    snakehead::box(this));
+                                                                    py::box(this));  SNK_CHECK(301);
+                                                            py::dyn::callmethod(site_append_2,
+                                                                    tmp_59, {nextchar});
                                                                     SNK_CHECK(301);
-                                                            snakehead::dyn::callmethod(
-                                                                    site_append_2, tmp_59,
-                                                                    {nextchar});  SNK_CHECK(301);
                                                         } else {
-                                                            snakehead::dyn::callmethod(
-                                                                    site_insert_1, pushback,
-                                                                    {snakehead::box(
-                                                                    snakehead::Int(0)), nextchar});
+                                                            py::dyn::callmethod(site_insert_1,
+                                                                    this->pushback,
+                                                                    {py::box(Int(0)), nextchar});
                                                                     SNK_CHECK(303);
                                                         }
-                                                        if (debug >= 2) {
-                                                            snakehead::print(
+                                                        if (this->debug >= 2) {
+                                                            py::print(
                                                                     "shlex: I see punctuation in word state");
                                                         }
-                                                        state_ = snakehead::stored<snakehead::Any>(
-                                                                this,
-                                                                snakehead::box(
-                                                                snakehead::str(" ")));
+                                                        this->state_ = py::stored<Any>(this,
+                                                                py::box(str(" ")));
                                                         // L307: if self.token or (self.posix and
                                                         //         quoted):
                                                         //           break   # emit current token
                                                         //       else:
                                                         //           continue
-                                                        bool tmp_60 = snakehead::dyn::truth(token);
+                                                        bool tmp_60 = py::dyn::truth(this->token);
                                                                 SNK_CHECK(307);
                                                         bool or_7 = tmp_60;
                                                         if (!or_7) {
-                                                            bool tmp_61 = snakehead::dyn::truth(
-                                                                    posix);  SNK_CHECK(307);
+                                                            bool tmp_61 = py::dyn::truth(
+                                                                    this->posix);  SNK_CHECK(307);
                                                             bool and_11 = tmp_61;
                                                             if (and_11) {
                                                                 bool tmp_62 =
-                                                                        snakehead::dyn::truth(quoted);
+                                                                        py::dyn::truth(quoted);
                                                                         SNK_CHECK(307);
                                                                 and_11 = tmp_62;
                                                             }
@@ -1819,339 +1727,317 @@ snakehead::Optional<snakehead::str> shlex::read_token()
             }
         }
     }
-    result = token;  SNK_KEEP(result);
-    token = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str("")));
+    result = this->token;  SNK_KEEP(result);
+    this->token = py::stored<Any>(this, py::box(str("")));
     // L313: if self.posix and not quoted and result == '':
     //           result = None
-    bool tmp_63 = snakehead::dyn::truth(posix);  SNK_CHECK(313);
+    bool tmp_63 = py::dyn::truth(this->posix);  SNK_CHECK(313);
     if (tmp_63) {
-        bool tmp_64 = snakehead::dyn::truth(quoted);  SNK_CHECK(313);
+        bool tmp_64 = py::dyn::truth(quoted);  SNK_CHECK(313);
         if (!tmp_64) {
-            bool tmp_65 = snakehead::dyn::eq(result, snakehead::box(snakehead::str("")));
-                    SNK_CHECK(313);
+            bool tmp_65 = py::dyn::eq(result, py::box(str("")));  SNK_CHECK(313);
             if (tmp_65) {
-                result = snakehead::Any();  SNK_KEEP(result);
+                result = Any();  SNK_KEEP(result);
             }
         }
     }
-    if (debug > 1) {
+    if (this->debug > 1) {
         // L316: if result:
         //           print("shlex: raw token=" + repr(result))
         //       else:
         //           print("shlex: raw token=EOF")
-        bool tmp_66 = snakehead::dyn::truth(result);  SNK_CHECK(316);
+        bool tmp_66 = py::dyn::truth(result);  SNK_CHECK(316);
         if (tmp_66) {
             // L317: print("shlex: raw token=" + repr(result))
-            snakehead::str tmp_67 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(30), "", {result}));
+            str tmp_67 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {result}));
                     SNK_KEEP(tmp_67); SNK_CHECK(317);
-            snakehead::print("shlex: raw token=" + tmp_67);  SNK_DROP(tmp_67); SNK_CHECK(317);
+            py::print("shlex: raw token=" + tmp_67);  SNK_DROP(tmp_67); SNK_CHECK(317);
         } else {
-            snakehead::print("shlex: raw token=EOF");
+            py::print("shlex: raw token=EOF");
         }
     }
     // L320: return result
-    snakehead::Any tmp_68 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {result, snakehead::box(snakehead::str("str | None")),
-            snakehead::box(&snakehead::StrObject::descriptor),
-            snakehead::box(&snakehead::none_type)});
+    Any tmp_68 = py::dyn::run(py::dyn::Op(49), "union",
+            {result, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+            py::box(&py::none_type)});
             SNK_DROP(escapedstate, nextchar, quoted, result); SNK_CHECK(320);
-    snakehead::Optional<snakehead::str> tmp_69 =
-            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_68, "str | None");
-            SNK_CHECK(320);
+    Optional<str> tmp_69 = py::dyn::to_union<Optional<str>>(tmp_68, "str | None");  SNK_CHECK(320);
     return tmp_69;
 }
 
 // L322: def sourcehook(self, newfile: Any) -> Any:
 // Hook called on a filename to be sourced.
-snakehead::Any shlex::sourcehook(snakehead::Any newfile)
+Any shlex::sourcehook(Any newfile)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L324: raise NotImplementedError("shlex.sourcehook() opens no file here: override it to return
     //         (name, stream)")
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(
-            snakehead::box(snakehead::str(
-            "shlex.sourcehook() opens no file here: override it to return (name, stream)"))), 324);
+    SNK_RAISE(py::exception_with<NotImplementedError>(
+            py::box(
+            str("shlex.sourcehook() opens no file here: override it to return (name, stream)"))),
+            324);
 }
 
 // L326: def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
 // Emit a C-compiler-like, Emacs-friendly error-message leader.
-snakehead::str shlex::error_leader(snakehead::Optional<snakehead::str> infile,
-        snakehead::Optional<snakehead::Int> lineno)
+str shlex::error_leader(Optional<str> infile, Optional<Int> lineno)
 {
-    SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, infile, lineno);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, infile, lineno);
 
-    if (infile == snakehead::none) {
+    if (infile == none) {
         // L329: infile = self.infile
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                {this->infile, snakehead::box(snakehead::str("str | None")),
-                snakehead::box(&snakehead::StrObject::descriptor),
-                snakehead::box(&snakehead::none_type)});  SNK_CHECK(329);
-        infile = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_1, "str | None");
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+                {this->infile, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+                py::box(&py::none_type)});  SNK_CHECK(329);
+        infile = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
                 SNK_KEEP(infile); SNK_CHECK(329);
     }
-    if (lineno == snakehead::none) {
-        lineno = snakehead::Optional<snakehead::Int>{snakehead::some, this->lineno};
-                SNK_KEEP(lineno);
+    if (lineno == none) {
+        lineno = Optional<Int>{py::some, this->lineno};  SNK_KEEP(lineno);
     }
     // L332: return "\"%s\", line %d: " % (infile, lineno)
-    snakehead::Any tmp_2 = snakehead::dyn::mod(snakehead::box(snakehead::str("\"%s\", line %d: ")),
-            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
-            std::visit([](const auto& v) { return snakehead::box(v); }, infile),
-            snakehead::box(*lineno)}));  SNK_KEEP(infile, lineno); SNK_CHECK(332);
-    snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(332);
+    Any tmp_2 = py::dyn::mod(py::box(str("\"%s\", line %d: ")),
+            py::box(
+            std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, infile),
+            py::box(*lineno)}));  SNK_KEEP(infile, lineno); SNK_CHECK(332);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(332);
     return tmp_3;
 }
 
 // L334: def __iter__(self):
-SNK_SMALL snakehead::Any shlex::snk_u_ZuZuiter_Zu()
+SNK_SMALL Any shlex::snk_u_ZuZuiter_Zu()
 {
-    return snakehead::box(this);
+    return py::box(this);
 }
 
 // L337: def __next__(self) -> str:
-snakehead::str shlex::snk_u_ZuZunext_Zu()
+str shlex::snk_u_ZuZunext_Zu()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Any token = snakehead::dyn::unbound();  SNK_CHECK(338);
-            SNK_ROOTS_IN(snakehead::ctx(), this, token,
-                    (snakehead::Optional<snakehead::str>) get_token_1);
+    Any token = py::dyn::unbound();  SNK_CHECK(338);
+            SNK_ROOTS_IN(py::ctx(), this, token, (Optional<str>) get_token_1);
     // L338: token = self.get_token()
-    snakehead::Optional<snakehead::str> get_token_1 = get_token();
-            SNK_KEEP(get_token_1); SNK_CHECK(338);
-    token = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1);
+    Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(338);
+    token = std::visit([](const auto& v) { return py::box(v); }, get_token_1);
             SNK_KEEP(token, get_token_1); SNK_DROP(get_token_1);
     // L339: if token == self.eof:
     //           raise StopIteration
-    bool tmp_1 = snakehead::dyn::eq(token, eof);  SNK_CHECK(339);
+    bool tmp_1 = py::dyn::eq(token, this->eof);  SNK_CHECK(339);
     if (tmp_1) {
         // L340: raise StopIteration
-        SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 340);
+        SNK_RAISE(py::exception_with<StopIteration>(), 340);
     }
     // L341: return token
-    snakehead::str tmp_2 = snakehead::dyn::to_str(token);  SNK_CHECK(341);
+    str tmp_2 = py::dyn::to_str(token);  SNK_CHECK(341);
     return tmp_2;
 }
 
 // L344: def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
-snakehead::list<snakehead::str> split(snakehead::str s, bool comments, bool posix)
+list<str> split(str s, bool comments, bool posix)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_LIB_FRAME(list<str>);
 
-    static constinit const snakehead::dyn::Site site_whitespace_split_1{"whitespace_split"};
-    static constinit const snakehead::dyn::Site site_commenters_1{"commenters"};
-    snakehead::Any lex = snakehead::dyn::unbound();  SNK_CHECK(345);
-            SNK_ROOTS_IN(snakehead::ctx(), s, lex, (shlex*) shlex_1);
+    static constinit const py::dyn::Site site_whitespace_split_1{"whitespace_split"};
+    static constinit const py::dyn::Site site_commenters_1{"commenters"};
+    Any lex = py::dyn::unbound();  SNK_CHECK(345);
+            SNK_ROOTS_IN(py::ctx(), s, lex, (shlex*) shlex_1);
     // L346: lex = shlex(s, posix=posix)
-    shlex* shlex_1 = snakehead::init_rooted(snakehead::make<shlex>(), snakehead::box(s),
-            snakehead::Any(), posix, snakehead::box(false));  SNK_KEEP(shlex_1, s); SNK_CHECK(346);
-    lex = snakehead::box(shlex_1);  SNK_KEEP(lex, shlex_1);
-    snakehead::dyn::setattr(site_whitespace_split_1, lex, snakehead::box(true));  SNK_CHECK(347);
+    shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
+            SNK_KEEP(shlex_1, s); SNK_CHECK(346);
+    lex = py::box(shlex_1);  SNK_KEEP(lex, shlex_1);
+    py::dyn::setattr(site_whitespace_split_1, lex, py::box(true));  SNK_CHECK(347);
     if (!comments) {
-        snakehead::dyn::setattr(site_commenters_1, lex, snakehead::box(snakehead::str("")));
-                SNK_CHECK(349);
+        py::dyn::setattr(site_commenters_1, lex, py::box(str("")));  SNK_CHECK(349);
     }
     // L350: return list(lex)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {lex});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {lex});
             SNK_DROP(lex, s, shlex_1); SNK_CHECK(350);
-    snakehead::list<snakehead::str> tmp_2 = snakehead::dyn::to_list_str(tmp_1);  SNK_CHECK(350);
+    list<str> tmp_2 = py::dyn::to_list_str(tmp_1);  SNK_CHECK(350);
     return tmp_2;
 }
 
 // L353: def join(split_command: Any) -> str:
 // Return a shell-escaped string from *split_command*.
-snakehead::str join(snakehead::Any split_command)
+str join(Any split_command)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L355: return ' '.join(quote(arg) for arg in split_command)
-    snakehead::list<snakehead::str> snk_h_comp_355_19;
-    bool snk_h_part_running_355_19 = false;
-            SNK_ROOTS_IN(snakehead::ctx(), split_command, snk_h_comp_355_19,
-                    (snakehead::Any) snk_h_v_arg_355_19,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+    list<str> comp;
+    bool part_running = false;
+            SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (Iterator<Any>*) generator_1);
     SNK_TRY {
-        snakehead::Any snk_h_v_arg_355_19;  SNK_KEEP(snk_h_v_arg_355_19);
+        Any arg;  SNK_KEEP(arg);
         // L355: (quote(arg) for arg in split_command)
-        snakehead::Iterator<snakehead::Any>* tmp_1 =
-                snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                {split_command}));  SNK_CHECK(355);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_v_arg_355_19)) {  SNK_KEEP(snk_h_v_arg_355_19);
-            snk_h_part_running_355_19 = true;
-            // L355: (quote(arg) for arg in split_command)
-            snakehead::str tmp_2 = snakehead::dyn::to_str(snk_h_v_arg_355_19);  SNK_CHECK(355);
-            snakehead::str quote_1 = ::snk::shlex::quote(tmp_2);  SNK_CHECK(355);
-            snk_h_comp_355_19.append(quote_1);
-        }
-                SNK_KEEP(snk_h_v_arg_355_19); SNK_DROP(generator_1, snk_h_v_arg_355_19);
+        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {split_command}));
                 SNK_CHECK(355);
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_355_19) {
-        if (!snk_h_part_running_355_19) {
+        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+        while (generator_1->next(arg)) {  SNK_KEEP(arg);
+            part_running = true;
             // L355: (quote(arg) for arg in split_command)
-            snakehead::raise(snk_h_part_stop_355_19);  SNK_PASS();
+            str tmp_2 = py::dyn::to_str(arg);  SNK_CHECK(355);
+            str quote_1 = ::snk::shlex::quote(tmp_2);  SNK_CHECK(355);
+            comp.append(quote_1);
+        }
+                SNK_KEEP(arg); SNK_DROP(generator_1, arg); SNK_CHECK(355);
+    } SNK_EXCEPT(StopIteration, part_stop) {
+        if (!part_running) {
+            // L355: (quote(arg) for arg in split_command)
+            py::raise(part_stop);  SNK_PASS();
         }
         // L355: (quote(arg) for arg in split_command)
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_355_19), 355);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 355);
     } SNK_END_GUARD  SNK_DROP(split_command); SNK_PASS();
-    return snakehead::str(" ").join(snk_h_comp_355_19);
+    return str(" ").join(comp);
 }
 
 // L358: def quote(s: str) -> str:
-snakehead::str quote(snakehead::str s)
+str quote(str s)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Any safe = snakehead::dyn::unbound();  SNK_CHECK(359);
-    snakehead::Any c = snakehead::dyn::unbound();  SNK_CHECK(359);
-    if (snakehead::len(s) == 0) {
+    Any safe = py::dyn::unbound();  SNK_CHECK(359);
+    Any c = py::dyn::unbound();  SNK_CHECK(359);
+    if (py::len(s) == 0) {
         return "''";
     }
-            SNK_ROOTS_IN(snakehead::ctx(), s, safe, c, (snakehead::bytes) tmp_1,
-                    (snakehead::Int) _dyn_c_364_4);
+            SNK_ROOTS_IN(py::ctx(), s, safe, c, (bytes) tmp_1, (Int) _dyn_c_364_4);
 
-    safe = snakehead::box(true);  SNK_KEEP(safe);
+    safe = py::box(true);  SNK_KEEP(safe);
     // L364: for c in s.encode("utf-8", "surrogatepass"):
     //           # letters, digits and %+,-./:=@_
     //           if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c
     //         == 64 or c == 37):
     //               safe = False
     //               break
-    snakehead::bytes tmp_1 = snakehead::encode_named(s, "utf-8", "surrogatepass");
+    bytes tmp_1 = py::encode_named(s, "utf-8", "surrogatepass");
             SNK_KEEP(tmp_1, s); SNK_CHECK(364);
-    for (snakehead::Int _dyn_c_364_4 : tmp_1) {  SNK_KEEP(_dyn_c_364_4);
-        c = snakehead::box(_dyn_c_364_4);  SNK_KEEP(c, _dyn_c_364_4);
+    for (Int _dyn_c_364_4 : tmp_1) {  SNK_KEEP(_dyn_c_364_4);
+        c = py::box(_dyn_c_364_4);  SNK_KEEP(c, _dyn_c_364_4);
         // L366: if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c
         //         == 64 or c == 37):
         //           safe = False
         //           break
-        bool or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(97)), c) &&
-                snakehead::dyn::le(c, snakehead::box(snakehead::Int(122)));
+        bool or_1 = py::dyn::le(py::box(Int(97)), c) && py::dyn::le(c, py::box(Int(122)));
         if (!or_1) {
-            or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(65)), c) &&
-                    snakehead::dyn::le(c, snakehead::box(snakehead::Int(90)));
+            or_1 = py::dyn::le(py::box(Int(65)), c) && py::dyn::le(c, py::box(Int(90)));
         }
         if (!or_1) {
-            or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(43)), c) &&
-                    snakehead::dyn::le(c, snakehead::box(snakehead::Int(58)));
+            or_1 = py::dyn::le(py::box(Int(43)), c) && py::dyn::le(c, py::box(Int(58)));
         }
         if (!or_1) {
-            bool tmp_2 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(95)));  SNK_CHECK(366);
+            bool tmp_2 = py::dyn::eq(c, py::box(Int(95)));  SNK_CHECK(366);
             or_1 = tmp_2;
         }
         if (!or_1) {
-            bool tmp_3 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(61)));  SNK_CHECK(366);
+            bool tmp_3 = py::dyn::eq(c, py::box(Int(61)));  SNK_CHECK(366);
             or_1 = tmp_3;
         }
         if (!or_1) {
-            bool tmp_4 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(64)));  SNK_CHECK(366);
+            bool tmp_4 = py::dyn::eq(c, py::box(Int(64)));  SNK_CHECK(366);
             or_1 = tmp_4;
         }
         if (!or_1) {
-            bool tmp_5 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(37)));  SNK_CHECK(366);
+            bool tmp_5 = py::dyn::eq(c, py::box(Int(37)));  SNK_CHECK(366);
             or_1 = tmp_5;
         }
         if (!or_1) {
-            safe = snakehead::box(false);  SNK_KEEP(safe);
+            safe = py::box(false);  SNK_KEEP(safe);
             break;
         }
     }
             SNK_DROP(c, tmp_1);
     // L370: if safe:
     //           return s
-    bool tmp_6 = snakehead::dyn::truth(safe);  SNK_DROP(safe); SNK_CHECK(370);
+    bool tmp_6 = py::dyn::truth(safe);  SNK_DROP(safe); SNK_CHECK(370);
     if (tmp_6) {
         return s;
     }
 
-    return snakehead::format("'", s.replace("'", "'\"'\"'"), "'");
+    return py::format("'", s.replace("'", "'\"'\"'"), "'");
 }
 
 // ../../stdlib/shlex.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::shlex::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::shlex::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
 }
 
 // The module's initialisation (../../stdlib/shlex.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Text_::trace_fields(snakehead::Tracer& t) const
+void Text_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->text);
+    py::trace(t, this->pos);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType Text_::gc_type{sizeof(Text_), &snakehead::trace_object<Text_>, nullptr,
-        false, 0, &Text_::descriptor};
-const snakehead::Descriptor Text_::descriptor{"shlex._Text", nullptr, &Text_::gc_type, "shlex",
-        snakehead::type_id("shlex", "_Text"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Text_>};
+const py::GcType Text_::gc_type{sizeof(Text_), &py::trace_object<Text_>, nullptr, false, 0,
+        &Text_::descriptor};
+const py::Descriptor Text_::descriptor{"shlex._Text", nullptr, &Text_::gc_type, "shlex",
+        py::type_id("shlex", "_Text"), py::Kind::Class, 0, py::object_offset_of<Text_>};
 
-void NoInput_::trace_fields(snakehead::Tracer& t) const
+void NoInput_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType NoInput_::gc_type{sizeof(NoInput_), &snakehead::trace_object<NoInput_>,
-        nullptr, false, 0, &NoInput_::descriptor};
-const snakehead::Descriptor NoInput_::descriptor{"shlex._NoInput", nullptr, &NoInput_::gc_type,
-        "shlex", snakehead::type_id("shlex", "_NoInput"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<NoInput_>};
+const py::GcType NoInput_::gc_type{sizeof(NoInput_), &py::trace_object<NoInput_>, nullptr, false, 0,
+        &NoInput_::descriptor};
+const py::Descriptor NoInput_::descriptor{"shlex._NoInput", nullptr, &NoInput_::gc_type, "shlex",
+        py::type_id("shlex", "_NoInput"), py::Kind::Class, 0, py::object_offset_of<NoInput_>};
 
-void shlex::trace_fields(snakehead::Tracer& t) const
+void shlex::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->instream);
-    snakehead::trace(t, this->infile);
-    snakehead::trace(t, this->posix);
-    snakehead::trace(t, this->eof);
-    snakehead::trace(t, this->commenters);
-    snakehead::trace(t, this->wordchars);
-    snakehead::trace(t, this->whitespace);
-    snakehead::trace(t, this->whitespace_split);
-    snakehead::trace(t, this->quotes);
-    snakehead::trace(t, this->escape);
-    snakehead::trace(t, this->escapedquotes);
-    snakehead::trace(t, this->state_);
-    snakehead::trace(t, this->pushback);
-    snakehead::trace(t, this->lineno);
-    snakehead::trace(t, this->debug);
-    snakehead::trace(t, this->token);
-    snakehead::trace(t, this->filestack);
-    snakehead::trace(t, this->source);
-    snakehead::trace(t, this->_punctuation_chars);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->instream);
+    py::trace(t, this->infile);
+    py::trace(t, this->posix);
+    py::trace(t, this->eof);
+    py::trace(t, this->commenters);
+    py::trace(t, this->wordchars);
+    py::trace(t, this->whitespace);
+    py::trace(t, this->whitespace_split);
+    py::trace(t, this->quotes);
+    py::trace(t, this->escape);
+    py::trace(t, this->escapedquotes);
+    py::trace(t, this->state_);
+    py::trace(t, this->pushback);
+    py::trace(t, this->lineno);
+    py::trace(t, this->debug);
+    py::trace(t, this->token);
+    py::trace(t, this->filestack);
+    py::trace(t, this->source);
+    py::trace(t, this->_punctuation_chars);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType shlex::gc_type{sizeof(shlex), &snakehead::trace_object<shlex>, nullptr,
-        false, 0, &shlex::descriptor};
-const snakehead::Descriptor shlex::descriptor{"shlex.shlex", nullptr, &shlex::gc_type, "shlex",
-        snakehead::type_id("shlex", "shlex"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<shlex>};
+const py::GcType shlex::gc_type{sizeof(shlex), &py::trace_object<shlex>, nullptr, false, 0,
+        &shlex::descriptor};
+const py::Descriptor shlex::descriptor{"shlex.shlex", nullptr, &shlex::gc_type, "shlex",
+        py::type_id("shlex", "shlex"), py::Kind::Class, 0, py::object_offset_of<shlex>};
 
 }  // namespace snk::shlex

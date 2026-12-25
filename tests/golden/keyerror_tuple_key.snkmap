@@ -3,19 +3,19 @@ file keyerror_tuple_key.cppm keyerror_tuple_key.py
 0 21 main()
 file keyerror_tuple_key.impl.cpp keyerror_tuple_key.py
 0 21 main()
-23 5 def main() -> None:
-27 6 d: dict[tuple[int, int], int] = {(1, 2): 1}
-34 7 try:
-36 8 print(d[(2, 1)])
-l 35 39
-41 10 print(str(e))
-44 11 print(repr(e))
-l 40 46
-47 12 d3: dict[tuple[int, str, bool], int] = {(1, "a", True): 1}
-50 13 try:
-52 14 print(d3[(1, "b", False)])
-l 51 56
+27 5 def main() -> None:
+31 6 d: dict[tuple[int, int], int] = {(1, 2): 1}
+35 7 try:
+37 8 print(d[(2, 1)])
+l 36 40
+42 10 print(str(e))
+45 11 print(repr(e))
+l 41 47
+48 12 d3: dict[tuple[int, str, bool], int] = {(1, "a", True): 1}
+51 13 try:
+53 14 print(d3[(1, "b", False)])
+l 52 56
 58 16 print(str(e))
 61 17 print(repr(e))
 l 57 63
-f 24 64 5 main
+f 28 64 5 main

@@ -18,25 +18,24 @@ import http;
 
 namespace snk::std_http {
 
+using py::Int, py::ValueError, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_http.py";
+
 // L6: def show() -> None:
 void show()
 {
     SNK_DEF("show", 6, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) code,
-            (::snk::http::HTTPStatus) s, (snakehead::Int) snk_u, (snakehead::str) snk_u_1,
-            (snakehead::str) HTTPStatus_phrase_1, (snakehead::str) HTTPStatus_description_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (::snk::http::HTTPMethod) m,
-            (snakehead::str) snk_u_2, (snakehead::str) snk_u_3,
-            (snakehead::str) HTTPMethod_description_1, (::snk::http::HTTPStatus) ok,
-            (snakehead::Int) snk_u_8, (snakehead::str) snk_u_9, (snakehead::str) tmp_1,
-            (snakehead::str) HTTPStatus_phrase_2, (::snk::http::HTTPStatus) snk_u_10,
-            (snakehead::str) snk_u_11, (snakehead::str) snk_u_12,
-            (snakehead::dict<snakehead::Int, snakehead::str>) codes,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) bad,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) code, (::snk::http::HTTPStatus) s, (Int) snk_u,
+            (str) snk_u_1, (str) HTTPStatus_phrase_1, (str) HTTPStatus_description_1,
+            (py::shadow::ErasedWide) held_2, (::snk::http::HTTPMethod) m, (str) snk_u_2,
+            (str) snk_u_3, (str) HTTPMethod_description_1, (::snk::http::HTTPStatus) ok,
+            (Int) snk_u_8, (str) snk_u_9, (str) tmp_1, (str) HTTPStatus_phrase_2,
+            (::snk::http::HTTPStatus) snk_u_10, (str) snk_u_11, (str) snk_u_12,
+            (dict<Int, str>) codes, (py::shadow::ErasedWide) held_3, (Int) bad, (str) tmp_3);
 
     {
-        auto&& snk_held_1 = [] {
+        auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 100,
                 101,
@@ -101,30 +100,30 @@ void show()
                 510,
                 511,
             };
-            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_1);
-        for (snakehead::Int code : snk_held_1) {  SNK_KEEP(code); SNK_GC_POLL(8);
+            return py::of_rows<list<Int>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (Int code : held) {  SNK_KEEP(code); SNK_GC_POLL(8);
             // L12: s = HTTPStatus(code)
             int member_1 = enum_index_(::snk::http::HTTPStatus{}, code);  SNK_KEEP(code);
             if (member_1 < 0) {
-                snakehead::raise_kind(snakehead::FaultKind::ValueError,
+                py::raise_kind(py::FaultKind::ValueError,
                         enum_missing_(::snk::http::HTTPStatus{}, code, 12));
                         SNK_KEEP(code); SNK_CHECK(12);
             }
             ::snk::http::HTTPStatus s = static_cast<::snk::http::HTTPStatus>(member_1);
                     SNK_KEEP(s); SNK_CHECK(12);
             // L13: print(int(s), s, s.name, s.phrase, s.description, repr(s))
-            snakehead::Int snk_u = enum_value_(s);  SNK_KEEP(snk_u, s);
-            snakehead::str snk_u_1 = snakehead::str(enum_name_(s));  SNK_KEEP(snk_u_1, s);
-            snakehead::str HTTPStatus_phrase_1 = ::snk::http::HTTPStatus_phrase(s);
+            Int snk_u = enum_value_(s);  SNK_KEEP(snk_u, s);
+            str snk_u_1 = str(enum_name_(s));  SNK_KEEP(snk_u_1, s);
+            str HTTPStatus_phrase_1 = ::snk::http::HTTPStatus_phrase(s);
                     SNK_KEEP(HTTPStatus_phrase_1); SNK_CHECK(13);
-            snakehead::str HTTPStatus_description_1 = ::snk::http::HTTPStatus_description(s);
+            str HTTPStatus_description_1 = ::snk::http::HTTPStatus_description(s);
                     SNK_KEEP(HTTPStatus_description_1); SNK_CHECK(13);
-            snakehead::print(snk_u, s, snk_u_1, HTTPStatus_phrase_1, HTTPStatus_description_1,
-                    snakehead::str(repr_text(s)));
+            py::print(snk_u, s, snk_u_1, HTTPStatus_phrase_1, HTTPStatus_description_1,
+                    str(repr_text(s)));
                     SNK_KEEP(HTTPStatus_description_1, HTTPStatus_phrase_1, s, snk_u, snk_u_1);
                     SNK_DROP(HTTPStatus_description_1, HTTPStatus_phrase_1, snk_u_1); SNK_CHECK(13);
-            snakehead::print(::snk::http::HTTPStatus_is_informational(s),
+            py::print(::snk::http::HTTPStatus_is_informational(s),
                     ::snk::http::HTTPStatus_is_success(s),
                     ::snk::http::HTTPStatus_is_redirection(s),
                     ::snk::http::HTTPStatus_is_client_error(s),
@@ -132,16 +131,15 @@ void show()
         }
     }
     {
-        auto&& snk_held_2 = enum_members_(::snk::http::HTTPMethod{});
-                SNK_KEEP(snk_held_2); SNK_GC();
-        for (::snk::http::HTTPMethod m : snk_held_2) {  SNK_KEEP(m); SNK_GC_POLL(15);
+        auto&& held_2 = enum_members_(::snk::http::HTTPMethod{});  SNK_KEEP(held_2); SNK_GC();
+        for (::snk::http::HTTPMethod m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(15);
             // L16: print(m, m.name, m.value, m.description, repr(m), f"{m}")
-            snakehead::str snk_u_2 = snakehead::str(enum_name_(m));  SNK_KEEP(snk_u_2, m);
-            snakehead::str snk_u_3 = enum_value_(m);  SNK_KEEP(snk_u_3, m);
-            snakehead::str HTTPMethod_description_1 = ::snk::http::HTTPMethod_description(m);
+            str snk_u_2 = str(enum_name_(m));  SNK_KEEP(snk_u_2, m);
+            str snk_u_3 = enum_value_(m);  SNK_KEEP(snk_u_3, m);
+            str HTTPMethod_description_1 = ::snk::http::HTTPMethod_description(m);
                     SNK_KEEP(HTTPMethod_description_1); SNK_CHECK(16);
-            snakehead::print(m, snk_u_2, snk_u_3, HTTPMethod_description_1,
-                    snakehead::str(repr_text(m)), snakehead::format(m));
+            py::print(m, snk_u_2, snk_u_3, HTTPMethod_description_1, str(repr_text(m)),
+                    py::format(m));
                     SNK_KEEP(HTTPMethod_description_1, m, snk_u_2, snk_u_3);
                     SNK_DROP(HTTPMethod_description_1, snk_u_2, snk_u_3); SNK_CHECK(16);
         }
@@ -149,7 +147,7 @@ void show()
     // L17: ok = HTTPStatus(200)
     int member_2 = enum_index_(::snk::http::HTTPStatus{}, 200);  SNK_GC();
     if (member_2 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+        py::raise_kind(py::FaultKind::ValueError,
                 enum_missing_(::snk::http::HTTPStatus{}, 200, 17));  SNK_CHECK_GC(17);
     }
     ::snk::http::HTTPStatus ok = static_cast<::snk::http::HTTPStatus>(member_2);
@@ -160,18 +158,16 @@ void show()
     bool snk_u_5 = ok == ::snk::http::HTTPStatus::OK;
     bool snk_u_6 = ok == ::snk::http::HTTPStatus::OK;
     bool snk_u_7 = enum_value_(ok) < 300;  SNK_KEEP(ok); SNK_GC();
-    snakehead::Int snk_u_8 = enum_value_(ok) + 1;  SNK_KEEP(snk_u_8, ok); SNK_GC();
-    snakehead::str snk_u_9 = snakehead::format(ok);  SNK_KEEP(snk_u_9, ok); SNK_GC();
-    snakehead::str tmp_1 = snakehead::format_int(enum_value_(ok), "5d");
+    Int snk_u_8 = enum_value_(ok) + 1;  SNK_KEEP(snk_u_8, ok); SNK_GC();
+    str snk_u_9 = py::format(ok);  SNK_KEEP(snk_u_9, ok); SNK_GC();
+    str tmp_1 = py::format_int(enum_value_(ok), "5d");
             SNK_KEEP(tmp_1, ok); SNK_DROP(ok); SNK_CHECK_GC(18);
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
-            snakehead::format(tmp_1, "|"));
+    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, py::format(tmp_1, "|"));
             SNK_KEEP(snk_u_8, snk_u_9, tmp_1); SNK_DROP(snk_u_9, tmp_1); SNK_CHECK_GC(18);
     // L19: print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
-    snakehead::str HTTPStatus_phrase_2 =
-            ::snk::http::HTTPStatus_phrase(::snk::http::HTTPStatus::NOT_FOUND);
+    str HTTPStatus_phrase_2 = ::snk::http::HTTPStatus_phrase(::snk::http::HTTPStatus::NOT_FOUND);
             SNK_KEEP(HTTPStatus_phrase_2); SNK_CHECK(19);
-    snakehead::print(HTTPStatus_phrase_2, enum_value_(::snk::http::HTTPStatus::IM_A_TEAPOT));
+    py::print(HTTPStatus_phrase_2, enum_value_(::snk::http::HTTPStatus::IM_A_TEAPOT));
             SNK_KEEP(HTTPStatus_phrase_2); SNK_DROP(HTTPStatus_phrase_2); SNK_CHECK_GC(19);
     // L20: print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name,
     //         HTTPStatus(413).name)
@@ -179,60 +175,56 @@ void show()
             SNK_KEEP(snk_u_10);
     int member_3 = enum_index_(::snk::http::HTTPStatus{}, 422);  SNK_GC();
     if (member_3 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+        py::raise_kind(py::FaultKind::ValueError,
                 enum_missing_(::snk::http::HTTPStatus{}, 422, 20));  SNK_CHECK_GC(20);
     }
-    snakehead::str snk_u_11 = snakehead::str(
-            enum_name_(static_cast<::snk::http::HTTPStatus>(member_3)));
+    str snk_u_11 = str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_3)));
             SNK_KEEP(snk_u_11); SNK_GC();
     int member_4 = enum_index_(::snk::http::HTTPStatus{}, 416);  SNK_GC();
     if (member_4 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+        py::raise_kind(py::FaultKind::ValueError,
                 enum_missing_(::snk::http::HTTPStatus{}, 416, 20));  SNK_CHECK_GC(20);
     }
-    snakehead::str snk_u_12 = snakehead::str(
-            enum_name_(static_cast<::snk::http::HTTPStatus>(member_4)));
+    str snk_u_12 = str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_4)));
             SNK_KEEP(snk_u_12); SNK_GC();
     int member_5 = enum_index_(::snk::http::HTTPStatus{}, 413);  SNK_GC();
     if (member_5 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+        py::raise_kind(py::FaultKind::ValueError,
                 enum_missing_(::snk::http::HTTPStatus{}, 413, 20));  SNK_CHECK_GC(20);
     }
-    snakehead::print(snk_u_10, snk_u_11, snk_u_12,
-            snakehead::str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_5))));
+    py::print(snk_u_10, snk_u_11, snk_u_12,
+            str(enum_name_(static_cast<::snk::http::HTTPStatus>(member_5))));
             SNK_KEEP(snk_u_10, snk_u_11, snk_u_12); SNK_DROP(snk_u_10, snk_u_11, snk_u_12);
             SNK_CHECK_GC(20);
     // L21: print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST,
     //         HTTPMethod.PUT.lower())
     int member_6 = enum_index_(::snk::http::HTTPMethod{}, "GET");  SNK_GC();
     if (member_6 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+        py::raise_kind(py::FaultKind::ValueError,
                 enum_missing_(::snk::http::HTTPMethod{}, "GET", 21));  SNK_CHECK_GC(21);
     }
-    snakehead::print(enum_value_(static_cast<::snk::http::HTTPMethod>(member_6)) == "GET", true,
+    py::print(enum_value_(static_cast<::snk::http::HTTPMethod>(member_6)) == "GET", true,
             enum_value_(::snk::http::HTTPMethod::PUT).lower());  SNK_CHECK_GC(21);
-    snakehead::dict<snakehead::Int, snakehead::str> codes =
-            snakehead::dict<snakehead::Int, snakehead::str>{{200, "fine"}};  SNK_KEEP(codes);
-    snakehead::print(::snk::std_http::union_text_(
-            codes.get_or_none(enum_value_(::snk::http::HTTPStatus::OK))),
+    dict<Int, str> codes = dict<Int, str>{{200, "fine"}};  SNK_KEEP(codes);
+    py::print(std_http::union_text_(codes.get_or_none(enum_value_(::snk::http::HTTPStatus::OK))),
             codes.get(enum_value_(::snk::http::HTTPStatus::NOT_FOUND), "none"));
             SNK_DROP(codes); SNK_CHECK_GC(23);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{999, 0};  SNK_KEEP(snk_held_3);
-        for (snakehead::Int bad : snk_held_3) {  SNK_KEEP(bad); SNK_GC_POLL(24);
+        auto&& held_3 = list<Int>{999, 0};  SNK_KEEP(held_3);
+        for (Int bad : held_3) {  SNK_KEEP(bad); SNK_GC_POLL(24);
             SNK_TRY {
                 // L26: HTTPStatus(bad)
                 int member_7 = enum_index_(::snk::http::HTTPStatus{}, bad);  SNK_KEEP(bad);
                 if (member_7 < 0) {
-                    snakehead::raise_kind(snakehead::FaultKind::ValueError,
+                    py::raise_kind(py::FaultKind::ValueError,
                             enum_missing_(::snk::http::HTTPStatus{}, bad, 26));
                             SNK_KEEP(bad); SNK_CHECK(26);
                 }
                 static_cast<void>(static_cast<::snk::http::HTTPStatus>(member_7));  SNK_CHECK(26);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+            } SNK_EXCEPT(ValueError, e) {
                 // L28: print(e)
-                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(28);
-                snakehead::print(tmp_2);  SNK_CHECK(28);
+                str tmp_2 = py::exception_str(e);  SNK_CHECK(28);
+                py::print(tmp_2);  SNK_CHECK(28);
             } SNK_END_TRY
         }
     }
@@ -240,14 +232,14 @@ void show()
         // L30: HTTPMethod("get")
         int member_8 = enum_index_(::snk::http::HTTPMethod{}, "get");  SNK_GC();
         if (member_8 < 0) {
-            snakehead::raise_kind(snakehead::FaultKind::ValueError,
+            py::raise_kind(py::FaultKind::ValueError,
                     enum_missing_(::snk::http::HTTPMethod{}, "get", 30));  SNK_CHECK_GC(30);
         }
         static_cast<void>(static_cast<::snk::http::HTTPMethod>(member_8));  SNK_CHECK(30);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L32: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(32);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 
@@ -258,21 +250,21 @@ void snk_h_top()
 
     ::snk::http::snk_h_init();  SNK_GC();
 
-    ::snk::std_http::show();  SNK_CHECK(35);
+    std_http::show();  SNK_CHECK(35);
 }
 
 // The module's initialisation (std_http.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -281,7 +273,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_http::snk_h_init();  SNK_CHECK(2);
+    std_http::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_http

@@ -16,47 +16,54 @@ import pc;
 
 namespace snk::pc::b {
 
+using py::AttributeError, py::ImportError, py::str;
+
+constexpr const char* snk_file_ = "pc/b.py";
+
 // L7: def load() -> int:
-snakehead::Int load()
+Int load()
 {
-    SNK_DEF("load", 7, snakehead::Int);
+    SNK_DEF("load", 7, Int);
 
     ::snk::pc::a::snk_h_init();  SNK_CHECK_GC(8);
     if (::snk::pc::a::snk_h_at <= 4) {
         // L8:     from pc.a import LIMIT
-        SNK_RAISE(snakehead::exception_with<snakehead::ImportError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<ImportError>(
+                py::box(
+                str(
                 "cannot import name 'LIMIT' from partially initialized module 'pc.a' (most likely due to a circular import) (pc/a.py)"))),
                 8);
     }
     // L8: from pc.a import LIMIT
     if (::snk::pc::a::snk_h_at <= 4) {
         // L8: from pc.a import LIMIT
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(
+                str(
                 "partially initialized module 'pc.a' from 'pc/a.py' has no attribute 'LIMIT' (most likely due to a circular import)"))),
                 8);
     }
-    snakehead::Int snk_h_read8_4_2 = ::snk::pc::a::LIMIT;
-    snakehead::Int LIMIT = snk_h_read8_4_2;
+    Int read8 = ::snk::pc::a::LIMIT;
+    Int LIMIT = read8;
     return LIMIT;
 }
 
 // L12: def read() -> int:
-snakehead::Int read()
+Int read()
 {
-    SNK_DEF("read", 12, snakehead::Int);
+    SNK_DEF("read", 12, Int);
 
     // L13: return a.LIMIT
     if (::snk::pc::a::snk_h_at <= 4) {
         // L13: a.LIMIT
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(
+                str(
                 "partially initialized module 'pc.a' from 'pc/a.py' has no attribute 'LIMIT' (most likely due to a circular import)"))),
                 13);
     }
-    snakehead::Int snk_h_read13_11_1 = ::snk::pc::a::LIMIT;
-    return snk_h_read13_11_1;
+    Int read13 = ::snk::pc::a::LIMIT;
+    return read13;
 }
 
 // pc/b.py's top, which the initialisation runs.
@@ -66,37 +73,37 @@ void snk_h_top()
 
     ::snk::pc::a::snk_h_init();  SNK_CHECK_GC(2);
 
-    snakehead::print("b: start");  SNK_GC();
+    py::print("b: start");  SNK_GC();
 
     SNK_TRY {
         // L17: print(load())
-        snakehead::Int load_1 = ::snk::pc::b::load();  SNK_CHECK(17);
-        snakehead::print(load_1);  SNK_CHECK_GC(17);
-    } SNK_EXCEPT(snakehead::ImportError) {
-        snakehead::print("b: ImportError caught");  SNK_GC();
+        Int load_1 = b::load();  SNK_CHECK(17);
+        py::print(load_1);  SNK_CHECK_GC(17);
+    } SNK_EXCEPT(ImportError) {
+        py::print("b: ImportError caught");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L21: print(read())
-        snakehead::Int read_1 = ::snk::pc::b::read();  SNK_CHECK(21);
-        snakehead::print(read_1);  SNK_CHECK_GC(21);
-    } SNK_EXCEPT(snakehead::AttributeError) {
-        snakehead::print("b: AttributeError caught");  SNK_GC();
+        Int read_1 = b::read();  SNK_CHECK(21);
+        py::print(read_1);  SNK_CHECK_GC(21);
+    } SNK_EXCEPT(AttributeError) {
+        py::print("b: AttributeError caught");  SNK_GC();
     } SNK_END_TRY
-    snakehead::print("b: end");  SNK_GC();
+    py::print("b: end");  SNK_GC();
 }
 
 // The module's initialisation (pc/b.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

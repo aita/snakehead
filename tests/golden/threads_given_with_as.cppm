@@ -16,30 +16,35 @@ export module threads_given_with_as;
 import snakehead;
 import threading;
 
+namespace snk::threads_given_with_as {
+
+namespace py = snakehead;
+using py::BaseException, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::threads_given_with_as
+
 export namespace snk::threads_given_with_as {
 
-inline constexpr const char* snk_file_ = "threads_given_with_as.py";
-
 // L19: class Gives:
-struct Gives : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<void()> f{};
+struct Gives : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<void()> f{};
 
     // L20: def __init__(self, f: Callable[[], None]) -> None:
-    SNK_SMALL void init_(snakehead::fn<void()> f);
+    SNK_SMALL void init_(fn<void()> f);
 
     // L23: def __enter__(self) -> Callable[[], None]:
-    SNK_SMALL snakehead::fn<void()> enter_();
+    SNK_SMALL fn<void()> enter_();
 
     // L26: def __exit__(self, kind: object, value: object, trace: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> SEEN = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> MINE = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> SEEN = list<str>::of_object(nullptr);
+inline list<str> MINE = list<str>::of_object(nullptr);
 inline Gives* GIVES{};
 inline ::snk::threading::Thread* t{};
 
@@ -53,17 +58,17 @@ SNK_SMALL void other();
 void enters(Gives* g);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SEEN);
-    snakehead::trace(snk_h_tracer, GIVES);
+    py::trace(tracer, SEEN);
+    py::trace(tracer, GIVES);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MINE);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, MINE);
+    py::trace(tracer, t);
 }
 
 // threads_given_with_as.py's top, which the initialisation runs.

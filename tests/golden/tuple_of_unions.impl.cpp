@@ -21,76 +21,76 @@ import snakehead;
 
 namespace snk::tuple_of_unions {
 
+using py::dict, py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "tuple_of_unions.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format("A(x=", x, ")");
+    return py::format("A(x=", x, ")");
 }
 
 // (the __init__ @dataclass generates)
-void B::init_(snakehead::str y)
+void B::init_(str y)
 {
-    this->y = snakehead::stored<snakehead::str>(this, y);
+    this->y = py::stored<str>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str B::repr_() const
+str B::repr_() const
 {
-    return snakehead::format("B(y=", snakehead::repr(y), ")");
+    return py::format("B(y=", py::repr(y), ")");
 }
 
 // L19: def name(self) -> str:
-snakehead::str Base::name()
+str Base::name()
 {
     return "base";
 }
 
 // L24: def name(self) -> str:
-SNK_SMALL snakehead::str Sub::name()
+SNK_SMALL str Sub::name()
 {
     return "sub";
 }
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-SNK_SMALL std::pair<snakehead::str, snakehead::Optional<snakehead::Int>> pair(snakehead::Int k)
+SNK_SMALL std::pair<str, Optional<Int>> pair(Int k)
 {
     if (k == 0) {
-        return {"a", snakehead::Optional<snakehead::Int>{snakehead::nothing}};
+        return {"a", Optional<Int>{py::nothing}};
     }
-    return {"b", snakehead::Optional<snakehead::Int>{snakehead::some, k}};
+    return {"b", Optional<Int>{py::some, k}};
 }
 
 // L34: def show(t: tuple[str, A | B | None]) -> str:
-SNK_SMALL snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate>> t)
+SNK_SMALL str show(std::pair<str, std::variant<A, B*, std::monostate>> t)
 {
-    SNK_DEF("show", 34, snakehead::str);
+    SNK_DEF("show", 34, str);
 
-    auto snk_held_1 = t;
-    auto& [name, v] = snk_held_1;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) value_1);
-            SNK_KEEP(snk_held_1);
+    auto held = t;
+    auto& [name, v] = held;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) value_1); SNK_KEEP(held);
     // L36: return f"{name}: {v}"
-    snakehead::str value_1 = snakehead::format(name, ": ", ::snk::tuple_of_unions::union_text_(v));
+    str value_1 = py::format(name, ": ", tuple_of_unions::union_text_(v));
             SNK_KEEP(value_1); SNK_CHECK_GC(36);
     return value_1;
 }
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-SNK_SMALL snakehead::Optional<std::pair<std::variant<A, B*>, snakehead::str>> maybe(
-        snakehead::Int k)
+SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(Int k)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), k);
+    SNK_ROOTS_IN(py::ctx(), k);
 
-    return k == 0
-            ? snakehead::Optional<std::pair<std::variant<A, B*>, snakehead::str>>{
-            snakehead::nothing}
-            : snakehead::Optional<std::pair<std::variant<A, B*>, snakehead::str>>{snakehead::some,
+    return k == 0 ? Optional<std::pair<std::variant<A, B*>, str>>{py::nothing}
+            : Optional<std::pair<std::variant<A, B*>, str>>{py::some,
             k == 1
-            ? std::pair<std::variant<A, B*>, snakehead::str>{
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "q")}, "s"}
-            : std::pair<std::variant<A, B*>, snakehead::str>{
-            std::variant<A, B*>{std::in_place_index<0>, A{k}}, "t"}};
+            ? std::pair<std::variant<A, B*>, str>{
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "q")}, "s"}
+            : std::pair<std::variant<A, B*>, str>{std::variant<A, B*>{std::in_place_index<0>, A{k}},
+            "t"}};
 }
 
 // L43: def main() -> None:
@@ -99,175 +99,137 @@ void main()
     SNK_DEF("main", 43, void);
 
     // L44: print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
-    std::pair<snakehead::str, snakehead::Optional<snakehead::Int>> snk_u =
-            ::snk::tuple_of_unions::pair(0);
-    std::pair<snakehead::str, snakehead::Optional<snakehead::Int>> snk_u_1 =
-            ::snk::tuple_of_unions::pair(3);
-            SNK_ROOTS(snk_u, snk_u_1, (snakehead::str) show_1, (snakehead::str) show_2,
-                    (snakehead::str) show_3,
-                    (snakehead::list<std::pair<snakehead::Int, std::variant<A, B*>>>) xs,
-                    (
-                    snakehead::list<std::pair<snakehead::str,
-                    snakehead::Optional<snakehead::str>>>) ys,
-                    (snakehead::Optional<std::pair<std::variant<A, B*>, snakehead::str>>) again,
-                    (
-                    std::pair<snakehead::Optional<snakehead::Int>,
-                    std::pair<snakehead::str, snakehead::Optional<double>>>) t,
-                    (std::pair<Base*, snakehead::list<std::variant<A, B*>>>) o,
-                    (snakehead::str) name_1, (snakehead::list<std::pair<snakehead::Int, Base*>>) ob,
-                    (
-                    snakehead::list<std::pair<snakehead::Int,
-                    snakehead::Optional<snakehead::str>>>) snk_h_comp_66_10,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
-    snakehead::str show_1 = ::snk::tuple_of_unions::show(
-            std::pair<snakehead::str, std::variant<A, B*, std::monostate>>{"n",
+    std::pair<str, Optional<Int>> snk_u = tuple_of_unions::pair(0);
+    std::pair<str, Optional<Int>> snk_u_1 = tuple_of_unions::pair(3);
+            SNK_ROOTS(snk_u, snk_u_1, (str) show_1, (str) show_2, (str) show_3,
+                    (list<std::pair<Int, std::variant<A, B*>>>) xs,
+                    (list<std::pair<str, Optional<str>>>) ys,
+                    (Optional<std::pair<std::variant<A, B*>, str>>) again,
+                    (std::pair<Optional<Int>, std::pair<str, Optional<double>>>) t,
+                    (std::pair<Base*, list<std::variant<A, B*>>>) o, (str) name_1,
+                    (list<std::pair<Int, Base*>>) ob, (list<std::pair<Int, Optional<str>>>) comp,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    str show_1 = tuple_of_unions::show(
+            std::pair<str, std::variant<A, B*, std::monostate>>{"n",
             std::variant<A, B*, std::monostate>{std::in_place_index<2>}});
             SNK_KEEP(show_1); SNK_CHECK_GC(44);
-    snakehead::str show_2 = ::snk::tuple_of_unions::show(
-            std::pair<snakehead::str, std::variant<A, B*, std::monostate>>{"a",
+    str show_2 = tuple_of_unions::show(
+            std::pair<str, std::variant<A, B*, std::monostate>>{"a",
             std::variant<A, B*, std::monostate>{std::in_place_index<0>, A{1}}});
             SNK_KEEP(show_2); SNK_CHECK(44);
-    snakehead::str show_3 = ::snk::tuple_of_unions::show(
-            std::pair<snakehead::str, std::variant<A, B*, std::monostate>>{"b",
+    str show_3 = tuple_of_unions::show(
+            std::pair<str, std::variant<A, B*, std::monostate>>{"b",
             std::variant<A, B*, std::monostate>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "z")}});
-            SNK_KEEP(show_3); SNK_CHECK_GC(44);
-    snakehead::print(snk_u, snk_u_1, show_1, show_2, show_3);
+            py::init_rooted(py::make<B>(), "z")}});  SNK_KEEP(show_3); SNK_CHECK_GC(44);
+    py::print(snk_u, snk_u_1, show_1, show_2, show_3);
             SNK_KEEP(show_1, show_2, show_3, snk_u, snk_u_1);
             SNK_DROP(show_1, show_2, show_3, snk_u, snk_u_1); SNK_CHECK_GC(44);
-    snakehead::list<std::pair<snakehead::Int, std::variant<A, B*>>> xs{
-            std::pair<snakehead::Int, std::variant<A, B*>>{1,
+    list<std::pair<Int, std::variant<A, B*>>> xs{
+            std::pair<Int, std::variant<A, B*>>{1,
             std::variant<A, B*>{std::in_place_index<0>, A{2}}}};  SNK_KEEP(xs);
-    xs.append(std::pair<snakehead::Int, std::variant<A, B*>>{2,
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "w")}});  SNK_GC();
-    snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::str>>> ys{
-            std::pair<snakehead::str, snakehead::Optional<snakehead::str>>{"k",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}},
-            std::pair<snakehead::str, snakehead::Optional<snakehead::str>>{"l",
-            snakehead::Optional<snakehead::str>{snakehead::some, "v"}}};  SNK_KEEP(ys);
-    ys.append(std::pair<snakehead::str, snakehead::Optional<snakehead::str>>{"m",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}});
-    ys.insert(0, std::pair<snakehead::str, snakehead::Optional<snakehead::str>>{"i",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}});  SNK_GC();
-    snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::Optional<A>>> d =
-            snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::Optional<A>>>{
-            {"x", std::pair<snakehead::Int, snakehead::Optional<A>>{1,
-            snakehead::Optional<A>{snakehead::nothing}}}};
-    d.set("y", std::pair<snakehead::Int, snakehead::Optional<A>>{2,
-            snakehead::Optional<A>{snakehead::some, A{5}}});
-    d.set("z", std::pair<snakehead::Int, snakehead::Optional<A>>{3,
-            snakehead::Optional<A>{snakehead::nothing}});
-    snakehead::print(xs, ys, d);  SNK_KEEP(xs, ys); SNK_CHECK_GC(53);
-    snakehead::print(::snk::tuple_of_unions::union_text_(::snk::tuple_of_unions::maybe(0)),
-            ::snk::tuple_of_unions::union_text_(::snk::tuple_of_unions::maybe(1)),
-            ::snk::tuple_of_unions::union_text_(::snk::tuple_of_unions::maybe(2)));
-            SNK_CHECK_GC(54);
-    snakehead::Optional<std::pair<std::variant<A, B*>, snakehead::str>> again =
-            ::snk::tuple_of_unions::maybe(1);  SNK_KEEP(again);
-    snakehead::print(::snk::tuple_of_unions::union_text_(again == snakehead::none
-            ? snakehead::Optional<snakehead::str>{snakehead::nothing}
-            : snakehead::Optional<snakehead::str>{snakehead::some, std::get<1>(*again)}),
-            ::snk::tuple_of_unions::union_text_(snakehead::len(xs) > 0
-            ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
-            : std::get<1>(::snk::tuple_of_unions::pair(3))));
+    xs.append(std::pair<Int, std::variant<A, B*>>{2,
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "w")}});
+            SNK_GC();
+    list<std::pair<str, Optional<str>>> ys{
+            std::pair<str, Optional<str>>{"k", Optional<str>{py::nothing}},
+            std::pair<str, Optional<str>>{"l", Optional<str>{py::some, "v"}}};  SNK_KEEP(ys);
+    ys.append(std::pair<str, Optional<str>>{"m", Optional<str>{py::nothing}});
+    ys.insert(0, std::pair<str, Optional<str>>{"i", Optional<str>{py::nothing}});  SNK_GC();
+    dict<str, std::pair<Int, Optional<A>>> d =
+            dict<str, std::pair<Int, Optional<A>>>{
+            {"x", std::pair<Int, Optional<A>>{1, Optional<A>{py::nothing}}}};
+    d.set("y", std::pair<Int, Optional<A>>{2, Optional<A>{py::some, A{5}}});
+    d.set("z", std::pair<Int, Optional<A>>{3, Optional<A>{py::nothing}});
+    py::print(xs, ys, d);  SNK_KEEP(xs, ys); SNK_CHECK_GC(53);
+    py::print(tuple_of_unions::union_text_(tuple_of_unions::maybe(0)),
+            tuple_of_unions::union_text_(tuple_of_unions::maybe(1)),
+            tuple_of_unions::union_text_(tuple_of_unions::maybe(2)));  SNK_CHECK_GC(54);
+    Optional<std::pair<std::variant<A, B*>, str>> again = tuple_of_unions::maybe(1);
+            SNK_KEEP(again);
+    py::print(tuple_of_unions::union_text_(again == none ? Optional<str>{py::nothing}
+            : Optional<str>{py::some, std::get<1>(*again)}),
+            tuple_of_unions::union_text_(py::len(xs) > 0 ? Optional<Int>{py::nothing}
+            : std::get<1>(tuple_of_unions::pair(3))));
             SNK_KEEP(again); SNK_DROP(again, xs); SNK_CHECK_GC(56);
-    std::pair<snakehead::Optional<snakehead::Int>,
-            std::pair<snakehead::str, snakehead::Optional<double>>> t =
-            std::pair<snakehead::Optional<snakehead::Int>,
-            std::pair<snakehead::str, snakehead::Optional<double>>>{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            std::pair<snakehead::str, snakehead::Optional<double>>{"n",
-            snakehead::Optional<double>{snakehead::nothing}}};  SNK_KEEP(t);
-    snakehead::print(t);  SNK_KEEP(t); SNK_CHECK_GC(58);
-    t =
-            std::pair<snakehead::Optional<snakehead::Int>,
-            std::pair<snakehead::str, snakehead::Optional<double>>>{
-            snakehead::Optional<snakehead::Int>{snakehead::some, 4},
-            std::pair<snakehead::str, snakehead::Optional<double>>{"n",
-            snakehead::Optional<double>{snakehead::some, 2.5}}};  SNK_KEEP(t);
-    snakehead::print(t, snakehead::py_eq(t,
-            std::pair<snakehead::Optional<snakehead::Int>,
-            std::pair<snakehead::str, snakehead::Optional<double>>>{
-            snakehead::Optional<snakehead::Int>{snakehead::some, 4},
-            std::pair<snakehead::str, snakehead::Optional<double>>{"n",
-            snakehead::Optional<double>{snakehead::some, 2.5}}}));
+    std::pair<Optional<Int>, std::pair<str, Optional<double>>> t =
+            std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::nothing},
+            std::pair<str, Optional<double>>{"n", Optional<double>{py::nothing}}};  SNK_KEEP(t);
+    py::print(t);  SNK_KEEP(t); SNK_CHECK_GC(58);
+    t = std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::some, 4},
+            std::pair<str, Optional<double>>{"n", Optional<double>{py::some, 2.5}}};  SNK_KEEP(t);
+    py::print(t,
+            py::py_eq(t,
+            std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::some, 4},
+            std::pair<str, Optional<double>>{"n", Optional<double>{py::some, 2.5}}}));
             SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(60);
-    std::pair<Base*, snakehead::list<std::variant<A, B*>>> o =
-            std::pair<Base*, snakehead::list<std::variant<A, B*>>>{snakehead::make<Sub>(),
-            snakehead::list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
-            std::variant<A, B*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<B>(), "b")}}};  SNK_KEEP(o); SNK_GC();
+    std::pair<Base*, list<std::variant<A, B*>>> o =
+            std::pair<Base*, list<std::variant<A, B*>>>{py::make<Sub>(),
+            list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
+            std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "b")}}};
+            SNK_KEEP(o); SNK_GC();
     // L62: print(o[0].name(), o[1])
-    snakehead::str name_1 = std::get<0>(o)->name();  SNK_KEEP(name_1, o); SNK_GC();
-    snakehead::print(name_1, std::get<1>(o));
-            SNK_KEEP(name_1, o); SNK_DROP(name_1, o); SNK_CHECK_GC(62);
-    snakehead::list<std::pair<snakehead::Int, Base*>> ob{
-            std::pair<snakehead::Int, Base*>{1, snakehead::none},
-            std::pair<snakehead::Int, Base*>{2, snakehead::make<Sub>()}};  SNK_KEEP(ob);
-    ob.append(std::pair<snakehead::Int, Base*>{3, snakehead::make<Base>()});
-    ob.append(std::pair<snakehead::Int, Base*>{4, snakehead::none});
+    str name_1 = std::get<0>(o)->name();  SNK_KEEP(name_1, o); SNK_GC();
+    py::print(name_1, std::get<1>(o));  SNK_KEEP(name_1, o); SNK_DROP(name_1, o); SNK_CHECK_GC(62);
+    list<std::pair<Int, Base*>> ob{std::pair<Int, Base*>{1, none},
+            std::pair<Int, Base*>{2, py::make<Sub>()}};  SNK_KEEP(ob);
+    ob.append(std::pair<Int, Base*>{3, py::make<Base>()});
+    ob.append(std::pair<Int, Base*>{4, none});
     // L66: print([(n, None if b is None else b.name()) for n, b in ob])
-    snakehead::list<std::pair<snakehead::Int,
-            snakehead::Optional<snakehead::str>>> snk_h_comp_66_10;  SNK_KEEP(snk_h_comp_66_10);
-    for (auto snk_held_2 : ob) {  SNK_KEEP(snk_held_2); SNK_GC();
-        auto& [snk_h_v_n_66_10, snk_h_v_b_66_10] = snk_held_2;  SNK_POLL(66);
+    list<std::pair<Int, Optional<str>>> comp;  SNK_KEEP(comp);
+    for (auto held : ob) {  SNK_KEEP(held); SNK_GC();
+        auto& [n, b] = held;  SNK_POLL(66);
         // L66: [(n, None if b is None else b.name()) for n, b in ob])
-        snakehead::Optional<snakehead::str> value_1;
-        if (snk_h_v_b_66_10 == snakehead::none) {
-            value_1 = snakehead::Optional<snakehead::str>{snakehead::nothing};
+        Optional<str> value_1;
+        if (b == none) {
+            value_1 = Optional<str>{py::nothing};
         } else {
-            snakehead::str name_2 = snk_h_v_b_66_10->name();
-            value_1 = snakehead::Optional<snakehead::str>{snakehead::some, name_2};
+            str name_2 = b->name();
+            value_1 = Optional<str>{py::some, name_2};
         }
-        snk_h_comp_66_10.append(std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>{
-                snk_h_v_n_66_10, value_1});
+        comp.append(std::pair<Int, Optional<str>>{n, value_1});
     }
             SNK_DROP(ob);
-    snakehead::print(snk_h_comp_66_10);
-            SNK_KEEP(snk_h_comp_66_10); SNK_DROP(snk_h_comp_66_10); SNK_CHECK_GC(66);
-    for (auto snk_held_3 : ys) {  SNK_KEEP(snk_held_3);
-        auto& [a, c] = snk_held_3;  SNK_POLL(67);
-        if (c == snakehead::none) {  SNK_GC();
-            snakehead::print(a, "none");  SNK_CHECK(69);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(66);
+    for (auto held_2 : ys) {  SNK_KEEP(held_2);
+        auto& [a, c] = held_2;  SNK_POLL(67);
+        if (c == none) {  SNK_GC();
+            py::print(a, "none");  SNK_CHECK(69);
         }
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-const snakehead::Descriptor A::descriptor{"A", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Value};
+const py::Descriptor A::descriptor{"A", nullptr, nullptr, "__main__", py::type_id("__main__", "A"),
+        py::Kind::Value};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->y);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void Base::trace_fields(snakehead::Tracer&) const {}
+void Base::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
+const py::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
         &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Base>};
+const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Base>};
 
 }  // namespace snk::tuple_of_unions

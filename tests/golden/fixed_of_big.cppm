@@ -15,24 +15,29 @@ export module fixed_of_big;
 
 import snakehead;
 
+namespace snk::fixed_of_big {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::fixed_of_big
+
 export namespace snk::fixed_of_big {
 
-inline constexpr const char* snk_file_ = "fixed_of_big.py";
-
 inline std::int64_t z{};
-inline snakehead::list<std::int32_t> xs = snakehead::list<std::int32_t>::of_object(nullptr);
+inline list<std::int32_t> xs = list<std::int32_t>::of_object(nullptr);
 inline std::uint8_t y{};
 
 // L6: def big(n: int) -> int:
-SNK_SMALL snakehead::Int big(snakehead::Int n);
+SNK_SMALL Int big(Int n);
 
 // L10: def low(n: int) -> int:
-SNK_SMALL snakehead::Int low(snakehead::Int n);
+SNK_SMALL Int low(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, xs);
 }
 
 // fixed_of_big.py's top, which the initialisation runs.

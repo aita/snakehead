@@ -40,7 +40,8 @@ import snakehead;
 
 namespace snk::math {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional;
 
 }  // namespace snk::math
 
@@ -54,13 +55,13 @@ inline double nan{};
 namespace snk::math {
 
 // L380: def _floor(x: float, /) -> int:
-SNK_SMALL snakehead::Int _floor(double x);
+SNK_SMALL Int _floor(double x);
 
 // L384: def _ceil(x: float, /) -> int:
-SNK_SMALL snakehead::Int _ceil(double x);
+SNK_SMALL Int _ceil(double x);
 
 // L388: def _trunc(x: float, /) -> int:
-SNK_SMALL snakehead::Int _trunc(double x);
+SNK_SMALL Int _trunc(double x);
 
 }  // namespace snk::math
 
@@ -70,19 +71,19 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int floor(std::variant<double, Int> x);
 
 // L413: def ceil(x: int | float, /) -> int:
 // Return the ceiling of x as an Integral.
 //
 // This is the smallest integer >= x.
-SNK_SMALL snakehead::Int ceil(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int ceil(std::variant<double, Int> x);
 
 // L427: def trunc(x: int | float, /) -> int:
 // Truncates the Real x to the nearest Integral toward 0.
 //
 // Uses the __trunc__ magic method.
-SNK_SMALL snakehead::Int trunc(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int trunc(std::variant<double, Int> x);
 
 }  // namespace snk::math
 
@@ -92,7 +93,7 @@ namespace snk::math {
 SNK_SMALL double _nextafter(double x, double y);
 
 // L529: def _nextafter_steps(x: float, y: float, steps: int, /) -> float:
-SNK_SMALL double _nextafter_steps(double x, double y, snakehead::Int steps);
+SNK_SMALL double _nextafter_steps(double x, double y, Int steps);
 
 }  // namespace snk::math
 
@@ -105,9 +106,7 @@ export namespace snk::math {
 //
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
-SNK_SMALL double nextafter(double x, double y,
-        snakehead::Optional<snakehead::Int> steps =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing});
+SNK_SMALL double nextafter(double x, double y, Optional<Int> steps = Optional<Int>{py::nothing});
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

@@ -53,102 +53,98 @@ import snakehead;
 
 namespace snk::struct_ {
 
-// L486: def __init__(self, format: str | bytes) -> None:
-SNK_SMALL void Struct::init_(std::variant<snakehead::bytes, snakehead::str> format)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::str) text);
+using py::BaseException, py::BufferError, py::IndexError, py::OverflowError, py::TypeError,
+        py::dict;
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(488);
+// L486: def __init__(self, format: str | bytes) -> None:
+SNK_SMALL void Struct::init_(std::variant<bytes, str> format)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (str) text);
+
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(488);
     // L489: size = _groups(text)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_CHECK(489);
-    snakehead::Int size = std::get<1>(_groups_1);
-    snakehead::store(this, this->format, snakehead::stored<snakehead::str>(this, text));
-    snakehead::store(this, this->size, snakehead::stored<snakehead::Int>(this, size));
+    Int size = std::get<1>(_groups_1);
+    py::store(this, this->format, py::stored<str>(this, text));
+    py::store(this, this->size, py::stored<Int>(this, size));
 }
 
 // L493: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Struct::repr_()
+SNK_SMALL str Struct::repr_()
 {
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    return snakehead::format(snakehead::type_attr_name(snakehead::type_of(this)), "(",
-            snakehead::repr(snakehead::load(format)), ")");
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    return py::format(py::type_attr_name(py::type_of(this)), "(", py::repr(py::load(this->format)),
+            ")");
 }
 
 // L496: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
-SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack(
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer)
+SNK_SMALL tuple_of<Any> Struct::unpack(std::variant<bytearray, bytes> buffer)
 {
-    SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(tuple_of<Any>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L498: return unpack(self.format, buffer)
-    snakehead::tuple_of<snakehead::Any> unpack_1 =
-            ::snk::struct_::unpack(std::variant<snakehead::bytes, snakehead::str>{
-            std::in_place_index<1>, snakehead::load(format)}, buffer);  SNK_CHECK(498);
+    tuple_of<Any> unpack_1 = struct_::unpack(
+            std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)}, buffer);
+            SNK_CHECK(498);
     return unpack_1;
 }
 
 // L500: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
-SNK_SMALL snakehead::tuple_of<snakehead::Any> Struct::unpack_from(
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer, snakehead::Any offset)
+SNK_SMALL tuple_of<Any> Struct::unpack_from(std::variant<bytearray, bytes> buffer, Any offset)
 {
-    SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(tuple_of<Any>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L502: return unpack_from(self.format, buffer, offset)
-    snakehead::tuple_of<snakehead::Any> unpack_from_1 =
-            ::snk::struct_::unpack_from(std::variant<snakehead::bytes, snakehead::str>{
-            std::in_place_index<1>, snakehead::load(format)}, buffer, offset);  SNK_CHECK(502);
+    tuple_of<Any> unpack_from_1 = struct_::unpack_from(
+            std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)}, buffer,
+            offset);  SNK_CHECK(502);
     return unpack_from_1;
 }
 
 // L504: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
 // Return an iterator yielding tuples.
-SNK_SMALL snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* Struct::iter_unpack(
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer)
+SNK_SMALL Iterator<tuple_of<Any>>* Struct::iter_unpack(std::variant<bytearray, bytes> buffer)
 {
-    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Iterator<tuple_of<Any>>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L506: return iter_unpack(self.format, buffer)
-    snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 =
-            ::snk::struct_::iter_unpack(std::variant<snakehead::bytes, snakehead::str>{
-            std::in_place_index<1>, snakehead::load(format)}, buffer);  SNK_CHECK(506);
+    Iterator<tuple_of<Any>>* iter_unpack_1 =
+            struct_::iter_unpack(std::variant<bytes, str>{std::in_place_index<1>,
+            py::load(this->format)}, buffer);  SNK_CHECK(506);
     return iter_unpack_1;
 }
 
 // L508: def pack(self, *values: Any) -> bytes:
 // Return a bytes object containing values packed according to the format string.
-SNK_SMALL snakehead::bytes Struct::pack(snakehead::tuple_of<snakehead::Any> values)
+SNK_SMALL bytes Struct::pack(tuple_of<Any> values)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L510: return pack(self.format, *values)
-    snakehead::bytes pack_1 = ::snk::struct_::pack(
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-            snakehead::load(format)}, values);  SNK_CHECK(510);
+    bytes pack_1 =
+            struct_::pack(std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)},
+            values);  SNK_CHECK(510);
     return pack_1;
 }
 
 // L512: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
-SNK_SMALL void Struct::pack_into(snakehead::bytearray buffer, snakehead::Any offset,
-        snakehead::tuple_of<snakehead::Any> values)
+SNK_SMALL void Struct::pack_into(bytearray buffer, Any offset, tuple_of<Any> values)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    ::snk::struct_::pack_into(std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-            snakehead::load(format)}, buffer, offset, values);  SNK_CHECK(514);
+    struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)},
+            buffer, offset, values);  SNK_CHECK(514);
 }
 
 }  // namespace snk::struct_
 
 namespace snk::struct_ {
 
-_records::_records(snakehead::str format, snakehead::bytes buffer, snakehead::Int records,
-        snakehead::Int size)
+_records::_records(str format, bytes buffer, Int records, Int size)
     : format(format),
       buffer(buffer),
       records(records),
@@ -157,21 +153,21 @@ _records::_records(snakehead::str format, snakehead::bytes buffer, snakehead::In
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _records::snk_h_step(snakehead::tuple_of<snakehead::Any>& out)
+bool _records::snk_h_step(tuple_of<Any>& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        k_from_1 = snakehead::Int(0);
+        k_from_1 = Int(0);
         k_to_1 = records;
-        k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+        k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
         for (; k_range_1.next(k); ) {
             // L450: yield tuple(_items(format, buffer, k * size))
-            _items_1 = ::snk::struct_::_items(format, buffer, k * size);  SNK_LEAVE_PASS();
-            out = snakehead::to_tuple(_items_1);  SNK_KEEP(out);
+            _items_1 = struct_::_items(format, buffer, k * size);  SNK_LEAVE_PASS();
+            out = py::to_tuple(_items_1);  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -182,23 +178,23 @@ bool _records::snk_h_step(snakehead::tuple_of<snakehead::Any>& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _records::snk_h_next(snakehead::tuple_of<snakehead::Any>& out)
+SNK_ALWAYS_INLINE bool _records::snk_h_next(tuple_of<Any>& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _records::next(snakehead::tuple_of<snakehead::Any>& out)
+bool _records::next(tuple_of<Any>& out)
 {
-    snakehead::Unrooted unrooted_;
-    if (snakehead::elsewhere(this)) {
-        return snakehead::resumed_elsewhere(this);
+    py::Unrooted unrooted_;
+    if (py::elsewhere(this)) {
+        return py::resumed_elsewhere(this);
     }
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -207,79 +203,71 @@ bool _records::next(snakehead::tuple_of<snakehead::Any>& out)
 namespace snk::struct_ {
 
 // L59: def _snapshot(buffer: bytearray, /) -> bytearray:
-SNK_SMALL snakehead::bytearray _snapshot(snakehead::bytearray buffer)
+SNK_SMALL bytearray _snapshot(bytearray buffer)
 {
-    return snakehead::structs::snapshot(buffer);
+    return py::structs::snapshot(buffer);
 }
 
 // L63: def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL snakehead::Int _read_uint(snakehead::bytes buffer, snakehead::Int at, snakehead::Int size,
-        bool little)
+SNK_SMALL Int _read_uint(bytes buffer, Int at, Int size, bool little)
 {
-    return snakehead::structs::read_uint(buffer, at, size, little);
+    return py::structs::read_uint(buffer, at, size, little);
 }
 
 // L67: def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL snakehead::Int _read_int(snakehead::bytes buffer, snakehead::Int at, snakehead::Int size,
-        bool little)
+SNK_SMALL Int _read_int(bytes buffer, Int at, Int size, bool little)
 {
-    return snakehead::structs::read_int(buffer, at, size, little);
+    return py::structs::read_int(buffer, at, size, little);
 }
 
 // L71: def _read_bool(buffer: bytes, at: int, /) -> bool:
-SNK_SMALL bool _read_bool(snakehead::bytes buffer, snakehead::Int at)
+SNK_SMALL bool _read_bool(bytes buffer, Int at)
 {
-    return snakehead::structs::read_bool(buffer, at);
+    return py::structs::read_bool(buffer, at);
 }
 
 // L75: def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float:
-SNK_SMALL double _read_float(snakehead::bytes buffer, snakehead::Int at, snakehead::Int size,
-        bool little)
+SNK_SMALL double _read_float(bytes buffer, Int at, Int size, bool little)
 {
-    return snakehead::structs::read_float(buffer, at, size, little);
+    return py::structs::read_float(buffer, at, size, little);
 }
 
 // L79: def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL snakehead::bytes _read_bytes(snakehead::bytes buffer, snakehead::Int at, snakehead::Int n)
+SNK_SMALL bytes _read_bytes(bytes buffer, Int at, Int n)
 {
-    return snakehead::structs::read_bytes(buffer, at, n);
+    return py::structs::read_bytes(buffer, at, n);
 }
 
 // L83: def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL snakehead::bytes _read_pascal(snakehead::bytes buffer, snakehead::Int at,
-        snakehead::Int n)
+SNK_SMALL bytes _read_pascal(bytes buffer, Int at, Int n)
 {
-    return snakehead::structs::read_pascal(buffer, at, n);
+    return py::structs::read_pascal(buffer, at, n);
 }
 
 // L87: def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None:
-SNK_SMALL void _write_int(snakehead::bytearray out_, snakehead::Int at, snakehead::Int size,
-        bool little, snakehead::Int value)
+SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value)
 {
-    snakehead::structs::write_int(out_, at, size, little, value);
+    py::structs::write_int(out_, at, size, little, value);
 }
 
 // L91: def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None:
-SNK_SMALL void _write_float(snakehead::bytearray out_, snakehead::Int at, snakehead::Int size,
-        bool little, double value)
+SNK_SMALL void _write_float(bytearray out_, Int at, Int size, bool little, double value)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::structs::write_float(out_, at, size, little, value);  SNK_CHECK(91);
+    py::structs::write_float(out_, at, size, little, value);  SNK_CHECK(91);
 }
 
 // L95: def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_bytes(snakehead::bytearray out_, snakehead::Int at, snakehead::Int n,
-        snakehead::bytes value)
+SNK_SMALL void _write_bytes(bytearray out_, Int at, Int n, bytes value)
 {
-    snakehead::structs::write_bytes(out_, at, n, value);
+    py::structs::write_bytes(out_, at, n, value);
 }
 
 // L99: def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_pascal(snakehead::bytearray out_, snakehead::Int at, snakehead::Int n,
-        snakehead::bytes value)
+SNK_SMALL void _write_pascal(bytearray out_, Int at, Int n, bytes value)
 {
-    snakehead::structs::write_pascal(out_, at, n, value);
+    py::structs::write_pascal(out_, at, n, value);
 }
 
 }  // namespace snk::struct_
@@ -287,24 +275,24 @@ SNK_SMALL void _write_pascal(snakehead::bytearray out_, snakehead::Int at, snake
 namespace snk::struct_ {
 
 // L103: def _native_long() -> int:
-SNK_SMALL snakehead::Int _native_long()
+SNK_SMALL Int _native_long()
 {
-    return snakehead::structs::native_long();
+    return py::structs::native_long();
 }
 
 // L107: def _native_pointer() -> int:
-SNK_SMALL snakehead::Int _native_pointer()
+SNK_SMALL Int _native_pointer()
 {
-    return snakehead::structs::native_pointer();
+    return py::structs::native_pointer();
 }
 
 // L111: def _number(value: Any, kind: int, /) -> Any:
-SNK_SMALL snakehead::Any _number(snakehead::Any value, snakehead::Int kind)
+SNK_SMALL Any _number(Any value, Int kind)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L111: def _number(value: Any, kind: int, /) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::structs::number(value, kind);  SNK_CHECK(111);
+    Any tmp_1 = py::structs::number(value, kind);  SNK_CHECK(111);
     return tmp_1;
 }
 
@@ -314,108 +302,105 @@ namespace snk::struct_ {
 
 // L123: def _int(value: int, code: str, size: int, signed: bool) -> int:
 // value, if it fits the format's size bytes
-snakehead::Int _int(snakehead::Int value, snakehead::str code, snakehead::Int size, bool signed_)
+Int _int(Int value, str code, Int size, bool signed_)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int bits = 8 * size;
+    Int bits = 8 * size;
     // L126: low = -(1 << (bits - 1)) if signed else 0
-    snakehead::Int value_1;
+    Int value_1;
     if (signed_) {
-        snakehead::Int lshift_1{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits - 1, lshift_1), 126);
-        value_1 = snakehead::own::neg(lshift_1);
+        Int lshift_1{};
+        SNK_REQUIRE(py::lshift(Int(1), bits - 1, lshift_1), 126);
+        value_1 = py::own::neg(lshift_1);
     } else {
-        value_1 = snakehead::Int(0);
+        value_1 = Int(0);
     }
-    snakehead::Int low = value_1;
+    Int low = value_1;
     // L127: high = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
-    snakehead::Int value_2;
+    Int value_2;
     if (signed_) {
-        snakehead::Int lshift_2{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits - 1, lshift_2), 127);
-        value_2 = snakehead::own::sub<1>(lshift_2, snakehead::Int(1));
+        Int lshift_2{};
+        SNK_REQUIRE(py::lshift(Int(1), bits - 1, lshift_2), 127);
+        value_2 = py::own::sub<1>(lshift_2, Int(1));
     } else {
-        snakehead::Int lshift_3{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits, lshift_3), 127);
-        value_2 = snakehead::own::sub<1>(lshift_3, snakehead::Int(1));
+        Int lshift_3{};
+        SNK_REQUIRE(py::lshift(Int(1), bits, lshift_3), 127);
+        value_2 = py::own::sub<1>(lshift_3, Int(1));
     }
-    snakehead::Int high = value_2;
+    Int high = value_2;
     if (code == "P") {
         // L130: if not -(1 << (bits - 1)) <= value < 1 << bits:
         //           raise error("int too large to convert")
-        snakehead::Int lshift_4{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits - 1, lshift_4), 130);
+        Int lshift_4{};
+        SNK_REQUIRE(py::lshift(Int(1), bits - 1, lshift_4), 130);
         bool chain_1 = false;
-        chain_1 = snakehead::own::neg(lshift_4) <= value;
+        chain_1 = py::own::neg(lshift_4) <= value;
         if (chain_1) {
-            snakehead::Int lshift_5{};
-            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits, lshift_5), 130);
+            Int lshift_5{};
+            SNK_REQUIRE(py::lshift(Int(1), bits, lshift_5), 130);
             chain_1 = value < lshift_5;
         }
         if (!chain_1) {
             // L131: raise error("int too large to convert")
-            SNK_RAISE(snakehead::exception_with<error>(
-                    snakehead::box(snakehead::str("int too large to convert"))), 131);
+            SNK_RAISE(py::exception_with<error>(py::box(str("int too large to convert"))), 131);
         }
         // L132: return value if value >= 0 else value + (1 << bits)
-        snakehead::Int value_3;
+        Int value_3;
         if (value >= 0) {
             value_3 = value;
         } else {
-            snakehead::Int lshift_6{};
-            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), bits, lshift_6), 132);
-            value_3 = snakehead::own::add<2>(value, lshift_6);
+            Int lshift_6{};
+            SNK_REQUIRE(py::lshift(Int(1), bits, lshift_6), 132);
+            value_3 = py::own::add<2>(value, lshift_6);
         }
         return value_3;
     }
     if (!(low <= value && value <= high)) {
         // L134: raise error(f"'{code}' format requires {low} <= number <= {high}")
-        snakehead::str value_4 = snakehead::format("'", code, "' format requires ", low,
-                " <= number <= ", high);  SNK_CHECK(134);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_4)), 134);
+        str value_4 = py::format("'", code, "' format requires ", low, " <= number <= ", high);
+                SNK_CHECK(134);
+        SNK_RAISE(py::exception_with<error>(py::box(value_4)), 134);
     }
     return value;
 }
 
 // L138: def _char(value: bytes) -> bytes:
-snakehead::bytes _char(snakehead::bytes value)
+bytes _char(bytes value)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
-    if (snakehead::len(value) != 1) {
+    if (py::len(value) != 1) {
         // L140: raise error("char format requires a bytes object of length 1")
-        SNK_RAISE(snakehead::exception_with<error>(
-                snakehead::box(snakehead::str("char format requires a bytes object of length 1"))),
-                140);
+        SNK_RAISE(py::exception_with<error>(
+                py::box(str("char format requires a bytes object of length 1"))), 140);
     }
     return value;
 }
 
 // L144: def _count(function: str, expected: int, got: int) -> None:
-void _count(snakehead::str function, snakehead::Int expected, snakehead::Int got)
+void _count(str function, Int expected, Int got)
 {
     SNK_LIB_FRAME(void);
 
     if (got != expected) {
         // L146: raise error(f"{function} expected {expected} items for packing (got {got})")
-        snakehead::str value_1 = snakehead::format(function, " expected ", expected,
-                " items for packing (got ", got, ")");  SNK_CHECK(146);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 146);
+        str value_1 = py::format(function, " expected ", expected, " items for packing (got ", got,
+                ")");  SNK_CHECK(146);
+        SNK_RAISE(py::exception_with<error>(py::box(value_1)), 146);
     }
 }
 
 // L149: def _exact(length: int, size: int) -> int:
 // unpack(): the buffer is the format's size; the offset it starts at
-snakehead::Int _exact(snakehead::Int length, snakehead::Int size)
+Int _exact(Int length, Int size)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (length != size) {
         // L152: raise error(f"unpack requires a buffer of {size} bytes")
-        snakehead::str value_1 = snakehead::format("unpack requires a buffer of ", size, " bytes");
-                SNK_CHECK(152);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 152);
+        str value_1 = py::format("unpack requires a buffer of ", size, " bytes");  SNK_CHECK(152);
+        SNK_RAISE(py::exception_with<error>(py::box(value_1)), 152);
     }
     return 0;
 }
@@ -425,17 +410,16 @@ snakehead::Int _exact(snakehead::Int length, snakehead::Int size)
 namespace snk::struct_ {
 
 // L156: def _name(value: Any) -> str:
-SNK_SMALL snakehead::str _name(snakehead::Any value)
+SNK_SMALL str _name(Any value)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Any) name, (snakehead::str) value_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (Any) name, (str) value_1);
 
-    snakehead::Any name = snakehead::structs::number(value,
-            snakehead::load_global(::snk::struct_::TYPE_NAME_));  SNK_KEEP(name); SNK_CHECK(157);
+    Any name = py::structs::number(value, py::load_global(struct_::TYPE_NAME_));
+            SNK_KEEP(name); SNK_CHECK(157);
     // L158: return name if isinstance(name, str) else "object"
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (snakehead::any_is_str(name)) {  SNK_KEEP(name);
-        snakehead::str tmp_1 = snakehead::unbox_str(name, nullptr);  SNK_KEEP(name); SNK_CHECK(158);
+    str value_1;  SNK_KEEP(value_1);
+    if (py::any_is_str(name)) {  SNK_KEEP(name);
+        str tmp_1 = py::unbox_str(name, nullptr);  SNK_KEEP(name); SNK_CHECK(158);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {  SNK_KEEP(name);
         value_1 = "object";  SNK_KEEP(value_1);
@@ -444,34 +428,30 @@ SNK_SMALL snakehead::str _name(snakehead::Any value)
 }
 
 // L161: def _index(offset: Any) -> int:
-snakehead::Int _index(snakehead::Any offset)
+Int _index(Any offset)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), offset, (snakehead::Any) value, (snakehead::str) _name_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), offset, (Any) value, (str) _name_1);
 
-    snakehead::Any value = snakehead::structs::number(offset,
-            snakehead::load_global(::snk::struct_::AS_INT_));
+    Any value = py::structs::number(offset, py::load_global(struct_::AS_INT_));
             SNK_KEEP(value, offset); SNK_CHECK(162);
-    if (snakehead::any_is_bool(value)) {  SNK_KEEP(value);
+    if (py::any_is_bool(value)) {  SNK_KEEP(value);
         // L164: return 1 if value else 0
-        bool tmp_1 = snakehead::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(164);
-        return tmp_1 ? snakehead::Int(1) : snakehead::Int(0);
+        bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(164);
+        return tmp_1 ? Int(1) : Int(0);
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_int(value)) {  SNK_KEEP(value);
+    if (py::any_is_int(value)) {  SNK_KEEP(value);
         // L166: return value
-        snakehead::Int tmp_2 = snakehead::unbox_int(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(166);
+        Int tmp_2 = py::unbox_int(value, nullptr);  SNK_KEEP(value); SNK_CHECK(166);
         return tmp_2;
     } else {  SNK_KEEP(value);
     }
             SNK_DROP(value);
     // L167: raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
-    snakehead::str _name_1 = ::snk::struct_::_name(offset);
-            SNK_KEEP(_name_1); SNK_DROP(offset); SNK_CHECK(167);
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-            snakehead::box(snakehead::format("'", _name_1,
-            "' object cannot be interpreted as an integer"))), 167);
+    str _name_1 = struct_::_name(offset);  SNK_KEEP(_name_1); SNK_DROP(offset); SNK_CHECK(167);
+    SNK_RAISE(py::exception_with<TypeError>(
+            py::box(py::format("'", _name_1, "' object cannot be interpreted as an integer"))),
+            167);
 }
 
 }  // namespace snk::struct_
@@ -480,22 +460,22 @@ namespace snk::struct_ {
 
 // L170: def _start(length: int, offset: int, size: int) -> int:
 // unpack_from(): where the format starts in a buffer of length bytes
-snakehead::Int _start(snakehead::Int length, snakehead::Int offset, snakehead::Int size)
+Int _start(Int length, Int offset, Int size)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (offset < 0) {
         if (offset + size > 0) {
             // L174: raise error(f"not enough data to unpack {size} bytes at offset {offset}")
-            snakehead::str value_1 = snakehead::format("not enough data to unpack ", size,
-                    " bytes at offset ", offset);  SNK_CHECK(174);
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 174);
+            str value_1 = py::format("not enough data to unpack ", size, " bytes at offset ",
+                    offset);  SNK_CHECK(174);
+            SNK_RAISE(py::exception_with<error>(py::box(value_1)), 174);
         }
         if (offset + length < 0) {
             // L176: raise error(f"offset {offset} out of range for {length}-byte buffer")
-            snakehead::str value_2 = snakehead::format("offset ", offset, " out of range for ",
-                    length, "-byte buffer");  SNK_CHECK(176);
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_2)), 176);
+            str value_2 = py::format("offset ", offset, " out of range for ", length,
+                    "-byte buffer");  SNK_CHECK(176);
+            SNK_RAISE(py::exception_with<error>(py::box(value_2)), 176);
         }
         offset += length;
     }
@@ -503,32 +483,32 @@ snakehead::Int _start(snakehead::Int length, snakehead::Int offset, snakehead::I
         // L179: raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for
         //         unpacking "
         //                   f"{size} bytes at offset {offset} (actual buffer size is {length})")
-        snakehead::str value_3 = snakehead::format("unpack_from requires a buffer of at least ",
-                size + offset, " bytes for unpacking ", size, " bytes at offset ", offset,
+        str value_3 = py::format("unpack_from requires a buffer of at least ", size + offset,
+                " bytes for unpacking ", size, " bytes at offset ", offset,
                 " (actual buffer size is ", length, ")");  SNK_CHECK(179);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_3)), 179);
+        SNK_RAISE(py::exception_with<error>(py::box(value_3)), 179);
     }
     return offset;
 }
 
 // L184: def _into_start(length: int, offset: int, size: int) -> int:
 // pack_into(): where the format starts in a buffer of length bytes
-snakehead::Int _into_start(snakehead::Int length, snakehead::Int offset, snakehead::Int size)
+Int _into_start(Int length, Int offset, Int size)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (offset < 0) {
         if (offset + size > 0) {
             // L188: raise error(f"no space to pack {size} bytes at offset {offset}")
-            snakehead::str value_1 = snakehead::format("no space to pack ", size,
-                    " bytes at offset ", offset);  SNK_CHECK(188);
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 188);
+            str value_1 = py::format("no space to pack ", size, " bytes at offset ", offset);
+                    SNK_CHECK(188);
+            SNK_RAISE(py::exception_with<error>(py::box(value_1)), 188);
         }
         if (offset + length < 0) {
             // L190: raise error(f"offset {offset} out of range for {length}-byte buffer")
-            snakehead::str value_2 = snakehead::format("offset ", offset, " out of range for ",
-                    length, "-byte buffer");  SNK_CHECK(190);
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_2)), 190);
+            str value_2 = py::format("offset ", offset, " out of range for ", length,
+                    "-byte buffer");  SNK_CHECK(190);
+            SNK_RAISE(py::exception_with<error>(py::box(value_2)), 190);
         }
         offset += length;
     }
@@ -536,40 +516,38 @@ snakehead::Int _into_start(snakehead::Int length, snakehead::Int offset, snakehe
         // L193: raise error(f"pack_into requires a buffer of at least {size + offset} bytes for
         //         packing "
         //                   f"{size} bytes at offset {offset} (actual buffer size is {length})")
-        snakehead::str value_3 = snakehead::format("pack_into requires a buffer of at least ",
-                size + offset, " bytes for packing ", size, " bytes at offset ", offset,
+        str value_3 = py::format("pack_into requires a buffer of at least ", size + offset,
+                " bytes for packing ", size, " bytes at offset ", offset,
                 " (actual buffer size is ", length, ")");  SNK_CHECK(193);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_3)), 193);
+        SNK_RAISE(py::exception_with<error>(py::box(value_3)), 193);
     }
     return offset;
 }
 
 // L198: def _multiple(length: int, size: int) -> int:
 // iter_unpack(): how many items of the format the buffer holds
-snakehead::Int _multiple(snakehead::Int length, snakehead::Int size)
+Int _multiple(Int length, Int size)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (size == 0) {
         // L201: raise error("cannot iteratively unpack with a struct of length 0")
-        SNK_RAISE(snakehead::exception_with<error>(
-                snakehead::box(snakehead::str(
-                "cannot iteratively unpack with a struct of length 0"))), 201);
+        SNK_RAISE(py::exception_with<error>(
+                py::box(str("cannot iteratively unpack with a struct of length 0"))), 201);
     }
     // L202: if length % size != 0:
     //           raise error(f"iterative unpacking requires a buffer of a multiple of {size} bytes")
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(length, size, mod_1), 202);
+    Int mod_1{};
+    SNK_REQUIRE(py::mod(length, size, mod_1), 202);
     if (mod_1 != 0) {
         // L203: raise error(f"iterative unpacking requires a buffer of a multiple of {size} bytes")
-        snakehead::str value_1 = snakehead::format(
-                "iterative unpacking requires a buffer of a multiple of ", size, " bytes");
-                SNK_CHECK(203);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 203);
+        str value_1 = py::format("iterative unpacking requires a buffer of a multiple of ", size,
+                " bytes");  SNK_CHECK(203);
+        SNK_RAISE(py::exception_with<error>(py::box(value_1)), 203);
     }
     // L204: return length // size
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(length, size, floordiv_1), 204);
+    Int floordiv_1{};
+    SNK_REQUIRE(py::floordiv(length, size, floordiv_1), 204);
     return floordiv_1;
 }
 
@@ -579,111 +557,98 @@ namespace snk::struct_ {
 
 // L212: def _item_size(code: str, native: bool) -> int:
 // the size of one item of code (0: no such code here)
-snakehead::Int _item_size(snakehead::str code, bool native)
+Int _item_size(str code, bool native)
 {
-    if (snakehead::text_has("xcbB?sp", code)) {
+    if (py::text_has("xcbB?sp", code)) {
         return 1;
     }
-    if (snakehead::text_has("hHe", code)) {
+    if (py::text_has("hHe", code)) {
         return 2;
     }
-    if (snakehead::text_has("iIf", code)) {
+    if (py::text_has("iIf", code)) {
         return 4;
     }
-    if (snakehead::text_has("qQd", code)) {
+    if (py::text_has("qQd", code)) {
         return 8;
     }
-    if (snakehead::text_has("lL", code)) {
-        return native ? snakehead::structs::native_long() : snakehead::Int(4);
+    if (py::text_has("lL", code)) {
+        return native ? py::structs::native_long() : Int(4);
     }
-    if (native && snakehead::text_has("nNP", code)) {
-        return snakehead::structs::native_pointer();
+    if (native && py::text_has("nNP", code)) {
+        return py::structs::native_pointer();
     }
     return 0;
 }
 
 // L229: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
 // The groups of a format, (code, count, offset, size of one item), and its size
-std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-        snakehead::Int>>, snakehead::Int> _groups(snakehead::str format)
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
 {
-    SNK_LIB_FRAME(
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
 
-    snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>> groups;
+    list<std::tuple<str, Int, Int, Int>> groups;
     bool native = true;
     std::int64_t i = 0;
-    std::int64_t n = snakehead::len(format).value();
-    if (n != 0 && snakehead::text_has("@=<>!", format.code_unchecked(0))) {
+    std::int64_t n = py::len(format).value();
+    if (n != 0 && py::text_has("@=<>!", format.code_unchecked(0))) {
         native = format.code_unchecked(0) == U'@';
         i = 1;
     }
-    snakehead::Int size = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), format, groups, size, (snakehead::str) c,
-                    (snakehead::Int) count, (snakehead::Int) item, (snakehead::Int) floordiv_1);
+    Int size = 0;
+            SNK_ROOTS_IN(py::ctx(), format, groups, size, (str) c, (Int) count, (Int) item,
+                    (Int) floordiv_1);
     while (i < n) {
-        snakehead::str c = format.unchecked(i);  SNK_KEEP(c);
+        str c = format.unchecked(i);  SNK_KEEP(c);
         i += 1;
-        if (snakehead::text_has(" \t\n\r\014\013", c)) {
+        if (py::text_has(" \t\n\r\014\013", c)) {
             continue;
         }
-        snakehead::Int count = 1;  SNK_KEEP(count);
-        if (snakehead::text_has("0123456789", c)) {
+        Int count = 1;  SNK_KEEP(count);
+        if (py::text_has("0123456789", c)) {
             // L246: count = ord(c) - ord("0")
-            snakehead::Int tmp_1 = snakehead::ord(c);  SNK_CHECK(246);
-            snakehead::Int tmp_2 = snakehead::ord("0");  SNK_CHECK(246);
-            count = snakehead::small(tmp_1.value() - tmp_2.value());  SNK_KEEP(count);
-            while (i < n && snakehead::text_has("0123456789", format.code_unchecked(i))) {
+            Int tmp_1 = py::ord(c);  SNK_CHECK(246);
+            Int tmp_2 = py::ord("0");  SNK_CHECK(246);
+            count = py::small(tmp_1.value() - tmp_2.value());  SNK_KEEP(count);
+            while (i < n && py::text_has("0123456789", format.code_unchecked(i))) {
                 // L248: digit = ord(format[i]) - ord("0")
-                snakehead::Int tmp_3 = snakehead::ord(format.unchecked(i));  SNK_CHECK(248);
-                snakehead::Int tmp_4 = snakehead::ord("0");  SNK_CHECK(248);
+                Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(248);
+                Int tmp_4 = py::ord("0");  SNK_CHECK(248);
                 std::int64_t digit = tmp_3.value() - tmp_4.value();
-                if (count > snakehead::own::floordiv<1>(
-                        snakehead::Int::from_i128(snakehead::i128(MAX_) - digit),
-                        snakehead::Int(10))) {
+                if (count > py::own::floordiv<1>(Int::from_i128(py::i128(MAX_) - digit), Int(10))) {
                     // L250: raise error("total struct size too long")
-                    SNK_RAISE(snakehead::exception_with<error>(
-                            snakehead::box(snakehead::str("total struct size too long"))), 250);
+                    SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))),
+                            250);
                 }
-                count = snakehead::own::add<1>(count * 10, snakehead::small(digit));
-                        SNK_KEEP(count);
+                count = py::own::add<1>(count * 10, py::small(digit));  SNK_KEEP(count);
                 i += 1;
             }
             if (i >= n) {
                 // L254: raise error("repeat count given without format specifier")
-                SNK_RAISE(snakehead::exception_with<error>(
-                        snakehead::box(snakehead::str(
-                        "repeat count given without format specifier"))), 254);
+                SNK_RAISE(py::exception_with<error>(
+                        py::box(str("repeat count given without format specifier"))), 254);
             }
             c = format.unchecked(i);  SNK_KEEP(c);
             i += 1;
         }
-        snakehead::Int item = ::snk::struct_::_item_size(c, native);  SNK_KEEP(item);
+        Int item = struct_::_item_size(c, native);  SNK_KEEP(item);
         if (item == 0) {
             // L259: raise error("bad char in struct format")
-            SNK_RAISE(snakehead::exception_with<error>(
-                    snakehead::box(snakehead::str("bad char in struct format"))), 259);
+            SNK_RAISE(py::exception_with<error>(py::box(str("bad char in struct format"))), 259);
         }
         if (native && item > 1) {
-            size = snakehead::own::mul<1>(
-                    snakehead::own::floordiv<1>(
-                    snakehead::own::sub<1>(size + item, snakehead::Int(1)), item), item);
-                    SNK_KEEP(size, item);
+            size = py::own::mul<1>(py::own::floordiv<1>(py::own::sub<1>(size + item, Int(1)), item),
+                    item);  SNK_KEEP(size, item);
         }
         // L262: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::int_constant<MAX_>() - size, item,
-                floordiv_1), 262);  SNK_KEEP(floordiv_1);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::own::floordiv<1>(py::int_constant<MAX_>() - size, item, floordiv_1), 262);
+                SNK_KEEP(floordiv_1);
         if (count > floordiv_1) {
             // L263: raise error("total struct size too long")
-            SNK_RAISE(snakehead::exception_with<error>(
-                    snakehead::box(snakehead::str("total struct size too long"))), 263);
+            SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))), 263);
         }
-        groups.append(std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int>{c,
-                count, size, item});  SNK_DROP(c);
+        groups.append(std::tuple<str, Int, Int, Int>{c, count, size, item});  SNK_DROP(c);
         size += count * item;  SNK_KEEP(size);
     }
     return {groups, size};
@@ -691,41 +656,36 @@ std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::
 
 // L269: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
-snakehead::str _text(std::variant<snakehead::bytes, snakehead::str> format)
+str _text(std::variant<bytes, str> format)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::str text;  SNK_ROOTS_IN(snakehead::ctx(), format, text);
+    str text;  SNK_ROOTS_IN(py::ctx(), format, text);
     if (format.index() == 0) {
         text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text, format);
     } else {
-        snakehead::encode_ascii(*std::get_if<1>(&format));  SNK_KEEP(format); SNK_CHECK(274);
+        py::encode_ascii(*std::get_if<1>(&format));  SNK_KEEP(format); SNK_CHECK(274);
         text = *std::get_if<1>(&format);  SNK_KEEP(text, format);
     }
             SNK_DROP(format);
-    if (text.contains(snakehead::str(std::string_view("\000", 1)))) {
+    if (text.contains(str(std::string_view("\000", 1)))) {
         // L277: raise error("embedded null character")
-        SNK_RAISE(snakehead::exception_with<error>(
-                snakehead::box(snakehead::str("embedded null character"))), 277);
+        SNK_RAISE(py::exception_with<error>(py::box(str("embedded null character"))), 277);
     }
     return text;
 }
 
 // L289: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes buffer,
-        snakehead::Int start)
+list<Any> _items(str format, bytes buffer, Int start)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
-    SNK_ROOTS_IN(snakehead::ctx(), format, buffer, start, (snakehead::list<snakehead::Any>) out_,
-            (
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>) _groups_1,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Int) at, (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-            (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1);
+    SNK_LIB_FRAME(list<Any>);
+    SNK_ROOTS_IN(py::ctx(), format, buffer, start, (list<Any>) out_,
+            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
+            (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
-    bool little = !format.startswith_any(std::pair<snakehead::str, snakehead::str>{">", "!"});
-    snakehead::list<snakehead::Any> out_;  SNK_KEEP(out_);
+    bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
+    list<Any> out_;  SNK_KEEP(out_);
     // L292: for code, count, offset, size in _groups(format)[0]:
     //           at = start + offset
     //           if code == "s":
@@ -744,19 +704,18 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
     //                       out.append(_read_int(buffer, at + k * size, size, little))
     //                   else:
     //                       out.append(_read_uint(buffer, at + k * size, size, little))
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(format);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
             SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(292);
     {
-        auto snk_held_3 = std::get<0>(_groups_1);  SNK_KEEP(snk_held_3, _groups_1);
-        for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2);
-            auto& [code, count, offset, size] = snk_held_2;
-            snakehead::Int at = start + offset;  SNK_KEEP(at);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held, _groups_1);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [code, count, offset, size] = held_2;
+            Int at = start + offset;  SNK_KEEP(at);
             if (code == "s") {
-                out_.append(snakehead::box(snakehead::structs::read_bytes(buffer, at, count)));
+                out_.append(py::box(py::structs::read_bytes(buffer, at, count)));
                         SNK_KEEP(at, buffer);
             } else if (code == "p") {
-                out_.append(snakehead::box(snakehead::structs::read_pascal(buffer, at, count)));
+                out_.append(py::box(py::structs::read_pascal(buffer, at, count)));
                         SNK_KEEP(at, buffer);
             } else if (code != "x") {
                 // L299: for k in range(count):
@@ -770,70 +729,65 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
                 //               out.append(_read_int(buffer, at + k * size, size, little))
                 //           else:
                 //               out.append(_read_uint(buffer, at + k * size, size, little))
-                snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-                snakehead::Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+                Int k_to_1 = count;  SNK_KEEP(k_to_1);
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
-                snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                         SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
-                    snakehead::RangeLoop<true> k_range_1 =
-                            snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+                    py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                             SNK_KEEP(k_range_1, k_from_1, k_to_1);
-                    snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+                    Int k_big_1;  SNK_KEEP(k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                                 SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                         if (code == "c") {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_bytes(buffer, at + k_big_1, 1)));
+                            out_.append(py::box(py::structs::read_bytes(buffer, at + k_big_1, 1)));
                                     SNK_KEEP(buffer);
                         } else if (code == "?") {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_bool(buffer, at + k_big_1)));
+                            out_.append(py::box(py::structs::read_bool(buffer, at + k_big_1)));
                                     SNK_KEEP(buffer);
-                        } else if (snakehead::text_has("efd", code)) {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_float(buffer,
-                                    snakehead::own::add<2>(at, k_big_1 * size), size, little)));
+                        } else if (py::text_has("efd", code)) {
+                            out_.append(
+                                    py::box(py::structs::read_float(buffer,
+                                    py::own::add<2>(at, k_big_1 * size), size, little)));
                                     SNK_KEEP(buffer);
-                        } else if (snakehead::text_has("bhilqn", code)) {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_int(buffer,
-                                    snakehead::own::add<2>(at, k_big_1 * size), size, little)));
+                        } else if (py::text_has("bhilqn", code)) {
+                            out_.append(
+                                    py::box(py::structs::read_int(buffer,
+                                    py::own::add<2>(at, k_big_1 * size), size, little)));
                                     SNK_KEEP(buffer);
                         } else {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_uint(buffer,
-                                    snakehead::own::add<2>(at, k_big_1 * size), size, little)));
+                            out_.append(
+                                    py::box(py::structs::read_uint(buffer,
+                                    py::own::add<2>(at, k_big_1 * size), size, little)));
                                     SNK_KEEP(buffer);
                         }
                     }
                 } else {
                     for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                         if (code == "c") {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_bytes(buffer, at + k, 1)));
+                            out_.append(py::box(py::structs::read_bytes(buffer, at + k, 1)));
                                     SNK_KEEP(buffer);
                         } else if (code == "?") {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_bool(buffer, at + k)));
+                            out_.append(py::box(py::structs::read_bool(buffer, at + k)));
                                     SNK_KEEP(buffer);
-                        } else if (snakehead::text_has("efd", code)) {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_float(buffer,
-                                    snakehead::own::add<2>(at, snakehead::Int(k) * size), size,
-                                    little)));  SNK_KEEP(buffer);
-                        } else if (snakehead::text_has("bhilqn", code)) {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_int(buffer,
-                                    snakehead::own::add<2>(at, snakehead::Int(k) * size), size,
-                                    little)));  SNK_KEEP(buffer);
+                        } else if (py::text_has("efd", code)) {
+                            out_.append(
+                                    py::box(py::structs::read_float(buffer,
+                                    py::own::add<2>(at, Int(k) * size), size, little)));
+                                    SNK_KEEP(buffer);
+                        } else if (py::text_has("bhilqn", code)) {
+                            out_.append(
+                                    py::box(py::structs::read_int(buffer,
+                                    py::own::add<2>(at, Int(k) * size), size, little)));
+                                    SNK_KEEP(buffer);
                         } else {
-                            out_.append(snakehead::box(
-                                    snakehead::structs::read_uint(buffer,
-                                    snakehead::own::add<2>(at, snakehead::Int(k) * size), size,
-                                    little)));  SNK_KEEP(buffer);
+                            out_.append(
+                                    py::box(py::structs::read_uint(buffer,
+                                    py::own::add<2>(at, Int(k) * size), size, little)));
+                                    SNK_KEEP(buffer);
                         }
                     }
                 }
@@ -844,231 +798,209 @@ snakehead::list<snakehead::Any> _items(snakehead::str format, snakehead::bytes b
 }
 
 // L313: def _as_int(value: Any) -> int:
-snakehead::Int _as_int(snakehead::Any value)
+Int _as_int(Any value)
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), value, (snakehead::Any) made);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
 
-    if (snakehead::any_is_bool(value)) {  SNK_KEEP(value);
+    if (py::any_is_bool(value)) {  SNK_KEEP(value);
         // L315: return 1 if value else 0
-        bool tmp_1 = snakehead::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(315);
-        return tmp_1 ? snakehead::Int(1) : snakehead::Int(0);
+        bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(315);
+        return tmp_1 ? Int(1) : Int(0);
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_int(value)) {  SNK_KEEP(value);
+    if (py::any_is_int(value)) {  SNK_KEEP(value);
         // L317: return value
-        snakehead::Int tmp_2 = snakehead::unbox_int(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(317);
+        Int tmp_2 = py::unbox_int(value, nullptr);  SNK_KEEP(value); SNK_CHECK(317);
         return tmp_2;
     } else {  SNK_KEEP(value);
     }
-    snakehead::Any made = snakehead::structs::number(value,
-            snakehead::load_global(::snk::struct_::AS_INT_));
+    Any made = py::structs::number(value, py::load_global(struct_::AS_INT_));
             SNK_KEEP(made, value); SNK_DROP(value); SNK_CHECK(318);
-    if (snakehead::any_is_int(made)) {  SNK_KEEP(made);
+    if (py::any_is_int(made)) {  SNK_KEEP(made);
         // L320: return made
-        snakehead::Int tmp_3 = snakehead::unbox_int(made, nullptr);  SNK_KEEP(made); SNK_CHECK(320);
+        Int tmp_3 = py::unbox_int(made, nullptr);  SNK_KEEP(made); SNK_CHECK(320);
         return tmp_3;
     } else {  SNK_KEEP(made);
     }
             SNK_DROP(made);
     // L321: raise error("required argument is not an integer")
-    SNK_RAISE(snakehead::exception_with<error>(
-            snakehead::box(snakehead::str("required argument is not an integer"))), 321);
+    SNK_RAISE(py::exception_with<error>(py::box(str("required argument is not an integer"))), 321);
 }
 
 // L324: def _as_float(value: Any) -> float:
-double _as_float(snakehead::Any value)
+double _as_float(Any value)
 {
     SNK_LIB_FRAME(double);
 
     double result = 0.0;
-    bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), value, (snakehead::Any) made);
-    if (snakehead::any_is_float(value)) {  SNK_KEEP(value);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
+    if (py::any_is_float(value)) {  SNK_KEEP(value);
         // L326: return value
-        double tmp_1 = snakehead::unbox_float(value, nullptr);  SNK_KEEP(value); SNK_CHECK(326);
+        double tmp_1 = py::unbox_float(value, nullptr);  SNK_KEEP(value); SNK_CHECK(326);
         return tmp_1;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_bool(value)) {  SNK_KEEP(value);
+    if (py::any_is_bool(value)) {  SNK_KEEP(value);
         // L328: return 1.0 if value else 0.0
-        bool tmp_2 = snakehead::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(328);
+        bool tmp_2 = py::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(328);
         return tmp_2 ? 1.0 : 0.0;
     } else {  SNK_KEEP(value);
     }
     SNK_TRY {
-        snakehead::Any made = snakehead::structs::number(value,
-                snakehead::load_global(::snk::struct_::AS_FLOAT_));
+        Any made = py::structs::number(value, py::load_global(struct_::AS_FLOAT_));
                 SNK_KEEP(made, value); SNK_CHECK(331);
-        if (snakehead::any_is_float(made)) {  SNK_KEEP(made);
+        if (py::any_is_float(made)) {  SNK_KEEP(made);
             // L333: return made
-            double tmp_3 = snakehead::unbox_float(made, nullptr);  SNK_KEEP(made); SNK_CHECK(333);
+            double tmp_3 = py::unbox_float(made, nullptr);  SNK_KEEP(made); SNK_CHECK(333);
             result = tmp_3;
             returning = true;
             return;
         } else {  SNK_KEEP(made);
         }
-        if (snakehead::any_is_int(made)) {  SNK_KEEP(made);
+        if (py::any_is_int(made)) {  SNK_KEEP(made);
             // L335: return float(made)
-            snakehead::Int tmp_4 = snakehead::unbox_int(made, nullptr);
-                    SNK_KEEP(made); SNK_CHECK(335);
+            Int tmp_4 = py::unbox_int(made, nullptr);  SNK_KEEP(made); SNK_CHECK(335);
             double value_1{};
-            SNK_REQUIRE(snakehead::to_float(tmp_4, value_1), 335);
+            SNK_REQUIRE(py::to_float(tmp_4, value_1), 335);
             result = value_1;
             returning = true;
             return;
         } else {  SNK_KEEP(made);
         }
                 SNK_DROP(made);
-    } SNK_EXCEPT(snakehead::Exception) {
+    } SNK_EXCEPT(Exception) {
         returning = false;
-    } SNK_END_GUARD  SNK_DROP(value); snakehead::expect_none_left();
+    } SNK_END_GUARD  SNK_DROP(value); py::expect_none_left();
     if (returning)
         return result;
     // L338: raise error("required argument is not a float")
-    SNK_RAISE(snakehead::exception_with<error>(
-            snakehead::box(snakehead::str("required argument is not a float"))), 338);
+    SNK_RAISE(py::exception_with<error>(py::box(str("required argument is not a float"))), 338);
 }
 
 // L341: def _as_bytes(value: Any, code: str) -> bytes:
-snakehead::bytes _as_bytes(snakehead::Any value, snakehead::str code)
+bytes _as_bytes(Any value, str code)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), value, code);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), value, code);
 
-    if (snakehead::any_is_bytes(value)) {  SNK_KEEP(value);
+    if (py::any_is_bytes(value)) {  SNK_KEEP(value);
         // L343: return value
-        snakehead::bytes tmp_1 = snakehead::unbox_bytes(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(343);
+        bytes tmp_1 = py::unbox_bytes(value, nullptr);  SNK_KEEP(value); SNK_CHECK(343);
         return tmp_1;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_bytearray(value) && code != "c") {  SNK_KEEP(value);
+    if (py::any_is_bytearray(value) && code != "c") {  SNK_KEEP(value);
         // L345: return bytes(value)
-        snakehead::bytearray tmp_2 = snakehead::unbox_bytearray(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(345);
-        return snakehead::bytes::of_view(tmp_2);
+        bytearray tmp_2 = py::unbox_bytearray(value, nullptr);  SNK_KEEP(value); SNK_CHECK(345);
+        return bytes::of_view(tmp_2);
     } else {  SNK_KEEP(value);
     }
             SNK_DROP(value);
     if (code == "c") {
         // L347: raise error("char format requires a bytes object of length 1")
-        SNK_RAISE(snakehead::exception_with<error>(
-                snakehead::box(snakehead::str("char format requires a bytes object of length 1"))),
-                347);
+        SNK_RAISE(py::exception_with<error>(
+                py::box(str("char format requires a bytes object of length 1"))), 347);
     }
     // L348: raise error(f"argument for '{code}' must be a bytes object")
-    SNK_RAISE(snakehead::exception_with<error>(
-            snakehead::box(snakehead::format("argument for '", code, "' must be a bytes object"))),
-            348);
+    SNK_RAISE(py::exception_with<error>(
+            py::box(py::format("argument for '", code, "' must be a bytes object"))), 348);
 }
 
 // L351: def _truth(value: Any) -> bool:
-bool _truth(snakehead::Any value)
+bool _truth(Any value)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), value, (snakehead::Any) made);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
 
-    if (snakehead::any_is_bool(value)) {  SNK_KEEP(value);
+    if (py::any_is_bool(value)) {  SNK_KEEP(value);
         // L353: return value
-        bool tmp_1 = snakehead::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(353);
+        bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(353);
         return tmp_1;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_int(value)) {  SNK_KEEP(value);
+    if (py::any_is_int(value)) {  SNK_KEEP(value);
         // L355: return value != 0
-        snakehead::Int tmp_2 = snakehead::unbox_int(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(355);
+        Int tmp_2 = py::unbox_int(value, nullptr);  SNK_KEEP(value); SNK_CHECK(355);
         return tmp_2 != 0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_float(value)) {  SNK_KEEP(value);
+    if (py::any_is_float(value)) {  SNK_KEEP(value);
         // L357: return value != 0.0
-        double tmp_3 = snakehead::unbox_float(value, nullptr);  SNK_KEEP(value); SNK_CHECK(357);
+        double tmp_3 = py::unbox_float(value, nullptr);  SNK_KEEP(value); SNK_CHECK(357);
         return tmp_3 != 0.0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_str(value)) {  SNK_KEEP(value);
+    if (py::any_is_str(value)) {  SNK_KEEP(value);
         // L359: return len(value) > 0
-        snakehead::str tmp_4 = snakehead::unbox_str(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(359);
-        return snakehead::len(tmp_4) > 0;
+        str tmp_4 = py::unbox_str(value, nullptr);  SNK_KEEP(value); SNK_CHECK(359);
+        return py::len(tmp_4) > 0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_bytes(value)) {  SNK_KEEP(value);
+    if (py::any_is_bytes(value)) {  SNK_KEEP(value);
         // L361: return len(value) > 0
-        snakehead::bytes tmp_5 = snakehead::unbox_bytes(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(361);
-        return snakehead::len(tmp_5) > 0;
+        bytes tmp_5 = py::unbox_bytes(value, nullptr);  SNK_KEEP(value); SNK_CHECK(361);
+        return py::len(tmp_5) > 0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_bytearray(value)) {  SNK_KEEP(value);
+    if (py::any_is_bytearray(value)) {  SNK_KEEP(value);
         // L363: return len(value) > 0
-        snakehead::bytearray tmp_6 = snakehead::unbox_bytearray(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(363);
-        return snakehead::len(tmp_6) > 0;
+        bytearray tmp_6 = py::unbox_bytearray(value, nullptr);  SNK_KEEP(value); SNK_CHECK(363);
+        return py::len(tmp_6) > 0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_list(value)) {  SNK_KEEP(value);
+    if (py::any_is_list(value)) {  SNK_KEEP(value);
         // L365: return len(value) > 0
-        snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_list(value, nullptr);
-                SNK_KEEP(value); SNK_CHECK(365);
-        return snakehead::len(tmp_7) > 0;
+        list<Any> tmp_7 = py::unbox_list(value, nullptr);  SNK_KEEP(value); SNK_CHECK(365);
+        return py::len(tmp_7) > 0;
     } else {  SNK_KEEP(value);
     }
-    if (snakehead::any_is_dict(value)) {  SNK_KEEP(value);
+    if (py::any_is_dict(value)) {  SNK_KEEP(value);
         // L367: return len(value) > 0
-        snakehead::dict<snakehead::str, snakehead::Any> tmp_8 =
-                snakehead::unbox_dict(value, nullptr);  SNK_KEEP(value); SNK_CHECK(367);
-        return snakehead::len(tmp_8) > 0;
+        dict<str, Any> tmp_8 = py::unbox_dict(value, nullptr);  SNK_KEEP(value); SNK_CHECK(367);
+        return py::len(tmp_8) > 0;
     } else {  SNK_KEEP(value);
     }
     if (value.is_none()) {
         return false;
     }
-    snakehead::Any made = snakehead::structs::number(value,
-            snakehead::load_global(::snk::struct_::AS_BOOL_));
+    Any made = py::structs::number(value, py::load_global(struct_::AS_BOOL_));
             SNK_KEEP(made, value); SNK_DROP(value); SNK_CHECK(370);
-    if (snakehead::any_is_bool(made)) {  SNK_KEEP(made);
+    if (py::any_is_bool(made)) {  SNK_KEEP(made);
         // L372: return made
-        bool tmp_9 = snakehead::unbox_bool(made, nullptr);  SNK_KEEP(made); SNK_CHECK(372);
+        bool tmp_9 = py::unbox_bool(made, nullptr);  SNK_KEEP(made); SNK_CHECK(372);
         return tmp_9;
     } else {  SNK_KEEP(made);
     }
             SNK_DROP(made);
     // L373: raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
-    SNK_RAISE(snakehead::exception_with<error>(
-            snakehead::box(snakehead::str(
-            "a '?' takes a bool, a number, a str, bytes, a list, a dict or None here"))), 373);
+    SNK_RAISE(py::exception_with<error>(
+            py::box(
+            str("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here"))), 373);
 }
 
 // L376: def _unchanged(out: bytearray, length: int) -> None:
 // The program's __index__ may have resized the buffer whose offsets were checked
-void _unchanged(snakehead::bytearray out_, snakehead::Int length)
+void _unchanged(bytearray out_, Int length)
 {
     SNK_LIB_FRAME(void);
 
-    if (snakehead::len(out_) != length) {
+    if (py::len(out_) != length) {
         // L379: raise BufferError("Existing exports of data: object cannot be re-sized")
-        SNK_RAISE(snakehead::exception_with<snakehead::BufferError>(
-                snakehead::box(snakehead::str(
-                "Existing exports of data: object cannot be re-sized"))), 379);
+        SNK_RAISE(py::exception_with<BufferError>(
+                py::box(str("Existing exports of data: object cannot be re-sized"))), 379);
     }
 }
 
 // L382: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int start,
-        snakehead::tuple_of<snakehead::Any> values)
+void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), format, out_, start, values,
-            (
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>) _groups_1,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::shadow::ErasedWide) snk_held_4,
-            (snakehead::Int) at, (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-            (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1,
-            (snakehead::Any) value, (snakehead::Int) whole, (snakehead::bytes) _char_2);
+    SNK_ROOTS_IN(py::ctx(), format, out_, start, values,
+            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
+            (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
+            (Any) value, (Int) whole, (bytes) _char_2);
 
-    bool little = !format.startswith_any(std::pair<snakehead::str, snakehead::str>{">", "!"});
-    std::int64_t length = snakehead::len(out_).value();
+    bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
+    std::int64_t length = py::len(out_).value();
     std::int64_t i = 0;
     // L386: for code, count, offset, size in _groups(format)[0]:
     //           at = start + offset
@@ -1096,29 +1028,26 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
     //                       whole = _int(_as_int(value), code, size, code in "bhilqn")
     //                       _unchanged(out, length)
     //                       _write_int(out, at + k * size, size, little, whole)
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(format);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
             SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(386);
     {
-        auto snk_held_5 = std::get<0>(_groups_1);  SNK_KEEP(snk_held_5, _groups_1);
-        for (auto snk_held_4 : snk_held_5) {  SNK_KEEP(snk_held_4);
-            auto& [code, count, offset, size] = snk_held_4;
-            snakehead::Int at = start + offset;  SNK_KEEP(at);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held, _groups_1);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [code, count, offset, size] = held_2;
+            Int at = start + offset;  SNK_KEEP(at);
             if (code == "s") {
                 // L389: _write_bytes(out, at, count, _as_bytes(values[i], code))
-                snakehead::Any item_1{};
+                Any item_1{};
                 SNK_REQUIRE(values.item(i, item_1), 389);
-                snakehead::bytes _as_bytes_1 = ::snk::struct_::_as_bytes(item_1, code);
-                        SNK_CHECK(389);
-                snakehead::structs::write_bytes(out_, at, count, _as_bytes_1);  SNK_KEEP(at, out_);
+                bytes _as_bytes_1 = struct_::_as_bytes(item_1, code);  SNK_CHECK(389);
+                py::structs::write_bytes(out_, at, count, _as_bytes_1);  SNK_KEEP(at, out_);
                 i += 1;
             } else if (code == "p") {
                 // L392: _write_pascal(out, at, count, _as_bytes(values[i], code))
-                snakehead::Any item_2{};
+                Any item_2{};
                 SNK_REQUIRE(values.item(i, item_2), 392);
-                snakehead::bytes _as_bytes_2 = ::snk::struct_::_as_bytes(item_2, code);
-                        SNK_CHECK(392);
-                snakehead::structs::write_pascal(out_, at, count, _as_bytes_2);  SNK_KEEP(at, out_);
+                bytes _as_bytes_2 = struct_::_as_bytes(item_2, code);  SNK_CHECK(392);
+                py::structs::write_pascal(out_, at, count, _as_bytes_2);  SNK_KEEP(at, out_);
                 i += 1;
             } else if (code != "x") {
                 // L395: for k in range(count):
@@ -1138,107 +1067,87 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
                 //               whole = _int(_as_int(value), code, size, code in "bhilqn")
                 //               _unchanged(out, length)
                 //               _write_int(out, at + k * size, size, little, whole)
-                snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-                snakehead::Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+                Int k_to_1 = count;  SNK_KEEP(k_to_1);
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
-                snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                         SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
-                    snakehead::RangeLoop<true> k_range_1 =
-                            snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+                    py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                             SNK_KEEP(k_range_1, k_from_1, k_to_1);
-                    snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+                    Int k_big_1;  SNK_KEEP(k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                                 SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                         // L396: value = values[i]
-                        snakehead::Any item_3{};
+                        Any item_3{};
                         SNK_REQUIRE(values.item(i, item_3), 396);
-                        snakehead::Any value = item_3;  SNK_KEEP(value);
+                        Any value = item_3;  SNK_KEEP(value);
                         i += 1;
                         if (code == "c") {
                             // L399: _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-                            snakehead::bytes _as_bytes_3 = ::snk::struct_::_as_bytes(value, code);
-                                    SNK_CHECK(399);
-                            snakehead::bytes _char_1 = ::snk::struct_::_char(_as_bytes_3);
-                                    SNK_CHECK(399);
-                            snakehead::structs::write_bytes(out_, at + k_big_1, 1, _char_1);
+                            bytes _as_bytes_3 = struct_::_as_bytes(value, code);  SNK_CHECK(399);
+                            bytes _char_1 = struct_::_char(_as_bytes_3);  SNK_CHECK(399);
+                            py::structs::write_bytes(out_, at + k_big_1, 1, _char_1);
                                     SNK_KEEP(out_);
                         } else if (code == "?") {
                             // L401: bit = 1 if _truth(value) else 0
-                            bool _truth_1 = ::snk::struct_::_truth(value);  SNK_CHECK(401);
-                            std::int64_t bit = (_truth_1 ? snakehead::Int(1)
-                                    : snakehead::Int(0)).value();
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(402);
-                            snakehead::structs::write_int(out_, at + k_big_1, 1, little, bit);
+                            bool _truth_1 = struct_::_truth(value);  SNK_CHECK(401);
+                            std::int64_t bit = (_truth_1 ? Int(1) : Int(0)).value();
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(402);
+                            py::structs::write_int(out_, at + k_big_1, 1, little, bit);
                                     SNK_KEEP(out_);
-                        } else if (snakehead::text_has("efd", code)) {
-                            double real = ::snk::struct_::_as_float(value);  SNK_CHECK(405);
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(406);
-                            snakehead::structs::write_float(out_,
-                                    snakehead::own::add<2>(at, k_big_1 * size), size, little, real);
-                                    SNK_KEEP(out_); SNK_CHECK(407);
+                        } else if (py::text_has("efd", code)) {
+                            double real = struct_::_as_float(value);  SNK_CHECK(405);
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(406);
+                            py::structs::write_float(out_, py::own::add<2>(at, k_big_1 * size),
+                                    size, little, real);  SNK_KEEP(out_); SNK_CHECK(407);
                         } else {
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
-                            snakehead::Int _as_int_1 = ::snk::struct_::_as_int(value);
-                                    SNK_CHECK(409);
-                            snakehead::Int whole = ::snk::struct_::_int(_as_int_1, code, size,
-                                    snakehead::text_has("bhilqn", code));
-                                    SNK_KEEP(whole); SNK_CHECK(409);
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(410);
-                            snakehead::structs::write_int(out_,
-                                    snakehead::own::add<2>(at, k_big_1 * size), size, little,
-                                    whole);  SNK_KEEP(out_, whole);
+                            Int _as_int_1 = struct_::_as_int(value);  SNK_CHECK(409);
+                            Int whole = struct_::_int(_as_int_1, code, size,
+                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
+                            py::structs::write_int(out_, py::own::add<2>(at, k_big_1 * size), size,
+                                    little, whole);  SNK_KEEP(out_, whole);
                         }
                                 SNK_DROP(value);
                     }
                 } else {
                     for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                         // L396: value = values[i]
-                        snakehead::Any item_4{};
+                        Any item_4{};
                         SNK_REQUIRE(values.item(i, item_4), 396);
-                        snakehead::Any value = item_4;  SNK_KEEP(value);
+                        Any value = item_4;  SNK_KEEP(value);
                         i += 1;
                         if (code == "c") {
                             // L399: _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-                            snakehead::bytes _as_bytes_4 = ::snk::struct_::_as_bytes(value, code);
-                                    SNK_CHECK(399);
-                            snakehead::bytes _char_2 = ::snk::struct_::_char(_as_bytes_4);
+                            bytes _as_bytes_4 = struct_::_as_bytes(value, code);  SNK_CHECK(399);
+                            bytes _char_2 = struct_::_char(_as_bytes_4);
                                     SNK_KEEP(_char_2); SNK_CHECK(399);
-                            snakehead::structs::write_bytes(out_, at + snakehead::small(k), 1,
-                                    _char_2);  SNK_KEEP(_char_2, out_); SNK_DROP(_char_2);
+                            py::structs::write_bytes(out_, at + py::small(k), 1, _char_2);
+                                    SNK_KEEP(_char_2, out_); SNK_DROP(_char_2);
                         } else if (code == "?") {
                             // L401: bit = 1 if _truth(value) else 0
-                            bool _truth_2 = ::snk::struct_::_truth(value);  SNK_CHECK(401);
-                            std::int64_t bit = (_truth_2 ? snakehead::Int(1)
-                                    : snakehead::Int(0)).value();
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(402);
-                            snakehead::structs::write_int(out_, at + snakehead::small(k), 1, little,
-                                    bit);  SNK_KEEP(out_);
-                        } else if (snakehead::text_has("efd", code)) {
-                            double real = ::snk::struct_::_as_float(value);  SNK_CHECK(405);
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(406);
-                            snakehead::structs::write_float(out_,
-                                    snakehead::own::add<2>(at, snakehead::small(k) * size), size,
-                                    little, real);  SNK_KEEP(out_); SNK_CHECK(407);
+                            bool _truth_2 = struct_::_truth(value);  SNK_CHECK(401);
+                            std::int64_t bit = (_truth_2 ? Int(1) : Int(0)).value();
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(402);
+                            py::structs::write_int(out_, at + py::small(k), 1, little, bit);
+                                    SNK_KEEP(out_);
+                        } else if (py::text_has("efd", code)) {
+                            double real = struct_::_as_float(value);  SNK_CHECK(405);
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(406);
+                            py::structs::write_float(out_, py::own::add<2>(at, py::small(k) * size),
+                                    size, little, real);  SNK_KEEP(out_); SNK_CHECK(407);
                         } else {
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
-                            snakehead::Int _as_int_2 = ::snk::struct_::_as_int(value);
-                                    SNK_CHECK(409);
-                            snakehead::Int whole = ::snk::struct_::_int(_as_int_2, code, size,
-                                    snakehead::text_has("bhilqn", code));
-                                    SNK_KEEP(whole); SNK_CHECK(409);
-                            ::snk::struct_::_unchanged(out_, snakehead::small(length));
-                                    SNK_CHECK(410);
-                            snakehead::structs::write_int(out_,
-                                    snakehead::own::add<2>(at, snakehead::small(k) * size), size,
-                                    little, whole);  SNK_KEEP(out_, whole);
+                            Int _as_int_2 = struct_::_as_int(value);  SNK_CHECK(409);
+                            Int whole = struct_::_int(_as_int_2, code, size,
+                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                            struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
+                            py::structs::write_int(out_, py::own::add<2>(at, py::small(k) * size),
+                                    size, little, whole);  SNK_KEEP(out_, whole);
                         }
                                 SNK_DROP(value);
                     }
@@ -1250,33 +1159,29 @@ void _fill(snakehead::str format, snakehead::bytearray out_, snakehead::Int star
 
 // L414: def _expected(format: str) -> int:
 // How many values pack() takes
-snakehead::Int _expected(snakehead::str format)
+Int _expected(str format)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int n = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), n,
-                    (
-                    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int,
-                    snakehead::Int, snakehead::Int>>, snakehead::Int>) _groups_1,
-                    (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::shadow::ErasedWide) snk_held_6);
+    Int n = 0;
+            SNK_ROOTS_IN(py::ctx(), n,
+                    (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     // L417: for code, count, _offset, _size in _groups(format)[0]:
     //           if code in "sp":
     //               n += 1
     //           elif code != "x":
     //               n += count
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(format);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
             SNK_KEEP(_groups_1); SNK_CHECK(417);
     {
-        auto snk_held_7 = std::get<0>(_groups_1);  SNK_KEEP(snk_held_7, _groups_1);
-        for (auto snk_held_6 : snk_held_7) {  SNK_KEEP(snk_held_6);
-            auto& [code, count, _offset, _size] = snk_held_6;
-            if (snakehead::text_has("sp", code)) {
-                n = snakehead::own::add<1>(n, snakehead::Int(1));  SNK_KEEP(n);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held, _groups_1);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [code, count, _offset, _size] = held_2;
+            if (py::text_has("sp", code)) {
+                n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
             } else if (code != "x") {
-                n = snakehead::own::add<1>(n, count);  SNK_KEEP(n);
+                n = py::own::add<1>(n, count);  SNK_KEEP(n);
             }
         }
     }
@@ -1284,12 +1189,12 @@ snakehead::Int _expected(snakehead::str format)
 }
 
 // L425: def _held(buffer: bytes | bytearray) -> bytes:
-SNK_SMALL snakehead::bytes _held(std::variant<snakehead::bytearray, snakehead::bytes> buffer)
+SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), buffer);
+    SNK_ROOTS_IN(py::ctx(), buffer);
 
     return buffer.index() == 1 ? *std::get_if<1>(&buffer)
-            : snakehead::bytes::of_view(snakehead::structs::snapshot(*std::get_if<0>(&buffer)));
+            : bytes::of_view(py::structs::snapshot(*std::get_if<0>(&buffer)));
 }
 
 }  // namespace snk::struct_
@@ -1298,222 +1203,192 @@ namespace snk::struct_ {
 
 // L429: def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
-snakehead::tuple_of<snakehead::Any> unpack(std::variant<snakehead::bytes, snakehead::str> format,
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer)
+tuple_of<Any> unpack(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer)
 {
-    SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
-    SNK_ROOTS_IN(snakehead::ctx(), buffer, (snakehead::str) text, (snakehead::Int) size);
+    SNK_LIB_FRAME(tuple_of<Any>);  SNK_ROOTS_IN(py::ctx(), buffer, (str) text, (Int) size);
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(431);
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(431);
     // L432: size = _groups(text)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_CHECK(432);
-    snakehead::Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
-    snakehead::bytes b = ::snk::struct_::_held(buffer);  SNK_DROP(buffer);
+    Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
+    bytes b = struct_::_held(buffer);  SNK_DROP(buffer);
     // L434: return tuple(_items(text, b, _exact(len(b), size)))
-    snakehead::Int _exact_1 = ::snk::struct_::_exact(snakehead::len(b), size);  SNK_CHECK(434);
-    snakehead::list<snakehead::Any> _items_1 = ::snk::struct_::_items(text, b, _exact_1);
-            SNK_DROP(text); SNK_CHECK(434);
-    return snakehead::to_tuple(_items_1);
+    Int _exact_1 = struct_::_exact(py::len(b), size);  SNK_CHECK(434);
+    list<Any> _items_1 = struct_::_items(text, b, _exact_1);  SNK_DROP(text); SNK_CHECK(434);
+    return py::to_tuple(_items_1);
 }
 
 // L437: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
 //         tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
-snakehead::tuple_of<snakehead::Any> unpack_from(
-        std::variant<snakehead::bytes, snakehead::str> format,
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer, snakehead::Any offset)
+tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer,
+        Any offset)
 {
-    SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Any>);
-    SNK_ROOTS_IN(snakehead::ctx(), format, buffer, offset, (snakehead::str) text,
-            (
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>) _groups_1, (snakehead::Int) size,
-            (snakehead::Int) at);
+    SNK_LIB_FRAME(tuple_of<Any>);
+    SNK_ROOTS_IN(py::ctx(), format, buffer, offset, (str) text,
+            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1, (Int) size, (Int) at);
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(439);
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(439);
     // L440: size = _groups(text)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_KEEP(_groups_1); SNK_CHECK(440);
-    snakehead::Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
-    snakehead::Int at = ::snk::struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(441);
+    Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
+    Int at = struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(441);
     if (!((-std::int64_t{9223372036854775807} - 1) <= at &&
             at <
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()))) {
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()))) {
         // L443: raise OverflowError("Python int too large to convert to C ssize_t")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("Python int too large to convert to C ssize_t"))),
-                443);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C ssize_t"))), 443);
     }
             SNK_DROP(_groups_1, format, offset);
-    snakehead::bytes b = ::snk::struct_::_held(buffer);  SNK_DROP(buffer);
+    bytes b = struct_::_held(buffer);  SNK_DROP(buffer);
     // L445: return tuple(_items(text, b, _start(len(b), at, size)))
-    snakehead::Int _start_1 = ::snk::struct_::_start(snakehead::len(b), at, size);  SNK_CHECK(445);
-    snakehead::list<snakehead::Any> _items_1 = ::snk::struct_::_items(text, b, _start_1);
-            SNK_DROP(text); SNK_CHECK(445);
-    return snakehead::to_tuple(_items_1);
+    Int _start_1 = struct_::_start(py::len(b), at, size);  SNK_CHECK(445);
+    list<Any> _items_1 = struct_::_items(text, b, _start_1);  SNK_DROP(text); SNK_CHECK(445);
+    return py::to_tuple(_items_1);
 }
 
 // L453: def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any,
 //         ...]]:
 // Return an iterator yielding tuples unpacked from the given bytes.
-snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack(
-        std::variant<snakehead::bytes, snakehead::str> format,
-        std::variant<snakehead::bytearray, snakehead::bytes> buffer)
+Iterator<tuple_of<Any>>* iter_unpack(std::variant<bytes, str> format,
+        std::variant<bytearray, bytes> buffer)
 {
-    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*);
-    SNK_ROOTS_IN(snakehead::ctx(), buffer, (snakehead::str) text, (snakehead::Int) size);
+    SNK_LIB_FRAME(Iterator<tuple_of<Any>>*);
+    SNK_ROOTS_IN(py::ctx(), buffer, (str) text, (Int) size);
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(455);
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(455);
     // L456: size = _groups(text)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_CHECK(456);
-    snakehead::Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
-    snakehead::bytes b = ::snk::struct_::_held(buffer);
+    Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
+    bytes b = struct_::_held(buffer);
     // L458: return _records(text, b, _multiple(len(b), size), size)
-    snakehead::Int _multiple_1 = ::snk::struct_::_multiple(snakehead::len(b), size);
-            SNK_CHECK(458);
-    return snakehead::make<::snk::struct_::_records>(text, b, _multiple_1, size);
+    Int _multiple_1 = struct_::_multiple(py::len(b), size);  SNK_CHECK(458);
+    return py::make<struct_::_records>(text, b, _multiple_1, size);
 }
 
 // L461: def pack(format: str | bytes, /, *values: Any) -> bytes:
 // Return a bytes object containing the values packed according to the format string.
-snakehead::bytes pack(std::variant<snakehead::bytes, snakehead::str> format,
-        snakehead::tuple_of<snakehead::Any> values)
+bytes pack(std::variant<bytes, str> format, tuple_of<Any> values)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), values, (snakehead::str) text,
-            (
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>) _groups_1, (snakehead::bytearray) out_);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), values, (str) text,
+            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1, (bytearray) out_);
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(463);
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(463);
     // L464: out = bytearray(_groups(text)[1])
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_KEEP(_groups_1); SNK_CHECK(464);
-    snakehead::bytearray out_ = snakehead::bytearray::of_count(std::get<1>(_groups_1));
+    bytearray out_ = bytearray::of_count(std::get<1>(_groups_1));
             SNK_KEEP(out_, _groups_1); SNK_DROP(_groups_1); SNK_CHECK(464);
     // L465: _count("pack", _expected(text), len(values))
-    snakehead::Int _expected_1 = ::snk::struct_::_expected(text);  SNK_CHECK(465);
-    ::snk::struct_::_count("pack", _expected_1, snakehead::len(values));  SNK_CHECK(465);
-    ::snk::struct_::_fill(text, out_, 0, values);  SNK_DROP(text, values); SNK_CHECK(466);
-    return snakehead::bytes::of_view(out_);
+    Int _expected_1 = struct_::_expected(text);  SNK_CHECK(465);
+    struct_::_count("pack", _expected_1, py::len(values));  SNK_CHECK(465);
+    struct_::_fill(text, out_, 0, values);  SNK_DROP(text, values); SNK_CHECK(466);
+    return bytes::of_view(out_);
 }
 
 // L470: def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) ->
 //         None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
-void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead::bytearray buffer,
-        snakehead::Any offset, snakehead::tuple_of<snakehead::Any> values)
+void pack_into(std::variant<bytes, str> format, bytearray buffer, Any offset, tuple_of<Any> values)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), format, buffer, offset, values, (snakehead::str) text,
-            (
-            std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int>) _groups_1, (snakehead::Int) size,
-            (snakehead::Int) _expected_1, (snakehead::Int) index, (snakehead::str) _name_1,
-            (snakehead::Int) at);
+    SNK_ROOTS_IN(py::ctx(), format, buffer, offset, values, (str) text,
+            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1, (Int) size,
+            (Int) _expected_1, (Int) index, (str) _name_1, (Int) at);
 
-    snakehead::str text = ::snk::struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(472);
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(472);
     // L473: size = _groups(text)[1]
-    std::pair<snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-            snakehead::Int>>, snakehead::Int> _groups_1 = ::snk::struct_::_groups(text);
+    std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_KEEP(_groups_1); SNK_CHECK(473);
-    snakehead::Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
+    Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
     // L474: _count("pack_into", _expected(text), len(values))
-    snakehead::Int _expected_1 = ::snk::struct_::_expected(text);
-            SNK_KEEP(_expected_1); SNK_CHECK(474);
-    ::snk::struct_::_count("pack_into", _expected_1, snakehead::len(values));  SNK_CHECK(474);
-    snakehead::Int index = ::snk::struct_::_index(offset);  SNK_KEEP(index); SNK_CHECK(475);
+    Int _expected_1 = struct_::_expected(text);  SNK_KEEP(_expected_1); SNK_CHECK(474);
+    struct_::_count("pack_into", _expected_1, py::len(values));  SNK_CHECK(474);
+    Int index = struct_::_index(offset);  SNK_KEEP(index); SNK_CHECK(475);
     if (!((-std::int64_t{9223372036854775807} - 1) <= index &&
             index <
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()))) {
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()))) {
         // L477: raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-        snakehead::str _name_1 = ::snk::struct_::_name(offset);  SNK_KEEP(_name_1); SNK_CHECK(477);
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::format("cannot fit '", _name_1,
-                "' into an index-sized integer"))), 477);
+        str _name_1 = struct_::_name(offset);  SNK_KEEP(_name_1); SNK_CHECK(477);
+        SNK_RAISE(py::exception_with<IndexError>(
+                py::box(py::format("cannot fit '", _name_1, "' into an index-sized integer"))),
+                477);
     }
             SNK_DROP(_groups_1, format, offset);
-    snakehead::Int at = ::snk::struct_::_into_start(snakehead::len(buffer), index, size);
-            SNK_KEEP(at); SNK_CHECK(478);
-    snakehead::structs::write_bytes(buffer, at, size, snakehead::bytes_literal<"">());
+    Int at = struct_::_into_start(py::len(buffer), index, size);  SNK_KEEP(at); SNK_CHECK(478);
+    py::structs::write_bytes(buffer, at, size, py::bytes_literal<"">());
             SNK_KEEP(at, buffer, size);
-    ::snk::struct_::_fill(text, buffer, at, values);  SNK_CHECK(480);
+    struct_::_fill(text, buffer, at, values);  SNK_CHECK(480);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    snakehead::store_global(::snk::struct_::AS_INT_, 0);
-    snakehead::store_global(::snk::struct_::AS_FLOAT_, 1);
-    snakehead::store_global(::snk::struct_::AS_BOOL_, 2);
-    snakehead::store_global(::snk::struct_::TYPE_NAME_, 3);
+    py::store_global(struct_::AS_INT_, 0);
+    py::store_global(struct_::AS_FLOAT_, 1);
+    py::store_global(struct_::AS_BOOL_, 2);
+    py::store_global(struct_::TYPE_NAME_, 3);
 }
 
 // The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void error::trace_fields(snakehead::Tracer&) const {}
+void error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType error::gc_type{sizeof(error), &snakehead::trace_object<error>, nullptr,
-        false, 0, &error::descriptor};
-const snakehead::Descriptor error::descriptor{"struct.error", &snakehead::Exception::descriptor,
-        &error::gc_type, "struct", snakehead::type_id("struct", "error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
+        &error::descriptor};
+const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
+        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
+        2, py::ancestors<BaseException, Exception>};
 
-void Struct::trace_fields(snakehead::Tracer& t) const
+void Struct::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->format);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->format);
+    py::trace(t, this->size);
 }
 
-const snakehead::GcType Struct::gc_type{sizeof(Struct), &snakehead::trace_object<Struct>, nullptr,
-        false, 0, &Struct::descriptor};
-const snakehead::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct::gc_type, "struct",
-        snakehead::type_id("struct", "Struct"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Struct>};
+const py::GcType Struct::gc_type{sizeof(Struct), &py::trace_object<Struct>, nullptr, false, 0,
+        &Struct::descriptor};
+const py::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct::gc_type, "struct",
+        py::type_id("struct", "Struct"), py::Kind::Class, 0, py::object_offset_of<Struct>};
 
-void _records::trace_fields(snakehead::Tracer& t) const
+void _records::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::tuple_of<snakehead::Any>, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->format);
-    snakehead::trace(t, this->buffer);
-    snakehead::trace(t, this->records);
-    snakehead::trace(t, this->size);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->k_from_1);
-    snakehead::trace(t, this->k_to_1);
-    snakehead::trace(t, this->k_range_1);
-    snakehead::trace(t, this->_items_1);
+    Generator<tuple_of<Any>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->format);
+    py::trace(t, this->buffer);
+    py::trace(t, this->records);
+    py::trace(t, this->size);
+    py::trace(t, this->k);
+    py::trace(t, this->k_from_1);
+    py::trace(t, this->k_to_1);
+    py::trace(t, this->k_range_1);
+    py::trace(t, this->_items_1);
 }
 
 SNK_GENERATOR_TABLES(_records, "_records");

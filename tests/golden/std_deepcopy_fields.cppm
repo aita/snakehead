@@ -22,14 +22,20 @@ export module std_deepcopy_fields;
 
 import snakehead;
 
-export namespace snk::std_deepcopy_fields {
+namespace snk::std_deepcopy_fields {
 
-inline constexpr const char* snk_file_ = "std_deepcopy_fields.py";
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::bytes, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
+
+}  // namespace snk::std_deepcopy_fields
+
+export namespace snk::std_deepcopy_fields {
 
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -42,14 +48,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -59,15 +65,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -79,11 +85,10 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::std_deepcopy_fields
@@ -94,7 +99,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -106,7 +111,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -118,62 +123,58 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_deepcopy_fields {
 
-snakehead::Int hello();
-
-}  // namespace snk::std_deepcopy_fields
-
-export namespace snk::std_deepcopy_fields {
+Int hello();
 
 // L19: @dataclass
 // L20: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x = 1);
+    void init_(Int x = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::member<Tree> up{};
-    snakehead::list<Tree*> kids{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    py::member<Tree> up{};
+    list<Tree*> kids{};
     Color c{};
-    std::tuple<snakehead::Int, snakehead::str, double> t{};
-    std::pair<P*, snakehead::Int> tp{};
-    snakehead::tuple_of<snakehead::Int> tt{};
-    snakehead::Optional<snakehead::Int> o{};
-    std::variant<snakehead::Int, snakehead::str> u{};
-    snakehead::bytes b{};
-    snakehead::fn<snakehead::Int()> f{};
-    snakehead::Any any{};
-    snakehead::list<P*> ps{};
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{};
-    snakehead::Int big{};
-    snakehead::list<double> fl{};
-    snakehead::list<bool> bs{};
-    snakehead::dict<snakehead::str, snakehead::Any> d{};
+    std::tuple<Int, str, double> t{};
+    std::pair<P*, Int> tp{};
+    tuple_of<Int> tt{};
+    Optional<Int> o{};
+    std::variant<Int, str> u{};
+    bytes b{};
+    fn<Int()> f{};
+    Any any{};
+    list<P*> ps{};
+    list<std::pair<Int, str>> pairs{};
+    Int big{};
+    list<double> fl{};
+    list<bool> bs{};
+    dict<str, Any> d{};
 
     // L25: def __init__(self, name: str, up: "Tree | None" = None) -> None:
-    void init_(snakehead::str name, Tree* up = nullptr);
+    void init_(str name, Tree* up = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def hello() -> int:
-SNK_SMALL snakehead::Int hello();
+SNK_SMALL Int hello();
 
 // L46: def main() -> None:
 void main();
@@ -189,205 +190,140 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->x);
-        },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<P*>(o)->x = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
-inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
+inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
+inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"x", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<P>(), a0_))); }, "P.__init__", 3, snk_dyn_P_data_, 1,
-        &snakehead::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_))); }, "P.__init__",
+        3, snk_dyn_P_data_, 1, &py::dyn::clone_object<P>};
+inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Tree for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Tree_fields_[] = {
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->name); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->name = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"up",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(static_cast<Tree*>(o)->up)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Tree>(v, true); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->up = x; }},
+inline const py::dyn::Field snk_dyn_Tree_fields_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Tree*>(o)->name = py::stored<str>(o, x); }, true},
+    {"up", [](Object* o) -> Any { return py::box(static_cast<Tree*>(static_cast<Tree*>(o)->up)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Tree>(v, true);
+        if (py::raised()) return; static_cast<Tree*>(o)->up = x; }},
     {"kids",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Tree*>(o)->kids, "list[Tree]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<Tree*> {
-         return snakehead::dyn::to_list_by<Tree*>(v, "list[Tree]",
-        [](const snakehead::Any& x) -> Tree* { return snakehead::dyn::to_object<Tree>(x, false); });
-        }); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->kids = snakehead::stored<snakehead::list<Tree*>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Tree*>(o)->kids, set, fill);
-        }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Tree*>(o)->kids, "list[Tree]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Tree*> {
+         return py::dyn::to_list_by<Tree*>(v, "list[Tree]",
+        [](const Any& x) -> Tree* { return py::dyn::to_object<Tree>(x, false); }); });
+        if (py::raised()) return; static_cast<Tree*>(o)->kids = py::stored<list<Tree*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Tree*>(o)->kids, set, fill); }},
     {"c",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'c' of a 'Tree'"),
-        snakehead::Any(); }, nullptr, true},
-    {"t",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->t); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = [](const snakehead::Any& t) {
-         return std::tuple<snakehead::Int, snakehead::str, double>{
-        snakehead::dyn::to_int(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1)),
-        snakehead::dyn::to_float(snakehead::dyn::item(t, 2))};
-        }(snakehead::dyn::tuple_sized(v, 3, "tuple[int, str, float]"));
-        if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->t =
-        snakehead::stored<std::tuple<snakehead::Int, snakehead::str, double>>(o, x); }, true},
-    {"tp",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->tp); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = [](const snakehead::Any& t) {
-         return std::pair<P*, snakehead::Int>{
-        snakehead::dyn::to_object<P>(snakehead::dyn::item(t, 0), false),
-        snakehead::dyn::to_int(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(v, 2, "tuple[P, int]")); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->tp = snakehead::stored<std::pair<P*, snakehead::Int>>(o, x); }},
-    {"tt",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Tree*>(o)->tt); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_tuple_by<snakehead::Int>(v, "tuple[int, ...]",
-        [](const snakehead::Any& x) -> snakehead::Int { return snakehead::dyn::to_int(x); });
-        if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->tt = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(o, x); },
-        true},
-    {"o",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Tree*>(o)->o); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
-        "int | None"); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->o = snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); },
-        true},
-    {"u",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Tree*>(o)->u); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, snakehead::str>>(v,
-        "int | str"); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(
-        o, x); }, true},
-    {"b",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->b); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->b = snakehead::stored<snakehead::bytes>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'c' of a 'Tree'"),
+        Any(); }, nullptr, true},
+    {"t", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->t); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& t) { return std::tuple<Int, str, double>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1)), py::dyn::to_float(py::dyn::item(t, 2))};
+        }(py::dyn::tuple_sized(v, 3, "tuple[int, str, float]")); if (py::raised()) return;
+        static_cast<Tree*>(o)->t = py::stored<std::tuple<Int, str, double>>(o, x); }, true},
+    {"tp", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->tp); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& t) { return std::pair<P*, Int>{
+        py::dyn::to_object<P>(py::dyn::item(t, 0), false), py::dyn::to_int(py::dyn::item(t, 1))};
+        }(py::dyn::tuple_sized(v, 2, "tuple[P, int]")); if (py::raised()) return;
+        static_cast<Tree*>(o)->tp = py::stored<std::pair<P*, Int>>(o, x); }},
+    {"tt", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Tree*>(o)->tt); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_tuple_by<Int>(v, "tuple[int, ...]",
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Tree*>(o)->tt = py::stored<tuple_of<Int>>(o, x); }, true},
+    {"o", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Tree*>(o)->o); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<Tree*>(o)->o = py::stored<Optional<Int>>(o, x); }, true},
+    {"u", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Tree*>(o)->u); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<Tree*>(o)->u = py::stored<std::variant<Int, str>>(o, x); }, true},
+    {"b", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Tree*>(o)->b = py::stored<bytes>(o, x); }, true},
     {"f",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'f' of a 'Tree'"),
-        snakehead::Any(); }, nullptr, true},
-    snakehead::dyn::any_field("any",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Tree*>(o)->any; }),
-    {"ps",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Tree*>(o)->ps, "list[P]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<P*> {
-         return snakehead::dyn::to_list_by<P*>(v, "list[P]",
-        [](const snakehead::Any& x) -> P* { return snakehead::dyn::to_object<P>(x, false); }); });
-        if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->ps = snakehead::stored<snakehead::list<P*>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Tree*>(o)->ps, set, fill); }},
+        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'f' of a 'Tree'"),
+        Any(); }, nullptr, true},
+    py::dyn::any_field("any", [](Object* o) -> Any* { return &static_cast<Tree*>(o)->any; }),
+    {"ps", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Tree*>(o)->ps, "list[P]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<P*> { return py::dyn::to_list_by<P*>(v, "list[P]",
+        [](const Any& x) -> P* { return py::dyn::to_object<P>(x, false); }); });
+        if (py::raised()) return; static_cast<Tree*>(o)->ps = py::stored<list<P*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Tree*>(o)->ps, set, fill); }},
     {"pairs",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Tree*>(o)->pairs, "list[tuple[int, str]]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<std::pair<snakehead::Int, snakehead::str>> {
-         return snakehead::dyn::to_list_by<std::pair<snakehead::Int, snakehead::str>>(v,
-        "list[tuple[int, str]]",
-        [](const snakehead::Any& x) -> std::pair<snakehead::Int, snakehead::str> {
-         return [](const snakehead::Any& t) {
-         return std::pair<snakehead::Int, snakehead::str>{
-        snakehead::dyn::to_int(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(x, 2, "tuple[int, str]")); }); });
-        if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->pairs =
-        snakehead::stored<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Tree*>(o)->pairs, set, fill);
-        }},
-    {"big",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->big); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->big = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Tree*>(o)->pairs,
+        "list[tuple[int, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<Int, str>> {
+         return py::dyn::to_list_by<std::pair<Int, str>>(v, "list[tuple[int, str]]",
+        [](const Any& x) -> std::pair<Int, str> {
+         return [](const Any& t) { return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, str]")); });
+        }); if (py::raised()) return; static_cast<Tree*>(o)->pairs =
+        py::stored<list<std::pair<Int, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Tree*>(o)->pairs, set, fill); }},
+    {"big", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->big); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Tree*>(o)->big = py::stored<Int>(o, x); }, true},
     {"fl",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Tree*>(o)->fl, "list[float]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<double> {
-         return snakehead::dyn::to_list_float(v); }); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->fl = snakehead::stored<snakehead::list<double>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Tree*>(o)->fl, set, fill); }},
-    {"bs",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Tree*>(o)->bs, "list[bool]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<bool> {
-         return snakehead::dyn::to_list_bool(v); }); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->bs = snakehead::stored<snakehead::list<bool>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Tree*>(o)->bs, set, fill); }},
-    {"d",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Tree*>(o)->d); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_dict(v); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->d =
-        snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(o, x); }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Tree*>(o)->fl, "list[float]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
+        if (py::raised()) return; static_cast<Tree*>(o)->fl = py::stored<list<double>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Tree*>(o)->fl, set, fill); }},
+    {"bs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Tree*>(o)->bs, "list[bool]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<bool> { return py::dyn::to_list_bool(v); });
+        if (py::raised()) return; static_cast<Tree*>(o)->bs = py::stored<list<bool>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Tree*>(o)->bs, set, fill); }},
+    {"d", [](Object* o) -> Any { return py::box(static_cast<Tree*>(o)->d); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<Tree*>(o)->d = py::stored<dict<str, Any>>(o, x); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Tree_params0_[] = {{"name", 0, false}, {"up", 0, true}};
-inline const snakehead::dyn::Method snk_dyn_Tree_methods_[] = {
+inline const py::dyn::Param snk_dyn_Tree_params0_[] = {{"name", 0, false}, {"up", 0, true}};
+inline const py::dyn::Method snk_dyn_Tree_methods_[] = {
     {"__init__", snk_dyn_Tree_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr)
-        : snakehead::dyn::to_object<Tree>(a[1], true));
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Tree*>(o)->init_(a0_, a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr)
+        : py::dyn::to_object<Tree>(a[1], true)); if (py::raised()) return Any();
+        static_cast<Tree*>(o)->init_(a0_, a1_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Tree_init_[] = {{"name", 0, false}, {"up", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 18,
+inline const py::dyn::Param snk_dyn_Tree_init_[] = {{"name", 0, false}, {"up", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 18,
         snk_dyn_Tree_methods_, 1, nullptr, 0, nullptr, snk_dyn_Tree_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr)
-        : snakehead::dyn::to_object<Tree>(a[1], true));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Tree>(), a0_, a1_))); }, "Tree.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Tree>};
-inline const bool snk_dyn_Tree_registered_ = snakehead::dyn::register_class(&snk_dyn_Tree_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr)
+        : py::dyn::to_object<Tree>(a[1], true)); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Tree>(), a0_, a1_))); },
+        "Tree.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tree>};
+inline const bool snk_dyn_Tree_registered_ = py::dyn::register_class(&snk_dyn_Tree_);
 
 }  // namespace snk::std_deepcopy_fields

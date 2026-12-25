@@ -22,6 +22,13 @@ export module snakehead_sys;
 
 import snakehead;
 
+namespace snk::snakehead_sys {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::snakehead_sys
+
 export namespace snk::snakehead_sys {
 
 // L29: class float_info:
@@ -30,33 +37,33 @@ export namespace snk::snakehead_sys {
 // A named tuple holding information about the float type. It contains low level
 // information about the precision and internal representation. Please study
 // your system's :file:`float.h` for more information.
-struct float_info : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct float_info : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double max{};
-    snakehead::Int max_exp{};
-    snakehead::Int max_10_exp{};
+    Int max_exp{};
+    Int max_10_exp{};
     double min{};
-    snakehead::Int min_exp{};
-    snakehead::Int min_10_exp{};
-    snakehead::Int dig{};
-    snakehead::Int mant_dig{};
+    Int min_exp{};
+    Int min_10_exp{};
+    Int dig{};
+    Int mant_dig{};
     double epsilon{};
-    snakehead::Int radix{};
-    snakehead::Int rounds{};
+    Int radix{};
+    Int rounds{};
 
     // L36: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L49: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str _sys_platform{};
-inline snakehead::str _sys_byteorder{};
-inline snakehead::Int _sys_maxunicode{};
+inline str _sys_platform{};
+inline str _sys_byteorder{};
+inline Int _sys_maxunicode{};
 inline float_info* _sys_float_info{};
 
 }  // namespace snk::snakehead_sys
@@ -64,19 +71,19 @@ inline float_info* _sys_float_info{};
 namespace snk::snakehead_sys {
 
 // L21: def _platform() -> str:
-SNK_SMALL snakehead::str _platform();
+SNK_SMALL str _platform();
 
 }  // namespace snk::snakehead_sys
 
 export namespace snk::snakehead_sys {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _sys_platform);
-    snakehead::trace(snk_h_tracer, _sys_byteorder);
-    snakehead::trace(snk_h_tracer, _sys_maxunicode);
-    snakehead::trace(snk_h_tracer, _sys_float_info);
+    py::trace(tracer, _sys_platform);
+    py::trace(tracer, _sys_byteorder);
+    py::trace(tracer, _sys_maxunicode);
+    py::trace(tracer, _sys_float_info);
 }
 
 // ../../stdlib/snakehead_sys.py's top, which the initialisation runs.

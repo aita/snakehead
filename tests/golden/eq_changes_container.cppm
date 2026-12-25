@@ -14,57 +14,62 @@ export module eq_changes_container;
 
 import snakehead;
 
-export namespace snk::eq_changes_container {
+namespace snk::eq_changes_container {
 
-inline constexpr const char* snk_file_ = "eq_changes_container.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::eq_changes_container
+
+export namespace snk::eq_changes_container {
 
 struct Item;
 
 // L3: class World:
-struct World : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> xs{};
-    snakehead::dict<snakehead::Int, Item*> d{};
-    snakehead::Int how{};
-    snakehead::Int calls{};
+struct World : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Item*> xs{};
+    dict<Int, Item*> d{};
+    Int how{};
+    Int calls{};
 
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     bool eq_(Item* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Item* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Item* a, Item* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Item* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Item* a, Item* b) { return py::py_eq(a, b); }
 
 inline World* W{};
 
 // L43: def attempt(k: int) -> str:
-snakehead::str attempt(snakehead::Int k);
+str attempt(Int k);
 
 // L71: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, W);
+    py::trace(tracer, W);
 }
 
 // eq_changes_container.py's top, which the initialisation runs.

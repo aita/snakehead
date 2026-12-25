@@ -19,64 +19,58 @@ export module dyn_compressed_files;
 
 import snakehead;
 
-export namespace snk::dyn_compressed_files {
-
-inline constexpr const char* snk_file_ = "dyn_compressed_files.py";
-
-}  // namespace snk::dyn_compressed_files
-
 namespace snk::dyn_compressed_files {
 
-snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename, snakehead::Any mode,
-        snakehead::Any compresslevel, snakehead::Any encoding, snakehead::Any errors,
-        snakehead::Any newline);
-snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename, snakehead::Any mode,
-        snakehead::Any compresslevel, snakehead::Any encoding, snakehead::Any errors,
-        snakehead::Any newline);
-snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename, snakehead::Any mode,
-        snakehead::Any format, snakehead::Any check, snakehead::Any preset, snakehead::Any filters,
-        snakehead::Any encoding, snakehead::Any errors, snakehead::Any newline);
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::list, py::str;
+
+Any snk_h_called_open_of_bz2(Any filename, Any mode, Any compresslevel, Any encoding, Any errors,
+        Any newline);
+Any snk_h_called_open_of_gzip(Any filename, Any mode, Any compresslevel, Any encoding, Any errors,
+        Any newline);
+Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any preset,
+        Any filters, Any encoding, Any errors, Any newline);
 
 }  // namespace snk::dyn_compressed_files
 
 export namespace snk::dyn_compressed_files {
 
 // L13: def attempt(what, call):
-void attempt(snakehead::Any what, snakehead::Any call);
+void attempt(Any what, Any call);
 
 // L40: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* open_;
-    snakehead::Cell<snakehead::Any>* path;
-    snakehead::Any operator()();
+    py::Cell<Any>* open_;
+    py::Cell<Any>* path;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* open_;
-    snakehead::Cell<snakehead::Any>* path;
-    snakehead::Any operator()();
+    py::Cell<Any>* open_;
+    py::Cell<Any>* path;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: lambda:
 struct lambda_closure_2 {
-    snakehead::Cell<snakehead::Any>* open_;
-    snakehead::Cell<snakehead::Any>* path;
-    snakehead::Any operator()();
+    py::Cell<Any>* open_;
+    py::Cell<Any>* path;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: lambda:
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Any>* path;
-    snakehead::Any operator()();
+    py::Cell<Any>* path;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def main():
@@ -87,43 +81,35 @@ void main();
 namespace snk::dyn_compressed_files {
 
 // L33: gzip.open
-snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename,
-        snakehead::Any mode = snakehead::box(snakehead::str("rb")),
-        snakehead::Any compresslevel = snakehead::box(snakehead::Int(9)),
-        snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}));
+Any snk_h_called_open_of_gzip(Any filename, Any mode = py::box(str("rb")),
+        Any compresslevel = py::box(Int(9)),
+        Any encoding = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}), Any errors =
+        std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}),
+        Any newline = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}));
 
 // L33: bz2.open
-snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename,
-        snakehead::Any mode = snakehead::box(snakehead::str("rb")),
-        snakehead::Any compresslevel = snakehead::box(snakehead::Int(9)),
-        snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}));
+Any snk_h_called_open_of_bz2(Any filename, Any mode = py::box(str("rb")),
+        Any compresslevel = py::box(Int(9)),
+        Any encoding = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}), Any errors =
+        std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}),
+        Any newline = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}));
 
 // L33: lzma.open
-snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename,
-        snakehead::Any mode = snakehead::box(snakehead::str("rb")),
-        snakehead::Any format = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-        snakehead::Any check = snakehead::box(snakehead::Int(-1)),
-        snakehead::Any preset = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-        snakehead::Any filters = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing}),
-        snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}),
-        snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        snakehead::Optional<snakehead::str>{snakehead::nothing}));
+Any snk_h_called_open_of_lzma(Any filename, Any mode = py::box(str("rb")),
+        Any format = std::visit([](const auto& v) { return py::box(v); },
+        Optional<Int>{py::nothing}), Any check = py::box(Int(-1)),
+        Any preset = std::visit([](const auto& v) { return py::box(v); },
+        Optional<Int>{py::nothing}), Any filters =
+        std::visit([](const auto& v) { return py::box(v); }, Optional<list<Any>>{py::nothing}),
+        Any encoding = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}), Any errors =
+        std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}),
+        Any newline = std::visit([](const auto& v) { return py::box(v); },
+        Optional<str>{py::nothing}));
 
 }  // namespace snk::dyn_compressed_files
 

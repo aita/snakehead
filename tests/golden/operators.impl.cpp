@@ -20,75 +20,67 @@ import snakehead;
 
 namespace snk::operators {
 
-// L8: def squares(n: int) -> list[int]:
-snakehead::list<snakehead::Int> squares(snakehead::Int n)
-{
-    SNK_DEF("squares", 8, snakehead::list<snakehead::Int>);
+using py::dict, py::set, py::str;
 
-    snakehead::list<snakehead::Int> snk_h_comp_9_11;
+constexpr const char* snk_file_ = "operators.py";
+
+// L8: def squares(n: int) -> list[int]:
+list<Int> squares(Int n)
+{
+    SNK_DEF("squares", 8, list<Int>);
+
+    list<Int> comp;
     // L9: [i * i for i in range(n)]
-    snakehead::Int snk_h_v_i_9_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_9_11_to_1 = n;
-    std::int64_t snk_h_v_i_9_11_a_1 = 0;
-    std::int64_t snk_h_v_i_9_11_b_1 = 0;
-    bool snk_h_v_i_9_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_9_11_from_1, snk_h_v_i_9_11_to_1, 1, snk_h_v_i_9_11_a_1,
-            snk_h_v_i_9_11_b_1, nullptr, &snk_h_v_i_9_11_cut_1);
-    if (snk_h_v_i_9_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_9_11_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_9_11_from_1, snk_h_v_i_9_11_to_1, 1);
-                SNK_GC_WITH(snk_h_comp_9_11, snk_h_v_i_9_11_range_1);
-        snakehead::Int snk_h_v_i_9_11_big_1;
-        for (; snk_h_v_i_9_11_range_1.next(snk_h_v_i_9_11_big_1); ) {
-                    SNK_GC_WITH(snk_h_comp_9_11, snk_h_v_i_9_11_range_1, snk_h_v_i_9_11_big_1);
-                    SNK_POLL(9);
-            snk_h_comp_9_11.append(snk_h_v_i_9_11_big_1 * snk_h_v_i_9_11_big_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(9);
+            comp.append(i_big_1 * i_big_1);
         }
-                SNK_GC_WITH(snk_h_comp_9_11);
+                SNK_GC_WITH(comp);
     } else {
-        for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1;
-                ) {  SNK_GC_WITH(snk_h_comp_9_11); SNK_POLL(9);
-            const std::int64_t snk_h_v_i_9_11_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_9_11, snk_h_v_i_9_11_b_1, 1);
-            for (; snk_h_v_i_9_11 < snk_h_v_i_9_11_end_1; snk_h_v_i_9_11++) {
-                        SNK_GC_WITH(snk_h_comp_9_11);
-                snk_h_comp_9_11.append(snakehead::Int(snk_h_v_i_9_11) *
-                        snakehead::Int(snk_h_v_i_9_11));
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(9);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+                comp.append(Int(i) * Int(i));
             }
         }
     }
-    return snk_h_comp_9_11;
+    return comp;
 }
 
 // L12: def evens_of(xs: list[int]) -> list[int]:
-snakehead::list<snakehead::Int> evens_of(snakehead::list<snakehead::Int> xs)
+list<Int> evens_of(list<Int> xs)
 {
-    SNK_DEF("evens_of", 12, snakehead::list<snakehead::Int>);
+    SNK_DEF("evens_of", 12, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_13_10;
-    for (snakehead::Int snk_h_v_x_13_10 : xs) {  SNK_POLL(13);
-        if (static_cast<std::int64_t>(snk_h_v_x_13_10.low_bits() & 1ULL) == 0) {
-                    SNK_GC_WITH(xs, snk_h_comp_13_10, snk_h_v_x_13_10);
-            snk_h_comp_13_10.append(snk_h_v_x_13_10);
+    list<Int> comp;
+    for (Int x : xs) {  SNK_POLL(13);
+        if (static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0) {  SNK_GC_WITH(xs, comp, x);
+            comp.append(x);
         }
     }
-    snakehead::list<snakehead::Int> out_ = snk_h_comp_13_10;
+    list<Int> out_ = comp;
     return out_;
 }
 
 // L17: def flags(bits: int) -> list[int]:
-snakehead::list<snakehead::Int> flags(snakehead::Int bits)
+list<Int> flags(Int bits)
 {
-    SNK_DEF("flags", 17, snakehead::list<snakehead::Int>);
+    SNK_DEF("flags", 17, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_18_11;
-    for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
-                SNK_GC_WITH(bits, snk_h_comp_18_11);
-        snk_h_comp_18_11.append(
-                (bits & snakehead::small(snakehead::lshift64(1, snk_h_v_i_18_11))) != 0
-                ? snakehead::Int(1) : snakehead::Int(0));
+    list<Int> comp;
+    for (std::int64_t i = 0; i < 8; i++) {  SNK_GC_WITH(bits, comp);
+        comp.append((bits & py::small(py::lshift64(1, i))) != 0 ? Int(1) : Int(0));
     }
-    return snk_h_comp_18_11;
+    return comp;
 }
 
 // L21: def main() -> None:
@@ -98,199 +90,155 @@ void main()
 
     // L22: print(2 ** 10, (-3) ** 3, 7 ** 0, 2 ** -2, 2.0 ** 0.5, 9 ** 0.5, (-8.0) ** 3)
     double fpow_1{};
-            SNK_ROOTS((snakehead::Int) x, (snakehead::list<snakehead::Int>) squares_1,
-                    (snakehead::list<snakehead::Int>) evens_of_1,
-                    (snakehead::list<snakehead::str>) words,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_39_14,
-                    (snakehead::str) snk_h_v_w_39_14, (snakehead::list<snakehead::Int>) lengths,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_40_12,
-                    (snakehead::list<snakehead::Int>) pairs,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) ages,
-                    (snakehead::list<snakehead::str>) snk_h_comp_42_23,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::list<snakehead::str>) names,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_comp_43_11,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_43_12,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) grid,
-                    (snakehead::list<double>) snk_h_comp_44_26,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) snk_h_v_n_44_26,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_comp_46_17,
-                    (snakehead::str) snk_h_v_w_46_17,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) squares_of,
-                    (snakehead::set<snakehead::str>) snk_h_comp_47_15,
-                    (snakehead::str) snk_h_v_w_47_15, (snakehead::set<snakehead::str>) initials,
-                    (
-                    snakehead::dict<snakehead::str,
-                    snakehead::list<snakehead::Int>>) snk_h_comp_48_13,
-                    (snakehead::shadow::ErasedWide) snk_held_5,
-                    (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_48_17,
-                    (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>) nested,
-                    (snakehead::set<snakehead::Int>) snk_h_comp_49_11,
-                    (snakehead::set<snakehead::Int>) mods);
-    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-2), fpow_1), 22);  SNK_GC();
+            SNK_ROOTS((Int) x, (list<Int>) squares_1, (list<Int>) evens_of_1, (list<str>) words,
+                    (list<Int>) comp, (str) w, (list<Int>) lengths, (list<Int>) comp_2,
+                    (list<Int>) pairs, (dict<str, Int>) ages, (list<str>) comp_3,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<str>) names, (list<list<Int>>) comp_4, (list<Int>) comp_5,
+                    (list<list<Int>>) grid, (list<double>) comp_6, (py::shadow::ErasedWide) held_3,
+                    (Int) n, (dict<str, Int>) comp_7, (str) w_2, (dict<str, Int>) squares_of,
+                    (set<str>) comp_8, (str) w_3, (set<str>) initials,
+                    (dict<str, list<Int>>) comp_9, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (list<Int>) comp_10,
+                    (dict<str, list<Int>>) nested, (set<Int>) comp_11, (set<Int>) mods);
+    SNK_REQUIRE(py::fpow(2.0, static_cast<double>(-2), fpow_1), 22);  SNK_GC();
     double fpow_2{};
-    SNK_REQUIRE(snakehead::fpow(2.0, 0.5, fpow_2), 22);  SNK_GC();
+    SNK_REQUIRE(py::fpow(2.0, 0.5, fpow_2), 22);  SNK_GC();
     double fpow_3{};
-    SNK_REQUIRE(snakehead::fpow(9.0, 0.5, fpow_3), 22);  SNK_GC();
+    SNK_REQUIRE(py::fpow(9.0, 0.5, fpow_3), 22);  SNK_GC();
     double fpow_4{};
-    SNK_REQUIRE(snakehead::fpow(-8.0, 3.0, fpow_4), 22);  SNK_GC();
-    snakehead::print(1024, -27, 1, fpow_1, fpow_2, fpow_3, fpow_4);  SNK_GC();
-    snakehead::print(6 & 3, 6 | 3, 6 ^ 3, 5 ^ -1, -1 ^ -1, std::int64_t{1099511627776}, -128, 0,
-            -1);  SNK_GC();
-    snakehead::print(snakehead::mod(7.5, 2.0), snakehead::mod(-7.5, 2.0), snakehead::mod(7.5, -2.0),
-            snakehead::floordiv(7.5, 2.0), snakehead::floordiv(-7.5, 2.0),
-            snakehead::floordiv(7.0, 2.5), snakehead::mod(-0.0, 3.0));  SNK_GC();
-    snakehead::Int x = 3;  SNK_KEEP(x);
-    x = snakehead::ipow(x, 4);  SNK_KEEP(x, x); SNK_GC();
-    x = snakehead::lshift(x, snakehead::Int(2));  SNK_KEEP(x);
-    x = x & snakehead::Int(255);  SNK_KEEP(x);
-    x = x | snakehead::Int(1);  SNK_KEEP(x);
-    x = x ^ snakehead::Int(6);  SNK_KEEP(x);
-    x = snakehead::rshift(x, snakehead::Int(1));  SNK_KEEP(x);
+    SNK_REQUIRE(py::fpow(-8.0, 3.0, fpow_4), 22);  SNK_GC();
+    py::print(1024, -27, 1, fpow_1, fpow_2, fpow_3, fpow_4);  SNK_GC();
+    py::print(6 & 3, 6 | 3, 6 ^ 3, 5 ^ -1, -1 ^ -1, std::int64_t{1099511627776}, -128, 0, -1);
+            SNK_GC();
+    py::print(py::mod(7.5, 2.0), py::mod(-7.5, 2.0), py::mod(7.5, -2.0), py::floordiv(7.5, 2.0),
+            py::floordiv(-7.5, 2.0), py::floordiv(7.0, 2.5), py::mod(-0.0, 3.0));  SNK_GC();
+    Int x = 3;  SNK_KEEP(x);
+    x = py::ipow(x, 4);  SNK_KEEP(x, x); SNK_GC();
+    x = py::lshift(x, Int(2));  SNK_KEEP(x);
+    x = x & Int(255);  SNK_KEEP(x);
+    x = x | Int(1);  SNK_KEEP(x);
+    x = x ^ Int(6);  SNK_KEEP(x);
+    x = py::rshift(x, Int(1));  SNK_KEEP(x);
     double f = 10.0;
-    f = snakehead::mod(f, 3.0);
-    f = snakehead::floordiv(f, 0.25);
+    f = py::mod(f, 3.0);
+    f = py::floordiv(f, 0.25);
     double r_1{};
-    SNK_REQUIRE(snakehead::fpow(f, 2.0, r_1), 35);  SNK_GC();
+    SNK_REQUIRE(py::fpow(f, 2.0, r_1), 35);  SNK_GC();
     f = r_1;
-    snakehead::print(x, f);  SNK_KEEP(x); SNK_CHECK_GC(36);
+    py::print(x, f);  SNK_KEEP(x); SNK_CHECK_GC(36);
     // L37: print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
-    snakehead::list<snakehead::Int> squares_1 = ::snk::operators::squares(5);
-            SNK_KEEP(squares_1); SNK_CHECK(37);
-    snakehead::list<snakehead::Int> evens_of_1 =
-            ::snk::operators::evens_of(snakehead::list<snakehead::Int>{1, 2, 3, 4, 6});
+    list<Int> squares_1 = operators::squares(5);  SNK_KEEP(squares_1); SNK_CHECK(37);
+    list<Int> evens_of_1 = operators::evens_of(list<Int>{1, 2, 3, 4, 6});
             SNK_KEEP(evens_of_1); SNK_CHECK(37);
-    snakehead::list<snakehead::Int> flags_1 = ::snk::operators::flags(177);  SNK_CHECK(37);
-    snakehead::print(squares_1, evens_of_1, flags_1);
+    list<Int> flags_1 = operators::flags(177);  SNK_CHECK(37);
+    py::print(squares_1, evens_of_1, flags_1);
             SNK_KEEP(evens_of_1, squares_1); SNK_DROP(evens_of_1, squares_1); SNK_CHECK_GC(37);
-    snakehead::list<snakehead::str> words{"apple", "fig", "banana"};  SNK_KEEP(words);
-    snakehead::list<snakehead::Int> snk_h_comp_39_14;  SNK_KEEP(snk_h_comp_39_14);
-    for (snakehead::str snk_h_v_w_39_14 : words) {  SNK_KEEP(snk_h_v_w_39_14); SNK_POLL(39);
-        if (snakehead::len(snk_h_v_w_39_14) > 3) {  SNK_GC();
-            snk_h_comp_39_14.append(snakehead::len(snk_h_v_w_39_14));
+    list<str> words{"apple", "fig", "banana"};  SNK_KEEP(words);
+    list<Int> comp;  SNK_KEEP(comp);
+    for (str w : words) {  SNK_KEEP(w); SNK_POLL(39);
+        if (py::len(w) > 3) {  SNK_GC();
+            comp.append(py::len(w));
         }
     }
-    snakehead::list<snakehead::Int> lengths = snk_h_comp_39_14;
-            SNK_KEEP(lengths); SNK_DROP(snk_h_comp_39_14);
-    snakehead::list<snakehead::Int> snk_h_comp_40_12;  SNK_KEEP(snk_h_comp_40_12);
-    for (std::int64_t snk_h_v_i_40_12 = 0; snk_h_v_i_40_12 < 3; ) {  SNK_GC_POLL(40);
-        const std::int64_t snk_h_v_i_40_12_end_1 =
-                snakehead::range_block_end(snk_h_v_i_40_12, 3, 1);
-        for (; snk_h_v_i_40_12 < snk_h_v_i_40_12_end_1; snk_h_v_i_40_12++) {  SNK_GC();
-            for (std::int64_t snk_h_v_j_40_12 = 0; snk_h_v_j_40_12 < snk_h_v_i_40_12; ) {
-                        SNK_GC_POLL(40);
-                const std::int64_t snk_h_v_j_40_12_end_1 =
-                        snakehead::range_block_end(snk_h_v_j_40_12, snk_h_v_i_40_12, 1);
-                for (; snk_h_v_j_40_12 < snk_h_v_j_40_12_end_1; snk_h_v_j_40_12++) {  SNK_GC();
-                    snk_h_comp_40_12.append(snakehead::small(snk_h_v_i_40_12 * 10 +
-                            snk_h_v_j_40_12));
+    list<Int> lengths = comp;  SNK_KEEP(lengths); SNK_DROP(comp);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(40);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(40);
+                const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
+                for (; j < j_end_1; j++) {  SNK_GC();
+                    comp_2.append(py::small(i * 10 + j));
                 }
             }
         }
     }
-    snakehead::list<snakehead::Int> pairs = snk_h_comp_40_12;
-            SNK_KEEP(pairs); SNK_DROP(snk_h_comp_40_12);
-    snakehead::dict<snakehead::str, snakehead::Int> ages =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"ann", 31}, {"bob", 42}};
-            SNK_KEEP(ages);
-    snakehead::list<snakehead::str> snk_h_comp_42_23;  SNK_KEEP(snk_h_comp_42_23);
+    list<Int> pairs = comp_2;  SNK_KEEP(pairs); SNK_DROP(comp_2);
+    dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};  SNK_KEEP(ages);
+    list<str> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& snk_held_2 = ages.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [snk_h_v_k_42_23, snk_h_v_v_42_23] = snk_held_1;  SNK_POLL(42);
+        auto&& held = ages.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(42);
             // L42: [k + "=" + str(v) for k, v in ages.items()]
-            snakehead::str value_1 = snakehead::format(snk_h_v_k_42_23, "=", snk_h_v_v_42_23);
-                    SNK_CHECK(42);
-            snk_h_comp_42_23.append(value_1);
+            str value_1 = py::format(k, "=", v);  SNK_CHECK(42);
+            comp_3.append(value_1);
         }
     }
-    snakehead::list<snakehead::str> names = snk_h_comp_42_23;
-            SNK_KEEP(names); SNK_DROP(snk_h_comp_42_23);
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_43_11;  SNK_KEEP(snk_h_comp_43_11);
-    for (std::int64_t snk_h_v_r_43_11 = 0; snk_h_v_r_43_11 < 2; ) {  SNK_GC_POLL(43);
-        const std::int64_t snk_h_v_r_43_11_end_1 =
-                snakehead::range_block_end(snk_h_v_r_43_11, 2, 1);
-        for (; snk_h_v_r_43_11 < snk_h_v_r_43_11_end_1; snk_h_v_r_43_11++) {  SNK_GC();
-            snakehead::list<snakehead::Int> snk_h_comp_43_12;  SNK_KEEP(snk_h_comp_43_12);
-            for (std::int64_t snk_h_v_c_43_12 = 0; snk_h_v_c_43_12 < 3; snk_h_v_c_43_12++) {
-                        SNK_GC();
-                snk_h_comp_43_12.append(snakehead::small(snk_h_v_r_43_11 * 3 + snk_h_v_c_43_12));
+    list<str> names = comp_3;  SNK_KEEP(names); SNK_DROP(comp_3);
+    list<list<Int>> comp_4;  SNK_KEEP(comp_4);
+    for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(43);
+        const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
+        for (; r < r_end_1; r++) {  SNK_GC();
+            list<Int> comp_5;  SNK_KEEP(comp_5);
+            for (std::int64_t c = 0; c < 3; c++) {  SNK_GC();
+                comp_5.append(py::small(r * 3 + c));
             }
-            snk_h_comp_43_11.append(snk_h_comp_43_12);  SNK_DROP(snk_h_comp_43_12);
+            comp_4.append(comp_5);  SNK_DROP(comp_5);
         }
     }
-    snakehead::list<snakehead::list<snakehead::Int>> grid = snk_h_comp_43_11;
-            SNK_KEEP(grid); SNK_DROP(snk_h_comp_43_11);
-    snakehead::list<double> snk_h_comp_44_26;  SNK_KEEP(snk_h_comp_44_26);
+    list<list<Int>> grid = comp_4;  SNK_KEEP(grid); SNK_DROP(comp_4);
+    list<double> comp_6;  SNK_KEEP(comp_6);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{1, 2, 3};  SNK_KEEP(snk_held_3);
-        for (snakehead::Int snk_h_v_n_44_26 : snk_held_3) {
-                    SNK_KEEP(snk_h_v_n_44_26); SNK_GC_POLL(44);
+        auto&& held_3 = list<Int>{1, 2, 3};  SNK_KEEP(held_3);
+        for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(44);
             // L44: [n / 2 for n in [1, 2, 3]]
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(snk_h_v_n_44_26, 2, truediv_1), 44);
-            snk_h_comp_44_26.append(truediv_1);
+            SNK_REQUIRE(py::truediv(n, 2, truediv_1), 44);
+            comp_6.append(truediv_1);
         }
     }
-    snakehead::list<double> halves = snk_h_comp_44_26;  SNK_DROP(snk_h_comp_44_26);
-    snakehead::print(lengths, pairs, names, grid, halves);
+    list<double> halves = comp_6;  SNK_DROP(comp_6);
+    py::print(lengths, pairs, names, grid, halves);
             SNK_KEEP(grid, lengths, names, pairs); SNK_DROP(grid, lengths, names, pairs);
             SNK_CHECK_GC(45);
-    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_46_17;  SNK_KEEP(snk_h_comp_46_17);
-    for (snakehead::str snk_h_v_w_46_17 : words) {  SNK_KEEP(snk_h_v_w_46_17); SNK_POLL(46);
-        if (snk_h_v_w_46_17 != "fig") {  SNK_GC();
-            snk_h_comp_46_17.set(snk_h_v_w_46_17, snakehead::len(snk_h_v_w_46_17));
+    dict<str, Int> comp_7;  SNK_KEEP(comp_7);
+    for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(46);
+        if (w_2 != "fig") {  SNK_GC();
+            comp_7.set(w_2, py::len(w_2));
         }
     }
-    snakehead::dict<snakehead::str, snakehead::Int> squares_of = snk_h_comp_46_17;
-            SNK_KEEP(squares_of); SNK_DROP(snk_h_comp_46_17);
-    snakehead::set<snakehead::str> snk_h_comp_47_15;  SNK_KEEP(snk_h_comp_47_15);
-    for (snakehead::str snk_h_v_w_47_15 : words) {  SNK_KEEP(snk_h_v_w_47_15); SNK_GC_POLL(47);
+    dict<str, Int> squares_of = comp_7;  SNK_KEEP(squares_of); SNK_DROP(comp_7);
+    set<str> comp_8;  SNK_KEEP(comp_8);
+    for (str w_3 : words) {  SNK_KEEP(w_3); SNK_GC_POLL(47);
         // L47: {w[0] for w in words}
-        snakehead::str item_1{};
-        SNK_REQUIRE(snk_h_v_w_47_15.item(0, item_1), 47);
-        snk_h_comp_47_15.add(item_1);
+        str item_1{};
+        SNK_REQUIRE(w_3.item(0, item_1), 47);
+        comp_8.add(item_1);
     }
-    snakehead::set<snakehead::str> initials = snk_h_comp_47_15;
-            SNK_KEEP(initials); SNK_DROP(snk_h_comp_47_15);
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_comp_48_13;
-            SNK_KEEP(snk_h_comp_48_13);
+    set<str> initials = comp_8;  SNK_KEEP(initials); SNK_DROP(comp_8);
+    dict<str, list<Int>> comp_9;  SNK_KEEP(comp_9);
     {
-        auto&& snk_held_5 = ages.items();  SNK_KEEP(snk_held_5); SNK_GC();
-        for (auto snk_held_4 : snk_held_5) {  SNK_KEEP(snk_held_4); SNK_GC();
-            auto& [snk_h_v_k_48_13, snk_h_v_v_48_13] = snk_held_4;  SNK_POLL(48);
-            snakehead::list<snakehead::Int> snk_h_comp_48_17;  SNK_KEEP(snk_h_comp_48_17);
-            for (std::int64_t snk_h_v_i_48_17 = 0; snk_h_v_i_48_17 < 3; snk_h_v_i_48_17++) {
-                        SNK_GC();
-                snk_h_comp_48_17.append(snk_h_v_v_48_13 * snakehead::small(snk_h_v_i_48_17));
+        auto&& held_4 = ages.items();  SNK_KEEP(held_4); SNK_GC();
+        for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();
+            auto& [k_2, v_2] = held_5;  SNK_POLL(48);
+            list<Int> comp_10;  SNK_KEEP(comp_10);
+            for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC();
+                comp_10.append(v_2 * py::small(i_2));
             }
-            snk_h_comp_48_13.set(snk_h_v_k_48_13, snk_h_comp_48_17);  SNK_DROP(snk_h_comp_48_17);
+            comp_9.set(k_2, comp_10);  SNK_DROP(comp_10);
         }
     }
             SNK_CHECK(48);
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = snk_h_comp_48_13;
-            SNK_KEEP(nested); SNK_DROP(snk_h_comp_48_13);
-    snakehead::set<snakehead::Int> snk_h_comp_49_11;  SNK_KEEP(snk_h_comp_49_11);
-    for (std::int64_t snk_h_v_x_49_11 = 0; snk_h_v_x_49_11 < 10; snk_h_v_x_49_11++) {  SNK_GC();
-        snk_h_comp_49_11.add(snakehead::mod64(snk_h_v_x_49_11, 3));
+    dict<str, list<Int>> nested = comp_9;  SNK_KEEP(nested); SNK_DROP(comp_9);
+    set<Int> comp_11;  SNK_KEEP(comp_11);
+    for (std::int64_t x_2 = 0; x_2 < 10; x_2++) {  SNK_GC();
+        comp_11.add(py::mod64(x_2, 3));
     }
-    snakehead::set<snakehead::Int> mods = snk_h_comp_49_11;
-            SNK_KEEP(mods); SNK_DROP(snk_h_comp_49_11);
-    snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));
+    set<Int> mods = comp_11;  SNK_KEEP(mods); SNK_DROP(comp_11);
+    py::print(squares_of, initials.sorted(), nested, py::len(mods));
             SNK_KEEP(nested, squares_of); SNK_DROP(initials, mods, nested, squares_of);
             SNK_CHECK_GC(50);
-    if (!(snakehead::len(words) == 3)) {
-        snakehead::raise_assertion(snakehead::str("three words"));  SNK_CHECK_GC(51);
+    if (!(py::len(words) == 3)) {
+        py::raise_assertion(str("three words"));  SNK_CHECK_GC(51);
     }
             SNK_DROP(words);
     if (!(x > 0)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(52);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(52);
     }
-    if (!(snakehead::len(snakehead::sys::argv) > 5)) {
-        snakehead::raise_assertion(snakehead::str(snakehead::format("needs ", 5, " arguments")));
-                SNK_CHECK_GC(53);
+    if (!(py::len(py::sys::argv) > 5)) {
+        py::raise_assertion(str(py::format("needs ", 5, " arguments")));  SNK_CHECK_GC(53);
     }
 }
 

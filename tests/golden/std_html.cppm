@@ -14,9 +14,13 @@ export module std_html;
 
 import snakehead;
 
-export namespace snk::std_html {
+namespace snk::std_html {
 
-inline constexpr const char* snk_file_ = "std_html.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_html
+
+export namespace snk::std_html {
 
 // L8: def main() -> None:
 void main();

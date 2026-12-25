@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file written_names.cppm written_names.py
 0 62 main()
-27 13 class Words(TypedDict):
-51 21 class Pair:
-80 27 class Base:
-96 32 class Derived(Base):
-111 36 class Point(NamedTuple):
-132 41 def counter(n: int) -> Iterator[int]:
+32 13 class Words(TypedDict):
+55 21 class Pair:
+84 27 class Base:
+100 32 class Derived(Base):
+115 36 class Point(NamedTuple):
+135 41 def counter(n: int) -> Iterator[int]:
 file written_names.impl.cpp written_names.py
 0 62 main()
-g 76
+g 77
 g 83
 g 98
 g 113
@@ -22,14 +22,14 @@ g 162
 213 45 resume += 1
 c 197 218 41 counter
 245 48 def main() -> None:
-268 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
-270 50 print(w)
-271 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
-273 52 print(v, w == v)
-274 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
-280 54 a: Base = Derived(1, 2)
-281 55 b: Base = Derived(1, 3)
-282 56 print(a == b, a == Derived(1, 2))
-284 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
-286 58 print(list(counter(3)))
-f 246 296 48 main
+267 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
+268 50 print(w)
+269 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
+271 52 print(v, w == v)
+272 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
+276 54 a: Base = Derived(1, 2)
+277 55 b: Base = Derived(1, 3)
+278 56 print(a == b, a == Derived(1, 2))
+280 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
+282 58 print(list(counter(3)))
+f 246 290 48 main

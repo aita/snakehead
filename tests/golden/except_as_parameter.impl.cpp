@@ -17,21 +17,24 @@ import snakehead;
 
 namespace snk::except_as_parameter {
 
-// L5: def parse(e: str) -> int:
-snakehead::Int parse(snakehead::str e)
-{
-    SNK_DEF("parse", 5, snakehead::Int);
+using py::ValueError;
 
-    snakehead::Int result = 0;
-            SNK_ROOTS(e, result, (snakehead::Int) tmp_1, (snakehead::str) tmp_2);
+constexpr const char* snk_file_ = "except_as_parameter.py";
+
+// L5: def parse(e: str) -> int:
+Int parse(str e)
+{
+    SNK_DEF("parse", 5, Int);
+
+    Int result = 0;  SNK_ROOTS(e, result, (Int) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L7: return int(e)
-        snakehead::Int tmp_1 = snakehead::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(7);
+        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(7);
         result = tmp_1;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L9: print("bad", str(e))
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-        snakehead::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(9);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+        py::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(9);
         result = 0;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
@@ -40,13 +43,12 @@ snakehead::Int parse(snakehead::str e)
 // L13: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 13, void);  SNK_ROOTS((snakehead::Int) parse_1);
+    SNK_DEF("main", 13, void);  SNK_ROOTS((Int) parse_1);
 
     // L14: print(parse("3"), parse("x"))
-    snakehead::Int parse_1 = ::snk::except_as_parameter::parse("3");
-            SNK_KEEP(parse_1); SNK_CHECK_GC(14);
-    snakehead::Int parse_2 = ::snk::except_as_parameter::parse("x");  SNK_CHECK(14);
-    snakehead::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
+    Int parse_1 = except_as_parameter::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
+    Int parse_2 = except_as_parameter::parse("x");  SNK_CHECK(14);
+    py::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
 }
 
 // except_as_parameter.py's top, which the initialisation runs.
@@ -54,21 +56,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::except_as_parameter::main();  SNK_CHECK_GC(17);
+    except_as_parameter::main();  SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (except_as_parameter.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -77,7 +79,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::except_as_parameter::snk_h_init();  SNK_CHECK(17);
+    except_as_parameter::snk_h_init();  SNK_CHECK(17);
 }
 
 }  // namespace snk::except_as_parameter

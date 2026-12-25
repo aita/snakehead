@@ -28,6 +28,12 @@ export module gzip;
 
 import snakehead;
 
+namespace snk::gzip {
+
+namespace py = snakehead;
+
+}  // namespace snk::gzip
+
 export namespace snk::gzip {
 
 // ../../stdlib/gzip.py's top, which the initialisation runs.

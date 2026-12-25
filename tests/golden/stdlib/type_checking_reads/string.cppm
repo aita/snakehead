@@ -34,10 +34,11 @@ import snakehead;
 
 namespace snk::string {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
-bool _is_id_start(snakehead::str c);
-bool _is_id_cont(snakehead::str c);
+bool _is_id_start(str c);
+bool _is_id_cont(str c);
 
 }  // namespace snk::string
 
@@ -46,42 +47,38 @@ export namespace snk::string {
 // L69: @final
 // L70: class Template:
 // A string class for supporting $-substitutions.
-struct Template : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str template_{};
+struct Template : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str template_{};
 
     // L77: def __init__(self, template: str) -> None:
-    SNK_SMALL void init_(snakehead::str template_);
+    SNK_SMALL void init_(str template_);
 
     // L80: def _invalid(self, i: int) -> None:
     // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
-    void _invalid(snakehead::Int i);
+    void _invalid(Int i);
 
     // L91: def _match(self, i: int) -> tuple[str, str, int]:
     // What the pattern matches after a `$` at i - 1: (kind, id, index after the match).
     // kind is "escaped", "named", "braced" or "invalid" (which matches the empty string).
-    std::tuple<snakehead::str, snakehead::str, snakehead::Int> _match(snakehead::Int i);
+    std::tuple<str, str, Int> _match(Int i);
 
     // L116: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
     // The template substituted from mapping; when safe, a missing id and an invalid
     // placeholder stay as written, otherwise they are CPython's KeyError and ValueError.
-    snakehead::str _substitute(snakehead::dict<snakehead::str, snakehead::str> mapping, bool safe);
+    str _substitute(dict<str, str> mapping, bool safe);
 
     // L145: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // The template with each $placeholder replaced by mapping[id]: a missing id is a
     // KeyError, an invalid placeholder a ValueError, as in CPython.
-    SNK_SMALL snakehead::str substitute(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL str substitute(Optional<dict<str, str>> mapping =
+            Optional<dict<str, str>>{py::nothing});
 
     // L152: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // As substitute(), but a missing id and an invalid placeholder stay as written.
-    SNK_SMALL snakehead::str safe_substitute(
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL str safe_substitute(Optional<dict<str, str>> mapping =
+            Optional<dict<str, str>>{py::nothing});
 
     // L158: def is_valid(self) -> bool:
     // Whether the template has no invalid placeholder.
@@ -89,9 +86,9 @@ struct Template : snakehead::Object {
 
     // L172: def get_identifiers(self) -> list[str]:
     // The ids the template names, each once, in the order they first appear.
-    snakehead::list<snakehead::str> get_identifiers();
+    list<str> get_identifiers();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::string
@@ -100,10 +97,10 @@ namespace snk::string {
 
 // L59: def _is_id_start(c: str) -> bool:
 // Whether c, one code point, starts an id: an ASCII letter or an underscore.
-SNK_SMALL bool _is_id_start(snakehead::str c);
+SNK_SMALL bool _is_id_start(str c);
 
 // L64: def _is_id_cont(c: str) -> bool:
 // Whether c continues an id: a start's characters or an ASCII digit.
-SNK_SMALL bool _is_id_cont(snakehead::str c);
+SNK_SMALL bool _is_id_cont(str c);
 
 }  // namespace snk::string

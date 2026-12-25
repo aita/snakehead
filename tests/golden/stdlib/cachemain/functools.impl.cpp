@@ -36,47 +36,46 @@ import snakehead;
 namespace snk::functools {
 
 // (the __init__ @dataclass generates)
-void CacheInfo::init_(snakehead::Int hits, snakehead::Int misses,
-        snakehead::Optional<snakehead::Int> maxsize, snakehead::Int currsize)
+void CacheInfo::init_(Int hits, Int misses, Optional<Int> maxsize, Int currsize)
 {
-    this->hits = snakehead::stored<snakehead::Int>(this, hits);
-    this->misses = snakehead::stored<snakehead::Int>(this, misses);
-    this->maxsize = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, maxsize);
-    this->currsize = snakehead::stored<snakehead::Int>(this, currsize);
+    this->hits = py::stored<Int>(this, hits);
+    this->misses = py::stored<Int>(this, misses);
+    this->maxsize = py::stored<Optional<Int>>(this, maxsize);
+    this->currsize = py::stored<Int>(this, currsize);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str CacheInfo::repr_() const
+str CacheInfo::repr_() const
 {
-    const auto snk_h_text_maxsize = ::snk::functools::union_repr_(maxsize);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("CacheInfo(hits=", hits, ", misses=", misses, ", maxsize=",
-            snk_h_text_maxsize, ", currsize=", currsize, ")");
+    const auto text_maxsize = functools::union_repr_(maxsize);
+    if (py::raised())
+        return str();
+    return py::format("CacheInfo(hits=", hits, ", misses=", misses, ", maxsize=", text_maxsize,
+            ", currsize=", currsize, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool CacheInfo::eq_(const CacheInfo* snk_h_other) const
+bool CacheInfo::eq_(const CacheInfo* other) const
 {
-    return this == snk_h_other || hits == snk_h_other->hits && misses == snk_h_other->misses &&
-            snakehead::py_eq(maxsize, snk_h_other->maxsize) && currsize == snk_h_other->currsize;
+    return this == other || hits == other->hits && misses == other->misses &&
+            py::py_eq(maxsize, other->maxsize) && currsize == other->currsize;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void CacheInfo::trace_fields(snakehead::Tracer& t) const
+void CacheInfo::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->hits);
-    snakehead::trace(t, this->misses);
-    snakehead::trace(t, this->maxsize);
-    snakehead::trace(t, this->currsize);
+    py::trace(t, this->hits);
+    py::trace(t, this->misses);
+    py::trace(t, this->maxsize);
+    py::trace(t, this->currsize);
 }
 
-const snakehead::GcType CacheInfo::gc_type{sizeof(CacheInfo), &snakehead::trace_object<CacheInfo>,
-        nullptr, false, 0, &CacheInfo::descriptor};
-const snakehead::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr,
-        &CacheInfo::gc_type, "functools", snakehead::type_id("functools", "CacheInfo"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<CacheInfo>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<CacheInfo>};
+const py::GcType CacheInfo::gc_type{sizeof(CacheInfo), &py::trace_object<CacheInfo>, nullptr, false,
+        0, &CacheInfo::descriptor};
+const py::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr, &CacheInfo::gc_type,
+        "functools", py::type_id("functools", "CacheInfo"), py::Kind::Class, 0,
+        py::object_offset_of<CacheInfo>, 0, nullptr, nullptr,
+        &py::detail::namedtuple_items<CacheInfo>};
 
 }  // namespace snk::functools

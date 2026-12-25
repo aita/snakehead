@@ -17,175 +17,157 @@ import datetime;
 
 namespace snk::std_calendar_dates {
 
+using py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "std_calendar_dates.py";
+
 // std_calendar_dates.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_1,
-            (::snk::datetime::snk_h_type_date*) snk_h_print_arg0_7_4,
-            (snakehead::Int) snk_h_print_arg1_7_4, (snakehead::shadow::ErasedWide) snk_held_44,
-            (snakehead::Any) week_item_1, (snakehead::Any) week_1,
-            (snakehead::list<snakehead::Any>) tmp_1, (snakehead::Any) one_item_1,
-            (snakehead::Any) one_1, (::snk::datetime::snk_h_type_date*) tmp_2,
-            (snakehead::shadow::ErasedWide) snk_held_45,
-            (std::pair<snakehead::Int, snakehead::Int>) snk_h_item19_4,
-            (::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_2,
-            (snakehead::str) value_1, (snakehead::str) value_2);
+            (::snk::datetime::snk_h_type_date*) print_arg0, (Int) print_arg1,
+            (py::shadow::ErasedWide) held, (Any) week_item_1, (Any) week_1, (list<Any>) tmp_1,
+            (Any) one_item_1, (Any) one_1, (::snk::datetime::snk_h_type_date*) tmp_2,
+            (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) item19_4,
+            (::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_2, (str) value_1,
+            (str) value_2);
 
     ::snk::calendar::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::datetime::snk_h_init();  SNK_CHECK(3);
 
-    ::snk::std_calendar_dates::c = snakehead::stored_global<::snk::calendar::Calendar*>(
-            snakehead::init(snakehead::make<::snk::calendar::Calendar>(), 6));
+    std_calendar_dates::c = py::stored_global<::snk::calendar::Calendar*>(
+            py::init(py::make<::snk::calendar::Calendar>(), 6));
     ::snk::calendar::Calendar_itermonthdates* Calendar_itermonthdates_1 =
-            snakehead::make<::snk::calendar::Calendar_itermonthdates>(::snk::std_calendar_dates::c,
-            2024, 2);  SNK_KEEP(Calendar_itermonthdates_1);
-    while (Calendar_itermonthdates_1->snk_h_next(::snk::std_calendar_dates::d)) {  SNK_GC_POLL(6);
-        ::snk::std_calendar_dates::snk_h_set_d = true;
+            py::make<::snk::calendar::Calendar_itermonthdates>(std_calendar_dates::c, 2024, 2);
+            SNK_KEEP(Calendar_itermonthdates_1);
+    while (Calendar_itermonthdates_1->snk_h_next(std_calendar_dates::d)) {  SNK_GC_POLL(6);
+        std_calendar_dates::snk_h_set_d = true;
         // L7: print(d, d.weekday(), end="; ")
         // L7: print(d, d.weekday(), end="; ")
-        ::snk::datetime::snk_h_type_date* d_1 = ::snk::std_calendar_dates::d;
-        ::snk::datetime::snk_h_type_date* snk_h_print_arg0_7_4 = d_1;
-                SNK_KEEP(snk_h_print_arg0_7_4);
+        ::snk::datetime::snk_h_type_date* d_1 = std_calendar_dates::d;
+        ::snk::datetime::snk_h_type_date* print_arg0 = d_1;  SNK_KEEP(print_arg0);
         // L7: print(d, d.weekday(), end="; ")
-        ::snk::datetime::snk_h_type_date* d_2 = ::snk::std_calendar_dates::d;
-        snakehead::Int snk_h_print_arg1_7_4 = d_2->weekday();
-                SNK_KEEP(snk_h_print_arg1_7_4); SNK_CHECK(7);
-        snakehead::str snk_h_print_text0_7_4 = snk_h_print_arg0_7_4->str_();
-                SNK_DROP(snk_h_print_arg0_7_4); SNK_CHECK(7);
-        snakehead::print_with(" ", "; ", snk_h_print_text0_7_4, snk_h_print_arg1_7_4);
-                SNK_KEEP(snk_h_print_arg1_7_4); SNK_CHECK(7);
+        ::snk::datetime::snk_h_type_date* d_2 = std_calendar_dates::d;
+        Int print_arg1 = d_2->weekday();  SNK_KEEP(print_arg1); SNK_CHECK(7);
+        str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(7);
+        py::print_with(" ", "; ", print_text0, print_arg1);  SNK_KEEP(print_arg1); SNK_CHECK(7);
     }
             SNK_DROP(Calendar_itermonthdates_1); SNK_CHECK(6);
-    snakehead::print();  SNK_GC();
+    py::print();  SNK_GC();
     // L9: weeks = c.monthdatescalendar(2024, 12)
-    snakehead::list<snakehead::Any> monthdatescalendar_1 =
-            ::snk::std_calendar_dates::c->monthdatescalendar(2024, 12);  SNK_CHECK(9);
-    ::snk::std_calendar_dates::weeks =
-            snakehead::stored_global<snakehead::list<snakehead::Any>>(monthdatescalendar_1);
+    list<Any> monthdatescalendar_1 = std_calendar_dates::c->monthdatescalendar(2024, 12);
             SNK_CHECK(9);
-    snakehead::print(snakehead::len(::snk::std_calendar_dates::weeks));  SNK_GC();
+    std_calendar_dates::weeks = py::stored_global<list<Any>>(monthdatescalendar_1);  SNK_CHECK(9);
+    py::print(py::len(std_calendar_dates::weeks));  SNK_GC();
     {
-        auto&& snk_held_44 = ::snk::std_calendar_dates::weeks;  SNK_KEEP(snk_held_44);
-        for (snakehead::Any week_item_1 : snk_held_44) {  SNK_KEEP(week_item_1); SNK_GC();
-            ::snk::std_calendar_dates::week = week_item_1;  SNK_POLL(11);
-            ::snk::std_calendar_dates::snk_h_set_week = true;
+        auto&& held = std_calendar_dates::weeks;  SNK_KEEP(held);
+        for (Any week_item_1 : held) {  SNK_KEEP(week_item_1); SNK_GC();
+            std_calendar_dates::week = week_item_1;  SNK_POLL(11);
+            std_calendar_dates::snk_h_set_week = true;
             // L12: if isinstance(week, list):
             //          for one in week:
             //              if isinstance(one, datetime.date):
             //                  print(one.isoformat(), end=" ")
             //          print()
-            snakehead::Any week_1 = ::snk::std_calendar_dates::week;  SNK_KEEP(week_1);
-            if (snakehead::any_is_list(week_1)) {  SNK_KEEP(week_1);
+            Any week_1 = std_calendar_dates::week;  SNK_KEEP(week_1);
+            if (py::any_is_list(week_1)) {  SNK_KEEP(week_1);
                 // L13: for one in week:
                 //          if isinstance(one, datetime.date):
                 //              print(one.isoformat(), end=" ")
-                snakehead::Any week_2 = ::snk::std_calendar_dates::week;
-                snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_list(week_2, nullptr);
-                        SNK_KEEP(tmp_1); SNK_CHECK(13);
-                for (snakehead::Any one_item_1 : tmp_1) {  SNK_KEEP(one_item_1); SNK_GC();
-                    ::snk::std_calendar_dates::one = one_item_1;  SNK_POLL(13);
-                    ::snk::std_calendar_dates::snk_h_set_one = true;
+                Any week_2 = std_calendar_dates::week;
+                list<Any> tmp_1 = py::unbox_list(week_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(13);
+                for (Any one_item_1 : tmp_1) {  SNK_KEEP(one_item_1); SNK_GC();
+                    std_calendar_dates::one = one_item_1;  SNK_POLL(13);
+                    std_calendar_dates::snk_h_set_one = true;
                     // L14: if isinstance(one, datetime.date):
                     //          print(one.isoformat(), end=" ")
-                    snakehead::Any one_1 = ::snk::std_calendar_dates::one;  SNK_KEEP(one_1);
-                    if (snakehead::any_is_object<::snk::datetime::snk_h_type_date>(one_1)) {
+                    Any one_1 = std_calendar_dates::one;  SNK_KEEP(one_1);
+                    if (py::any_is_object<::snk::datetime::snk_h_type_date>(one_1)) {
                                 SNK_KEEP(one_1);
                         // L15: print(one.isoformat(), end=" ")
-                        snakehead::Any one_2 = ::snk::std_calendar_dates::one;
+                        Any one_2 = std_calendar_dates::one;
                         ::snk::datetime::snk_h_type_date* tmp_2 =
-                                snakehead::unbox_object<::snk::datetime::snk_h_type_date>(one_2,
-                                nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(15);
-                        snakehead::str isoformat_1 = tmp_2->isoformat();
-                                SNK_DROP(tmp_2); SNK_CHECK(15);
-                        snakehead::print_with(" ", " ", isoformat_1);  SNK_CHECK(15);
+                                py::unbox_object<::snk::datetime::snk_h_type_date>(one_2, nullptr);
+                                SNK_KEEP(tmp_2); SNK_CHECK(15);
+                        str isoformat_1 = tmp_2->isoformat();  SNK_DROP(tmp_2); SNK_CHECK(15);
+                        py::print_with(" ", " ", isoformat_1);  SNK_CHECK(15);
                     } else {  SNK_KEEP(one_1);
                     }
                             SNK_DROP(one_1);
                 }
                         SNK_DROP(tmp_1);
-                snakehead::print();
+                py::print();
             } else {  SNK_KEEP(week_1);
             }
                     SNK_DROP(week_1);
         }
     }
     // L17: year = calendar.Calendar().yeardatescalendar(2023, 4)
-    snakehead::list<snakehead::Any> yeardatescalendar_1 =
-            snakehead::init(snakehead::make<::snk::calendar::Calendar>(),
+    list<Any> yeardatescalendar_1 = py::init(py::make<::snk::calendar::Calendar>(),
             0)->yeardatescalendar(2023, 4);  SNK_CHECK(17);
-    ::snk::std_calendar_dates::year =
-            snakehead::stored_global<snakehead::list<snakehead::Any>>(yeardatescalendar_1);
-            SNK_CHECK(17);
-    snakehead::print(snakehead::len(::snk::std_calendar_dates::year));  SNK_GC();
+    std_calendar_dates::year = py::stored_global<list<Any>>(yeardatescalendar_1);  SNK_CHECK(17);
+    py::print(py::len(std_calendar_dates::year));  SNK_GC();
     {
-        auto&& snk_held_45 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                std::pair<snakehead::Int, snakehead::Int>{1, 6},
-                std::pair<snakehead::Int, snakehead::Int>{9999, 0}};  SNK_KEEP(snk_held_45);
-        for (std::pair<snakehead::Int, snakehead::Int> snk_h_item19_4 : snk_held_45) {
-                    SNK_KEEP(snk_h_item19_4); SNK_GC_POLL(19);
+        auto&& held_2 = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 6},
+                std::pair<Int, Int>{9999, 0}};  SNK_KEEP(held_2);
+        for (std::pair<Int, Int> item19_4 : held_2) {  SNK_KEEP(item19_4); SNK_GC_POLL(19);
             // L19: for y, start in [(1, 6), (9999, 0)]:
-            std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_item19_4;
-            ::snk::std_calendar_dates::y = snakehead::stored_global<snakehead::Int>(values_1.first);
-            ::snk::std_calendar_dates::start =
-                    snakehead::stored_global<snakehead::Int>(values_1.second);
-            ::snk::std_calendar_dates::snk_h_set_y = true;
-            ::snk::std_calendar_dates::snk_h_set_start = true;
+            std::pair<Int, Int> values_1 = item19_4;
+            std_calendar_dates::y = py::stored_global<Int>(values_1.first);
+            std_calendar_dates::start = py::stored_global<Int>(values_1.second);
+            std_calendar_dates::snk_h_set_y = true;
+            std_calendar_dates::snk_h_set_start = true;
             SNK_TRY {
-                ::snk::std_calendar_dates::n = 0;
-                ::snk::std_calendar_dates::snk_h_set_n = true;
+                std_calendar_dates::n = 0;
+                std_calendar_dates::snk_h_set_n = true;
                 // L22: for d in calendar.Calendar(start).itermonthdates(y, 1 if y == 1 else 12):
                 //          n += 1
-                snakehead::Int start_1 = ::snk::std_calendar_dates::start;
+                Int start_1 = std_calendar_dates::start;
                 ::snk::calendar::Calendar* calendar_1 =
-                        snakehead::init(snakehead::make<::snk::calendar::Calendar>(), start_1);
-                snakehead::Int y_1 = ::snk::std_calendar_dates::y;
-                snakehead::Int y_2 = ::snk::std_calendar_dates::y;
+                        py::init(py::make<::snk::calendar::Calendar>(), start_1);
+                Int y_1 = std_calendar_dates::y;
+                Int y_2 = std_calendar_dates::y;
                 ::snk::calendar::Calendar_itermonthdates* Calendar_itermonthdates_2 =
-                        snakehead::make<::snk::calendar::Calendar_itermonthdates>(calendar_1, y_1,
-                        y_2 == 1 ? snakehead::Int(1) : snakehead::Int(12));
-                        SNK_KEEP(Calendar_itermonthdates_2);
-                while (Calendar_itermonthdates_2->snk_h_next(::snk::std_calendar_dates::d)) {
+                        py::make<::snk::calendar::Calendar_itermonthdates>(calendar_1, y_1,
+                        y_2 == 1 ? Int(1) : Int(12));  SNK_KEEP(Calendar_itermonthdates_2);
+                while (Calendar_itermonthdates_2->snk_h_next(std_calendar_dates::d)) {
                             SNK_GC_POLL(22);
-                    ::snk::std_calendar_dates::snk_h_set_d = true;
-                    ::snk::std_calendar_dates::n += 1;
-                    ::snk::std_calendar_dates::n =
-                            snakehead::stored_global<snakehead::Int>(::snk::std_calendar_dates::n);
+                    std_calendar_dates::snk_h_set_d = true;
+                    std_calendar_dates::n += 1;
+                    std_calendar_dates::n = py::stored_global<Int>(std_calendar_dates::n);
                 }
                         SNK_DROP(Calendar_itermonthdates_2); SNK_CHECK(22);
                 // L24: print(n)
-                snakehead::Int n_1 = ::snk::std_calendar_dates::n;
-                snakehead::print(n_1);  SNK_CHECK(24);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                Int n_1 = std_calendar_dates::n;
+                py::print(n_1);  SNK_CHECK(24);
+            } SNK_EXCEPT(ValueError, e) {
                 // L26: print(e)
-                snakehead::str value_1;  SNK_KEEP(value_1);
-                if (snakehead::is<::snk::calendar::IllegalMonthError>(e)) {
+                str value_1;  SNK_KEEP(value_1);
+                if (py::is<::snk::calendar::IllegalMonthError>(e)) {
                     SNK_REQUIRE(
-                            (
-                            snakehead::narrowed_ok<::snk::calendar::IllegalMonthError,
-                            snakehead::ValueError>(e, nullptr)), 26);
-                    snakehead::str _str_1 =
-                            snakehead::narrowed_cast<::snk::calendar::IllegalMonthError,
-                            snakehead::ValueError>(e)->str_();  SNK_CHECK(26);
+                            (py::narrowed_ok<::snk::calendar::IllegalMonthError, ValueError>(e,
+                            nullptr)), 26);
+                    str _str_1 = py::narrowed_cast<::snk::calendar::IllegalMonthError, ValueError>(
+                            e)->str_();  SNK_CHECK(26);
                     value_1 = _str_1;  SNK_KEEP(value_1);
                 } else {
-                    snakehead::str value_2;  SNK_KEEP(value_2);
-                    if (snakehead::is<::snk::calendar::IllegalWeekdayError>(e)) {
+                    str value_2;  SNK_KEEP(value_2);
+                    if (py::is<::snk::calendar::IllegalWeekdayError>(e)) {
                         SNK_REQUIRE(
-                                (
-                                snakehead::narrowed_ok<::snk::calendar::IllegalWeekdayError,
-                                snakehead::ValueError>(e, nullptr)), 26);
-                        snakehead::str _str_2 =
-                                snakehead::narrowed_cast<::snk::calendar::IllegalWeekdayError,
-                                snakehead::ValueError>(e)->str_();  SNK_CHECK(26);
+                                (py::narrowed_ok<::snk::calendar::IllegalWeekdayError, ValueError>(
+                                e, nullptr)), 26);
+                        str _str_2 =
+                                py::narrowed_cast<::snk::calendar::IllegalWeekdayError, ValueError>(
+                                e)->str_();  SNK_CHECK(26);
                         value_2 = _str_2;  SNK_KEEP(value_2);
                     } else {
-                        snakehead::str tmp_3 = snakehead::exception_own_str(e);  SNK_CHECK(26);
+                        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(26);
                         value_2 = tmp_3;  SNK_KEEP(value_2);
                     }
                     value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
                 }
-                snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(26);
+                py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(26);
             } SNK_END_TRY
         }
     }
@@ -195,19 +177,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -217,7 +199,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_calendar_dates::snk_h_init();  SNK_CHECK(2);
+    std_calendar_dates::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_calendar_dates

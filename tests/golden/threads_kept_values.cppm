@@ -20,67 +20,72 @@ export module threads_kept_values;
 import snakehead;
 import threading;
 
+namespace snk::threads_kept_values {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::threads_kept_values
+
 export namespace snk::threads_kept_values {
 
-inline constexpr const char* snk_file_ = "threads_kept_values.py";
-
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     double x{};
-    snakehead::member<Node> next{};
+    py::member<Node> next{};
     bool on{};
 
     // L10: def __init__(self, n: int, x: float) -> None:
-    SNK_SMALL void init_(snakehead::Int n, double x);
+    SNK_SMALL void init_(Int n, double x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Shared:
-struct Shared : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shared : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool done{};
     bool ready{};
-    snakehead::Int count{};
+    Int count{};
     double total{};
-    snakehead::member<Node> last{};
-    snakehead::member<Node> box{};
-    snakehead::member<::snk::threading::Lock> lock{};
-    snakehead::member<::snk::threading::Event> seen{};
+    py::member<Node> last{};
+    py::member<Node> box{};
+    py::member<::snk::threading::Lock> lock{};
+    py::member<::snk::threading::Event> seen{};
 
     // L18: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Shared* ALL{};
-inline snakehead::Int BIG{};
+inline Int BIG{};
 
 // L33: def two_names(a: Node, b: Node) -> int:
-SNK_SMALL snakehead::Int two_names(Node* a, Node* b);
+SNK_SMALL Int two_names(Node* a, Node* b);
 
 // L45: def set_n(a: Node, n: int) -> int:
-SNK_SMALL snakehead::Int set_n(Node* a, snakehead::Int n);
+SNK_SMALL Int set_n(Node* a, Int n);
 
 // L50: def through_calls(a: Node) -> int:
-SNK_SMALL snakehead::Int through_calls(Node* a);
+SNK_SMALL Int through_calls(Node* a);
 
 // L60: def big(a: Node) -> bool:
 SNK_SMALL bool big(Node* a);
 
 // L70: def chain(a: Node) -> int:
-SNK_SMALL snakehead::Int chain(Node* a);
+SNK_SMALL Int chain(Node* a);
 
 // L80: def branches(a: Node, k: int) -> int:
-snakehead::Int branches(Node* a, snakehead::Int k);
+Int branches(Node* a, Int k);
 
 // L94: def poll(s: Shared) -> int:
-snakehead::Int poll(Shared* s);
+Int poll(Shared* s);
 
 // L102: def poll_counted(s: Shared) -> bool:
 bool poll_counted(Shared* s);
@@ -96,7 +101,7 @@ void answer(Shared* s);
 void publish(Shared* s);
 
 // L142: def add(s: Shared, n: int) -> None:
-void add(Shared* s, snakehead::Int n);
+void add(Shared* s, Int n);
 
 // L151: def finish(s: Shared) -> None:
 SNK_SMALL void finish(Shared* s);
@@ -105,10 +110,10 @@ SNK_SMALL void finish(Shared* s);
 void main();
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ALL);
-    snakehead::trace(snk_h_tracer, BIG);
+    py::trace(tracer, ALL);
+    py::trace(tracer, BIG);
 }
 
 // threads_kept_values.py's top, which the initialisation runs.

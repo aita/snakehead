@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file decorators_traceback.cppm decorators_traceback.py
-26 8 def checked(x: int) -> int:
-38 19 def remembered(x: int) -> int:
+31 8 def checked(x: int) -> int:
+42 19 def remembered(x: int) -> int:
 file decorators_traceback.impl.cpp decorators_traceback.py
-20 8 def checked(x: int) -> int:
-24 9 if x < 0:
-26 10 raise ValueError("negative")
-30 11 return f(x)
-f 21 32 8 checked
-35 7 def guard(f: Callable[[int], int]) -> Callable[[int], int]:
-39 8 def checked(x: int) -> int:
-41 13 return checked
-f 36 42 7 guard
-44 19 def remembered(x: int) -> int:
-49 20 n[0] += 1
-53 21 return f(x)
-f 45 55 19 remembered
-58 16 def kept(f: Callable[[int], int]) -> Callable[[int], int]:
-62 17 n = [0]
-64 19 def remembered(x: int) -> int:
-66 23 return remembered
-f 59 67 16 kept
-74 26 @guard
-78 28 if x > 100:
-80 29 raise KeyError(x)
-82 30 return x
-f 75 83 26 root
-90 26 @guard
-94 9 if x < 0:
-96 10 raise ValueError("negative")
-100 11 return f(x)
-f 91 103 26 checked
-110 33 @kept
-115 36 return 10 // x
-f 111 118 33 other
-125 39 def show(f: Callable[[int], int], x: int) -> None:
+24 8 def checked(x: int) -> int:
+28 9 if x < 0:
+30 10 raise ValueError("negative")
+33 11 return f(x)
+f 25 35 8 checked
+38 7 def guard(f: Callable[[int], int]) -> Callable[[int], int]:
+42 8 def checked(x: int) -> int:
+44 13 return checked
+f 39 45 7 guard
+47 19 def remembered(x: int) -> int:
+52 20 n[0] += 1
+56 21 return f(x)
+f 48 58 19 remembered
+61 16 def kept(f: Callable[[int], int]) -> Callable[[int], int]:
+65 17 n = [0]
+67 19 def remembered(x: int) -> int:
+69 23 return remembered
+f 62 70 16 kept
+77 26 @guard
+81 28 if x > 100:
+83 29 raise KeyError(x)
+85 30 return x
+f 78 86 26 root
+93 26 @guard
+97 9 if x < 0:
+99 10 raise ValueError("negative")
+102 11 return f(x)
+f 94 104 26 checked
+111 33 @kept
+116 36 return 10 // x
+f 112 119 33 other
+126 39 def show(f: Callable[[int], int], x: int) -> None:
 130 40 try:
 132 41 print(f(x))
 l 131 134
 136 43 print(type(e).__name__, e)
-l 135 141
-f 126 142 39 show
-145 26 @guard
-151 34 @guard
-159 33 @kept
-166 46 show(root, 3)
-167 47 show(root, -1)
-168 48 show(root, 200)
-170 49 print(other(5))
-173 50 print(other(0))
-f 146 175 1 <module>
-179 26 @guard
+l 135 139
+f 127 140 39 show
+143 26 @guard
+148 34 @guard
+154 33 @kept
+159 46 show(root, 3)
+160 47 show(root, -1)
+161 48 show(root, 200)
+163 49 print(other(5))
+166 50 print(other(0))
+f 144 168 1 <module>
+172 26 @guard

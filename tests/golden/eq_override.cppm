@@ -15,81 +15,86 @@ export module eq_override;
 
 import snakehead;
 
+namespace snk::eq_override {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::eq_override
+
 export namespace snk::eq_override {
 
-inline constexpr const char* snk_file_ = "eq_override.py";
-
 // L4: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
-    virtual bool ne_(snakehead::Any other);
+    virtual bool ne_(Any other);
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L8: def __eq__(self, other: object) -> bool:
     virtual bool eq_(A* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int m{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int m{};
 
     // L15: def __init__(self, n: int, m: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::Int m);
+    SNK_SMALL void init_(Int n, Int m);
 
     // L19: def __eq__(self, other: object) -> bool:
     bool eq_(A* other) override;
 
     // L24: def __ne__(self, other: object) -> bool:
-    SNK_SMALL bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(Any other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class C(B):
 struct C : B {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L29: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(A* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class A2:
-struct A2 : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A2 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L44: def __eq__(self, other: object) -> bool:
     virtual bool eq_(A2* other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L48: class B2(A2):
 struct B2 : A2 {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L49: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(A2* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def run() -> None:

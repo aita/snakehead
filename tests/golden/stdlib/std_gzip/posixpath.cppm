@@ -22,29 +22,35 @@ export module posixpath;
 
 import snakehead;
 
+namespace snk::posixpath {
+
+namespace py = snakehead;
+using py::Optional, py::str;
+
+}  // namespace snk::posixpath
+
 export namespace snk::posixpath {
 
-inline snakehead::str curdir{};
-inline snakehead::str pardir{};
-inline snakehead::str extsep{};
-inline snakehead::str sep{};
-inline snakehead::str pathsep{};
-inline snakehead::str defpath{};
-inline snakehead::Optional<snakehead::str> altsep =
-        snakehead::Optional<snakehead::str>{std::monostate{}};
-inline snakehead::str devnull{};
+inline str curdir{};
+inline str pardir{};
+inline str extsep{};
+inline str sep{};
+inline str pathsep{};
+inline str defpath{};
+inline Optional<str> altsep = Optional<str>{std::monostate{}};
+inline str devnull{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, curdir);
-    snakehead::trace(snk_h_tracer, pardir);
-    snakehead::trace(snk_h_tracer, extsep);
-    snakehead::trace(snk_h_tracer, sep);
-    snakehead::trace(snk_h_tracer, pathsep);
-    snakehead::trace(snk_h_tracer, defpath);
-    snakehead::trace(snk_h_tracer, altsep);
-    snakehead::trace(snk_h_tracer, devnull);
+    py::trace(tracer, curdir);
+    py::trace(tracer, pardir);
+    py::trace(tracer, extsep);
+    py::trace(tracer, sep);
+    py::trace(tracer, pathsep);
+    py::trace(tracer, defpath);
+    py::trace(tracer, altsep);
+    py::trace(tracer, devnull);
 }
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.

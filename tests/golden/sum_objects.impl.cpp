@@ -15,10 +15,14 @@ import snakehead;
 
 namespace snk::sum_objects {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "sum_objects.py";
+
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(snakehead::Int n)
+SNK_SMALL void V::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def __add__(self, other: "V") -> "V":
@@ -26,46 +30,44 @@ SNK_SMALL V* V::operator+(V* other)
 {
     SNK_DEF("__add__", 10, V*);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) value_1);
     // L11: print(f"{self.n}+{other.n}", end=" ")
-    snakehead::str value_1 = snakehead::format(n, "+", other->n);
-            SNK_KEEP(value_1); SNK_CHECK_GC(11);
-    snakehead::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
-    return snakehead::init(snakehead::make<V>(), n + other->n);
+    str value_1 = py::format(this->n, "+", other->n);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    py::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    return py::init(py::make<V>(), this->n + other->n);
 }
 
 // L14: def __radd__(self, other: int) -> "V":
-SNK_SMALL V* V::snk_u_ZuZuradd_Zu(snakehead::Int other)
+SNK_SMALL V* V::snk_u_ZuZuradd_Zu(Int other)
 {
-    SNK_DEF("__radd__", 14, V*);  SNK_ROOTS(this, other, (snakehead::str) value_1);
+    SNK_DEF("__radd__", 14, V*);  SNK_ROOTS(this, other, (str) value_1);
 
     // L15: print(f"{other}+r{self.n}", end=" ")
-    snakehead::str value_1 = snakehead::format(other, "+r", n);
-            SNK_KEEP(value_1, other); SNK_CHECK_GC(15);
-    snakehead::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
-    return snakehead::init(snakehead::make<V>(), n + other);
+    str value_1 = py::format(other, "+r", this->n);  SNK_KEEP(value_1, other); SNK_CHECK_GC(15);
+    py::print_with(" ", " ", value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    return py::init(py::make<V>(), this->n + other);
 }
 
 // L20: def __init__(self, n: int) -> None:
-SNK_SMALL void Num::init_(snakehead::Int n)
+SNK_SMALL void Num::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L23: def __add__(self, other: "Num | int") -> "Num":
-SNK_SMALL Num* Num::operator+(std::variant<Num*, snakehead::Int> other)
+SNK_SMALL Num* Num::operator+(std::variant<Num*, Int> other)
 {
     SNK_DEF("__add__", 23, Num*);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     if (other.index() == 1) {
-        return snakehead::init(snakehead::make<Num>(), n + *std::get_if<1>(&other));
+        return py::init(py::make<Num>(), this->n + *std::get_if<1>(&other));
     }
-    return snakehead::init(snakehead::make<Num>(), n + (*std::get_if<0>(&other))->n);
+    return py::init(py::make<Num>(), this->n + (*std::get_if<0>(&other))->n);
 }
 
 // L28: def __radd__(self, other: "Num | int") -> "Num":
-SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(std::variant<Num*, snakehead::Int> other)
+SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(std::variant<Num*, Int> other)
 {
     SNK_DEF("__radd__", 28, Num*);  SNK_ROOTS(this, (Num*) _add_1);
 
@@ -75,15 +77,15 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(std::variant<Num*, snakehead::Int> other)
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(x=", x, ", y=", y, ")");
+    return py::format("P(x=", x, ", y=", y, ")");
 }
 
 // L37: def __add__(self, other: "P") -> "P":
 SNK_SMALL P P::operator+(const P& other) const
 {
-    return {x + other.x, y + other.y};
+    return {this->x + other.x, this->y + other.y};
 }
 
 // L42: def __add__(self, other: "Strict") -> "Strict":
@@ -92,308 +94,251 @@ Strict* Strict::operator+(Strict* other)
     SNK_DEF("__add__", 42, Strict*);
 
     // L43: raise ValueError("no sums")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("no sums"))), 43);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no sums"))), 43);
 }
 
 // L67: def over(xs: list[V], first: V) -> int:
-snakehead::Int over(snakehead::list<V*> xs, V* first)
+Int over(list<V*> xs, V* first)
 {
-    SNK_DEF("over", 67, snakehead::Int);
+    SNK_DEF("over", 67, Int);
 
-    snakehead::Int n = 0;
-            SNK_ROOTS(xs, first, n, (snakehead::list<V*>) snk_h_part_sum_items_70_13,
-                    (V*) snk_h_part_sum_of_70_13, (V*) snk_h_part_sum_item_70_13,
-                    (snakehead::Int) snk_h_sum_of_comp_71_19, (V*) snk_h_v_v_71_19,
-                    (snakehead::list<V*>) snk_h_part_sum_items_71_20_71_19,
-                    (V*) snk_h_part_sum_of_71_20_71_19, (V*) snk_h_part_sum_item_71_20_71_19);
+    Int n = 0;
+            SNK_ROOTS(xs, first, n, (list<V*>) part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
+                    (Int) sum_of_comp, (V*) v, (list<V*>) part_sum_items_71_20,
+                    (V*) part_sum_of_71_20, (V*) part_sum_item_71_20);
     for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(69);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 2, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             // L70: n += sum(xs, first).n
-            snakehead::list<V*> snk_h_part_sum_items_70_13 = xs;
-                    SNK_KEEP(snk_h_part_sum_items_70_13);
-            V* snk_h_part_sum_of_70_13 = first;  SNK_KEEP(snk_h_part_sum_of_70_13);
-            for (V* snk_h_part_sum_item_70_13 : snk_h_part_sum_items_70_13) {
-                        SNK_KEEP(snk_h_part_sum_item_70_13); SNK_GC_POLL(70);
-                snk_h_part_sum_of_70_13 = snk_h_part_sum_of_70_13->operator+(
-                        snk_h_part_sum_item_70_13);
-                        SNK_KEEP(snk_h_part_sum_of_70_13); SNK_CHECK(70);
+            list<V*> part_sum_items = xs;  SNK_KEEP(part_sum_items);
+            V* part_sum_of = first;  SNK_KEEP(part_sum_of);
+            for (V* part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(70);
+                part_sum_of = part_sum_of->operator+(part_sum_item);
+                        SNK_KEEP(part_sum_of); SNK_CHECK(70);
             }
-                    SNK_DROP(snk_h_part_sum_items_70_13);
-            n = snakehead::own::add<1>(n, snk_h_part_sum_of_70_13->n);
-                    SNK_KEEP(n); SNK_DROP(snk_h_part_sum_of_70_13);
+                    SNK_DROP(part_sum_items);
+            n = py::own::add<1>(n, part_sum_of->n);  SNK_KEEP(n); SNK_DROP(part_sum_of);
         }
     }
             SNK_DROP(first);
     // L71: return n + sum([sum([v, v], v).n for v in xs])
-    snakehead::Int snk_h_sum_of_comp_71_19 = 0;  SNK_KEEP(snk_h_sum_of_comp_71_19);
-    for (V* snk_h_v_v_71_19 : xs) {  SNK_KEEP(snk_h_v_v_71_19); SNK_GC_POLL(71);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (V* v : xs) {  SNK_KEEP(v); SNK_GC_POLL(71);
         // L71: sum([v, v], v).n for v in xs])
-        snakehead::list<V*> snk_h_part_sum_items_71_20_71_19{snk_h_v_v_71_19, snk_h_v_v_71_19};
-                SNK_KEEP(snk_h_part_sum_items_71_20_71_19);
-        V* snk_h_part_sum_of_71_20_71_19 = snk_h_v_v_71_19;
-                SNK_KEEP(snk_h_part_sum_of_71_20_71_19);
-        for (V* snk_h_part_sum_item_71_20_71_19 : snk_h_part_sum_items_71_20_71_19) {
-                    SNK_KEEP(snk_h_part_sum_item_71_20_71_19); SNK_GC_POLL(71);
-            snk_h_part_sum_of_71_20_71_19 =
-                    snk_h_part_sum_of_71_20_71_19->operator+(snk_h_part_sum_item_71_20_71_19);
-                    SNK_KEEP(snk_h_part_sum_of_71_20_71_19); SNK_CHECK(71);
+        list<V*> part_sum_items_71_20{v, v};  SNK_KEEP(part_sum_items_71_20);
+        V* part_sum_of_71_20 = v;  SNK_KEEP(part_sum_of_71_20);
+        for (V* part_sum_item_71_20 : part_sum_items_71_20) {
+                    SNK_KEEP(part_sum_item_71_20); SNK_GC_POLL(71);
+            part_sum_of_71_20 = part_sum_of_71_20->operator+(part_sum_item_71_20);
+                    SNK_KEEP(part_sum_of_71_20); SNK_CHECK(71);
         }
-                SNK_DROP(snk_h_part_sum_items_71_20_71_19);
-        snk_h_sum_of_comp_71_19 = snakehead::own::add<1>(snk_h_sum_of_comp_71_19,
-                snk_h_part_sum_of_71_20_71_19->n);
-                SNK_KEEP(snk_h_sum_of_comp_71_19); SNK_DROP(snk_h_part_sum_of_71_20_71_19);
+                SNK_DROP(part_sum_items_71_20);
+        sum_of_comp = py::own::add<1>(sum_of_comp, part_sum_of_71_20->n);
+                SNK_KEEP(sum_of_comp); SNK_DROP(part_sum_of_71_20);
     }
-    return n + snk_h_sum_of_comp_71_19;
+    return n + sum_of_comp;
 }
 
 // sum_objects.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<V>) v_obj, (snakehead::stack<V>) v_obj_1,
-            (snakehead::stack<Num>) num_obj, (snakehead::stack<V>) v_obj_2,
-            (snakehead::stack<Strict>) strict_obj, (snakehead::stack<V>) v_obj_3,
-            (snakehead::list<V*>) snk_h_part_sum_items_47_6, (V*) snk_h_part_sum_of_47_6,
-            (V*) snk_h_part_sum_item_47_6, (snakehead::list<V*>) snk_h_part_sum_items_48_8,
-            (V*) snk_h_part_sum_of_48_8, (V*) snk_h_part_sum_item_48_8, (V*) value_1,
-            (snakehead::list<V*>) snk_h_part_sum_items_50_7, (V*) snk_h_part_sum_of_50_7,
-            (V*) snk_h_part_sum_item_50_7, (V*) value_2, (snakehead::Int) snk_u,
-            (snakehead::list<V*>) snk_h_part_sum_items_51_55, (V*) snk_h_part_sum_of_51_55,
-            (V*) snk_h_part_sum_item_51_55, (snakehead::list<Num*>) snk_h_comp_53_8,
-            (snakehead::list<Num*>) snk_h_part_sum_items_53_4, (Num*) snk_h_part_sum_of_53_4,
-            (Num*) snk_h_part_sum_item_53_4, (snakehead::Int) snk_u_2,
-            (snakehead::list<V*>) snk_h_comp_54_8, (snakehead::list<V*>) snk_h_part_sum_items_54_4,
-            (V*) snk_h_part_sum_of_54_4, (V*) snk_h_part_sum_item_54_4,
-            (snakehead::list<P>) snk_h_part_sum_items_57_4, (P) snk_h_part_sum_of_57_4,
-            (const P&) snk_h_part_sum_item_57_4,
-            (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_part_sum_items_58_4,
-            (snakehead::list<snakehead::Int>) snk_h_part_sum_of_58_4,
-            (snakehead::list<snakehead::Int>) snk_h_part_sum_item_58_4,
-            (snakehead::list<snakehead::list<double>>) snk_h_part_sum_items_59_4,
-            (snakehead::list<double>) snk_h_part_sum_of_59_4,
-            (snakehead::list<double>) snk_h_part_sum_item_59_4,
-            (snakehead::list<Strict*>) snk_h_part_sum_items_62_4, (Strict*) snk_h_part_sum_of_62_4,
-            (snakehead::str) tmp_1, (snakehead::Int) over_1);
+    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<Num>) num_obj,
+            (py::stack<V>) v_obj_2, (py::stack<Strict>) strict_obj, (py::stack<V>) v_obj_3,
+            (list<V*>) part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
+            (list<V*>) part_sum_items_2, (V*) part_sum_of_2, (V*) part_sum_item_2, (V*) value_1,
+            (list<V*>) part_sum_items_3, (V*) part_sum_of_3, (V*) part_sum_item_3, (V*) value_2,
+            (Int) snk_u, (list<V*>) part_sum_items_4, (V*) part_sum_of_4, (V*) part_sum_item_4,
+            (list<Num*>) comp, (list<Num*>) part_sum_items_5, (Num*) part_sum_of_5,
+            (Num*) part_sum_item_5, (Int) snk_u_2, (list<V*>) comp_2, (list<V*>) part_sum_items_6,
+            (V*) part_sum_of_6, (V*) part_sum_item_6, (list<P>) part_sum_items_7, (P) part_sum_of_7,
+            (const P&) part_sum_item_7, (list<list<Int>>) part_sum_items_8,
+            (list<Int>) part_sum_of_8, (list<Int>) part_sum_item_8,
+            (list<list<double>>) part_sum_items_9, (list<double>) part_sum_of_9,
+            (list<double>) part_sum_item_9, (list<Strict*>) part_sum_items_10,
+            (Strict*) part_sum_of_10, (str) tmp_1, (Int) over_1);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    snakehead::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    snakehead::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    snakehead::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    snakehead::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
-    snakehead::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
+    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
+    py::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
+    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
 
-    ::snk::sum_objects::vs = snakehead::stored_global<snakehead::list<V*>>(
-            snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 1),
-            snakehead::init(snakehead::make<V>(), 2), snakehead::init(snakehead::make<V>(), 3)});
+    sum_objects::vs = py::stored_global<list<V*>>(
+            list<V*>{py::init(py::make<V>(), 1), py::init(py::make<V>(), 2),
+            py::init(py::make<V>(), 3)});
     // L47: print(sum(vs, V(10)).n)
-    snakehead::list<V*> snk_h_part_sum_items_47_6 = ::snk::sum_objects::vs;
-            SNK_KEEP(snk_h_part_sum_items_47_6);
-    V* snk_h_part_sum_of_47_6 = snakehead::init(v_obj.make(), 10);
-            SNK_KEEP(snk_h_part_sum_of_47_6); SNK_GC();
-    for (V* snk_h_part_sum_item_47_6 : snk_h_part_sum_items_47_6) {
-                SNK_KEEP(snk_h_part_sum_item_47_6); SNK_GC_POLL(47);
-        snk_h_part_sum_of_47_6 = snk_h_part_sum_of_47_6->operator+(snk_h_part_sum_item_47_6);
-                SNK_KEEP(snk_h_part_sum_of_47_6); SNK_CHECK(47);
+    list<V*> part_sum_items = sum_objects::vs;  SNK_KEEP(part_sum_items);
+    V* part_sum_of = py::init(v_obj.make(), 10);  SNK_KEEP(part_sum_of); SNK_GC();
+    for (V* part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(47);
+        part_sum_of = part_sum_of->operator+(part_sum_item);  SNK_KEEP(part_sum_of); SNK_CHECK(47);
     }
-            SNK_DROP(snk_h_part_sum_items_47_6);
-    snakehead::print(snk_h_part_sum_of_47_6->n);
-            SNK_DROP(snk_h_part_sum_of_47_6); SNK_CHECK_GC(47);
+            SNK_DROP(part_sum_items);
+    py::print(part_sum_of->n);  SNK_DROP(part_sum_of); SNK_CHECK_GC(47);
     // L48: total = sum(vs)
-    snakehead::list<V*> snk_h_part_sum_items_48_8 = ::snk::sum_objects::vs;
-            SNK_KEEP(snk_h_part_sum_items_48_8);
-    V* snk_h_part_sum_of_48_8 = nullptr;  SNK_KEEP(snk_h_part_sum_of_48_8);
-    for (V* snk_h_part_sum_item_48_8 : snk_h_part_sum_items_48_8) {
-                SNK_KEEP(snk_h_part_sum_item_48_8); SNK_GC_POLL(48);
+    list<V*> part_sum_items_2 = sum_objects::vs;  SNK_KEEP(part_sum_items_2);
+    V* part_sum_of_2 = nullptr;  SNK_KEEP(part_sum_of_2);
+    for (V* part_sum_item_2 : part_sum_items_2) {  SNK_KEEP(part_sum_item_2); SNK_GC_POLL(48);
         // L48: sum(vs)
         V* value_1;
-        if (snk_h_part_sum_of_48_8 == snakehead::none) {
-            V* _radd_1 = snk_h_part_sum_item_48_8->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(48);
+        if (part_sum_of_2 == py::none) {
+            V* _radd_1 = part_sum_item_2->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(48);
             value_1 = _radd_1;  SNK_KEEP(value_1);
         } else {
-            V* _add_1 = snk_h_part_sum_of_48_8->operator+(snk_h_part_sum_item_48_8);  SNK_CHECK(48);
+            V* _add_1 = part_sum_of_2->operator+(part_sum_item_2);  SNK_CHECK(48);
             value_1 = _add_1;  SNK_KEEP(value_1);
         }
-        snk_h_part_sum_of_48_8 = value_1;  SNK_KEEP(snk_h_part_sum_of_48_8); SNK_DROP(value_1);
+        part_sum_of_2 = value_1;  SNK_KEEP(part_sum_of_2); SNK_DROP(value_1);
     }
-            SNK_DROP(snk_h_part_sum_items_48_8);
-    std::variant<V*, snakehead::Int> snk_h_part_sum_48_8 = snk_h_part_sum_of_48_8 == snakehead::none
-            ? std::variant<V*, snakehead::Int>{std::in_place_index<1>, 0}
-            : std::variant<V*, snakehead::Int>{std::in_place_index<0>, snk_h_part_sum_of_48_8};
-            SNK_DROP(snk_h_part_sum_of_48_8);
-    ::snk::sum_objects::total = snakehead::stored_global<std::variant<V*, snakehead::Int>>(
-            snk_h_part_sum_48_8);
-    snakehead::print(::snk::sum_objects::total.index() == 0
-            ? (*std::get_if<0>(&::snk::sum_objects::total))->n
-            : *std::get_if<1>(&::snk::sum_objects::total));  SNK_CHECK_GC(49);
+            SNK_DROP(part_sum_items_2);
+    std::variant<V*, Int> part_sum = part_sum_of_2 == py::none
+            ? std::variant<V*, Int>{std::in_place_index<1>, 0}
+            : std::variant<V*, Int>{std::in_place_index<0>, part_sum_of_2};
+            SNK_DROP(part_sum_of_2);
+    sum_objects::total = py::stored_global<std::variant<V*, Int>>(part_sum);
+    py::print(sum_objects::total.index() == 0 ? (*std::get_if<0>(&sum_objects::total))->n
+            : *std::get_if<1>(&sum_objects::total));  SNK_CHECK_GC(49);
     // L50: none = sum(vs[:0])
-    snakehead::list<V*> snk_h_part_sum_items_50_7 = ::snk::sum_objects::vs.slice(0, 0);
-            SNK_KEEP(snk_h_part_sum_items_50_7); SNK_GC();
-    V* snk_h_part_sum_of_50_7 = nullptr;  SNK_KEEP(snk_h_part_sum_of_50_7);
-    for (V* snk_h_part_sum_item_50_7 : snk_h_part_sum_items_50_7) {
-                SNK_KEEP(snk_h_part_sum_item_50_7); SNK_GC_POLL(50);
+    list<V*> part_sum_items_3 = sum_objects::vs.slice(0, 0);  SNK_KEEP(part_sum_items_3); SNK_GC();
+    V* part_sum_of_3 = nullptr;  SNK_KEEP(part_sum_of_3);
+    for (V* part_sum_item_3 : part_sum_items_3) {  SNK_KEEP(part_sum_item_3); SNK_GC_POLL(50);
         // L50: sum(vs[:0])
         V* value_2;
-        if (snk_h_part_sum_of_50_7 == snakehead::none) {
-            V* _radd_2 = snk_h_part_sum_item_50_7->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(50);
+        if (part_sum_of_3 == py::none) {
+            V* _radd_2 = part_sum_item_3->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(50);
             value_2 = _radd_2;  SNK_KEEP(value_2);
         } else {
-            V* _add_2 = snk_h_part_sum_of_50_7->operator+(snk_h_part_sum_item_50_7);  SNK_CHECK(50);
+            V* _add_2 = part_sum_of_3->operator+(part_sum_item_3);  SNK_CHECK(50);
             value_2 = _add_2;  SNK_KEEP(value_2);
         }
-        snk_h_part_sum_of_50_7 = value_2;  SNK_KEEP(snk_h_part_sum_of_50_7); SNK_DROP(value_2);
+        part_sum_of_3 = value_2;  SNK_KEEP(part_sum_of_3); SNK_DROP(value_2);
     }
-            SNK_DROP(snk_h_part_sum_items_50_7);
-    std::variant<V*, snakehead::Int> snk_h_part_sum_50_7 = snk_h_part_sum_of_50_7 == snakehead::none
-            ? std::variant<V*, snakehead::Int>{std::in_place_index<1>, 0}
-            : std::variant<V*, snakehead::Int>{std::in_place_index<0>, snk_h_part_sum_of_50_7};
-            SNK_DROP(snk_h_part_sum_of_50_7);
-    ::snk::sum_objects::none = snakehead::stored_global<std::variant<V*, snakehead::Int>>(
-            snk_h_part_sum_50_7);
+            SNK_DROP(part_sum_items_3);
+    std::variant<V*, Int> part_sum_2 = part_sum_of_3 == py::none
+            ? std::variant<V*, Int>{std::in_place_index<1>, 0}
+            : std::variant<V*, Int>{std::in_place_index<0>, part_sum_of_3};
+            SNK_DROP(part_sum_of_3);
+    sum_objects::none = py::stored_global<std::variant<V*, Int>>(part_sum_2);
     // L51: print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
-    snakehead::Int snk_u = ::snk::sum_objects::none.index() == 0
-            ? (*std::get_if<0>(&::snk::sum_objects::none))->n
-            : *std::get_if<1>(&::snk::sum_objects::none);  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<V*> snk_h_part_sum_items_51_55 = ::snk::sum_objects::vs.slice(0, 0);
-            SNK_KEEP(snk_h_part_sum_items_51_55); SNK_GC();
-    V* snk_h_part_sum_of_51_55 = snakehead::init(v_obj_1.make(), 7);
-            SNK_KEEP(snk_h_part_sum_of_51_55); SNK_GC();
-    for (V* snk_h_part_sum_item_51_55 : snk_h_part_sum_items_51_55) {
-                SNK_KEEP(snk_h_part_sum_item_51_55); SNK_GC_POLL(51);
-        snk_h_part_sum_of_51_55 = snk_h_part_sum_of_51_55->operator+(snk_h_part_sum_item_51_55);
-                SNK_KEEP(snk_h_part_sum_of_51_55); SNK_CHECK(51);
+    Int snk_u = sum_objects::none.index() == 0 ? (*std::get_if<0>(&sum_objects::none))->n
+            : *std::get_if<1>(&sum_objects::none);  SNK_KEEP(snk_u); SNK_GC();
+    list<V*> part_sum_items_4 = sum_objects::vs.slice(0, 0);  SNK_KEEP(part_sum_items_4); SNK_GC();
+    V* part_sum_of_4 = py::init(v_obj_1.make(), 7);  SNK_KEEP(part_sum_of_4); SNK_GC();
+    for (V* part_sum_item_4 : part_sum_items_4) {  SNK_KEEP(part_sum_item_4); SNK_GC_POLL(51);
+        part_sum_of_4 = part_sum_of_4->operator+(part_sum_item_4);
+                SNK_KEEP(part_sum_of_4); SNK_CHECK(51);
     }
-            SNK_DROP(snk_h_part_sum_items_51_55);
-    snakehead::Int snk_u_1 = snk_h_part_sum_of_51_55->n;  SNK_DROP(snk_h_part_sum_of_51_55);
-    snakehead::print("none", snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(51);
+            SNK_DROP(part_sum_items_4);
+    Int snk_u_1 = part_sum_of_4->n;  SNK_DROP(part_sum_of_4);
+    py::print("none", snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(51);
     // L52: print(
     //          sum([Num(x) for x in range(4)], Num(0)).n,
     //          sum((V(x) for x in range(3)), start=V(0)).n,
     //      )
     // L53: sum([Num(x) for x in range(4)], Num(0)).n,
-    snakehead::list<Num*> snk_h_comp_53_8;  SNK_KEEP(snk_h_comp_53_8);
-    for (std::int64_t snk_h_v_x_53_8 = 0; snk_h_v_x_53_8 < 4; ) {  SNK_GC_POLL(53);
-        const std::int64_t snk_h_v_x_53_8_end_1 = snakehead::range_block_end(snk_h_v_x_53_8, 4, 1);
-        for (; snk_h_v_x_53_8 < snk_h_v_x_53_8_end_1; snk_h_v_x_53_8++) {  SNK_GC();
-            snk_h_comp_53_8.append(snakehead::init(snakehead::make<Num>(),
-                    snakehead::small(snk_h_v_x_53_8)));
+    list<Num*> comp;  SNK_KEEP(comp);
+    for (std::int64_t x = 0; x < 4; ) {  SNK_GC_POLL(53);
+        const std::int64_t x_end_1 = py::range_block_end(x, 4, 1);
+        for (; x < x_end_1; x++) {  SNK_GC();
+            comp.append(py::init(py::make<Num>(), py::small(x)));
         }
     }
-    snakehead::list<Num*> snk_h_part_sum_items_53_4 = snk_h_comp_53_8;
-            SNK_KEEP(snk_h_part_sum_items_53_4); SNK_DROP(snk_h_comp_53_8);
-    Num* snk_h_part_sum_of_53_4 = snakehead::init(num_obj.make(), 0);
-            SNK_KEEP(snk_h_part_sum_of_53_4); SNK_GC();
-    for (Num* snk_h_part_sum_item_53_4 : snk_h_part_sum_items_53_4) {
-                SNK_KEEP(snk_h_part_sum_item_53_4); SNK_GC_POLL(53);
-        snk_h_part_sum_of_53_4 = snk_h_part_sum_of_53_4->operator+(
-                std::variant<Num*, snakehead::Int>{std::in_place_index<0>,
-                snk_h_part_sum_item_53_4});  SNK_KEEP(snk_h_part_sum_of_53_4); SNK_CHECK(53);
+    list<Num*> part_sum_items_5 = comp;  SNK_KEEP(part_sum_items_5); SNK_DROP(comp);
+    Num* part_sum_of_5 = py::init(num_obj.make(), 0);  SNK_KEEP(part_sum_of_5); SNK_GC();
+    for (Num* part_sum_item_5 : part_sum_items_5) {  SNK_KEEP(part_sum_item_5); SNK_GC_POLL(53);
+        part_sum_of_5 = part_sum_of_5->operator+(
+                std::variant<Num*, Int>{std::in_place_index<0>, part_sum_item_5});
+                SNK_KEEP(part_sum_of_5); SNK_CHECK(53);
     }
-            SNK_DROP(snk_h_part_sum_items_53_4);
-    snakehead::Int snk_u_2 =
-            snk_h_part_sum_of_53_4->n;  SNK_KEEP(snk_u_2); SNK_DROP(snk_h_part_sum_of_53_4);
+            SNK_DROP(part_sum_items_5);
+    Int snk_u_2 =
+            part_sum_of_5->n;  SNK_KEEP(snk_u_2); SNK_DROP(part_sum_of_5);
     // L54: sum((V(x) for x in range(3)), start=V(0)).n,
-    snakehead::list<V*> snk_h_comp_54_8;  SNK_KEEP(snk_h_comp_54_8);
-    for (std::int64_t snk_h_v_x_54_8 = 0; snk_h_v_x_54_8 < 3; ) {  SNK_GC_POLL(54);
-        const std::int64_t snk_h_v_x_54_8_end_1 = snakehead::range_block_end(snk_h_v_x_54_8, 3, 1);
-        for (; snk_h_v_x_54_8 < snk_h_v_x_54_8_end_1; snk_h_v_x_54_8++) {  SNK_GC();
-            snk_h_comp_54_8.append(snakehead::init(snakehead::make<V>(),
-                    snakehead::small(snk_h_v_x_54_8)));
+    list<V*> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t x_2 = 0; x_2 < 3; ) {  SNK_GC_POLL(54);
+        const std::int64_t x_end_1_2 = py::range_block_end(x_2, 3, 1);
+        for (; x_2 < x_end_1_2; x_2++) {  SNK_GC();
+            comp_2.append(py::init(py::make<V>(), py::small(x_2)));
         }
     }
-    snakehead::list<V*> snk_h_part_sum_items_54_4 = snk_h_comp_54_8;
-            SNK_KEEP(snk_h_part_sum_items_54_4); SNK_DROP(snk_h_comp_54_8);
-    V* snk_h_part_sum_of_54_4 = snakehead::init(v_obj_2.make(), 0);
-            SNK_KEEP(snk_h_part_sum_of_54_4); SNK_GC();
-    for (V* snk_h_part_sum_item_54_4 : snk_h_part_sum_items_54_4) {
-                SNK_KEEP(snk_h_part_sum_item_54_4); SNK_GC_POLL(54);
-        snk_h_part_sum_of_54_4 = snk_h_part_sum_of_54_4->operator+(snk_h_part_sum_item_54_4);
-                SNK_KEEP(snk_h_part_sum_of_54_4); SNK_CHECK(54);
+    list<V*> part_sum_items_6 = comp_2;  SNK_KEEP(part_sum_items_6); SNK_DROP(comp_2);
+    V* part_sum_of_6 = py::init(v_obj_2.make(), 0);  SNK_KEEP(part_sum_of_6); SNK_GC();
+    for (V* part_sum_item_6 : part_sum_items_6) {  SNK_KEEP(part_sum_item_6); SNK_GC_POLL(54);
+        part_sum_of_6 = part_sum_of_6->operator+(part_sum_item_6);
+                SNK_KEEP(part_sum_of_6); SNK_CHECK(54);
     }
-            SNK_DROP(snk_h_part_sum_items_54_4);
-    snakehead::Int snk_u_3 =
-            snk_h_part_sum_of_54_4->n;  SNK_DROP(snk_h_part_sum_of_54_4);
-    snakehead::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(54);
+            SNK_DROP(part_sum_items_6);
+    Int snk_u_3 =
+            part_sum_of_6->n;  SNK_DROP(part_sum_of_6);
+    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(54);
     // L56: print(
     //          sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
     //          sum([[1], [2, 3]], []),
     //          sum([[0.5]], [1.5]),
     //      )
-    snakehead::list<P> snk_h_part_sum_items_57_4{P{1.0, 2.0}, P{0.5, 0.5}};
-            SNK_KEEP(snk_h_part_sum_items_57_4);
-    P snk_h_part_sum_of_57_4{0.0, 0.0};  SNK_KEEP(snk_h_part_sum_of_57_4);
-    for (const P& snk_h_part_sum_item_57_4 : snk_h_part_sum_items_57_4) {
-                SNK_KEEP(snk_h_part_sum_item_57_4); SNK_GC_POLL(57);
-        snk_h_part_sum_of_57_4 = snk_h_part_sum_of_57_4 + snk_h_part_sum_item_57_4;
-                SNK_KEEP(snk_h_part_sum_of_57_4);
+    list<P> part_sum_items_7{P{1.0, 2.0}, P{0.5, 0.5}};  SNK_KEEP(part_sum_items_7);
+    P part_sum_of_7{0.0, 0.0};  SNK_KEEP(part_sum_of_7);
+    for (const P& part_sum_item_7 : part_sum_items_7) {  SNK_KEEP(part_sum_item_7); SNK_GC_POLL(57);
+        part_sum_of_7 = part_sum_of_7 + part_sum_item_7;  SNK_KEEP(part_sum_of_7);
     }
-            SNK_DROP(snk_h_part_sum_items_57_4);
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_part_sum_items_58_4{
-            snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2, 3}};
-            SNK_KEEP(snk_h_part_sum_items_58_4);
-    snakehead::list<snakehead::Int> snk_h_part_sum_of_58_4;  SNK_KEEP(snk_h_part_sum_of_58_4);
-    for (snakehead::list<snakehead::Int> snk_h_part_sum_item_58_4 : snk_h_part_sum_items_58_4) {
-                SNK_KEEP(snk_h_part_sum_item_58_4); SNK_GC_POLL(58);
-        snk_h_part_sum_of_58_4 = snk_h_part_sum_of_58_4 + snk_h_part_sum_item_58_4;
-                SNK_KEEP(snk_h_part_sum_of_58_4);
+            SNK_DROP(part_sum_items_7);
+    list<list<Int>> part_sum_items_8{list<Int>{1}, list<Int>{2, 3}};  SNK_KEEP(part_sum_items_8);
+    list<Int> part_sum_of_8;  SNK_KEEP(part_sum_of_8);
+    for (list<Int> part_sum_item_8 : part_sum_items_8) {
+                SNK_KEEP(part_sum_item_8); SNK_GC_POLL(58);
+        part_sum_of_8 = part_sum_of_8 + part_sum_item_8;  SNK_KEEP(part_sum_of_8);
     }
-            SNK_DROP(snk_h_part_sum_items_58_4);
-    snakehead::list<snakehead::list<double>> snk_h_part_sum_items_59_4{
-            snakehead::list<double>{0.5}};  SNK_KEEP(snk_h_part_sum_items_59_4);
-    snakehead::list<double> snk_h_part_sum_of_59_4{1.5};  SNK_KEEP(snk_h_part_sum_of_59_4);
-    for (snakehead::list<double> snk_h_part_sum_item_59_4 : snk_h_part_sum_items_59_4) {
-                SNK_KEEP(snk_h_part_sum_item_59_4); SNK_GC_POLL(59);
-        snk_h_part_sum_of_59_4 = snk_h_part_sum_of_59_4 + snk_h_part_sum_item_59_4;
-                SNK_KEEP(snk_h_part_sum_of_59_4);
+            SNK_DROP(part_sum_items_8);
+    list<list<double>> part_sum_items_9{list<double>{0.5}};  SNK_KEEP(part_sum_items_9);
+    list<double> part_sum_of_9{1.5};  SNK_KEEP(part_sum_of_9);
+    for (list<double> part_sum_item_9 : part_sum_items_9) {
+                SNK_KEEP(part_sum_item_9); SNK_GC_POLL(59);
+        part_sum_of_9 = part_sum_of_9 + part_sum_item_9;  SNK_KEEP(part_sum_of_9);
     }
-            SNK_DROP(snk_h_part_sum_items_59_4);
-    snakehead::print(snk_h_part_sum_of_57_4, snk_h_part_sum_of_58_4, snk_h_part_sum_of_59_4);
-            SNK_KEEP(snk_h_part_sum_of_57_4, snk_h_part_sum_of_58_4, snk_h_part_sum_of_59_4);
-            SNK_DROP(snk_h_part_sum_of_57_4, snk_h_part_sum_of_58_4, snk_h_part_sum_of_59_4);
-            SNK_CHECK_GC(56);
+            SNK_DROP(part_sum_items_9);
+    py::print(part_sum_of_7, part_sum_of_8, part_sum_of_9);
+            SNK_KEEP(part_sum_of_7, part_sum_of_8, part_sum_of_9);
+            SNK_DROP(part_sum_of_7, part_sum_of_8, part_sum_of_9); SNK_CHECK_GC(56);
     SNK_TRY {
         // L62: sum([Strict()], Strict())
-        snakehead::list<Strict*> snk_h_part_sum_items_62_4{snakehead::make<Strict>()};
-                SNK_KEEP(snk_h_part_sum_items_62_4);
-        Strict* snk_h_part_sum_of_62_4 = strict_obj.make();
-                SNK_KEEP(snk_h_part_sum_of_62_4); SNK_GC();
-        for (Strict* snk_h_part_sum_item_62_4 : snk_h_part_sum_items_62_4) {  SNK_POLL(62);
+        list<Strict*> part_sum_items_10{py::make<Strict>()};  SNK_KEEP(part_sum_items_10);
+        Strict* part_sum_of_10 = strict_obj.make();  SNK_KEEP(part_sum_of_10); SNK_GC();
+        for (Strict* part_sum_item_10 : part_sum_items_10) {  SNK_POLL(62);
             // L62: sum([Strict()], Strict())
-            Strict* _add_3 = snk_h_part_sum_of_62_4->operator+(snk_h_part_sum_item_62_4);
-                    SNK_CHECK(62);
-            snk_h_part_sum_of_62_4 = _add_3;  SNK_KEEP(snk_h_part_sum_of_62_4);
+            Strict* _add_3 = part_sum_of_10->operator+(part_sum_item_10);  SNK_CHECK(62);
+            part_sum_of_10 = _add_3;  SNK_KEEP(part_sum_of_10);
         }
-                SNK_DROP(snk_h_part_sum_items_62_4, snk_h_part_sum_of_62_4);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+                SNK_DROP(part_sum_items_10, part_sum_of_10);
+    } SNK_EXCEPT(ValueError, e) {
         // L64: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(64);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(64);
     } SNK_END_TRY
 
     // L74: print(over(vs, V(0)))
-    snakehead::Int over_1 = ::snk::sum_objects::over(::snk::sum_objects::vs,
-            snakehead::init(v_obj_3.make(), 0));  SNK_KEEP(over_1); SNK_CHECK_GC(74);
-    snakehead::print(over_1);  SNK_KEEP(over_1); SNK_CHECK_GC(74);
+    Int over_1 = sum_objects::over(sum_objects::vs, py::init(v_obj_3.make(), 0));
+            SNK_KEEP(over_1); SNK_CHECK_GC(74);
+    py::print(over_1);  SNK_KEEP(over_1); SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (sum_objects.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -406,40 +351,38 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::sum_objects::snk_h_init();  SNK_CHECK(46);
+    sum_objects::snk_h_init();  SNK_CHECK(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void Num::trace_fields(snakehead::Tracer& t) const
+void Num::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Num, "Num", "__main__");
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "P"), snakehead::Kind::Value};
+const py::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__", py::type_id("__main__", "P"),
+        py::Kind::Value};
 
-void Strict::trace_fields(snakehead::Tracer&) const {}
+void Strict::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Strict::gc_type{sizeof(Strict), nullptr, nullptr, false, 0,
-        &Strict::descriptor};
-const snakehead::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
-        snakehead::type_id("__main__", "Strict"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Strict>};
+const py::GcType Strict::gc_type{sizeof(Strict), nullptr, nullptr, false, 0, &Strict::descriptor};
+const py::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
+        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>};
 
 }  // namespace snk::sum_objects

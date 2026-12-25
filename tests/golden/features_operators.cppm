@@ -18,12 +18,17 @@ export module features_operators;
 
 import snakehead;
 
+namespace snk::features_operators {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::features_operators
+
 export namespace snk::features_operators {
 
-inline constexpr const char* snk_file_ = "features_operators.py";
-
 // L8: def noisy(x: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL Int noisy(Int x);
 
 // L13: def arithmetic() -> None:
 void arithmetic();
@@ -36,23 +41,23 @@ void slices();
 
 // L61: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: len
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: len
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: def builtins() -> None:

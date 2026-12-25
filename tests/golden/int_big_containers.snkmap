@@ -1,60 +1,60 @@
 snakehead-sourcemap 1
 file int_big_containers.cppm int_big_containers.py
-62 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
+53 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
 file int_big_containers.impl.cpp int_big_containers.py
-22 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
-33 3 def attempt(k: int, a: int) -> None:
-37 4 xs = [a, 3, -a, a + 1, 3]
-38 5 s = {a, 3, a + 1}
-39 6 d: dict[int, int] = {a: a, 3: a + 1}
-65 7 if k == 0: print(sum(xs))
-67 8 elif k == 1: print(sorted(xs), min(xs), max(xs))
-75 9 elif k == 2: print(xs.index(a), xs.count(a), xs.count(3), a in xs)
-80 10 elif k == 3: print(a in s, len(s), a + 2 in s, sorted(s))
-83 11 elif k == 4: print(d[a], d.get(a + 1), d.get(3), d)
-90 12 elif k == 5:
-91 13 xs.sort(reverse=True)
-92 14 print(xs)
-93 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
-100 16 elif k == 7:
-101 17 xs.remove(a)
-102 18 xs.append(a * a)
-104 19 print(xs, xs == [a], xs < [a], xs[::-1])
-111 20 elif k == 8: print(len(set(xs)), sorted({x * 2 for x in xs}))
-124 21 elif k == 9: print([x // 2 for x in xs], sum([a, a], a))
-133 22 elif k == 10:
-134 23 del d[a]
-135 24 d[a + 5] = 1
-136 25 d[a + 5] += a
-137 26 print(d, list(d.items()), sum(d.values()))
-139 27 elif k == 11:
-140 28 t = (a, 1)
-142 29 u = {t: a}
-145 30 print(u[(a, 1)], t < (a, 2), hash(t) == hash((a, 1)), t)
-152 31 elif k == 12:
-153 32 s.discard(a)
-154 33 s.add(a * 3)
-155 34 print(sorted(s | {a}), sorted(s & {a * 3}), sorted(s - {3}))
-158 35 elif k == 13: print(max(a, 3), min(a, 3), abs(-a), a.bit_length())
-162 36 elif k == 14: print(f"{a:x} {a:>40} {a:,}", "%d %x" % (a, abs(a)), str(a), repr(a), int(str(a)) == a)
-185 37 elif k == 15:
-186 38 x: int | None = a
-188 39 print(x is not None and x > 5, x)
-190 40 elif k == 16: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)
-202 41 elif k == 17: print([i for i in range(a, a + 3)], [i for i in range(a + 5, a, -2)])
-237 42 elif k == 18: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
-255 43 elif k == 19:
-256 44 for i, v in enumerate(xs, a):
-263 45 print(i, v)
-f 34 266 3 attempt
-269 48 def main() -> None:
-275 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
-288 50 for k in range(20):
-291 51 try:
-292 52 attempt(k, a)
-l 292 293
-297 54 print(k, a, type(e).__name__, e)
-l 296 302
-f 270 307 48 main
-310 57 main()
-f 311 315 1 <module>
+28 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
+39 3 def attempt(k: int, a: int) -> None:
+43 4 xs = [a, 3, -a, a + 1, 3]
+44 5 s = {a, 3, a + 1}
+45 6 d: dict[int, int] = {a: a, 3: a + 1}
+57 7 if k == 0: print(sum(xs))
+59 8 elif k == 1: print(sorted(xs), min(xs), max(xs))
+66 9 elif k == 2: print(xs.index(a), xs.count(a), xs.count(3), a in xs)
+71 10 elif k == 3: print(a in s, len(s), a + 2 in s, sorted(s))
+74 11 elif k == 4: print(d[a], d.get(a + 1), d.get(3), d)
+81 12 elif k == 5:
+82 13 xs.sort(reverse=True)
+83 14 print(xs)
+84 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
+90 16 elif k == 7:
+91 17 xs.remove(a)
+92 18 xs.append(a * a)
+94 19 print(xs, xs == [a], xs < [a], xs[::-1])
+99 20 elif k == 8: print(len(set(xs)), sorted({x * 2 for x in xs}))
+110 21 elif k == 9: print([x // 2 for x in xs], sum([a, a], a))
+118 22 elif k == 10:
+119 23 del d[a]
+120 24 d[a + 5] = 1
+121 25 d[a + 5] += a
+122 26 print(d, list(d.items()), sum(d.values()))
+124 27 elif k == 11:
+125 28 t = (a, 1)
+126 29 u = {t: a}
+128 30 print(u[(a, 1)], t < (a, 2), hash(t) == hash((a, 1)), t)
+133 31 elif k == 12:
+134 32 s.discard(a)
+135 33 s.add(a * 3)
+136 34 print(sorted(s | {a}), sorted(s & {a * 3}), sorted(s - {3}))
+138 35 elif k == 13: print(max(a, 3), min(a, 3), abs(-a), a.bit_length())
+141 36 elif k == 14: print(f"{a:x} {a:>40} {a:,}", "%d %x" % (a, abs(a)), str(a), repr(a), int(str(a)) == a)
+160 37 elif k == 15:
+161 38 x: int | None = a
+162 39 print(x is not None and x > 5, x)
+164 40 elif k == 16: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)
+176 41 elif k == 17: print([i for i in range(a, a + 3)], [i for i in range(a + 5, a, -2)])
+206 42 elif k == 18: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
+221 43 elif k == 19:
+222 44 for i, v in enumerate(xs, a):
+227 45 print(i, v)
+f 40 230 3 attempt
+233 48 def main() -> None:
+237 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
+249 50 for k in range(20):
+252 51 try:
+253 52 attempt(k, a)
+l 253 254
+257 54 print(k, a, type(e).__name__, e)
+l 256 261
+f 234 266 48 main
+269 57 main()
+f 270 274 1 <module>

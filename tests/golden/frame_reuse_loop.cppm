@@ -18,91 +18,96 @@ export module frame_reuse_loop;
 
 import snakehead;
 
+namespace snk::frame_reuse_loop {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::frame_reuse_loop
+
 export namespace snk::frame_reuse_loop {
 
-inline constexpr const char* snk_file_ = "frame_reuse_loop.py";
-
 // L8: class Acc:
-struct Acc : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int n{};
+struct Acc : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int n{};
 
     // L9: def __init__(self, n: int, name: str) -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::str name);
+    SNK_SMALL void init_(Int n, str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: @dataclass
 // L15: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str name{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n, snakehead::str name);
+    void init_(Int n, str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: class Peek:
-struct Peek : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
-    snakehead::Int seen{};
+struct Peek : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
+    Int seen{};
 
     // L25: def __init__(self, other: "Peek | None", k: int) -> None:
-    SNK_SMALL void init_(Peek* other, snakehead::Int k);
+    SNK_SMALL void init_(Peek* other, Int k);
 
     // L30: def look(self, other: "Peek | None") -> int:
-    SNK_SMALL snakehead::Int look(Peek* other);
+    SNK_SMALL Int look(Peek* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
     // L35: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Sub(Base):
 struct Sub : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int last{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int last{};
 
     // L40: def __init__(self, prev: "Sub | None", k: int) -> None:
-    SNK_SMALL void init_(Sub* prev, snakehead::Int k);
+    SNK_SMALL void init_(Sub* prev, Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L82: class Even:
-struct Even : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Even : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L83: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def larger(a: Acc | None, k: int) -> int:
-SNK_SMALL snakehead::Int larger(Acc* a, snakehead::Int k);
+SNK_SMALL Int larger(Acc* a, Int k);
 
 // L45: def plain() -> None:
 void plain();

@@ -19,14 +19,19 @@ export module generator_over_enum;
 
 import snakehead;
 
-export namespace snk::generator_over_enum {
+namespace snk::generator_over_enum {
 
-inline constexpr const char* snk_file_ = "generator_over_enum.py";
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Optional, py::list, py::str;
+
+}  // namespace snk::generator_over_enum
+
+export namespace snk::generator_over_enum {
 
 // L6: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -39,14 +44,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -56,15 +61,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -76,17 +81,16 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L11: class Level(IntEnum):
 enum class Level { LOW, HIGH };
-inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Level"), py::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -99,14 +103,14 @@ inline const char* enum_name_(Level c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Level c)
+inline Int enum_value_(Level c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Level(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Level, snakehead::Int value)
+inline int enum_index_(Level, Int value)
 {
     for (Level c : enum_members_(Level{}))
         if (enum_value_(c) == value)
@@ -116,15 +120,15 @@ inline int enum_index_(Level, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Level, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Level";
+    message = py::to_text(value) + " is not a valid Level";
     return message.c_str();
 }
 
 // Level[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Level, const snakehead::str& name)
+inline int enum_name_index_(Level, const str& name)
 {
     for (Level c : enum_members_(Level{}))
         if (name == enum_name_(c))
@@ -132,22 +136,21 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Level c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
-    return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Level.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L16: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2 };
-inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Perm"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Perm"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 2> enum_members_(Perm)
@@ -155,37 +158,37 @@ inline constexpr std::array<Perm, 2> enum_members_(Perm)
     return {Perm::R, Perm::W};
 }
 
-inline snakehead::Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Perm c)
 {
     constexpr std::int64_t values[] = {1, 2};
     constexpr const char* names[] = {"R", "W"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline snakehead::Optional<snakehead::str> enum_name_or_none_(Perm c)
+inline Optional<str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
 // Perm(value): the value when its bits are members', -1 otherwise (then the caller raises
 //         ValueError)
-inline std::int64_t enum_index_(Perm, snakehead::Int value)
+inline std::int64_t enum_index_(Perm, Int value)
 {
     return (value.value() & ~std::int64_t{3}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Perm, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Perm, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Perm'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Perm'> invalid value " + py::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
         for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
@@ -209,7 +212,7 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
 }
 
 // Perm[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
+inline std::int64_t enum_name_index_(Perm, const str& name)
 {
     if (name == "R")
         return 1;
@@ -231,15 +234,15 @@ inline bool enum_contains_(Perm whole,
         static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<Perm> enum_value_members_(Perm v)
+inline list<Perm> enum_value_members_(Perm v)
 {
-    snakehead::list<Perm> out;
+    list<Perm> out;
     for (Perm c : enum_members_(Perm{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(Perm v)
+inline Int enum_bit_count_(Perm v)
 {
     std::int64_t n = 0;
     for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
@@ -249,107 +252,104 @@ inline snakehead::Int enum_bit_count_(Perm v)
 }
 
 inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")"
+        return name.empty() ? std::string("Perm(") + py::to_text(enum_value_(c)) + ")"
         : std::string("Perm.") + name; }
 
 inline std::string repr_text(Perm c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Perm") + (name.empty() ? "" : "." + name) + ": " +
-        snakehead::to_text(enum_value_(c)) + ">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Perm c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
 inline Color c{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_c{};
 inline bool snk_h_set_n{};
 
 // L21: def names() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct names final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct names final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    Color c = snakehead::unset<Color>();
+    void close_dropped() override { py::close_generator(this); }
+    Color c = py::unset<Color>();
     decltype(enum_members_(Color{})) c_seq_1;
-    snakehead::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
+    py::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     names();
 
     // L22: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out);
+    bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def pairs() -> Iterator[tuple[Color, int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct pairs final
-        : snakehead::Generator<std::pair<Color, snakehead::Int>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct pairs final : Generator<std::pair<Color, Int>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Color c = snakehead::unset<Color>();
-    Level level = snakehead::unset<Level>();
+    Color c = py::unset<Color>();
+    Level level = py::unset<Level>();
     decltype(enum_members_(Color{})) c_seq_1;
-    snakehead::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
+    py::iterator_of<decltype(enum_members_(Color{}))> c_it_1;
     decltype(enum_members_(Level{})) level_seq_1;
-    snakehead::iterator_of<decltype(enum_members_(Level{}))> level_it_1;
+    py::iterator_of<decltype(enum_members_(Level{}))> level_it_1;
 
     pairs();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<Color, snakehead::Int>& out);
+    bool snk_h_step(std::pair<Color, Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<Color, snakehead::Int>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<Color, Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<Color, snakehead::Int>& out) override;
+    bool next(std::pair<Color, Int>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: def perms() -> Iterator[Perm]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct perms final : snakehead::Generator<Perm, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct perms final : Generator<Perm, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Perm p = snakehead::unset<Perm>();
+    Perm p = py::unset<Perm>();
     decltype(enum_members_(Perm{})) p_seq_1;
-    snakehead::iterator_of<decltype(enum_members_(Perm{}))> p_it_1;
-    snakehead::list<Perm> p_seq_2;
-    snakehead::iterator_of<snakehead::list<Perm>> p_it_2;
+    py::iterator_of<decltype(enum_members_(Perm{}))> p_it_1;
+    list<Perm> p_seq_2;
+    py::iterator_of<list<Perm>> p_it_2;
 
     perms();
 
@@ -363,14 +363,14 @@ struct perms final : snakehead::Generator<Perm, snakehead::NoneType, snakehead::
     // The next value into `out`, or false when the generator is finished.
     bool next(Perm& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, i);
+    py::trace(tracer, n);
 }
 
 // generator_over_enum.py's top, which the initialisation runs.

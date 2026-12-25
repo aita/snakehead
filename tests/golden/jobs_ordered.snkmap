@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file jobs_ordered.cppm jobs_ordered.py
 0 50 main()
-25 9 class Odd(Exception):
+30 9 class Odd(Exception):
 file jobs_ordered.impl.cpp jobs_ordered.py
 0 50 main()
-24 10 def __init__(self, n: int) -> None:
-28 11 super().__init__()
-29 12 self.n = n
-f 25 30 10 __init__
-33 15 def count(name: str, n: int) -> list[int]:
-40 16 print(name, "starts", end="; ")
-41 17 out: list[int] = []
-45 18 for i in range(n):
-58 19 print(i, end=" " if i < n - 1 else "\n")
-60 20 out.append(i * i)
-67 19 print(i, end=" " if i < n - 1 else "\n")
-68 20 out.append(i * i)
-72 21 return out
-f 34 73 15 count
-76 24 def check(n: int) -> int:
-80 25 print("check", n)
-81 26 if n % 2 == 1:
-83 27 raise Odd(n)
-86 28 return n // 2
-f 77 87 24 check
-90 31 def main() -> None:
-104 32 ex = InterpreterPoolExecutor()
-105 33 print("main", end=": ")
-106 34 a = ex.submit(count, "a", 3)
-111 35 print("submitted a", a.done())
-112 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
-126 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
-143 38 print("all submitted")
-150 39 for c in reversed(cs):
-153 40 try:
-155 41 print("half", c.result())
-l 154 157
-158 43 print("odd", err.n)
-l 158 159
-162 44 for b in bs:
-165 45 print(sum(b.result()))
-171 46 print(a.result())
-f 91 173 31 main
+28 10 def __init__(self, n: int) -> None:
+32 11 super().__init__()
+33 12 self.n = n
+f 29 34 10 __init__
+37 15 def count(name: str, n: int) -> list[int]:
+43 16 print(name, "starts", end="; ")
+44 17 out: list[int] = []
+48 18 for i in range(n):
+61 19 print(i, end=" " if i < n - 1 else "\n")
+63 20 out.append(i * i)
+70 19 print(i, end=" " if i < n - 1 else "\n")
+71 20 out.append(i * i)
+75 21 return out
+f 38 76 15 count
+79 24 def check(n: int) -> int:
+83 25 print("check", n)
+84 26 if n % 2 == 1:
+86 27 raise Odd(n)
+89 28 return n // 2
+f 80 90 24 check
+93 31 def main() -> None:
+102 32 ex = InterpreterPoolExecutor()
+103 33 print("main", end=": ")
+104 34 a = ex.submit(count, "a", 3)
+107 35 print("submitted a", a.done())
+108 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+117 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
+130 38 print("all submitted")
+137 39 for c in reversed(cs):
+140 40 try:
+142 41 print("half", c.result())
+l 141 144
+145 43 print("odd", err.n)
+l 145 146
+149 44 for b in bs:
+151 45 print(sum(b.result()))
+156 46 print(a.result())
+f 94 158 31 main

@@ -1,195 +1,195 @@
 snakehead-sourcemap 1
 file dict_dunder_calls.cppm dict_dunder_calls.py
-56 6 class V:
-80 115 class K:
-99 167 class M:
+53 6 class V:
+77 115 class K:
+96 167 class M:
 file dict_dunder_calls.impl.cpp dict_dunder_calls.py
-22 7 def __init__(self, x: int, h: int) -> None:
-24 8 self.x = x
-25 9 self.h = h
-29 11 def __repr__(self) -> str:
-35 12 return f"V({self.x})"
-f 30 37 11 __repr__
-40 14 def __eq__(self, other: object) -> bool:
-44 15 print("eq", self.x, end="; ")
-45 16 if self.x == 13:
-47 17 raise ValueError("unlucky")
-50 18 return isinstance(other, V) and self.x == other.x
-f 41 51 14 __eq__
-54 20 def __hash__(self) -> int:
-58 21 print("hash", self.x, end="; ")
-59 22 if self.x < 0:
-61 23 raise ValueError("negative")
-64 24 return self.h
-f 55 65 20 __hash__
-68 116 def __init__(self, x: int) -> None:
-70 117 self.x = x
-74 119 def __repr__(self) -> str:
-80 120 return str(self.x)
-f 75 82 119 __repr__
-85 122 def __eq__(self, other: object) -> bool:
-90 123 LOG[0] = (LOG[0] * 31 + self.x + 1) % 1000003
-96 124 LOG[1] += 1
-99 125 return isinstance(other, K) and self.x == other.x
-f 86 100 122 __eq__
-103 127 def __hash__(self) -> int:
-108 128 LOG[0] = (LOG[0] * 37 + self.x + 1) % 1000003
-114 129 LOG[1] += 1
-117 130 return self.x % 7 * 8
-f 104 118 127 __hash__
-121 168 def __init__(self, x: int) -> None:
-123 169 self.x = x
-124 170 self.act = 0
-128 172 def __eq__(self, other: object) -> bool:
-133 173 act = self.act
-134 174 self.act = 0
+26 7 def __init__(self, x: int, h: int) -> None:
+28 8 self.x = x
+29 9 self.h = h
+33 11 def __repr__(self) -> str:
+39 12 return f"V({self.x})"
+f 34 41 11 __repr__
+44 14 def __eq__(self, other: object) -> bool:
+48 15 print("eq", self.x, end="; ")
+49 16 if self.x == 13:
+51 17 raise ValueError("unlucky")
+53 18 return isinstance(other, V) and self.x == other.x
+f 45 54 14 __eq__
+57 20 def __hash__(self) -> int:
+61 21 print("hash", self.x, end="; ")
+62 22 if self.x < 0:
+64 23 raise ValueError("negative")
+66 24 return self.h
+f 58 67 20 __hash__
+70 116 def __init__(self, x: int) -> None:
+72 117 self.x = x
+76 119 def __repr__(self) -> str:
+82 120 return str(self.x)
+f 77 84 119 __repr__
+87 122 def __eq__(self, other: object) -> bool:
+92 123 LOG[0] = (LOG[0] * 31 + self.x + 1) % 1000003
+98 124 LOG[1] += 1
+101 125 return isinstance(other, K) and self.x == other.x
+f 88 102 122 __eq__
+105 127 def __hash__(self) -> int:
+110 128 LOG[0] = (LOG[0] * 37 + self.x + 1) % 1000003
+116 129 LOG[1] += 1
+119 130 return self.x % 7 * 8
+f 106 120 127 __hash__
+123 168 def __init__(self, x: int) -> None:
+125 169 self.x = x
+126 170 self.act = 0
+130 172 def __eq__(self, other: object) -> bool:
+135 173 act = self.act
+136 174 self.act = 0
 137 175 if act == 1:
 139 176 NOW[0].clear()
-143 177 elif act == 2:
-144 178 for i in range(30):
-148 179 NOW[0][M(100 + i)] = i
-155 180 elif act == 3:
-157 181 del NOW[0][self]
-162 182 return isinstance(other, M) and self.x == other.x
-f 129 163 172 __eq__
-166 184 def __hash__(self) -> int:
-168 185 return self.x % 10
-172 27 def calls() -> None:
-192 28 a = V(1, 1)
-193 29 b = V(2, 1)
-194 30 c = V(3, 9)
-195 31 d = {a: 1, b: 2, c: 3}
-198 32 print(d)
-200 33 print(d[a], d[b], d[V(2, 1)])
-208 34 d[c] = 4
-209 35 print("set")
-211 36 d[c] += 1
-214 37 print("aug")
-216 38 print(d.get(a), d.get(V(4, 1)), d.get(V(4, 1), 7))
-227 39 print(d.setdefault(b, 3), d.setdefault(V(5, 1), 3))
-232 40 print(d.pop(V(5, 1)), d.pop(V(6, 1), 9), a in d, V(7, 17) in d)
-239 41 del d[a]
-240 42 print("del")
-241 43 e = d.copy()
-243 44 print(e == d, len(e))
-247 45 e.update({a: 3})
-251 46 print(e | {b: 5})
-257 47 print({**e, c: 1}, {k: 0 for k in [a, a, b]})
-f 173 277 27 calls
-280 50 def grows() -> None:
-284 51 d: dict[V, int] = {}
-286 52 for i in range(12):
-289 53 d[V(100 + i, i)] = i
-293 54 print()
-295 55 print(len(d), sum(d.values()))
-f 281 300 50 grows
-303 58 def raises() -> None:
-307 59 d = {V(1, 1): 1, V(13, 2): 2}
-316 60 print(d)
-317 61 bad = V(-1, 0)
-318 62 late = V(3, 2)
-319 63 for i in range(20):
-322 64 try:
-323 65 if i == 0:
-324 66 d[bad] = 1
-325 67 elif i == 1:
-327 68 print(d[bad])
-330 69 elif i == 2:
-332 70 print(d.get(bad), "got")
-336 71 elif i == 3:
-338 72 print(d.get(bad, 4), "got")
-340 73 elif i == 4:
-342 74 print(d.pop(bad), "popped")
-344 75 elif i == 5:
-346 76 print(d.pop(bad, 1), "popped")
-348 77 elif i == 6:
-350 78 print(d.setdefault(bad, 1), "set")
-352 79 elif i == 7:
-354 80 print(bad in d, "in")
-356 81 elif i == 8:
-357 82 del d[bad]
-358 83 elif i == 9:
-360 84 d[bad] += 1
-363 85 elif i == 10:
-364 86 d[late] = 1
-365 87 elif i == 11:
-367 88 print(d[late])
-370 89 elif i == 12:
-372 90 print(d.get(late), "got")
-376 91 elif i == 13:
-378 92 print(d.pop(late, 1), "popped")
-380 93 elif i == 14:
-382 94 print(d.setdefault(late, 1), "set")
-384 95 elif i == 15:
-386 96 print(late in d, "in")
-388 97 elif i == 16:
-389 98 del d[late]
-390 99 elif i == 17:
-392 100 print({late: 1, V(13, 2): 1, bad: 1})
-397 101 elif i == 18:
-399 102 print({k: 1 for k in [late, bad]})
-411 103 elif i == 19:
-413 104 d.update({late: 2})
-417 105 print("done", i)
-l 323 418
-420 107 print(i, type(e).__name__, e, len(d))
-l 419 432
-435 108 print(d)
-f 304 436 58 raises
-439 133 def random_calls() -> None:
-443 134 seed = 12345
-444 135 d: dict[K, int] = {}
-446 136 for step in range(3000):
-449 137 seed = (seed * 1103515245 + 12345) % 2147483648
-450 138 op = seed // 65536 % 16
-451 139 k = K(seed // 1048576 % 40)
-454 140 if op < 6:
-455 141 d[k] = step
-456 142 elif op < 9:
-459 143 if k in d:
-461 144 del d[k]
-463 145 elif op == 9:
-464 146 d.pop(k, 0)
-465 147 elif op == 10:
-466 148 d.setdefault(k, step)
-481 149 elif op == 11 and len(d) > 0:
-487 150 d.popitem()
-488 151 elif op == 12:
-489 152 d = d.copy()
-490 153 elif op == 13:
-491 154 e = {k: 1, K(3): 2, K(10): 3}
-496 155 e.update(d)
-498 156 LOG[0] += len(e)
-502 157 d.update(e)
-503 158 elif op == 14:
-505 159 LOG[0] += 1 if d == d.copy() else 0
-512 160 elif op == 15 and step % 5 == 0:
-513 161 d.clear()
-517 162 if step % 300 == 0:
-518 163 print(step, LOG, d)
-f 440 523 133 random_calls
-526 191 def changed() -> None:
-533 192 for act in range(4):
-536 193 d: dict[M, int] = {}
-537 194 NOW[:] = [d]
-539 195 a = M(1)
-540 196 d[a] = 1
-541 197 d[M(11)] = 2
-542 198 a.act = act
-544 199 print(act, d.get(M(11)), len(d))
-550 200 a.act = act
-551 201 d[M(1)] = 5
-553 202 print(sorted([k.x for k in d]), list(d.values())[-1])
-f 527 566 191 changed
-569 205 def main() -> None:
-573 206 calls()
-574 207 grows()
-575 208 raises()
-576 209 random_calls()
-577 210 changed()
-f 570 578 205 main
-581 112 LOG = [0, 0]
-588 188 NOW: list[dict[M, int]] = []
-592 213 main()
-f 582 593 1 <module>
-597 112 LOG = [0, 0]
+142 177 elif act == 2:
+143 178 for i in range(30):
+147 179 NOW[0][M(100 + i)] = i
+152 180 elif act == 3:
+154 181 del NOW[0][self]
+158 182 return isinstance(other, M) and self.x == other.x
+f 131 159 172 __eq__
+162 184 def __hash__(self) -> int:
+164 185 return self.x % 10
+168 27 def calls() -> None:
+179 28 a = V(1, 1)
+180 29 b = V(2, 1)
+181 30 c = V(3, 9)
+182 31 d = {a: 1, b: 2, c: 3}
+183 32 print(d)
+185 33 print(d[a], d[b], d[V(2, 1)])
+192 34 d[c] = 4
+193 35 print("set")
+195 36 d[c] += 1
+198 37 print("aug")
+200 38 print(d.get(a), d.get(V(4, 1)), d.get(V(4, 1), 7))
+207 39 print(d.setdefault(b, 3), d.setdefault(V(5, 1), 3))
+211 40 print(d.pop(V(5, 1)), d.pop(V(6, 1), 9), a in d, V(7, 17) in d)
+216 41 del d[a]
+217 42 print("del")
+218 43 e = d.copy()
+220 44 print(e == d, len(e))
+224 45 e.update({a: 3})
+227 46 print(e | {b: 5})
+231 47 print({**e, c: 1}, {k: 0 for k in [a, a, b]})
+f 169 246 27 calls
+249 50 def grows() -> None:
+253 51 d: dict[V, int] = {}
+254 52 for i in range(12):
+257 53 d[V(100 + i, i)] = i
+260 54 print()
+262 55 print(len(d), sum(d.values()))
+f 250 266 50 grows
+269 58 def raises() -> None:
+273 59 d = {V(1, 1): 1, V(13, 2): 2}
+278 60 print(d)
+279 61 bad = V(-1, 0)
+280 62 late = V(3, 2)
+281 63 for i in range(20):
+284 64 try:
+285 65 if i == 0:
+286 66 d[bad] = 1
+287 67 elif i == 1:
+289 68 print(d[bad])
+292 69 elif i == 2:
+294 70 print(d.get(bad), "got")
+297 71 elif i == 3:
+299 72 print(d.get(bad, 4), "got")
+301 73 elif i == 4:
+303 74 print(d.pop(bad), "popped")
+305 75 elif i == 5:
+307 76 print(d.pop(bad, 1), "popped")
+309 77 elif i == 6:
+311 78 print(d.setdefault(bad, 1), "set")
+313 79 elif i == 7:
+315 80 print(bad in d, "in")
+317 81 elif i == 8:
+318 82 del d[bad]
+319 83 elif i == 9:
+321 84 d[bad] += 1
+324 85 elif i == 10:
+325 86 d[late] = 1
+326 87 elif i == 11:
+328 88 print(d[late])
+331 89 elif i == 12:
+333 90 print(d.get(late), "got")
+337 91 elif i == 13:
+339 92 print(d.pop(late, 1), "popped")
+341 93 elif i == 14:
+343 94 print(d.setdefault(late, 1), "set")
+345 95 elif i == 15:
+347 96 print(late in d, "in")
+349 97 elif i == 16:
+350 98 del d[late]
+351 99 elif i == 17:
+353 100 print({late: 1, V(13, 2): 1, bad: 1})
+356 101 elif i == 18:
+358 102 print({k: 1 for k in [late, bad]})
+366 103 elif i == 19:
+368 104 d.update({late: 2})
+371 105 print("done", i)
+l 285 372
+374 107 print(i, type(e).__name__, e, len(d))
+l 373 381
+384 108 print(d)
+f 270 385 58 raises
+388 133 def random_calls() -> None:
+392 134 seed = 12345
+393 135 d: dict[K, int] = {}
+394 136 for step in range(3000):
+397 137 seed = (seed * 1103515245 + 12345) % 2147483648
+398 138 op = seed // 65536 % 16
+399 139 k = K(seed // 1048576 % 40)
+401 140 if op < 6:
+402 141 d[k] = step
+403 142 elif op < 9:
+406 143 if k in d:
+408 144 del d[k]
+410 145 elif op == 9:
+411 146 d.pop(k, 0)
+412 147 elif op == 10:
+413 148 d.setdefault(k, step)
+428 149 elif op == 11 and len(d) > 0:
+434 150 d.popitem()
+435 151 elif op == 12:
+436 152 d = d.copy()
+437 153 elif op == 13:
+438 154 e = {k: 1, K(3): 2, K(10): 3}
+440 155 e.update(d)
+442 156 LOG[0] += len(e)
+446 157 d.update(e)
+447 158 elif op == 14:
+449 159 LOG[0] += 1 if d == d.copy() else 0
+455 160 elif op == 15 and step % 5 == 0:
+456 161 d.clear()
+460 162 if step % 300 == 0:
+461 163 print(step, LOG, d)
+f 389 465 133 random_calls
+468 191 def changed() -> None:
+474 192 for act in range(4):
+477 193 d: dict[M, int] = {}
+478 194 NOW[:] = [d]
+480 195 a = M(1)
+481 196 d[a] = 1
+482 197 d[M(11)] = 2
+483 198 a.act = act
+485 199 print(act, d.get(M(11)), len(d))
+490 200 a.act = act
+491 201 d[M(1)] = 5
+493 202 print(sorted([k.x for k in d]), list(d.values())[-1])
+f 469 504 191 changed
+507 205 def main() -> None:
+511 206 calls()
+512 207 grows()
+513 208 raises()
+514 209 random_calls()
+515 210 changed()
+f 508 516 205 main
+519 112 LOG = [0, 0]
+525 188 NOW: list[dict[M, int]] = []
+528 213 main()
+f 520 529 1 <module>
+533 112 LOG = [0, 0]

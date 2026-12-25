@@ -17,27 +17,32 @@ export module class_features;
 
 import snakehead;
 
-export namespace snk::class_features {
+namespace snk::class_features {
 
-inline constexpr const char* snk_file_ = "class_features.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::class_features
+
+export namespace snk::class_features {
 
 // L8: @dataclass
 // L9: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::list<snakehead::str> tags{};
-    snakehead::Int qty{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    list<str> tags{};
+    Int qty{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty = 1);
+    void init_(str name, list<str> tags, Int qty = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* snk_h_other) const;
@@ -45,84 +50,83 @@ struct Item : snakehead::Object {
     // L14: def __post_init__(self) -> None:
     SNK_SMALL void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: @dataclass
 // L21: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> items{};
-    snakehead::dict<snakehead::str, snakehead::Int> counts{};
-    snakehead::member<Item> owner{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Item*> items{};
+    dict<str, Int> counts{};
+    py::member<Item> owner{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str, snakehead::Int> counts,
-            Item* owner = nullptr);
+    void init_(list<Item*> items, dict<str, Int> counts, Item* owner = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Bag* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::str b{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    str b{};
 
     // L28: def __init__(self, a: int, b: str) -> None:
-    SNK_SMALL void init_(snakehead::Int a, snakehead::str b);
+    SNK_SMALL void init_(Int a, str b);
 
     // L32: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
     // L37: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L41: @dataclass
 // L42: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     // L46: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Point* other);
 
     // L51: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Point* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Point* a, Point* b) { return py::py_eq(a, b); }
 
 // L55: @dataclass(frozen=True)
 // L56: class Money:
 struct Money {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int cents;
+    static const py::Descriptor descriptor;
+    Int cents;
 
     // L59: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() const;
+    SNK_SMALL str str_() const;
 
     // L62: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_() const;
+    SNK_SMALL str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L66: def main() -> None:

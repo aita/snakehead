@@ -14,23 +14,28 @@ export module index_proofs_broken;
 
 import snakehead;
 
-export namespace snk::index_proofs_broken {
+namespace snk::index_proofs_broken {
 
-inline constexpr const char* snk_file_ = "index_proofs_broken.py";
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::index_proofs_broken
+
+export namespace snk::index_proofs_broken {
 
 // L7: class Popper:
 // Its methods the runtime calls shorten the list.
-struct Popper : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::Int n{};
+struct Popper : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+    Int n{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L10: def __init__(self, xs: list[int], n: int) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+    SNK_SMALL void init_(list<Int> xs, Int n);
 
     // L14: def cut(self) -> None:
     SNK_SMALL void cut();
@@ -39,66 +44,64 @@ struct Popper : snakehead::Object {
     SNK_SMALL bool eq_(Popper* other);
 
     // L22: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L26: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L30: def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
     // L34: def __exit__(self, a: object, b: object, c: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     // L38: def prop(self) -> int:
-    SNK_SMALL snakehead::Int prop();
+    SNK_SMALL Int prop();
 
     // L42: def __lt__(self, other: "Popper") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Popper* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Popper* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Popper* a, Popper* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Popper* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Popper* a, Popper* b) { return py::py_eq(a, b); }
 
 // L47: def popping(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct popping final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct popping final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<snakehead::Int> xs;
+    list<Int> xs;
 
-    explicit popping(snakehead::list<snakehead::Int> xs);
+    explicit popping(list<Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L53: def by(k: int, xs: list[int], p: Popper, f: Callable[[int], int]) -> int:
-snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* p,
-        snakehead::fn<snakehead::Int(snakehead::Int)> f);
+Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f);
 
 // L196: def strs(k: int, s: str, n: int) -> str:
-snakehead::str strs(snakehead::Int k, snakehead::str s, snakehead::Int n);
+str strs(Int k, str s, Int n);
 
 // L217: def cut(i: int) -> int:
 struct cut_closure_0 {
-    snakehead::Cell<snakehead::list<snakehead::Int>>* xs;
-    snakehead::Int operator()(snakehead::Int i);
+    py::Cell<list<Int>>* xs;
+    Int operator()(Int i);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L212: def main() -> None:

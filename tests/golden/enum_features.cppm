@@ -23,18 +23,17 @@ import snakehead;
 
 namespace snk::enum_features {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
 
 }  // namespace snk::enum_features
 
 export namespace snk::enum_features {
 
-inline constexpr const char* snk_file_ = "enum_features.py";
-
 // L8: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4, RW = 3 };
-inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Perm"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Perm"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -42,37 +41,37 @@ inline constexpr std::array<Perm, 3> enum_members_(Perm)
     return {Perm::R, Perm::W, Perm::X};
 }
 
-inline snakehead::Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Perm c)
 {
     constexpr std::int64_t values[] = {1, 2, 4, 3};
     constexpr const char* names[] = {"R", "W", "X", "RW"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 4);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 4);
 }
 
-inline snakehead::Optional<snakehead::str> enum_name_or_none_(Perm c)
+inline Optional<str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
 // Perm(value): the value when its bits are members', -1 otherwise (then the caller raises
 //         ValueError)
-inline std::int64_t enum_index_(Perm, snakehead::Int value)
+inline std::int64_t enum_index_(Perm, Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Perm, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Perm, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Perm'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Perm'> invalid value " + py::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
         for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
@@ -96,7 +95,7 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
 }
 
 // Perm[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
+inline std::int64_t enum_name_index_(Perm, const str& name)
 {
     if (name == "R")
         return 1;
@@ -122,15 +121,15 @@ inline bool enum_contains_(Perm whole,
         static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<Perm> enum_value_members_(Perm v)
+inline list<Perm> enum_value_members_(Perm v)
 {
-    snakehead::list<Perm> out;
+    list<Perm> out;
     for (Perm c : enum_members_(Perm{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(Perm v)
+inline Int enum_bit_count_(Perm v)
 {
     std::int64_t n = 0;
     for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
@@ -140,23 +139,23 @@ inline snakehead::Int enum_bit_count_(Perm v)
 }
 
 inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")"
+        return name.empty() ? std::string("Perm(") + py::to_text(enum_value_(c)) + ")"
         : std::string("Perm.") + name; }
 
 inline std::string repr_text(Perm c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Perm") + (name.empty() ? "" : "." + name) + ": " +
-        snakehead::to_text(enum_value_(c)) + ">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Perm c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L15: class Mode(IntFlag):
 enum class Mode : std::int64_t { A = 1, B = 2, C = 8 };
-inline constexpr snakehead::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Mode"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Mode_type_{"Mode", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Mode"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Mode, 3> enum_members_(Mode)
@@ -164,42 +163,42 @@ inline constexpr std::array<Mode, 3> enum_members_(Mode)
     return {Mode::A, Mode::B, Mode::C};
 }
 
-inline snakehead::Int enum_value_(Mode c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(Mode c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Mode c)
 {
     constexpr std::int64_t values[] = {1, 2, 8};
     constexpr const char* names[] = {"A", "B", "C"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline snakehead::Optional<snakehead::str> enum_name_or_none_(Mode c)
+inline Optional<str> enum_name_or_none_(Mode c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
 // Mode(value): any value of no negative bits, -1 for a negative one (then the caller raises
 //         ValueError)
-inline std::int64_t enum_index_(Mode, snakehead::Int value)
+inline std::int64_t enum_index_(Mode, Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Mode, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Mode, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Mode'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Mode'> invalid value " + py::to_text(value);
     return message.c_str();
 }
 
 // Mode[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Mode, const snakehead::str& name)
+inline std::int64_t enum_name_index_(Mode, const str& name)
 {
     if (name == "A")
         return 1;
@@ -218,21 +217,21 @@ inline Mode operator&(Mode a, Mode b) {
 inline Mode operator^(Mode a, Mode b) {
          return static_cast<Mode>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Mode enum_invert_(Mode a) {
-         return static_cast<Mode>(snakehead::flag_invert(static_cast<std::int64_t>(a), 11)); }
+         return static_cast<Mode>(py::flag_invert(static_cast<std::int64_t>(a), 11)); }
 inline bool enum_contains_(Mode whole,
         Mode part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
         static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<Mode> enum_value_members_(Mode v)
+inline list<Mode> enum_value_members_(Mode v)
 {
-    snakehead::list<Mode> out;
+    list<Mode> out;
     for (Mode c : enum_members_(Mode{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(Mode v)
+inline Int enum_bit_count_(Mode v)
 {
     std::int64_t n = 0;
     for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
@@ -241,23 +240,23 @@ inline snakehead::Int enum_bit_count_(Mode v)
     return n;
 }
 
-inline std::string to_text(Mode c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Mode c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntFlag value: its value
 
 inline std::string repr_text(Mode c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Mode") + (name.empty() ? "" : "." + name) + ": " +
-        snakehead::to_text(enum_value_(c)) + ">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Mode c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L21: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 3> enum_members_(Color)
 {
@@ -270,14 +269,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2, 3};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -287,15 +286,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -311,17 +310,16 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L50: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
-inline constexpr snakehead::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Suit"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Suit"), py::Kind::Enum};
 
 inline constexpr std::array<Suit, 2> enum_members_(Suit)
 {
@@ -334,14 +332,14 @@ inline const char* enum_name_(Suit c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::str enum_value_(Suit c)
+inline str enum_value_(Suit c)
 {
     constexpr const char* values[] = {"h", "s"};
     return values[static_cast<int>(c)];
 }
 
 // Suit(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Suit, const snakehead::str& value)
+inline int enum_index_(Suit, const str& value)
 {
     for (Suit c : enum_members_(Suit{}))
         if (enum_value_(c) == value)
@@ -351,15 +349,15 @@ inline int enum_index_(Suit, const snakehead::str& value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Suit, const snakehead::str& value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Suit, const str& value, int)
 {
     static std::string message;
-    message = snakehead::repr(value).text() + " is not a valid Suit";
+    message = py::repr(value).text() + " is not a valid Suit";
     return message.c_str();
 }
 
 // Suit[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Suit, const snakehead::str& name)
+inline int enum_name_index_(Suit, const str& name)
 {
     for (Suit c : enum_members_(Suit{}))
         if (name == enum_name_(c))
@@ -367,16 +365,14 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
     return -1;
 }
 
-snakehead::str Suit_str_(Suit self);
-snakehead::str Suit_repr_(Suit self);
-inline std::string to_text(Suit c) { return ::snk::enum_features::Suit_str_(c).text(); } 
-        // its __str__
+str Suit_str_(Suit self);
+str Suit_repr_(Suit self);
+inline std::string to_text(Suit c) { return enum_features::Suit_str_(c).text(); }  // its __str__
 
-inline std::string repr_text(Suit c) { return ::snk::enum_features::Suit_repr_(c).text(); } 
+inline std::string repr_text(Suit c) { return enum_features::Suit_repr_(c).text(); } 
         // its __repr__
 
-inline std::uint64_t hash_key(Suit c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Suit c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Suit a, Suit b) { return a == b; }
 
 }  // namespace snk::enum_features
@@ -387,7 +383,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -399,7 +395,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -411,42 +407,38 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::enum_features {
 
-Color Color_parse(snakehead::str s);
+Color Color_parse(str s);
 Color Color_first();
-snakehead::Int Color_count();
+Int Color_count();
 bool Color_warm(Color self);
-snakehead::str Color_mix(Color self, Color other);
-snakehead::str Suit_str_(Suit self);
-
-}  // namespace snk::enum_features
-
-export namespace snk::enum_features {
+str Color_mix(Color self, Color other);
+str Suit_str_(Suit self);
 
 // L61: def describe(p: Perm) -> str:
-snakehead::str describe(Perm p);
+str describe(Perm p);
 
 // L70: def main() -> None:
 void main();
 
 // L29: def parse(s: str) -> "Color":
-SNK_SMALL Color Color_parse(snakehead::str s);
+SNK_SMALL Color Color_parse(str s);
 
 // L33: def first(cls) -> "Color":
 Color Color_first();
 
 // L39: def count(cls) -> int:
-SNK_SMALL snakehead::Int Color_count();
+SNK_SMALL Int Color_count();
 
 // L43: def warm(self) -> bool:
 SNK_SMALL bool Color_warm(Color self);
 
 // L46: def mix(self, other: "Color") -> str:
-SNK_SMALL snakehead::str Color_mix(Color self, Color other);
+SNK_SMALL str Color_mix(Color self, Color other);
 
 // L54: def __str__(self) -> str:
-SNK_SMALL snakehead::str Suit_str_(Suit self);
+SNK_SMALL str Suit_str_(Suit self);
 
 // L57: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Suit_repr_(Suit self);
+SNK_SMALL str Suit_repr_(Suit self);
 
 }  // namespace snk::enum_features

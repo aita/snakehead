@@ -19,47 +19,47 @@ import snakehead;
 
 namespace snk::keyerror_tuple_key {
 
+using py::Int, py::KeyError, py::dict, py::str;
+
+constexpr const char* snk_file_ = "keyerror_tuple_key.py";
+
 // L5: def main() -> None:
 void main()
 {
     SNK_DEF("main", 5, void);
 
-    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> d =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::Int>{1, 2}, 1}};
-            SNK_ROOTS(d, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (
-                    snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>,
-                    snakehead::Int>) d3, (snakehead::str) tmp_3, (snakehead::str) tmp_4);
+    dict<std::pair<Int, Int>, Int> d =
+            dict<std::pair<Int, Int>, Int>{{std::pair<Int, Int>{1, 2}, 1}};
+            SNK_ROOTS(d, (str) tmp_1, (str) tmp_2, (dict<std::tuple<Int, str, bool>, Int>) d3,
+                    (str) tmp_3, (str) tmp_4);
     SNK_TRY {
         // L8: print(d[(2, 1)])
-        snakehead::Int item_1{};
-        SNK_REQUIRE(d.item(std::pair<snakehead::Int, snakehead::Int>{2, 1}, item_1), 8);
-        snakehead::print(item_1);  SNK_CHECK_GC(8);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        Int item_1{};
+        SNK_REQUIRE(d.item(std::pair<Int, Int>{2, 1}, item_1), 8);
+        py::print(item_1);  SNK_CHECK_GC(8);
+    } SNK_EXCEPT(KeyError, e) {
         // L10: print(str(e))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
         // L11: print(repr(e))
-        snakehead::str tmp_2 = snakehead::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
-    snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 =
-            snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{
-            {std::tuple<snakehead::Int, snakehead::str, bool>{1, "a", true}, 1}};  SNK_KEEP(d3);
+    dict<std::tuple<Int, str, bool>, Int> d3 =
+            dict<std::tuple<Int, str, bool>, Int>{{std::tuple<Int, str, bool>{1, "a", true}, 1}};
+            SNK_KEEP(d3);
     SNK_TRY {
         // L14: print(d3[(1, "b", False)])
-        snakehead::Int item_2{};
-        SNK_REQUIRE(d3.item(std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false},
-                item_2), 14);
-        snakehead::print(item_2);  SNK_CHECK_GC(14);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        Int item_2{};
+        SNK_REQUIRE(d3.item(std::tuple<Int, str, bool>{1, "b", false}, item_2), 14);
+        py::print(item_2);  SNK_CHECK_GC(14);
+    } SNK_EXCEPT(KeyError, e) {
         // L16: print(str(e))
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
         // L17: print(repr(e))
-        snakehead::str tmp_4 = snakehead::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(17);
+        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

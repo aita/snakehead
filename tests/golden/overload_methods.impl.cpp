@@ -18,72 +18,73 @@ import snakehead;
 
 namespace snk::overload_methods {
 
+using py::none;
+using py::operator*;
+
 // (object.__str__: its __repr__)
-snakehead::str Delta::str_()
+str Delta::str_()
 {
     return repr_();
 }
 
 // L10: def __init__(self, days: int) -> None:
-SNK_SMALL void Delta::init_(snakehead::Int days)
+SNK_SMALL void Delta::init_(Int days)
 {
-    this->days = snakehead::stored<snakehead::Int>(this, days);
+    this->days = py::stored<Int>(this, days);
 }
 
 // L13: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Delta::repr_()
+SNK_SMALL str Delta::repr_()
 {
-    SNK_DEF("__repr__", 13, snakehead::str);
+    SNK_DEF("__repr__", 13, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L14: return f"Delta({self.days})"
-    snakehead::str value_1 = snakehead::format("Delta(", days, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Delta(", this->days, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     return value_1;
 }
 
 // L20: def __truediv__(self, other: "int | Delta") -> "Delta | float":
-SNK_SMALL std::variant<Delta*, double> Delta::operator/(std::variant<Delta*, snakehead::Int> other)
+SNK_SMALL std::variant<Delta*, double> Delta::operator/(std::variant<Delta*, Int> other)
 {
     SNK_DEF("__truediv__", 20, std::variant<Delta*, double>);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     if (other.index() == 0) {
         // L22: return self.days / other.days
         double truediv_1{};
-        SNK_REQUIRE(snakehead::truediv(days, (*std::get_if<0>(&other))->days, truediv_1), 22);
+        SNK_REQUIRE(py::truediv(this->days, (*std::get_if<0>(&other))->days, truediv_1), 22);
                 SNK_GC_WITH(this, other);
         return std::variant<Delta*, double>{std::in_place_index<1>, truediv_1};
     }
     // L23: return Delta(self.days // other)
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(days, *std::get_if<1>(&other), floordiv_1), 23);
+    Int floordiv_1{};
+    SNK_REQUIRE(py::floordiv(this->days, *std::get_if<1>(&other), floordiv_1), 23);
             SNK_GC_WITH(this, floordiv_1);
     return std::variant<Delta*, double>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Delta>(), floordiv_1)};
+            py::init(py::make<Delta>(), floordiv_1)};
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Date::str_()
+str Date::str_()
 {
     return repr_();
 }
 
 // L27: def __init__(self, day: int) -> None:
-SNK_SMALL void Date::init_(snakehead::Int day)
+SNK_SMALL void Date::init_(Int day)
 {
-    this->day = snakehead::stored<snakehead::Int>(this, day);
+    this->day = py::stored<Int>(this, day);
 }
 
 // L30: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Date::repr_()
+SNK_SMALL str Date::repr_()
 {
-    SNK_DEF("__repr__", 30, snakehead::str);
+    SNK_DEF("__repr__", 30, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L31: return f"Date({self.day})"
-    snakehead::str value_1 = snakehead::format("Date(", day, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(31);
+    str value_1 = py::format("Date(", this->day, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(31);
     return value_1;
 }
 
@@ -92,8 +93,8 @@ SNK_SMALL Date* Date::operator+(Delta* other)
 {
     SNK_DEF("__add__", 33, Date*);
 
-    snakehead::Unrooted unrooted_;
-    return snakehead::init(snakehead::make<Date>(), day + other->days);
+    py::Unrooted unrooted_;
+    return py::init(py::make<Date>(), this->day + other->days);
 }
 
 // L40: def __sub__(self, other: "Date | Delta") -> "Delta | Date":
@@ -101,50 +102,49 @@ SNK_SMALL std::variant<Date*, Delta*> Date::operator-(std::variant<Date*, Delta*
 {
     SNK_DEF("__sub__", 40, std::variant<Date*, Delta*>);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     if (other.index() == 1) {
         return std::variant<Date*, Delta*>{std::in_place_index<0>,
-                snakehead::init(snakehead::make<Date>(), day - (*std::get_if<1>(&other))->days)};
+                py::init(py::make<Date>(), this->day - (*std::get_if<1>(&other))->days)};
     }
     return std::variant<Date*, Delta*>{std::in_place_index<1>,
-            snakehead::init(snakehead::make<Delta>(), day - (*std::get_if<0>(&other))->day)};
+            py::init(py::make<Delta>(), this->day - (*std::get_if<0>(&other))->day)};
 }
 
 // L49: def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-SNK_SMALL Date* Date::replace(snakehead::Optional<snakehead::Int> day, snakehead::Int times)
+SNK_SMALL Date* Date::replace(Optional<Int> day, Int times)
 {
     SNK_DEF("replace", 49, Date*);
 
-    return day == snakehead::none ? nullptr
-            : snakehead::init(snakehead::make<Date>(), *day * times);
+    return day == none ? nullptr : py::init(py::make<Date>(), *day * times);
 }
 
 // L54: def __init__(self, day: int, hour: int) -> None:
-SNK_SMALL void Stamp::init_(snakehead::Int day, snakehead::Int hour)
+SNK_SMALL void Stamp::init_(Int day, Int hour)
 {
     SNK_DEF("__init__", 54, void);
 
     Date::init_(day);
-    this->hour = snakehead::stored<snakehead::Int>(this, hour);
+    this->hour = py::stored<Int>(this, hour);
 }
 
 // L58: def back(self) -> int:
-SNK_SMALL snakehead::Int Stamp::back()
+SNK_SMALL Int Stamp::back()
 {
-    SNK_DEF("back", 58, snakehead::Int);  SNK_ROOTS(this, (Date*) replace_1, (Date*) d);
+    SNK_DEF("back", 58, Int);  SNK_ROOTS(this, (Date*) replace_1, (Date*) d);
 
     // L59: d = super().replace(self.day - 1)
-    Date* replace_1 = Date::replace(snakehead::Optional<snakehead::Int>{snakehead::some, day - 1},
-            1);  SNK_KEEP(replace_1); SNK_CHECK_GC(59);
-    Date* d = snakehead::overload_not_none(replace_1, "Date.replace", "Date");
+    Date* replace_1 = Date::replace(Optional<Int>{py::some, this->day - 1}, 1);
+            SNK_KEEP(replace_1); SNK_CHECK_GC(59);
+    Date* d = py::overload_not_none(replace_1, "Date.replace", "Date");
             SNK_KEEP(d, replace_1); SNK_DROP(replace_1); SNK_CHECK_GC(59);
     return d->day;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Vec::repr_() const
+str Vec::repr_() const
 {
-    return snakehead::format("Vec(x=", x, ", y=", y, ")");
+    return py::format("Vec(x=", x, ", y=", y, ")");
 }
 
 // L86: def __mul__(self, k: "float | Vec") -> "Vec | float":
@@ -152,223 +152,191 @@ SNK_SMALL std::variant<Vec, double> Vec::operator*(std::variant<Vec, double> k) 
 {
     if (k.index() == 0) {
         return std::variant<Vec, double>{std::in_place_index<1>,
-                x * (*std::get_if<0>(&k)).x + y * (*std::get_if<0>(&k)).y};
+                this->x * (*std::get_if<0>(&k)).x + this->y * (*std::get_if<0>(&k)).y};
     }
     return std::variant<Vec, double>{std::in_place_index<0>,
-            Vec{x * *std::get_if<1>(&k), y * *std::get_if<1>(&k)}};
+            Vec{this->x * *std::get_if<1>(&k), this->y * *std::get_if<1>(&k)}};
 }
 
 // L92: def at(n: int) -> Date:
-SNK_SMALL Date* at(snakehead::Int n)
+SNK_SMALL Date* at(Int n)
 {
     SNK_DEF("at", 92, Date*);  SNK_ROOTS(n);
 
-    snakehead::print("at", n);  SNK_KEEP(n); SNK_CHECK_GC(93);
-    return snakehead::init(snakehead::make<Date>(), n);
+    py::print("at", n);  SNK_KEEP(n); SNK_CHECK_GC(93);
+    return py::init(py::make<Date>(), n);
 }
 
 // overload_methods.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Delta>) delta_obj, (snakehead::stack<Delta>) delta_obj_1,
-            (snakehead::stack<Delta>) delta_obj_2, (snakehead::stack<Delta>) delta_obj_3,
-            (snakehead::stack<Delta>) delta_obj_4, (std::variant<Date*, Delta*>) _sub_1,
-            (Delta*) tmp_1, (Delta*) snk_h_print_arg0_100_0,
-            (snakehead::Int) snk_h_print_arg1_100_0, (Date*) tmp_2,
-            (snakehead::Int) snk_h_print_arg2_100_0, (std::variant<Date*, Delta*>) _sub_3,
-            (Date*) snk_h_print_arg3_100_0, (Delta*) tmp_3, (Date*) self_1, (Date*) at_2,
-            (Delta*) snk_h_print_arg0_101_0, (Date*) at_3, (std::variant<Date*, Delta*>) _sub_6,
-            (Date*) snk_h_print_arg1_101_0, (Delta*) snk_h_print_arg0_102_0,
+    SNK_ROOTS((py::stack<Delta>) delta_obj, (py::stack<Delta>) delta_obj_1,
+            (py::stack<Delta>) delta_obj_2, (py::stack<Delta>) delta_obj_3,
+            (py::stack<Delta>) delta_obj_4, (std::variant<Date*, Delta*>) _sub_1, (Delta*) tmp_1,
+            (Delta*) print_arg0, (Int) print_arg1, (Date*) tmp_2, (Int) print_arg2,
+            (std::variant<Date*, Delta*>) _sub_3, (Date*) print_arg3, (Delta*) tmp_3,
+            (Date*) self_1, (Date*) at_2, (Delta*) print_arg0_2, (Date*) at_3,
+            (std::variant<Date*, Delta*>) _sub_6, (Date*) print_arg1_2, (Delta*) print_arg0_3,
             (std::variant<Delta*, double>) _truediv_2, (std::variant<Date*, Delta*>) _sub_7,
-            (Date*) tmp_4, (Date*) tmp_5, (snakehead::Int) snk_h_print_arg0_105_0,
-            (Date*) snk_h_print_arg1_105_0, (Date*) snk_h_print_arg2_105_0,
-            (Delta*) snk_h_print_arg0_107_0, (std::variant<Date*, Delta*>) _sub_9,
-            (Date*) snk_h_print_arg1_107_0, (Vec) tmp_6, (snakehead::str) _getitem_1,
-            (snakehead::str) _getitem_2);
+            (Date*) tmp_4, (Date*) tmp_5, (Int) print_arg0_4, (Date*) print_arg1_4,
+            (Date*) print_arg2_2, (Delta*) print_arg0_5, (std::variant<Date*, Delta*>) _sub_9,
+            (Date*) print_arg1_5, (Vec) tmp_6, (str) _getitem_1, (str) _getitem_2);
 
-    snakehead::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
-    snakehead::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
-    snakehead::stack<Delta> delta_obj_2;  SNK_KEEP(delta_obj_2);
-    snakehead::stack<Delta> delta_obj_3;  SNK_KEEP(delta_obj_3);
-    snakehead::stack<Delta> delta_obj_4;  SNK_KEEP(delta_obj_4);
+    py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
+    py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
+    py::stack<Delta> delta_obj_2;  SNK_KEEP(delta_obj_2);
+    py::stack<Delta> delta_obj_3;  SNK_KEEP(delta_obj_3);
+    py::stack<Delta> delta_obj_4;  SNK_KEEP(delta_obj_4);
 
-    ::snk::overload_methods::a = snakehead::stored_global<Date*>(
-            snakehead::init(snakehead::make<Date>(), 10));
-    ::snk::overload_methods::b = snakehead::stored_global<Date*>(
-            snakehead::init(snakehead::make<Date>(), 3));
+    overload_methods::a = py::stored_global<Date*>(py::init(py::make<Date>(), 10));
+    overload_methods::b = py::stored_global<Date*>(py::init(py::make<Date>(), 3));
     // L99: d = a - b
     std::variant<Date*, Delta*> _sub_1 =
-            ::snk::overload_methods::a->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<0>, ::snk::overload_methods::b});
+            overload_methods::a->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<0>, overload_methods::b});
             SNK_KEEP(_sub_1); SNK_CHECK_GC(99);
-    Delta* tmp_1 = snakehead::overload_member<1>(_sub_1, "Date.__sub__", "Delta", "Date|Delta");
+    Delta* tmp_1 = py::overload_member<1>(_sub_1, "Date.__sub__", "Delta", "Date|Delta");
             SNK_KEEP(tmp_1, _sub_1); SNK_DROP(_sub_1); SNK_CHECK_GC(99);
-    ::snk::overload_methods::d = snakehead::stored_global<Delta*>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(99);
+    overload_methods::d = py::stored_global<Delta*>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(99);
     // L100: print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
-    Delta* snk_h_print_arg0_100_0 = ::snk::overload_methods::d;  SNK_KEEP(snk_h_print_arg0_100_0);
-    snakehead::Int snk_h_print_arg1_100_0 = ::snk::overload_methods::d->days;
-            SNK_KEEP(snk_h_print_arg1_100_0);
+    Delta* print_arg0 = overload_methods::d;  SNK_KEEP(print_arg0);
+    Int print_arg1 = overload_methods::d->days;  SNK_KEEP(print_arg1);
     // L100: print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
     std::variant<Date*, Delta*> _sub_2 =
-            ::snk::overload_methods::a->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<1>, ::snk::overload_methods::d});
+            overload_methods::a->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<1>, overload_methods::d});
             SNK_CHECK(100);
-    Date* tmp_2 = snakehead::overload_member<0>(_sub_2, "Date.__sub__", "Date", "Date|Delta");
+    Date* tmp_2 = py::overload_member<0>(_sub_2, "Date.__sub__", "Date", "Date|Delta");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
-    snakehead::Int snk_h_print_arg2_100_0 = tmp_2->day;
-            SNK_KEEP(snk_h_print_arg2_100_0); SNK_DROP(tmp_2);
+    Int print_arg2 = tmp_2->day;  SNK_KEEP(print_arg2); SNK_DROP(tmp_2);
     // L100: print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
     std::variant<Date*, Delta*> _sub_3 =
-            ::snk::overload_methods::a->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<1>,
-            snakehead::init(delta_obj.make(), 4)});  SNK_KEEP(_sub_3); SNK_CHECK_GC(100);
-    Date* snk_h_print_arg3_100_0 = snakehead::overload_member<0>(_sub_3, "Date.__sub__", "Date",
-            "Date|Delta");
-            SNK_KEEP(snk_h_print_arg3_100_0, _sub_3); SNK_DROP(_sub_3); SNK_CHECK_GC(100);
+            overload_methods::a->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<1>, py::init(delta_obj.make(), 4)});
+            SNK_KEEP(_sub_3); SNK_CHECK_GC(100);
+    Date* print_arg3 = py::overload_member<0>(_sub_3, "Date.__sub__", "Date", "Date|Delta");
+            SNK_KEEP(print_arg3, _sub_3); SNK_DROP(_sub_3); SNK_CHECK_GC(100);
     // L100: print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
     std::variant<Date*, Delta*> _sub_4 =
-            ::snk::overload_methods::a->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<0>, ::snk::overload_methods::b});
+            overload_methods::a->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<0>, overload_methods::b});
             SNK_CHECK(100);
-    Delta* tmp_3 = snakehead::overload_member<1>(_sub_4, "Date.__sub__", "Delta", "Date|Delta");
+    Delta* tmp_3 = py::overload_member<1>(_sub_4, "Date.__sub__", "Delta", "Date|Delta");
             SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
-    Date* snk_h_print_arg4_100_0 = ::snk::overload_methods::a->operator+(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(100);
-    snakehead::str snk_h_print_text0_100_0 = snk_h_print_arg0_100_0->str_();
-            SNK_DROP(snk_h_print_arg0_100_0); SNK_CHECK(100);
-    snakehead::str snk_h_print_text3_100_0 = snk_h_print_arg3_100_0->str_();
-            SNK_DROP(snk_h_print_arg3_100_0); SNK_CHECK(100);
-    snakehead::str snk_h_print_text4_100_0 = snk_h_print_arg4_100_0->str_();  SNK_CHECK(100);
-    snakehead::print(snk_h_print_text0_100_0, snk_h_print_arg1_100_0, snk_h_print_arg2_100_0,
-            snk_h_print_text3_100_0, snk_h_print_text4_100_0);
-            SNK_KEEP(snk_h_print_arg1_100_0, snk_h_print_arg2_100_0); SNK_CHECK_GC(100);
+    Date* print_arg4 = overload_methods::a->operator+(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(100);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(100);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(100);
+    str print_text4 = print_arg4->str_();  SNK_CHECK(100);
+    py::print(print_text0, print_arg1, print_arg2, print_text3, print_text4);
+            SNK_KEEP(print_arg1, print_arg2); SNK_CHECK_GC(100);
     // L101: print(at(9) - at(5), at(9) - Delta(5))
     // L101: print(at(9) - at(5), at(9) - Delta(5))
-    Date* at_1 = ::snk::overload_methods::at(9);  SNK_CHECK(101);
+    Date* at_1 = overload_methods::at(9);  SNK_CHECK(101);
     Date* self_1 = at_1;  SNK_KEEP(self_1);
-    Date* at_2 = ::snk::overload_methods::at(5);  SNK_KEEP(at_2); SNK_CHECK(101);
+    Date* at_2 = overload_methods::at(5);  SNK_KEEP(at_2); SNK_CHECK(101);
     std::variant<Date*, Delta*> _sub_5 =
             self_1->operator-(std::variant<Date*, Delta*>{std::in_place_index<0>, at_2});
             SNK_DROP(at_2, self_1); SNK_CHECK(101);
-    Delta* snk_h_print_arg0_101_0 = snakehead::overload_member<1>(_sub_5, "Date.__sub__", "Delta",
-            "Date|Delta");  SNK_KEEP(snk_h_print_arg0_101_0); SNK_CHECK_GC(101);
+    Delta* print_arg0_2 = py::overload_member<1>(_sub_5, "Date.__sub__", "Delta", "Date|Delta");
+            SNK_KEEP(print_arg0_2); SNK_CHECK_GC(101);
     // L101: print(at(9) - at(5), at(9) - Delta(5))
-    Date* at_3 = ::snk::overload_methods::at(9);  SNK_KEEP(at_3); SNK_CHECK(101);
+    Date* at_3 = overload_methods::at(9);  SNK_KEEP(at_3); SNK_CHECK(101);
     std::variant<Date*, Delta*> _sub_6 =
             at_3->operator-(std::variant<Date*, Delta*>{std::in_place_index<1>,
-            snakehead::init(delta_obj_1.make(), 5)});
-            SNK_KEEP(_sub_6); SNK_DROP(at_3); SNK_CHECK_GC(101);
-    Date* snk_h_print_arg1_101_0 = snakehead::overload_member<0>(_sub_6, "Date.__sub__", "Date",
-            "Date|Delta");
-            SNK_KEEP(snk_h_print_arg1_101_0, _sub_6); SNK_DROP(_sub_6); SNK_CHECK_GC(101);
-    snakehead::str snk_h_print_text0_101_0 = snk_h_print_arg0_101_0->str_();
-            SNK_DROP(snk_h_print_arg0_101_0); SNK_CHECK(101);
-    snakehead::str snk_h_print_text1_101_0 = snk_h_print_arg1_101_0->str_();
-            SNK_DROP(snk_h_print_arg1_101_0); SNK_CHECK(101);
-    snakehead::print(snk_h_print_text0_101_0, snk_h_print_text1_101_0);  SNK_CHECK_GC(101);
+            py::init(delta_obj_1.make(), 5)});  SNK_KEEP(_sub_6); SNK_DROP(at_3); SNK_CHECK_GC(101);
+    Date* print_arg1_2 = py::overload_member<0>(_sub_6, "Date.__sub__", "Date", "Date|Delta");
+            SNK_KEEP(print_arg1_2, _sub_6); SNK_DROP(_sub_6); SNK_CHECK_GC(101);
+    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(101);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(101);
+    py::print(print_text0_2, print_text1);  SNK_CHECK_GC(101);
     // L102: print(d / 2, d / Delta(2))
     // L102: print(d / 2, d / Delta(2))
     std::variant<Delta*, double> _truediv_1 =
-            ::snk::overload_methods::d->operator/(
-            std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, 2});  SNK_CHECK(102);
-    Delta* snk_h_print_arg0_102_0 = snakehead::overload_member<0>(_truediv_1, "Delta.__truediv__",
-            "Delta", "Delta|float");  SNK_KEEP(snk_h_print_arg0_102_0); SNK_CHECK_GC(102);
+            overload_methods::d->operator/(std::variant<Delta*, Int>{std::in_place_index<1>, 2});
+            SNK_CHECK(102);
+    Delta* print_arg0_3 = py::overload_member<0>(_truediv_1, "Delta.__truediv__", "Delta",
+            "Delta|float");  SNK_KEEP(print_arg0_3); SNK_CHECK_GC(102);
     // L102: print(d / 2, d / Delta(2))
     std::variant<Delta*, double> _truediv_2 =
-            ::snk::overload_methods::d->operator/(
-            std::variant<Delta*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init(delta_obj_2.make(), 2)});  SNK_KEEP(_truediv_2); SNK_CHECK_GC(102);
-    double snk_h_print_arg1_102_0 = snakehead::overload_member<1>(_truediv_2, "Delta.__truediv__",
-            "float", "Delta|float");  SNK_KEEP(_truediv_2); SNK_DROP(_truediv_2); SNK_CHECK_GC(102);
-    snakehead::str snk_h_print_text0_102_0 = snk_h_print_arg0_102_0->str_();
-            SNK_DROP(snk_h_print_arg0_102_0); SNK_CHECK(102);
-    snakehead::print(snk_h_print_text0_102_0, snk_h_print_arg1_102_0);  SNK_CHECK_GC(102);
+            overload_methods::d->operator/(
+            std::variant<Delta*, Int>{std::in_place_index<0>, py::init(delta_obj_2.make(), 2)});
+            SNK_KEEP(_truediv_2); SNK_CHECK_GC(102);
+    double print_arg1_3 = py::overload_member<1>(_truediv_2, "Delta.__truediv__", "float",
+            "Delta|float");  SNK_KEEP(_truediv_2); SNK_DROP(_truediv_2); SNK_CHECK_GC(102);
+    str print_text0_3 = print_arg0_3->str_();  SNK_DROP(print_arg0_3); SNK_CHECK(102);
+    py::print(print_text0_3, print_arg1_3);  SNK_CHECK_GC(102);
     // L103: a -= Delta(1)
     std::variant<Date*, Delta*> _sub_7 =
-            ::snk::overload_methods::a->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<1>,
-            snakehead::init(delta_obj_3.make(), 1)});  SNK_KEEP(_sub_7); SNK_CHECK_GC(103);
-    Date* tmp_4 = snakehead::overload_member<0>(_sub_7, "Date.__sub__", "Date", "Date|Delta");
+            overload_methods::a->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<1>, py::init(delta_obj_3.make(), 1)});
+            SNK_KEEP(_sub_7); SNK_CHECK_GC(103);
+    Date* tmp_4 = py::overload_member<0>(_sub_7, "Date.__sub__", "Date", "Date|Delta");
             SNK_KEEP(tmp_4, _sub_7); SNK_DROP(_sub_7); SNK_CHECK_GC(103);
-    ::snk::overload_methods::a = snakehead::stored_global<Date*>(tmp_4);
-            SNK_DROP(tmp_4); SNK_CHECK(103);
+    overload_methods::a = py::stored_global<Date*>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(103);
     // L104: print(a)
-    snakehead::str _str_1 = ::snk::overload_methods::a->str_();  SNK_CHECK(104);
-    snakehead::print(_str_1);  SNK_CHECK_GC(104);
+    str _str_1 = overload_methods::a->str_();  SNK_CHECK(104);
+    py::print(_str_1);  SNK_CHECK_GC(104);
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
-    Date* replace_1 = ::snk::overload_methods::a->replace(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 4}, 1);  SNK_CHECK(105);
-    Date* tmp_5 = snakehead::overload_not_none(replace_1, "Date.replace", "Date");
+    Date* replace_1 = overload_methods::a->replace(Optional<Int>{py::some, 4}, 1);  SNK_CHECK(105);
+    Date* tmp_5 = py::overload_not_none(replace_1, "Date.replace", "Date");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(105);
-    snakehead::Int snk_h_print_arg0_105_0 = tmp_5->day;
-            SNK_KEEP(snk_h_print_arg0_105_0); SNK_DROP(tmp_5);
+    Int print_arg0_4 = tmp_5->day;  SNK_KEEP(print_arg0_4); SNK_DROP(tmp_5);
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
-    Date* replace_2 = ::snk::overload_methods::a->replace(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 4}, 3);  SNK_CHECK(105);
-    Date* snk_h_print_arg1_105_0 = snakehead::overload_not_none(replace_2, "Date.replace", "Date");
-            SNK_KEEP(snk_h_print_arg1_105_0); SNK_CHECK_GC(105);
+    Date* replace_2 = overload_methods::a->replace(Optional<Int>{py::some, 4}, 3);  SNK_CHECK(105);
+    Date* print_arg1_4 = py::overload_not_none(replace_2, "Date.replace", "Date");
+            SNK_KEEP(print_arg1_4); SNK_CHECK_GC(105);
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
-    Date* replace_3 = ::snk::overload_methods::a->replace(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 2}, 5);  SNK_CHECK(105);
-    Date* snk_h_print_arg2_105_0 = snakehead::overload_not_none(replace_3, "Date.replace", "Date");
-            SNK_KEEP(snk_h_print_arg2_105_0); SNK_CHECK_GC(105);
-    Date* snk_h_print_arg3_105_0 = ::snk::overload_methods::a->replace(
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(105);
-    snakehead::str snk_h_print_text1_105_0 = snk_h_print_arg1_105_0->str_();
-            SNK_DROP(snk_h_print_arg1_105_0); SNK_CHECK(105);
-    snakehead::str snk_h_print_text2_105_0 = snk_h_print_arg2_105_0->str_();
-            SNK_DROP(snk_h_print_arg2_105_0); SNK_CHECK(105);
-    snakehead::print(snk_h_print_arg0_105_0, snk_h_print_text1_105_0, snk_h_print_text2_105_0,
-            snk_h_print_arg3_105_0);  SNK_KEEP(snk_h_print_arg0_105_0); SNK_CHECK_GC(105);
+    Date* replace_3 = overload_methods::a->replace(Optional<Int>{py::some, 2}, 5);  SNK_CHECK(105);
+    Date* print_arg2_2 = py::overload_not_none(replace_3, "Date.replace", "Date");
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(105);
+    Date* print_arg3_2 = overload_methods::a->replace(Optional<Int>{py::nothing}, 1);
+            SNK_CHECK(105);
+    str print_text1_2 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(105);
+    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(105);
+    py::print(print_arg0_4, print_text1_2, print_text2, print_arg3_2);
+            SNK_KEEP(print_arg0_4); SNK_CHECK_GC(105);
     // L106: s = Stamp(20, 5)
-    Stamp* stamp_1 = snakehead::init(snakehead::make<Stamp>(), 20, 5);  SNK_CHECK(106);
-    ::snk::overload_methods::s = snakehead::stored_global<Stamp*>(stamp_1);  SNK_CHECK(106);
+    Stamp* stamp_1 = py::init(py::make<Stamp>(), 20, 5);  SNK_CHECK(106);
+    overload_methods::s = py::stored_global<Stamp*>(stamp_1);  SNK_CHECK(106);
     // L107: print(s - b, s - Delta(1), s.back())
     // L107: print(s - b, s - Delta(1), s.back())
     std::variant<Date*, Delta*> _sub_8 =
-            ::snk::overload_methods::s->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<0>, ::snk::overload_methods::b});
+            overload_methods::s->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<0>, overload_methods::b});
             SNK_CHECK(107);
-    Delta* snk_h_print_arg0_107_0 = snakehead::overload_member<1>(_sub_8, "Date.__sub__", "Delta",
-            "Date|Delta");  SNK_KEEP(snk_h_print_arg0_107_0); SNK_CHECK_GC(107);
+    Delta* print_arg0_5 = py::overload_member<1>(_sub_8, "Date.__sub__", "Delta", "Date|Delta");
+            SNK_KEEP(print_arg0_5); SNK_CHECK_GC(107);
     // L107: print(s - b, s - Delta(1), s.back())
     std::variant<Date*, Delta*> _sub_9 =
-            ::snk::overload_methods::s->operator-(
-            std::variant<Date*, Delta*>{std::in_place_index<1>,
-            snakehead::init(delta_obj_4.make(), 1)});  SNK_KEEP(_sub_9); SNK_CHECK_GC(107);
-    Date* snk_h_print_arg1_107_0 = snakehead::overload_member<0>(_sub_9, "Date.__sub__", "Date",
-            "Date|Delta");
-            SNK_KEEP(snk_h_print_arg1_107_0, _sub_9); SNK_DROP(_sub_9); SNK_CHECK_GC(107);
-    snakehead::Int snk_h_print_arg2_107_0 = ::snk::overload_methods::s->back();  SNK_CHECK(107);
-    snakehead::str snk_h_print_text0_107_0 = snk_h_print_arg0_107_0->str_();
-            SNK_DROP(snk_h_print_arg0_107_0); SNK_CHECK(107);
-    snakehead::str snk_h_print_text1_107_0 = snk_h_print_arg1_107_0->str_();
-            SNK_DROP(snk_h_print_arg1_107_0); SNK_CHECK(107);
-    snakehead::print(snk_h_print_text0_107_0, snk_h_print_text1_107_0, snk_h_print_arg2_107_0);
-            SNK_CHECK_GC(107);
+            overload_methods::s->operator-(
+            std::variant<Date*, Delta*>{std::in_place_index<1>, py::init(delta_obj_4.make(), 1)});
+            SNK_KEEP(_sub_9); SNK_CHECK_GC(107);
+    Date* print_arg1_5 = py::overload_member<0>(_sub_9, "Date.__sub__", "Date", "Date|Delta");
+            SNK_KEEP(print_arg1_5, _sub_9); SNK_DROP(_sub_9); SNK_CHECK_GC(107);
+    Int print_arg2_3 = overload_methods::s->back();  SNK_CHECK(107);
+    str print_text0_4 = print_arg0_5->str_();  SNK_DROP(print_arg0_5); SNK_CHECK(107);
+    str print_text1_3 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(107);
+    py::print(print_text0_4, print_text1_3, print_arg2_3);  SNK_CHECK_GC(107);
     // L108: print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
-    Vec tmp_6 = snakehead::overload_member<0>(Vec{1.0, 2.0} *
+    Vec tmp_6 = py::overload_member<0>(Vec{1.0, 2.0} *
             std::variant<Vec, double>{std::in_place_index<1>, 2.0}, "Vec.__mul__", "Vec",
             "Vec|float");  SNK_KEEP(tmp_6); SNK_CHECK_GC(108);
-    double tmp_7 = snakehead::overload_member<1>(Vec{1.0, 2.0} *
+    double tmp_7 = py::overload_member<1>(Vec{1.0, 2.0} *
             std::variant<Vec, double>{std::in_place_index<0>, Vec{3.0, 4.0}}, "Vec.__mul__",
             "float", "Vec|float");  SNK_CHECK_GC(108);
-    snakehead::print(tmp_6, tmp_7);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(108);
-    ::snk::overload_methods::shelf =
-            snakehead::stored_global<Shelf<snakehead::str>*>(
-            snakehead::init(snakehead::make<Shelf<snakehead::str>>(),
-            snakehead::list<snakehead::str>{"p", "q", "r"}));
+    py::print(tmp_6, tmp_7);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(108);
+    overload_methods::shelf = py::stored_global<Shelf<str>*>(
+            py::init(py::make<Shelf<str>>(), list<str>{"p", "q", "r"}));
     // L110: print(shelf[2], shelf["a"].upper())
-    snakehead::str _getitem_1 = ::snk::overload_methods::shelf->snk_u_ZuZugetitem_Zu(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
+    str _getitem_1 = overload_methods::shelf->snk_u_ZuZugetitem_Zu(
+            std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(_getitem_1); SNK_CHECK(110);
-    snakehead::str _getitem_2 = ::snk::overload_methods::shelf->snk_u_ZuZugetitem_Zu(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
+    str _getitem_2 = overload_methods::shelf->snk_u_ZuZugetitem_Zu(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(_getitem_2); SNK_CHECK(110);
-    snakehead::print(_getitem_1, _getitem_2.upper());
+    py::print(_getitem_1, _getitem_2.upper());
             SNK_KEEP(_getitem_1); SNK_DROP(_getitem_1, _getitem_2); SNK_CHECK_GC(110);
 }
 
@@ -376,19 +344,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -401,44 +369,44 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::overload_methods::snk_h_init();  SNK_CHECK(97);
+    overload_methods::snk_h_init();  SNK_CHECK(97);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Delta::trace_fields(snakehead::Tracer& t) const
+void Delta::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->days);
+    py::trace(t, this->days);
 }
 
 SNK_CLASS_TABLES(Delta, "Delta", "__main__");
 
-void Date::trace_fields(snakehead::Tracer& t) const
+void Date::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->day);
+    py::trace(t, this->day);
 }
 
 SNK_CLASS_TABLES(Date, "Date", "__main__");
 
-void Stamp::trace_fields(snakehead::Tracer& t) const
+void Stamp::trace_fields(py::Tracer& t) const
 {
     Date::trace_fields(t);
-    snakehead::trace(t, this->hour);
+    py::trace(t, this->hour);
 }
 
-const snakehead::GcType Stamp::gc_type{sizeof(Stamp), &snakehead::trace_object<Stamp>,
-        Date::gc_type.finalize, false, 0, &Stamp::descriptor};
-const snakehead::Descriptor Stamp::descriptor{"Stamp", &Date::descriptor, &Stamp::gc_type,
-        "__main__", snakehead::type_id("__main__", "Stamp"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Stamp>, 1, snakehead::ancestors<Date>};
+const py::GcType Stamp::gc_type{sizeof(Stamp), &py::trace_object<Stamp>, Date::gc_type.finalize,
+        false, 0, &Stamp::descriptor};
+const py::Descriptor Stamp::descriptor{"Stamp", &Date::descriptor, &Stamp::gc_type, "__main__",
+        py::type_id("__main__", "Stamp"), py::Kind::Class, 0, py::object_offset_of<Stamp>, 1,
+        py::ancestors<Date>};
 
-void Vec::trace_fields(snakehead::Tracer& t) const
+void Vec::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
 
 }  // namespace snk::overload_methods

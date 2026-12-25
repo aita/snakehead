@@ -9,3 +9,9 @@
 export module compression;
 
 import snakehead;
+
+namespace snk::compression {
+
+namespace py = snakehead;
+
+}  // namespace snk::compression

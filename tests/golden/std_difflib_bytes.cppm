@@ -13,21 +13,26 @@ export module std_difflib_bytes;
 
 import snakehead;
 
+namespace snk::std_difflib_bytes {
+
+namespace py = snakehead;
+using py::Any, py::bytes;
+
+}  // namespace snk::std_difflib_bytes
+
 export namespace snk::std_difflib_bytes {
 
-inline constexpr const char* snk_file_ = "std_difflib_bytes.py";
-
-inline snakehead::Any A{};
-inline snakehead::Any B{};
-inline snakehead::bytes line{};
+inline Any A{};
+inline Any B{};
+inline bytes line{};
 inline bool snk_h_set_line{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, A);
-    snakehead::trace(snk_h_tracer, B);
-    snakehead::trace(snk_h_tracer, line);
+    py::trace(tracer, A);
+    py::trace(tracer, B);
+    py::trace(tracer, line);
 }
 
 // std_difflib_bytes.py's top, which the initialisation runs.

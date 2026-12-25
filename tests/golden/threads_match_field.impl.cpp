@@ -20,59 +20,60 @@ import threading;
 
 namespace snk::threads_match_field {
 
+using py::Optional, py::fn;
+
+constexpr const char* snk_file_ = "threads_match_field.py";
+
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(snakehead::Int n)
+SNK_SMALL void A::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L14: def __init__(self, s: str) -> None:
-SNK_SMALL void B::init_(snakehead::str s)
+SNK_SMALL void B::init_(str s)
 {
-    snakehead::store(this, this->s, snakehead::stored<snakehead::str>(this, s));
+    py::store(this, this->s, py::stored<str>(this, s));
 }
 
 // L19: def __init__(self, e: A | B) -> None:
 SNK_SMALL void X::init_(std::variant<A*, B*> e)
 {
-    snakehead::store(this, this->e, snakehead::stored<std::variant<A*, B*>>(this, e));
+    py::store(this, this->e, py::stored<std::variant<A*, B*>>(this, e));
 }
 
 // L24: def __init__(self, x: X) -> None:
 SNK_SMALL void Y::init_(X* x)
 {
-    snakehead::store(this, this->x, x);
+    py::store(this, this->x, x);
 }
 
 // L27: def go(self) -> str:
-SNK_SMALL snakehead::str Y::go()
+SNK_SMALL str Y::go()
 {
-    SNK_DEF("go", 27, snakehead::str);
+    SNK_DEF("go", 27, str);
 
-    std::variant<A*, B*> snk_h_subject_28_8 = snakehead::load(snakehead::load(x)->e);
-            SNK_ROOTS(this, snk_h_subject_28_8, (std::variant<A*, B*>) value_1,
-                    (snakehead::str) value_2, (std::variant<A*, B*>) value_3);
-    if (snk_h_subject_28_8.index() == 0) {
+    std::variant<A*, B*> subject = py::load(py::load(this->x)->e);
+            SNK_ROOTS(this, subject, (std::variant<A*, B*>) value_1, (str) value_2,
+                    (std::variant<A*, B*>) value_3);
+    if (subject.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))
-        std::variant<A*, B*> value_1 = snakehead::load(snakehead::load(x)->e);  SNK_KEEP(value_1);
-        SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
-        snakehead::str value_2 = snakehead::format("from ",
-                snakehead::load((*std::get_if<0>(&value_1))->n));
+        std::variant<A*, B*> value_1 = py::load(py::load(this->x)->e);  SNK_KEEP(value_1);
+        SNK_REQUIRE(py::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
+        str value_2 = py::format("from ", py::load((*std::get_if<0>(&value_1))->n));
                 SNK_KEEP(value_2, value_1); SNK_DROP(value_1); SNK_CHECK_GC(30);
-        snakehead::store(snakehead::load(x)->e,
-                snakehead::stored<std::variant<A*, B*>>(snakehead::load(x),
-                std::variant<A*, B*>{std::in_place_index<1>,
-                snakehead::init(snakehead::make<B>(), value_2)}));
+        py::store(py::load(this->x)->e,
+                py::stored<std::variant<A*, B*>>(py::load(this->x),
+                std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), value_2)}));
         return "A";
     } else {
         // L33: self.x.e = A(len(self.x.e.s))
-        std::variant<A*, B*> value_3 = snakehead::load(snakehead::load(x)->e);  SNK_KEEP(value_3);
-        SNK_REQUIRE(snakehead::holds_member<1>(value_3, "field 'e' of 'X'", "B", "A|B"), 33);
-        snakehead::store(snakehead::load(x)->e,
-                snakehead::stored<std::variant<A*, B*>>(snakehead::load(x),
+        std::variant<A*, B*> value_3 = py::load(py::load(this->x)->e);  SNK_KEEP(value_3);
+        SNK_REQUIRE(py::holds_member<1>(value_3, "field 'e' of 'X'", "B", "A|B"), 33);
+        py::store(py::load(this->x)->e,
+                py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<0>,
-                snakehead::init(snakehead::make<A>(),
-                snakehead::len(snakehead::load((*std::get_if<1>(&value_3))->s)))}));
+                py::init(py::make<A>(), py::len(py::load((*std::get_if<1>(&value_3))->s)))}));
                 SNK_KEEP(value_3); SNK_DROP(value_3); SNK_GC();
         return "B";
     }
@@ -85,14 +86,14 @@ void run()
 
     // L41: print(SHARED[0].go(), SHARED[0].go())
     Y* item_1 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_match_field::SHARED).item(0, item_1), 41);
-            SNK_ROOTS(item_1, (snakehead::str) go_1, (Y*) item_2);
-    snakehead::str go_1 = item_1->go();  SNK_KEEP(go_1); SNK_DROP(item_1); SNK_CHECK_GC(41);
+    SNK_REQUIRE(py::load_global(threads_match_field::SHARED).item(0, item_1), 41);
+            SNK_ROOTS(item_1, (str) go_1, (Y*) item_2);
+    str go_1 = item_1->go();  SNK_KEEP(go_1); SNK_DROP(item_1); SNK_CHECK_GC(41);
     Y* item_2 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_match_field::SHARED).item(0, item_2), 41);
+    SNK_REQUIRE(py::load_global(threads_match_field::SHARED).item(0, item_2), 41);
             SNK_KEEP(item_2);
-    snakehead::str go_2 = item_2->go();  SNK_DROP(item_2); SNK_CHECK(41);
-    snakehead::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(41);
+    str go_2 = item_2->go();  SNK_DROP(item_2); SNK_CHECK(41);
+    py::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(41);
 }
 
 // L44: def main() -> None:
@@ -100,42 +101,36 @@ void main()
 {
     SNK_DEF("main", 44, void);
 
-    Y* y = snakehead::init(snakehead::make<Y>(),
-            snakehead::init(snakehead::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<A>(), 5)}));
-            SNK_ROOTS(y, (snakehead::str) go_1, (snakehead::fn<void()>) _call0_1,
-                    (::snk::threading::Thread*) t, (std::variant<A*, B*>) e, (snakehead::str) go_3,
-                    (snakehead::str) value_1, (snakehead::str) tmp_1);
+    Y* y =
+            py::init(py::make<Y>(), py::init(py::make<X>(),
+            std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 5)}));
+            SNK_ROOTS(y, (str) go_1, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
+                    (std::variant<A*, B*>) e, (str) go_3, (str) value_1, (str) tmp_1);
     // L46: print(y.go(), y.go())
-    snakehead::str go_1 = y->go();  SNK_KEEP(go_1); SNK_CHECK_GC(46);
-    snakehead::str go_2 = y->go();  SNK_CHECK(46);
-    snakehead::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(46);
-    snakehead::load_global(::snk::threads_match_field::SHARED).append(y);
+    str go_1 = y->go();  SNK_KEEP(go_1); SNK_CHECK_GC(46);
+    str go_2 = y->go();  SNK_CHECK(46);
+    py::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(46);
+    py::load_global(threads_match_field::SHARED).append(y);
     // L48: t = Thread(target=run)
-    snakehead::fn<void()> _call0_1 =
-            ::snk::threading::_call0<bool>(::snk::threads_match_field::run, false);
+    fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_match_field::run, false);
             SNK_KEEP(_call0_1);
-    ::snk::threading::Thread* t = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Thread>(), _call0_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "run");
-            SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(48);
+    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+            Optional<str>{py::nothing}, "run");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(48);
     t->start();  SNK_CHECK(49);
-    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(50);
-    std::variant<A*, B*> e = snakehead::load(snakehead::load(y->x)->e);  SNK_KEEP(e);
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(50);
+    std::variant<A*, B*> e = py::load(py::load(y->x)->e);  SNK_KEEP(e);
     // L52: print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-    snakehead::str go_3 = y->go();  SNK_KEEP(go_3); SNK_DROP(y); SNK_CHECK(52);
-    snakehead::str value_1;  SNK_KEEP(value_1);
+    str go_3 = y->go();  SNK_KEEP(go_3); SNK_DROP(y); SNK_CHECK(52);
+    str value_1;  SNK_KEEP(value_1);
     if (e.index() == 0) {
-        snakehead::str tmp_1 = snakehead::to_str(snakehead::load((*std::get_if<0>(&e))->n));
+        str tmp_1 = py::to_str(py::load((*std::get_if<0>(&e))->n));
                 SNK_KEEP(tmp_1, e); SNK_CHECK_GC(52);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
-        value_1 = snakehead::load((*std::get_if<1>(&e))->s);  SNK_KEEP(value_1, e); SNK_GC();
+        value_1 = py::load((*std::get_if<1>(&e))->s);  SNK_KEEP(value_1, e); SNK_GC();
     }
             SNK_DROP(e);
-    snakehead::print(go_3, value_1);
-            SNK_KEEP(go_3, value_1); SNK_DROP(go_3, value_1); SNK_CHECK_GC(52);
+    py::print(go_3, value_1);  SNK_KEEP(go_3, value_1); SNK_DROP(go_3, value_1); SNK_CHECK_GC(52);
 }
 
 // threads_match_field.py's top, which the initialisation runs.
@@ -145,27 +140,27 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_match_field::SHARED,
-            snakehead::stored_global<snakehead::list<Y*>>(snakehead::list<Y*>()));  SNK_GC();
+    py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>()));
+            SNK_GC();
 
-    ::snk::threads_match_field::main();  SNK_CHECK(55);
+    threads_match_field::main();  SNK_CHECK(55);
 }
 
 // The module's initialisation (threads_match_field.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """A case of `match self.x.e` that stores into the field it matches, the object read from
@@ -175,35 +170,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_match_field::snk_h_init();  SNK_CHECK(2);
+    threads_match_field::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void X::trace_fields(snakehead::Tracer& t) const
+void X::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->e);
+    py::trace(t, this->e);
 }
 
 SNK_CLASS_TABLES(X, "X", "__main__");
 
-void Y::trace_fields(snakehead::Tracer& t) const
+void Y::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(Y, "Y", "__main__");

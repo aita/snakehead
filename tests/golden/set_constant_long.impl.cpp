@@ -18,12 +18,14 @@ import snakehead;
 
 namespace snk::set_constant_long {
 
+constexpr const char* snk_file_ = "set_constant_long.py";
+
 // set_constant_long.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::set_constant_long::s29 = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+    set_constant_long::s29 = py::stored_global<set<Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             37,
@@ -55,10 +57,10 @@ void snk_h_top()
             999,
             36,
         };
-        return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::constant_of_rows<set<Int>>(snk_rows_);
     }());
-    snakehead::print(::snk::set_constant_long::s29);  SNK_CHECK_GC(35);
-    ::snk::set_constant_long::s30 = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+    py::print(set_constant_long::s29);  SNK_CHECK_GC(35);
+    set_constant_long::s30 = py::stored_global<set<Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             37,
@@ -91,10 +93,10 @@ void snk_h_top()
             36,
             73,
         };
-        return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::constant_of_rows<set<Int>>(snk_rows_);
     }());
-    snakehead::print(::snk::set_constant_long::s30);  SNK_CHECK_GC(68);
-    ::snk::set_constant_long::s31 = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+    py::print(set_constant_long::s30);  SNK_CHECK_GC(68);
+    set_constant_long::s31 = py::stored_global<set<Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             37,
@@ -128,10 +130,10 @@ void snk_h_top()
             73,
             110,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }());
-    snakehead::print(::snk::set_constant_long::s31);  SNK_CHECK_GC(102);
-    ::snk::set_constant_long::s32 = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+    py::print(set_constant_long::s31);  SNK_CHECK_GC(102);
+    set_constant_long::s32 = py::stored_global<set<Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             37,
@@ -166,10 +168,10 @@ void snk_h_top()
             110,
             147,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }());
-    snakehead::print(::snk::set_constant_long::s32);  SNK_CHECK_GC(137);
-    ::snk::set_constant_long::s100 = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+    py::print(set_constant_long::s32);  SNK_CHECK_GC(137);
+    set_constant_long::s100 = py::stored_global<set<Int>>([] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             37,
@@ -272,28 +274,28 @@ void snk_h_top()
             626,
             663,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }());
-    snakehead::print(::snk::set_constant_long::s100);  SNK_CHECK_GC(240);
+    py::print(set_constant_long::s100);  SNK_CHECK_GC(240);
 }
 
 // The module's initialisation (set_constant_long.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -315,7 +317,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::set_constant_long::snk_h_init();  SNK_CHECK(4);
+    set_constant_long::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::set_constant_long

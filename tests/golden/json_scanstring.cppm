@@ -14,12 +14,17 @@ export module json_scanstring;
 
 import snakehead;
 
+namespace snk::json_scanstring {
+
+namespace py = snakehead;
+using py::Any, py::str;
+
+}  // namespace snk::json_scanstring
+
 export namespace snk::json_scanstring {
 
-inline constexpr const char* snk_file_ = "json_scanstring.py";
-
 // L8: def at(s, n):
-void at(snakehead::str s, snakehead::Any n);
+void at(str s, Any n);
 
 // L16: def main():
 void main();

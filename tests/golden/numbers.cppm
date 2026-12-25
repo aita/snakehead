@@ -15,14 +15,19 @@ export module numbers;
 
 import snakehead;
 
-export namespace snk::numbers {
+namespace snk::numbers {
 
-inline constexpr const char* snk_file_ = "numbers.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::numbers
+
+export namespace snk::numbers {
 
 constexpr double HALF = 0.5;
 
 // L9: def ratio(a: int, b: int) -> float:
-SNK_SMALL double ratio(snakehead::Int a, snakehead::Int b);
+SNK_SMALL double ratio(Int a, Int b);
 
 // L13: def main() -> None:
 void main();

@@ -13,12 +13,17 @@ export module fast;
 
 import snakehead;
 
+namespace snk::fast {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::fast
+
 export namespace snk::fast {
 
-inline constexpr const char* snk_file_ = "fast.py";
-
 // L6: def twice(n: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int n);
+SNK_SMALL Int twice(Int n);
 
 // fast.py's top, which the initialisation runs.
 void snk_h_top();

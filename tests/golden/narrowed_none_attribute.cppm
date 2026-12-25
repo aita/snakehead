@@ -16,35 +16,40 @@ export module narrowed_none_attribute;
 
 import snakehead;
 
+namespace snk::narrowed_none_attribute {
+
+namespace py = snakehead;
+using py::Object;
+
+}  // namespace snk::narrowed_none_attribute
+
 export namespace snk::narrowed_none_attribute {
 
-inline constexpr const char* snk_file_ = "narrowed_none_attribute.py";
-
 // L6: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double r{};
 
     // L11: def __init__(self, r: float) -> None:
     SNK_SMALL void init_(double r);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Shape> item{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Shape> item{};
 
     // L16: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -52,7 +57,7 @@ struct Holder : snakehead::Object {
     // L19: def clear(self) -> None:
     SNK_SMALL void clear();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def main() -> None:

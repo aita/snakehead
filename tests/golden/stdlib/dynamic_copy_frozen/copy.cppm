@@ -75,41 +75,42 @@ import snakehead;
 
 namespace snk::copy {
 
-snakehead::Any _reduced(snakehead::Any x, snakehead::Any how);
-snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo);
-snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo);
-snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo);
-snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo);
-snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
-void _keep_alive(snakehead::Any x, snakehead::Any memo);
-snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::Any func,
-        snakehead::Any args, snakehead::Any state_, snakehead::Any listiter,
-        snakehead::Any dictiter);
+namespace py = snakehead;
+using py::Any, py::Exception, py::Object, py::dict, py::str;
+
+Any _reduced(Any x, Any how);
+Any _deepcopy(Any x, Any memo);
+Any _deepcopy_list(Any x, Any memo);
+Any _deepcopy_tuple(Any x, Any memo);
+Any _deepcopy_dict(Any x, Any memo);
+Any _deepcopy_object(Any x, Any memo);
+void _keep_alive(Any x, Any memo);
+Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, Any dictiter);
 
 }  // namespace snk::copy
 
 export namespace snk::copy {
 
 // L66: class Error(Exception):
-struct Error : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Error : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Any error{};
-inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline Any error{};
+inline Any snk_u_ZuZuall_Zu{};
 
 // L73: def copy(x: Any) -> Any:
-snakehead::Any copy(snakehead::Any x);
+Any copy(Any x);
 
 }  // namespace snk::copy
 
 namespace snk::copy {
 
 // L99: def _reduced(x, how):
-snakehead::Any _reduced(snakehead::Any x, snakehead::Any how);
+Any _reduced(Any x, Any how);
 
 }  // namespace snk::copy
 
@@ -119,26 +120,26 @@ export namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-SNK_SMALL snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo = snakehead::Any());
+SNK_SMALL Any deepcopy(Any x, Any memo = Any());
 
 }  // namespace snk::copy
 
 namespace snk::copy {
 
 // L121: def _deepcopy(x, memo):
-snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo);
+Any _deepcopy(Any x, Any memo);
 
 // L165: def _deepcopy_list(x, memo):
-snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo);
+Any _deepcopy_list(Any x, Any memo);
 
 // L174: def _deepcopy_tuple(x, memo):
-snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo);
+Any _deepcopy_tuple(Any x, Any memo);
 
 // L186: def _deepcopy_dict(x, memo):
-snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo);
+Any _deepcopy_dict(Any x, Any memo);
 
 // L194: def _deepcopy_object(x, memo):
-snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
+Any _deepcopy_object(Any x, Any memo);
 
 // L216: def _keep_alive(x, memo):
 // Keeps a reference to the object x in the memo.
@@ -149,25 +150,24 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
 // We store a reference at the id of the memo, which should
 // normally not be used unless someone tries to deepcopy
 // the memo itself...
-void _keep_alive(snakehead::Any x, snakehead::Any memo);
+void _keep_alive(Any x, Any memo);
 
 // L233: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
-snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::Any func,
-        snakehead::Any args, snakehead::Any state_ = snakehead::Any(),
-        snakehead::Any listiter = snakehead::Any(), snakehead::Any dictiter = snakehead::Any());
+Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any listiter = Any(),
+        Any dictiter = Any());
 
 }  // namespace snk::copy
 
 export namespace snk::copy {
 
 // L279: def replace(obj: Any, /, **changes: Any) -> Any:
-snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snakehead::Any> changes);
+Any replace(Any obj, dict<str, Any> changes);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, error);
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, error);
+    py::trace(tracer, snk_u_ZuZuall_Zu);
 }
 
 // ../../stdlib/copy.py's top, which the initialisation runs.
@@ -178,11 +178,11 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Error for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Error>())); },
-        "Error", 0, nullptr, 0, &snakehead::dyn::clone_object<Error>};
-inline const bool snk_dyn_Error_registered_ = snakehead::dyn::register_class(&snk_dyn_Error_);
+inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
+        &py::dyn::clone_object<Error>};
+inline const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
 
 }  // namespace snk::copy

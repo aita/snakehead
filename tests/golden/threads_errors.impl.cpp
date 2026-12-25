@@ -20,18 +20,21 @@ import threading;
 
 namespace snk::threads_errors {
 
+using py::BaseException, py::IndexError, py::Optional, py::RecursionError, py::RuntimeError,
+        py::ValueError, py::ZeroDivisionError, py::fn;
+
+constexpr const char* snk_file_ = "threads_errors.py";
+
 // L49: def __init__(self, n: int) -> None:
-SNK_SMALL void Worker::init_(snakehead::Int n)
+SNK_SMALL void Worker::init_(Int n)
 {
-    SNK_DEF("__init__", 49, void);  SNK_ROOTS(this, n, (snakehead::str) value_1);
+    SNK_DEF("__init__", 49, void);  SNK_ROOTS(this, n, (str) value_1);
 
     // L50: super().__init__(name=f"worker {n}")
-    snakehead::str value_1 = snakehead::format("worker ", n);
-            SNK_KEEP(value_1, n); SNK_CHECK_GC(50);
-    ::snk::threading::Thread::init_(nullptr,
-            snakehead::Optional<snakehead::str>{snakehead::some, value_1}, "");  SNK_CHECK(50);
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(this, result, 0);
+    str value_1 = py::format("worker ", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(50);
+    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::some, value_1}, "");  SNK_CHECK(50);
+    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this, this->result, 0);
 }
 
 // L54: def run(self) -> None:
@@ -41,110 +44,103 @@ void Worker::run()
 
     // L55: for i in range(self.n):
     //          self.result += i
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::load(this->n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(55);
-            snakehead::store(this, result,
-                    snakehead::stored<snakehead::Int>(this, snakehead::load(result) + i_big_1));
+            py::store(this, this->result, py::stored<Int>(this, py::load(this->result) + i_big_1));
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(55);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                snakehead::kept_t<decltype(result)> snk_kept_1 = snakehead::load(result) + i;
-                snakehead::store(this, result, snakehead::stored<snakehead::Int>(this, snk_kept_1));
-                        snakehead::shadow::safe_point_kept(snk_kept_1, result);
+                py::kept_t<decltype(result)> snk_kept_1 = py::load(this->result) + i;
+                py::store(this, this->result, py::stored<Int>(this, snk_kept_1));
+                        py::shadow::safe_point_kept(snk_kept_1, this->result);
             }
         }
     }
 }
 
 // L11: def divide(out: list[str], n: int) -> None:
-void divide(snakehead::list<snakehead::str> out_, snakehead::Int n)
+void divide(list<str> out_, Int n)
 {
     SNK_DEF("divide", 11, void);
 
-    snakehead::Int total = 0;
-            SNK_ROOTS(out_, n, total, (snakehead::Int) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::str) value_1);
+    Int total = 0;  SNK_ROOTS(out_, n, total, (Int) tmp_1, (str) tmp_2, (str) value_1);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
         SNK_TRY {
             // L15: total += n // (i % 2)
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::floordiv(n, snakehead::small(snakehead::mod64(i, 2)),
-                    floordiv_1), 15);
+            Int floordiv_1{};
+            SNK_REQUIRE(py::floordiv(n, py::small(py::mod64(i, 2)), floordiv_1), 15);
             total += floordiv_1;  SNK_KEEP(total);
-        } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+        } SNK_EXCEPT(ZeroDivisionError) {
             total += 1;  SNK_KEEP(total);
-        } SNK_END_GUARD  snakehead::expect_none_left();
+        } SNK_END_GUARD  py::expect_none_left();
     }
             SNK_DROP(n);
     SNK_TRY {
         SNK_REQUIRE(out_.put(1000, "x"), 19);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+    } SNK_EXCEPT(IndexError, e) {
         // L21: out.append(f"{total} {e}")
-        snakehead::Int tmp_1 = snakehead::int_text(total);
-                SNK_KEEP(tmp_1, total); SNK_CHECK_GC(21);
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-        snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2);
+        Int tmp_1 = py::int_text(total);  SNK_KEEP(tmp_1, total); SNK_CHECK_GC(21);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+        str value_1 = py::format(tmp_1, " ", tmp_2);
                 SNK_KEEP(value_1, tmp_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(21);
         out_.append(value_1);
     } SNK_END_TRY
 }
 
 // L24: def deep(n: int) -> int:
-snakehead::Int deep(snakehead::Int n)
+Int deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 24, snakehead::Int);
+    SNK_DEF_RECURSIVE("deep", 24, Int);
 
     // L25: return 0 if n == 0 else 1 + deep(n - 1)
-    snakehead::Int value_1;  SNK_ROOTS(n, value_1, (snakehead::Int) deep_1);
+    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
     if (n == 0) {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
-        snakehead::Int deep_1 = ::snk::threads_errors::deep(n - 1);
-                SNK_KEEP(deep_1); SNK_CHECK_GC(25);
+        Int deep_1 = threads_errors::deep(n - 1);  SNK_KEEP(deep_1); SNK_CHECK_GC(25);
         value_1 = 1 + deep_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L28: def endless(n: int) -> int:
-snakehead::Int endless(snakehead::Int n)
+Int endless(Int n)
 {
-    SNK_DEF_RECURSIVE("endless", 28, snakehead::Int);  SNK_ROOTS(n, (snakehead::Int) endless_1);
+    SNK_DEF_RECURSIVE("endless", 28, Int);  SNK_ROOTS(n, (Int) endless_1);
 
     // L29: return endless(n + 1) + 1
-    snakehead::Int endless_1 = ::snk::threads_errors::endless(n + 1);
+    Int endless_1 = threads_errors::endless(n + 1);
             SNK_KEEP(endless_1); SNK_DROP(n); SNK_CHECK_GC(29);
     return endless_1 + 1;
 }
 
 // L32: def recurse(out: list[str], gate: Event) -> None:
-void recurse(snakehead::list<snakehead::str> out_, ::snk::threading::Event* gate)
+void recurse(list<str> out_, ::snk::threading::Event* gate)
 {
-    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_, gate, (snakehead::str) tmp_1);
+    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_, gate, (str) tmp_1);
 
-    gate->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(gate); SNK_CHECK_GC(33);
+    gate->wait(Optional<double>{py::nothing});  SNK_DROP(gate); SNK_CHECK_GC(33);
     // L34: out.append(str(deep(800)))
-    snakehead::Int deep_1 = ::snk::threads_errors::deep(800);  SNK_CHECK(34);
-    snakehead::str tmp_1 = snakehead::to_str(deep_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+    Int deep_1 = threads_errors::deep(800);  SNK_CHECK(34);
+    str tmp_1 = py::to_str(deep_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     out_.append(tmp_1);  SNK_DROP(tmp_1);
     SNK_TRY {
-        ::snk::threads_errors::endless(0);  SNK_CHECK(36);
-    } SNK_EXCEPT(snakehead::RecursionError) {
+        threads_errors::endless(0);  SNK_CHECK(36);
+    } SNK_EXCEPT(RecursionError) {
         out_.append("recursion");
     } SNK_END_TRY
 }
@@ -156,7 +152,7 @@ void leave(::snk::threading::Event* done)
 
     SNK_TRY {
         // L43: sys.exit(3)
-        SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(3))), 43);
+        SNK_RAISE(py::system_exit(py::box(Int(3))), 43);
     } SNK_FINALLY {
         done->set();  SNK_CHECK_GC(45);
     } SNK_END_TRY
@@ -170,12 +166,11 @@ void chain(::snk::threading::Lock* lock)
     SNK_WITH(lock, 60, bool) {
         SNK_TRY {
             // L62: raise Oops("first")
-            SNK_RAISE(snakehead::exception_with<Oops>(snakehead::box(snakehead::str("first"))), 62);
+            SNK_RAISE(py::exception_with<Oops>(py::box(str("first"))), 62);
         } SNK_EXCEPT(Oops, e) {
             // L64: raise ValueError("second") from e
-            SNK_RAISE(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("second"))), e), 64);
+            SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("second"))), e),
+                    64);
         } SNK_END_TRY
     } SNK_END_WITH  SNK_PASS(); SNK_GC();
 }
@@ -184,45 +179,35 @@ void chain(::snk::threading::Lock* lock)
 void main()
 {
     SNK_DEF("main", 67, void);
-    SNK_ROOTS((snakehead::stack<::snk::threading::Thread>) thread_obj,
-            (snakehead::list<snakehead::str>) out_,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_69_9,
-            (snakehead::fn<void()>) _call2_1, (snakehead::list<::snk::threading::Thread*>) ts,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (snakehead::shadow::ErasedWide) snk_held_5,
-            (snakehead::str) line, (::snk::threading::Event*) gate,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_78_9,
-            (snakehead::fn<void()>) _call2_2, (::snk::threading::Thread*) t_item_3,
-            (::snk::threading::Thread*) t_item_4, (::snk::threading::Event*) done,
-            (snakehead::fn<void()>) _call1_1, (snakehead::list<Worker*>) snk_h_comp_90_9,
-            (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::Int) snk_h_v_n_90_9,
-            (snakehead::list<Worker*>) ws, (Worker*) w, (Worker*) w_item_1, (Worker*) w_item_2,
-            (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) snk_h_comp_95_10,
-            (Worker*) snk_h_v_w_95_10, (::snk::threading::Lock*) lock,
-            (snakehead::fn<void()>) _call1_2, (snakehead::str) tmp_1,
-            (snakehead::fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj, (list<str>) out_,
+            (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (py::shadow::ErasedWide) held, (str) line, (::snk::threading::Event*) gate,
+            (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_2,
+            (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
+            (::snk::threading::Event*) done, (fn<void()>) _call1_1, (list<Worker*>) comp_3,
+            (py::shadow::ErasedWide) held_2, (Int) n, (list<Worker*>) ws, (Worker*) w,
+            (Worker*) w_item_1, (Worker*) w_item_2, (list<std::pair<str, Int>>) comp_4,
+            (Worker*) w_2, (::snk::threading::Lock*) lock, (fn<void()>) _call1_2, (str) tmp_1,
+            (fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3, (str) tmp_2);
 
-    snakehead::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
-    snakehead::list<snakehead::str> out_;  SNK_KEEP(out_);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_69_9;  SNK_KEEP(snk_h_comp_69_9);
-    for (std::int64_t snk_h_v_i_69_9 = 0; snk_h_v_i_69_9 < 4; ) {  SNK_GC_POLL(69);
-        const std::int64_t snk_h_v_i_69_9_end_1 = snakehead::range_block_end(snk_h_v_i_69_9, 4, 1);
-        for (; snk_h_v_i_69_9 < snk_h_v_i_69_9_end_1; snk_h_v_i_69_9++) {  SNK_GC();
+    py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
+    list<str> out_;  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(69);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L69: [Thread(target=divide, args=(out, i)) for i in range(4)]
-            snakehead::fn<void()> _call2_1 =
-                    ::snk::threading::_call2<snakehead::list<snakehead::str>, snakehead::Int>(
-                    ::snk::threads_errors::divide, out_, snakehead::small(snk_h_v_i_69_9));
-                    SNK_KEEP(_call2_1);
+            fn<void()> _call2_1 = ::snk::threading::_call2<list<str>, Int>(threads_errors::divide,
+                    out_, py::small(i));  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "divide");
-                    SNK_DROP(_call2_1); SNK_CHECK(69);
-            snk_h_comp_69_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
+                    Optional<str>{py::nothing}, "divide");  SNK_DROP(_call2_1); SNK_CHECK(69);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_69_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_69_9);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(70);
@@ -230,35 +215,31 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(72);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(73);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(73);
     }
     {
-        auto snk_held_5 = snakehead::sorted(out_, false);  SNK_KEEP(snk_held_5, out_); SNK_GC();
-        for (snakehead::str line : snk_held_5) {  SNK_KEEP(line); SNK_GC_POLL(74);
-            snakehead::print(line);  SNK_KEEP(line); SNK_CHECK(75);
+        auto held = py::sorted(out_, false);  SNK_KEEP(held, out_); SNK_GC();
+        for (str line : held) {  SNK_KEEP(line); SNK_GC_POLL(74);
+            py::print(line);  SNK_KEEP(line); SNK_CHECK(75);
         }
     }
-    out_ = snakehead::list<snakehead::str>();  SNK_KEEP(out_); SNK_GC();
-    ::snk::threading::Event* gate = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Event>());  SNK_KEEP(gate); SNK_GC();
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_78_9;  SNK_KEEP(snk_h_comp_78_9);
-    for (std::int64_t snk_h_v_ZuZu78_9 = 0; snk_h_v_ZuZu78_9 < 3; ) {  SNK_GC_POLL(78);
-        const std::int64_t snk_h_v_ZuZu78_9_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu78_9, 3, 1);
-        for (; snk_h_v_ZuZu78_9 < snk_h_v_ZuZu78_9_end_1; snk_h_v_ZuZu78_9++) {  SNK_GC();
+    out_ = list<str>();  SNK_KEEP(out_); SNK_GC();
+    ::snk::threading::Event* gate = py::init_rooted(py::make<::snk::threading::Event>());
+            SNK_KEEP(gate); SNK_GC();
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t ZuZu78_9 = 0; ZuZu78_9 < 3; ) {  SNK_GC_POLL(78);
+        const std::int64_t ZuZu78_9_end_1 = py::range_block_end(ZuZu78_9, 3, 1);
+        for (; ZuZu78_9 < ZuZu78_9_end_1; ZuZu78_9++) {  SNK_GC();
             // L78: [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-            snakehead::fn<void()> _call2_2 =
-                    ::snk::threading::_call2<snakehead::list<snakehead::str>,
-                    ::snk::threading::Event*>(::snk::threads_errors::recurse, out_, gate);
-                    SNK_KEEP(_call2_2);
+            fn<void()> _call2_2 = ::snk::threading::_call2<list<str>, ::snk::threading::Event*>(
+                    threads_errors::recurse, out_, gate);  SNK_KEEP(_call2_2);
             ::snk::threading::Thread* thread_2 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "recurse");
-                    SNK_DROP(_call2_2); SNK_CHECK(78);
-            snk_h_comp_78_9.append(thread_2);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_2,
+                    Optional<str>{py::nothing}, "recurse");  SNK_DROP(_call2_2); SNK_CHECK(78);
+            comp_2.append(thread_2);
         }
     }
-    ts = snk_h_comp_78_9;  SNK_KEEP(ts); SNK_DROP(snk_h_comp_78_9);
+    ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     for (::snk::threading::Thread* t_item_3 : ts) {  SNK_KEEP(t_item_3); SNK_GC();
         t = t_item_3;  SNK_KEEP(t); SNK_POLL(79);
         t->start();  SNK_CHECK(80);
@@ -266,35 +247,30 @@ void main()
     gate->set();  SNK_DROP(gate); SNK_CHECK(81);
     for (::snk::threading::Thread* t_item_4 : ts) {  SNK_KEEP(t_item_4); SNK_GC();
         t = t_item_4;  SNK_KEEP(t); SNK_POLL(82);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(83);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
     }
             SNK_DROP(ts);
-    snakehead::print(snakehead::sorted(out_, false));
-            SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(84);
-    ::snk::threading::Event* done = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Event>());  SNK_KEEP(done); SNK_GC();
+    py::print(py::sorted(out_, false));  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(84);
+    ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
+            SNK_KEEP(done); SNK_GC();
     // L86: t = Thread(target=leave, args=(done,))
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<::snk::threading::Event*>(::snk::threads_errors::leave, done);
-            SNK_KEEP(_call1_1);
-    t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "leave");
-            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(86);
+    fn<void()> _call1_1 = ::snk::threading::_call1<::snk::threading::Event*>(threads_errors::leave,
+            done);  SNK_KEEP(_call1_1);
+    t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1, Optional<str>{py::nothing},
+            "leave");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(86);
     t->start();  SNK_CHECK(87);
-    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(88);
-    snakehead::print("left", done->is_set(), t->is_alive());  SNK_DROP(done); SNK_GC();
-    snakehead::list<Worker*> snk_h_comp_90_9;  SNK_KEEP(snk_h_comp_90_9);
+    t->join(Optional<double>{py::nothing});  SNK_CHECK(88);
+    py::print("left", done->is_set(), t->is_alive());  SNK_DROP(done); SNK_GC();
+    list<Worker*> comp_3;  SNK_KEEP(comp_3);
     {
-        auto snk_held_6 = snakehead::list<snakehead::Int>{10, 100, 1000};  SNK_KEEP(snk_held_6);
-        for (snakehead::Int snk_h_v_n_90_9 : snk_held_6) {
-                    SNK_KEEP(snk_h_v_n_90_9); SNK_GC_POLL(90);
+        auto held_2 = list<Int>{10, 100, 1000};  SNK_KEEP(held_2);
+        for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(90);
             // L90: [Worker(n) for n in (10, 100, 1000)]
-            Worker* worker_1 = snakehead::init_rooted(snakehead::make<Worker>(), snk_h_v_n_90_9);
-                    SNK_CHECK(90);
-            snk_h_comp_90_9.append(worker_1);
+            Worker* worker_1 = py::init_rooted(py::make<Worker>(), n);  SNK_CHECK(90);
+            comp_3.append(worker_1);
         }
     }
-    snakehead::list<Worker*> ws = snk_h_comp_90_9;  SNK_KEEP(ws); SNK_DROP(snk_h_comp_90_9);
+    list<Worker*> ws = comp_3;  SNK_KEEP(ws); SNK_DROP(comp_3);
     Worker* w;
     for (Worker* w_item_1 : ws) {  SNK_KEEP(w_item_1); SNK_GC();
         w = w_item_1;  SNK_KEEP(w); SNK_POLL(91);
@@ -302,56 +278,48 @@ void main()
     }
     for (Worker* w_item_2 : ws) {  SNK_KEEP(w_item_2); SNK_GC();
         w = w_item_2;  SNK_KEEP(w); SNK_POLL(93);
-        w->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(94);
+        w->join(Optional<double>{py::nothing});  SNK_CHECK(94);
     }
             SNK_DROP(w);
     // L95: print([(w.name, w.result) for w in ws])
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_95_10;
-            SNK_KEEP(snk_h_comp_95_10);
+    list<std::pair<str, Int>> comp_4;  SNK_KEEP(comp_4);
     const bool ws_own_1 = ws.unshared();
-    const bool snk_h_comp_95_10_own_1 = snk_h_comp_95_10.unshared();
-    for (Worker* snk_h_v_w_95_10 : ws.each_asked(ws_own_1)) {
-                SNK_KEEP(snk_h_v_w_95_10); SNK_GC_POLL(95);
-        snk_h_comp_95_10.append(std::pair<snakehead::str, snakehead::Int>{
-                snakehead::load(snk_h_v_w_95_10->name), snakehead::load(snk_h_v_w_95_10->result)},
-                snakehead::Asked{snk_h_comp_95_10_own_1});
+    const bool comp_own_1 = comp_4.unshared();
+    for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(95);
+        comp_4.append(std::pair<str, Int>{py::load(w_2->name), py::load(w_2->result)},
+                py::Asked{comp_own_1});
     }
             SNK_DROP(ws);
-    snakehead::print(snk_h_comp_95_10);
-            SNK_KEEP(snk_h_comp_95_10); SNK_DROP(snk_h_comp_95_10); SNK_CHECK_GC(95);
-    ::snk::threading::Lock* lock = snakehead::init(snakehead::make<::snk::threading::Lock>());
-            SNK_KEEP(lock);
+    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(95);
+    ::snk::threading::Lock* lock = py::init(py::make<::snk::threading::Lock>());  SNK_KEEP(lock);
     // L97: t = Thread(target=chain, args=(lock,), name="chained")
-    snakehead::fn<void()> _call1_2 =
-            ::snk::threading::_call1<::snk::threading::Lock*>(::snk::threads_errors::chain, lock);
-            SNK_KEEP(_call1_2);
-    t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            snakehead::Optional<snakehead::str>{snakehead::some, "chained"}, "chain");
+    fn<void()> _call1_2 = ::snk::threading::_call1<::snk::threading::Lock*>(threads_errors::chain,
+            lock);  SNK_KEEP(_call1_2);
+    t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
+            Optional<str>{py::some, "chained"}, "chain");
             SNK_KEEP(t); SNK_DROP(_call1_2); SNK_CHECK_GC(97);
     t->start();  SNK_CHECK(98);
-    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(99);
-    snakehead::print("after", lock->locked());  SNK_GC();
+    t->join(Optional<double>{py::nothing});  SNK_CHECK(99);
+    py::print("after", lock->locked());  SNK_GC();
     SNK_TRY {
         t->start();  SNK_CHECK(102);
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
+    } SNK_EXCEPT(RuntimeError, e) {
         // L104: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(104);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(104);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
     SNK_TRY {
         // L106: Thread(target=chain, args=(lock,)).join()
-        snakehead::fn<void()> _call1_3 =
-                ::snk::threading::_call1<::snk::threading::Lock*>(::snk::threads_errors::chain,
-                lock);  SNK_KEEP(_call1_3);
+        fn<void()> _call1_3 = ::snk::threading::_call1<::snk::threading::Lock*>(
+                threads_errors::chain, lock);  SNK_KEEP(_call1_3);
         ::snk::threading::Thread* thread_3 =
-                snakehead::init_rooted(thread_obj.make(), _call1_3,
-                snakehead::Optional<snakehead::str>{snakehead::nothing}, "chain");
+                py::init_rooted(thread_obj.make(), _call1_3, Optional<str>{py::nothing}, "chain");
                 SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK_GC(106);
-        thread_3->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(106);
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
+        thread_3->join(Optional<double>{py::nothing});  SNK_CHECK(106);
+    } SNK_EXCEPT(RuntimeError, e) {
         // L108: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(108);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(108);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(108);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(108);
     } SNK_END_TRY
 }
 
@@ -367,12 +335,12 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L67: def main() -> None:
@@ -380,33 +348,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_errors::snk_h_init();  SNK_CHECK(67);
-    ::snk::threads_errors::main();  SNK_CHECK(112);
+    threads_errors::snk_h_init();  SNK_CHECK(67);
+    threads_errors::main();  SNK_CHECK(112);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Oops::trace_fields(snakehead::Tracer&) const {}
+void Oops::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-        0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-        &Oops::gc_type, "__main__", snakehead::type_id("__main__", "Oops"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Oops>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
+        &Oops::descriptor};
+const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
+        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Worker::trace_fields(snakehead::Tracer& t) const
+void Worker::trace_fields(py::Tracer& t) const
 {
     ::snk::threading::Thread::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->result);
+    py::trace(t, this->n);
+    py::trace(t, this->result);
 }
 
-const snakehead::GcType Worker::gc_type{sizeof(Worker), &snakehead::trace_object<Worker>,
+const py::GcType Worker::gc_type{sizeof(Worker), &py::trace_object<Worker>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Worker::descriptor};
-const snakehead::Descriptor Worker::descriptor{"Worker", &::snk::threading::Thread::descriptor,
-        &Worker::gc_type, "__main__", snakehead::type_id("__main__", "Worker"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Worker>, 1,
-        snakehead::ancestors<::snk::threading::Thread>};
+const py::Descriptor Worker::descriptor{"Worker", &::snk::threading::Thread::descriptor,
+        &Worker::gc_type, "__main__", py::type_id("__main__", "Worker"), py::Kind::Class, 0,
+        py::object_offset_of<Worker>, 1, py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_errors

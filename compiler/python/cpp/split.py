@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from cpp.cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File, Func, Member, MFunc, MText
 from cpp.emit import comment_line, signature
+from cpp.spelling import TwoFiles
 
 
 class SplitError(Exception):
@@ -425,26 +426,6 @@ def tables_last(ds: list[Decl]) -> list[Decl]:
     return out
 
 
-def joined(ds: list[Decl]) -> list[Decl]:
-    """Neighbouring blocks of one namespace as one (the header form, where none is exported)."""
-    out: list[Decl] = []
-    for d in ds:
-        last = out[-1] if out else None
-        if isinstance(d, DNamespace) and isinstance(last, DNamespace) and last.name == d.name and last.exported == d.exported:
-            out[-1] = DNamespace(d.name, d.exported, last.decls + [DBlank()] + d.decls)
-        else:
-            out.append(d)
-    return out
-
-
-@dataclass
-class TwoFiles:
-    """A header and its source, or an interface unit and its implementation unit."""
-
-    header: File
-    source: File
-
-
 def split(f: File, members: bool, header_name: str, imports: list[str], closure: list[str]) -> TwoFiles:
     """f, a module's C++ (its module form), as its header and its source. header_name is the header's
     file name; imports are the headers of the program's modules it imports, and closure those of its
@@ -457,9 +438,9 @@ def split(f: File, members: bool, header_name: str, imports: list[str], closure:
         module_name=None,
         imports=[],
         local_includes=["snakehead/snakehead.hpp"] + f.local_includes + imports,
-        decls=joined(parts.header),
+        decls=parts.header,
     )
-    source = File(f.header, False, [], closure + [header_name], None, [], tables_last(parts.source))
+    source = File(f.header, False, [], closure + [header_name], None, [], tables_last(parts.source), [])
     return TwoFiles(header, source)
 
 

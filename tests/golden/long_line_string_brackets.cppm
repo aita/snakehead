@@ -15,12 +15,17 @@ export module long_line_string_brackets;
 
 import snakehead;
 
+namespace snk::long_line_string_brackets {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::long_line_string_brackets
+
 export namespace snk::long_line_string_brackets {
 
-inline constexpr const char* snk_file_ = "long_line_string_brackets.py";
-
 // L5: def show(a: str, b: str) -> None:
-SNK_SMALL void show(snakehead::str a, snakehead::str b);
+SNK_SMALL void show(str a, str b);
 
 // L9: def main() -> None:
 SNK_SMALL void main();

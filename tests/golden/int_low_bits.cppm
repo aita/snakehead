@@ -20,51 +20,55 @@ export module int_low_bits;
 
 import snakehead;
 
+namespace snk::int_low_bits {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::int_low_bits
+
 export namespace snk::int_low_bits {
 
-inline constexpr const char* snk_file_ = "int_low_bits.py";
-
 // L11: class Rng:
-struct Rng : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int state_{};
+struct Rng : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int state_{};
 
     // L12: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(snakehead::Int seed);
+    SNK_SMALL void init_(Int seed);
 
     // L15: def below(self, n: int) -> int:
-    SNK_SMALL snakehead::Int below(snakehead::Int n);
+    SNK_SMALL Int below(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> VALUES = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> VALUES = list<Int>::of_object(nullptr);
 
 // L20: def masked(a: int, b: int) -> list[int]:
-snakehead::list<snakehead::Int> masked(snakehead::Int a, snakehead::Int b);
+list<Int> masked(Int a, Int b);
 
 // L38: def remainders(a: int, b: int) -> list[int]:
-snakehead::list<snakehead::Int> remainders(snakehead::Int a, snakehead::Int b);
+list<Int> remainders(Int a, Int b);
 
 // L43: def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
-SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(
-        snakehead::Int a, snakehead::Int b);
+SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(Int a, Int b);
 
 // L47: def shifted(a: int, n: int) -> int:
-SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n);
+SNK_SMALL Int shifted(Int a, Int n);
 
 // L51: def one_value(a: int) -> int:
 // The mask of a value on its own, held as a machine integer after it.
-SNK_SMALL snakehead::Int one_value(snakehead::Int a);
+SNK_SMALL Int one_value(Int a);
 
 // L58: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, VALUES);
+    py::trace(tracer, VALUES);
 }
 
 // int_low_bits.py's top, which the initialisation runs.

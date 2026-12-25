@@ -26,24 +26,26 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
 struct Piece;
-Piece* _set(snakehead::str stuff);
+Piece* _set(str stuff);
 
 // L22: class Piece:
 // One part of a pattern: kind, and the characters or the ranges (pairs of them) it matches.
-struct Piece : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int kind{};
-    snakehead::str chars{};
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
+struct Piece : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int kind{};
+    str chars{};
+    list<std::pair<str, str>> ranges{};
 
-    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
-            snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
+    SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
 
-    bool takes(snakehead::str c);
+    bool takes(str c);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::snakehead_pattern
@@ -52,42 +54,42 @@ export namespace snk::snakehead_pattern {
 
 // L88: class Pattern:
 // A shell pattern, to match whole names with.
-struct Pattern : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str _sep{};
+struct Pattern : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str _sep{};
     bool _fold{};
-    snakehead::list<Piece*> _pieces{};
+    list<Piece*> _pieces{};
 
-    void init_(snakehead::str pattern, bool fold, snakehead::str sep = "");
+    void init_(str pattern, bool fold, str sep = "");
 
-    bool matches(snakehead::str name);
+    bool matches(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L158: class Segment:
 // A pattern's part between two separators: ** (any number of the path's), * or a pattern.
-struct Segment : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Segment : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool many{};
-    snakehead::member<Pattern> pattern{};
+    py::member<Pattern> pattern{};
     bool some{};
 
     // L161: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
-    SNK_SMALL void init_(snakehead::str part, bool fold, bool recursive);
+    SNK_SMALL void init_(str part, bool fold, bool recursive);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int ANY{};
-inline snakehead::Int STAR{};
-inline snakehead::Int LITERAL{};
-inline snakehead::Int SET{};
-inline snakehead::Int NOT{};
-inline snakehead::Int NEVER{};
-inline snakehead::str SPECIAL{};
+inline Int ANY{};
+inline Int STAR{};
+inline Int LITERAL{};
+inline Int SET{};
+inline Int NOT{};
+inline Int NEVER{};
+inline str SPECIAL{};
 
 }  // namespace snk::snakehead_pattern
 
@@ -95,34 +97,32 @@ namespace snk::snakehead_pattern {
 
 // L47: def _set(stuff: str) -> Piece:
 // The piece of [stuff].
-Piece* _set(snakehead::str stuff);
+Piece* _set(str stuff);
 
 }  // namespace snk::snakehead_pattern
 
 export namespace snk::snakehead_pattern {
 
 // L154: def has_magic(s: str) -> bool:
-SNK_SMALL bool has_magic(snakehead::str s);
+SNK_SMALL bool has_magic(str s);
 
 // L167: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
-bool match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
-        snakehead::list<Segment*> parts, snakehead::Int k);
+bool match_from(list<str> names, Int i, list<Segment*> parts, Int k);
 
 // L185: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 // Whether the whole path matches, part by part.
-bool match_parts(snakehead::str path, snakehead::str pattern, snakehead::str sep, bool fold,
-        bool recursive);
+bool match_parts(str path, str pattern, str sep, bool fold, bool recursive);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ANY);
-    snakehead::trace(snk_h_tracer, STAR);
-    snakehead::trace(snk_h_tracer, LITERAL);
-    snakehead::trace(snk_h_tracer, SET);
-    snakehead::trace(snk_h_tracer, NOT);
-    snakehead::trace(snk_h_tracer, NEVER);
-    snakehead::trace(snk_h_tracer, SPECIAL);
+    py::trace(tracer, ANY);
+    py::trace(tracer, STAR);
+    py::trace(tracer, LITERAL);
+    py::trace(tracer, SET);
+    py::trace(tracer, NOT);
+    py::trace(tracer, NEVER);
+    py::trace(tracer, SPECIAL);
 }
 
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.
@@ -133,195 +133,143 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Piece for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Piece_fields_[] = {
-    {"kind",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Piece*>(o)->kind); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Piece*>(o)->kind = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"chars",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Piece*>(o)->chars); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Piece*>(o)->chars = snakehead::stored<snakehead::str>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Piece_fields_[] = {
+    {"kind", [](Object* o) -> Any { return py::box(static_cast<Piece*>(o)->kind); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Piece*>(o)->kind = py::stored<Int>(o, x); }, true},
+    {"chars", [](Object* o) -> Any { return py::box(static_cast<Piece*>(o)->chars); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Piece*>(o)->chars = py::stored<str>(o, x); }, true},
     {"ranges",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Piece*>(o)->ranges, "list[tuple[str, str]]");
-        },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<std::pair<snakehead::str, snakehead::str>> {
-         return snakehead::dyn::to_list_by<std::pair<snakehead::str, snakehead::str>>(v,
-        "list[tuple[str, str]]",
-        [](const snakehead::Any& x) -> std::pair<snakehead::str, snakehead::str> {
-         return [](const snakehead::Any& t) {
-         return std::pair<snakehead::str, snakehead::str>{
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(x, 2, "tuple[str, str]")); }); });
-        if (snakehead::raised()) return;
-        static_cast<Piece*>(o)->ranges =
-        snakehead::stored<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Piece*>(o)->ranges, set,
-        fill); }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Piece*>(o)->ranges,
+        "list[tuple[str, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return; static_cast<Piece*>(o)->ranges =
+        py::stored<list<std::pair<str, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Piece*>(o)->ranges, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Piece_params0_[] =
+inline const py::dyn::Param snk_dyn_Piece_params0_[] =
         {{"kind", 0, false}, {"chars", 0, false}, {"ranges", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Piece_params1_[] = {{"c", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Piece_methods_[] = {
+inline const py::dyn::Param snk_dyn_Piece_params1_[] = {{"c", 0, false}};
+inline const py::dyn::Method snk_dyn_Piece_methods_[] = {
     {"__init__", snk_dyn_Piece_params0_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        const auto a2_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[2],
-        [](const snakehead::Any& v) -> snakehead::list<std::pair<snakehead::str, snakehead::str>> {
-         return snakehead::dyn::to_list_by<std::pair<snakehead::str, snakehead::str>>(v,
-        "list[tuple[str, str]]",
-        [](const snakehead::Any& x) -> std::pair<snakehead::str, snakehead::str> {
-         return [](const snakehead::Any& t) {
-         return std::pair<snakehead::str, snakehead::str>{
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(x, 2, "tuple[str, str]")); }); });
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Piece*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return Any(); static_cast<Piece*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
     {"takes", snk_dyn_Piece_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Piece*>(o)->takes(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Piece*>(o)->takes(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Piece_init_[] =
+inline const py::dyn::Param snk_dyn_Piece_init_[] =
         {{"kind", 0, false}, {"chars", 0, false}, {"ranges", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piece_fields_, 3,
+inline const py::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piece_fields_, 3,
         snk_dyn_Piece_methods_, 2, nullptr, 0, nullptr, snk_dyn_Piece_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        const auto a2_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[2],
-        [](const snakehead::Any& v) -> snakehead::list<std::pair<snakehead::str, snakehead::str>> {
-         return snakehead::dyn::to_list_by<std::pair<snakehead::str, snakehead::str>>(v,
-        "list[tuple[str, str]]",
-        [](const snakehead::Any& x) -> std::pair<snakehead::str, snakehead::str> {
-         return [](const snakehead::Any& t) {
-         return std::pair<snakehead::str, snakehead::str>{
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 0)),
-        snakehead::dyn::to_str(snakehead::dyn::item(t, 1))};
-        }(snakehead::dyn::tuple_sized(x, 2, "tuple[str, str]")); }); });
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Piece>(), a0_, a1_, a2_))); }, "Piece.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Piece>};
-inline const bool snk_dyn_Piece_registered_ = snakehead::dyn::register_class(&snk_dyn_Piece_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Piece>(), a0_, a1_, a2_))); },
+        "Piece.__init__", 0, nullptr, 0, &py::dyn::clone_object<Piece>};
+inline const bool snk_dyn_Piece_registered_ = py::dyn::register_class(&snk_dyn_Piece_);
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Pattern_fields_[] = {
-    {"_sep",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Pattern*>(o)->_sep); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Pattern*>(o)->_sep = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_fold",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Pattern*>(o)->_fold); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_Pattern_fields_[] = {
+    {"_sep", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_sep); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Pattern*>(o)->_sep = py::stored<str>(o, x); }, true},
+    {"_fold", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_fold); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Pattern*>(o)->_fold = x; }, true},
     {"_pieces",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Pattern*>(o)->_pieces, "list[Piece]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<Piece*> {
-         return snakehead::dyn::to_list_by<Piece*>(v, "list[Piece]",
-        [](const snakehead::Any& x) -> Piece* { return snakehead::dyn::to_object<Piece>(x, false);
-        }); }); if (snakehead::raised()) return;
-        static_cast<Pattern*>(o)->_pieces = snakehead::stored<snakehead::list<Piece*>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Pattern*>(o)->_pieces, set,
-        fill); }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Pattern*>(o)->_pieces,
+        "list[Piece]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Piece*> {
+         return py::dyn::to_list_by<Piece*>(v, "list[Piece]",
+        [](const Any& x) -> Piece* { return py::dyn::to_object<Piece>(x, false); }); });
+        if (py::raised()) return; static_cast<Pattern*>(o)->_pieces =
+        py::stored<list<Piece*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Pattern*>(o)->_pieces, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Pattern_params0_[] =
+inline const py::dyn::Param snk_dyn_Pattern_params0_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Pattern_params1_[] = {{"name", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Pattern_methods_[] = {
+inline const py::dyn::Param snk_dyn_Pattern_params1_[] = {{"name", 0, false}};
+inline const py::dyn::Method snk_dyn_Pattern_methods_[] = {
     {"__init__", snk_dyn_Pattern_params0_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("")
-        : snakehead::dyn::to_str(a[2])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Pattern*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any(); static_cast<Pattern*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
     {"matches", snk_dyn_Pattern_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Pattern*>(o)->matches(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Pattern*>(o)->matches(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Pattern_init_[] =
+inline const py::dyn::Param snk_dyn_Pattern_init_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor,
-        snk_dyn_Pattern_fields_, 3, snk_dyn_Pattern_methods_, 2, nullptr, 0, nullptr,
-        snk_dyn_Pattern_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("")
-        : snakehead::dyn::to_str(a[2])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Pattern>(), a0_, a1_, a2_))); }, "Pattern.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<Pattern>};
-inline const bool snk_dyn_Pattern_registered_ = snakehead::dyn::register_class(&snk_dyn_Pattern_);
+inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_Pattern_fields_, 3,
+        snk_dyn_Pattern_methods_, 2, nullptr, 0, nullptr, snk_dyn_Pattern_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Pattern>(), a0_, a1_, a2_))); },
+        "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
+inline const bool snk_dyn_Pattern_registered_ = py::dyn::register_class(&snk_dyn_Pattern_);
 
 // the names of class Segment for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Segment_fields_[] = {
-    {"many",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Segment*>(o)->many); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_Segment_fields_[] = {
+    {"many", [](Object* o) -> Any { return py::box(static_cast<Segment*>(o)->many); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Segment*>(o)->many = x; }, true},
     {"pattern",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Pattern*>(static_cast<Segment*>(o)->pattern)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Pattern>(v, false);
-        if (snakehead::raised()) return; static_cast<Segment*>(o)->pattern = x; }},
-    {"some",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Segment*>(o)->some); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(
+        static_cast<Pattern*>(static_cast<Segment*>(o)->pattern)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Pattern>(v, false);
+        if (py::raised()) return; static_cast<Segment*>(o)->pattern = x; }},
+    {"some", [](Object* o) -> Any { return py::box(static_cast<Segment*>(o)->some); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Segment*>(o)->some = x; }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Segment_params0_[] =
+inline const py::dyn::Param snk_dyn_Segment_params0_[] =
         {{"part", 0, false}, {"fold", 0, false}, {"recursive", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Segment_methods_[] = {
+inline const py::dyn::Method snk_dyn_Segment_methods_[] = {
     {"__init__", snk_dyn_Segment_params0_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Segment*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = py::dyn::to_bool(a[2]); if (py::raised()) return Any();
+        static_cast<Segment*>(o)->init_(a0_, a1_, a2_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Segment_init_[] =
+inline const py::dyn::Param snk_dyn_Segment_init_[] =
         {{"part", 0, false}, {"fold", 0, false}, {"recursive", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Segment_{&Segment::descriptor,
-        snk_dyn_Segment_fields_, 3, snk_dyn_Segment_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_Segment_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Segment>(), a0_, a1_, a2_))); }, "Segment.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<Segment>};
-inline const bool snk_dyn_Segment_registered_ = snakehead::dyn::register_class(&snk_dyn_Segment_);
+inline const py::dyn::ClassTable snk_dyn_Segment_{&Segment::descriptor, snk_dyn_Segment_fields_, 3,
+        snk_dyn_Segment_methods_, 1, nullptr, 0, nullptr, snk_dyn_Segment_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Segment>(), a0_, a1_, a2_))); },
+        "Segment.__init__", 0, nullptr, 0, &py::dyn::clone_object<Segment>};
+inline const bool snk_dyn_Segment_registered_ = py::dyn::register_class(&snk_dyn_Segment_);
 
 }  // namespace snk::snakehead_pattern

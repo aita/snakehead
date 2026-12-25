@@ -16,31 +16,36 @@ export module eq_none_container;
 
 import snakehead;
 
+namespace snk::eq_none_container {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::eq_none_container
+
 export namespace snk::eq_none_container {
 
-inline constexpr const char* snk_file_ = "eq_none_container.py";
-
 // L9: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     // L13: def __eq__(self, other: Any) -> bool:
-    SNK_SMALL bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: @dataclass
 // L19: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<K> k{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<K> k{};
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
@@ -48,7 +53,7 @@ struct H : snakehead::Object {
     // (the __eq__ @dataclass generates)
     bool eq_(const H* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def main() -> None:

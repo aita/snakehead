@@ -24,19 +24,20 @@ import snakehead;
 
 namespace snk::noalloc_generic_local {
 
+using py::bytearray, py::bytes, py::set;
+
 // L51: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(snakehead::Int x)
+SNK_SMALL void Point::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L26: @noalloc
 // L27: def longer(a: list[int], b: list[int]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> longer(snakehead::list<snakehead::Int> a,
-        snakehead::list<snakehead::Int> b)
+SNK_SMALL list<Int> longer(list<Int> a, list<Int> b)
 {
-    snakehead::list<snakehead::Int> r = snakehead::unset<snakehead::list<snakehead::Int>>();
-    if (snakehead::len(a) > snakehead::len(b)) {
+    list<Int> r = py::unset<list<Int>>();
+    if (py::len(a) > py::len(b)) {
         r = a;
     } else {
         r = b;
@@ -49,137 +50,101 @@ void main()
 {
     SNK_DEF("main", 55, void);
 
-    snakehead::list<snakehead::Int> x{1};
-    snakehead::list<snakehead::Int> y{2};
-    snakehead::Int n = 0;
-            SNK_ROOTS(x, y, n, (snakehead::dict<snakehead::str, snakehead::Int>) a,
-                    (snakehead::frozenset<snakehead::Int>) tmp_1,
-                    (
-                    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>,
-                    snakehead::frozenset<snakehead::Int>,
-                    std::pair<snakehead::list<snakehead::Int>, snakehead::Int>>) snk_u,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) a_1,
-                    (snakehead::frozenset<snakehead::Int>) tmp_2,
-                    (std::variant<snakehead::list<snakehead::Int>, snakehead::str>) u,
-                    (std::variant<snakehead::list<snakehead::Int>, snakehead::str>) v,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_comp_83_13,
-                    (snakehead::list<snakehead::Int>) snk_h_elt_83_13,
-                    (::snk::noalloc_generic_local::both<snakehead::list<snakehead::Int>>*) both_1,
-                    (snakehead::list<snakehead::str>) snk_h_comp_83_31,
-                    (snakehead::str) snk_h_elt_83_31,
-                    (::snk::noalloc_generic_local::both<snakehead::str>*) both_2,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_83_48, (Point*) snk_h_v_p_83_48,
-                    (::snk::noalloc_generic_local::both<Point*>*) both_3);
+    list<Int> x{1};
+    list<Int> y{2};
+    Int n = 0;
+            SNK_ROOTS(x, y, n, (dict<str, Int>) a, (frozenset<Int>) tmp_1,
+                    (std::tuple<dict<str, Int>, frozenset<Int>, std::pair<list<Int>, Int>>) snk_u,
+                    (dict<str, Int>) a_1, (frozenset<Int>) tmp_2, (std::variant<list<Int>, str>) u,
+                    (std::variant<list<Int>, str>) v, (list<list<Int>>) comp, (list<Int>) elt,
+                    (noalloc_generic_local::both<list<Int>>*) both_1, (list<str>) comp_2,
+                    (str) elt_2, (noalloc_generic_local::both<str>*) both_2, (list<Int>) comp_3,
+                    (Point*) p, (noalloc_generic_local::both<Point*>*) both_3);
     for (std::int64_t i = 0; i < 1000; ) {  SNK_GC_POLL(59);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 1000, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 1000, 1);
         for (; i < i_end_1; i++) {
             // L60: n += pick(x, y, i % 2 == 0)[0]
-            snakehead::Int item_1{};
-            SNK_REQUIRE(::snk::noalloc_generic_local::pick<snakehead::list<snakehead::Int>>(x, y,
-                    snakehead::mod64(i, 2) == 0).item(0, item_1), 60);
+            Int item_1{};
+            SNK_REQUIRE(noalloc_generic_local::pick<list<Int>>(x, y, py::mod64(i, 2) == 0).item(0,
+                    item_1), 60);
             n += item_1;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
         }
     }
-    snakehead::print(n, x, y);  SNK_KEEP(n, x, y); SNK_CHECK_GC(61);
-    snakehead::print(
-            ::snk::noalloc_generic_local::pick<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}},
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}}, false),
-            ::snk::noalloc_generic_local::pick<snakehead::set<snakehead::Int>>(
-            snakehead::set<snakehead::Int>{1}, snakehead::set<snakehead::Int>{2}, true),
-            ::snk::noalloc_generic_local::pick<snakehead::bytearray>(
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"p">()),
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"q">()), false));
-            SNK_CHECK_GC(62);
-    snakehead::print(::snk::noalloc_generic_local::pick<snakehead::str>("s", "t", true),
-            ::snk::noalloc_generic_local::pick<double>(1.5, 2.5, false),
-            ::snk::noalloc_generic_local::pick<snakehead::Int>(
+    py::print(n, x, y);  SNK_KEEP(n, x, y); SNK_CHECK_GC(61);
+    py::print(noalloc_generic_local::pick<dict<str, Int>>(dict<str, Int>{{"a", 1}},
+            dict<str, Int>{{"b", 2}}, false),
+            noalloc_generic_local::pick<set<Int>>(set<Int>{1}, set<Int>{2}, true),
+            noalloc_generic_local::pick<bytearray>(bytearray::of_view(py::bytes_literal<"p">()),
+            bytearray::of_view(py::bytes_literal<"q">()), false));  SNK_CHECK_GC(62);
+    py::print(noalloc_generic_local::pick<str>("s", "t", true),
+            noalloc_generic_local::pick<double>(1.5, 2.5, false),
+            noalloc_generic_local::pick<Int>(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-            &snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
-            return snakehead::bigint::constant_int(k); }()), 3, true),
-            ::snk::noalloc_generic_local::pick<snakehead::bytes>(snakehead::bytes_literal<"u">(),
-            snakehead::bytes_literal<"v">(), false));  SNK_CHECK_GC(67);
-    snakehead::print(
-            ::snk::noalloc_generic_local::pick<std::pair<snakehead::list<snakehead::Int>,
-            snakehead::str>>(std::pair<snakehead::list<snakehead::Int>, snakehead::str>{
-            snakehead::list<snakehead::Int>{1}, "a"},
-            std::pair<snakehead::list<snakehead::Int>, snakehead::str>{
-            snakehead::list<snakehead::Int>{2}, "b"}, false),
-            ::snk::noalloc_generic_local::pick<Point*>(snakehead::init(snakehead::make<Point>(), 1),
-            snakehead::init(snakehead::make<Point>(), 2), false)->x);  SNK_CHECK_GC(73);
-    snakehead::print(::snk::noalloc_generic_local::longer(x, y),
-            ::snk::noalloc_generic_local::longer(snakehead::list<snakehead::Int>{1, 2}, y));
-            SNK_CHECK_GC(74);
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()), 3,
+            true), noalloc_generic_local::pick<bytes>(py::bytes_literal<"u">(),
+            py::bytes_literal<"v">(), false));  SNK_CHECK_GC(67);
+    py::print(noalloc_generic_local::pick<std::pair<list<Int>, str>>(
+            std::pair<list<Int>, str>{list<Int>{1}, "a"},
+            std::pair<list<Int>, str>{list<Int>{2}, "b"}, false),
+            noalloc_generic_local::pick<Point*>(py::init(py::make<Point>(), 1),
+            py::init(py::make<Point>(), 2), false)->x);  SNK_CHECK_GC(73);
+    py::print(noalloc_generic_local::longer(x, y),
+            noalloc_generic_local::longer(list<Int>{1, 2}, y));  SNK_CHECK_GC(74);
     // L75: print(
     //          swapped({"a": 1}, frozenset([4]), y, True),
     //          swapped({"b": 1}, frozenset([5]), "k", False),
     //      )
-    snakehead::dict<snakehead::str, snakehead::Int> a =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}};  SNK_KEEP(a);
-    snakehead::frozenset<snakehead::Int> tmp_1 =
-            snakehead::frozenset_of(snakehead::list<snakehead::Int>{4});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::frozenset<snakehead::Int>,
-            std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> snk_u =
-            ::snk::noalloc_generic_local::swapped<snakehead::list<snakehead::Int>>(a,
-            snakehead::line_arg(tmp_1), y, true);  SNK_KEEP(snk_u); SNK_DROP(a, tmp_1);
-    snakehead::dict<snakehead::str, snakehead::Int> a_1 =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}};  SNK_KEEP(a_1);
-    snakehead::frozenset<snakehead::Int> tmp_2 =
-            snakehead::frozenset_of(snakehead::list<snakehead::Int>{5});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
-    snakehead::print(snk_u, ::snk::noalloc_generic_local::swapped<snakehead::str>(a_1,
-            snakehead::line_arg(tmp_2), "k", false));
+    dict<str, Int> a = dict<str, Int>{{"a", 1}};  SNK_KEEP(a);
+    frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{4});  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+    std::tuple<dict<str, Int>, frozenset<Int>, std::pair<list<Int>, Int>> snk_u =
+            noalloc_generic_local::swapped<list<Int>>(a,
+            py::line_arg(tmp_1), y, true);  SNK_KEEP(snk_u); SNK_DROP(a, tmp_1);
+    dict<str, Int> a_1 = dict<str, Int>{{"b", 1}};  SNK_KEEP(a_1);
+    frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{5});  SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
+    py::print(snk_u, noalloc_generic_local::swapped<str>(a_1,
+            py::line_arg(tmp_2), "k", false));
             SNK_KEEP(snk_u); SNK_DROP(a_1, snk_u, tmp_2); SNK_CHECK_GC(77);
-    std::variant<snakehead::list<snakehead::Int>, snakehead::str> u =
-            std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
-            snakehead::list<snakehead::Int>{3}};  SNK_KEEP(u);
-    std::variant<snakehead::list<snakehead::Int>, snakehead::str> v =
-            std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<1>,
-            "w"};  SNK_KEEP(v);
-    snakehead::print(::snk::noalloc_generic_local::union_text_(
-            ::snk::noalloc_generic_local::pick<std::variant<snakehead::list<snakehead::Int>,
-            snakehead::str>>(u, v, true)),
-            ::snk::noalloc_generic_local::union_text_(
-            ::snk::noalloc_generic_local::pick<std::variant<snakehead::list<snakehead::Int>,
-            snakehead::str>>(u, v, false)));  SNK_DROP(u, v); SNK_CHECK_GC(81);
+    std::variant<list<Int>, str> u =
+            std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{3}};  SNK_KEEP(u);
+    std::variant<list<Int>, str> v = std::variant<list<Int>, str>{std::in_place_index<1>, "w"};
+            SNK_KEEP(v);
+    py::print(noalloc_generic_local::union_text_(
+            noalloc_generic_local::pick<std::variant<list<Int>, str>>(u, v, true)),
+            noalloc_generic_local::union_text_(
+            noalloc_generic_local::pick<std::variant<list<Int>, str>>(u, v, false)));
+            SNK_DROP(u, v); SNK_CHECK_GC(81);
     // L82: print(
     //          list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
     //      )
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_83_13;  SNK_KEEP(snk_h_comp_83_13);
-    snakehead::list<snakehead::Int> snk_h_elt_83_13 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();  SNK_KEEP(snk_h_elt_83_13);
-    ::snk::noalloc_generic_local::both<snakehead::list<snakehead::Int>>* both_1 =
-            snakehead::make<::snk::noalloc_generic_local::both<snakehead::list<snakehead::Int>>>(x,
-            y);  SNK_KEEP(both_1); SNK_DROP(x, y);
-    while (both_1->snk_h_next(snk_h_elt_83_13)) {  SNK_KEEP(snk_h_elt_83_13); SNK_GC_POLL(83);
-        snk_h_comp_83_13.append(snk_h_elt_83_13);
+    list<list<Int>> comp;  SNK_KEEP(comp);
+    list<Int> elt = py::unset<list<Int>>();  SNK_KEEP(elt);
+    noalloc_generic_local::both<list<Int>>* both_1 =
+            py::make<noalloc_generic_local::both<list<Int>>>(x, y);
+            SNK_KEEP(both_1); SNK_DROP(x, y);
+    while (both_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_83_13); SNK_DROP(both_1, snk_h_elt_83_13); SNK_CHECK(83);
-    snakehead::list<snakehead::str> snk_h_comp_83_31;  SNK_KEEP(snk_h_comp_83_31);
-    snakehead::str snk_h_elt_83_31;  SNK_KEEP(snk_h_elt_83_31);
-    ::snk::noalloc_generic_local::both<snakehead::str>* both_2 =
-            snakehead::make<::snk::noalloc_generic_local::both<snakehead::str>>("s", "t");
+            SNK_KEEP(elt); SNK_DROP(both_1, elt); SNK_CHECK(83);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    str elt_2;  SNK_KEEP(elt_2);
+    noalloc_generic_local::both<str>* both_2 = py::make<noalloc_generic_local::both<str>>("s", "t");
             SNK_KEEP(both_2);
-    while (both_2->snk_h_next(snk_h_elt_83_31)) {  SNK_KEEP(snk_h_elt_83_31); SNK_GC_POLL(83);
-        snk_h_comp_83_31.append(snk_h_elt_83_31);
+    while (both_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(83);
+        comp_2.append(elt_2);
     }
-            SNK_KEEP(snk_h_elt_83_31); SNK_DROP(both_2, snk_h_elt_83_31); SNK_CHECK(83);
-    snakehead::list<snakehead::Int> snk_h_comp_83_48;  SNK_KEEP(snk_h_comp_83_48);
-    Point* snk_h_v_p_83_48 = nullptr;
-    ::snk::noalloc_generic_local::both<Point*>* both_3 =
-            snakehead::make<::snk::noalloc_generic_local::both<Point*>>(
-            snakehead::init(snakehead::make<Point>(), 3),
-            snakehead::init(snakehead::make<Point>(), 4));  SNK_KEEP(both_3);
-    while (both_3->snk_h_next(snk_h_v_p_83_48)) {  SNK_KEEP(snk_h_v_p_83_48); SNK_GC_POLL(83);
-        snk_h_comp_83_48.append(snk_h_v_p_83_48->x);
+            SNK_KEEP(elt_2); SNK_DROP(both_2, elt_2); SNK_CHECK(83);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    Point* p = nullptr;
+    noalloc_generic_local::both<Point*>* both_3 =
+            py::make<noalloc_generic_local::both<Point*>>(py::init(py::make<Point>(), 3),
+            py::init(py::make<Point>(), 4));  SNK_KEEP(both_3);
+    while (both_3->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(83);
+        comp_3.append(p->x);
     }
-            SNK_KEEP(snk_h_v_p_83_48); SNK_DROP(both_3, snk_h_v_p_83_48); SNK_CHECK(83);
-    snakehead::print(snk_h_comp_83_13, snk_h_comp_83_31, snk_h_comp_83_48);
-            SNK_KEEP(snk_h_comp_83_13, snk_h_comp_83_31, snk_h_comp_83_48);
-            SNK_DROP(snk_h_comp_83_13, snk_h_comp_83_31, snk_h_comp_83_48); SNK_CHECK_GC(82);
+            SNK_KEEP(p); SNK_DROP(both_3, p); SNK_CHECK(83);
+    py::print(comp, comp_2, comp_3);
+            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(82);
 }
 
 // noalloc_generic_local.py's top, which the initialisation runs.
@@ -187,21 +152,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::noalloc_generic_local::main();  SNK_CHECK_GC(87);
+    noalloc_generic_local::main();  SNK_CHECK_GC(87);
 }
 
 // The module's initialisation (noalloc_generic_local.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -210,14 +175,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::noalloc_generic_local::snk_h_init();  SNK_CHECK(87);
+    noalloc_generic_local::snk_h_init();  SNK_CHECK(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(Point, "Point", "__main__");

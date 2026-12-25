@@ -19,23 +19,28 @@ struct B;
 
 }  // namespace snk::tcheck_b
 
-export namespace snk::tcheck_b {
+namespace snk::tcheck_b {
 
-inline constexpr const char* snk_file_ = "tcheck_b.py";
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::tcheck_b
+
+export namespace snk::tcheck_b {
 
 // L8: class B(Shape):
 struct B : ::snk::tcheck_shapes::Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L13: def text(self) -> str:
-    SNK_SMALL snakehead::str text();
+    SNK_SMALL str text();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // tcheck_b.py's top, which the initialisation runs.
@@ -47,15 +52,20 @@ void snk_h_init();
 
 }  // namespace snk::tcheck_b
 
+namespace snk::tcheck_a {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::tcheck_a
+
 export namespace snk::tcheck_a {
 
-inline constexpr const char* snk_file_ = "tcheck_a.py";
-
 // L13: def describe(s: Shape) -> str:
-SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s);
+SNK_SMALL str describe(::snk::tcheck_shapes::Shape* s);
 
 // L17: def named(x: B) -> str:
-SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x);
+SNK_SMALL str named(::snk::tcheck_b::B* x);
 
 // tcheck_a.py's top, which the initialisation runs.
 void snk_h_top();

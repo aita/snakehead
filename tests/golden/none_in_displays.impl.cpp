@@ -23,185 +23,123 @@ import snakehead;
 
 namespace snk::none_in_displays {
 
+using py::Optional, py::bytes, py::dict, py::list, py::none, py::str;
+using py::operator*;
+
+constexpr const char* snk_file_ = "none_in_displays.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Shape::init_(snakehead::Int n)
+SNK_SMALL void Shape::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L18: def area(s: Shape | None) -> int:
-SNK_SMALL snakehead::Int area(Shape* s)
+SNK_SMALL Int area(Shape* s)
 {
-    return s == snakehead::none ? snakehead::Int(0) : s->n * s->n;
+    return s == none ? Int(0) : s->n * s->n;
 }
 
 // L22: def main() -> None:
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_3,
-            (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::list<snakehead::Optional<snakehead::Int>>) xs,
-            (snakehead::Int) snk_h_sum_of_comp_26_18,
-            (snakehead::Optional<snakehead::Int>) snk_h_v_x_26_18,
-            (
-            snakehead::list<std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>>) rows,
-            (snakehead::list<snakehead::Optional<snakehead::str>>) snk_h_comp_33_16,
-            (
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>) snk_held_1,
-            (
-            snakehead::list<std::pair<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::bytes>>>>) nested,
-            (snakehead::list<std::pair<snakehead::str, Shape*>>) shapes,
-            (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) snk_h_comp_42_10,
-            (snakehead::shadow::ErasedWide) snk_held_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (list<Optional<Int>>) xs, (Int) sum_of_comp, (Optional<Int>) x,
+            (list<std::tuple<str, Optional<Int>, Optional<str>>>) rows, (list<Optional<str>>) comp,
+            (std::tuple<str, Optional<Int>, Optional<str>>) held_3,
+            (list<std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>>) nested,
+            (list<std::pair<str, Shape*>>) shapes, (list<std::pair<str, Int>>) comp_2,
+            (py::shadow::ErasedWide) held_4);
 
     {
-        auto&& snk_held_3 = snakehead::list<std::pair<snakehead::str, snakehead::Optional<double>>>{
-                std::pair<snakehead::str, snakehead::Optional<double>>{"ann",
-                snakehead::Optional<double>{snakehead::some, 1.5}},
-                std::pair<snakehead::str, snakehead::Optional<double>>{"bob",
-                snakehead::Optional<double>{snakehead::nothing}},
-                std::pair<snakehead::str, snakehead::Optional<double>>{"eve",
-                snakehead::Optional<double>{snakehead::some, 2.25}}};  SNK_KEEP(snk_held_3);
-        for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2); SNK_GC();
-            auto& [name, height] = snk_held_2;  SNK_POLL(23);
-            snakehead::print(name, height == snakehead::none ? -1.0 : *height * 2.0);
-                    SNK_CHECK(24);
+        auto&& held = list<std::pair<str, Optional<double>>>{
+                std::pair<str, Optional<double>>{"ann", Optional<double>{py::some, 1.5}},
+                std::pair<str, Optional<double>>{"bob", Optional<double>{py::nothing}},
+                std::pair<str, Optional<double>>{"eve", Optional<double>{py::some, 2.25}}};
+                SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [name, height] = held_2;  SNK_POLL(23);
+            py::print(name, height == none ? -1.0 : *height * 2.0);  SNK_CHECK(24);
         }
     }
-    snakehead::list<snakehead::Optional<snakehead::Int>> xs{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 3},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::some, 4}};  SNK_KEEP(xs);
+    list<Optional<Int>> xs{Optional<Int>{py::nothing}, Optional<Int>{py::some, 3},
+            Optional<Int>{py::nothing}, Optional<Int>{py::some, 4}};  SNK_KEEP(xs);
     // L26: print(xs, sum([x for x in xs if x is not None]))
-    snakehead::Int snk_h_sum_of_comp_26_18 = 0;  SNK_KEEP(snk_h_sum_of_comp_26_18);
-    for (snakehead::Optional<snakehead::Int> snk_h_v_x_26_18 : xs) {
-                SNK_KEEP(snk_h_v_x_26_18); SNK_POLL(26);
-        if (snk_h_v_x_26_18 != snakehead::none) {  SNK_GC();
-            snk_h_sum_of_comp_26_18 += *snk_h_v_x_26_18;
-                    SNK_KEEP(snk_h_sum_of_comp_26_18, snk_h_v_x_26_18);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (Optional<Int> x : xs) {  SNK_KEEP(x); SNK_POLL(26);
+        if (x != none) {  SNK_GC();
+            sum_of_comp += *x;  SNK_KEEP(sum_of_comp, x);
         }
     }
-    snakehead::print(xs, snk_h_sum_of_comp_26_18);
-            SNK_KEEP(snk_h_sum_of_comp_26_18, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
-    snakehead::list<snakehead::Optional<snakehead::str>> words{
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}};
-    words.append(snakehead::Optional<snakehead::str>{snakehead::some, "b"});
-    words.append(snakehead::Optional<snakehead::str>{snakehead::nothing});
-    snakehead::print(words);  SNK_CHECK_GC(30);
-    snakehead::list<std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>> rows{
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>{"x",
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}},
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>{"y",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::some, "s"}},
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>{"z",
-            snakehead::Optional<snakehead::Int>{snakehead::some, 3},
-            snakehead::Optional<snakehead::str>{snakehead::some, "t"}}};  SNK_KEEP(rows);
-    rows.append(
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>>{"w",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}});
+    py::print(xs, sum_of_comp);  SNK_KEEP(sum_of_comp, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
+    list<Optional<str>> words{Optional<str>{py::some, "a"}, Optional<str>{py::nothing}};
+    words.append(Optional<str>{py::some, "b"});
+    words.append(Optional<str>{py::nothing});
+    py::print(words);  SNK_CHECK_GC(30);
+    list<std::tuple<str, Optional<Int>, Optional<str>>> rows{
+            std::tuple<str, Optional<Int>, Optional<str>>{"x", Optional<Int>{py::some, 1},
+            Optional<str>{py::nothing}}, std::tuple<str, Optional<Int>, Optional<str>>{"y",
+            Optional<Int>{py::nothing}, Optional<str>{py::some, "s"}},
+            std::tuple<str, Optional<Int>, Optional<str>>{"z", Optional<Int>{py::some, 3},
+            Optional<str>{py::some, "t"}}};  SNK_KEEP(rows);
+    rows.append(std::tuple<str, Optional<Int>, Optional<str>>{"w", Optional<Int>{py::nothing},
+            Optional<str>{py::nothing}});
     // L33: print(rows, [b for _, a, b in rows if a is None])
-    snakehead::list<snakehead::Optional<snakehead::str>> snk_h_comp_33_16;
-            SNK_KEEP(snk_h_comp_33_16);
-    for (
-            std::tuple<snakehead::str, snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::str>> snk_held_1 : rows) {  SNK_KEEP(snk_held_1);
-        auto& [snk_h_v_ZuZu33_16, snk_h_v_a_33_16, snk_h_v_b_33_16] = snk_held_1;  SNK_POLL(33);
-        if (snk_h_v_a_33_16 == snakehead::none) {  SNK_GC();
-            snk_h_comp_33_16.append(snk_h_v_b_33_16);
+    list<Optional<str>> comp;  SNK_KEEP(comp);
+    for (std::tuple<str, Optional<Int>, Optional<str>> held_3 : rows) {  SNK_KEEP(held_3);
+        auto& [ZuZu33_16, a, b] = held_3;  SNK_POLL(33);
+        if (a == none) {  SNK_GC();
+            comp.append(b);
         }
     }
-    snakehead::print(rows, snk_h_comp_33_16);
-            SNK_KEEP(rows, snk_h_comp_33_16); SNK_DROP(rows, snk_h_comp_33_16); SNK_CHECK_GC(33);
-    snakehead::dict<snakehead::str,
-            std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>> d =
-            snakehead::dict<snakehead::str,
-            std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>>{
-            {"a", std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>{1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}}},
-            {"b", std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>{2,
-            snakehead::Optional<snakehead::str>{snakehead::some, "z"}}}};
-    d.set("c", std::pair<snakehead::Int, snakehead::Optional<snakehead::str>>{3,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}});
-    snakehead::print(d,
-            snakehead::dict<snakehead::str, snakehead::Optional<double>>{
-            {"k", snakehead::Optional<double>{snakehead::nothing}},
-            {"l", snakehead::Optional<double>{snakehead::some, 2.5}}});  SNK_CHECK_GC(36);
-    snakehead::list<std::pair<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::Int>,
-            snakehead::Optional<snakehead::bytes>>>> nested{
-            std::pair<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::Int>, snakehead::Optional<snakehead::bytes>>>{
-            "p",
-            std::pair<snakehead::Optional<snakehead::Int>, snakehead::Optional<snakehead::bytes>>{
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-            snakehead::Optional<snakehead::bytes>{snakehead::nothing}}},
-            std::pair<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::Int>, snakehead::Optional<snakehead::bytes>>>{
-            "q",
-            std::pair<snakehead::Optional<snakehead::Int>, snakehead::Optional<snakehead::bytes>>{
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::bytes>{snakehead::some,
-            snakehead::bytes_literal<"2">()}}}};  SNK_KEEP(nested); SNK_GC();
-    snakehead::print(nested);  SNK_KEEP(nested); SNK_DROP(nested); SNK_CHECK_GC(38);
-    snakehead::list<snakehead::Optional<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>>> gaps{
-            snakehead::Optional<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>{
-            snakehead::some, std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"m",
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1}}},
-            snakehead::Optional<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>{
-            snakehead::nothing},
-            snakehead::Optional<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>{
-            snakehead::some, std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"n",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}}}};
+    py::print(rows, comp);  SNK_KEEP(rows, comp); SNK_DROP(rows, comp); SNK_CHECK_GC(33);
+    dict<str, std::pair<Int, Optional<str>>> d =
+            dict<str, std::pair<Int, Optional<str>>>{
+            {"a", std::pair<Int, Optional<str>>{1, Optional<str>{py::nothing}}},
+            {"b", std::pair<Int, Optional<str>>{2, Optional<str>{py::some, "z"}}}};
+    d.set("c", std::pair<Int, Optional<str>>{3, Optional<str>{py::nothing}});
+    py::print(d, dict<str, Optional<double>>{{"k", Optional<double>{py::nothing}},
+            {"l", Optional<double>{py::some, 2.5}}});  SNK_CHECK_GC(36);
+    list<std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>> nested{
+            std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>{"p",
+            std::pair<Optional<Int>, Optional<bytes>>{Optional<Int>{py::some, 1},
+            Optional<bytes>{py::nothing}}},
+            std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>{"q",
+            std::pair<Optional<Int>, Optional<bytes>>{Optional<Int>{py::nothing},
+            Optional<bytes>{py::some, py::bytes_literal<"2">()}}}};  SNK_KEEP(nested); SNK_GC();
+    py::print(nested);  SNK_KEEP(nested); SNK_DROP(nested); SNK_CHECK_GC(38);
+    list<Optional<std::pair<str, Optional<Int>>>> gaps{
+            Optional<std::pair<str, Optional<Int>>>{py::some,
+            std::pair<str, Optional<Int>>{"m", Optional<Int>{py::some, 1}}},
+            Optional<std::pair<str, Optional<Int>>>{py::nothing},
+            Optional<std::pair<str, Optional<Int>>>{py::some,
+            std::pair<str, Optional<Int>>{"n", Optional<Int>{py::nothing}}}};
     // L40: print(gaps, len([g for g in gaps if g is None]))
-    std::int64_t snk_h_len_of_comp_40_20 = 0;
-    for (
-            snakehead::Optional<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::Int>>> snk_h_v_g_40_20 : gaps) {  SNK_POLL(40);
-        if (snk_h_v_g_40_20 == snakehead::none) {
-            snk_h_len_of_comp_40_20 += 1;
+    std::int64_t len_of_comp = 0;
+    for (Optional<std::pair<str, Optional<Int>>> g : gaps) {  SNK_POLL(40);
+        if (g == none) {
+            len_of_comp += 1;
         }
     }
-    snakehead::print(gaps, snk_h_len_of_comp_40_20);  SNK_CHECK_GC(40);
-    snakehead::list<std::pair<snakehead::str, Shape*>> shapes{
-            std::pair<snakehead::str, Shape*>{"s", snakehead::init(snakehead::make<Square>(), 2)},
-            std::pair<snakehead::str, Shape*>{"none", snakehead::none},
-            std::pair<snakehead::str, Shape*>{"c", snakehead::init(snakehead::make<Circle>(), 3)}};
-            SNK_KEEP(shapes);
+    py::print(gaps, len_of_comp);  SNK_CHECK_GC(40);
+    list<std::pair<str, Shape*>> shapes{
+            std::pair<str, Shape*>{"s", py::init(py::make<Square>(), 2)},
+            std::pair<str, Shape*>{"none", none},
+            std::pair<str, Shape*>{"c", py::init(py::make<Circle>(), 3)}};  SNK_KEEP(shapes);
     // L42: print([(name, area(s)) for name, s in shapes])
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_42_10;
-            SNK_KEEP(snk_h_comp_42_10);
-    for (auto snk_held_4 : shapes) {  SNK_KEEP(snk_held_4); SNK_GC();
-        auto& [snk_h_v_name_42_10, snk_h_v_s_42_10] = snk_held_4;  SNK_POLL(42);
-        snk_h_comp_42_10.append(std::pair<snakehead::str, snakehead::Int>{snk_h_v_name_42_10,
-                ::snk::none_in_displays::area(snk_h_v_s_42_10)});
+    list<std::pair<str, Int>> comp_2;  SNK_KEEP(comp_2);
+    for (auto held_4 : shapes) {  SNK_KEEP(held_4); SNK_GC();
+        auto& [name_2, s] = held_4;  SNK_POLL(42);
+        comp_2.append(std::pair<str, Int>{name_2, none_in_displays::area(s)});
     }
             SNK_DROP(shapes);
-    snakehead::print(snk_h_comp_42_10);
-            SNK_KEEP(snk_h_comp_42_10); SNK_DROP(snk_h_comp_42_10); SNK_CHECK_GC(42);
-    snakehead::list<std::pair<snakehead::str,
-            snakehead::Optional<snakehead::list<snakehead::Int>>>> lists{
-            std::pair<snakehead::str, snakehead::Optional<snakehead::list<snakehead::Int>>>{"e",
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{1, 2}}},
-            std::pair<snakehead::str, snakehead::Optional<snakehead::list<snakehead::Int>>>{"f",
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}}};
-    snakehead::print(lists);  SNK_CHECK_GC(44);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(42);
+    list<std::pair<str, Optional<list<Int>>>> lists{
+            std::pair<str, Optional<list<Int>>>{"e",
+            Optional<list<Int>>{py::some, list<Int>{1, 2}}},
+            std::pair<str, Optional<list<Int>>>{"f", Optional<list<Int>>{py::nothing}}};
+    py::print(lists);  SNK_CHECK_GC(44);
 }
 
 // none_in_displays.py's top, which the initialisation runs.
@@ -209,21 +147,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::none_in_displays::main();  SNK_CHECK_GC(47);
+    none_in_displays::main();  SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (none_in_displays.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -232,38 +170,38 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::none_in_displays::snk_h_init();  SNK_CHECK(47);
+    none_in_displays::snk_h_init();  SNK_CHECK(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-        "__main__", snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Circle>, 1, snakehead::ancestors<Shape>};
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
+        false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::none_in_displays

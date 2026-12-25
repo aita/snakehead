@@ -14,9 +14,13 @@ export module report;
 
 import snakehead;
 
-export namespace snk::report {
+namespace snk::report {
 
-inline constexpr const char* snk_file_ = "report.py";
+namespace py = snakehead;
+
+}  // namespace snk::report
+
+export namespace snk::report {
 
 // L6: def main() -> None:
 void main();

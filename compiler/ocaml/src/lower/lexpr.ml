@@ -167,7 +167,7 @@ let none_pointer = C.Lined (C.mark_none, C.Id "nullptr")
 let held_member (t : ty) k c =
   let read = C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ]) in
   match t with
-  | TUnion [ other; TNone ] when other <> TNone && k = 0 -> uses_optional := true; C.Lined (C.mark_optional, read)
+  | TUnion [ other; TNone ] when other <> TNone && k = 0 -> C.Lined (C.mark_optional, read)
   | _ -> read
 
 (* C++ that may be evaluated twice, with the same value and no effect: a name, a member of one,

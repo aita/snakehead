@@ -8,4 +8,4 @@ def flip(h: H) -> None: may raise KeyboardInterrupt, RecursionError; noalloc
 def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface c5a167319d2a113237ed8b2f4cf3d5b1
+cpp-interface f601863c54ba415eefc2722351e116d8

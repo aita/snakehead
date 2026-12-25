@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file int_from_bytes.cppm int_from_bytes.py
 file int_from_bytes.impl.cpp int_from_bytes.py
-19 6 def told(b: bytes, note: str) -> bytes:
-23 7 print(note, end=" ")
-24 8 return b
-f 20 25 6 told
-28 11 def order(name: Literal["little", "big"], note: str) -> Literal["little", "big"]:
-32 12 print(note, end=" ")
-33 13 return name
-f 29 34 11 order
-37 16 def main() -> None:
-66 17 for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8, b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
-97 19 int.from_bytes(b),
-99 20 int.from_bytes(b, "little"),
-101 21 int.from_bytes(b, "big", signed=True),
-103 22 int.from_bytes(b, byteorder="little", signed=True),
-105 18 print(
-106 19 int.from_bytes(b),
-107 20 int.from_bytes(b, "little"),
-108 21 int.from_bytes(b, "big", signed=True),
-109 22 int.from_bytes(b, byteorder="little", signed=True),
-114 24 print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
-128 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
-135 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
-153 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
-160 28 try:
-162 29 print(int.from_bytes([1, 256], "big"))
-l 161 167
-169 31 print(e)
-l 168 171
-172 32 header = b"\x00\x00\x01\x02rest"
-174 33 size = int.from_bytes(header[:4], "big")
-177 34 print(size, size + 1, list(range(size))[-1])
-f 38 212 16 main
-215 37 main()
-f 216 220 1 <module>
+23 6 def told(b: bytes, note: str) -> bytes:
+27 7 print(note, end=" ")
+28 8 return b
+f 24 29 6 told
+32 11 def order(name: Literal["little", "big"], note: str) -> Literal["little", "big"]:
+36 12 print(note, end=" ")
+37 13 return name
+f 33 38 11 order
+41 16 def main() -> None:
+61 17 for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8, b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
+89 19 int.from_bytes(b),
+90 20 int.from_bytes(b, "little"),
+92 21 int.from_bytes(b, "big", signed=True),
+93 22 int.from_bytes(b, byteorder="little", signed=True),
+94 18 print(
+95 19 int.from_bytes(b),
+96 20 int.from_bytes(b, "little"),
+97 21 int.from_bytes(b, "big", signed=True),
+98 22 int.from_bytes(b, byteorder="little", signed=True),
+103 24 print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
+114 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
+120 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
+137 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
+142 28 try:
+144 29 print(int.from_bytes([1, 256], "big"))
+l 143 148
+150 31 print(e)
+l 149 152
+153 32 header = b"\x00\x00\x01\x02rest"
+154 33 size = int.from_bytes(header[:4], "big")
+157 34 print(size, size + 1, list(range(size))[-1])
+f 42 186 16 main
+189 37 main()
+f 190 194 1 <module>

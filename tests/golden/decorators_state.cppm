@@ -15,54 +15,54 @@ export module decorators_state;
 
 import snakehead;
 
+namespace snk::decorators_state {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+}  // namespace snk::decorators_state
+
 export namespace snk::decorators_state {
 
-inline constexpr const char* snk_file_ = "decorators_state.py";
-
-inline snakehead::list<snakehead::str> seen = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_oneZd_2{};
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_oneZd_3{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_oneZd_4{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> one{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> two{};
+inline list<str> seen = list<str>::of_object(nullptr);
+inline fn<fn<Int(Int)>(fn<Int(Int)>)> snk_u_Zudecorated_oneZd_2{};
+inline fn<fn<Int(Int)>(fn<Int(Int)>)> snk_u_Zudecorated_oneZd_3{};
+inline fn<Int(Int)> snk_u_Zudecorated_oneZd_4{};
+inline fn<Int(Int)> one{};
+inline fn<Int(Int)> two{};
 
 // L12: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_0 {
-    snakehead::str tag;
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(
-            snakehead::fn<snakehead::Int(snakehead::Int)> f);
+    str tag;
+    fn<Int(Int)> operator()(fn<Int(Int)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def note(tag: str) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> note(snakehead::str tag);
+fn<fn<Int(Int)>(fn<Int(Int)>)> note(str tag);
 
 // L22: def wrapper(x: int) -> int:
 struct wrapper_closure_1 {
-    snakehead::Cell<snakehead::Int>* calls;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    py::Cell<Int>* calls;
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def counted(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> counted(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> counted(fn<Int(Int)> f);
 
 }  // namespace snk::decorators_state
 
 namespace snk::decorators_state {
 
 // L30: @note("a") @note("b") def one(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x);
+SNK_SMALL Int _decorated_one(Int x);
 
 // L36: @counted def two(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x);
+SNK_SMALL Int _decorated_two(Int x);
 
 }  // namespace snk::decorators_state
 
@@ -70,45 +70,44 @@ export namespace snk::decorators_state {
 
 // L43: def wrapper(x: int) -> int:
 struct wrapper_closure_2 {
-    snakehead::Int k;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    Int k;
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
 struct scaled_closure_3 {
-    snakehead::Int k;
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(
-            snakehead::fn<snakehead::Int(snakehead::Int)> f);
+    Int k;
+    fn<Int(Int)> operator()(fn<Int(Int)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: @scaled @counted def inner(x: int) -> int:
 struct _decorated_inner_closure_4 {
-    snakehead::Int k;
-    snakehead::Int operator()(snakehead::Int x);
+    Int k;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def outer(k: int) -> int:
-snakehead::Int outer(snakehead::Int k);
+Int outer(Int k);
 
 // L56: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, seen);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_2);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_3);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_oneZd_4);
-    snakehead::trace(snk_h_tracer, one);
-    snakehead::trace(snk_h_tracer, two);
+    py::trace(tracer, seen);
+    py::trace(tracer, snk_u_Zudecorated_oneZd_2);
+    py::trace(tracer, snk_u_Zudecorated_oneZd_3);
+    py::trace(tracer, snk_u_Zudecorated_oneZd_4);
+    py::trace(tracer, one);
+    py::trace(tracer, two);
 }
 
 // decorators_state.py's top, which the initialisation runs.

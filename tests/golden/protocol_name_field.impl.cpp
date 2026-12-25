@@ -15,89 +15,84 @@ import snakehead;
 namespace snk::protocol_name_field {
 
 // (the attributes: references to the object's own fields)
-snk_h_type_Size::snk_h_type_Size(snakehead::Int& size) : size(size) {}
+snk_h_type_Size::snk_h_type_Size(Int& size) : size(size) {}
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    size = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
+    this->size = py::stored<Int>(this, n);
 }
 
 // L17: def area(self) -> int:
-SNK_SMALL snakehead::Int Sq::area()
+SNK_SMALL Int Sq::area()
 {
-    return n * n;
+    return this->n * this->n;
 }
 
 // L22: def __init__(self, s: Shape) -> None:
 SNK_SMALL void Holder::init_(snk_h_type_Shape* s)
 {
-    Shape = s;
-    Shape_of = 7;
-    Size = 1;
+    this->Shape = s;
+    this->Shape_of = 7;
+    this->Size = 1;
 }
 
 // L27: def Shape_protocol(self) -> int:
-SNK_SMALL snakehead::Int Holder::Shape_protocol()
+SNK_SMALL Int Holder::Shape_protocol()
 {
-    SNK_DEF("Shape_protocol", 27, snakehead::Int);
+    SNK_DEF("Shape_protocol", 27, Int);
 
     // L28: return self.Shape.area() + self.Shape_of
-    snakehead::Int area_1 = Shape->area();  SNK_CHECK(28);
-    return area_1 + Shape_of;
+    Int area_1 = this->Shape->area();  SNK_CHECK(28);
+    return area_1 + this->Shape_of;
 }
 
 // L35: def big(xs: list[Size]) -> int:
-snakehead::Int big(snakehead::list<snk_h_type_Size*> xs)
+Int big(list<snk_h_type_Size*> xs)
 {
-    SNK_DEF("big", 35, snakehead::Int);
+    SNK_DEF("big", 35, Int);
 
     // L36: return max(x.size for x in xs)
-    snakehead::Int snk_h_max_of_comp_36_14 = 0;
-    bool snk_h_seen_of_comp_36_14 = false;
-    for (snk_h_type_Size* snk_h_v_x_36_14 : xs) {  SNK_POLL(36);
-        snakehead::Int snk_h_item_of_comp_36_14 = snk_h_v_x_36_14->size;
-        if (!snk_h_seen_of_comp_36_14) {
-            snk_h_max_of_comp_36_14 = snk_h_item_of_comp_36_14;
-            snk_h_seen_of_comp_36_14 = true;
-        } else if (snk_h_max_of_comp_36_14 < snk_h_item_of_comp_36_14) {
-            snk_h_max_of_comp_36_14 = snk_h_item_of_comp_36_14;
+    Int max_of_comp = 0;
+    bool seen_of_comp = false;
+    for (snk_h_type_Size* x : xs) {  SNK_POLL(36);
+        Int item_of_comp = x->size;
+        if (!seen_of_comp) {
+            max_of_comp = item_of_comp;
+            seen_of_comp = true;
+        } else if (max_of_comp < item_of_comp) {
+            max_of_comp = item_of_comp;
         }
     }
-            SNK_ROOTS(snk_h_max_of_comp_36_14);
-    if (!snk_h_seen_of_comp_36_14) {
-        snk_h_max_of_comp_36_14 = snakehead::list_max(snakehead::list<snakehead::Int>());
-                SNK_KEEP(snk_h_max_of_comp_36_14); SNK_CHECK_GC(36);
+            SNK_ROOTS(max_of_comp);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
     }
-    return snk_h_max_of_comp_36_14;
+    return max_of_comp;
 }
 
 // protocol_name_field.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Sq>) sq_obj, (snakehead::Int) area_1,
-            (snakehead::Int) Shape_protocol_1, (snakehead::Int) one_1);
+    SNK_ROOTS((py::stack<Sq>) sq_obj, (Int) area_1, (Int) Shape_protocol_1, (Int) one_1);
 
-    snakehead::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
+    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
 
-    ::snk::protocol_name_field::h = snakehead::stored_global<Holder*>(
-            snakehead::init(snakehead::make<Holder>(),
-            snakehead::make<snk_h_type_Shape_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 3))));
+    protocol_name_field::h = py::stored_global<Holder*>(
+            py::init(py::make<Holder>(),
+            py::make<snk_h_type_Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))));
     // L40: print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-    snakehead::Int area_1 = ::snk::protocol_name_field::h->Shape->area();
-            SNK_KEEP(area_1); SNK_CHECK(40);
-    snakehead::Int Shape_protocol_1 = ::snk::protocol_name_field::h->Shape_protocol();
+    Int area_1 = protocol_name_field::h->Shape->area();  SNK_KEEP(area_1); SNK_CHECK(40);
+    Int Shape_protocol_1 = protocol_name_field::h->Shape_protocol();
             SNK_KEEP(Shape_protocol_1); SNK_CHECK(40);
-    snakehead::Int one_1 = ::snk::protocol_name_field::one<Sq*>(snakehead::init(sq_obj.make(), 4),
-            1);  SNK_KEEP(one_1); SNK_CHECK_GC(40);
-    snakehead::Int big_1 = ::snk::protocol_name_field::big(
-            snakehead::list<snk_h_type_Size*>{
-            snakehead::make<Size_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 5)),
-            snakehead::make<Size_of<Sq*>>(snakehead::init(snakehead::make<Sq>(), 2))});
-            SNK_CHECK(40);
-    snakehead::print(area_1, Shape_protocol_1, one_1, big_1, ::snk::protocol_name_field::h->Size);
+    Int one_1 = protocol_name_field::one<Sq*>(py::init(sq_obj.make(), 4), 1);
+            SNK_KEEP(one_1); SNK_CHECK_GC(40);
+    Int big_1 = protocol_name_field::big(
+            list<snk_h_type_Size*>{py::make<Size_of<Sq*>>(py::init(py::make<Sq>(), 5)),
+            py::make<Size_of<Sq*>>(py::init(py::make<Sq>(), 2))});  SNK_CHECK(40);
+    py::print(area_1, Shape_protocol_1, one_1, big_1, protocol_name_field::h->Size);
             SNK_KEEP(Shape_protocol_1, area_1, one_1); SNK_CHECK_GC(40);
 }
 
@@ -105,19 +100,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -127,24 +122,24 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_name_field::snk_h_init();  SNK_CHECK(39);
+    protocol_name_field::snk_h_init();  SNK_CHECK(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Sq::trace_fields(snakehead::Tracer& t) const
+void Sq::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->n);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Sq, "Sq", "__main__");
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->Shape);
-    snakehead::trace(t, this->Shape_of);
-    snakehead::trace(t, this->Size);
+    py::trace(t, this->Shape);
+    py::trace(t, this->Shape_of);
+    py::trace(t, this->Size);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

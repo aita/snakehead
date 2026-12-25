@@ -25,84 +25,80 @@ import snakehead;
 
 namespace snk::stat {
 
+using py::dict, py::list;
+
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode)
+SNK_SMALL Int S_IMODE(Int mode)
 {
-    return snakehead::small(static_cast<std::int64_t>(mode.low_bits() & 4095ULL));
+    return py::small(static_cast<std::int64_t>(mode.low_bits() & 4095ULL));
 }
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode)
+SNK_SMALL Int S_IFMT_(Int mode)
 {
-    return snakehead::small(static_cast<std::int64_t>(mode.low_bits() & 61440ULL));
+    return py::small(static_cast<std::int64_t>(mode.low_bits() & 61440ULL));
 }
 
 // L66: def S_ISDIR(mode: int, /) -> bool:
 // Return True if mode is from a directory.
-SNK_SMALL bool S_ISDIR_(snakehead::Int mode)
+SNK_SMALL bool S_ISDIR_(Int mode)
 {
-    return ::snk::stat::S_IFMT_(mode) == S_IFDIR_;
+    return stat::S_IFMT_(mode) == S_IFDIR_;
 }
 
 // L81: def S_ISREG(mode: int, /) -> bool:
 // Return True if mode is from a regular file.
-SNK_SMALL bool S_ISREG_(snakehead::Int mode)
+SNK_SMALL bool S_ISREG_(Int mode)
 {
-    return ::snk::stat::S_IFMT_(mode) == S_IFREG_;
+    return stat::S_IFMT_(mode) == S_IFREG_;
 }
 
 // L101: def filemode(mode: int, /) -> str:
 // Convert a file's mode to a string of the form '-rwxrwxrwx'.
-snakehead::str filemode(snakehead::Int mode)
+str filemode(Int mode)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     std::uint64_t out_room = 0;
-    snakehead::dict<snakehead::Int, snakehead::str> kinds =
-            snakehead::dict<snakehead::Int, snakehead::str>{{S_IFLNK_, "l"}, {S_IFSOCK_, "s"},
-            {S_IFREG_, "-"}, {S_IFBLK_, "b"}, {S_IFDIR_, "d"}, {S_IFCHR_, "c"}, {S_IFIFO_, "p"}};
+    dict<Int, str> kinds = dict<Int, str>{{S_IFLNK_, "l"}, {S_IFSOCK_, "s"}, {S_IFREG_, "-"},
+            {S_IFBLK_, "b"}, {S_IFDIR_, "d"}, {S_IFCHR_, "c"}, {S_IFIFO_, "p"}};
     out_room = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), mode, kinds, (snakehead::str) out_,
-                    (snakehead::Int) bits, (snakehead::shadow::ErasedWide) snk_held_28,
-                    (snakehead::shadow::ErasedWide) snk_held_27);
-    snakehead::str out_ = kinds.get(::snk::stat::S_IFMT_(mode), "?");
-            SNK_KEEP(out_); SNK_DROP(kinds);
-    snakehead::Int bits;  SNK_KEEP(bits);
+            SNK_ROOTS_IN(py::ctx(), mode, kinds, (str) out_, (Int) bits,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    str out_ = kinds.get(stat::S_IFMT_(mode), "?");  SNK_KEEP(out_); SNK_DROP(kinds);
+    Int bits;  SNK_KEEP(bits);
     {
-        auto&& snk_held_28 =
-                snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>>{
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{6, S_ISUID_, "s"},
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{3, S_ISGID_, "s"},
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{0, S_ISVTX_, "t"}};
-                SNK_KEEP(snk_held_28);
-        for (auto snk_held_27 : snk_held_28) {  SNK_KEEP(snk_held_27);
-            auto& [shift, special, letter] = snk_held_27;
+        auto&& held = list<std::tuple<Int, Int, str>>{std::tuple<Int, Int, str>{6, S_ISUID_, "s"},
+                std::tuple<Int, Int, str>{3, S_ISGID_, "s"},
+                std::tuple<Int, Int, str>{0, S_ISVTX_, "t"}};  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [shift, special, letter] = held_2;
             // L106: bits = mode >> shift
-            snakehead::Int rshift_1{};
-            SNK_REQUIRE(snakehead::rshift(mode, shift, rshift_1), 106);
-            snakehead::replace(bits, rshift_1);  SNK_KEEP(bits);
-            out_ = snakehead::own::append(out_, out_room,
-                    static_cast<std::int64_t>(bits.low_bits() & 4ULL) != 0 ? snakehead::str("r")
-                    : snakehead::str("-"));  SNK_KEEP(out_, out_);
-            out_ = snakehead::own::append(out_, out_room,
-                    static_cast<std::int64_t>(bits.low_bits() & 2ULL) != 0 ? snakehead::str("w")
-                    : snakehead::str("-"));  SNK_KEEP(out_, out_);
+            Int rshift_1{};
+            SNK_REQUIRE(py::rshift(mode, shift, rshift_1), 106);
+            py::replace(bits, rshift_1);  SNK_KEEP(bits);
+            out_ = py::own::append(out_, out_room,
+                    static_cast<std::int64_t>(bits.low_bits() & 4ULL) != 0 ? str("r") : str("-"));
+                    SNK_KEEP(out_, out_);
+            out_ = py::own::append(out_, out_room,
+                    static_cast<std::int64_t>(bits.low_bits() & 2ULL) != 0 ? str("w") : str("-"));
+                    SNK_KEEP(out_, out_);
             if ((mode & special) != 0) {
-                out_ = snakehead::own::append(out_, out_room,
+                out_ = py::own::append(out_, out_room,
                         static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? letter
                         : letter.upper());  SNK_KEEP(out_, out_);
             } else {
-                out_ = snakehead::own::append(out_, out_room,
-                        static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? snakehead::str("x")
-                        : snakehead::str("-"));  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room,
+                        static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? str("x")
+                        : str("-"));  SNK_KEEP(out_, out_);
             }
         }
     }
-    return snakehead::own::share(out_, out_room);
+    return py::own::share(out_, out_room);
 }
 
 }  // namespace snk::stat

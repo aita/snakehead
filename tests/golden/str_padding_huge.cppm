@@ -12,12 +12,17 @@ export module str_padding_huge;
 
 import snakehead;
 
+namespace snk::str_padding_huge {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::str_padding_huge
+
 export namespace snk::str_padding_huge {
 
-inline constexpr const char* snk_file_ = "str_padding_huge.py";
-
 // L3: def run(k: int, w: int) -> str:
-snakehead::str run(snakehead::Int k, snakehead::Int w);
+str run(Int k, Int w);
 
 // L21: def main() -> None:
 void main();

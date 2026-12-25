@@ -18,14 +18,19 @@ export module composed_names;
 
 import snakehead;
 
-export namespace snk::composed_names {
+namespace snk::composed_names {
 
-inline constexpr const char* snk_file_ = "composed_names.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::str;
+
+}  // namespace snk::composed_names
+
+export namespace snk::composed_names {
 
 // L8: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
-inline constexpr snakehead::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Suit"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Suit_type_{"Suit", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Suit"), py::Kind::Enum};
 
 inline constexpr std::array<Suit, 2> enum_members_(Suit)
 {
@@ -38,14 +43,14 @@ inline const char* enum_name_(Suit c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Suit c)
+inline Int enum_value_(Suit c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Suit(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Suit, snakehead::Int value)
+inline int enum_index_(Suit, Int value)
 {
     for (Suit c : enum_members_(Suit{}))
         if (enum_value_(c) == value)
@@ -55,15 +60,15 @@ inline int enum_index_(Suit, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Suit, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Suit, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Suit";
+    message = py::to_text(value) + " is not a valid Suit";
     return message.c_str();
 }
 
 // Suit[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Suit, const snakehead::str& name)
+inline int enum_name_index_(Suit, const str& name)
 {
     for (Suit c : enum_members_(Suit{}))
         if (name == enum_name_(c))
@@ -71,37 +76,34 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
     return -1;
 }
 
-snakehead::str Suit_str_(Suit self);
-inline std::string to_text(Suit c) { return ::snk::composed_names::Suit_str_(c).text(); } 
-        // its __str__
+str Suit_str_(Suit self);
+inline std::string to_text(Suit c) { return composed_names::Suit_str_(c).text(); }  // its __str__
 
 inline std::string repr_text(Suit c)
 {
-    return std::string("<Suit.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Suit.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Suit c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Suit c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Suit a, Suit b) { return a == b; }
 struct Foo;
-snakehead::str Suit_str_(Suit self);
+str Suit_str_(Suit self);
 
 // L16: class Foo:
-struct Foo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Foo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* gen();
+    SNK_SMALL Iterator<Int>* gen();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: def gen(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Foo_gen final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Foo_gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Foo* self = nullptr;
@@ -109,28 +111,28 @@ struct Foo_gen final
     explicit Foo_gen(Foo* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def enum_case() -> str:
-SNK_SMALL snakehead::str enum_case();
+SNK_SMALL str enum_case();
 
 // L27: def generator_case() -> int:
-snakehead::Int generator_case();
+Int generator_case();
 
 // L35: def main() -> None:
 SNK_SMALL void main();
 
 // L12: def __str__(self) -> str:
-SNK_SMALL snakehead::str Suit_str_(Suit self);
+SNK_SMALL str Suit_str_(Suit self);
 
 }  // namespace snk::composed_names

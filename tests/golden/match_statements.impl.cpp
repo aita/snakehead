@@ -25,11 +25,16 @@ import snakehead;
 
 namespace snk::match_statements {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "match_statements.py";
+
 // (the __init__ @dataclass generates)
-void Point::init_(snakehead::Int x, snakehead::Int y)
+void Point::init_(Int x, Int y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
 }
 
 // (the __init__ @dataclass generates)
@@ -47,19 +52,18 @@ void Circle::init_(Point* center, double r)
 }
 
 // L35: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int w, snakehead::Int h)
+SNK_SMALL void Box::init_(Int w, Int h)
 {
-    this->w = snakehead::stored<snakehead::Int>(this, w);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->w = py::stored<Int>(this, w);
+    this->h = py::stored<Int>(this, h);
 }
 
 // L40: def http(status: int) -> str:
-SNK_SMALL snakehead::str http(snakehead::Int status)
+SNK_SMALL str http(Int status)
 {
-    SNK_DEF("http", 40, snakehead::str);
+    SNK_DEF("http", 40, str);
 
-    bool snk_h_matched_41_4 = false;
-            SNK_ROOTS(status, (snakehead::Int) code, (snakehead::str) value_1);
+    bool matched = false;  SNK_ROOTS(status, (Int) code, (str) value_1);
     if (status == 200) {
         return "OK";
     } else if (status == 301 || status == 302) {
@@ -67,24 +71,24 @@ SNK_SMALL snakehead::str http(snakehead::Int status)
     } else if (status == 404) {
         return "not found";
     } else {
-        snakehead::Int code = status;  SNK_KEEP(code);
+        Int code = status;  SNK_KEEP(code);
         if (code >= 500) {
-            snk_h_matched_41_4 = true;
+            matched = true;
             // L49: return f"server error {code}"
-            snakehead::str value_1 = snakehead::format("server error ", code);
+            str value_1 = py::format("server error ", code);
                     SNK_KEEP(value_1, code); SNK_CHECK_GC(49);
             return value_1;
         }
-        if (!snk_h_matched_41_4) {
+        if (!matched) {
             return "other";
         }
     }
             SNK_DROP(status);
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L54: def color_name(c: Color) -> str:
-SNK_SMALL snakehead::str color_name(Color c)
+SNK_SMALL str color_name(Color c)
 {
     if (c == Color::RED) {
         return "red";
@@ -106,46 +110,46 @@ SNK_SMALL bool warm(Color c)
 }
 
 // L72: def where(p: Point) -> str:
-snakehead::str where(Point* p)
+str where(Point* p)
 {
-    SNK_DEF("where", 72, snakehead::str);
+    SNK_DEF("where", 72, str);
 
-    bool snk_h_matched_73_4 = false;
-            SNK_ROOTS(p, (snakehead::Int) y, (snakehead::str) value_1, (snakehead::Int) x,
-                    (snakehead::str) value_2, (snakehead::str) value_3, (snakehead::str) value_4);
+    bool matched = false;
+            SNK_ROOTS(p, (Int) y, (str) value_1, (Int) x, (str) value_2, (str) value_3,
+                    (str) value_4);
     if (p->x == 0 && p->y == 0) {
         return "origin";
     } else {
-        snakehead::Int y;  SNK_KEEP(y);
+        Int y;  SNK_KEEP(y);
         if (p->x == 0) {
             y = p->y;  SNK_KEEP(y);
             // L77: return f"on the y axis at {y}"
-            snakehead::str value_1 = snakehead::format("on the y axis at ", y);
+            str value_1 = py::format("on the y axis at ", y);
                     SNK_KEEP(value_1, y); SNK_CHECK_GC(77);
             return value_1;
         } else {
-            snakehead::Int x;  SNK_KEEP(x);
+            Int x;  SNK_KEEP(x);
             if (p->y == 0) {
                 x = p->x;  SNK_KEEP(x);
                 // L79: return f"on the x axis at {x}"
-                snakehead::str value_2 = snakehead::format("on the x axis at ", x);
+                str value_2 = py::format("on the x axis at ", x);
                         SNK_KEEP(value_2, x); SNK_CHECK_GC(79);
                 return value_2;
             } else {
                 x = p->x;  SNK_KEEP(x);
                 y = p->y;  SNK_KEEP(y);
                 if (x == y) {
-                    snk_h_matched_73_4 = true;
+                    matched = true;
                     // L81: return f"on the diagonal at {x}"
-                    snakehead::str value_3 = snakehead::format("on the diagonal at ", x);
+                    str value_3 = py::format("on the diagonal at ", x);
                             SNK_KEEP(value_3, x); SNK_CHECK_GC(81);
                     return value_3;
                 }
-                if (!snk_h_matched_73_4) {
+                if (!matched) {
                     x = p->x;  SNK_KEEP(x);
                     y = p->y;  SNK_KEEP(y);
                     // L83: return f"at {x}, {y}"
-                    snakehead::str value_4 = snakehead::format("at ", x, ", ", y);
+                    str value_4 = py::format("at ", x, ", ", y);
                             SNK_KEEP(value_4, x, y); SNK_CHECK_GC(83);
                     return value_4;
                 }
@@ -153,63 +157,56 @@ snakehead::str where(Point* p)
         }
     }
             SNK_DROP(p);
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L86: def shape(s: Point | Line | Circle | Box | None) -> str:
-snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
+str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
 {
-    SNK_DEF("shape", 86, snakehead::str);
+    SNK_DEF("shape", 86, str);
 
-    bool snk_h_matched_87_4 = false;
-            SNK_ROOTS(s, (snakehead::Int) x, (snakehead::Int) y, (snakehead::str) value_1,
-                    (Point*) snk_h_part_start_92_18, (Point*) end, (snakehead::str) value_2,
-                    (Point*) snk_h_part_start_94_24, (Point*) snk_h_part_end_94_41,
-                    (snakehead::Int) x1, (snakehead::Int) x2, (snakehead::str) value_3, (Point*) c,
-                    (snakehead::str) value_4, (Circle*) circle, (snakehead::Int) w,
-                    (snakehead::Int) h, (snakehead::str) value_5);
-    if (s == snakehead::none) {
+    bool matched = false;
+            SNK_ROOTS(s, (Int) x, (Int) y, (str) value_1, (Point*) part_start, (Point*) end,
+                    (str) value_2, (Point*) part_start_2, (Point*) part_end, (Int) x1, (Int) x2,
+                    (str) value_3, (Point*) c, (str) value_4, (Circle*) circle, (Int) w, (Int) h,
+                    (str) value_5);
+    if (s == none) {
         return "nothing";
     } else if (s.index() == 3) {
-        snakehead::Int x = (*std::get_if<3>(&s))->x;  SNK_KEEP(x, s); SNK_GC();
-        snakehead::Int y = (*std::get_if<3>(&s))->y;  SNK_KEEP(y, s); SNK_GC();
+        Int x = (*std::get_if<3>(&s))->x;  SNK_KEEP(x, s); SNK_GC();
+        Int y = (*std::get_if<3>(&s))->y;  SNK_KEEP(y, s); SNK_GC();
         // L91: return f"point {x} {y}"
-        snakehead::str value_1 = snakehead::format("point ", x, " ", y);
-                SNK_KEEP(value_1, x, y); SNK_CHECK_GC(91);
+        str value_1 = py::format("point ", x, " ", y);  SNK_KEEP(value_1, x, y); SNK_CHECK_GC(91);
         return value_1;
     } else {
         if (s.index() == 2) {
-            Point* snk_h_part_start_92_18 = (*std::get_if<2>(&s))->start;
-                    SNK_KEEP(snk_h_part_start_92_18, s); SNK_GC();
-            if (snk_h_part_start_92_18->x == 0 && snk_h_part_start_92_18->y == 0) {
+            Point* part_start = (*std::get_if<2>(&s))->start;  SNK_KEEP(part_start, s); SNK_GC();
+            if (part_start->x == 0 && part_start->y == 0) {
                 Point* end = (*std::get_if<2>(&s))->end;  SNK_KEEP(end, s); SNK_GC();
-                snk_h_matched_87_4 = true;
+                matched = true;
                 // L93: return f"line from the origin to {end.x} {end.y}"
-                snakehead::str value_2 = snakehead::format("line from the origin to ", end->x, " ",
-                        end->y);  SNK_KEEP(value_2); SNK_DROP(end); SNK_CHECK_GC(93);
+                str value_2 = py::format("line from the origin to ", end->x, " ", end->y);
+                        SNK_KEEP(value_2); SNK_DROP(end); SNK_CHECK_GC(93);
                 return value_2;
             }
-                    SNK_DROP(snk_h_part_start_92_18);
+                    SNK_DROP(part_start);
         }
-        if (!snk_h_matched_87_4) {
+        if (!matched) {
             if (s.index() == 2) {
-                Point* snk_h_part_start_94_24 = (*std::get_if<2>(&s))->start;
-                        SNK_KEEP(snk_h_part_start_94_24, s); SNK_GC();
-                Point* snk_h_part_end_94_41 = (*std::get_if<2>(&s))->end;
-                        SNK_KEEP(snk_h_part_end_94_41, s); SNK_GC();
-                snakehead::Int x1 = snk_h_part_start_94_24->x;
-                        SNK_KEEP(x1); SNK_DROP(snk_h_part_start_94_24);
-                snakehead::Int x2 = snk_h_part_end_94_41->x;
-                        SNK_KEEP(x2); SNK_DROP(snk_h_part_end_94_41);
+                Point* part_start_2 = (*std::get_if<2>(&s))->start;
+                        SNK_KEEP(part_start_2, s); SNK_GC();
+                Point* part_end = (*std::get_if<2>(&s))->end;  SNK_KEEP(part_end, s); SNK_GC();
+                Int x1 = part_start_2->x;  SNK_KEEP(x1); SNK_DROP(part_start_2);
+                Int x2 = part_end->x;  SNK_KEEP(x2); SNK_DROP(part_end);
                 if (x1 == x2) {
-                    snk_h_matched_87_4 = true;
+                    matched = true;
                     // L95: return f"vertical line at {x1}"
-                    snakehead::str value_3 = snakehead::format("vertical line at ", x1);
+                    str value_3 = py::format("vertical line at ", x1);
                             SNK_KEEP(value_3, x1); SNK_CHECK_GC(95);
                     return value_3;
                 }
             }
-            if (!snk_h_matched_87_4) {
+            if (!matched) {
                 if (s.index() == 2) {
                     return "line";
                 } else {
@@ -217,24 +214,23 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
                         Point* c = (*std::get_if<1>(&s))->center;  SNK_KEEP(c, s); SNK_GC();
                         double r = (*std::get_if<1>(&s))->r;  SNK_KEEP(s); SNK_GC();
                         if (r > 5.0) {
-                            snk_h_matched_87_4 = true;
+                            matched = true;
                             // L99: return f"big circle at {c.x} {c.y}"
-                            snakehead::str value_4 =
-                                    snakehead::format("big circle at ", c->x, " ", c->y);
+                            str value_4 = py::format("big circle at ", c->x, " ", c->y);
                                     SNK_KEEP(value_4); SNK_CHECK_GC(99);
                             return value_4;
                         }
                                 SNK_DROP(c);
                     }
-                    if (!snk_h_matched_87_4) {
+                    if (!matched) {
                         if (s.index() == 1) {
                             Circle* circle = *std::get_if<1>(&s);  SNK_KEEP(circle, s); SNK_GC();
-                            return snakehead::format("circle of ", circle->r);
+                            return py::format("circle of ", circle->r);
                         } else {
-                            snakehead::Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w, s); SNK_GC();
-                            snakehead::Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h, s); SNK_GC();
+                            Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w, s); SNK_GC();
+                            Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h, s); SNK_GC();
                             // L103: return f"box {w}x{h}"
-                            snakehead::str value_5 = snakehead::format("box ", w, "x", h);
+                            str value_5 = py::format("box ", w, "x", h);
                                     SNK_KEEP(value_5, w, h); SNK_CHECK_GC(103);
                             return value_5;
                         }
@@ -244,11 +240,11 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
         }
     }
             SNK_DROP(s);
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L106: def flag(b: bool) -> str:
-SNK_SMALL snakehead::str flag(bool b)
+SNK_SMALL str flag(bool b)
 {
     if (b) {
         return "yes";
@@ -258,13 +254,11 @@ SNK_SMALL snakehead::str flag(bool b)
 }
 
 // L114: def value(v: int | str | float | None) -> str:
-snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::monostate> v)
+str value(std::variant<double, Int, str, std::monostate> v)
 {
-    SNK_DEF("value", 114, snakehead::str);
+    SNK_DEF("value", 114, str);
 
-    bool snk_h_matched_115_4 = false;
-            SNK_ROOTS(v, (snakehead::Int) n, (snakehead::str) value_1, (snakehead::str) value_2,
-                    (snakehead::str) s);
+    bool matched = false;  SNK_ROOTS(v, (Int) n, (str) value_1, (str) value_2, (str) s);
     if (v.index() == 0 && *std::get_if<0>(&v) == 0 || v.index() == 1 && *std::get_if<1>(&v) == 0) {
                 SNK_KEEP(v);
         return "zero";
@@ -276,30 +270,30 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
             if (v.index() == 2 && *std::get_if<2>(&v) == "") {  SNK_KEEP(v);
                 return "empty";
             } else {  SNK_KEEP(v);
-                snakehead::Int n;  SNK_KEEP(n);
+                Int n;  SNK_KEEP(n);
                 if (v.index() == 1) {
                     n = *std::get_if<1>(&v);  SNK_KEEP(n, v); SNK_GC();
                     if (n < 0) {
-                        snk_h_matched_115_4 = true;
+                        matched = true;
                         // L123: return f"negative {n}"
-                        snakehead::str value_1 = snakehead::format("negative ", n);
+                        str value_1 = py::format("negative ", n);
                                 SNK_KEEP(value_1, n); SNK_CHECK_GC(123);
                         return value_1;
                     }
                 }
-                if (!snk_h_matched_115_4) {
+                if (!matched) {
                     if (v.index() == 1) {
                         n = *std::get_if<1>(&v);  SNK_KEEP(n, v); SNK_GC();
                         // L125: return f"int {n + 1}"
-                        snakehead::str value_2 = snakehead::format("int ", n + 1);
+                        str value_2 = py::format("int ", n + 1);
                                 SNK_KEEP(value_2); SNK_CHECK_GC(125);
                         return value_2;
                     } else if (v.index() == 2) {
-                        snakehead::str s = *std::get_if<2>(&v);  SNK_KEEP(s, v); SNK_GC();
+                        str s = *std::get_if<2>(&v);  SNK_KEEP(s, v); SNK_GC();
                         return "str " + s.upper();
                     } else if (v.index() == 0) {
                         double f = *std::get_if<0>(&v);  SNK_KEEP(v); SNK_GC();
-                        return snakehead::format("float ", f * 2.0);
+                        return py::format("float ", f * 2.0);
                     } else {
                         return "none";
                     }
@@ -310,152 +304,141 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
                 SNK_GC();
     }
             SNK_DROP(v); SNK_GC();
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L134: def command(words: list[str]) -> str:
-snakehead::str command(snakehead::list<snakehead::str> words)
+str command(list<str> words)
 {
-    SNK_DEF("command", 134, snakehead::str);
+    SNK_DEF("command", 134, str);
 
-    bool snk_h_matched_135_4 = false;
-            SNK_ROOTS(words, (snakehead::str) direction, (snakehead::str) value_1,
-                    (snakehead::str) item, (snakehead::list<snakehead::str>) items,
-                    (snakehead::str) first, (snakehead::list<snakehead::str>) middle,
-                    (snakehead::str) last, (snakehead::str) only);
-    if (snakehead::len(words) == 0) {
+    bool matched = false;
+            SNK_ROOTS(words, (str) direction, (str) value_1, (str) item, (list<str>) items,
+                    (str) first, (list<str>) middle, (str) last, (str) only);
+    if (py::len(words) == 0) {
         return "nothing";
-    } else if (snakehead::len(words) == 2 && words.unchecked(0) == "go") {
-        snakehead::str direction = words.unchecked(1);  SNK_KEEP(direction);
+    } else if (py::len(words) == 2 && words.unchecked(0) == "go") {
+        str direction = words.unchecked(1);  SNK_KEEP(direction);
         return "going " + direction;
-    } else if (snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
-            words.unchecked(1) == "the" || snakehead::len(words) == 2 &&
-            words.unchecked(0) == "take") {
+    } else if (py::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the" ||
+            py::len(words) == 2 && words.unchecked(0) == "take") {
         // L140: ["take", "the", item] | ["take", item]:
-        snakehead::str value_1;  SNK_KEEP(value_1);
-        if (snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
-                words.unchecked(1) == "the") {
+        str value_1;  SNK_KEEP(value_1);
+        if (py::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the") {
             value_1 = words.unchecked(2);  SNK_KEEP(value_1);
         } else {
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(words.item(1, item_1), 140);
             value_1 = item_1;  SNK_KEEP(value_1);
         }
-        snakehead::str item = value_1;  SNK_KEEP(item); SNK_DROP(value_1);
+        str item = value_1;  SNK_KEEP(item); SNK_DROP(value_1);
         return "taking " + item;
-    } else if (snakehead::len(words) >= 1 && words.unchecked(0) == "drop") {
-        snakehead::list<snakehead::str> items =
-                words.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    } else if (py::len(words) >= 1 && words.unchecked(0) == "drop") {
+        list<str> items = words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(items); SNK_GC();
-        return "dropping " + snakehead::str(", ").join(items);
+        return "dropping " + str(", ").join(items);
     } else {
-        if (snakehead::len(words) >= 2) {
-            snakehead::str first = words.unchecked(0);  SNK_KEEP(first);
-            snakehead::list<snakehead::str> middle = words.slice(1, -1);
-                    SNK_KEEP(middle); SNK_GC();
-            snakehead::str last = words[-1];  SNK_KEEP(last);
-            if (snakehead::len(middle) > 1) {
-                snk_h_matched_135_4 = true;
-                return snakehead::format(first, " ... ", last, " (", snakehead::len(middle),
-                        " between)");
+        if (py::len(words) >= 2) {
+            str first = words.unchecked(0);  SNK_KEEP(first);
+            list<str> middle = words.slice(1, -1);  SNK_KEEP(middle); SNK_GC();
+            str last = words[-1];  SNK_KEEP(last);
+            if (py::len(middle) > 1) {
+                matched = true;
+                return py::format(first, " ... ", last, " (", py::len(middle), " between)");
             }
                     SNK_DROP(first, last, middle);
         }
-        if (!snk_h_matched_135_4) {
-            if (snakehead::len(words) == 1) {
-                snakehead::str only = words.unchecked(0);  SNK_KEEP(only);
+        if (!matched) {
+            if (py::len(words) == 1) {
+                str only = words.unchecked(0);  SNK_KEEP(only);
                 return "just " + only;
             } else {
-                return snakehead::format(snakehead::len(words), " words");
+                return py::format(py::len(words), " words");
             }
         }
     }
             SNK_DROP(words);
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L152: def pair(t: tuple[int, int]) -> str:
-snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t)
+str pair(std::pair<Int, Int> t)
 {
-    SNK_DEF("pair", 152, snakehead::str);
+    SNK_DEF("pair", 152, str);
 
-    auto snk_held_1 = t;
-    auto& [snk_h_subject0_153_4, snk_h_subject1_153_4] = snk_held_1;
-    bool snk_h_matched_153_4 = false;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) y,
-                    (snakehead::str) value_1, (snakehead::Int) x, (snakehead::str) value_2,
-                    (snakehead::str) value_3);
-            SNK_KEEP(snk_held_1);
-    if (snk_h_subject0_153_4 == 0 && snk_h_subject1_153_4 == 0) {
+    auto held = t;
+    auto& [subject0, subject1] = held;
+    bool matched = false;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) y, (str) value_1, (Int) x, (str) value_2,
+                    (str) value_3);
+            SNK_KEEP(held);
+    if (subject0 == 0 && subject1 == 0) {
         return "origin";
     } else {
-        snakehead::Int y;  SNK_KEEP(y);
-        if (snk_h_subject0_153_4 == 0) {
-            y = snk_h_subject1_153_4;  SNK_KEEP(y);
+        Int y;  SNK_KEEP(y);
+        if (subject0 == 0) {
+            y = subject1;  SNK_KEEP(y);
             // L157: return f"y {y}"
-            snakehead::str value_1 = snakehead::format("y ", y);
-                    SNK_KEEP(value_1, y); SNK_CHECK_GC(157);
+            str value_1 = py::format("y ", y);  SNK_KEEP(value_1, y); SNK_CHECK_GC(157);
             return value_1;
         } else {
-            snakehead::Int x;  SNK_KEEP(x);
-            if (snk_h_subject1_153_4 == 0) {
-                x = snk_h_subject0_153_4;  SNK_KEEP(x);
+            Int x;  SNK_KEEP(x);
+            if (subject1 == 0) {
+                x = subject0;  SNK_KEEP(x);
                 if (x > 0) {
-                    snk_h_matched_153_4 = true;
+                    matched = true;
                     // L159: return f"positive x {x}"
-                    snakehead::str value_2 = snakehead::format("positive x ", x);
+                    str value_2 = py::format("positive x ", x);
                             SNK_KEEP(value_2, x); SNK_CHECK_GC(159);
                     return value_2;
                 }
             }
-            if (!snk_h_matched_153_4) {
-                x = snk_h_subject0_153_4;  SNK_KEEP(x);
-                y = snk_h_subject1_153_4;  SNK_KEEP(y);
+            if (!matched) {
+                x = subject0;  SNK_KEEP(x);
+                y = subject1;  SNK_KEEP(y);
                 // L161: return f"{x}, {y}"
-                snakehead::str value_3 = snakehead::format(x, ", ", y);
-                        SNK_KEEP(value_3, x, y); SNK_CHECK_GC(161);
+                str value_3 = py::format(x, ", ", y);  SNK_KEEP(value_3, x, y); SNK_CHECK_GC(161);
                 return value_3;
             }
         }
     }
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L164: def nested(points: list[Point]) -> str:
-snakehead::str nested(snakehead::list<Point*> points)
+str nested(list<Point*> points)
 {
-    SNK_DEF("nested", 164, snakehead::str);
+    SNK_DEF("nested", 164, str);
 
-    bool snk_h_matched_165_4 = false;
-            SNK_ROOTS(points, (Point*) snk_h_part_item_166_14, (snakehead::list<Point*>) rest,
-                    (Point*) p, (snakehead::str) value_1);
-    if (snakehead::len(points) >= 1) {
-        Point* snk_h_part_item_166_14 = points.unchecked(0);  SNK_KEEP(snk_h_part_item_166_14);
-        if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
-            snakehead::list<Point*> rest =
-                    points.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    bool matched = false;
+            SNK_ROOTS(points, (Point*) part_item, (list<Point*>) rest, (Point*) p, (str) value_1);
+    if (py::len(points) >= 1) {
+        Point* part_item = points.unchecked(0);  SNK_KEEP(part_item);
+        if (part_item->x == 0 && part_item->y == 0) {
+            list<Point*> rest = points.slice(1,
+                    py::int_constant<std::int64_t{9223372036854775807}>());
                     SNK_KEEP(rest); SNK_GC();
-            snk_h_matched_165_4 = true;
-            return snakehead::format("starts at the origin, ", snakehead::len(rest), " more");
+            matched = true;
+            return py::format("starts at the origin, ", py::len(rest), " more");
         }
-                SNK_DROP(snk_h_part_item_166_14);
+                SNK_DROP(part_item);
     }
-    if (!snk_h_matched_165_4) {
-        if (snakehead::len(points) == 2) {
-            Point* snk_h_part_item_168_14 = points.unchecked(0);
-            Point* snk_h_part_item_168_26 = points.unchecked(1);
-            snakehead::Int x = snk_h_part_item_168_14->x;
-            snakehead::Int x2 = snk_h_part_item_168_26->x;
+    if (!matched) {
+        if (py::len(points) == 2) {
+            Point* part_item_2 = points.unchecked(0);
+            Point* part_item_3 = points.unchecked(1);
+            Int x = part_item_2->x;
+            Int x2 = part_item_3->x;
             if (x == x2) {
-                snk_h_matched_165_4 = true;
+                matched = true;
                 return "two in a column";
             }
         }
-        if (!snk_h_matched_165_4) {
-            if (snakehead::len(points) >= 1) {
+        if (!matched) {
+            if (py::len(points) >= 1) {
                 Point* p = points.unchecked(0);  SNK_KEEP(p);
                 // L171: return f"starts at {p.x} {p.y}"
-                snakehead::str value_1 = snakehead::format("starts at ", p->x, " ", p->y);
+                str value_1 = py::format("starts at ", p->x, " ", p->y);
                         SNK_KEEP(value_1); SNK_DROP(p); SNK_CHECK_GC(171);
                 return value_1;
             } else {
@@ -464,15 +447,15 @@ snakehead::str nested(snakehead::list<Point*> points)
         }
     }
             SNK_DROP(points);
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L176: def grid(x: int, y: int) -> str:
-SNK_SMALL snakehead::str grid(snakehead::Int x, snakehead::Int y)
+SNK_SMALL str grid(Int x, Int y)
 {
-    SNK_DEF("grid", 176, snakehead::str);
+    SNK_DEF("grid", 176, str);
 
-    bool snk_h_matched_177_4 = false;
+    bool matched = false;
     if (x == 0 && y == 0) {
         return "corner";
     } else if (x == 0) {
@@ -480,64 +463,58 @@ SNK_SMALL snakehead::str grid(snakehead::Int x, snakehead::Int y)
     } else if (y == 0) {
         return "top edge";
     } else {
-        snakehead::Int a = x;
-        snakehead::Int b = y;
+        Int a = x;
+        Int b = y;
         if (a == b) {
-            snk_h_matched_177_4 = true;
+            matched = true;
             return "diagonal";
         }
-        if (!snk_h_matched_177_4) {
+        if (!matched) {
             return "inside";
         }
     }
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // L190: def settings(d: dict[str, int]) -> str:
-snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
+str settings(dict<str, Int> d)
 {
-    SNK_DEF("settings", 190, snakehead::str);
+    SNK_DEF("settings", 190, str);
 
-    snakehead::Int w;
-            SNK_ROOTS(d, w, (snakehead::Int) h,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_comp_192_13,
-                    (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) others,
-                    (snakehead::str) value_1, (snakehead::str) value_2);
+    Int w;
+            SNK_ROOTS(d, w, (Int) h, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (dict<str, Int>) others, (str) value_1,
+                    (str) value_2);
     if (d.contains("width") && d.contains("height")) {
         // L192: w, "height": h, **others}:
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(d.item("width", item_1), 192);
         w = item_1;  SNK_KEEP(w);
         // L192: h, **others}:
-        snakehead::Int item_2{};
+        Int item_2{};
         SNK_REQUIRE(d.item("height", item_2), 192);
-        snakehead::Int h = item_2;  SNK_KEEP(h);
-        snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_192_13;
-                SNK_KEEP(snk_h_comp_192_13);
+        Int h = item_2;  SNK_KEEP(h);
+        dict<str, Int> comp;  SNK_KEEP(comp);
         {
-            auto&& snk_held_3 = d.items();  SNK_KEEP(snk_held_3); SNK_GC();
-            for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2);
-                auto& [snk_h_rest_key_192_13, snk_h_rest_value_192_13] = snk_held_2;  SNK_POLL(192);
-                if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
-                            SNK_GC();
-                    snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
+            auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
+            for (auto held_2 : held) {  SNK_KEEP(held_2);
+                auto& [rest_key, rest_value] = held_2;  SNK_POLL(192);
+                if (rest_key != "width" && rest_key != "height") {  SNK_GC();
+                    comp.set(rest_key, rest_value);
                 }
             }
         }
                 SNK_CHECK(192);
-        snakehead::dict<snakehead::str, snakehead::Int> others = snk_h_comp_192_13;
-                SNK_KEEP(others); SNK_DROP(snk_h_comp_192_13);
+        dict<str, Int> others = comp;  SNK_KEEP(others); SNK_DROP(comp);
         // L193: return f"{w}x{h} and {len(others)} more"
-        snakehead::str value_1 = snakehead::format(w, "x", h, " and ", snakehead::len(others),
-                " more");  SNK_KEEP(value_1, w, h); SNK_DROP(others); SNK_CHECK_GC(193);
+        str value_1 = py::format(w, "x", h, " and ", py::len(others), " more");
+                SNK_KEEP(value_1, w, h); SNK_DROP(others); SNK_CHECK_GC(193);
         return value_1;
     } else {
         // L194: {"width": 0}:
         bool and_1 = d.contains("width");  SNK_GC();
         if (and_1) {
-            snakehead::Int item_3{};
+            Int item_3{};
             SNK_REQUIRE(d.item("width", item_3), 194);
             and_1 = item_3 == 0;
         }
@@ -545,59 +522,55 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
             return "no width";
         } else if (d.contains("width")) {
             // L196: w}:
-            snakehead::Int item_4{};
+            Int item_4{};
             SNK_REQUIRE(d.item("width", item_4), 196);
             w = item_4;  SNK_KEEP(w);
             // L197: return f"width {w}"
-            snakehead::str value_2 = snakehead::format("width ", w);
-                    SNK_KEEP(value_2, w); SNK_CHECK_GC(197);
+            str value_2 = py::format("width ", w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(197);
             return value_2;
         } else {
-            return snakehead::format(snakehead::len(d), " other settings");
+            return py::format(py::len(d), " other settings");
         }
     }
 }
 
 // L202: def maybe(n: int | None) -> int:
-SNK_SMALL snakehead::Int maybe(snakehead::Optional<snakehead::Int> n)
+SNK_SMALL Int maybe(Optional<Int> n)
 {
-    if (n == snakehead::none) {
+    if (n == none) {
         return -1;
     } else {
-        snakehead::Int k = *n;
+        Int k = *n;
         return k * 2;
     }
 }
 
 // L210: def rows(table: list[tuple[str, int]]) -> list[str]:
-snakehead::list<snakehead::str> rows(
-        snakehead::list<std::pair<snakehead::str, snakehead::Int>> table)
+list<str> rows(list<std::pair<str, Int>> table)
 {
-    SNK_DEF("rows", 210, snakehead::list<snakehead::str>);
+    SNK_DEF("rows", 210, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(table, out_, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::str) name, (snakehead::Int) count);
-    for (auto snk_held_4 : table) {  SNK_KEEP(snk_held_4);
-        auto& [snk_h_subject0_213_8, snk_h_subject1_213_8] = snk_held_4;  SNK_POLL(212);
-        bool snk_h_matched_213_8 = false;
-        snakehead::str name;  SNK_KEEP(name);
-        if (snk_h_subject1_213_8 == 0) {  SNK_GC();
-            name = snk_h_subject0_213_8;  SNK_KEEP(name);
+    list<str> out_;  SNK_ROOTS(table, out_, (py::shadow::ErasedWide) held, (str) name, (Int) count);
+    for (auto held : table) {  SNK_KEEP(held);
+        auto& [subject0, subject1] = held;  SNK_POLL(212);
+        bool matched = false;
+        str name;  SNK_KEEP(name);
+        if (subject1 == 0) {  SNK_GC();
+            name = subject0;  SNK_KEEP(name);
             out_.append(name + " has none");
             continue;
         } else {  SNK_GC();
-            name = snk_h_subject0_213_8;  SNK_KEEP(name);
-            snakehead::Int count = snk_h_subject1_213_8;  SNK_KEEP(count);
+            name = subject0;  SNK_KEEP(name);
+            Int count = subject1;  SNK_KEEP(count);
             if (count > 100) {
-                snk_h_matched_213_8 = true;
+                matched = true;
                 out_.append(name + " has many");
             }
-            if (!snk_h_matched_213_8) {
-                name = snk_h_subject0_213_8;  SNK_KEEP(name);
-                count = snk_h_subject1_213_8;  SNK_KEEP(count);
+            if (!matched) {
+                name = subject0;  SNK_KEEP(name);
+                count = subject1;  SNK_KEEP(count);
                 // L220: out.append(f"{name} has {count}")
-                snakehead::str value_1 = snakehead::format(name, " has ", count);
+                str value_1 = py::format(name, " has ", count);
                         SNK_KEEP(name, count); SNK_CHECK(220);
                 out_.append(value_1);
             }
@@ -611,239 +584,189 @@ snakehead::list<snakehead::str> rows(
 void main()
 {
     SNK_DEF("main", 224, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) s,
-            (snakehead::shadow::ErasedWide) snk_held_6, (Color) c,
-            (snakehead::shadow::ErasedWide) snk_held_7, (Point*) p,
-            (snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>>) shapes,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) s, (py::shadow::ErasedWide) held_2, (Color) c,
+            (py::shadow::ErasedWide) held_3, (Point*) p,
+            (list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>>) shapes,
             (std::variant<Box*, Circle*, Line*, Point*, std::monostate>) sh,
-            (
-            snakehead::list<std::variant<double, snakehead::Int, snakehead::str,
-            std::monostate>>) values,
-            (std::variant<double, snakehead::Int, snakehead::str, std::monostate>) v,
-            (snakehead::list<snakehead::list<snakehead::str>>) commands,
-            (snakehead::list<snakehead::str>) ws, (snakehead::shadow::ErasedWide) snk_held_8,
-            (std::pair<snakehead::Int, snakehead::Int>) t, (snakehead::str) nested_1,
-            (snakehead::str) nested_2, (snakehead::str) nested_3, (snakehead::str) nested_4,
-            (snakehead::shadow::ErasedWide) snk_held_10,
-            (snakehead::shadow::ErasedWide) snk_held_9);
+            (list<std::variant<double, Int, str, std::monostate>>) values,
+            (std::variant<double, Int, str, std::monostate>) v, (list<list<str>>) commands,
+            (list<str>) ws, (py::shadow::ErasedWide) held_4, (std::pair<Int, Int>) t,
+            (str) nested_1, (str) nested_2, (str) nested_3, (str) nested_4,
+            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
 
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{200, 301, 302, 404, 503, 418};
-                SNK_KEEP(snk_held_5);
-        for (snakehead::Int s : snk_held_5) {  SNK_KEEP(s); SNK_GC_POLL(225);
+        auto&& held = list<Int>{200, 301, 302, 404, 503, 418};  SNK_KEEP(held);
+        for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(225);
             // L226: print(s, http(s))
-            snakehead::str http_1 = ::snk::match_statements::http(s);  SNK_CHECK(226);
-            snakehead::print(s, http_1);  SNK_KEEP(s); SNK_CHECK(226);
+            str http_1 = match_statements::http(s);  SNK_CHECK(226);
+            py::print(s, http_1);  SNK_KEEP(s); SNK_CHECK(226);
         }
     }
     {
-        auto&& snk_held_6 = enum_members_(Color{});  SNK_KEEP(snk_held_6); SNK_GC();
-        for (Color c : snk_held_6) {  SNK_KEEP(c); SNK_GC_POLL(227);
-            snakehead::print(::snk::match_statements::color_name(c),
-                    ::snk::match_statements::warm(c));  SNK_CHECK(228);
+        auto&& held_2 = enum_members_(Color{});  SNK_KEEP(held_2); SNK_GC();
+        for (Color c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(227);
+            py::print(match_statements::color_name(c), match_statements::warm(c));  SNK_CHECK(228);
         }
     }
     {
-        auto&& snk_held_7 = snakehead::list<Point*>{
-                snakehead::init_rooted(snakehead::make<Point>(), 0, 0),
-                snakehead::init_rooted(snakehead::make<Point>(), 0, 5),
-                snakehead::init_rooted(snakehead::make<Point>(), 3, 0),
-                snakehead::init_rooted(snakehead::make<Point>(), 4, 4),
-                snakehead::init_rooted(snakehead::make<Point>(), 1, 2)};
-                SNK_KEEP(snk_held_7); SNK_GC();
-        for (Point* p : snk_held_7) {  SNK_KEEP(p); SNK_GC_POLL(229);
+        auto&& held_3 = list<Point*>{py::init_rooted(py::make<Point>(), 0, 0),
+                py::init_rooted(py::make<Point>(), 0, 5), py::init_rooted(py::make<Point>(), 3, 0),
+                py::init_rooted(py::make<Point>(), 4, 4), py::init_rooted(py::make<Point>(), 1, 2)};
+                SNK_KEEP(held_3); SNK_GC();
+        for (Point* p : held_3) {  SNK_KEEP(p); SNK_GC_POLL(229);
             // L230: print(where(p))
-            snakehead::str where_1 = ::snk::match_statements::where(p);  SNK_CHECK(230);
-            snakehead::print(where_1);  SNK_CHECK(230);
+            str where_1 = match_statements::where(p);  SNK_CHECK(230);
+            py::print(where_1);  SNK_CHECK(230);
         }
     }
-    snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{
+    list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<4>},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<3>,
-            snakehead::init_rooted(snakehead::make<Point>(), 1, 2)},
+            py::init_rooted(py::make<Point>(), 1, 2)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Line>(),
-            snakehead::init_rooted(snakehead::make<Point>(), 0, 0),
-            snakehead::init_rooted(snakehead::make<Point>(), 3, 4))},
+            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 0, 0),
+            py::init_rooted(py::make<Point>(), 3, 4))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Line>(),
-            snakehead::init_rooted(snakehead::make<Point>(), 2, 1),
-            snakehead::init_rooted(snakehead::make<Point>(), 2, 9))},
+            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 2, 1),
+            py::init_rooted(py::make<Point>(), 2, 9))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Line>(),
-            snakehead::init_rooted(snakehead::make<Point>(), 1, 1),
-            snakehead::init_rooted(snakehead::make<Point>(), 2, 2))},
+            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 1, 1),
+            py::init_rooted(py::make<Point>(), 2, 2))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Circle>(),
-            snakehead::init_rooted(snakehead::make<Point>(), 1, 1), 7.5)},
+            py::init_rooted(py::make<Circle>(), py::init_rooted(py::make<Point>(), 1, 1), 7.5)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Circle>(),
-            snakehead::init_rooted(snakehead::make<Point>(), 0, 0), 1.0)},
+            py::init_rooted(py::make<Circle>(), py::init_rooted(py::make<Point>(), 0, 0), 1.0)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Box>(), 3, 4)}};  SNK_KEEP(shapes); SNK_GC();
+            py::init(py::make<Box>(), 3, 4)}};  SNK_KEEP(shapes); SNK_GC();
     for (std::variant<Box*, Circle*, Line*, Point*, std::monostate> sh : shapes) {
                 SNK_KEEP(sh); SNK_GC_POLL(234);
         // L235: print(shape(sh))
-        snakehead::str shape_1 = ::snk::match_statements::shape(sh);  SNK_CHECK(235);
-        snakehead::print(shape_1);  SNK_CHECK(235);
+        str shape_1 = match_statements::shape(sh);  SNK_CHECK(235);
+        py::print(shape_1);  SNK_CHECK(235);
     }
             SNK_DROP(shapes);
-    snakehead::print(::snk::match_statements::flag(true), ::snk::match_statements::flag(false));
-            SNK_CHECK_GC(236);
-    snakehead::list<std::variant<double, snakehead::Int, snakehead::str, std::monostate>> values{
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<0>, 1.5},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<2>, ""},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<1>, -3},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<1>, 41},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<2>, "abc"},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<0>, 2.25},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<3>},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<1>, 1},
-            std::variant<double, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<0>, 0.0}};  SNK_KEEP(values);
-    for (std::variant<double, snakehead::Int, snakehead::str, std::monostate> v : values) {
+    py::print(match_statements::flag(true), match_statements::flag(false));  SNK_CHECK_GC(236);
+    list<std::variant<double, Int, str, std::monostate>> values{
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, 0},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<0>, 1.5},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<2>, ""},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, -3},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, 41},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<2>, "abc"},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<0>, 2.25},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<3>},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, 1},
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<0>, 0.0}};
+            SNK_KEEP(values);
+    for (std::variant<double, Int, str, std::monostate> v : values) {
                 SNK_KEEP(v); SNK_GC_POLL(238);
         // L239: print(value(v))
-        snakehead::str value_1 = ::snk::match_statements::value(v);  SNK_CHECK(239);
-        snakehead::print(value_1);  SNK_CHECK(239);
+        str value_1 = match_statements::value(v);  SNK_CHECK(239);
+        py::print(value_1);  SNK_CHECK(239);
     }
             SNK_DROP(values);
-    snakehead::list<snakehead::list<snakehead::str>> commands{snakehead::list<snakehead::str>(),
-            snakehead::list<snakehead::str>{"go", "north"},
-            snakehead::list<snakehead::str>{"take", "the", "lamp"},
-            snakehead::list<snakehead::str>{"take", "key"},
-            snakehead::list<snakehead::str>{"drop", "a", "b"},
-            snakehead::list<snakehead::str>{"a", "b", "c", "d"},
-            snakehead::list<snakehead::str>{"look"}, snakehead::list<snakehead::str>{"a", "b"},
-            snakehead::list<snakehead::str>{"drop"}};  SNK_KEEP(commands); SNK_GC();
-    for (snakehead::list<snakehead::str> ws : commands) {  SNK_KEEP(ws); SNK_GC_POLL(242);
+    list<list<str>> commands{list<str>(), list<str>{"go", "north"},
+            list<str>{"take", "the", "lamp"}, list<str>{"take", "key"}, list<str>{"drop", "a", "b"},
+            list<str>{"a", "b", "c", "d"}, list<str>{"look"}, list<str>{"a", "b"},
+            list<str>{"drop"}};  SNK_KEEP(commands); SNK_GC();
+    for (list<str> ws : commands) {  SNK_KEEP(ws); SNK_GC_POLL(242);
         // L243: print(command(ws))
-        snakehead::str command_1 = ::snk::match_statements::command(ws);  SNK_CHECK(243);
-        snakehead::print(command_1);  SNK_CHECK(243);
+        str command_1 = match_statements::command(ws);  SNK_CHECK(243);
+        py::print(command_1);  SNK_CHECK(243);
     }
             SNK_DROP(commands);
     {
-        auto&& snk_held_8 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                std::pair<snakehead::Int, snakehead::Int>{0, 0},
-                std::pair<snakehead::Int, snakehead::Int>{0, 3},
-                std::pair<snakehead::Int, snakehead::Int>{5, 0},
-                std::pair<snakehead::Int, snakehead::Int>{-5, 0},
-                std::pair<snakehead::Int, snakehead::Int>{2, 3}};  SNK_KEEP(snk_held_8);
-        for (std::pair<snakehead::Int, snakehead::Int> t : snk_held_8) {
-                    SNK_KEEP(t); SNK_GC_POLL(244);
+        auto&& held_4 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0},
+                std::pair<Int, Int>{0, 3}, std::pair<Int, Int>{5, 0}, std::pair<Int, Int>{-5, 0},
+                std::pair<Int, Int>{2, 3}};  SNK_KEEP(held_4);
+        for (std::pair<Int, Int> t : held_4) {  SNK_KEEP(t); SNK_GC_POLL(244);
             // L245: print(pair(t))
-            snakehead::str pair_1 = ::snk::match_statements::pair(t);  SNK_CHECK(245);
-            snakehead::print(pair_1);  SNK_CHECK(245);
+            str pair_1 = match_statements::pair(t);  SNK_CHECK(245);
+            py::print(pair_1);  SNK_CHECK(245);
         }
     }
     // L246: print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-    snakehead::str nested_1 = ::snk::match_statements::nested(
-            snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 0, 0),
-            snakehead::init_rooted(snakehead::make<Point>(), 1, 1),
-            snakehead::init_rooted(snakehead::make<Point>(), 2, 2)});
+    str nested_1 = match_statements::nested(
+            list<Point*>{py::init_rooted(py::make<Point>(), 0, 0),
+            py::init_rooted(py::make<Point>(), 1, 1), py::init_rooted(py::make<Point>(), 2, 2)});
             SNK_KEEP(nested_1); SNK_CHECK_GC(246);
-    snakehead::print(nested_1);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(246);
+    py::print(nested_1);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(246);
     // L247: print(nested([Point(3, 1), Point(3, 7)]))
-    snakehead::str nested_2 = ::snk::match_statements::nested(
-            snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 3, 1),
-            snakehead::init_rooted(snakehead::make<Point>(), 3, 7)});
-            SNK_KEEP(nested_2); SNK_CHECK_GC(247);
-    snakehead::print(nested_2);  SNK_KEEP(nested_2); SNK_DROP(nested_2); SNK_CHECK_GC(247);
+    str nested_2 = match_statements::nested(
+            list<Point*>{py::init_rooted(py::make<Point>(), 3, 1),
+            py::init_rooted(py::make<Point>(), 3, 7)});  SNK_KEEP(nested_2); SNK_CHECK_GC(247);
+    py::print(nested_2);  SNK_KEEP(nested_2); SNK_DROP(nested_2); SNK_CHECK_GC(247);
     // L248: print(nested([Point(3, 1)]))
-    snakehead::str nested_3 = ::snk::match_statements::nested(
-            snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 3, 1)});
+    str nested_3 = match_statements::nested(list<Point*>{py::init_rooted(py::make<Point>(), 3, 1)});
             SNK_KEEP(nested_3); SNK_CHECK_GC(248);
-    snakehead::print(nested_3);  SNK_KEEP(nested_3); SNK_DROP(nested_3); SNK_CHECK_GC(248);
+    py::print(nested_3);  SNK_KEEP(nested_3); SNK_DROP(nested_3); SNK_CHECK_GC(248);
     // L249: print(nested([]))
-    snakehead::str nested_4 = ::snk::match_statements::nested(snakehead::list<Point*>());
-            SNK_KEEP(nested_4); SNK_CHECK_GC(249);
-    snakehead::print(nested_4);  SNK_KEEP(nested_4); SNK_DROP(nested_4); SNK_CHECK_GC(249);
+    str nested_4 = match_statements::nested(list<Point*>());  SNK_KEEP(nested_4); SNK_CHECK_GC(249);
+    py::print(nested_4);  SNK_KEEP(nested_4); SNK_DROP(nested_4); SNK_CHECK_GC(249);
     {
-        auto&& snk_held_10 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                std::pair<snakehead::Int, snakehead::Int>{0, 0},
-                std::pair<snakehead::Int, snakehead::Int>{0, 2},
-                std::pair<snakehead::Int, snakehead::Int>{2, 0},
-                std::pair<snakehead::Int, snakehead::Int>{3, 3},
-                std::pair<snakehead::Int, snakehead::Int>{1, 2}};  SNK_KEEP(snk_held_10);
-        for (auto snk_held_9 : snk_held_10) {  SNK_KEEP(snk_held_9); SNK_GC();
-            auto& [x, y] = snk_held_9;  SNK_POLL(250);
+        auto&& held_5 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0},
+                std::pair<Int, Int>{0, 2}, std::pair<Int, Int>{2, 0}, std::pair<Int, Int>{3, 3},
+                std::pair<Int, Int>{1, 2}};  SNK_KEEP(held_5);
+        for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+            auto& [x, y] = held_6;  SNK_POLL(250);
             // L251: print(grid(x, y))
-            snakehead::str grid_1 = ::snk::match_statements::grid(x, y);  SNK_CHECK(251);
-            snakehead::print(grid_1);  SNK_CHECK(251);
+            str grid_1 = match_statements::grid(x, y);  SNK_CHECK(251);
+            py::print(grid_1);  SNK_CHECK(251);
         }
     }
     // L252: print(settings({"width": 3, "height": 4, "depth": 5}))
-    snakehead::str settings_1 = ::snk::match_statements::settings(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"width", 3}, {"height", 4},
-            {"depth", 5}});  SNK_CHECK(252);
-    snakehead::print(settings_1);  SNK_CHECK_GC(252);
+    str settings_1 = match_statements::settings(
+            dict<str, Int>{{"width", 3}, {"height", 4}, {"depth", 5}});  SNK_CHECK(252);
+    py::print(settings_1);  SNK_CHECK_GC(252);
     // L253: print(settings({"width": 0}))
-    snakehead::str settings_2 = ::snk::match_statements::settings(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"width", 0}});  SNK_CHECK(253);
-    snakehead::print(settings_2);  SNK_CHECK_GC(253);
+    str settings_2 = match_statements::settings(dict<str, Int>{{"width", 0}});  SNK_CHECK(253);
+    py::print(settings_2);  SNK_CHECK_GC(253);
     // L254: print(settings({"width": 7}))
-    snakehead::str settings_3 = ::snk::match_statements::settings(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"width", 7}});  SNK_CHECK(254);
-    snakehead::print(settings_3);  SNK_CHECK_GC(254);
+    str settings_3 = match_statements::settings(dict<str, Int>{{"width", 7}});  SNK_CHECK(254);
+    py::print(settings_3);  SNK_CHECK_GC(254);
     // L255: print(settings({"depth": 1, "color": 2}))
-    snakehead::str settings_4 = ::snk::match_statements::settings(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"depth", 1}, {"color", 2}});
+    str settings_4 = match_statements::settings(dict<str, Int>{{"depth", 1}, {"color", 2}});
             SNK_CHECK(255);
-    snakehead::print(settings_4);  SNK_CHECK_GC(255);
-    snakehead::print(::snk::match_statements::maybe(
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-            ::snk::match_statements::maybe(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 21}));  SNK_CHECK_GC(256);
+    py::print(settings_4);  SNK_CHECK_GC(255);
+    py::print(match_statements::maybe(Optional<Int>{py::nothing}),
+            match_statements::maybe(Optional<Int>{py::some, 21}));  SNK_CHECK_GC(256);
     // L257: print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
-    snakehead::list<snakehead::str> rows_1 =
-            ::snk::match_statements::rows(
-            snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-            std::pair<snakehead::str, snakehead::Int>{"apples", 0},
-            std::pair<snakehead::str, snakehead::Int>{"pears", 500},
-            std::pair<snakehead::str, snakehead::Int>{"plums", 7}});  SNK_CHECK(257);
-    snakehead::print(rows_1);  SNK_CHECK_GC(257);
+    list<str> rows_1 = match_statements::rows(
+            list<std::pair<str, Int>>{std::pair<str, Int>{"apples", 0},
+            std::pair<str, Int>{"pears", 500}, std::pair<str, Int>{"plums", 7}});  SNK_CHECK(257);
+    py::print(rows_1);  SNK_CHECK_GC(257);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(Point, "Point", "__main__");
 
-void Line::trace_fields(snakehead::Tracer& t) const
+void Line::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->start);
-    snakehead::trace(t, this->end);
+    py::trace(t, this->start);
+    py::trace(t, this->end);
 }
 
 SNK_CLASS_TABLES(Line, "Line", "__main__");
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->center);
-    snakehead::trace(t, this->r);
+    py::trace(t, this->center);
+    py::trace(t, this->r);
 }
 
 SNK_CLASS_TABLES(Circle, "Circle", "__main__");
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

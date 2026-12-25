@@ -1,74 +1,74 @@
 snakehead-sourcemap 1
 file except_name_closure.cppm except_name_closure.py
-25 10 def g() -> str:
-37 23 fs.append(lambda: str(e))
-49 38 def g() -> str:
+30 10 def g() -> str:
+42 23 fs.append(lambda: str(e))
+54 38 def g() -> str:
 file except_name_closure.impl.cpp except_name_closure.py
-21 10 def g() -> str:
-27 11 return repr(e)
-f 22 32 10 g
-35 6 def ret_closure() -> Callable[[], str]:
+25 10 def g() -> str:
+30 11 return repr(e)
+f 26 35 10 g
+38 6 def ret_closure() -> Callable[[], str]:
 46 7 try:
 48 8 raise KeyError("k")
-l 47 50
-51 9 except KeyError as e:
-54 10 def g() -> str:
-56 12 print(g())
-58 13 return g
-l 54 60
-61 9 except KeyError as e:
-l 61 62
-l 51 65
-66 7 try:
-f 36 67 6 ret_closure
-69 23 fs.append(lambda: str(e))
-f 70 80 23 <lambda>
-83 16 def lam() -> list[str]:
-90 17 out: list[str] = []
-91 18 fs: list[Callable[[], str]] = []
-93 19 for i in range(2):
-96 20 try:
-98 21 raise ValueError(str(i))
-l 97 100
-101 22 except ValueError as e:
-104 23 fs.append(lambda: str(e))
-106 24 out.append(fs[-1]())
-l 104 108
-109 22 except ValueError as e:
-l 109 110
-l 101 111
-115 25 for f in fs:
-116 26 try:
-118 27 out.append(f())
-l 117 120
-122 29 out.append(str(ex))
-l 121 124
-126 30 return out
-f 84 127 16 lam
-129 38 def g() -> str:
-135 39 return str(e) + s
-f 130 140 38 g
-143 33 def direct() -> str:
-153 34 try:
-155 35 raise ValueError("d")
-l 154 157
+l 47 49
+50 9 except KeyError as e:
+53 10 def g() -> str:
+55 12 print(g())
+57 13 return g
+l 53 59
+60 9 except KeyError as e:
+l 60 61
+l 50 64
+65 7 try:
+f 39 66 6 ret_closure
+68 23 fs.append(lambda: str(e))
+f 69 78 23 <lambda>
+81 16 def lam() -> list[str]:
+87 17 out: list[str] = []
+88 18 fs: list[Callable[[], str]] = []
+89 19 for i in range(2):
+92 20 try:
+94 21 raise ValueError(str(i))
+l 93 95
+96 22 except ValueError as e:
+99 23 fs.append(lambda: str(e))
+101 24 out.append(fs[-1]())
+l 99 103
+104 22 except ValueError as e:
+l 104 105
+l 96 106
+110 25 for f in fs:
+111 26 try:
+113 27 out.append(f())
+l 112 115
+117 29 out.append(str(ex))
+l 116 119
+121 30 return out
+f 82 122 16 lam
+124 38 def g() -> str:
+129 39 return str(e) + s
+f 125 134 38 g
+137 33 def direct() -> str:
+144 34 try:
+146 35 raise ValueError("d")
+l 145 147
+148 36 except ValueError as e:
+151 37 s = str(e)
+152 38 def g() -> str:
+154 40 t = g() + str(e)
+l 151 157
 158 36 except ValueError as e:
-161 37 s = str(e)
-162 38 def g() -> str:
-165 40 t = g() + str(e)
-l 161 169
-170 36 except ValueError as e:
-l 170 171
-l 158 172
-173 41 return t
-f 144 174 33 direct
-177 44 g = ret_closure()
-188 45 try:
-190 46 print(g())
-l 189 192
-194 48 print("NE", ex)
-l 193 196
-198 49 print(lam())
-201 50 print(direct())
-f 178 203 1 <module>
-207 44 g = ret_closure()
+l 158 159
+l 148 160
+161 41 return t
+f 138 162 33 direct
+165 44 g = ret_closure()
+175 45 try:
+177 46 print(g())
+l 176 179
+181 48 print("NE", ex)
+l 180 183
+185 49 print(lam())
+188 50 print(direct())
+f 166 190 1 <module>
+194 44 g = ret_closure()

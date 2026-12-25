@@ -17,23 +17,27 @@ import snakehead;
 
 namespace snk::zero_products {
 
+using py::str;
+
+constexpr const char* snk_file_ = "zero_products.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def total(xs: list[int]) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs)
+Int total(list<Int> xs)
 {
-    SNK_DEF("total", 10, snakehead::Int);
+    SNK_DEF("total", 10, Int);
 
     // L11: t = xs[0] * 0
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 11);
-    snakehead::Int t = item_1 * 0;
-    for (snakehead::Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(12);
-        t = snakehead::own::add<1>(t, x);
+    Int t = item_1 * 0;
+    for (Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(12);
+        t = py::own::add<1>(t, x);
     }
     return t;
 }
@@ -42,26 +46,24 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
 void main()
 {
     SNK_DEF("main", 17, void);
-    SNK_ROOTS((snakehead::stack<Counter>) counter_obj, (snakehead::list<snakehead::Int>) xs,
-            (Counter*) c, (snakehead::Int) total_1);
+    SNK_ROOTS((py::stack<Counter>) counter_obj, (list<Int>) xs, (Counter*) c, (Int) total_1);
 
-    snakehead::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    snakehead::list<snakehead::Int> xs{3, 4, 5};  SNK_KEEP(xs);
+    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
+    list<Int> xs{3, 4, 5};  SNK_KEEP(xs);
     std::int64_t n = 7;
-    Counter* c = snakehead::init(counter_obj.make(), 9);  SNK_KEEP(c); SNK_GC();
+    Counter* c = py::init(counter_obj.make(), 9);  SNK_KEEP(c); SNK_GC();
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-    snakehead::Int total_1 = ::snk::zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);
-    snakehead::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0,
-            0 * c->n);  SNK_KEEP(total_1); SNK_DROP(c, xs); SNK_CHECK_GC(21);
-    snakehead::print(snakehead::str("ab") * 0 == "",
-            snakehead::len(snakehead::list<snakehead::Int>{1} * 0));  SNK_GC();
+    Int total_1 = zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);
+    py::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0, 0 * c->n);
+            SNK_KEEP(total_1); SNK_DROP(c, xs); SNK_CHECK_GC(21);
+    py::print(str("ab") * 0 == "", py::len(list<Int>{1} * 0));  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");

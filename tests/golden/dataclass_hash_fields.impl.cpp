@@ -19,35 +19,38 @@ import snakehead;
 
 namespace snk::dataclass_hash_fields {
 
+using py::dict, py::set;
+
+constexpr const char* snk_file_ = "dataclass_hash_fields.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(K* k, snakehead::Int n, snakehead::str s, std::pair<snakehead::Int, snakehead::str> t,
-        bool b)
+void P::init_(K* k, Int n, str s, std::pair<Int, str> t, bool b)
 {
     this->k = k;
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->s = snakehead::stored<snakehead::str>(this, s);
-    this->t = snakehead::stored<std::pair<snakehead::Int, snakehead::str>>(this, t);
+    this->n = py::stored<Int>(this, n);
+    this->s = py::stored<str>(this, s);
+    this->t = py::stored<std::pair<Int, str>>(this, t);
     this->b = b;
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || k->eq_(snk_h_other->k) && n == snk_h_other->n &&
-            s == snk_h_other->s && snakehead::py_eq(t, snk_h_other->t) && b == snk_h_other->b;
+    return this == other || k->eq_(other->k) && n == other->n && s == other->s &&
+            py::py_eq(t, other->t) && b == other->b;
 }
 
 // (the __init__ @dataclass generates)
-void T::init_(snakehead::Int x, K* k)
+void T::init_(Int x, K* k)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
     this->k = k;
 }
 
 // (the __eq__ @dataclass generates)
-bool T::eq_(const T* snk_h_other) const
+bool T::eq_(const T* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x && k->eq_(snk_h_other->k);
+    return this == other || x == other->x && k->eq_(other->k);
 }
 
 // (the __init__ @dataclass generates)
@@ -57,9 +60,9 @@ void N::init_(T* p)
 }
 
 // (the __eq__ @dataclass generates)
-bool N::eq_(const N* snk_h_other) const
+bool N::eq_(const N* other) const
 {
-    return this == snk_h_other || p->eq_(snk_h_other->p);
+    return this == other || p->eq_(other->p);
 }
 
 // (the __init__ @dataclass generates)
@@ -69,31 +72,31 @@ void S::init_(P* p)
 }
 
 // (the __eq__ @dataclass generates)
-bool S::eq_(const S* snk_h_other) const
+bool S::eq_(const S* other) const
 {
-    return this == snk_h_other || p->eq_(snk_h_other->p);
+    return this == other || p->eq_(other->p);
 }
 
 // L12: def __init__(self, x: int) -> None:
-void K::init_(snakehead::Int x)
+void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L15: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
-    snakehead::Unrooted unrooted_;
-    ::snk::dataclass_hash_fields::LOG.append(1000 + x);
-    return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
+    py::Unrooted unrooted_;
+    dataclass_hash_fields::LOG.append(1000 + this->x);
+    return py::small(static_cast<std::int64_t>(this->x.low_bits() & 1ULL));
 }
 
 // L19: def __eq__(self, o: object) -> bool:
 bool K::eq_(K* o)
 {
-    snakehead::Unrooted unrooted_;
-    ::snk::dataclass_hash_fields::LOG.append(snakehead::own::add<1>(x * 100, o->x));
-    return x == o->x;
+    py::Unrooted unrooted_;
+    dataclass_hash_fields::LOG.append(py::own::add<1>(this->x * 100, o->x));
+    return this->x == o->x;
 }
 
 // L54: def main() -> None:
@@ -101,77 +104,58 @@ void main()
 {
     SNK_DEF("main", 54, void);
 
-    snakehead::dict<P*, snakehead::Int> snk_h_comp_55_8;
-            SNK_ROOTS(snk_h_comp_55_8, (snakehead::dict<P*, snakehead::Int>) d,
-                    (snakehead::Int) item_1, (snakehead::dict<T*, snakehead::Int>) snk_h_comp_60_8,
-                    (snakehead::dict<T*, snakehead::Int>) t,
-                    (snakehead::dict<N*, snakehead::Int>) snk_h_comp_63_8,
-                    (snakehead::dict<N*, snakehead::Int>) n, (snakehead::set<S*>) snk_h_comp_66_8,
-                    (P*) snk_h_v_p_66_8, (snakehead::set<S*>) s);
-    for (std::int64_t snk_h_v_i_55_8 = 0; snk_h_v_i_55_8 < 10; ) {  SNK_GC_POLL(55);
-        const std::int64_t snk_h_v_i_55_8_end_1 = snakehead::range_block_end(snk_h_v_i_55_8, 10, 1);
-        for (; snk_h_v_i_55_8 < snk_h_v_i_55_8_end_1; snk_h_v_i_55_8++) {  SNK_GC();
-            snk_h_comp_55_8.set(snakehead::init_rooted(snakehead::make<P>(),
-                    snakehead::init(snakehead::make<K>(), snakehead::small(snk_h_v_i_55_8)),
-                    snakehead::small(snk_h_v_i_55_8),
-                    snakehead::to_str(snakehead::Int(snk_h_v_i_55_8)),
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_v_i_55_8, "a"},
-                    snk_h_v_i_55_8 > 2), snk_h_v_i_55_8);
+    dict<P*, Int> comp;
+            SNK_ROOTS(comp, (dict<P*, Int>) d, (Int) item_1, (dict<T*, Int>) comp_2,
+                    (dict<T*, Int>) t, (dict<N*, Int>) comp_3, (dict<N*, Int>) n, (set<S*>) comp_4,
+                    (P*) p, (set<S*>) s);
+    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(55);
+        const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), py::small(i)),
+                    py::small(i), py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
         }
     }
-    snakehead::dict<P*, snakehead::Int> d = snk_h_comp_55_8;
-            SNK_KEEP(d); SNK_DROP(snk_h_comp_55_8);
-    snakehead::print(::snk::dataclass_hash_fields::LOG);  SNK_CHECK_GC(56);
-    ::snk::dataclass_hash_fields::LOG.clear();  SNK_GC();
+    dict<P*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
+    py::print(dataclass_hash_fields::LOG);  SNK_CHECK_GC(56);
+    dataclass_hash_fields::LOG.clear();  SNK_GC();
     // L58: print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(
-            d.item(snakehead::init_rooted(snakehead::make<P>(),
-            snakehead::init(snakehead::make<K>(), 3), 3, "3",
-            std::pair<snakehead::Int, snakehead::str>{3, "a"}, true), item_1), 58);
-            SNK_KEEP(item_1); SNK_GC();
-    snakehead::print(item_1, ::snk::dataclass_hash_fields::LOG);
-            SNK_KEEP(item_1); SNK_CHECK_GC(58);
-    ::snk::dataclass_hash_fields::LOG.clear();  SNK_GC();
-    snakehead::dict<T*, snakehead::Int> snk_h_comp_60_8;  SNK_KEEP(snk_h_comp_60_8);
-    for (std::int64_t snk_h_v_i_60_8 = 0; snk_h_v_i_60_8 < 12; ) {  SNK_GC_POLL(60);
-        const std::int64_t snk_h_v_i_60_8_end_1 = snakehead::range_block_end(snk_h_v_i_60_8, 12, 1);
-        for (; snk_h_v_i_60_8 < snk_h_v_i_60_8_end_1; snk_h_v_i_60_8++) {  SNK_GC();
-            snk_h_comp_60_8.set(snakehead::init_rooted(snakehead::make<T>(),
-                    snakehead::small(snk_h_v_i_60_8),
-                    snakehead::init(snakehead::make<K>(),
-                    snakehead::small(snakehead::mod64(snk_h_v_i_60_8, 3)))), snk_h_v_i_60_8);
+            d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
+            std::pair<Int, str>{3, "a"}, true), item_1), 58);  SNK_KEEP(item_1); SNK_GC();
+    py::print(item_1, dataclass_hash_fields::LOG);  SNK_KEEP(item_1); SNK_CHECK_GC(58);
+    dataclass_hash_fields::LOG.clear();  SNK_GC();
+    dict<T*, Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t i_2 = 0; i_2 < 12; ) {  SNK_GC_POLL(60);
+        const std::int64_t i_end_1_2 = py::range_block_end(i_2, 12, 1);
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+            comp_2.set(py::init_rooted(py::make<T>(), py::small(i_2),
+                    py::init(py::make<K>(), py::small(py::mod64(i_2, 3)))), i_2);
         }
     }
-    snakehead::dict<T*, snakehead::Int> t = snk_h_comp_60_8;
-            SNK_KEEP(t); SNK_DROP(snk_h_comp_60_8);
-    snakehead::print(snakehead::len(t), ::snk::dataclass_hash_fields::LOG);
-            SNK_DROP(t); SNK_CHECK_GC(61);
-    ::snk::dataclass_hash_fields::LOG.clear();  SNK_GC();
-    snakehead::dict<N*, snakehead::Int> snk_h_comp_63_8;  SNK_KEEP(snk_h_comp_63_8);
-    for (std::int64_t snk_h_v_i_63_8 = 0; snk_h_v_i_63_8 < 9; ) {  SNK_GC_POLL(63);
-        const std::int64_t snk_h_v_i_63_8_end_1 = snakehead::range_block_end(snk_h_v_i_63_8, 9, 1);
-        for (; snk_h_v_i_63_8 < snk_h_v_i_63_8_end_1; snk_h_v_i_63_8++) {  SNK_GC();
-            snk_h_comp_63_8.set(snakehead::init_rooted(snakehead::make<N>(),
-                    snakehead::init_rooted(snakehead::make<T>(), snakehead::small(snk_h_v_i_63_8),
-                    snakehead::init(snakehead::make<K>(),
-                    snakehead::small(snakehead::mod64(snk_h_v_i_63_8, 3))))), snk_h_v_i_63_8);
+    dict<T*, Int> t = comp_2;  SNK_KEEP(t); SNK_DROP(comp_2);
+    py::print(py::len(t), dataclass_hash_fields::LOG);  SNK_DROP(t); SNK_CHECK_GC(61);
+    dataclass_hash_fields::LOG.clear();  SNK_GC();
+    dict<N*, Int> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t i_3 = 0; i_3 < 9; ) {  SNK_GC_POLL(63);
+        const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+            comp_3.set(py::init_rooted(py::make<N>(),
+                    py::init_rooted(py::make<T>(), py::small(i_3),
+                    py::init(py::make<K>(), py::small(py::mod64(i_3, 3))))), i_3);
         }
     }
-    snakehead::dict<N*, snakehead::Int> n = snk_h_comp_63_8;
-            SNK_KEEP(n); SNK_DROP(snk_h_comp_63_8);
-    snakehead::print(snakehead::len(n), ::snk::dataclass_hash_fields::LOG);
-            SNK_DROP(n); SNK_CHECK_GC(64);
-    ::snk::dataclass_hash_fields::LOG.clear();  SNK_GC();
-    snakehead::set<S*> snk_h_comp_66_8;  SNK_KEEP(snk_h_comp_66_8);
-    for (P* snk_h_v_p_66_8 : d) {  SNK_KEEP(snk_h_v_p_66_8); SNK_GC_POLL(66);
-        snk_h_comp_66_8.add(snakehead::init_rooted(snakehead::make<S>(), snk_h_v_p_66_8));
+    dict<N*, Int> n = comp_3;  SNK_KEEP(n); SNK_DROP(comp_3);
+    py::print(py::len(n), dataclass_hash_fields::LOG);  SNK_DROP(n); SNK_CHECK_GC(64);
+    dataclass_hash_fields::LOG.clear();  SNK_GC();
+    set<S*> comp_4;  SNK_KEEP(comp_4);
+    for (P* p : d) {  SNK_KEEP(p); SNK_GC_POLL(66);
+        comp_4.add(py::init_rooted(py::make<S>(), p));
     }
             SNK_DROP(d); SNK_CHECK(66);
-    snakehead::set<S*> s = snk_h_comp_66_8;  SNK_KEEP(s); SNK_DROP(snk_h_comp_66_8);
-    snakehead::print(snakehead::len(s), ::snk::dataclass_hash_fields::LOG);
-            SNK_DROP(s); SNK_CHECK_GC(67);
-    ::snk::dataclass_hash_fields::LOG.clear();  SNK_GC();
+    set<S*> s = comp_4;  SNK_KEEP(s); SNK_DROP(comp_4);
+    py::print(py::len(s), dataclass_hash_fields::LOG);  SNK_DROP(s); SNK_CHECK_GC(67);
+    dataclass_hash_fields::LOG.clear();  SNK_GC();
 }
 
 // dataclass_hash_fields.py's top, which the initialisation runs.
@@ -179,30 +163,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dataclass_hash_fields::LOG =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
 
-    ::snk::dataclass_hash_fields::main();  SNK_CHECK(71);
+    dataclass_hash_fields::main();  SNK_CHECK(71);
 }
 
 // The module's initialisation (dataclass_hash_fields.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -211,47 +193,47 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dataclass_hash_fields::snk_h_init();  SNK_CHECK(26);
+    dataclass_hash_fields::snk_h_init();  SNK_CHECK(26);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->t);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->k);
+    py::trace(t, this->n);
+    py::trace(t, this->s);
+    py::trace(t, this->t);
+    py::trace(t, this->b);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void T::trace_fields(snakehead::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->k);
+    py::trace(t, this->x);
+    py::trace(t, this->k);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->p);
+    py::trace(t, this->p);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
 
-void S::trace_fields(snakehead::Tracer& t) const
+void S::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->p);
+    py::trace(t, this->p);
 }
 
 SNK_CLASS_TABLES(S, "S", "__main__");

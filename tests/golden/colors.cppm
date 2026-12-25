@@ -16,12 +16,19 @@ export module colors;
 
 import snakehead;
 
+namespace snk::colors {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::colors
+
 export namespace snk::colors {
 
 // L10: class Shade(Enum):
 enum class Shade { LIGHT, DARK };
-inline constexpr snakehead::Descriptor Shade_type_{"Shade", nullptr, nullptr, "colors",
-        snakehead::type_id("colors", "Shade"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Shade_type_{"Shade", nullptr, nullptr, "colors",
+        py::type_id("colors", "Shade"), py::Kind::Enum};
 
 inline constexpr std::array<Shade, 2> enum_members_(Shade)
 {
@@ -34,14 +41,14 @@ inline const char* enum_name_(Shade c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Shade c)
+inline Int enum_value_(Shade c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Shade(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Shade, snakehead::Int value)
+inline int enum_index_(Shade, Int value)
 {
     for (Shade c : enum_members_(Shade{}))
         if (enum_value_(c) == value)
@@ -51,15 +58,15 @@ inline int enum_index_(Shade, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Shade, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Shade, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Shade";
+    message = py::to_text(value) + " is not a valid Shade";
     return message.c_str();
 }
 
 // Shade[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Shade, const snakehead::str& name)
+inline int enum_name_index_(Shade, const str& name)
 {
     for (Shade c : enum_members_(Shade{}))
         if (name == enum_name_(c))
@@ -71,11 +78,10 @@ inline std::string to_text(Shade c) { return std::string("Shade.") + enum_name_(
 
 inline std::string repr_text(Shade c)
 {
-    return std::string("<Shade.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Shade.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Shade c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Shade c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Shade a, Shade b) { return a == b; }
 
 constexpr std::int64_t RED = 1;
@@ -92,6 +98,6 @@ constexpr std::int64_t BASE_ = 10;
 export namespace snk::colors {
 
 // L15: def mix(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int mix(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int mix(Int a, Int b);
 
 }  // namespace snk::colors

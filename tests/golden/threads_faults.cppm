@@ -15,27 +15,32 @@ export module threads_faults;
 
 import snakehead;
 
+namespace snk::threads_faults {
+
+namespace py = snakehead;
+using py::Int, py::bytearray, py::list, py::str;
+
+}  // namespace snk::threads_faults
+
 export namespace snk::threads_faults {
 
-inline constexpr const char* snk_file_ = "threads_faults.py";
-
-inline snakehead::list<snakehead::Int> LIST = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::bytearray BYTES = snakehead::bytearray::of_object(nullptr);
+inline list<Int> LIST = list<Int>::of_object(nullptr);
+inline bytearray BYTES = bytearray::of_object(nullptr);
 
 // L9: def refuse(k: int) -> None:
-void refuse(snakehead::Int k);
+void refuse(Int k);
 
 // L43: def work(out: list[str]) -> None:
-void work(snakehead::list<snakehead::str> out_);
+void work(list<str> out_);
 
 // L57: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LIST);
-    snakehead::trace(snk_h_tracer, BYTES);
+    py::trace(tracer, LIST);
+    py::trace(tracer, BYTES);
 }
 
 // threads_faults.py's top, which the initialisation runs.

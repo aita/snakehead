@@ -17,11 +17,18 @@ export module generic_constrained_ops;
 
 import snakehead;
 
+namespace snk::generic_constrained_ops {
+
+namespace py = snakehead;
+using py::list;
+
+}  // namespace snk::generic_constrained_ops
+
 export namespace snk::generic_constrained_ops {
 
 inline constexpr const char* snk_file_ = "generic_constrained_ops.py";
 
-template <class N> double sum_ratio(N total, snakehead::list<N> xs);
+template <class N> double sum_ratio(N total, list<N> xs);
 
 // L5: def ratio[N: (int, float)](a: N, b: N) -> float:
 template <class N> double ratio(N a, N b)
@@ -30,7 +37,7 @@ template <class N> double ratio(N a, N b)
 
     // L6: return a / b
     double param_truediv_1{};
-    SNK_REQUIRE(snakehead::param_truediv(a, b, param_truediv_1), 6);
+    SNK_REQUIRE(py::param_truediv(a, b, param_truediv_1), 6);
     return param_truediv_1;
 }
 
@@ -41,9 +48,9 @@ template <class N> std::pair<N, N> split(N a, N b)
 
     // L10: return (a // b, a % b)
     N floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 10);
+    SNK_REQUIRE(py::floordiv(a, b, floordiv_1), 10);
     N mod_1{};
-    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 10);
+    SNK_REQUIRE(py::mod(a, b, mod_1), 10);
     return {floordiv_1, mod_1};
 }
 
@@ -56,49 +63,48 @@ template <class N> N negated(N a)
 }
 
 // L17: def mean[N: (int, float)](xs: list[N]) -> float:
-template <class N> double mean(snakehead::list<N> xs)
+template <class N> double mean(list<N> xs)
 {
     SNK_DEF("mean", 17, double);
 
     // L18: total = xs[0] - xs[0]
-    N item_1 = snakehead::unfilled<N>();
+    N item_1 = py::unfilled<N>();
     SNK_REQUIRE(xs.item(0, item_1), 18);  SNK_ROOTS(xs, item_1, (N) total, (N) x);
     N total = item_1 - xs.unchecked(0);  SNK_KEEP(total); SNK_DROP(item_1); SNK_GC();
     for (N x : xs) {  SNK_KEEP(x); SNK_GC_POLL(19);
         total = total + x;  SNK_KEEP(total);
     }
     // L21: return sum_ratio(total, xs)
-    double sum_ratio_1 = ::snk::generic_constrained_ops::sum_ratio<N>(total, xs);  SNK_CHECK(21);
+    double sum_ratio_1 = generic_constrained_ops::sum_ratio<N>(total, xs);  SNK_CHECK(21);
     return sum_ratio_1;
 }
 
 // L24: def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
-template <class N> double sum_ratio(N total, snakehead::list<N> xs)
+template <class N> double sum_ratio(N total, list<N> xs)
 {
     SNK_DEF("sum_ratio", 24, double);
 
     // L25: count = xs[0] // xs[0]
-    N item_1 = snakehead::unfilled<N>();
+    N item_1 = py::unfilled<N>();
     SNK_REQUIRE(xs.item(0, item_1), 25);
     N floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(item_1, xs.unchecked(0), floordiv_1), 25);
+    SNK_REQUIRE(py::floordiv(item_1, xs.unchecked(0), floordiv_1), 25);
     N count = floordiv_1;
-            SNK_ROOTS(total, xs, count, (snakehead::shadow::ErasedWide) snk_held_1, (N) floordiv_2);
+            SNK_ROOTS(total, xs, count, (py::shadow::ErasedWide) held, (N) floordiv_2);
     {
-        auto&& snk_held_1 = xs.slice(1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_held_1); SNK_GC();
-        for (N _ : snk_held_1) {  SNK_GC_POLL(26);
+        auto&& held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held); SNK_GC();
+        for (N _ : held) {  SNK_GC_POLL(26);
             // L27: count = count + xs[0] // xs[0]
             N floordiv_2{};
-            SNK_REQUIRE(snakehead::floordiv(xs.unchecked(0), xs.unchecked(0), floordiv_2), 27);
+            SNK_REQUIRE(py::floordiv(xs.unchecked(0), xs.unchecked(0), floordiv_2), 27);
                     SNK_KEEP(floordiv_2);
             count = count + floordiv_2;  SNK_KEEP(count); SNK_DROP(floordiv_2);
         }
     }
     // L28: return total / count
     double param_truediv_1{};
-    SNK_REQUIRE(snakehead::param_truediv(total, count, param_truediv_1), 28);
+    SNK_REQUIRE(py::param_truediv(total, count, param_truediv_1), 28);
             SNK_KEEP(count, total); SNK_DROP(count, total); SNK_GC();
     return param_truediv_1;
 }

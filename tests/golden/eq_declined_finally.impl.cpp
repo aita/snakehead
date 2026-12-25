@@ -15,10 +15,15 @@ import snakehead;
 
 namespace snk::eq_declined_finally {
 
+using py::ValueError, py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "eq_declined_finally.py";
+
 // L7: def __init__(self, s: str) -> None:
-SNK_SMALL void Tag::init_(snakehead::str s)
+SNK_SMALL void Tag::init_(str s)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
+    this->s = py::stored<str>(this, s);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -26,19 +31,19 @@ SNK_SMALL bool Tag::eq_(Tag* other)
 {
     SNK_DEF("__eq__", 10, bool);
 
-    if (s == "") {
-        return snakehead::decline();
+    if (this->s == "") {
+        return py::decline();
     }
-    return s == other->s;
+    return this->s == other->s;
 }
 
 // L21: def __init__(self, n: int | None) -> None:
-SNK_SMALL void K::init_(snakehead::Optional<snakehead::Int> n)
+SNK_SMALL void K::init_(Optional<Int> n)
 {
     SNK_DEF("__init__", 21, void);
 
-    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
-    tag = snakehead::init(snakehead::make<Tag>(), "a");
+    this->n = py::stored<Optional<Int>>(this, n);
+    this->tag = py::init(py::make<Tag>(), "a");
 }
 
 // L25: def __eq__(self, other: object) -> bool:
@@ -46,12 +51,12 @@ bool K::eq_(K* other)
 {
     SNK_DEF("__eq__", 25, bool);
 
-    if (n == snakehead::none) {
-        return snakehead::decline();
+    if (this->n == none) {
+        return py::decline();
     }
     // L28: return self.n == other.n
-    SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'K'", "int", "int|NoneType"), 28);
-    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
+    SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'K'", "int", "int|NoneType"), 28);
+    return Optional<Int>{py::some, *this->n} == other->n;
 }
 
 // L32: def __eq__(self, other: object) -> bool:
@@ -61,7 +66,7 @@ SNK_SMALL bool L::eq_(K* other)
 
     // L33: super().__eq__(other)
     bool _eq_1 = K::eq_(other);  SNK_CHECK(33);
-    snakehead::undeclined(_eq_1);
+    py::undeclined(_eq_1);
     return true;
 }
 
@@ -70,22 +75,22 @@ bool Tried::eq_(K* other)
 {
     SNK_DEF("__eq__", 38, bool);
 
-    snakehead::stack<Tag> tag_obj;
+    py::stack<Tag> tag_obj;
     bool result = false;
     SNK_TRY {
         // L40: return super().__eq__(other)
         bool _eq_1 = K::eq_(other);  SNK_CHECK(40);
         result = _eq_1;
     } SNK_FINALLY {
-        bool snk_h_declined39_8_1 = snakehead::put_aside();
+        bool declined39 = py::put_aside();
         // L42: if self.tag == Tag("a"):
         //          print("same tag")
-        bool eq_1 = snakehead::asked<false>(tag, snakehead::init(tag_obj.make(), "a"),
+        bool eq_1 = py::asked<false>(this->tag, py::init(tag_obj.make(), "a"),
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(42);
         if (eq_1) {
-            snakehead::print("same tag");
+            py::print("same tag");
         }
-        snakehead::put_back(snk_h_declined39_8_1);
+        py::put_back(declined39);
     } SNK_END_TRY
     return result;
 }
@@ -95,21 +100,20 @@ bool Told::eq_(K* other)
 {
     SNK_DEF("__eq__", 47, bool);
 
-    snakehead::stack<Tag> tag_obj;
-    snakehead::stack<Tag> tag_obj_1;
+    py::stack<Tag> tag_obj;
+    py::stack<Tag> tag_obj_1;
     bool result = false;
     SNK_TRY {
-        result = snakehead::decline();
+        result = py::decline();
     } SNK_FINALLY {
-        bool snk_h_declined48_8_2 = snakehead::put_aside();
+        bool declined48 = py::put_aside();
         // L51: print(self.tag == self.tag, Tag("") == Tag(""))
-        bool eq_1 = snakehead::asked<false>(tag, tag,
+        bool eq_1 = py::asked<false>(this->tag, this->tag,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(51);
-        bool eq_2 = snakehead::asked<false>(snakehead::init(tag_obj.make(), ""),
-                snakehead::init(tag_obj_1.make(), ""),
+        bool eq_2 = py::asked<false>(py::init(tag_obj.make(), ""), py::init(tag_obj_1.make(), ""),
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(51);
-        snakehead::print(eq_1, eq_2);
-        snakehead::put_back(snk_h_declined48_8_2);
+        py::print(eq_1, eq_2);
+        py::put_back(declined48);
     } SNK_END_TRY
     return result;
 }
@@ -121,27 +125,25 @@ bool Raising::eq_(K* other)
 
     bool result = false;
     SNK_TRY {
-        result = snakehead::decline();
+        result = py::decline();
     } SNK_FINALLY {
-        bool snk_h_declined56_8_3 = snakehead::put_aside();
+        bool declined56 = py::put_aside();
         // L59: raise ValueError("late")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("late"))), 59);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("late"))), 59);
     } SNK_END_TRY
     return result;
 }
 
 // L63: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Caught::init_(snakehead::Optional<snakehead::Int> n)
+SNK_SMALL void Caught::init_(Optional<Int> n)
 {
     SNK_DEF("__init__", 63, void);  SNK_ROOTS(this, (Raising*) raising_1);
 
     K::init_(n);  SNK_CHECK_GC(64);
     // L65: self.inner = Raising(1)
-    Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    Raising* raising_1 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
             SNK_KEEP(raising_1); SNK_CHECK_GC(65);
-    inner = raising_1;
+    this->inner = raising_1;
 }
 
 // L67: def __eq__(self, other: object) -> bool:
@@ -149,16 +151,16 @@ bool Caught::eq_(K* other)
 {
     SNK_DEF("__eq__", 67, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other, (snakehead::str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
     SNK_TRY {
         // L69: print(self.inner == self.inner)
-        bool eq_1 = snakehead::asked<false>(inner, inner,
+        bool eq_1 = py::asked<false>(this->inner, this->inner,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(69);
-        snakehead::print(eq_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(eq_1);  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L71: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(71);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(71);
     } SNK_END_TRY
     return true;
 }
@@ -168,16 +170,14 @@ SNK_SMALL bool Branch::eq_(K* other)
 {
     SNK_DEF("__eq__", 76, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(other);
-    if (snakehead::is<Branch>(other) &&
-            static_cast<Branch*>(other)->n ==
-            snakehead::Optional<snakehead::Int>{snakehead::some, 7}) {
+    py::Unrooted unrooted_;  SNK_ROOTS(other);
+    if (py::is<Branch>(other) && static_cast<Branch*>(other)->n == Optional<Int>{py::some, 7}) {
         // L78: super().__eq__(other)
         bool _eq_1 = K::eq_(static_cast<Branch*>(other));  SNK_CHECK_GC(78);
-        snakehead::undeclined(_eq_1);
+        py::undeclined(_eq_1);
     }
     // L79: return isinstance(other, Branch) or super().__eq__(other)
-    bool or_1 = snakehead::is<Branch>(other);
+    bool or_1 = py::is<Branch>(other);
     if (!or_1) {
         bool _eq_2 = K::eq_(other);  SNK_CHECK_GC(79);
         or_1 = _eq_2;
@@ -190,17 +190,17 @@ bool Late::eq_(K* other)
 {
     SNK_DEF("__eq__", 83, bool);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     bool result = false;  SNK_ROOTS(this, other);
     SNK_TRY {
-        result = snakehead::decline();
+        result = py::decline();
     } SNK_FINALLY {
-        bool snk_h_declined84_8_4 = snakehead::put_aside();
+        bool declined84 = py::put_aside();
         // L87: super().__eq__(other)
         bool _eq_1 = K::eq_(other);  SNK_CHECK_GC(87);
-        snakehead::undeclined(_eq_1);
+        py::undeclined(_eq_1);
         checked();  SNK_CHECK(88);
-        snakehead::put_back(snk_h_declined84_8_4);
+        py::put_back(declined84);
     } SNK_END_TRY
     return result;
 }
@@ -209,27 +209,25 @@ bool Late::eq_(K* other)
 void Late::checked()
 {
     SNK_DEF("checked", 90, void);
-    SNK_ROOTS(this, (Raising*) raising_1, (Raising*) raising_2, (snakehead::str) tmp_1);
+    SNK_ROOTS(this, (Raising*) raising_1, (Raising*) raising_2, (str) tmp_1);
 
     // L91: super().__eq__(self)
     bool _eq_1 = K::eq_(this);  SNK_CHECK_GC(91);
-    snakehead::undeclined(_eq_1);
+    py::undeclined(_eq_1);
     SNK_TRY {
         // L93: print(Raising(1) == Raising(1))
-        Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
-                snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+        Raising* raising_1 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
                 SNK_KEEP(raising_1); SNK_CHECK_GC(93);
-        Raising* raising_2 = snakehead::init_rooted(snakehead::make<Raising>(),
-                snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+        Raising* raising_2 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
                 SNK_KEEP(raising_2); SNK_CHECK_GC(93);
-        bool eq_1 = snakehead::asked<false>(raising_1, raising_2,
+        bool eq_1 = py::asked<false>(raising_1, raising_2,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
                 SNK_KEEP(raising_1, raising_2); SNK_DROP(raising_1, raising_2); SNK_CHECK_GC(93);
-        snakehead::print(eq_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(eq_1);  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L95: print("caught", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-        snakehead::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
+        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
     } SNK_END_TRY
 }
 
@@ -237,138 +235,123 @@ void Late::checked()
 void main()
 {
     SNK_DEF("main", 98, void);
-    SNK_ROOTS((L*) l_1, (L*) l_2, (snakehead::list<K*>) a, (Tried*) tried_1, (Tried*) tried_2,
-            (Tried*) tried_3, (snakehead::list<K*>) t, (Told*) told_1, (Told*) told_2,
-            (snakehead::list<K*>) u, (K*) item_1, (K*) item_2, (K*) item_3, (Caught*) caught_1,
-            (Caught*) caught_2, (snakehead::list<K*>) c, (Late*) late_1, (Late*) late_2,
-            (snakehead::list<K*>) f, (K*) item_4, (K*) item_5, (K*) item_6, (K*) item_7,
-            (Branch*) branch_1, (Branch*) branch_2, (K*) k_1, (snakehead::list<K*>) b);
+    SNK_ROOTS((L*) l_1, (L*) l_2, (list<K*>) a, (Tried*) tried_1, (Tried*) tried_2,
+            (Tried*) tried_3, (list<K*>) t, (Told*) told_1, (Told*) told_2, (list<K*>) u,
+            (K*) item_1, (K*) item_2, (K*) item_3, (Caught*) caught_1, (Caught*) caught_2,
+            (list<K*>) c, (Late*) late_1, (Late*) late_2, (list<K*>) f, (K*) item_4, (K*) item_5,
+            (K*) item_6, (K*) item_7, (Branch*) branch_1, (Branch*) branch_2, (K*) k_1,
+            (list<K*>) b);
 
     // L99: a: list[K] = [L(None), L(None)]
-    L* l_1 = snakehead::init_rooted(snakehead::make<L>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    L* l_1 = py::init_rooted(py::make<L>(), Optional<Int>{py::nothing});
             SNK_KEEP(l_1); SNK_CHECK_GC(99);
-    L* l_2 = snakehead::init_rooted(snakehead::make<L>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    L* l_2 = py::init_rooted(py::make<L>(), Optional<Int>{py::nothing});
             SNK_KEEP(l_2); SNK_CHECK_GC(99);
-    snakehead::list<K*> a{l_1, l_2};  SNK_KEEP(a);
+    list<K*> a{l_1, l_2};  SNK_KEEP(a);
     // L100: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-    bool eq_1 = snakehead::asked<false>(a.unchecked(0), a.unchecked(1),
+    bool eq_1 = py::asked<false>(a.unchecked(0), a.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(100);
-    bool ne_1 = snakehead::asked<true>(a.unchecked(0), a.unchecked(1),
+    bool ne_1 = py::asked<true>(a.unchecked(0), a.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(100);
-    bool tmp_1 = snakehead::py_contains(snakehead::list<K*>{a.unchecked(1)}, a.unchecked(0));
-            SNK_CHECK_GC(100);
-    snakehead::print(eq_1, ne_1, tmp_1);  SNK_GC();
+    bool tmp_1 = py::py_contains(list<K*>{a.unchecked(1)}, a.unchecked(0));  SNK_CHECK_GC(100);
+    py::print(eq_1, ne_1, tmp_1);  SNK_GC();
     // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
-    Tried* tried_1 = snakehead::init_rooted(snakehead::make<Tried>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Tried* tried_1 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::nothing});
             SNK_KEEP(tried_1); SNK_CHECK_GC(101);
-    Tried* tried_2 = snakehead::init_rooted(snakehead::make<Tried>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Tried* tried_2 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::nothing});
             SNK_KEEP(tried_2); SNK_CHECK_GC(101);
-    Tried* tried_3 = snakehead::init_rooted(snakehead::make<Tried>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    Tried* tried_3 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::some, 1});
             SNK_KEEP(tried_3); SNK_CHECK_GC(101);
-    snakehead::list<K*> t{tried_1, tried_2, tried_3};  SNK_KEEP(t);
+    list<K*> t{tried_1, tried_2, tried_3};  SNK_KEEP(t);
     // L102: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-    bool eq_2 = snakehead::asked<false>(t.unchecked(0), t.unchecked(0),
+    bool eq_2 = py::asked<false>(t.unchecked(0), t.unchecked(0),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(102);
-    bool eq_3 = snakehead::asked<false>(t.unchecked(0), t.unchecked(1),
+    bool eq_3 = py::asked<false>(t.unchecked(0), t.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(102);
-    bool eq_4 = snakehead::asked<false>(t.unchecked(2), t.unchecked(2),
+    bool eq_4 = py::asked<false>(t.unchecked(2), t.unchecked(2),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(102);
-    bool ne_2 = snakehead::asked<true>(t.unchecked(0), t.unchecked(0),
+    bool ne_2 = py::asked<true>(t.unchecked(0), t.unchecked(0),
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(102);
-    snakehead::print(eq_2, eq_3, eq_4, ne_2);  SNK_GC();
+    py::print(eq_2, eq_3, eq_4, ne_2);  SNK_GC();
     // L103: u: list[K] = [Told(None), Told(None)]
-    Told* told_1 = snakehead::init_rooted(snakehead::make<Told>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Told* told_1 = py::init_rooted(py::make<Told>(), Optional<Int>{py::nothing});
             SNK_KEEP(told_1); SNK_CHECK_GC(103);
-    Told* told_2 = snakehead::init_rooted(snakehead::make<Told>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Told* told_2 = py::init_rooted(py::make<Told>(), Optional<Int>{py::nothing});
             SNK_KEEP(told_2); SNK_CHECK_GC(103);
-    snakehead::list<K*> u{told_1, told_2};  SNK_KEEP(u);
+    list<K*> u{told_1, told_2};  SNK_KEEP(u);
     // L104: print(u[0] == u[0], u[0] == u[1], u[0] in u)
-    bool eq_5 = snakehead::asked<false>(u.unchecked(0), u.unchecked(0),
+    bool eq_5 = py::asked<false>(u.unchecked(0), u.unchecked(0),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(104);
     K* item_1 = nullptr;
     SNK_REQUIRE(u.item(0, item_1), 104);  SNK_KEEP(item_1);
     K* item_2 = nullptr;
     SNK_REQUIRE(u.item(1, item_2), 104);  SNK_KEEP(item_2);
-    bool eq_6 = snakehead::asked<false>(item_1, item_2,
+    bool eq_6 = py::asked<false>(item_1, item_2,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(item_1, item_2); SNK_CHECK_GC(104);
     K* item_3 = nullptr;
     SNK_REQUIRE(u.item(0, item_3), 104);  SNK_KEEP(item_3);
-    bool tmp_2 = snakehead::py_contains(u, item_3);  SNK_KEEP(u, item_3); SNK_CHECK_GC(104);
-    snakehead::print(eq_5, eq_6, tmp_2);  SNK_GC();
+    bool tmp_2 = py::py_contains(u, item_3);  SNK_KEEP(u, item_3); SNK_CHECK_GC(104);
+    py::print(eq_5, eq_6, tmp_2);  SNK_GC();
     // L105: c: list[K] = [Caught(1), Caught(2)]
-    Caught* caught_1 = snakehead::init_rooted(snakehead::make<Caught>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    Caught* caught_1 = py::init_rooted(py::make<Caught>(), Optional<Int>{py::some, 1});
             SNK_KEEP(caught_1); SNK_CHECK_GC(105);
-    Caught* caught_2 = snakehead::init_rooted(snakehead::make<Caught>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
+    Caught* caught_2 = py::init_rooted(py::make<Caught>(), Optional<Int>{py::some, 2});
             SNK_KEEP(caught_2); SNK_CHECK_GC(105);
-    snakehead::list<K*> c{caught_1, caught_2};  SNK_KEEP(c);
+    list<K*> c{caught_1, caught_2};  SNK_KEEP(c);
     // L106: print(c[0] == c[1], c[0] != c[1])
-    bool eq_7 = snakehead::asked<false>(c.unchecked(0), c.unchecked(1),
+    bool eq_7 = py::asked<false>(c.unchecked(0), c.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(106);
-    bool ne_3 = snakehead::asked<true>(c.unchecked(0), c.unchecked(1),
+    bool ne_3 = py::asked<true>(c.unchecked(0), c.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(106);
-    snakehead::print(eq_7, ne_3);  SNK_GC();
+    py::print(eq_7, ne_3);  SNK_GC();
     // L107: f: list[K] = [Late(None), Late(1)]
-    Late* late_1 = snakehead::init_rooted(snakehead::make<Late>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Late* late_1 = py::init_rooted(py::make<Late>(), Optional<Int>{py::nothing});
             SNK_KEEP(late_1); SNK_CHECK_GC(107);
-    Late* late_2 = snakehead::init_rooted(snakehead::make<Late>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
+    Late* late_2 = py::init_rooted(py::make<Late>(), Optional<Int>{py::some, 1});
             SNK_KEEP(late_2); SNK_CHECK_GC(107);
-    snakehead::list<K*> f{late_1, late_2};  SNK_KEEP(f);
+    list<K*> f{late_1, late_2};  SNK_KEEP(f);
     // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-    bool eq_8 = snakehead::asked<false>(f.unchecked(0), f.unchecked(0),
+    bool eq_8 = py::asked<false>(f.unchecked(0), f.unchecked(0),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(108);
     K* item_4 = nullptr;
     SNK_REQUIRE(f.item(0, item_4), 108);  SNK_KEEP(item_4);
     K* item_5 = nullptr;
     SNK_REQUIRE(f.item(1, item_5), 108);  SNK_KEEP(item_5);
-    bool eq_9 = snakehead::asked<false>(item_4, item_5,
+    bool eq_9 = py::asked<false>(item_4, item_5,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(item_4, item_5); SNK_CHECK_GC(108);
     K* item_6 = nullptr;
     SNK_REQUIRE(f.item(1, item_6), 108);  SNK_KEEP(item_6);
-    bool ne_4 = snakehead::asked<true>(item_6, f.unchecked(1),
+    bool ne_4 = py::asked<true>(item_6, f.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
             SNK_KEEP(item_6); SNK_CHECK_GC(108);
     K* item_7 = nullptr;
     SNK_REQUIRE(f.item(1, item_7), 108);  SNK_KEEP(item_7);
-    bool tmp_3 = snakehead::py_contains(f, item_7);  SNK_KEEP(f, item_7); SNK_CHECK_GC(108);
-    snakehead::print(eq_8, eq_9, ne_4, tmp_3);  SNK_GC();
+    bool tmp_3 = py::py_contains(f, item_7);  SNK_KEEP(f, item_7); SNK_CHECK_GC(108);
+    py::print(eq_8, eq_9, ne_4, tmp_3);  SNK_GC();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
-    Branch* branch_1 = snakehead::init_rooted(snakehead::make<Branch>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    Branch* branch_1 = py::init_rooted(py::make<Branch>(), Optional<Int>{py::nothing});
             SNK_KEEP(branch_1); SNK_CHECK_GC(109);
-    Branch* branch_2 = snakehead::init_rooted(snakehead::make<Branch>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 7});
+    Branch* branch_2 = py::init_rooted(py::make<Branch>(), Optional<Int>{py::some, 7});
             SNK_KEEP(branch_2); SNK_CHECK_GC(109);
-    K* k_1 = snakehead::init_rooted(snakehead::make<K>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    K* k_1 = py::init_rooted(py::make<K>(), Optional<Int>{py::nothing});
             SNK_KEEP(k_1); SNK_CHECK_GC(109);
-    snakehead::list<K*> b{branch_1, branch_2, k_1};  SNK_KEEP(b);
+    list<K*> b{branch_1, branch_2, k_1};  SNK_KEEP(b);
     // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-    bool eq_10 = snakehead::asked<false>(b.unchecked(0), b.unchecked(1),
+    bool eq_10 = py::asked<false>(b.unchecked(0), b.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(110);
-    bool eq_11 = snakehead::asked<false>(b.unchecked(1), b.unchecked(0),
+    bool eq_11 = py::asked<false>(b.unchecked(1), b.unchecked(0),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(110);
-    bool eq_12 = snakehead::asked<false>(b.unchecked(0), b.unchecked(2),
+    bool eq_12 = py::asked<false>(b.unchecked(0), b.unchecked(2),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(110);
-    bool ne_5 = snakehead::asked<true>(b.unchecked(0), b.unchecked(1),
+    bool ne_5 = py::asked<true>(b.unchecked(0), b.unchecked(1),
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
             SNK_DROP(a, b, branch_1, branch_2, c, caught_1, caught_2, f);
             SNK_DROP(item_1, item_2, item_3, item_4, item_5, item_6, item_7, k_1);
             SNK_DROP(l_1, l_2, late_1, late_2, t, told_1, told_2, tried_1);
             SNK_DROP(tried_2, tried_3, u); SNK_CHECK_GC(110);
-    snakehead::print(eq_10, eq_11, eq_12, ne_5);  SNK_GC();
+    py::print(eq_10, eq_11, eq_12, ne_5);  SNK_GC();
 }
 
 // eq_declined_finally.py's top, which the initialisation runs.
@@ -376,21 +359,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::eq_declined_finally::main();  SNK_CHECK_GC(113);
+    eq_declined_finally::main();  SNK_CHECK_GC(113);
 }
 
 // The module's initialisation (eq_declined_finally.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -399,113 +382,113 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_declined_finally::snk_h_init();  SNK_CHECK(113);
+    eq_declined_finally::snk_h_init();  SNK_CHECK(113);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tag::trace_fields(snakehead::Tracer& t) const
+void Tag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(Tag, "Tag", "__main__");
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
     Tag::trace_fields(t);
 }
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-        Tag::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &Tag::descriptor, &Named::gc_type,
-        "__main__", snakehead::type_id("__main__", "Named"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named>, 1, snakehead::ancestors<Tag>};
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Tag::gc_type.finalize,
+        false, 0, &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", &Tag::descriptor, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
+        py::ancestors<Tag>};
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->n);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void L::trace_fields(snakehead::Tracer& t) const
+void L::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
 }
 
-const snakehead::GcType L::gc_type{sizeof(L), &snakehead::trace_object<L>, K::gc_type.finalize,
-        false, 0, &L::descriptor};
-const snakehead::Descriptor L::descriptor{"L", &K::descriptor, &L::gc_type, "__main__",
-        snakehead::type_id("__main__", "L"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<L>, 1, snakehead::ancestors<K>};
+const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, K::gc_type.finalize, false, 0,
+        &L::descriptor};
+const py::Descriptor L::descriptor{"L", &K::descriptor, &L::gc_type, "__main__",
+        py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>, 1,
+        py::ancestors<K>};
 
-void Tried::trace_fields(snakehead::Tracer& t) const
+void Tried::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
 }
 
-const snakehead::GcType Tried::gc_type{sizeof(Tried), &snakehead::trace_object<Tried>,
-        K::gc_type.finalize, false, 0, &Tried::descriptor};
-const snakehead::Descriptor Tried::descriptor{"Tried", &K::descriptor, &Tried::gc_type, "__main__",
-        snakehead::type_id("__main__", "Tried"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Tried>, 1, snakehead::ancestors<K>};
+const py::GcType Tried::gc_type{sizeof(Tried), &py::trace_object<Tried>, K::gc_type.finalize, false,
+        0, &Tried::descriptor};
+const py::Descriptor Tried::descriptor{"Tried", &K::descriptor, &Tried::gc_type, "__main__",
+        py::type_id("__main__", "Tried"), py::Kind::Class, 0, py::object_offset_of<Tried>, 1,
+        py::ancestors<K>};
 
-void Told::trace_fields(snakehead::Tracer& t) const
+void Told::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
 }
 
-const snakehead::GcType Told::gc_type{sizeof(Told), &snakehead::trace_object<Told>,
-        K::gc_type.finalize, false, 0, &Told::descriptor};
-const snakehead::Descriptor Told::descriptor{"Told", &K::descriptor, &Told::gc_type, "__main__",
-        snakehead::type_id("__main__", "Told"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Told>, 1, snakehead::ancestors<K>};
+const py::GcType Told::gc_type{sizeof(Told), &py::trace_object<Told>, K::gc_type.finalize, false, 0,
+        &Told::descriptor};
+const py::Descriptor Told::descriptor{"Told", &K::descriptor, &Told::gc_type, "__main__",
+        py::type_id("__main__", "Told"), py::Kind::Class, 0, py::object_offset_of<Told>, 1,
+        py::ancestors<K>};
 
-void Raising::trace_fields(snakehead::Tracer& t) const
+void Raising::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
 }
 
-const snakehead::GcType Raising::gc_type{sizeof(Raising), &snakehead::trace_object<Raising>,
-        K::gc_type.finalize, false, 0, &Raising::descriptor};
-const snakehead::Descriptor Raising::descriptor{"Raising", &K::descriptor, &Raising::gc_type,
-        "__main__", snakehead::type_id("__main__", "Raising"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Raising>, 1, snakehead::ancestors<K>};
+const py::GcType Raising::gc_type{sizeof(Raising), &py::trace_object<Raising>, K::gc_type.finalize,
+        false, 0, &Raising::descriptor};
+const py::Descriptor Raising::descriptor{"Raising", &K::descriptor, &Raising::gc_type, "__main__",
+        py::type_id("__main__", "Raising"), py::Kind::Class, 0, py::object_offset_of<Raising>, 1,
+        py::ancestors<K>};
 
-void Caught::trace_fields(snakehead::Tracer& t) const
+void Caught::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
-    snakehead::trace(t, this->inner);
+    py::trace(t, this->inner);
 }
 
-const snakehead::GcType Caught::gc_type{sizeof(Caught), &snakehead::trace_object<Caught>,
-        K::gc_type.finalize, false, 0, &Caught::descriptor};
-const snakehead::Descriptor Caught::descriptor{"Caught", &K::descriptor, &Caught::gc_type,
-        "__main__", snakehead::type_id("__main__", "Caught"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Caught>, 1, snakehead::ancestors<K>};
+const py::GcType Caught::gc_type{sizeof(Caught), &py::trace_object<Caught>, K::gc_type.finalize,
+        false, 0, &Caught::descriptor};
+const py::Descriptor Caught::descriptor{"Caught", &K::descriptor, &Caught::gc_type, "__main__",
+        py::type_id("__main__", "Caught"), py::Kind::Class, 0, py::object_offset_of<Caught>, 1,
+        py::ancestors<K>};
 
-void Branch::trace_fields(snakehead::Tracer& t) const
-{
-    K::trace_fields(t);
-}
-
-const snakehead::GcType Branch::gc_type{sizeof(Branch), &snakehead::trace_object<Branch>,
-        K::gc_type.finalize, false, 0, &Branch::descriptor};
-const snakehead::Descriptor Branch::descriptor{"Branch", &K::descriptor, &Branch::gc_type,
-        "__main__", snakehead::type_id("__main__", "Branch"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Branch>, 1, snakehead::ancestors<K>};
-
-void Late::trace_fields(snakehead::Tracer& t) const
+void Branch::trace_fields(py::Tracer& t) const
 {
     K::trace_fields(t);
 }
 
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-        K::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &K::descriptor, &Late::gc_type, "__main__",
-        snakehead::type_id("__main__", "Late"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Late>, 1, snakehead::ancestors<K>};
+const py::GcType Branch::gc_type{sizeof(Branch), &py::trace_object<Branch>, K::gc_type.finalize,
+        false, 0, &Branch::descriptor};
+const py::Descriptor Branch::descriptor{"Branch", &K::descriptor, &Branch::gc_type, "__main__",
+        py::type_id("__main__", "Branch"), py::Kind::Class, 0, py::object_offset_of<Branch>, 1,
+        py::ancestors<K>};
+
+void Late::trace_fields(py::Tracer& t) const
+{
+    K::trace_fields(t);
+}
+
+const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, K::gc_type.finalize, false, 0,
+        &Late::descriptor};
+const py::Descriptor Late::descriptor{"Late", &K::descriptor, &Late::gc_type, "__main__",
+        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>, 1,
+        py::ancestors<K>};
 
 }  // namespace snk::eq_declined_finally

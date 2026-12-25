@@ -19,19 +19,16 @@ export module union_containers_equal;
 
 import snakehead;
 
-export namespace snk::union_containers_equal {
-
-inline constexpr const char* snk_file_ = "union_containers_equal.py";
-
-}  // namespace snk::union_containers_equal
-
 namespace snk::union_containers_equal {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -57,66 +54,58 @@ export namespace snk::union_containers_equal {
 
 // L7: @dataclass
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: @dataclass
 // L13: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def dicts(n: dict[str, int] | None, m: dict[str, int] | None) -> bool:
-SNK_SMALL bool dicts(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> n,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> m);
+SNK_SMALL bool dicts(Optional<dict<str, Int>> n, Optional<dict<str, Int>> m);
 
 // L21: def several(n: list[int] | dict[str, int] | None, m: list[int] | dict[str, int] | None) ->
 //         bool:
-SNK_SMALL bool several(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::list<snakehead::Int>, std::monostate> n,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::list<snakehead::Int>, std::monostate> m);
+SNK_SMALL bool several(std::variant<dict<str, Int>, list<Int>, std::monostate> n,
+        std::variant<dict<str, Int>, list<Int>, std::monostate> m);
 
 // L27: def of_class(n: dict[str, A] | A, m: dict[str, A] | A) -> bool:
-SNK_SMALL bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n,
-        std::variant<A*, snakehead::dict<snakehead::str, A*>> m);
+SNK_SMALL bool of_class(std::variant<A*, dict<str, A*>> n, std::variant<A*, dict<str, A*>> m);
 
 // L31: def tuples(n: tuple[int, str] | int, m: tuple[int, str] | int) -> bool:
-SNK_SMALL bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
-        std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m);
+SNK_SMALL bool tuples(std::variant<Int, std::pair<Int, str>> n,
+        std::variant<Int, std::pair<Int, str>> m);
 
 // L35: def nested(n: list[tuple[int, dict[int, str]]] | None, m: list[tuple[int, dict[int, str]]] |
 //         None,) -> bool:
-SNK_SMALL bool nested(
-        snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-        snakehead::dict<snakehead::Int, snakehead::str>>>> n,
-        snakehead::Optional<snakehead::list<std::pair<snakehead::Int,
-        snakehead::dict<snakehead::Int, snakehead::str>>>> m);
+SNK_SMALL bool nested(Optional<list<std::pair<Int, dict<Int, str>>>> n,
+        Optional<list<std::pair<Int, dict<Int, str>>>> m);
 
 // L42: def partial(a: A | B, b: A | None) -> bool:
 SNK_SMALL bool partial(std::variant<A*, B*> a, A* b);
@@ -125,8 +114,7 @@ SNK_SMALL bool partial(std::variant<A*, B*> a, A* b);
 SNK_SMALL bool differ(A* a, std::variant<A*, B*> b);
 
 // L50: def one_shared(a: int | A, b: str | A | None) -> bool:
-SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a,
-        std::variant<A*, snakehead::str, std::monostate> b);
+SNK_SMALL bool one_shared(std::variant<A*, Int> a, std::variant<A*, str, std::monostate> b);
 
 // L54: def main() -> None:
 void main();

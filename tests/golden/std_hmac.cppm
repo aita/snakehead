@@ -13,9 +13,13 @@ export module std_hmac;
 
 import snakehead;
 
-export namespace snk::std_hmac {
+namespace snk::std_hmac {
 
-inline constexpr const char* snk_file_ = "std_hmac.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_hmac
+
+export namespace snk::std_hmac {
 
 // L7: def main() -> None:
 void main();

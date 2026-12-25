@@ -20,56 +20,61 @@ export module init_raises_midway;
 
 import snakehead;
 
+namespace snk::init_raises_midway {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::init_raises_midway
+
 export namespace snk::init_raises_midway {
 
-inline constexpr const char* snk_file_ = "init_raises_midway.py";
-
 // L9: class Refused(Exception):
-struct Refused : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str why{};
+struct Refused : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str why{};
 
     // L10: def __init__(self, why: str) -> None:
-    SNK_SMALL void init_(snakehead::str why);
+    SNK_SMALL void init_(str why);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Part:
-struct Part : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int size{};
-    snakehead::list<snakehead::Int> parts{};
+struct Part : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int size{};
+    list<Int> parts{};
 
     // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+    SNK_SMALL void init_(str name, Int size, list<Part*> seen);
 
     // L25: def check(self, size: int) -> int:
-    virtual snakehead::Int check(snakehead::Int size);
+    virtual Int check(Int size);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class Strict(Part):
 struct Strict : Part {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int limit{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int limit{};
 
     // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+    SNK_SMALL void init_(str name, Int size, list<Part*> seen);
 
     // L37: def check(self, size: int) -> int:
-    snakehead::Int check(snakehead::Int size) override;
+    Int check(Int size) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
-SNK_SMALL Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+SNK_SMALL Part* build(str name, Int size, list<Part*> seen);
 
 // L49: def main() -> None:
 void main();

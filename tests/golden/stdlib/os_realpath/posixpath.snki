@@ -12,4 +12,4 @@ def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may 
 def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 48fbfbe5626a10f13ce32db86df4f662
+cpp-interface a3173a63c383f3589b9e605a65792bc7

@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from cpp.cpp import File
 from cpp.cycle_unit import CycleMember, forwarding_header, forwarding_module, line_namespaces, merge
 from cpp.emit import FuncRecord, LambdaRecord, Printed, Record, StmtRecord, print_file, record_line
+from cpp.spelling import give, names_of
 from cpp.split import entry_point, split, split_module
 from cpp.tree_json import Cycle, Module, Program
 
@@ -29,12 +30,29 @@ class Unit:
     cycle_part: File | None
 
 
-THUNK_END = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
+def skip_qualifier(line: str, i: int) -> int:
+    while i < len(line) and (line[i] == ":" or "a" <= line[i] <= "z"):
+        i += 1
+    return i
+
+
+def is_thunk(line: str) -> bool:
+    """Whether a line has the end of a thunk's parameters: `, [[maybe_unused]] const Any* a) -> Any {`, however its
+    types are spelled (spelling.py)."""
+    start = ", [[maybe_unused]] const "
+    middle = "Any* a) -> "
+    i = line.find(start)
+    while i >= 0:
+        k = skip_qualifier(line, i + len(start))
+        if line.startswith(middle, k) and line.startswith("Any {", skip_qualifier(line, k + len(middle))):
+            return True
+        i = line.find(start, i + 1)
+    return False
 
 
 def thunk_lines(text: str) -> list[int]:
     """The lines of a generated file that hold a function value's thunk (Lowering.Dyn_conv), from 1."""
-    return [i + 1 for i, line in enumerate(text.split("\n")) if THUNK_END in line]
+    return [i + 1 for i, line in enumerate(text.split("\n")) if is_thunk(line)]
 
 
 def source_map(p: Program, m: Module, cpp_name: str, thunks: list[int], records: list[Record]) -> str:
@@ -90,6 +108,9 @@ class Generator:
         self.by_name = {m.name: m for m in p.mods}
         self.cycles = {c.unit: c for c in p.cycles}
         self.owner: dict[str, str] = {}
+        # each module's short names, in its header and in its source
+        self.spelled = {m.name: names_of(m.namespace, m.tree) for m in p.mods}
+        self.all_names = [self.spelled[m.name] for m in p.mods]
         for c in p.cycles:
             for member in c.members:
                 self.owner[member] = c.unit
@@ -124,19 +145,20 @@ class Generator:
         u = self.owner.get(m.name)
         if self.p.modules:
             if u is None:
-                two = split_module(m.tree, self.p.split_members)
+                two = give(self.all_names, self.spelled[m.name], split_module(m.tree, self.p.split_members))
                 return Unit(self.print_interface(m.name, two.header), print_file(two.source, True), None)
-            two = split_module(m.tree, True)
+            two = give(self.all_names, self.spelled[m.name], split_module(m.tree, True))
             inside = self.cycles[u].members + [u]
             source = two.source
             source = replace(source, module_name=u, imports=[i for i in source.imports if i not in inside])
             return Unit(None, print_file(source, True), two.header)
         if u is None:
             two = split(m.tree, self.p.split_members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure)
+            two = give(self.all_names, self.spelled[m.name], two)
             return Unit(print_file(with_cstdint(two.header)), print_file(two.source), None)
         c = self.cycles[u]
         imports = [i + ".hpp" for i in m.imports if i not in c.members]
-        two = split(m.tree, True, u + ".hpp", imports, c.closure)
+        two = give(self.all_names, self.spelled[m.name], split(m.tree, True, u + ".hpp", imports, c.closure))
         return Unit(None, print_file(two.source), with_cstdint(two.header))
 
     def cycle_unit(self, c: Cycle, units: dict[str, Unit]) -> Printed:

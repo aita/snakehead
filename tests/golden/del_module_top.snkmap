@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file del_module_top.cppm del_module_top.py
-22 2 class C:
+27 2 class C:
 file del_module_top.impl.cpp del_module_top.py
-20 3 def __init__(self) -> None:
-24 4 self.d = {"a": 1, "b": 2}
-f 21 26 3 __init__
-29 29 def main() -> None:
-33 30 xs = [1, 2, 3]
-34 31 d = {1: 2, 3: 4}
-36 32 del (xs[0], d[3]), xs[0]
-39 33 print(xs, d)
-f 30 40 29 main
-43 6 a: list[int] = [1, 2, 3, 4]
-50 7 del a[1:]
-51 8 print(a)
-52 9 b: list[int] = [1, 2, 3, 4, 5, 6, 7]
+24 3 def __init__(self) -> None:
+28 4 self.d = {"a": 1, "b": 2}
+f 25 29 3 __init__
+32 29 def main() -> None:
+36 30 xs = [1, 2, 3]
+37 31 d = {1: 2, 3: 4}
+38 32 del (xs[0], d[3]), xs[0]
+41 33 print(xs, d)
+f 33 42 29 main
+45 6 a: list[int] = [1, 2, 3, 4]
+51 7 del a[1:]
+52 8 print(a)
+53 9 b: list[int] = [1, 2, 3, 4, 5, 6, 7]
 54 10 del b[0]
 55 11 del b[::2]
 56 12 print(b)
@@ -35,5 +35,5 @@ l 72 75
 77 26 del a[0]
 79 27 print(a)
 81 35 main()
-f 44 82 1 <module>
+f 46 82 1 <module>
 86 6 a: list[int] = [1, 2, 3, 4]

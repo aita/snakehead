@@ -17,114 +17,117 @@ import abc;
 
 namespace snk::decorators_methods_overrides {
 
+using py::NotImplementedError, py::list;
+
+constexpr const char* snk_file_ = "decorators_methods_overrides.py";
+
 // L15: @abstractmethod @loud def m(self, x: int) -> str:
-snakehead::str Base::m(snakehead::Int x)
+str Base::m(Int x)
 {
-    SNK_DEF("m", 15, snakehead::str);
+    SNK_DEF("m", 15, str);
 
     // L15: @abstractmethod
     //      @loud
     //      def m(self, x: int) -> str: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 15);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 15);
 }
 
 // L19: @abstractmethod @loud def n(self) -> str:
-snakehead::str Base::_decorated_decorators_methods_overrides_4_Base_n()
+str Base::_decorated_decorators_methods_overrides_4_Base_n()
 {
-    SNK_DEF("n", 19, snakehead::str);
+    SNK_DEF("n", 19, str);
 
     // L22: raise NotImplementedError
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 22);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 22);
 }
 
 // L20: loud def n(self) -> str:
-snakehead::str Base::n()
+str Base::n()
 {
-    SNK_DEF("w", 20, snakehead::str);
+    SNK_DEF("w", 20, str);
 
     // L9: return f(*args, **kwargs) + "!"
-    snakehead::str _decorated_decorators_methods_overrides_4_Base_n_1 =
+    str _decorated_decorators_methods_overrides_4_Base_n_1 =
             _decorated_decorators_methods_overrides_4_Base_n();  SNK_CHECK(9);
     return _decorated_decorators_methods_overrides_4_Base_n_1 + "!";
 }
 
 // L26: def m(self, x: int) -> str:
-SNK_SMALL snakehead::str Impl::m(snakehead::Int x)
+SNK_SMALL str Impl::m(Int x)
 {
-    SNK_DEF("m", 26, snakehead::str);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("m", 26, str);  SNK_ROOTS((str) tmp_1);
 
     // L27: return str(x)
-    snakehead::str tmp_1 = snakehead::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    str tmp_1 = py::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     return tmp_1;
 }
 
 // L29: @loud def n(self) -> str:
-SNK_SMALL snakehead::str Impl::_decorated_decorators_methods_overrides_4_Impl_n()
+SNK_SMALL str Impl::_decorated_decorators_methods_overrides_4_Impl_n()
 {
     return "n";
 }
 
 // L29: loud def n(self) -> str:
-SNK_SMALL snakehead::str Impl::n()
+SNK_SMALL str Impl::n()
 {
-    SNK_DEF("w", 29, snakehead::str);
+    SNK_DEF("w", 29, str);
 
     return _decorated_decorators_methods_overrides_4_Impl_n() + "!";
 }
 
 // L45: @plus def m(self, x: int) -> int:
-SNK_SMALL snakehead::Int A::_decorated_decorators_methods_overrides_1_A_m(snakehead::Int x)
+SNK_SMALL Int A::_decorated_decorators_methods_overrides_1_A_m(Int x)
 {
     return x;
 }
 
 // L45: plus def m(self, x: int) -> int:
-snakehead::Int A::m(snakehead::Int x)
+Int A::m(Int x)
 {
-    SNK_DEF("w", 45, snakehead::Int);
+    SNK_DEF("w", 45, Int);
 
     return _decorated_decorators_methods_overrides_1_A_m(x) + 1;
 }
 
 // L51: def m(self, x: int, /) -> int:
-SNK_SMALL snakehead::Int B::m(snakehead::Int x)
+SNK_SMALL Int B::m(Int x)
 {
-    SNK_DEF("m", 51, snakehead::Int);
+    SNK_DEF("m", 51, Int);
 
     // L52: return super().m(x) * 10
-    snakehead::Int m_1 = A::m(x);  SNK_CHECK(52);
+    Int m_1 = A::m(x);  SNK_CHECK(52);
     return m_1 * 10;
 }
 
 // L56: def m(self, x: int) -> int:
-SNK_SMALL snakehead::Int C::m(snakehead::Int x)
+SNK_SMALL Int C::m(Int x)
 {
     return x * 100;
 }
 
-snakehead::Int w_closure_1::operator()(A* a, snakehead::Int x)
+Int w_closure_1::operator()(A* a, Int x)
 {
-    SNK_DEF_RECURSIVE("w", 38, snakehead::Int);  SNK_ROOTS((snakehead::Int) result_1);
+    SNK_DEF_RECURSIVE("w", 38, Int);  SNK_ROOTS((Int) result_1);
 
     // L39: return f(a, x) + 1
-    snakehead::Int result_1 = f(a, x);  SNK_KEEP(result_1); SNK_CHECK_GC(39);
+    Int result_1 = f(a, x);  SNK_KEEP(result_1); SNK_CHECK_GC(39);
     return result_1 + 1;
 }
 
 // L37: def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
-snakehead::fn<snakehead::Int(A*, snakehead::Int)> plus(
-        snakehead::fn<snakehead::Int(A*, snakehead::Int)> f)
+fn<Int(A*, Int)> plus(fn<Int(A*, Int)> f)
 {
-    SNK_DEF("plus", 37, snakehead::fn<snakehead::Int(A*, snakehead::Int)>);
+    SNK_DEF("plus", 37, fn<Int(A*, Int)>);
 
-    snakehead::fn<snakehead::Int(A*, snakehead::Int)> w = w_closure_1{f};
+    fn<Int(A*, Int)> w = w_closure_1{f};
 
     return w;
 }
 
-snakehead::Int lambda_closure_0::operator()(A* a0, snakehead::Int a1)
+Int lambda_closure_0::operator()(A* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 45, snakehead::Int);
+    SNK_DEF("<lambda>", 45, Int);
 
     return a0->_decorated_decorators_methods_overrides_1_A_m(a1);
 }
@@ -133,31 +136,29 @@ snakehead::Int lambda_closure_0::operator()(A* a0, snakehead::Int a1)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Impl>) impl_obj, (snakehead::stack<Impl>) impl_obj_1,
-            (snakehead::str) m_1, (snakehead::str) n_1, (snakehead::shadow::ErasedWide) snk_held_1,
-            (A*) a_item_1);
+    SNK_ROOTS((py::stack<Impl>) impl_obj, (py::stack<Impl>) impl_obj_1, (str) m_1, (str) n_1,
+            (py::shadow::ErasedWide) held, (A*) a_item_1);
 
-    snakehead::stack<Impl> impl_obj;  SNK_KEEP(impl_obj);
-    snakehead::stack<Impl> impl_obj_1;  SNK_KEEP(impl_obj_1);
+    py::stack<Impl> impl_obj;  SNK_KEEP(impl_obj);
+    py::stack<Impl> impl_obj_1;  SNK_KEEP(impl_obj_1);
 
     // L34: print(Impl().m(1), Impl().n())
-    snakehead::str m_1 = impl_obj.make()->m(1);  SNK_KEEP(m_1); SNK_CHECK_GC(34);
-    snakehead::str n_1 = impl_obj_1.make()->n();  SNK_KEEP(n_1); SNK_CHECK_GC(34);
-    snakehead::print(m_1, n_1);  SNK_KEEP(m_1, n_1); SNK_DROP(m_1, n_1); SNK_CHECK_GC(34);
+    str m_1 = impl_obj.make()->m(1);  SNK_KEEP(m_1); SNK_CHECK_GC(34);
+    str n_1 = impl_obj_1.make()->n();  SNK_KEEP(n_1); SNK_CHECK_GC(34);
+    py::print(m_1, n_1);  SNK_KEEP(m_1, n_1); SNK_DROP(m_1, n_1); SNK_CHECK_GC(34);
 
     {
-        auto&& snk_held_1 = snakehead::list<A*>{snakehead::make<A>(), snakehead::make<B>(),
-                snakehead::make<C>()};  SNK_KEEP(snk_held_1);
+        auto&& held = list<A*>{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(held);
 
-        for (A* a_item_1 : snk_held_1) {  SNK_KEEP(a_item_1); SNK_GC();
-            ::snk::decorators_methods_overrides::a = a_item_1;  SNK_POLL(60);
+        for (A* a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();
+            decorators_methods_overrides::a = a_item_1;  SNK_POLL(60);
 
 
-            ::snk::decorators_methods_overrides::snk_h_set_a = true;
+            decorators_methods_overrides::snk_h_set_a = true;
             // L61: print(a.m(2))
-            A* a_1 = ::snk::decorators_methods_overrides::a;
-            snakehead::Int m_2 = a_1->m(2);  SNK_CHECK(61);
-            snakehead::print(m_2);  SNK_CHECK(61);
+            A* a_1 = decorators_methods_overrides::a;
+            Int m_2 = a_1->m(2);  SNK_CHECK(61);
+            py::print(m_2);  SNK_CHECK(61);
         }
     }
 }
@@ -166,19 +167,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -187,67 +188,64 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_methods_overrides::snk_h_init();  SNK_CHECK(3);
+    decorators_methods_overrides::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
     ::snk::abc::ABC::trace_fields(t);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, ::snk::abc::ABC::gc_type.finalize,
-        false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", &::snk::abc::ABC::descriptor, &Base::gc_type,
-        "__main__", snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>, 1, snakehead::ancestors<::snk::abc::ABC>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", &::snk::abc::ABC::descriptor, &Base::gc_type,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>,
+        1, py::ancestors<::snk::abc::ABC>};
 
-void Impl::trace_fields(snakehead::Tracer& t) const
+void Impl::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Impl::gc_type{sizeof(Impl), nullptr, Base::gc_type.finalize, false, 0,
+const py::GcType Impl::gc_type{sizeof(Impl), nullptr, Base::gc_type.finalize, false, 0,
         &Impl::descriptor};
-const snakehead::Descriptor Impl::descriptor{"Impl", &Base::descriptor, &Impl::gc_type, "__main__",
-        snakehead::type_id("__main__", "Impl"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Impl>, 2, snakehead::ancestors<::snk::abc::ABC, Base>};
+const py::Descriptor Impl::descriptor{"Impl", &Base::descriptor, &Impl::gc_type, "__main__",
+        py::type_id("__main__", "Impl"), py::Kind::Class, 0, py::object_offset_of<Impl>, 2,
+        py::ancestors<::snk::abc::ABC, Base>};
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0,
-        &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 1, snakehead::ancestors<A>};
+const py::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
+        py::ancestors<A>};
 
-void w_closure_1::trace_fields(snakehead::Tracer& t) const
+void w_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::decorators_methods_overrides

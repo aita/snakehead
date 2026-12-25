@@ -14,15 +14,19 @@ export module globals;
 
 import snakehead;
 
+namespace snk::globals {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::globals
+
 export namespace snk::globals {
 
-inline constexpr const char* snk_file_ = "globals.py";
-
-inline snakehead::list<snakehead::Int> HISTORY =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::str NAME{};
-inline snakehead::Int SCORE{};
-inline snakehead::Int LOCAL{};
+inline list<Int> HISTORY = list<Int>::of_object(nullptr);
+inline str NAME{};
+inline Int SCORE{};
+inline Int LOCAL{};
 
 // L9: def double() -> None:
 SNK_SMALL void double_();
@@ -31,12 +35,12 @@ SNK_SMALL void double_();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HISTORY);
-    snakehead::trace(snk_h_tracer, NAME);
-    snakehead::trace(snk_h_tracer, SCORE);
-    snakehead::trace(snk_h_tracer, LOCAL);
+    py::trace(tracer, HISTORY);
+    py::trace(tracer, NAME);
+    py::trace(tracer, SCORE);
+    py::trace(tracer, LOCAL);
 }
 
 // globals.py's top, which the initialisation runs.

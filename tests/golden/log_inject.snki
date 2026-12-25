@@ -10,4 +10,4 @@ def short_texts() -> None: may raise IndexError, KeyError, ValueError, RuntimeEr
 def ascii_only(s: str) -> str: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, IndexError, KeyError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, TypeError; may allocate
-cpp-interface c1618a2f06a41efd2b0e93c8a7245e4d
+cpp-interface e27738640815cdf63bb237a04111c16b

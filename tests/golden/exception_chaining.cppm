@@ -17,27 +17,32 @@ export module exception_chaining;
 
 import snakehead;
 
+namespace snk::exception_chaining {
+
+namespace py = snakehead;
+using py::BaseException, py::Object;
+
+}  // namespace snk::exception_chaining
+
 export namespace snk::exception_chaining {
 
-inline constexpr const char* snk_file_ = "exception_chaining.py";
-
 // L15: class Exit:
-struct Exit : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Exit : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L16: def __enter__(self) -> "Exit":
     SNK_SMALL Exit* enter_();
 
     // L19: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L7: def describe(e: BaseException) -> None:
-SNK_SMALL void describe(snakehead::BaseException* e);
+SNK_SMALL void describe(BaseException* e);
 
 // L11: def fail_inside() -> None:
 void fail_inside();

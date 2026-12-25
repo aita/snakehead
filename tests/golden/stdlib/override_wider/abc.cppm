@@ -28,16 +28,23 @@ export module abc;
 
 import snakehead;
 
+namespace snk::abc {
+
+namespace py = snakehead;
+using py::Object;
+
+}  // namespace snk::abc
+
 export namespace snk::abc {
 
 // L22: class ABC:
 // Helper class that provides a standard way to create an ABC using
 // inheritance.
-struct ABC : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct ABC : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L30: def abstractmethod[F](funcobj: F, /) -> F:

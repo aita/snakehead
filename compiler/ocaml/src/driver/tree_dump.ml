@@ -79,7 +79,7 @@ and sdesc = function
 
 let func (f : func) : json =
   `List [ strs f.comment; str f.ret; str f.name; strs f.params; str f.qual;
-          list (fun (n, e) -> `List [ str n; expr e ]) f.inits; stmts f.body; opt int f.fsrc; str f.prefix ]
+          list (fun (n, e) -> `List [ str n; expr e ]) f.inits; stmts f.body; opt int f.fsrc; str f.prefix; strs f.fields ]
 
 let member = function
   | MField (t, n, i) -> node "MField" [ str t; str n; init i ]

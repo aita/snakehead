@@ -16,6 +16,13 @@ export module generator_method_later;
 
 import snakehead;
 
+namespace snk::generator_method_later {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::generator_method_later
+
 export namespace snk::generator_method_later {
 
 inline constexpr const char* snk_file_ = "generator_method_later.py";
@@ -23,169 +30,166 @@ inline constexpr const char* snk_file_ = "generator_method_later.py";
 struct Bag;
 
 // L6: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* each();
+    SNK_SMALL Iterator<Int>* each();
 
-    SNK_SMALL static snakehead::Iterator<snakehead::str>* pair();
+    SNK_SMALL static Iterator<str>* pair();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class User:
-struct User : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Bag> bag{};
+struct User : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Bag> bag{};
 
     SNK_SMALL void init_(Bag* bag);
 
-    snakehead::Int total();
+    Int total();
 
-    snakehead::list<snakehead::Int> squares();
+    list<Int> squares();
 
-    snakehead::str names();
+    str names();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Tagged[T]:
 template <class T>
-struct Tagged : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Bag> bag{};
+struct Tagged : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Bag> bag{};
     T tag{};
 
     void init_(Bag* bag, T tag);
 
-    snakehead::list<T> tags();
+    list<T> tags();
 
-    snakehead::Int highest();
+    Int highest();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Tagged<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Tagged<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->bag);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->bag);
+    py::trace(t, this->tag);
 }
 
-template <class T> const snakehead::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
-        &snakehead::trace_object<Tagged<T>>, nullptr, false, 0, &Tagged<T>::descriptor};
-template <class T> const snakehead::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
-        &Tagged<T>::gc_type, "__main__", snakehead::type_id("__main__", "Tagged"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Tagged<T>>};
+template <class T> const py::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
+        &py::trace_object<Tagged<T>>, nullptr, false, 0, &Tagged<T>::descriptor};
+template <class T> const py::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
+        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, 0,
+        py::object_offset_of<Tagged<T>>};
 
 // L10: def each(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Bag_each final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bag_each final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Bag* self = nullptr;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
 
     explicit Bag_each(Bag* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def pair() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Bag_pair final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bag_pair final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     Bag_pair();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def __init__(self, bag: Bag, tag: T) -> None:
 template <class T> void Tagged<T>::init_(Bag* bag, T tag)
 {
     this->bag = bag;
-    this->tag = snakehead::stored<T>(this, tag);
+    this->tag = py::stored<T>(this, tag);
 }
 
 // L42: def tags(self) -> list[T]:
-template <class T> snakehead::list<T> Tagged<T>::tags()
+template <class T> list<T> Tagged<T>::tags()
 {
-    SNK_DEF("tags", 42, snakehead::list<T>);
+    SNK_DEF("tags", 42, list<T>);
 
-    snakehead::list<T> out_;
-    snakehead::Int _;
-    ::snk::generator_method_later::Bag_each* Bag_each_1 =
-            snakehead::make<::snk::generator_method_later::Bag_each>(bag);
+    list<T> out_;
+    Int _;
+    generator_method_later::Bag_each* Bag_each_1 =
+            py::make<generator_method_later::Bag_each>(this->bag);
             SNK_ROOTS(this, out_, _, Bag_each_1);
     while (Bag_each_1->snk_h_next(_)) {  SNK_KEEP(_); SNK_GC_POLL(44);
-        out_.append(tag);
+        out_.append(this->tag);
     }
             SNK_KEEP(_); SNK_DROP(Bag_each_1); SNK_CHECK_GC(44);
     return out_;
 }
 
 // L48: def highest(self) -> int:
-template <class T> snakehead::Int Tagged<T>::highest()
+template <class T> Int Tagged<T>::highest()
 {
-    SNK_DEF("highest", 48, snakehead::Int);
+    SNK_DEF("highest", 48, Int);
 
     // L49: return max(i for i in self.bag.each())
-    snakehead::Int snk_h_max_of_comp_49_18 = 0;
-    bool snk_h_seen_of_comp_49_18 = false;
-    snakehead::Int snk_h_v_i_49_18;
-    ::snk::generator_method_later::Bag_each* Bag_each_1 =
-            snakehead::make<::snk::generator_method_later::Bag_each>(bag);
-            SNK_ROOTS(snk_h_max_of_comp_49_18, snk_h_v_i_49_18, Bag_each_1);
-    while (Bag_each_1->snk_h_next(snk_h_v_i_49_18)) {  SNK_KEEP(snk_h_v_i_49_18); SNK_GC_POLL(49);
-        if (!snk_h_seen_of_comp_49_18) {
-            snk_h_max_of_comp_49_18 = snk_h_v_i_49_18;  SNK_KEEP(snk_h_max_of_comp_49_18);
-            snk_h_seen_of_comp_49_18 = true;
-        } else if (snk_h_max_of_comp_49_18 < snk_h_v_i_49_18) {
-            snk_h_max_of_comp_49_18 = snk_h_v_i_49_18;  SNK_KEEP(snk_h_max_of_comp_49_18);
+    Int max_of_comp = 0;
+    bool seen_of_comp = false;
+    Int i;
+    generator_method_later::Bag_each* Bag_each_1 =
+            py::make<generator_method_later::Bag_each>(this->bag);
+            SNK_ROOTS(max_of_comp, i, Bag_each_1);
+    while (Bag_each_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(49);
+        if (!seen_of_comp) {
+            max_of_comp = i;  SNK_KEEP(max_of_comp);
+            seen_of_comp = true;
+        } else if (max_of_comp < i) {
+            max_of_comp = i;  SNK_KEEP(max_of_comp);
         }
     }
-            SNK_KEEP(snk_h_v_i_49_18); SNK_DROP(Bag_each_1); SNK_CHECK_GC(49);
-    if (!snk_h_seen_of_comp_49_18) {
-        snk_h_max_of_comp_49_18 = snakehead::list_max(snakehead::list<snakehead::Int>());
-                SNK_KEEP(snk_h_max_of_comp_49_18); SNK_CHECK_GC(49);
+            SNK_KEEP(i); SNK_DROP(Bag_each_1); SNK_CHECK_GC(49);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(49);
     }
-    return snk_h_max_of_comp_49_18;
+    return max_of_comp;
 }
 
 // L52: def main() -> None:

@@ -17,109 +17,99 @@ import snakehead;
 
 namespace snk::factory_inherited {
 
+constexpr const char* snk_file_ = "factory_inherited.py";
+
 // (the __init__ @dataclass generates)
-void A::init_(snakehead::Int x, snakehead::list<snakehead::Int> s)
+void A::init_(Int x, list<Int> s)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->s = snakehead::stored<snakehead::list<snakehead::Int>>(this, s);
+    this->x = py::stored<Int>(this, x);
+    this->s = py::stored<list<Int>>(this, s);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", s=", s, ")");
+    return py::format(py::type_qual_name(type), "(x=", x, ", s=", s, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str A::str_()
+str A::str_()
 {
     return repr_();
 }
 
 // L18: def total(self) -> int:
-SNK_SMALL snakehead::Int T::total()
+SNK_SMALL Int T::total()
 {
-    SNK_DEF("total", 18, snakehead::Int);
+    SNK_DEF("total", 18, Int);
 
-    return x + snakehead::list_sum(s);
+    return this->x + py::list_sum(this->s);
 }
 
 // (the __init__ @dataclass generates)
-void U::init_(snakehead::Int x, snakehead::list<snakehead::Int> s,
-        snakehead::dict<snakehead::str, snakehead::Int> d)
+void U::init_(Int x, list<Int> s, dict<str, Int> d)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->s = snakehead::stored<snakehead::list<snakehead::Int>>(this, s);
-    this->d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, d);
+    this->x = py::stored<Int>(this, x);
+    this->s = py::stored<list<Int>>(this, s);
+    this->d = py::stored<dict<str, Int>>(this, d);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str U::repr_() const
+str U::repr_() const
 {
-    return snakehead::format("U(x=", x, ", s=", s, ", d=", d, ")");
+    return py::format("U(x=", x, ", s=", s, ", d=", d, ")");
 }
 
 // factory_inherited.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<S>) s_obj, (snakehead::stack<T>) t_obj, (snakehead::stack<U>) u_obj,
-            (snakehead::stack<T>) t_obj_1, (snakehead::stack<S>) s_obj_1,
-            (S*) snk_h_print_arg0_29_0, (S*) snk_h_print_arg1_29_0,
-            (snakehead::Int) snk_h_print_arg2_29_0, (U*) snk_h_print_arg3_29_0);
+    SNK_ROOTS((py::stack<S>) s_obj, (py::stack<T>) t_obj, (py::stack<U>) u_obj,
+            (py::stack<T>) t_obj_1, (py::stack<S>) s_obj_1, (S*) print_arg0, (S*) print_arg1,
+            (Int) print_arg2, (U*) print_arg3);
 
-    snakehead::stack<S> s_obj;  SNK_KEEP(s_obj);
-    snakehead::stack<T> t_obj;  SNK_KEEP(t_obj);
-    snakehead::stack<U> u_obj;  SNK_KEEP(u_obj);
-    snakehead::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
-    snakehead::stack<S> s_obj_1;  SNK_KEEP(s_obj_1);
+    py::stack<S> s_obj;  SNK_KEEP(s_obj);
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<U> u_obj;  SNK_KEEP(u_obj);
+    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<S> s_obj_1;  SNK_KEEP(s_obj_1);
 
-    ::snk::factory_inherited::s = snakehead::stored_global<S*>(
-            snakehead::init_rooted(snakehead::make<S>(), 2, snakehead::list<snakehead::Int>()));
+    factory_inherited::s = py::stored_global<S*>(py::init_rooted(py::make<S>(), 2, list<Int>()));
             SNK_GC();
-    ::snk::factory_inherited::s->s.append(4);
+    factory_inherited::s->s.append(4);
     // L29: print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
-    S* snk_h_print_arg0_29_0 = ::snk::factory_inherited::s;  SNK_KEEP(snk_h_print_arg0_29_0);
-    S* snk_h_print_arg1_29_0 = snakehead::init_rooted(s_obj.make(), 3,
-            snakehead::list<snakehead::Int>());  SNK_KEEP(snk_h_print_arg1_29_0); SNK_GC();
-    snakehead::Int snk_h_print_arg2_29_0 =
-            snakehead::init_rooted(t_obj.make(), 5, snakehead::list<snakehead::Int>{1, 2})->total();
-            SNK_KEEP(snk_h_print_arg2_29_0); SNK_CHECK_GC(29);
-    U* snk_h_print_arg3_29_0 = snakehead::init_rooted(u_obj.make(), 1,
-            snakehead::list<snakehead::Int>(), snakehead::dict<snakehead::str, snakehead::Int>());
-            SNK_KEEP(snk_h_print_arg3_29_0); SNK_GC();
-    bool snk_h_print_arg4_29_0 = snakehead::py_eq(
-            snakehead::init_rooted(t_obj_1.make(), 0, snakehead::list<snakehead::Int>())->s,
-            snakehead::init_rooted(s_obj_1.make(), 0, snakehead::list<snakehead::Int>())->s);
-            SNK_GC();
-    snakehead::str snk_h_print_text0_29_0 = snk_h_print_arg0_29_0->str_();
-            SNK_DROP(snk_h_print_arg0_29_0); SNK_CHECK(29);
-    snakehead::str snk_h_print_text1_29_0 = snk_h_print_arg1_29_0->str_();
-            SNK_DROP(snk_h_print_arg1_29_0); SNK_CHECK(29);
-    snakehead::str snk_h_print_text3_29_0 = snk_h_print_arg3_29_0->str_();
-            SNK_DROP(snk_h_print_arg3_29_0); SNK_CHECK(29);
-    snakehead::print(snk_h_print_text0_29_0, snk_h_print_text1_29_0, snk_h_print_arg2_29_0,
-            snk_h_print_text3_29_0, snk_h_print_arg4_29_0);
-            SNK_KEEP(snk_h_print_arg2_29_0); SNK_CHECK_GC(29);
+    S* print_arg0 = factory_inherited::s;  SNK_KEEP(print_arg0);
+    S* print_arg1 = py::init_rooted(s_obj.make(), 3, list<Int>());  SNK_KEEP(print_arg1); SNK_GC();
+    Int print_arg2 = py::init_rooted(t_obj.make(), 5, list<Int>{1, 2})->total();
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
+    U* print_arg3 = py::init_rooted(u_obj.make(), 1, list<Int>(), dict<str, Int>());
+            SNK_KEEP(print_arg3); SNK_GC();
+    bool print_arg4 = py::py_eq(py::init_rooted(t_obj_1.make(), 0, list<Int>())->s,
+            py::init_rooted(s_obj_1.make(), 0, list<Int>())->s);  SNK_GC();
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(29);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(29);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(29);
+    py::print(print_text0, print_text1, print_arg2, print_text3, print_arg4);
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (factory_inherited.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -128,51 +118,51 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::factory_inherited::snk_h_init();  SNK_CHECK(27);
+    factory_inherited::snk_h_init();  SNK_CHECK(27);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->s);
+    py::trace(t, this->x);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void S::trace_fields(snakehead::Tracer& t) const
+void S::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType S::gc_type{sizeof(S), &snakehead::trace_object<S>, A::gc_type.finalize,
-        false, 0, &S::descriptor};
-const snakehead::Descriptor S::descriptor{"S", &A::descriptor, &S::gc_type, "__main__",
-        snakehead::type_id("__main__", "S"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<S>, 1, snakehead::ancestors<A>};
+const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, A::gc_type.finalize, false, 0,
+        &S::descriptor};
+const py::Descriptor S::descriptor{"S", &A::descriptor, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 1,
+        py::ancestors<A>};
 
-void T::trace_fields(snakehead::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     S::trace_fields(t);
 }
 
-const snakehead::GcType T::gc_type{sizeof(T), &snakehead::trace_object<T>, S::gc_type.finalize,
-        false, 0, &T::descriptor};
-const snakehead::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
-        snakehead::type_id("__main__", "T"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<T>, 2, snakehead::ancestors<A, S>};
+const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
+        &T::descriptor};
+const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 2,
+        py::ancestors<A, S>};
 
-void U::trace_fields(snakehead::Tracer& t) const
+void U::trace_fields(py::Tracer& t) const
 {
     T::trace_fields(t);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->d);
 }
 
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, T::gc_type.finalize,
-        false, 0, &U::descriptor};
-const snakehead::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
-        snakehead::type_id("__main__", "U"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<U>, 3, snakehead::ancestors<A, S, T>};
+const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, T::gc_type.finalize, false, 0,
+        &U::descriptor};
+const py::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>, 3,
+        py::ancestors<A, S, T>};
 
 }  // namespace snk::factory_inherited

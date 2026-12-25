@@ -26,6 +26,12 @@ export module re._compiler;
 
 import snakehead;
 
+namespace snk::re::_compiler {
+
+namespace py = snakehead;
+
+}  // namespace snk::re::_compiler
+
 export namespace snk::re::_compiler {
 
 // ../../stdlib/re/_compiler.py's top, which the initialisation runs.

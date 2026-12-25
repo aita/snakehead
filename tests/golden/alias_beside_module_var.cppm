@@ -18,27 +18,32 @@ export module alias_beside_module_var;
 
 import snakehead;
 
+namespace snk::alias_beside_module_var {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::alias_beside_module_var
+
 export namespace snk::alias_beside_module_var {
 
-inline constexpr const char* snk_file_ = "alias_beside_module_var.py";
-
 inline double scale{};
-inline snakehead::list<std::pair<double, double>> history =
-        snakehead::list<std::pair<double, double>>::of_object(nullptr);
+inline list<std::pair<double, double>> history =
+        list<std::pair<double, double>>::of_object(nullptr);
 
 // L14: def grow(v: Vec) -> Vec:
 SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v);
 
 // L20: def count(xs: list[Vec]) -> Score:
-SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs);
+SNK_SMALL Int count(list<std::pair<double, double>> xs);
 
 // L24: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, history);
+    py::trace(tracer, history);
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.

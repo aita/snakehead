@@ -22,89 +22,68 @@ import snakehead;
 
 namespace snk::generic_partial_constrained {
 
+using py::str;
+
 // L52: def main() -> None:
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((snakehead::Int) total_1, (snakehead::Int) countdown_1,
-            (snakehead::list<snakehead::Int>) out_, (snakehead::list<double>) out2,
-            (snakehead::list<snakehead::Int>) closed_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)>) g,
-            (snakehead::Int) result_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)>) h,
-            (snakehead::Int) result_2);
+    SNK_ROOTS((Int) total_1, (Int) countdown_1, (list<Int>) out_, (list<double>) out2,
+            (list<Int>) closed_1, (fn<Int(Int, str)>) g, (Int) result_1, (fn<Int(Int, str)>) h,
+            (Int) result_2);
 
-    snakehead::print(::snk::generic_partial_constrained::twice<snakehead::Int, snakehead::str>(3,
-            "a"), ::snk::generic_partial_constrained::twice<double, snakehead::Int>(1.5, 2));
-            SNK_CHECK_GC(53);
+    py::print(generic_partial_constrained::twice<Int, str>(3, "a"),
+            generic_partial_constrained::twice<double, Int>(1.5, 2));  SNK_CHECK_GC(53);
     // L54: print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
-    snakehead::Int total_1 =
-            ::snk::generic_partial_constrained::total<snakehead::Int, snakehead::str>(
-            snakehead::list<snakehead::Int>{1, 2, 3}, "z");  SNK_KEEP(total_1); SNK_CHECK(54);
-    double total_2 = ::snk::generic_partial_constrained::total<double, snakehead::Int>(
-            snakehead::list<double>{0.5, 1.5}, 9);  SNK_CHECK(54);
-    snakehead::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(54);
+    Int total_1 = generic_partial_constrained::total<Int, str>(list<Int>{1, 2, 3}, "z");
+            SNK_KEEP(total_1); SNK_CHECK(54);
+    double total_2 = generic_partial_constrained::total<double, Int>(list<double>{0.5, 1.5}, 9);
+            SNK_CHECK(54);
+    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(54);
     // L55: print(countdown(3, "a"), countdown(2.5, 7))
-    snakehead::Int countdown_1 =
-            ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>(3, "a");
+    Int countdown_1 = generic_partial_constrained::countdown<Int, str>(3, "a");
             SNK_KEEP(countdown_1); SNK_CHECK(55);
-    snakehead::Int countdown_2 =
-            ::snk::generic_partial_constrained::countdown<double, snakehead::Int>(2.5, 7);
-            SNK_CHECK(55);
-    snakehead::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(55);
+    Int countdown_2 = generic_partial_constrained::countdown<double, Int>(2.5, 7);  SNK_CHECK(55);
+    py::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(55);
     // L56: print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
-    std::pair<double, snakehead::str> scaled_1 =
-            ::snk::generic_partial_constrained::scaled<snakehead::Int, snakehead::Int,
-            snakehead::str>(2, 3, "q");  SNK_CHECK(56);
-    std::pair<double, snakehead::Int> scaled_2 =
-            ::snk::generic_partial_constrained::scaled<double, snakehead::Int, snakehead::Int>(1.5,
-            2, 5);  SNK_CHECK(56);
-    snakehead::print(scaled_1, scaled_2);  SNK_CHECK_GC(56);
+    std::pair<double, str> scaled_1 = generic_partial_constrained::scaled<Int, Int, str>(2, 3, "q");
+            SNK_CHECK(56);
+    std::pair<double, Int> scaled_2 =
+            generic_partial_constrained::scaled<double, Int, Int>(1.5, 2, 5);  SNK_CHECK(56);
+    py::print(scaled_1, scaled_2);  SNK_CHECK_GC(56);
     // L57: print(bumped(3, "z"), bumped(1.5, 2, base=4))
-    snakehead::Int bumped_1 =
-            ::snk::generic_partial_constrained::bumped<snakehead::Int, snakehead::str>(3, "z", 10);
-            SNK_CHECK(57);
-    double bumped_2 = ::snk::generic_partial_constrained::bumped<double, snakehead::Int>(1.5, 2, 4);
-            SNK_CHECK(57);
-    snakehead::print(bumped_1, bumped_2);  SNK_CHECK_GC(57);
+    Int bumped_1 = generic_partial_constrained::bumped<Int, str>(3, "z", 10);  SNK_CHECK(57);
+    double bumped_2 = generic_partial_constrained::bumped<double, Int>(1.5, 2, 4);  SNK_CHECK(57);
+    py::print(bumped_1, bumped_2);  SNK_CHECK_GC(57);
     // L58: print(withargs(3, 4), withargs(1.5, 2))
-    snakehead::Int withargs_1 = ::snk::generic_partial_constrained::withargs<snakehead::Int>(3,
-            snakehead::tuple_of<snakehead::Int>{4});  SNK_CHECK(58);
-    double withargs_2 = ::snk::generic_partial_constrained::withargs<double>(1.5,
-            snakehead::tuple_of<snakehead::Int>{2});  SNK_CHECK(58);
-    snakehead::print(withargs_1, withargs_2);  SNK_CHECK_GC(58);
-    snakehead::list<snakehead::Int> out_;  SNK_KEEP(out_);
-    ::snk::generic_partial_constrained::append_twice<snakehead::Int, snakehead::str>(4, "w", out_);
-    snakehead::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(61);
-    snakehead::list<double> out2;  SNK_KEEP(out2);
-    ::snk::generic_partial_constrained::append_twice<double, snakehead::Int>(0.5, 9, out2);
-    snakehead::print(out2);  SNK_KEEP(out2); SNK_DROP(out2); SNK_GC();
+    Int withargs_1 = generic_partial_constrained::withargs<Int>(3, tuple_of<Int>{4});
+            SNK_CHECK(58);
+    double withargs_2 = generic_partial_constrained::withargs<double>(1.5, tuple_of<Int>{2});
+            SNK_CHECK(58);
+    py::print(withargs_1, withargs_2);  SNK_CHECK_GC(58);
+    list<Int> out_;  SNK_KEEP(out_);
+    generic_partial_constrained::append_twice<Int, str>(4, "w", out_);
+    py::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(61);
+    list<double> out2;  SNK_KEEP(out2);
+    generic_partial_constrained::append_twice<double, Int>(0.5, 9, out2);
+    py::print(out2);  SNK_KEEP(out2); SNK_DROP(out2); SNK_GC();
     // L65: print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
-    snakehead::list<snakehead::Int> closed_1 =
-            ::snk::generic_partial_constrained::closed<snakehead::Int, snakehead::str>(
-            snakehead::list<snakehead::Int>{1, 2}, "q");  SNK_KEEP(closed_1); SNK_CHECK(65);
-    snakehead::list<double> closed_2 =
-            ::snk::generic_partial_constrained::closed<double, snakehead::Int>(
-            snakehead::list<double>{0.5, 1.0}, 9);  SNK_CHECK(65);
-    snakehead::print(closed_1, closed_2);  SNK_KEEP(closed_1); SNK_DROP(closed_1); SNK_CHECK_GC(65);
-    snakehead::print(
-            ::snk::generic_partial_constrained::keep<snakehead::Int,
-            snakehead::list<snakehead::Int>>(1, snakehead::list<snakehead::Int>{2, 3}),
-            ::snk::generic_partial_constrained::keep<double, std::tuple<snakehead::str>>(2.5,
-            std::tuple<snakehead::str>{"q"}));  SNK_CHECK_GC(66);
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)> g =
-            ::snk::generic_partial_constrained::countdown<snakehead::Int, snakehead::str>;
-            SNK_KEEP(g);
+    list<Int> closed_1 = generic_partial_constrained::closed<Int, str>(list<Int>{1, 2}, "q");
+            SNK_KEEP(closed_1); SNK_CHECK(65);
+    list<double> closed_2 = generic_partial_constrained::closed<double, Int>(list<double>{0.5, 1.0},
+            9);  SNK_CHECK(65);
+    py::print(closed_1, closed_2);  SNK_KEEP(closed_1); SNK_DROP(closed_1); SNK_CHECK_GC(65);
+    py::print(generic_partial_constrained::keep<Int, list<Int>>(1, list<Int>{2, 3}),
+            generic_partial_constrained::keep<double, std::tuple<str>>(2.5, std::tuple<str>{"q"}));
+            SNK_CHECK_GC(66);
+    fn<Int(Int, str)> g = generic_partial_constrained::countdown<Int, str>;  SNK_KEEP(g);
     // L68: print(g(2, "b"))
-    snakehead::Int result_1 = g(snakehead::Int(2), "b");
-            SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(68);
-    snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(68);
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::str)> h =
-            ::snk::generic_partial_constrained::twice<snakehead::Int, snakehead::str>;  SNK_KEEP(h);
+    Int result_1 = g(Int(2), "b");  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(68);
+    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(68);
+    fn<Int(Int, str)> h = generic_partial_constrained::twice<Int, str>;  SNK_KEEP(h);
     // L70: print(h(5, "c"))
-    snakehead::Int result_2 = h(snakehead::Int(5), "c");
-            SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(70);
-    snakehead::print(result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(70);
+    Int result_2 = h(Int(5), "c");  SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(70);
+    py::print(result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(70);
 }
 
 }  // namespace snk::generic_partial_constrained

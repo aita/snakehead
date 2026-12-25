@@ -19,50 +19,51 @@ import snakehead_sys;
 
 namespace snk::std_sys {
 
+using py::SystemExit;
+
+constexpr const char* snk_file_ = "std_sys.py";
+
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-SNK_SMALL void leave(
-        snakehead::fn<void(std::variant<snakehead::Int, snakehead::str, std::monostate>)> how)
+SNK_SMALL void leave(fn<void(std::variant<Int, str, std::monostate>)> how)
 {
     SNK_DEF("leave", 7, void);  SNK_ROOTS(how);
 
-    how(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 3});
+    how(std::variant<Int, str, std::monostate>{std::in_place_index<0>, 3});
             SNK_DROP(how); SNK_CHECK_GC(8);
 }
 
 // L11: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 11, void);
-    SNK_ROOTS((std::variant<snakehead::Int, snakehead::str, std::monostate>) tmp_1);
+    SNK_DEF("main", 11, void);  SNK_ROOTS((std::variant<Int, str, std::monostate>) tmp_1);
 
-    snakehead::print(::snk::snakehead_sys::_sys_platform == "linux" ||
+    py::print(::snk::snakehead_sys::_sys_platform == "linux" ||
             ::snk::snakehead_sys::_sys_platform == "darwin" ||
             ::snk::snakehead_sys::_sys_platform == "win32" ||
             ::snk::snakehead_sys::_sys_platform == "emscripten",
             ::snk::snakehead_sys::_sys_byteorder, ::snk::snakehead_sys::_sys_maxunicode,
             ::snk::snakehead_sys::_sys_getdefaultencoding());  SNK_CHECK_GC(12);
-    snakehead::print(::snk::snakehead_sys::_sys_float_info->epsilon,
+    py::print(::snk::snakehead_sys::_sys_float_info->epsilon,
             ::snk::snakehead_sys::_sys_float_info->max, ::snk::snakehead_sys::_sys_float_info->min,
             ::snk::snakehead_sys::_sys_float_info->dig,
             ::snk::snakehead_sys::_sys_float_info->mant_dig);  SNK_CHECK_GC(13);
     // L14: print(sys.float_info)
-    snakehead::str _str_1 = ::snk::snakehead_sys::_sys_float_info->str_();  SNK_CHECK(14);
-    snakehead::print(_str_1);  SNK_CHECK_GC(14);
-    snakehead::print("new", 3, 14, false);  SNK_GC();
+    str _str_1 = ::snk::snakehead_sys::_sys_float_info->str_();  SNK_CHECK(14);
+    py::print(_str_1);  SNK_CHECK_GC(14);
+    py::print("new", 3, 14, false);  SNK_GC();
     if (::snk::snakehead_sys::_sys_platform == "win32") {
-        snakehead::print_with(" ", "", snakehead::str("windows").slice(0, 0));  SNK_CHECK_GC(18);
+        py::print_with(" ", "", str("windows").slice(0, 0));  SNK_CHECK_GC(18);
     }
     SNK_TRY {
-        ::snk::std_sys::leave(::snk::snakehead_sys::_sys_exit);  SNK_CHECK(20);
-    } SNK_EXCEPT(snakehead::SystemExit, e) {
+        std_sys::leave(::snk::snakehead_sys::_sys_exit);  SNK_CHECK(20);
+    } SNK_EXCEPT(SystemExit, e) {
         // L22: print("exit", e.code)
-        std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 =
-                snakehead::exception_code(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        snakehead::print("exit", ::snk::std_sys::union_text_(tmp_1));
-                SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+        std::variant<Int, str, std::monostate> tmp_1 = py::exception_code(e);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+        py::print("exit", std_sys::union_text_(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(22);
     } SNK_END_TRY
     // L23: sys.exit(0)
-    SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(0))), 23);
+    SNK_RAISE(py::system_exit(py::box(Int(0))), 23);
 }
 
 // std_sys.py's top, which the initialisation runs.
@@ -72,21 +73,21 @@ void snk_h_top()
 
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
 
-    ::snk::std_sys::main();  SNK_CHECK(26);
+    std_sys::main();  SNK_CHECK(26);
 }
 
 // The module's initialisation (std_sys.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -97,7 +98,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_sys::snk_h_init();  SNK_CHECK(1);
+    std_sys::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_sys

@@ -16,24 +16,23 @@ import contextlib;
 
 namespace snk::with_narrowing_kept {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::with_narrowing_kept
 
 export namespace snk::with_narrowing_kept {
 
-inline constexpr const char* snk_file_ = "with_narrowing_kept.py";
-
 // L13: class DB:
-struct DB : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> log{};
+struct DB : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> log{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline DB* db{};
@@ -44,16 +43,15 @@ namespace snk::with_narrowing_kept {
 
 // L18: contextmanager def tx(db: DB) -> Iterator[DB]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _contextmanager_tx final
-        : snakehead::Generator<DB*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _contextmanager_tx final : Generator<DB*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     DB* db = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* hprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* hprev_1 = nullptr;
 
     explicit _contextmanager_tx(DB* db);
 
@@ -73,7 +71,7 @@ struct _contextmanager_tx final
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::with_narrowing_kept
@@ -81,18 +79,18 @@ struct _contextmanager_tx final
 export namespace snk::with_narrowing_kept {
 
 // L5: def f(x: int | str) -> str:
-snakehead::str f(std::variant<snakehead::Int, snakehead::str> x);
+str f(std::variant<Int, str> x);
 
 // L19: def tx(db: DB) -> Iterator[DB]:
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db);
 
 // L30: def use(db: DB, n: int | None) -> int:
-snakehead::Int use(DB* db, snakehead::Optional<snakehead::Int> n);
+Int use(DB* db, Optional<Int> n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, db);
+    py::trace(tracer, db);
 }
 
 // with_narrowing_kept.py's top, which the initialisation runs.

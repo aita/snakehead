@@ -14,40 +14,41 @@ import snakehead;
 
 namespace snk::dynamic_type_values {
 
+using py::TypeError, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_type_values.py";
+
 // L3: def __init__(self, x):
-SNK_SMALL void P::init_(snakehead::Any x)
+SNK_SMALL void P::init_(Any x)
 {
-    this->x = snakehead::stored<snakehead::Any>(this, x);
+    this->x = py::stored<Any>(this, x);
 }
 
 // L11: def make(t, v):
-P* make(const snakehead::Descriptor* t, snakehead::Int v)
+P* make(const py::Descriptor* t, Int v)
 {
     SNK_DEF("make", 11, P*);
-    SNK_ROOTS(v, (P*) snk_h_tcall_value_12_11,
-            (const snakehead::Descriptor*) snk_h_tcall_type_12_11,
-            (snakehead::Int) snk_h_tcall_arg0_12_11);
+    SNK_ROOTS(v, (P*) tcall_value, (const py::Descriptor*) tcall_type, (Int) tcall_arg0);
 
-    P* snk_h_tcall_value_12_11;
+    P* tcall_value;
     // L12: return t(v)
-    const snakehead::Descriptor* snk_h_tcall_type_12_11 = t;  SNK_KEEP(snk_h_tcall_type_12_11);
-    snakehead::Int snk_h_tcall_arg0_12_11 = v;  SNK_KEEP(snk_h_tcall_arg0_12_11);
-    if (snk_h_tcall_type_12_11 == &Q::descriptor) {
-        snk_h_tcall_value_12_11 = snakehead::init(snakehead::make<Q>(),
-                snakehead::box(snk_h_tcall_arg0_12_11));
-                SNK_KEEP(snk_h_tcall_value_12_11, snk_h_tcall_arg0_12_11); SNK_GC();
-    } else if (snk_h_tcall_type_12_11 == &P::descriptor) {
-        snk_h_tcall_value_12_11 = snakehead::init(snakehead::make<P>(),
-                snakehead::box(snk_h_tcall_arg0_12_11));
-                SNK_KEEP(snk_h_tcall_value_12_11, snk_h_tcall_arg0_12_11); SNK_GC();
+    const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
+    Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
+    if (tcall_type == &Q::descriptor) {
+        tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
+                SNK_KEEP(tcall_value, tcall_arg0); SNK_GC();
+    } else if (tcall_type == &P::descriptor) {
+        tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
+                SNK_KEEP(tcall_value, tcall_arg0); SNK_GC();
     } else {
         // L12: t(v)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(
+                str(
                 "a class derived from P that this call does not know (calling a type[P] makes the program's classes known where it is checked)"))),
                 12);
     }
-    return snk_h_tcall_value_12_11;
+    return tcall_value;
 }
 
 // dynamic_type_values.py's top, which the initialisation runs.
@@ -55,71 +56,62 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const snakehead::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((snakehead::stack<Q>) q_obj, (snakehead::Any) tmp_1, (P*) make_1,
-                    (snakehead::Any) tmp_4, (snakehead::Any) tmp_5, (snakehead::Any) tmp_6);
-    snakehead::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) tmp_1, (P*) make_1, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
+    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    dynamic_type_values::t = py::stored_global<Any>(Any());  SNK_GC();
 
-    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(&Q::descriptor));  SNK_GC();
+    dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
     // L16: print(t.__name__, t)
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, ::snk::dynamic_type_values::t);
+    Any tmp_1 = py::dyn::getattr(site_name_1, dynamic_type_values::t);
             SNK_KEEP(tmp_1); SNK_CHECK(16);
-    snakehead::print(tmp_1, ::snk::dynamic_type_values::t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    py::print(tmp_1, dynamic_type_values::t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    bool tmp_2 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "",
-            {
-            snakehead::box(snakehead::type_of(
-            snakehead::init(q_obj.make(), snakehead::box(snakehead::Int(1))))),
-            ::snk::dynamic_type_values::t}));  SNK_CHECK_GC(17);
-    bool tmp_3 = snakehead::dyn::eq(::snk::dynamic_type_values::t, snakehead::box(&Q::descriptor));
-            SNK_CHECK_GC(17);
-    snakehead::print(tmp_2, tmp_3, snakehead::any_is(::snk::dynamic_type_values::t,
-            snakehead::box(&P::descriptor)));  SNK_GC();
+    bool tmp_2 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+            {py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1))))),
+            dynamic_type_values::t}));  SNK_CHECK_GC(17);
+    bool tmp_3 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
+    py::print(tmp_2, tmp_3, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
-    P* make_1 = ::snk::dynamic_type_values::make(&P::descriptor, 3);
-            SNK_KEEP(make_1); SNK_CHECK(18);
-    snakehead::print(make_1->x);  SNK_CHECK_GC(18);
-    snakehead::print(snakehead::box(
-            snakehead::list<snakehead::Any>{snakehead::box(&P::descriptor),
-            snakehead::box(&Q::descriptor)}));  SNK_CHECK_GC(19);
+    P* make_1 = dynamic_type_values::make(&P::descriptor, 3);  SNK_KEEP(make_1); SNK_CHECK(18);
+    py::print(make_1->x);  SNK_CHECK_GC(18);
+    py::print(py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}));
+            SNK_CHECK_GC(19);
     // L20: d = {P: 1, Q: 2}
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(&P::descriptor), snakehead::box(snakehead::Int(1)),
-            snakehead::box(&Q::descriptor), snakehead::box(snakehead::Int(2))});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(&P::descriptor), py::box(Int(1)), py::box(&Q::descriptor), py::box(Int(2))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(tmp_4);  SNK_CHECK(20);
+    dynamic_type_values::d = py::stored_global<Any>(tmp_4);  SNK_CHECK(20);
     // L21: print(d[Q])
-    snakehead::Any tmp_5 = snakehead::dyn::getitem(::snk::dynamic_type_values::d,
-            snakehead::box(&Q::descriptor));  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
+    Any tmp_5 = py::dyn::getitem(dynamic_type_values::d, py::box(&Q::descriptor));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
+    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
     // L22: print(hasattr(t, "nothing"))
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-            {::snk::dynamic_type_values::t, snakehead::box(snakehead::str("nothing"))});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_type_values::t, py::box(str("nothing"))});
             SNK_KEEP(tmp_6); SNK_DROP(make_1, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(22);
-    snakehead::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(22);
+    py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_type_values.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -128,28 +120,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_type_values::snk_h_init();  SNK_CHECK(0);
+    dynamic_type_values::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->x);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, P::gc_type.finalize,
-        false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 1, snakehead::ancestors<P>};
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
+        &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<P>};
 
 }  // namespace snk::dynamic_type_values

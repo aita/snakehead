@@ -17,64 +17,60 @@ import snakehead;
 
 namespace snk::parts {
 
+constexpr const char* snk_file_ = "parts.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Part::init_(snakehead::Int n)
+SNK_SMALL void Part::init_(Int n)
 {
     SNK_DEF("__init__", 6, void);
 
-    snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, n);
-    snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) =
-            snakehead::stored<snakehead::str>(this, "");
-            SNK_ROOTS(this, (snakehead::str) describe_1);
+    py::set_field(this, &Part::n, &Part::fields_set_, 0) = py::stored<Int>(this, n);
+    py::set_field(this, &Part::label, &Part::fields_set_, 1) = py::stored<str>(this, "");
+            SNK_ROOTS(this, (str) describe_1);
     // L9: self.label = self.describe()
-    snakehead::str describe_1 = describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(9);
-    snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) =
-            snakehead::stored<snakehead::str>(this, describe_1);
+    str describe_1 = describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(9);
+    py::set_field(this, &Part::label, &Part::fields_set_, 1) = py::stored<str>(this, describe_1);
 }
 
 // L11: def describe(self) -> str:
-snakehead::str Part::describe()
+str Part::describe()
 {
-    SNK_DEF("describe", 11, snakehead::str);
+    SNK_DEF("describe", 11, str);
 
     // L12: return "part " + str(self.n)
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
-            SNK_ROOTS(this, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("part ",
-            snakehead::get_field(this, &Part::n, &Part::fields_set_, 0, "n"));
+    SNK_REQUIRE(py::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
+            SNK_ROOTS(this, (str) value_1);
+    str value_1 = py::format("part ", py::get_field(this, &Part::n, &Part::fields_set_, 0, "n"));
             SNK_KEEP(value_1); SNK_CHECK_GC(12);
     return value_1;
 }
 
 // L15: def show(p: Part) -> str:
-SNK_SMALL snakehead::str show(Part* p)
+SNK_SMALL str show(Part* p)
 {
-    SNK_DEF("show", 15, snakehead::str);
+    SNK_DEF("show", 15, str);
 
     // L16: return p.label + " / " + str(p.n)
-    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
-    snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
-    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
-            SNK_ROOTS(p, tmp_1, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format(tmp_1, " / ",
-            snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
+    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
+    str tmp_1 = py::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
+    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
+            SNK_ROOTS(p, tmp_1, (str) value_1);
+    str value_1 = py::format(tmp_1, " / ", py::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
             SNK_KEEP(value_1, tmp_1); SNK_DROP(p, tmp_1); SNK_CHECK_GC(16);
     return value_1;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Part::trace_fields(snakehead::Tracer& t) const
+void Part::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->label);
+    py::trace(t, this->n);
+    py::trace(t, this->label);
 }
 
-const snakehead::GcType Part::gc_type{sizeof(Part), &snakehead::trace_object<Part>, nullptr, false,
-        0, &Part::descriptor};
-const snakehead::Descriptor Part::descriptor{"parts.Part", nullptr, &Part::gc_type, "parts",
-        snakehead::type_id("parts", "Part"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Part>};
+const py::GcType Part::gc_type{sizeof(Part), &py::trace_object<Part>, nullptr, false, 0,
+        &Part::descriptor};
+const py::Descriptor Part::descriptor{"parts.Part", nullptr, &Part::gc_type, "parts",
+        py::type_id("parts", "Part"), py::Kind::Class, 0, py::object_offset_of<Part>};
 
 }  // namespace snk::parts

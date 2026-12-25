@@ -17,59 +17,63 @@ import snakehead;
 
 namespace snk::eq_override {
 
+using py::list;
+
+constexpr const char* snk_file_ = "eq_override.py";
+
 // (object.__ne__: not __eq__, which a __ne__ below overrides)
-bool A::ne_(snakehead::Any other)
+bool A::ne_(Any other)
 {
-    return snakehead::default_ne(this, other);
+    return py::default_ne(this, other);
 }
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(snakehead::Int n)
+SNK_SMALL void A::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L8: def __eq__(self, other: object) -> bool:
 bool A::eq_(A* other)
 {
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L15: def __init__(self, n: int, m: int) -> None:
-SNK_SMALL void B::init_(snakehead::Int n, snakehead::Int m)
+SNK_SMALL void B::init_(Int n, Int m)
 {
     SNK_DEF("__init__", 15, void);
 
     A::init_(n);
-    this->m = snakehead::stored<snakehead::Int>(this, m);
+    this->m = py::stored<Int>(this, m);
 }
 
 // L19: def __eq__(self, other: object) -> bool:
 bool B::eq_(A* other)
 {
-    if (!snakehead::is<B>(other)) {
+    if (!py::is<B>(other)) {
         return false;
     }
-    return n == static_cast<B*>(other)->n && m == static_cast<B*>(other)->m;
+    return this->n == static_cast<B*>(other)->n && this->m == static_cast<B*>(other)->m;
 }
 
 // L24: def __ne__(self, other: object) -> bool:
-SNK_SMALL bool B::ne_(snakehead::Any other)
+SNK_SMALL bool B::ne_(Any other)
 {
     SNK_DEF("__ne__", 24, bool);
 
     // L25: return not isinstance(other, B) or self.m != other.m or self.n != other.n
-    bool or_1 = !snakehead::any_is_object<B>(other);
+    bool or_1 = !py::any_is_object<B>(other);
     if (!or_1) {
-        snakehead::Int tmp_1 = m;
-        B* tmp_2 = snakehead::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
-        snakehead::Int tmp_3 = tmp_2->m;
+        Int tmp_1 = this->m;
+        B* tmp_2 = py::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
+        Int tmp_3 = tmp_2->m;
         or_1 = tmp_1 != tmp_3;
     }
     if (!or_1) {
-        snakehead::Int tmp_4 = n;
-        B* tmp_5 = snakehead::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
-        snakehead::Int tmp_6 = tmp_5->n;
+        Int tmp_4 = this->n;
+        B* tmp_5 = py::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
+        Int tmp_6 = tmp_5->n;
         or_1 = tmp_4 != tmp_6;
     }
     return or_1;
@@ -97,96 +101,91 @@ SNK_SMALL bool B2::eq_(A2* other)
 void run()
 {
     SNK_DEF("run", 33, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj,
-            (snakehead::stack<B>) b_obj_1, (snakehead::stack<B>) b_obj_2,
-            (snakehead::stack<A>) a_obj_1, (A*) a, (B*) b, (B*) b_1, (B*) b_2, (B*) b_3, (C*) c,
-            (snakehead::list<A*>) xs, (snakehead::list<bool>) snk_h_comp_40_10,
-            (A*) snk_h_v_x_40_10);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<B>) b_obj_1,
+            (py::stack<B>) b_obj_2, (py::stack<A>) a_obj_1, (A*) a, (B*) b, (B*) b_1, (B*) b_2,
+            (B*) b_3, (C*) c, (list<A*>) xs, (list<bool>) comp, (A*) x);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    snakehead::stack<B> b_obj_2;  SNK_KEEP(b_obj_2);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    A* a = snakehead::init(snakehead::make<A>(), 1);  SNK_KEEP(a);
-    B* b = snakehead::init(snakehead::make<B>(), 1, 2);  SNK_KEEP(b); SNK_CHECK(35);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<B> b_obj_2;  SNK_KEEP(b_obj_2);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    A* a = py::init(py::make<A>(), 1);  SNK_KEEP(a);
+    B* b = py::init(py::make<B>(), 1, 2);  SNK_KEEP(b); SNK_CHECK(35);
     // L36: print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
-    bool snk_u = snakehead::reflected(a, snakehead::init(a_obj.make(), 1),
+    bool snk_u = py::reflected(a, py::init(a_obj.make(), 1),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(a); SNK_GC();
-    bool snk_u_1 = snakehead::reflected(a, static_cast<A*>(b),
+    bool snk_u_1 = py::reflected(a, static_cast<A*>(b),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(a); SNK_GC();
-    bool snk_u_2 = snakehead::reflected(static_cast<A*>(b), a,
+    bool snk_u_2 = py::reflected(static_cast<A*>(b), a,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(a); SNK_GC();
-    B* b_1 = snakehead::init(b_obj.make(), 1, 2);  SNK_KEEP(b_1); SNK_CHECK_GC(36);
-    bool snk_u_3 = snakehead::reflected(b, b_1,
+    B* b_1 = py::init(b_obj.make(), 1, 2);  SNK_KEEP(b_1); SNK_CHECK_GC(36);
+    bool snk_u_3 = py::reflected(b, b_1,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(b, b_1); SNK_GC();
-    B* b_2 = snakehead::init(b_obj_1.make(), 1, 3);  SNK_KEEP(b_2); SNK_CHECK_GC(36);
-    bool snk_u_4 = snakehead::reflected(b, b_2,
+    B* b_2 = py::init(b_obj_1.make(), 1, 3);  SNK_KEEP(b_2); SNK_CHECK_GC(36);
+    bool snk_u_4 = py::reflected(b, b_2,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(b, b_2); SNK_GC();
-    B* b_3 = snakehead::init(b_obj_2.make(), 1, 3);  SNK_KEEP(b_3); SNK_CHECK_GC(36);
-    bool ne_1 = snakehead::reflected(b, b_3,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
+    B* b_3 = py::init(b_obj_2.make(), 1, 3);  SNK_KEEP(b_3); SNK_CHECK_GC(36);
+    bool ne_1 = py::reflected(b, b_3,
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
             SNK_KEEP(b, b_3); SNK_CHECK_GC(36);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, ne_1);  SNK_GC();
-    C* c = snakehead::init(snakehead::make<C>(), 0, 0);  SNK_KEEP(c); SNK_CHECK(37);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, ne_1);  SNK_GC();
+    C* c = py::init(py::make<C>(), 0, 0);  SNK_KEEP(c); SNK_CHECK(37);
     // L38: print(c == a, a == c, b == c, c != b)
-    bool snk_u_5 = snakehead::reflected(static_cast<A*>(c), a,
+    bool snk_u_5 = py::reflected(static_cast<A*>(c), a,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(a); SNK_GC();
-    bool snk_u_6 = snakehead::reflected(a, static_cast<A*>(c),
+    bool snk_u_6 = py::reflected(a, static_cast<A*>(c),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(a); SNK_GC();
-    bool snk_u_7 = snakehead::reflected(b, static_cast<B*>(c),
+    bool snk_u_7 = py::reflected(b, static_cast<B*>(c),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(b); SNK_GC();
-    bool ne_2 = snakehead::reflected(static_cast<B*>(c), b,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
+    bool ne_2 = py::reflected(static_cast<B*>(c), b,
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
             SNK_KEEP(b); SNK_CHECK_GC(38);
-    snakehead::print(snk_u_5, snk_u_6, snk_u_7, ne_2);  SNK_GC();
-    snakehead::list<A*> xs{a, b, c};  SNK_KEEP(xs);
+    py::print(snk_u_5, snk_u_6, snk_u_7, ne_2);  SNK_GC();
+    list<A*> xs{a, b, c};  SNK_KEEP(xs);
     // L40: print([x == A(1) for x in xs])
-    snakehead::list<bool> snk_h_comp_40_10;  SNK_KEEP(snk_h_comp_40_10);
-    for (A* snk_h_v_x_40_10 : xs) {  SNK_KEEP(snk_h_v_x_40_10); SNK_GC_POLL(40);
-        snk_h_comp_40_10.append(snakehead::reflected(snk_h_v_x_40_10,
-                snakehead::init(a_obj_1.make(), 1),
-                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));
-                SNK_KEEP(snk_h_v_x_40_10);
+    list<bool> comp;  SNK_KEEP(comp);
+    for (A* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(40);
+        comp.append(py::reflected(x, py::init(a_obj_1.make(), 1),
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));  SNK_KEEP(x);
     }
             SNK_DROP(a, b, b_1, b_2, b_3, c, xs);
-    snakehead::print(snk_h_comp_40_10);
-            SNK_KEEP(snk_h_comp_40_10); SNK_DROP(snk_h_comp_40_10); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
 }
 
 // eq_override.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<A2>) a2_obj, (snakehead::stack<B2>) b2_obj,
-            (snakehead::stack<B2>) b2_obj_1, (snakehead::stack<B2>) b2_obj_2);
+    SNK_ROOTS((py::stack<A2>) a2_obj, (py::stack<B2>) b2_obj, (py::stack<B2>) b2_obj_1,
+            (py::stack<B2>) b2_obj_2);
 
-    snakehead::stack<A2> a2_obj;  SNK_KEEP(a2_obj);
-    snakehead::stack<B2> b2_obj;  SNK_KEEP(b2_obj);
-    snakehead::stack<B2> b2_obj_1;  SNK_KEEP(b2_obj_1);
-    snakehead::stack<B2> b2_obj_2;  SNK_KEEP(b2_obj_2);
+    py::stack<A2> a2_obj;  SNK_KEEP(a2_obj);
+    py::stack<B2> b2_obj;  SNK_KEEP(b2_obj);
+    py::stack<B2> b2_obj_1;  SNK_KEEP(b2_obj_1);
+    py::stack<B2> b2_obj_2;  SNK_KEEP(b2_obj_2);
 
-    ::snk::eq_override::run();  SNK_CHECK_GC(53);
+    eq_override::run();  SNK_CHECK_GC(53);
     // L54: print(A2() == B2(), B2() == B2())
-    bool snk_u = snakehead::reflected(a2_obj.make(), b2_obj.make(),
+    bool snk_u = py::reflected(a2_obj.make(), b2_obj.make(),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
-    snakehead::print(snk_u, b2_obj_1.make()->eq_(b2_obj_2.make()));  SNK_GC();
+    py::print(snk_u, b2_obj_1.make()->eq_(b2_obj_2.make()));  SNK_GC();
 }
 
 // The module's initialisation (eq_override.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -195,57 +194,55 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_override::snk_h_init();  SNK_CHECK(53);
+    eq_override::snk_h_init();  SNK_CHECK(53);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
-    snakehead::trace(t, this->m);
+    py::trace(t, this->m);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     B::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, B::gc_type.finalize,
-        false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 2, snakehead::ancestors<A, B>};
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
+        &C::descriptor};
+const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
+        py::ancestors<A, B>};
 
-void A2::trace_fields(snakehead::Tracer&) const {}
+void A2::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A2::gc_type{sizeof(A2), nullptr, nullptr, false, 0, &A2::descriptor};
-const snakehead::Descriptor A2::descriptor{"A2", nullptr, &A2::gc_type, "__main__",
-        snakehead::type_id("__main__", "A2"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A2>};
+const py::GcType A2::gc_type{sizeof(A2), nullptr, nullptr, false, 0, &A2::descriptor};
+const py::Descriptor A2::descriptor{"A2", nullptr, &A2::gc_type, "__main__",
+        py::type_id("__main__", "A2"), py::Kind::Class, 0, py::object_offset_of<A2>};
 
-void B2::trace_fields(snakehead::Tracer& t) const
+void B2::trace_fields(py::Tracer& t) const
 {
     A2::trace_fields(t);
 }
 
-const snakehead::GcType B2::gc_type{sizeof(B2), nullptr, A2::gc_type.finalize, false, 0,
-        &B2::descriptor};
-const snakehead::Descriptor B2::descriptor{"B2", &A2::descriptor, &B2::gc_type, "__main__",
-        snakehead::type_id("__main__", "B2"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B2>, 1, snakehead::ancestors<A2>};
+const py::GcType B2::gc_type{sizeof(B2), nullptr, A2::gc_type.finalize, false, 0, &B2::descriptor};
+const py::Descriptor B2::descriptor{"B2", &A2::descriptor, &B2::gc_type, "__main__",
+        py::type_id("__main__", "B2"), py::Kind::Class, 0, py::object_offset_of<B2>, 1,
+        py::ancestors<A2>};
 
 }  // namespace snk::eq_override

@@ -19,96 +19,88 @@ import snakehead;
 
 namespace snk::namedtuple_as_object {
 
+using py::tuple_of;
+
+constexpr const char* snk_file_ = "namedtuple_as_object.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x, snakehead::str y)
+void P::init_(Int x, str y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::str>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<str>(this, y);
 }
 
 // (the __init__ @dataclass generates)
-void V::init_(snakehead::Int a, snakehead::str b)
+void V::init_(Int a, str b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::str>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<str>(this, b);
 }
 
 // (the __init__ @dataclass generates)
-void One::init_(snakehead::str only)
+void One::init_(str only)
 {
-    this->only = snakehead::stored<snakehead::str>(this, only);
+    this->only = py::stored<str>(this, only);
 }
 
 // (the __init__ @dataclass generates)
-void Deep::init_(P* p, std::pair<snakehead::Int, snakehead::Int> t, P* q)
+void Deep::init_(P* p, std::pair<Int, Int> t, P* q)
 {
     this->p = p;
-    this->t = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, t);
+    this->t = py::stored<std::pair<Int, Int>>(this, t);
     this->q = q;
 }
 
 // (the __init__ @dataclass generates)
-void Listed::init_(snakehead::list<snakehead::Int> xs, snakehead::Int k)
+void Listed::init_(list<Int> xs, Int k)
 {
-    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
-    this->k = snakehead::stored<snakehead::Int>(this, k);
+    this->xs = py::stored<list<Int>>(this, xs);
+    this->k = py::stored<Int>(this, k);
 }
 
 // L29: def n(o: object) -> str:
-snakehead::str n(snakehead::Any o)
+str n(Any o)
 {
-    SNK_DEF("n", 29, snakehead::str);
-    SNK_ROOTS(o, (snakehead::list<snakehead::Any>) tmp_1,
-            (snakehead::tuple_of<snakehead::Any>) tmp_2, (snakehead::Any) first,
-            (snakehead::list<snakehead::str>) snk_h_comp_34_16,
-            (snakehead::list<snakehead::Any>) tmp_3, (snakehead::Any) snk_h_v_x_34_16,
-            (snakehead::list<snakehead::str>) kinds, (snakehead::list<snakehead::Any>) tmp_4,
-            (snakehead::Int) tmp_5, (snakehead::Int) value_1, (snakehead::Int) tmp_6,
-            (snakehead::str) value_2);
+    SNK_DEF("n", 29, str);
+    SNK_ROOTS(o, (list<Any>) tmp_1, (tuple_of<Any>) tmp_2, (Any) first, (list<str>) comp,
+            (list<Any>) tmp_3, (Any) x, (list<str>) kinds, (list<Any>) tmp_4, (Int) tmp_5,
+            (Int) value_1, (Int) tmp_6, (str) value_2);
 
-    if (snakehead::any_is_tuple(o)) {  SNK_KEEP(o);
+    if (py::any_is_tuple(o)) {  SNK_KEEP(o);
         // L31: if len(o) == 0:
         //          return "empty"
-        snakehead::list<snakehead::Any> tmp_1 = snakehead::unbox_tuple(o, nullptr);
-                SNK_KEEP(tmp_1, o); SNK_CHECK_GC(31);
-        if (snakehead::len(tmp_1) == 0) {
+        list<Any> tmp_1 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_1, o); SNK_CHECK_GC(31);
+        if (py::len(tmp_1) == 0) {
             return "empty";
         }
                 SNK_DROP(tmp_1);
         // L33: first = o[0]
-        snakehead::tuple_of<snakehead::Any> tmp_2 = snakehead::unbox_tuple(o, nullptr);
-                SNK_KEEP(tmp_2, o); SNK_CHECK_GC(33);
-        snakehead::Any item_1{};
+        tuple_of<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2, o); SNK_CHECK_GC(33);
+        Any item_1{};
         SNK_REQUIRE(tmp_2.item(0, item_1), 33);  SNK_DROP(tmp_2);
-        snakehead::Any first = item_1;  SNK_KEEP(first);
-        snakehead::list<snakehead::str> snk_h_comp_34_16;  SNK_KEEP(snk_h_comp_34_16);
+        Any first = item_1;  SNK_KEEP(first);
+        list<str> comp;  SNK_KEEP(comp);
         // L34: ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if
         //         isinstance(x, tuple) else "other" for x in o]
-        snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_tuple(o, nullptr);
-                SNK_KEEP(tmp_3, o); SNK_CHECK_GC(34);
-        for (snakehead::Any snk_h_v_x_34_16 : tmp_3) {  SNK_KEEP(snk_h_v_x_34_16); SNK_GC_POLL(34);
-            snk_h_comp_34_16.append(snakehead::any_is_int(snk_h_v_x_34_16) ? "int"
-                    : snakehead::any_is_object<P>(snk_h_v_x_34_16) ? "P"
-                    : snakehead::any_is_tuple(snk_h_v_x_34_16) ? snakehead::str("tuple")
-                    : snakehead::str("other"));  SNK_KEEP(snk_h_v_x_34_16);
+        list<Any> tmp_3 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_3, o); SNK_CHECK_GC(34);
+        for (Any x : tmp_3) {  SNK_KEEP(x); SNK_GC_POLL(34);
+            comp.append(py::any_is_int(x) ? "int" : py::any_is_object<P>(x) ? "P"
+                    : py::any_is_tuple(x) ? str("tuple") : str("other"));  SNK_KEEP(x);
         }
                 SNK_DROP(tmp_3);
-        snakehead::list<snakehead::str> kinds = snk_h_comp_34_16;
-                SNK_KEEP(kinds); SNK_DROP(snk_h_comp_34_16);
+        list<str> kinds = comp;  SNK_KEEP(kinds); SNK_DROP(comp);
         // L35: return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
-        snakehead::list<snakehead::Any> tmp_4 = snakehead::unbox_tuple(o, nullptr);
-                SNK_KEEP(tmp_4, o); SNK_CHECK_GC(35);
-        snakehead::Int tmp_5 = snakehead::len(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4);
-        snakehead::Int value_1;  SNK_KEEP(value_1);
-        if (snakehead::any_is_int(first)) {  SNK_KEEP(first);
-            snakehead::Int tmp_6 = snakehead::unbox_int(first, nullptr);
-                    SNK_KEEP(tmp_6, first); SNK_CHECK_GC(35);
+        list<Any> tmp_4 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_4, o); SNK_CHECK_GC(35);
+        Int tmp_5 = py::len(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4);
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_int(first)) {  SNK_KEEP(first);
+            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_KEEP(tmp_6, first); SNK_CHECK_GC(35);
             value_1 = tmp_6;  SNK_KEEP(value_1);
         } else {  SNK_KEEP(first);
-            value_1 = snakehead::Int(-1);  SNK_KEEP(value_1);
+            value_1 = Int(-1);  SNK_KEEP(value_1);
         }
                 SNK_DROP(first); SNK_GC();
-        snakehead::str value_2 = snakehead::format(tmp_5, " ", kinds, " ", value_1);
+        str value_2 = py::format(tmp_5, " ", kinds, " ", value_1);
                 SNK_KEEP(value_2, tmp_5, kinds, value_1); SNK_DROP(kinds); SNK_CHECK_GC(35);
         return value_2;
     } else {  SNK_KEEP(o);
@@ -121,79 +113,64 @@ snakehead::str n(snakehead::Any o)
 void main()
 {
     SNK_DEF("main", 44, void);
-    SNK_ROOTS((snakehead::stack<V>) v_obj, (snakehead::stack<One>) one_obj,
-            (snakehead::stack<Plain>) plain_obj, (snakehead::stack<Listed>) listed_obj, (P*) p,
-            (snakehead::str) n_1, (snakehead::str) n_2, (snakehead::str) n_3, (snakehead::str) n_4,
-            (snakehead::str) n_5, (snakehead::str) n_6, (snakehead::str) n_7, (snakehead::str) n_8,
-            (snakehead::str) n_9, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) o,
-            (snakehead::Any) held, (P*) tmp_1, (snakehead::Int) snk_u, (P*) tmp_2);
+    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<One>) one_obj, (py::stack<Plain>) plain_obj,
+            (py::stack<Listed>) listed_obj, (P*) p, (str) n_1, (str) n_2, (str) n_3, (str) n_4,
+            (str) n_5, (str) n_6, (str) n_7, (str) n_8, (str) n_9, (py::shadow::ErasedWide) held_2,
+            (str) o, (Any) held, (P*) tmp_1, (Int) snk_u, (P*) tmp_2);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    snakehead::stack<One> one_obj;  SNK_KEEP(one_obj);
-    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    snakehead::stack<Listed> listed_obj;  SNK_KEEP(listed_obj);
-    P* p = snakehead::init_rooted(snakehead::make<P>(), 1, "a");  SNK_KEEP(p); SNK_GC();
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<One> one_obj;  SNK_KEEP(one_obj);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Listed> listed_obj;  SNK_KEEP(listed_obj);
+    P* p = py::init_rooted(py::make<P>(), 1, "a");  SNK_KEEP(p); SNK_GC();
     // L46: for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)),
     //         n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
     //          print(o)
-    snakehead::str n_1 = ::snk::namedtuple_as_object::n(snakehead::box(p));
-            SNK_KEEP(n_1, p); SNK_CHECK_GC(46);
-    snakehead::str n_2 = ::snk::namedtuple_as_object::n(
-            snakehead::box(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}));
+    str n_1 = namedtuple_as_object::n(py::box(p));  SNK_KEEP(n_1, p); SNK_CHECK_GC(46);
+    str n_2 = namedtuple_as_object::n(py::box(std::tuple<Int, Int, Int>{1, 2, 3}));
             SNK_KEEP(n_2); SNK_CHECK_GC(46);
-    snakehead::str n_3 = ::snk::namedtuple_as_object::n(
-            snakehead::box(snakehead::init_rooted(v_obj.make(), 2, "v")));
+    str n_3 = namedtuple_as_object::n(py::box(py::init_rooted(v_obj.make(), 2, "v")));
             SNK_KEEP(n_3); SNK_CHECK_GC(46);
-    snakehead::str n_4 = ::snk::namedtuple_as_object::n(
-            snakehead::box(snakehead::init_rooted(one_obj.make(), "o")));
+    str n_4 = namedtuple_as_object::n(py::box(py::init_rooted(one_obj.make(), "o")));
             SNK_KEEP(n_4); SNK_CHECK_GC(46);
-    snakehead::str n_5 = ::snk::namedtuple_as_object::n(
-            snakehead::box(snakehead::init_rooted(snakehead::make<Deep>(), p,
-            std::pair<snakehead::Int, snakehead::Int>{1, 2}, nullptr)));
+    str n_5 = namedtuple_as_object::n(
+            py::box(py::init_rooted(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, nullptr)));
             SNK_KEEP(n_5); SNK_CHECK_GC(46);
-    snakehead::str n_6 = ::snk::namedtuple_as_object::n(
-            snakehead::box(snakehead::init_rooted(snakehead::make<Deep>(), p,
-            std::pair<snakehead::Int, snakehead::Int>{1, 2}, p)));  SNK_KEEP(n_6); SNK_CHECK_GC(46);
-    snakehead::str n_7 = ::snk::namedtuple_as_object::n(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
+    str n_6 = namedtuple_as_object::n(
+            py::box(py::init_rooted(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, p)));
+            SNK_KEEP(n_6); SNK_CHECK_GC(46);
+    str n_7 = namedtuple_as_object::n(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(n_7); SNK_CHECK_GC(46);
-    snakehead::str n_8 = ::snk::namedtuple_as_object::n(snakehead::box(plain_obj.make()));
-            SNK_KEEP(n_8); SNK_CHECK_GC(46);
-    snakehead::str n_9 = ::snk::namedtuple_as_object::n(snakehead::box(std::tuple<>{}));
-            SNK_KEEP(n_9); SNK_CHECK_GC(46);
+    str n_8 = namedtuple_as_object::n(py::box(plain_obj.make()));  SNK_KEEP(n_8); SNK_CHECK_GC(46);
+    str n_9 = namedtuple_as_object::n(py::box(std::tuple<>{}));  SNK_KEEP(n_9); SNK_CHECK_GC(46);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8,
-                n_9};  SNK_KEEP(snk_held_1);
-        for (snakehead::str o : snk_held_1) {  SNK_KEEP(o); SNK_GC_POLL(46);
-            snakehead::print(o);  SNK_KEEP(o); SNK_CHECK(47);
+        auto&& held_2 = list<str>{n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8, n_9};  SNK_KEEP(held_2);
+        for (str o : held_2) {  SNK_KEEP(o); SNK_GC_POLL(46);
+            py::print(o);  SNK_KEEP(o); SNK_CHECK(47);
         }
     }
-    snakehead::Any held = snakehead::box(p);  SNK_KEEP(held, p); SNK_GC();
-    if (snakehead::any_is_object<P>(held)) {  SNK_KEEP(held);
+    Any held = py::box(p);  SNK_KEEP(held, p); SNK_GC();
+    if (py::any_is_object<P>(held)) {  SNK_KEEP(held);
         // L50: print(held.x, held is p)
-        P* tmp_1 = snakehead::unbox_object<P>(held, nullptr);
-                SNK_KEEP(tmp_1, held); SNK_CHECK_GC(50);
-        snakehead::Int snk_u = tmp_1->x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-        P* tmp_2 = snakehead::unbox_object<P>(held, nullptr);
-                SNK_KEEP(tmp_2, held); SNK_CHECK_GC(50);
-        snakehead::print(snk_u, snakehead::same_object(tmp_2, p));
+        P* tmp_1 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_1, held); SNK_CHECK_GC(50);
+        Int snk_u = tmp_1->x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
+        P* tmp_2 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_2, held); SNK_CHECK_GC(50);
+        py::print(snk_u, py::same_object(tmp_2, p));
                 SNK_KEEP(snk_u); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     } else {  SNK_KEEP(held);
     }
             SNK_DROP(p); SNK_GC();
-    held =
-            snakehead::box(snakehead::init_rooted(listed_obj.make(),
-            snakehead::list<snakehead::Int>{1}, 2));  SNK_KEEP(held); SNK_GC();
-    snakehead::print(snakehead::any_is_tuple(held), snakehead::any_is_list(held));
+    held = py::box(py::init_rooted(listed_obj.make(), list<Int>{1}, 2));  SNK_KEEP(held); SNK_GC();
+    py::print(py::any_is_tuple(held), py::any_is_list(held));
             SNK_KEEP(held); SNK_DROP(held); SNK_GC();
 }
 
 // L55: def first(o: object) -> str:
-SNK_SMALL snakehead::str first(snakehead::Any o)
+SNK_SMALL str first(Any o)
 {
-    SNK_DEF("first", 55, snakehead::str);
+    SNK_DEF("first", 55, str);
 
-    if (snakehead::any_is_tuple(o)) {
+    if (py::any_is_tuple(o)) {
         return "tuple";
     } else {
         return "no";
@@ -204,22 +181,19 @@ SNK_SMALL snakehead::str first(snakehead::Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::str) first_1, (snakehead::str) first_2,
-            (snakehead::str) first_3);
+    SNK_ROOTS((py::stack<P>) p_obj, (str) first_1, (str) first_2, (str) first_3);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
 
-    ::snk::namedtuple_as_object::main();  SNK_CHECK_GC(63);
+    namedtuple_as_object::main();  SNK_CHECK_GC(63);
     // L64: print(first(P(1, "b")), first((1,)), first([1]))
-    snakehead::str first_1 = ::snk::namedtuple_as_object::first(
-            snakehead::box(snakehead::init_rooted(p_obj.make(), 1, "b")));
+    str first_1 = namedtuple_as_object::first(py::box(py::init_rooted(p_obj.make(), 1, "b")));
             SNK_KEEP(first_1); SNK_CHECK_GC(64);
-    snakehead::str first_2 = ::snk::namedtuple_as_object::first(
-            snakehead::box(std::tuple<snakehead::Int>{1}));  SNK_KEEP(first_2); SNK_CHECK_GC(64);
-    snakehead::str first_3 = ::snk::namedtuple_as_object::first(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
+    str first_2 = namedtuple_as_object::first(py::box(std::tuple<Int>{1}));
+            SNK_KEEP(first_2); SNK_CHECK_GC(64);
+    str first_3 = namedtuple_as_object::first(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(first_3); SNK_CHECK_GC(64);
-    snakehead::print(first_1, first_2, first_3);
+    py::print(first_1, first_2, first_3);
             SNK_KEEP(first_1, first_2, first_3); SNK_DROP(first_1, first_2, first_3);
             SNK_CHECK_GC(64);
 }
@@ -228,14 +202,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -244,82 +218,73 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::namedtuple_as_object::snk_h_init();  SNK_CHECK(63);
+    namedtuple_as_object::snk_h_init();  SNK_CHECK(63);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
-        &P::descriptor};
-const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-        snakehead::type_id("__main__", "P"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<P>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<P>};
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<P>};
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType V::gc_type{sizeof(V), &snakehead::trace_object<V>, nullptr, false, 0,
-        &V::descriptor};
-const snakehead::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
-        snakehead::type_id("__main__", "V"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<V>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<V>};
+const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<V>};
 
-void One::trace_fields(snakehead::Tracer& t) const
+void One::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->only);
+    py::trace(t, this->only);
 }
 
-const snakehead::GcType One::gc_type{sizeof(One), &snakehead::trace_object<One>, nullptr, false, 0,
+const py::GcType One::gc_type{sizeof(One), &py::trace_object<One>, nullptr, false, 0,
         &One::descriptor};
-const snakehead::Descriptor One::descriptor{"One", nullptr, &One::gc_type, "__main__",
-        snakehead::type_id("__main__", "One"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<One>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<One>};
+const py::Descriptor One::descriptor{"One", nullptr, &One::gc_type, "__main__",
+        py::type_id("__main__", "One"), py::Kind::Class, 0, py::object_offset_of<One>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<One>};
 
-void Deep::trace_fields(snakehead::Tracer& t) const
+void Deep::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->p);
-    snakehead::trace(t, this->t);
-    snakehead::trace(t, this->q);
+    py::trace(t, this->p);
+    py::trace(t, this->t);
+    py::trace(t, this->q);
 }
 
-const snakehead::GcType Deep::gc_type{sizeof(Deep), &snakehead::trace_object<Deep>, nullptr, false,
-        0, &Deep::descriptor};
-const snakehead::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "__main__",
-        snakehead::type_id("__main__", "Deep"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Deep>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Deep>};
+const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, nullptr, false, 0,
+        &Deep::descriptor};
+const py::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "__main__",
+        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<Deep>};
 
-void Plain::trace_fields(snakehead::Tracer&) const {}
+void Plain::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
-        &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Plain>};
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
-void Listed::trace_fields(snakehead::Tracer& t) const
+void Listed::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->k);
+    py::trace(t, this->xs);
+    py::trace(t, this->k);
 }
 
-const snakehead::GcType Listed::gc_type{sizeof(Listed), &snakehead::trace_object<Listed>, nullptr,
-        false, 0, &Listed::descriptor};
-const snakehead::Descriptor Listed::descriptor{"Listed", nullptr, &Listed::gc_type, "__main__",
-        snakehead::type_id("__main__", "Listed"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Listed>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Listed>};
+const py::GcType Listed::gc_type{sizeof(Listed), &py::trace_object<Listed>, nullptr, false, 0,
+        &Listed::descriptor};
+const py::Descriptor Listed::descriptor{"Listed", nullptr, &Listed::gc_type, "__main__",
+        py::type_id("__main__", "Listed"), py::Kind::Class, 0, py::object_offset_of<Listed>, 0,
+        nullptr, nullptr, &py::detail::namedtuple_items<Listed>};
 
 }  // namespace snk::namedtuple_as_object

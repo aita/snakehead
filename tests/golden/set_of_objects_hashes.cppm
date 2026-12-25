@@ -16,64 +16,68 @@ export module set_of_objects_hashes;
 
 import snakehead;
 
+namespace snk::set_of_objects_hashes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::set_of_objects_hashes
+
 export namespace snk::set_of_objects_hashes {
 
-inline constexpr const char* snk_file_ = "set_of_objects_hashes.py";
-
 // L8: class Known:
-struct Known : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Known : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(Known* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Known* a, Known* b) { return a == b; }
 
 // L13: @dataclass(frozen=True)
 // L14: class Fields:
 struct Fields {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Fields& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Fields& o) { return snakehead::hash_fields(o.n); }
-inline std::int64_t tuple_hash(const Fields& o) { return snakehead::detail::hash_of_fields(o.n); }
-inline bool key_equal(const Fields& a, const Fields& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const Fields& o) { return py::hash_fields(o.n); }
+inline std::int64_t tuple_hash(const Fields& o) { return py::detail::hash_of_fields(o.n); }
+inline bool key_equal(const Fields& a, const Fields& b) { return py::py_eq(a, b); }
 
 // L18: class Hashed:
-struct Hashed : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Hashed : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L19: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L22: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L25: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(Hashed* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Hashed* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Hashed* a, Hashed* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Hashed* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Hashed* a, Hashed* b) { return py::py_eq(a, b); }
 
 // L29: def main() -> None:
 void main();

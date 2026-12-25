@@ -12,20 +12,25 @@ export module dynamic_except_as_module;
 
 import snakehead;
 
+namespace snk::dynamic_except_as_module {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::dynamic_except_as_module
+
 export namespace snk::dynamic_except_as_module {
 
-inline constexpr const char* snk_file_ = "dynamic_except_as_module.py";
-
-inline snakehead::Any s{};
+inline Any s{};
 inline bool snk_h_set_s{};
 
 // L5: def rd():
-SNK_SMALL snakehead::Any rd();
+SNK_SMALL Any rd();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, s);
 }
 
 // dynamic_except_as_module.py's top, which the initialisation runs.

@@ -6,4 +6,4 @@ def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, Overflow
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface c9c84d7a9d90ef49c38ef5958a4ac4d1
+cpp-interface 408942889df206588f8190d6828a6348

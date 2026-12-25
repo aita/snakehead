@@ -14,49 +14,54 @@ export module dyn_dict_items;
 
 import snakehead;
 
+namespace snk::dyn_dict_items {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::dyn_dict_items
+
 export namespace snk::dyn_dict_items {
 
-inline constexpr const char* snk_file_ = "dyn_dict_items.py";
-
 // L6: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any of{};
-    snakehead::Any dyn_attrs_{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any of{};
+    Any dyn_attrs_{};
 
-    SNK_SMALL void init_(snakehead::Any of);
+    SNK_SMALL void init_(Any of);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    SNK_SMALL bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L22: class Bad:
-struct Bad : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Bad : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L23: def __hash__(self):
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L26: def __eq__(self, other):
-    bool eq_(snakehead::Any other);
+    bool eq_(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Bad* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Bad* a, Bad* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Bad* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Bad* a, Bad* b) { return py::py_eq(a, b); }
 
-inline snakehead::Any snk_u_Zudyncls_KeyZd_calls{};
+inline Any snk_u_Zudyncls_KeyZd_calls{};
 
 // L30: def lookup(d, k):
-snakehead::Any lookup(snakehead::Any d, snakehead::Any k);
+Any lookup(Any d, Any k);
 
 // L39: def numbers():
 void numbers();
@@ -65,15 +70,15 @@ void numbers();
 void objects();
 
 // L71: def mixed(n):
-void mixed(snakehead::Int n);
+void mixed(Int n);
 
 // L103: def grown():
 void grown();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_KeyZd_calls);
+    py::trace(tracer, snk_u_Zudyncls_KeyZd_calls);
 }
 
 // dyn_dict_items.py's top, which the initialisation runs.
@@ -87,60 +92,52 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Key for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Key_fields_[] = {
-    snakehead::dyn::any_field("of",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Key*>(o)->of; }),
+inline const py::dyn::Field snk_dyn_Key_fields_[] = {
+    py::dyn::any_field("of", [](Object* o) -> Any* { return &static_cast<Key*>(o)->of; }),
 };
-inline const snakehead::dyn::Param snk_dyn_Key_params0_[] = {{"of", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Key_params2_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Key_methods_[] = {
+inline const py::dyn::Param snk_dyn_Key_params0_[] = {{"of", 0, false}};
+inline const py::dyn::Param snk_dyn_Key_params2_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_Key_methods_[] = {
     {"__init__", snk_dyn_Key_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Key*>(o)->init_(a[0]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Key*>(o)->init_(a[0]);
+        return Any(); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Key*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Key*>(o)->hash_()); }},
     {"__eq__", snk_dyn_Key_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Key*>(o)->eq_(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Key*>(o)->eq_(a[0])); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Key_attrs_[] = {
-    {"calls",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls},
+inline const py::dyn::Field snk_dyn_Key_attrs_[] = {
+    {"calls", [](Object* ) -> Any { return dyn_dict_items::snk_u_Zudyncls_KeyZd_calls; },
+        [](Object* , const Any& v) { dyn_dict_items::snk_u_Zudyncls_KeyZd_calls =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dyn_dict_items::snk_u_Zudyncls_KeyZd_calls},
 };
-inline const snakehead::dyn::Param snk_dyn_Key_init_[] = {{"of", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
+inline const py::dyn::Param snk_dyn_Key_init_[] = {{"of", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
         snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Key*>(o)->dyn_attrs_; },
-        snk_dyn_Key_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Key>(), a[0]))); }, "Key.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Key>};
-inline const bool snk_dyn_Key_registered_ = snakehead::dyn::register_class(&snk_dyn_Key_);
+        [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Key>(), a[0]))); },
+        "Key.__init__", 0, nullptr, 0, &py::dyn::clone_object<Key>};
+inline const bool snk_dyn_Key_registered_ = py::dyn::register_class(&snk_dyn_Key_);
 
 // the names of class Bad for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Bad_params1_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Bad_methods_[] = {
+inline const py::dyn::Param snk_dyn_Bad_params1_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_Bad_methods_[] = {
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Bad*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bad*>(o)->hash_()); }},
     {"__eq__", snk_dyn_Bad_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Bad*>(o)->eq_(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bad*>(o)->eq_(a[0])); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0,
-        snk_dyn_Bad_methods_, 2, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bad*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Bad>())); },
-        "Bad", 0, nullptr, 0, &snakehead::dyn::clone_object<Bad>};
-inline const bool snk_dyn_Bad_registered_ = snakehead::dyn::register_class(&snk_dyn_Bad_);
+inline const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Bad>())); }, "Bad", 0, nullptr, 0,
+        &py::dyn::clone_object<Bad>};
+inline const bool snk_dyn_Bad_registered_ = py::dyn::register_class(&snk_dyn_Bad_);
 
 }  // namespace snk::dyn_dict_items

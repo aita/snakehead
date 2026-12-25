@@ -12,38 +12,43 @@ export module heapq_objects_expression;
 
 import snakehead;
 
+namespace snk::heapq_objects_expression {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::heapq_objects_expression
+
 export namespace snk::heapq_objects_expression {
 
-inline constexpr const char* snk_file_ = "heapq_objects_expression.py";
-
 // L6: class V:
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L10: def __lt__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<V*> items{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<V*> items{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L18: def get(self) -> list[V]:
-    SNK_SMALL snakehead::list<V*> get();
+    SNK_SMALL list<V*> get();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: eapq.heappush(h.get(), V(n)) print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(),
@@ -52,21 +57,21 @@ struct H : snakehead::Object {
 struct lambda_closure_0 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: eapq.heappop(h.get()).n
 struct lambda_closure_1 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: eapq.heapreplace(h.get(), V(9)).n
 struct lambda_closure_2 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: eapq.heapify(rows["a" + ""]) print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
@@ -74,14 +79,14 @@ struct lambda_closure_2 {
 struct lambda_closure_3 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L30: eapq.heappushpop(h.get(), V(0)).n
 struct lambda_closure_4 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: def main() -> None:

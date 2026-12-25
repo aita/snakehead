@@ -15,15 +15,20 @@ export module reraise_uncaught;
 
 import snakehead;
 
-export namespace snk::reraise_uncaught {
+namespace snk::reraise_uncaught {
 
-inline constexpr const char* snk_file_ = "reraise_uncaught.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::reraise_uncaught
+
+export namespace snk::reraise_uncaught {
 
 // L5: def rethrow() -> None:
 void rethrow();
 
 // L9: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n);
+Int check(Int n);
 
 // L15: def main() -> None:
 void main();

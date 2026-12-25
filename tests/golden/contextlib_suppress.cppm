@@ -19,98 +19,101 @@ export module contextlib_suppress;
 import snakehead;
 import contextlib;
 
+namespace snk::contextlib_suppress {
+
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::str;
+
+}  // namespace snk::contextlib_suppress
+
 export namespace snk::contextlib_suppress {
 
-inline constexpr const char* snk_file_ = "contextlib_suppress.py";
-
 // L11: class AppError(Exception):
-struct AppError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct AppError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: class DiskError(AppError):
 struct DiskError : AppError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Resource:
-struct Resource : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Resource : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     bool closed{};
 
     // L20: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L24: def close(self) -> None:
     SNK_SMALL void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Only:
 // __exit__ swallowing the classes it was given, by issubclass() of type objects.
-struct Only : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    const snakehead::Descriptor* kind{};
-    const snakehead::Descriptor* other{};
+struct Only : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    const py::Descriptor* kind{};
+    const py::Descriptor* other{};
 
     // L32: def __init__(self, kind: type[BaseException], other: type[BaseException]) -> None:
-    SNK_SMALL void init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other);
+    SNK_SMALL void init_(const py::Descriptor* kind, const py::Descriptor* other);
 
     // L36: def __enter__(self) -> "Only":
     SNK_SMALL Only* enter_();
 
     // L39: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> bool:
-    bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException*,
-            snakehead::Traceback*);
+    bool exit_(const py::Descriptor* exc_type, BaseException*, py::Traceback*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def lookups() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct lookups final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct lookups final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     std::int64_t i = 0;
-    snakehead::Int item_1;
+    Int item_1;
     ::snk::contextlib::suppress* with_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
     lookups();
 
     // L50: with: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: def main() -> None:

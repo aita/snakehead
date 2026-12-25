@@ -20,13 +20,10 @@ export module catch_fault_model;
 
 import snakehead;
 
-export namespace snk::catch_fault_model {
-
-inline constexpr const char* snk_file_ = "catch_fault_model.py";
-
-}  // namespace snk::catch_fault_model
-
 namespace snk::catch_fault_model {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::dict, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000val\000";
@@ -36,119 +33,118 @@ inline constexpr char reflect_pool_[] = "n\000val\000";
 export namespace snk::catch_fault_model {
 
 // L9: class E(Exception):
-struct E : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct E : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 // E's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::TypeTable E_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+inline constexpr py::TypeTable E_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
         nullptr, 0, nullptr, 0, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L13: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L17: def val(self) -> int:
-    virtual snakehead::Int val();
+    virtual Int val();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // A's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType A_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member A_members_[] =
-        {{0, snakehead::MemberKind::Field, 1038, &A_types_[0],
-        static_cast<std::uint32_t>(offsetof(A, n) - snakehead::object_offset_of<A>), 0, 0, 0, 0,
-        nullptr}, {2, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType A_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member A_members_[] =
+        {{0, py::MemberKind::Field, 1038, &A_types_[0],
+        static_cast<std::uint32_t>(offsetof(A, n) - py::object_offset_of<A>), 0, 0, 0, 0, nullptr},
+        {2, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t A_by_name_[] = {0, 1};
-inline constexpr snakehead::MemberRef A_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable A_table_{reflect_pool_, A_members_, A_by_name_, 2, nullptr,
-        nullptr, nullptr, 0, A_vars_, 1, 1};
+inline constexpr py::MemberRef A_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable A_table_{reflect_pool_, A_members_, A_by_name_, 2, nullptr, nullptr,
+        nullptr, 0, A_vars_, 1, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L21: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L22: def val(self) -> int:
-    snakehead::Int val() override;
+    Int val() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // B's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::Member B_members_[] =
-        {{2, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::Member B_members_[] =
+        {{2, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t B_by_name_[] = {0};
-inline constexpr snakehead::MemberRef B_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable B_table_{reflect_pool_, B_members_, B_by_name_, 1, nullptr,
-        nullptr, nullptr, 0, B_vars_, 1, 1};
+inline constexpr py::MemberRef B_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable B_table_{reflect_pool_, B_members_, B_by_name_, 1, nullptr, nullptr,
+        nullptr, 0, B_vars_, 1, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L28: def first(xs: list[int]) -> int:
-snakehead::Int first(snakehead::list<snakehead::Int> xs);
+Int first(list<Int> xs);
 
 // L35: def double(d: dict[int, int]) -> None:
-void double_(snakehead::dict<snakehead::Int, snakehead::Int> d);
+void double_(dict<Int, Int> d);
 
 // L45: def third(xs: list[int]) -> int:
-snakehead::Int third(snakehead::list<snakehead::Int> xs);
+Int third(list<Int> xs);
 
 // L52: def ratio(a: float, b: float) -> float:
 double ratio(double a, double b);
 
 // L59: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n);
+Int check(Int n);
 
 // L65: def guarded(n: int) -> int:
-snakehead::Int guarded(snakehead::Int n);
+Int guarded(Int n);
 
 // L72: def sign(n: int) -> int:
-snakehead::Int sign(snakehead::Int n);
+Int sign(Int n);
 
 // L81: def typed() -> int:
-snakehead::Int typed();
+Int typed();
 
 // L88: def lookup_error() -> str:
-snakehead::str lookup_error();
+str lookup_error();
 
 // L95: def not_str(n: int) -> str:
-snakehead::str not_str(snakehead::Int n);
+str not_str(Int n);
 
 // L102: def two_args(n: int) -> str:
-snakehead::str two_args(snakehead::Int n);
+str two_args(Int n);
 
 // L109: def call_val(a: A) -> int:
-snakehead::Int call_val(A* a);
+Int call_val(A* a);
 
 // L116: def attribute(a: A, name: str) -> None:
-void attribute(A* a, snakehead::str name);
+void attribute(A* a, str name);
 
 // L124: def main() -> None:
 void main();

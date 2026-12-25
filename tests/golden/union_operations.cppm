@@ -22,18 +22,17 @@ import snakehead;
 
 namespace snk::union_operations {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::union_operations
 
 export namespace snk::union_operations {
 
-inline constexpr const char* snk_file_ = "union_operations.py";
-
 // L8: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -46,14 +45,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -63,15 +62,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -83,11 +82,10 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::union_operations
@@ -98,7 +96,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -110,7 +108,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -124,42 +122,41 @@ export namespace snk::union_operations {
 
 // L13: @dataclass
 // L14: class Tagged:
-struct Tagged : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> tag{};
-    snakehead::list<std::variant<snakehead::Int, snakehead::str>> items{};
+struct Tagged : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::variant<Int, str, std::monostate> tag{};
+    list<std::variant<Int, str>> items{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
-            snakehead::list<std::variant<snakehead::Int, snakehead::str>> items);
+    void init_(std::variant<Int, str, std::monostate> tag, list<std::variant<Int, str>> items);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Tagged* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    py::member<Node> next{};
 
     // L20: def __init__(self, name: str, next: "Node | None") -> None:
-    SNK_SMALL void init_(snakehead::str name, Node* next);
+    SNK_SMALL void init_(str name, Node* next);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> count{};
-    std::variant<snakehead::Int, snakehead::str> label{};
-    snakehead::member<Node> head{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> count{};
+    std::variant<Int, str> label{};
+    py::member<Node> head{};
 
     // L26: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -171,17 +168,16 @@ struct Counter : snakehead::Object {
     SNK_SMALL void relabel();
 
     // L43: def drop_first(self) -> str:
-    SNK_SMALL snakehead::str drop_first();
+    SNK_SMALL str drop_first();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: def same(a: int | str, b: int | str) -> bool:
-SNK_SMALL bool same(std::variant<snakehead::Int, snakehead::str> a,
-        std::variant<snakehead::Int, snakehead::str> b);
+SNK_SMALL bool same(std::variant<Int, str> a, std::variant<Int, str> b);
 
 // L55: def describe(k: int | str | None) -> str:
-SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> k);
+SNK_SMALL str describe(std::variant<Int, str, std::monostate> k);
 
 // L65: def main() -> None:
 void main();

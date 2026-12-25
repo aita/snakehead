@@ -15,32 +15,37 @@ export module dynamic_exception_args;
 
 import snakehead;
 
+namespace snk::dynamic_exception_args {
+
+namespace py = snakehead;
+using py::Any, py::Int;
+
+}  // namespace snk::dynamic_exception_args
+
 export namespace snk::dynamic_exception_args {
 
-inline constexpr const char* snk_file_ = "dynamic_exception_args.py";
-
-inline snakehead::Any v{};
+inline Any v{};
 inline bool snk_h_set_v{};
-inline snakehead::Any a{};
+inline Any a{};
 inline bool snk_h_set_a{};
-inline snakehead::Any x{};
-inline snakehead::Any y{};
+inline Any x{};
+inline Any y{};
 inline bool snk_h_set_x{};
 inline bool snk_h_set_y{};
 
 // L6: def f(x):
-snakehead::Int f(snakehead::Any x);
+Int f(Any x);
 
 // L12: def total(n):
-snakehead::Int total(snakehead::Int n);
+Int total(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, y);
+    py::trace(tracer, v);
+    py::trace(tracer, a);
+    py::trace(tracer, x);
+    py::trace(tracer, y);
 }
 
 // dynamic_exception_args.py's top, which the initialisation runs.

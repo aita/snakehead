@@ -16,119 +16,119 @@ export module dynamic_genexp_reads;
 
 import snakehead;
 
-export namespace snk::dynamic_genexp_reads {
+namespace snk::dynamic_genexp_reads {
 
-inline constexpr const char* snk_file_ = "dynamic_genexp_reads.py";
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object,
+        py::StopIteration, py::fn, py::list, py::str;
+
+}  // namespace snk::dynamic_genexp_reads
+
+export namespace snk::dynamic_genexp_reads {
 
 struct C;
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
 struct _genexpr_112_12_closure_45 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_k, snakehead::Any _gen_self);
-    void trace_fields(snakehead::Tracer&) const;
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_k, Any _gen_self);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
 struct lambda_closure_46 {
-    snakehead::Cell<snakehead::Int>* k;
-    snakehead::Any operator()();
-    void trace_fields(snakehead::Tracer& t) const;
+    py::Cell<Int>* k;
+    Any operator()();
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L107: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::Any dyn_attrs_{};
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Any dyn_attrs_{};
 
     // L108: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L111: def go(self, k):
-    snakehead::Any go(snakehead::Int k_arg);
+    Any go(Int k_arg);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int n{};
-inline snakehead::Any top{};
+inline Int n{};
+inline Any top{};
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
 struct _genexpr_148_8_closure_38 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
 struct lambda_closure_39 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
 struct _genexpr_151_8_closure_40 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any k,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
 struct lambda_closure_41 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L146: def generator(k):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct generator final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct generator final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int k;
-    snakehead::Cell<snakehead::Int>* n = nullptr;
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_148_8;
-    snakehead::Any genexpr_148_8;
-    snakehead::Any g;
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_151_8;
-    snakehead::Any genexpr_151_8;
-    snakehead::Any h;
-    snakehead::Any tmp_1;
-    snakehead::Iterator<snakehead::Any>* result_1 = nullptr;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
-    snakehead::fn<snakehead::Any()> tmp_5;
-    snakehead::Iterator<snakehead::Any>* result_2 = nullptr;
-    snakehead::Any tmp_6;
+    Int k;
+    py::Cell<Int>* n = nullptr;
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_148_8;
+    Any genexpr_148_8;
+    Any g;
+    fn<Iterator<Any>*(Any, Any, fn<Any()>)> _genexpr_151_8;
+    Any genexpr_151_8;
+    Any h;
+    Any tmp_1;
+    Iterator<Any>* result_1 = nullptr;
+    Any tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    fn<Any()> tmp_5;
+    Iterator<Any>* result_2 = nullptr;
+    Any tmp_6;
 
-    explicit generator(snakehead::Int k);
+    explicit generator(Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::dynamic_genexp_reads
@@ -137,942 +137,913 @@ namespace snk::dynamic_genexp_reads {
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_6_6_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_6_6_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_6_6_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_6_6_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L6: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_112_12_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_112_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    static inline constinit const snakehead::dyn::Site site_n_1{"n"};
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_k;
-    snakehead::Any _gen_self;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any result_1;
-    snakehead::Any tmp_4;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_n_1{"n"};
+    Any _gen_iter;
+    fn<Any()> _gen_read_k;
+    Any _gen_self;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_2;
+    Any tmp_3;
+    Any result_1;
+    Any tmp_4;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_112_12_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_k,
-            snakehead::Any _gen_self);
+    _genexpr_112_12_gen(Any _gen_iter, fn<Any()> _gen_read_k, Any _gen_self);
 
     // L112: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_14_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_14_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_14_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_14_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L14: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_22_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_22_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_22_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_22_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L22: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_31_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_31_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_a;
-    snakehead::Any b;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_a;
+    Any b;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_31_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_a,
-            snakehead::Any b);
+    _genexpr_31_8_gen(Any _gen_iter, fn<Any()> _gen_read_a, Any b);
 
     // L31: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_44_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_44_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_44_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_44_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L44: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_46_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_46_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any bump;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any _;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
-    snakehead::Any result_2;
-    snakehead::Any tmp_5;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any bump;
+    fn<Any()> _gen_read_n;
+    Any _;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    Any result_2;
+    Any tmp_5;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_46_8_gen(snakehead::Any _gen_iter, snakehead::Any bump,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_46_8_gen(Any _gen_iter, Any bump, fn<Any()> _gen_read_n);
 
     // L46: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: (x + i + k for x in [1, 2])
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_54_18_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_54_18_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_i;
-    snakehead::fn<snakehead::Any()> _gen_read_k;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Any result_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_i;
+    fn<Any()> _gen_read_k;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Any result_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_54_18_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_i,
-            snakehead::fn<snakehead::Any()> _gen_read_k);
+    _genexpr_54_18_gen(Any _gen_iter, fn<Any()> _gen_read_i, fn<Any()> _gen_read_k);
 
     // L54: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_61_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_61_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_lo;
-    snakehead::fn<snakehead::Any()> _gen_read_m;
-    snakehead::Any i;
-    snakehead::Int j;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_lo;
+    fn<Any()> _gen_read_m;
+    Any i;
+    Int j;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
     bool tmp_2;
-    snakehead::Int j_from_1;
-    snakehead::Any result_3;
-    snakehead::Any tmp_4;
-    snakehead::Int tmp_5;
-    snakehead::Int j_to_1;
-    snakehead::RangeLoop<true> j_range_1;
-    snakehead::Any snk_u;
-    snakehead::Any result_2;
+    Int j_from_1;
+    Any result_3;
+    Any tmp_4;
+    Int tmp_5;
+    Int j_to_1;
+    py::RangeLoop<true> j_range_1;
+    Any snk_u;
+    Any result_2;
     bool tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_61_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_lo,
-            snakehead::fn<snakehead::Any()> _gen_read_m);
+    _genexpr_61_8_gen(Any _gen_iter, fn<Any()> _gen_read_lo, fn<Any()> _gen_read_m);
 
     // L61: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h =
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_69_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_69_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any k;
-    snakehead::Int snk_h_v_x_70_8;
-    snakehead::list<snakehead::Any> snk_h_comp_70_8;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Int snk_h_v_x_70_8_from_1;
-    snakehead::Any tmp_3;
-    snakehead::Int tmp_4;
-    snakehead::Int snk_h_v_x_70_8_to_1;
-    snakehead::RangeLoop<true> snk_h_v_x_70_8_range_1;
-    snakehead::Any snk_u;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::fn<snakehead::Any(snakehead::Any)> tmp_5;
-    snakehead::Any result_2;
-    snakehead::Any result_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any k;
+    Int snk_h_v_x_70_8;
+    list<Any> snk_h_comp_70_8;
+    Iterator<Any>* tmp_1 = nullptr;
+    Int snk_h_v_x_70_8_from_1;
+    Any tmp_3;
+    Int tmp_4;
+    Int snk_h_v_x_70_8_to_1;
+    py::RangeLoop<true> snk_h_v_x_70_8_range_1;
+    Any snk_u;
+    Any result_1;
+    Any tmp_2;
+    fn<Any(Any)> tmp_5;
+    Any result_2;
+    Any result_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_69_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_69_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L69: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_73_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_73_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any k;
-    snakehead::Int snk_h_v_x_73_12;
-    snakehead::list<snakehead::Any> snk_h_comp_73_12;
-    snakehead::StopIteration* snk_h_part_stop_73_12 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any k;
+    Int snk_h_v_x_73_12;
+    list<Any> snk_h_comp_73_12;
+    StopIteration* snk_h_part_stop_73_12 = nullptr;
     bool snk_h_part_running_73_12;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_5;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_5;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_73_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_73_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L73: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_74_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_74_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any k;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any k;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_74_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_74_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L74: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_81_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_81_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any k;
-    snakehead::Int snk_h_v_x_81_14;
-    snakehead::list<snakehead::Any> snk_h_comp_81_14;
-    snakehead::StopIteration* snk_h_part_stop_81_14 = nullptr;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_4;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any k;
+    Int snk_h_v_x_81_14;
+    list<Any> snk_h_comp_81_14;
+    StopIteration* snk_h_part_stop_81_14 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_4;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_81_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_81_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L81: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_87_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_87_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_late;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_late;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_87_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_late);
+    _genexpr_87_8_gen(Any _gen_iter, fn<Any()> _gen_read_late);
 
     // L87: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L94: (x + a * b for x in [0]) a
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_94_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_94_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_a;
-    snakehead::fn<snakehead::Any()> _gen_read_b;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any result_2;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_a;
+    fn<Any()> _gen_read_b;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any result_2;
+    Any tmp_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_94_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_a,
-            snakehead::fn<snakehead::Any()> _gen_read_b);
+    _genexpr_94_8_gen(Any _gen_iter, fn<Any()> _gen_read_a, fn<Any()> _gen_read_b);
 
     // L94: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L104: (x + i for x in [1, 2])
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_104_40_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_104_40_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any i;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any i;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_104_40_gen(snakehead::Any _gen_iter, snakehead::Any i);
+    _genexpr_104_40_gen(Any _gen_iter, Any i);
 
     // L104: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_120_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_120_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_120_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_120_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L120: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L127: (x + n for x in [1, 2]) after() step() parameter(1, 2) by_nonlocal() loop() clauses()
 //         inside() nested() later() unpacked() used_at_once() print(C(1).go(2)) exhausted()
 //         print(list(made(1)), list(made(2))) def generator(k):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_127_11_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_127_11_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_127_11_gen(snakehead::Any _gen_iter, snakehead::Any n);
+    _genexpr_127_11_gen(Any _gen_iter, Any n);
 
     // L127: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_148_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_148_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_148_8_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_148_8_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L148: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_151_8_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_151_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any k;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any k;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_151_8_gen(snakehead::Any _gen_iter, snakehead::Any k,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_151_8_gen(Any _gen_iter, Any k, fn<Any()> _gen_read_n);
 
     // L151: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_160_12_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_160_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any e;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::str tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any e;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    str tmp_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_160_12_gen(snakehead::Any _gen_iter, snakehead::Any e);
+    _genexpr_160_12_gen(Any _gen_iter, Any e);
 
     // L160: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L163: (n + x for x in [1, 2]):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_163_13_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_163_13_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any x;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any result_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_n;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_163_13_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n);
+    _genexpr_163_13_gen(Any _gen_iter, fn<Any()> _gen_read_n);
 
     // L163: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::dynamic_genexp_reads
@@ -1081,18 +1052,17 @@ export namespace snk::dynamic_genexp_reads {
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
 struct _genexpr_14_8_closure_2 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def after():
@@ -1100,18 +1070,17 @@ void after();
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
 struct _genexpr_22_8_closure_4 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
 struct lambda_closure_5 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def step():
@@ -1119,63 +1088,60 @@ void step();
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
 struct _genexpr_31_8_closure_6 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_a, snakehead::Any b);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
 struct lambda_closure_7 {
-    snakehead::Cell<snakehead::Int>* a;
-    snakehead::Any operator()();
+    py::Cell<Int>* a;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def parameter(a, b):
-void parameter(snakehead::Int a_arg, snakehead::Int b);
+void parameter(Int a_arg, Int b);
 
 // L39: def bump():
 struct bump_closure_8 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Int operator()();
+    py::Cell<Int>* n;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct _genexpr_44_8_closure_9 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct lambda_closure_10 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct _genexpr_46_8_closure_11 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any bump,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct lambda_closure_12 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: def by_nonlocal():
@@ -1183,27 +1149,25 @@ void by_nonlocal();
 
 // L54: (x + i + k for x in [1, 2])
 struct _genexpr_54_18_closure_13 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_i,
-            snakehead::fn<snakehead::Any()> _gen_read_k);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_i, fn<Any()> _gen_read_k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: (x + i + k for x in [1, 2])
 struct lambda_closure_14 {
-    snakehead::Cell<snakehead::Int>* i;
-    snakehead::Any operator()();
+    py::Cell<Int>* i;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: (x + i + k for x in [1, 2])
 struct lambda_closure_15 {
-    snakehead::Cell<snakehead::Int>* k;
-    snakehead::Any operator()();
+    py::Cell<Int>* k;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: def loop():
@@ -1212,29 +1176,27 @@ void loop();
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
 struct _genexpr_61_8_closure_16 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_lo,
-            snakehead::fn<snakehead::Any()> _gen_read_m);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_lo, fn<Any()> _gen_read_m);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
 struct lambda_closure_17 {
-    snakehead::Cell<snakehead::Int>* lo;
-    snakehead::Any operator()();
+    py::Cell<Int>* lo;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
 struct lambda_closure_18 {
-    snakehead::Cell<snakehead::Int>* m;
-    snakehead::Any operator()();
+    py::Cell<Int>* m;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: def clauses():
@@ -1242,71 +1204,68 @@ void clauses();
 
 // L70: lambda n:
 struct lambda_closure_19 {
-    snakehead::Any operator()(snakehead::Any n);
+    Any operator()(Any n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L70: lambda y:
 struct lambda_closure_20 {
-    snakehead::fn<snakehead::Any()> _gen_read_n;
-    snakehead::Any operator()(snakehead::Any y);
+    fn<Any()> _gen_read_n;
+    Any operator()(Any y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h =
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct _genexpr_69_8_closure_21 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h =
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct lambda_closure_22 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct _genexpr_73_8_closure_23 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct lambda_closure_24 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
 struct _genexpr_74_8_closure_25 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
 struct lambda_closure_26 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: def inside():
@@ -1314,18 +1273,17 @@ void inside();
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
 struct _genexpr_81_8_closure_27 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
 struct lambda_closure_28 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L79: def nested():
@@ -1333,18 +1291,17 @@ void nested();
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
 struct _genexpr_87_8_closure_29 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_late);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_late);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
 struct lambda_closure_30 {
-    snakehead::Cell<snakehead::Any>* late;
-    snakehead::Any operator()();
+    py::Cell<Any>* late;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L86: def later():
@@ -1352,27 +1309,25 @@ void later();
 
 // L94: (x + a * b for x in [0]) a
 struct _genexpr_94_8_closure_31 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_a,
-            snakehead::fn<snakehead::Any()> _gen_read_b);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, fn<Any()> _gen_read_b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L94: (x + a * b for x in [0]) a
 struct lambda_closure_32 {
-    snakehead::Cell<snakehead::Int>* a;
-    snakehead::Any operator()();
+    py::Cell<Int>* a;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L94: (x + a * b for x in [0]) a
 struct lambda_closure_33 {
-    snakehead::Cell<snakehead::Int>* b;
-    snakehead::Any operator()();
+    py::Cell<Int>* b;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L92: def unpacked():
@@ -1380,9 +1335,9 @@ void unpacked();
 
 // L104: (x + i for x in [1, 2])
 struct _genexpr_104_40_closure_34 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any i);
+    Iterator<Any>* operator()(Any _gen_iter, Any i);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L99: def used_at_once():
@@ -1391,19 +1346,18 @@ void used_at_once();
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
 struct _genexpr_120_8_closure_35 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
 struct lambda_closure_36 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L118: def exhausted():
@@ -1413,35 +1367,34 @@ void exhausted();
 //         inside() nested() later() unpacked() used_at_once() print(C(1).go(2)) exhausted()
 //         print(list(made(1)), list(made(2))) def generator(k):
 struct _genexpr_127_11_closure_37 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any n);
+    Iterator<Any>* operator()(Any _gen_iter, Any n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L126: def made(n):
-snakehead::Any made(snakehead::Int n);
+Any made(Int n);
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
 struct _genexpr_160_12_closure_42 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any e);
+    Iterator<Any>* operator()(Any _gen_iter, Any e);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L163: (n + x for x in [1, 2]):
 struct _genexpr_163_13_closure_43 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L163: (n + x for x in [1, 2]):
 struct lambda_closure_44 {
-    snakehead::Cell<snakehead::Int>* n;
-    snakehead::Any operator()();
+    py::Cell<Int>* n;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L156: def handler():
@@ -1449,24 +1402,23 @@ void handler();
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 struct _genexpr_6_6_closure_0 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_n);
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 struct lambda_closure_1 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, top);
+    py::trace(tracer, n);
+    py::trace(tracer, top);
 }
 
 // dynamic_genexp_reads.py's top, which the initialisation runs.
@@ -1480,37 +1432,31 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_C_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<C*>(o)->n);
-        },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<C*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_C_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_C_params1_[] = {{"k", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_C_methods_[] = {
+inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_C_params1_[] = {{"k", 0, false}};
+inline const py::dyn::Method snk_dyn_C_methods_[] = {
     {"__init__", snk_dyn_C_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<C*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<C*>(o)->init_(a0_); return Any(); }},
     {"go", snk_dyn_C_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); return static_cast<C*>(o)->go(a0_); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<C*>(o)->go(a0_); }},
 };
-inline const snakehead::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
+inline const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
         snk_dyn_C_methods_, 2, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; },
-        snk_dyn_C_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<C>(), a0_))); }, "C.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dyn_C_);
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_))); }, "C.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<C>};
+inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_genexp_reads

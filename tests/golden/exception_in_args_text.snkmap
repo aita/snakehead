@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
 file traceback.impl.cpp ../../stdlib/traceback.py
-52 67 def _type_name(exc: BaseException, /) -> str:
-59 73 def _safe_str(exc: BaseException, /) -> str:
-84 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-89 228 return _exception_only(exc)
-100 231 def _exception_only(exc: BaseException | None) -> list[str]:
-104 233 if exc is None:
-105 234 return ["NoneType: None\n"]
-111 235 text = _safe_str(exc)
-112 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-118 237 try:
-120 238 notes = exc.__notes__
-l 119 123
-124 240 notes = []
-l 124 125
-126 241 for note in notes:
-129 242 for part in note.split("\n"):
-131 243 lines.append(part + "\n")
-135 244 return lines
-143 45 _RECURSIVE_CUTOFF = 3
-147 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-149 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-155 45 _RECURSIVE_CUTOFF = 3
+54 67 def _type_name(exc: BaseException, /) -> str:
+61 73 def _safe_str(exc: BaseException, /) -> str:
+86 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+91 228 return _exception_only(exc)
+101 231 def _exception_only(exc: BaseException | None) -> list[str]:
+105 233 if exc is None:
+106 234 return ["NoneType: None\n"]
+110 235 text = _safe_str(exc)
+111 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+115 237 try:
+117 238 notes = exc.__notes__
+l 116 119
+120 240 notes = []
+l 120 121
+122 241 for note in notes:
+125 242 for part in note.split("\n"):
+127 243 lines.append(part + "\n")
+131 244 return lines
+139 45 _RECURSIVE_CUTOFF = 3
+143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+151 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
-20 4 class Loud(Exception):
-34 12 class Bad(Exception):
-45 17 class Wrap(Exception):
+25 4 class Loud(Exception):
+39 12 class Bad(Exception):
+50 17 class Wrap(Exception):
 file exception_in_args_text.impl.cpp exception_in_args_text.py
-19 5 def __str__(self) -> str:
-21 6 return "loud"
-25 8 def __repr__(self) -> str:
-27 9 return "Loud!"
-31 13 def __repr__(self) -> str:
-36 14 raise KeyError("in repr")
-f 32 38 13 __repr__
-41 18 def __init__(self, e: Exception, n: int) -> None:
-45 19 super().__init__(e, n)
-47 20 self.n = n
-f 42 48 18 __init__
-51 23 def show(e: Exception) -> None:
-58 24 try:
-60 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 59 102
-104 27 print("KeyError", k)
-l 103 106
-f 52 107 23 show
-110 1 import traceback
-128 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-163 33 for x in errors:
-169 34 show(x)
-173 35 try:
-175 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 174 184
-186 38 print("".join(traceback.format_exception_only(v)), end="")
-l 185 192
-f 111 193 1 <module>
-197 1 import traceback
+23 5 def __str__(self) -> str:
+25 6 return "loud"
+29 8 def __repr__(self) -> str:
+31 9 return "Loud!"
+35 13 def __repr__(self) -> str:
+40 14 raise KeyError("in repr")
+f 36 41 13 __repr__
+44 18 def __init__(self, e: Exception, n: int) -> None:
+48 19 super().__init__(e, n)
+49 20 self.n = n
+f 45 50 18 __init__
+53 23 def show(e: Exception) -> None:
+59 24 try:
+61 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 60 96
+98 27 print("KeyError", k)
+l 97 100
+f 54 101 23 show
+104 1 import traceback
+120 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+144 33 for x in errors:
+150 34 show(x)
+154 35 try:
+156 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 155 161
+163 38 print("".join(traceback.format_exception_only(v)), end="")
+l 162 168
+f 105 169 1 <module>
+173 1 import traceback

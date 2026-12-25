@@ -16,66 +16,70 @@ import snakehead;
 
 namespace snk::dataclass_written_repr {
 
+using py::list;
+
+constexpr const char* snk_file_ = "dataclass_written_repr.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x)
+void P::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ")");
+    return py::format(py::type_qual_name(type), "(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str P::str_()
+str P::str_()
 {
     return repr_();
 }
 
 // (overrides the __repr__ @dataclass generates above)
-snakehead::str R::repr_() const
+str R::repr_() const
 {
     return const_cast<R*>(this)->repr_();
 }
 
 // L11: def __repr__(self) -> str:
-snakehead::str R::repr_()
+str R::repr_()
 {
-    SNK_DEF("__repr__", 11, snakehead::str);
+    SNK_DEF("__repr__", 11, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L12: return f"R{self.x}!"
-    snakehead::str value_1 = snakehead::format("R", x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("R", this->x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
     return value_1;
 }
 
 // L16: def __repr__(self) -> str:
-SNK_SMALL snakehead::str S::repr_()
+SNK_SMALL str S::repr_()
 {
-    SNK_DEF("__repr__", 16, snakehead::str);
+    SNK_DEF("__repr__", 16, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS((snakehead::str) _repr_1);
+    py::Unrooted unrooted_;  SNK_ROOTS((str) _repr_1);
     // L17: return "S" + super().__repr__()
-    snakehead::str _repr_1 = R::repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(17);
+    str _repr_1 = R::repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(17);
     return "S" + _repr_1;
 }
 
 // (overrides the __repr__ @dataclass generates above)
-snakehead::str Told::repr_() const
+str Told::repr_() const
 {
     return const_cast<Told*>(this)->repr_();
 }
 
 // L21: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Told::repr_()
+SNK_SMALL str Told::repr_()
 {
     return "Told";
 }
 
 // L24: def __str__(self) -> str:
-SNK_SMALL snakehead::str Told::str_()
+SNK_SMALL str Told::str_()
 {
     return "told";
 }
@@ -86,68 +90,53 @@ void show(P* p)
     SNK_DEF("show", 32, void);
 
     // L33: print(p, [p], f"{p!r}", str(p))
-    snakehead::list<P*> snk_h_print_arg1_33_4{p};
-            SNK_ROOTS(p, snk_h_print_arg1_33_4, (snakehead::str) tmp_1,
-                    (snakehead::str) snk_h_print_arg2_33_4);
+    list<P*> print_arg1{p};  SNK_ROOTS(p, print_arg1, (str) tmp_1, (str) print_arg2);
     // L33: print(p, [p], f"{p!r}", str(p))
-    snakehead::str tmp_1 = snakehead::str(repr_text(p));  SNK_KEEP(tmp_1, p); SNK_CHECK_GC(33);
-    snakehead::str snk_h_print_arg2_33_4 = snakehead::format(tmp_1);
-            SNK_KEEP(snk_h_print_arg2_33_4, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::str snk_h_print_arg3_33_4 = p->str_();  SNK_CHECK(33);
-    snakehead::str snk_h_print_text0_33_4 = p->str_();  SNK_DROP(p); SNK_CHECK(33);
-    snakehead::print(snk_h_print_text0_33_4, snk_h_print_arg1_33_4, snk_h_print_arg2_33_4,
-            snk_h_print_arg3_33_4);
-            SNK_KEEP(snk_h_print_arg1_33_4, snk_h_print_arg2_33_4);
-            SNK_DROP(snk_h_print_arg1_33_4, snk_h_print_arg2_33_4); SNK_CHECK_GC(33);
+    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1, p); SNK_CHECK_GC(33);
+    str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str print_arg3 = p->str_();  SNK_CHECK(33);
+    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(33);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3);
+            SNK_KEEP(print_arg1, print_arg2); SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(33);
 }
 
 // dataclass_written_repr.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((S*) snk_h_print_arg0_42_0, (snakehead::str) snk_h_print_arg1_42_0);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((S*) print_arg0, (str) print_arg1);
 
-    ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<P>(), 1));
-            SNK_CHECK_GC(36);
-    ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<R>(), 2));
-            SNK_CHECK_GC(37);
-    ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<S>(), 3));
-            SNK_CHECK_GC(38);
-    ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<T>(), 4));
-            SNK_CHECK_GC(39);
-    ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<Told>(), 6));
-            SNK_CHECK_GC(40);
-    ::snk::dataclass_written_repr::r =
-            snakehead::stored_global<S*>(snakehead::init_rooted(snakehead::make<S>(), 5));
-            SNK_GC();
+    dataclass_written_repr::show(py::init_rooted(py::make<P>(), 1));  SNK_CHECK_GC(36);
+    dataclass_written_repr::show(py::init_rooted(py::make<R>(), 2));  SNK_CHECK_GC(37);
+    dataclass_written_repr::show(py::init_rooted(py::make<S>(), 3));  SNK_CHECK_GC(38);
+    dataclass_written_repr::show(py::init_rooted(py::make<T>(), 4));  SNK_CHECK_GC(39);
+    dataclass_written_repr::show(py::init_rooted(py::make<Told>(), 6));  SNK_CHECK_GC(40);
+    dataclass_written_repr::r = py::stored_global<S*>(py::init_rooted(py::make<S>(), 5));  SNK_GC();
     // L42: print(r, repr(r))
-    S* snk_h_print_arg0_42_0 = ::snk::dataclass_written_repr::r;  SNK_KEEP(snk_h_print_arg0_42_0);
-    snakehead::str snk_h_print_arg1_42_0 =
-            snakehead::str(repr_text(::snk::dataclass_written_repr::r));
-            SNK_KEEP(snk_h_print_arg1_42_0); SNK_CHECK_GC(42);
-    snakehead::str snk_h_print_text0_42_0 = snk_h_print_arg0_42_0->str_();
-            SNK_DROP(snk_h_print_arg0_42_0); SNK_CHECK(42);
-    snakehead::print(snk_h_print_text0_42_0, snk_h_print_arg1_42_0);
-            SNK_KEEP(snk_h_print_arg1_42_0); SNK_DROP(snk_h_print_arg1_42_0); SNK_CHECK_GC(42);
+    S* print_arg0 = dataclass_written_repr::r;  SNK_KEEP(print_arg0);
+    str print_arg1 = str(repr_text(dataclass_written_repr::r));
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(42);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(42);
+    py::print(print_text0, print_arg1);
+            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dataclass_written_repr.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -156,60 +145,60 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dataclass_written_repr::snk_h_init();  SNK_CHECK(36);
+    dataclass_written_repr::snk_h_init();  SNK_CHECK(36);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void R::trace_fields(snakehead::Tracer& t) const
+void R::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>, P::gc_type.finalize,
-        false, 0, &R::descriptor};
-const snakehead::Descriptor R::descriptor{"R", &P::descriptor, &R::gc_type, "__main__",
-        snakehead::type_id("__main__", "R"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<R>, 1, snakehead::ancestors<P>};
+const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>, P::gc_type.finalize, false, 0,
+        &R::descriptor};
+const py::Descriptor R::descriptor{"R", &P::descriptor, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 1,
+        py::ancestors<P>};
 
-void S::trace_fields(snakehead::Tracer& t) const
+void S::trace_fields(py::Tracer& t) const
 {
     R::trace_fields(t);
 }
 
-const snakehead::GcType S::gc_type{sizeof(S), &snakehead::trace_object<S>, R::gc_type.finalize,
-        false, 0, &S::descriptor};
-const snakehead::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
-        snakehead::type_id("__main__", "S"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<S>, 2, snakehead::ancestors<P, R>};
+const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, R::gc_type.finalize, false, 0,
+        &S::descriptor};
+const py::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 2,
+        py::ancestors<P, R>};
 
-void Told::trace_fields(snakehead::Tracer& t) const
+void Told::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const snakehead::GcType Told::gc_type{sizeof(Told), &snakehead::trace_object<Told>,
-        P::gc_type.finalize, false, 0, &Told::descriptor};
-const snakehead::Descriptor Told::descriptor{"Told", &P::descriptor, &Told::gc_type, "__main__",
-        snakehead::type_id("__main__", "Told"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Told>, 1, snakehead::ancestors<P>};
+const py::GcType Told::gc_type{sizeof(Told), &py::trace_object<Told>, P::gc_type.finalize, false, 0,
+        &Told::descriptor};
+const py::Descriptor Told::descriptor{"Told", &P::descriptor, &Told::gc_type, "__main__",
+        py::type_id("__main__", "Told"), py::Kind::Class, 0, py::object_offset_of<Told>, 1,
+        py::ancestors<P>};
 
-void T::trace_fields(snakehead::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     R::trace_fields(t);
 }
 
-const snakehead::GcType T::gc_type{sizeof(T), &snakehead::trace_object<T>, R::gc_type.finalize,
-        false, 0, &T::descriptor};
-const snakehead::Descriptor T::descriptor{"T", &R::descriptor, &T::gc_type, "__main__",
-        snakehead::type_id("__main__", "T"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<T>, 2, snakehead::ancestors<P, R>};
+const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, R::gc_type.finalize, false, 0,
+        &T::descriptor};
+const py::Descriptor T::descriptor{"T", &R::descriptor, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 2,
+        py::ancestors<P, R>};
 
 }  // namespace snk::dataclass_written_repr

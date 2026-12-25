@@ -18,53 +18,59 @@ export module generics;
 
 import snakehead;
 
+namespace snk::generics {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::generics
+
 export namespace snk::generics {
 
 inline constexpr const char* snk_file_ = "generics.py";
 
 // L10: @dataclass
 // L11: class Unit:
-struct Unit : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int hp{};
+struct Unit : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int hp{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int hp);
+    void init_(str name, Int hp);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def first[T](xs: list[T]) -> T:
-template <class T> T first(snakehead::list<T> xs)
+template <class T> T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 16, T);
 
     // L17: return xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 17);
     return item_1;
 }
 
 // L20: def last[T](xs: list[T]) -> T:
-template <class T> T last(snakehead::list<T> xs)
+template <class T> T last(list<T> xs)
 {
     SNK_DEF_LEAF("last", 20, T);
 
     // L21: return xs[len(xs) - 1]
-    T item_1 = snakehead::unfilled<T>();
-    SNK_REQUIRE(xs.item(snakehead::len(xs).value() - 1, item_1), 21);
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(xs.item(py::len(xs).value() - 1, item_1), 21);
     return item_1;
 }
 
 // L24: def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
-template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs,
-        snakehead::fn<U(T)> f)
+template <class T, class U> list<U> map_list(list<T> xs, fn<U(T)> f)
 {
-    SNK_DEF("map_list", 24, snakehead::list<U>);
+    SNK_DEF("map_list", 24, list<U>);
 
-    snakehead::list<U> out_;  SNK_ROOTS(xs, f, out_, (T) x);
+    list<U> out_;  SNK_ROOTS(xs, f, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(26);
         // L27: out.append(f(x))
         U result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(27);
@@ -74,11 +80,11 @@ template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs,
 }
 
 // L31: def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
-template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
+template <class T> list<T> keep(list<T> xs, fn<bool(T)> test)
 {
-    SNK_DEF("keep", 31, snakehead::list<T>);
+    SNK_DEF("keep", 31, list<T>);
 
-    snakehead::list<T> out_;  SNK_ROOTS(xs, test, out_, (T) x);
+    list<T> out_;  SNK_ROOTS(xs, test, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
         if (test(x)) {  SNK_KEEP(x);
             out_.append(x);
@@ -98,7 +104,7 @@ template <class A, class B> std::pair<B, A> swap(std::pair<A, B> p)
 }
 
 // L44: def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
-template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
+template <class K, class V> V get_or(dict<K, V> d, K k, V default_)
 {
     SNK_DEF("get_or", 44, V);
 
@@ -107,7 +113,7 @@ template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
     bool tmp_1 = d.contains(k);  SNK_CHECK(45);
     if (tmp_1) {
         // L46: return d[k]
-        V item_1 = snakehead::unfilled<V>();
+        V item_1 = py::unfilled<V>();
         SNK_REQUIRE(d.item(k, item_1), 46);
         return item_1;
     }
@@ -115,30 +121,30 @@ template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
 }
 
 // L50: def repeat[T](x: T, n: int) -> list[T]:
-template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
+template <class T> list<T> repeat(T x, Int n)
 {
-    SNK_DEF("repeat", 50, snakehead::list<T>);
+    SNK_DEF("repeat", 50, list<T>);
 
-    snakehead::list<T> out_;
+    list<T> out_;
     // L52: for _ in range(n):
     //          out.append(x)
-    snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = n;
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
-        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_GC_WITH(x, out_, _range_1);
-        snakehead::Int _big_1;
+        Int _big_1;
         for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(x, out_, _range_1, _big_1); SNK_POLL(52);
             out_.append(x);
         }
                 SNK_GC_WITH(out_);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(x, out_); SNK_POLL(52);
-            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC_WITH(x, out_);
                 out_.append(x);
             }
@@ -148,23 +154,23 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
 }
 
 // L57: def ends[T](xs: list[T]) -> list[T]:
-template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
+template <class T> list<T> ends(list<T> xs)
 {
-    SNK_DEF("ends", 57, snakehead::list<T>);
+    SNK_DEF("ends", 57, list<T>);
 
     // L58: return [first(xs), last(xs)]
-    T first_1 = ::snk::generics::first<T>(xs);  SNK_CHECK(58);
-    T last_1 = ::snk::generics::last<T>(xs);  SNK_CHECK(58);
-    return snakehead::list<T>{first_1, last_1};
+    T first_1 = generics::first<T>(xs);  SNK_CHECK(58);
+    T last_1 = generics::last<T>(xs);  SNK_CHECK(58);
+    return list<T>{first_1, last_1};
 }
 
 // L61: def reversed_copy[T](xs: list[T]) -> list[T]:
-template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
+template <class T> list<T> reversed_copy(list<T> xs)
 {
-    SNK_DEF("reversed_copy", 61, snakehead::list<T>);
+    SNK_DEF("reversed_copy", 61, list<T>);
 
-    snakehead::list<T> out_;
-    std::int64_t i = snakehead::len(xs).value() - 1;
+    list<T> out_;
+    std::int64_t i = py::len(xs).value() - 1;
     while (i >= 0) {  SNK_GC_WITH(xs, out_); SNK_POLL(64);
         out_.append(xs.unchecked(i));
         i -= 1;
@@ -174,51 +180,51 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
 
 // L73: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: lambda x:
 struct lambda_closure_1 {
-    snakehead::str operator()(snakehead::Int x);
+    str operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: lambda s:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::str s);
+    Int operator()(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L76: lambda u:
 struct lambda_closure_3 {
     bool operator()(Unit* u);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L77: lambda u:
 struct lambda_closure_4 {
-    snakehead::str operator()(Unit* u);
+    str operator()(Unit* u);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L85: lambda u:
 struct lambda_closure_5 {
-    snakehead::Int operator()(Unit* u);
+    Int operator()(Unit* u);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L87: lambda x:
 struct lambda_closure_6 {
-    bool operator()(snakehead::Int x);
+    bool operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L70: def main() -> None:

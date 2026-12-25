@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file id_numbers.cppm id_numbers.py
-23 5 class Node:
+28 5 class Node:
 file id_numbers.impl.cpp id_numbers.py
-22 6 def __init__(self, n: int) -> None:
-24 7 self.n = n
-28 10 def main() -> None:
-46 11 xs: list[Node] = []
-47 12 for i in range(100):
-50 13 xs.append(Node(i))
-53 14 local = Node(-1)
-54 15 ids = [id(x) for x in xs]
-60 16 d: dict[int, int] = {}
-61 17 s: set[int] = set()
-62 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
-66 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
-77 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
-101 21 for _ in range(1000):
-104 22 xs.append(Node(0))
-108 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
-f 29 120 10 main
-123 26 main()
-f 124 128 1 <module>
+26 6 def __init__(self, n: int) -> None:
+28 7 self.n = n
+32 10 def main() -> None:
+43 11 xs: list[Node] = []
+44 12 for i in range(100):
+47 13 xs.append(Node(i))
+50 14 local = Node(-1)
+51 15 ids = [id(x) for x in xs]
+56 16 d: dict[int, int] = {}
+57 17 s: set[int] = set()
+58 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
+61 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
+68 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
+89 21 for _ in range(1000):
+92 22 xs.append(Node(0))
+96 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+f 33 108 10 main
+111 26 main()
+f 112 116 1 <module>

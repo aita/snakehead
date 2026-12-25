@@ -16,125 +16,123 @@ import threading;
 
 namespace snk::threads_objects {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 }  // namespace snk::threads_objects
 
 export namespace snk::threads_objects {
 
-inline constexpr const char* snk_file_ = "threads_objects.py";
-
 // L7: @dataclass
 // L8: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
     double y{};
-    snakehead::str name{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, double y, snakehead::str name);
+    void init_(Int x, double y, str name);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Account:
-struct Account : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str owner{};
-    snakehead::Int balance{};
-    snakehead::Optional<snakehead::str> note{};
-    snakehead::member<Point> last{};
-    snakehead::member<::snk::threading::Lock> lock{};
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> history{};
+struct Account : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str owner{};
+    Int balance{};
+    Optional<str> note{};
+    py::member<Point> last{};
+    py::member<::snk::threading::Lock> lock{};
+    list<std::pair<Int, str>> history{};
 
     // L15: def __init__(self, owner: str) -> None:
-    SNK_SMALL void init_(snakehead::str owner);
+    SNK_SMALL void init_(str owner);
 
     // L23: def pay(self, n: int, who: str) -> None:
-    void pay(snakehead::Int n, snakehead::str who);
+    void pay(Int n, str who);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Worker(Thread):
 struct Worker : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Account> account{};
-    snakehead::Int n{};
-    snakehead::dict<snakehead::str, snakehead::Int> seen{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Account> account{};
+    Int n{};
+    dict<str, Int> seen{};
 
     // L35: def __init__(self, account: Account, n: int) -> None:
-    SNK_SMALL void init_(Account* account, snakehead::Int n);
+    SNK_SMALL void init_(Account* account, Int n);
 
     // L41: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: class Queue:
-struct Queue : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> items{};
-    snakehead::Int size{};
-    snakehead::member<::snk::threading::Condition> cond{};
+struct Queue : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> items{};
+    Int size{};
+    py::member<::snk::threading::Condition> cond{};
     bool closed{};
 
     // L48: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(snakehead::Int size);
+    SNK_SMALL void init_(Int size);
 
     // L54: def put(self, s: str) -> None:
-    void put(snakehead::str s);
+    void put(str s);
 
     // L61: def get(self) -> str | None:
-    snakehead::Optional<snakehead::str> get();
+    Optional<str> get();
 
     // L71: def close(self) -> None:
     void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::str, snakehead::Int> results =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline dict<str, Int> results = dict<str, Int>::of_object(nullptr);
 inline ::snk::threading::RLock* results_lock{};
 inline ::snk::threading::Event* go{};
 inline bool spinning{};
-inline snakehead::Int turns{};
+inline Int turns{};
 
 // L84: def produce(q: Queue, k: int) -> None:
-void produce(Queue* q, snakehead::Int k);
+void produce(Queue* q, Int k);
 
 // L90: def consume(q: Queue, name: str) -> None:
-void consume(Queue* q, snakehead::str name);
+void consume(Queue* q, str name);
 
 // L102: def spin() -> None:
 void spin();
 
 // L108: def fail(n: int) -> None:
-void fail(snakehead::Int n);
+void fail(Int n);
 
 // L112: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, results);
-    snakehead::trace(snk_h_tracer, results_lock);
-    snakehead::trace(snk_h_tracer, go);
-    snakehead::trace(snk_h_tracer, turns);
+    py::trace(tracer, results);
+    py::trace(tracer, results_lock);
+    py::trace(tracer, go);
+    py::trace(tracer, turns);
 }
 
 // threads_objects.py's top, which the initialisation runs.

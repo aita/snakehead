@@ -21,83 +21,85 @@ import snakehead;
 
 namespace snk::names_hidden_by_members {
 
+using py::fn;
+
+constexpr const char* snk_file_ = "names_hidden_by_members.py";
+
 // (the __init__ @dataclass generates)
-void V::init_(snakehead::Int x)
+void V::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str V::repr_() const
+str V::repr_() const
 {
-    return snakehead::format("V(x=", x, ")");
+    return py::format("V(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str V::str_()
+str V::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str V::format_(snakehead::str)
+str V::format_(str)
 {
     return str_();
 }
 
 // (the __eq__ @dataclass generates)
-bool V::eq_(const V* snk_h_other) const
+bool V::eq_(const V* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x;
+    return this == other || x == other->x;
 }
 
 // L26: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    LIMIT = 7;
-    NAME = snakehead::stored<snakehead::str>(this, "field");
-    RATE = 2.5;
-    repr_text_ = 1;
-    to_text_ = 2;
-    snk_u_enum_name_ = 3;
-    snk_u_enum_value_ = 4;
-    str_text = 5;
-    free = 6;
-    format = 7;
-    py_eq = 8;
-    fmod = 9;
-    floor = 10;
-    move = 11;
+    this->LIMIT = 7;
+    this->NAME = py::stored<str>(this, "field");
+    this->RATE = 2.5;
+    this->repr_text_ = 1;
+    this->to_text_ = 2;
+    this->snk_u_enum_name_ = 3;
+    this->snk_u_enum_value_ = 4;
+    this->str_text = 5;
+    this->free = 6;
+    this->format = 7;
+    this->py_eq = 8;
+    this->fmod = 9;
+    this->floor = 10;
+    this->move = 11;
 }
 
 // L42: def go(self, c: Color, v: V) -> str:
-snakehead::str A::go(Color c, V* v)
+str A::go(Color c, V* v)
 {
-    SNK_DEF("go", 42, snakehead::str);
-    SNK_ROOTS(this, v, (snakehead::stack<V>) v_obj, (snakehead::list<Color>) fs,
-            (snakehead::Int) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_4,
-            (snakehead::str) tmp_5, (snakehead::Int) tmp_6, (snakehead::str) _format_1,
-            (snakehead::str) tmp_7, (snakehead::Int) tmp_8, (snakehead::str) value_1);
+    SNK_DEF("go", 42, str);
+    SNK_ROOTS(this, v, (py::stack<V>) v_obj, (list<Color>) fs, (Int) tmp_1, (str) tmp_2,
+            (str) tmp_4, (str) tmp_5, (Int) tmp_6, (str) _format_1, (str) tmp_7, (Int) tmp_8,
+            (str) value_1);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    snakehead::list<Color> fs{c, Color::RED};  SNK_KEEP(fs);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    list<Color> fs{c, Color::RED};  SNK_KEEP(fs);
     // L44: return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name}
     //         {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
-    snakehead::Int tmp_1 = snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT);
+    Int tmp_1 = py::int_text(names_hidden_by_members::LIMIT + this->LIMIT);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    snakehead::str tmp_2 = "mod" + NAME;  SNK_KEEP(tmp_2); SNK_GC();
-    double tmp_3 = ::snk::names_hidden_by_members::RATE + RATE;
-    snakehead::str tmp_4 = snakehead::str(repr_text(c));  SNK_KEEP(tmp_4); SNK_GC();
-    snakehead::str tmp_5 = snakehead::str(enum_name_(c));  SNK_KEEP(tmp_5); SNK_GC();
-    snakehead::Int tmp_6 = enum_value_(c);  SNK_KEEP(tmp_6); SNK_GC();
-    snakehead::str _format_1 = v->format_("");  SNK_KEEP(_format_1); SNK_CHECK(44);
-    snakehead::str tmp_7 = snakehead::str(repr_text(v));  SNK_KEEP(tmp_7, v); SNK_CHECK_GC(44);
-    snakehead::Int tmp_8 = snakehead::int_text(::snk::names_hidden_by_members::free(1));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
-    snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c,
-            " ", tmp_5, " ", tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
-            v->eq_(snakehead::init_rooted(v_obj.make(), 1)), " ", snakehead::mod(7.5, 2.0), " ",
-            snakehead::floordiv(7.5, 2.0));
+    str tmp_2 = "mod" + this->NAME;  SNK_KEEP(tmp_2); SNK_GC();
+    double tmp_3 = names_hidden_by_members::RATE + this->RATE;
+    str tmp_4 = str(repr_text(c));  SNK_KEEP(tmp_4); SNK_GC();
+    str tmp_5 = str(enum_name_(c));  SNK_KEEP(tmp_5); SNK_GC();
+    Int tmp_6 = enum_value_(c);  SNK_KEEP(tmp_6); SNK_GC();
+    str _format_1 = v->format_("");  SNK_KEEP(_format_1); SNK_CHECK(44);
+    str tmp_7 = str(repr_text(v));  SNK_KEEP(tmp_7, v); SNK_CHECK_GC(44);
+    Int tmp_8 = py::int_text(names_hidden_by_members::free(1));  SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
+    str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
+            tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
+            v->eq_(py::init_rooted(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ",
+            py::floordiv(7.5, 2.0));
             SNK_KEEP(value_1, tmp_1, tmp_2, tmp_4, tmp_5, tmp_6, _format_1, tmp_7);
             SNK_KEEP(fs, tmp_8); SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v);
             SNK_CHECK_GC(44);
@@ -105,41 +107,39 @@ snakehead::str A::go(Color c, V* v)
 }
 
 // L46: def total(self) -> int:
-SNK_SMALL snakehead::Int A::total()
+SNK_SMALL Int A::total()
 {
-    return snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(snakehead::own::add<1>(
-            snakehead::own::add<1>(repr_text_ + to_text_, snk_u_enum_name_), snk_u_enum_value_),
-            str_text), free),
-            snakehead::line_arg(format)), py_eq), fmod), floor), move);
+    return py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(py::own::add<1>(
+            py::own::add<1>(this->repr_text_ + this->to_text_, this->snk_u_enum_name_),
+            this->snk_u_enum_value_), this->str_text), this->free),
+            py::line_arg(this->format)), this->py_eq), this->fmod), this->floor), this->move);
 }
 
 // L50: def lam(self) -> list[int]:
-snakehead::list<snakehead::Int> A::lam()
+list<Int> A::lam()
 {
-    SNK_DEF("lam", 50, snakehead::list<snakehead::Int>);
+    SNK_DEF("lam", 50, list<Int>);
 
     // L51: return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
-    snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 20, 1};
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_1 = lambda_closure_0{};
-            SNK_ROOTS((snakehead::list<snakehead::Int>) tmp_1);
-    snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(snk_u, snk_u_1, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    list<Int> snk_u = list<Int>{3, 20, 1};
+    fn<Int(Int)> snk_u_1 = lambda_closure_0{};  SNK_ROOTS((list<Int>) tmp_1);
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     return tmp_1;
 }
 
 // L51: lambda n:
-snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
+Int lambda_closure_0::operator()(Int n)
 {
-    SNK_DEF("<lambda>", 51, snakehead::Int);
+    SNK_DEF("<lambda>", 51, Int);
 
-    return snakehead::abs_int(n - ::snk::names_hidden_by_members::LIMIT);
+    return py::abs_int(n - names_hidden_by_members::LIMIT);
 }
 
 // L21: def free(n: int) -> int:
-SNK_SMALL snakehead::Int free(snakehead::Int n)
+SNK_SMALL Int free(Int n)
 {
     return n + 1;
 }
@@ -148,38 +148,36 @@ SNK_SMALL snakehead::Int free(snakehead::Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<V>) v_obj, (snakehead::stack<A>) a_obj,
-            (snakehead::stack<A>) a_obj_1, (snakehead::stack<A>) a_obj_2, (snakehead::str) go_1,
-            (snakehead::Int) snk_u, (snakehead::list<snakehead::Int>) lam_1);
+    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
+            (py::stack<A>) a_obj_2, (str) go_1, (Int) snk_u, (list<Int>) lam_1);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    snakehead::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
 
     // L54: print(A().go(Color.RED, V(1)))
-    snakehead::str go_1 = snakehead::init(a_obj.make())->go(Color::RED,
-            snakehead::init_rooted(v_obj.make(), 1));  SNK_KEEP(go_1); SNK_CHECK_GC(54);
-    snakehead::print(go_1);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(54);
+    str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_rooted(v_obj.make(), 1));
+            SNK_KEEP(go_1); SNK_CHECK_GC(54);
+    py::print(go_1);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(54);
     // L55: print(A().total(), A().lam())
-    snakehead::Int snk_u = snakehead::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<snakehead::Int> lam_1 = snakehead::init(a_obj_2.make())->lam();
-            SNK_KEEP(lam_1); SNK_CHECK_GC(55);
-    snakehead::print(snk_u, lam_1);  SNK_KEEP(lam_1, snk_u); SNK_DROP(lam_1); SNK_CHECK_GC(55);
+    Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
+    list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_KEEP(lam_1); SNK_CHECK_GC(55);
+    py::print(snk_u, lam_1);  SNK_KEEP(lam_1, snk_u); SNK_DROP(lam_1); SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (names_hidden_by_members.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -188,36 +186,36 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::names_hidden_by_members::snk_h_init();  SNK_CHECK(54);
+    names_hidden_by_members::snk_h_init();  SNK_CHECK(54);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->LIMIT);
-    snakehead::trace(t, this->NAME);
-    snakehead::trace(t, this->RATE);
-    snakehead::trace(t, this->repr_text_);
-    snakehead::trace(t, this->to_text_);
-    snakehead::trace(t, this->snk_u_enum_name_);
-    snakehead::trace(t, this->snk_u_enum_value_);
-    snakehead::trace(t, this->str_text);
-    snakehead::trace(t, this->free);
-    snakehead::trace(t, this->format);
-    snakehead::trace(t, this->py_eq);
-    snakehead::trace(t, this->fmod);
-    snakehead::trace(t, this->floor);
-    snakehead::trace(t, this->move);
+    py::trace(t, this->LIMIT);
+    py::trace(t, this->NAME);
+    py::trace(t, this->RATE);
+    py::trace(t, this->repr_text_);
+    py::trace(t, this->to_text_);
+    py::trace(t, this->snk_u_enum_name_);
+    py::trace(t, this->snk_u_enum_value_);
+    py::trace(t, this->str_text);
+    py::trace(t, this->free);
+    py::trace(t, this->format);
+    py::trace(t, this->py_eq);
+    py::trace(t, this->fmod);
+    py::trace(t, this->floor);
+    py::trace(t, this->move);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");

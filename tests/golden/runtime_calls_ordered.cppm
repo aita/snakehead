@@ -14,39 +14,44 @@ export module runtime_calls_ordered;
 
 import snakehead;
 
+namespace snk::runtime_calls_ordered {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::runtime_calls_ordered
+
 export namespace snk::runtime_calls_ordered {
 
-inline constexpr const char* snk_file_ = "runtime_calls_ordered.py";
-
 // L6: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     SNK_SMALL bool eq_(K* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline snakehead::list<snakehead::Int> LOG = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> LOG = list<Int>::of_object(nullptr);
 
 // L19: def both(a: int, b: bool) -> int:
-SNK_SMALL snakehead::Int both(snakehead::Int a, bool b);
+SNK_SMALL Int both(Int a, bool b);
 
 // L23: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // runtime_calls_ordered.py's top, which the initialisation runs.

@@ -15,50 +15,55 @@ export module init_dispatch_special;
 
 import snakehead;
 
+namespace snk::init_dispatch_special {
+
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Object, py::list;
+
+}  // namespace snk::init_dispatch_special
+
 export namespace snk::init_dispatch_special {
 
-inline constexpr const char* snk_file_ = "init_dispatch_special.py";
-
 // L7: class Seq:
-struct Seq : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> items{};
-    snakehead::Int total{};
-    snakehead::Int n{};
+struct Seq : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> items{};
+    Int total{};
+    Int n{};
 
     // L8: def __init__(self) -> None:
     void init_();
 
     // L16: def __iter__(self) -> Iterator[int]:
-    virtual snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    virtual Iterator<Int>* snk_u_ZuZuiter_Zu();
 
     // L19: def __len__(self) -> int:
-    virtual snakehead::Int snk_u_ZuZulen_Zu();
+    virtual Int snk_u_ZuZulen_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Other(Seq):
 struct Other : Seq {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L24: def __iter__(self) -> Iterator[int]:
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu() override;
+    SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class Longer(Seq):
 struct Longer : Seq {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L29: def __len__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu() override;
+    SNK_SMALL Int snk_u_ZuZulen_Zu() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def main() -> None:

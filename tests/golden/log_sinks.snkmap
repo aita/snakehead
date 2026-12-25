@@ -1,399 +1,399 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 99 129 class Record:
-190 173 class _BuiltIn:
-205 207 class _Planned:
-220 226 class _Streamed:
-244 238 class _Std:
-263 289 class _Tee:
-279 342 class _State:
-297 410 class _To:
-318 427 class Capture:
-337 441 class _Capturing:
-358 469 class Logger:
+188 173 class _BuiltIn:
+202 207 class _Planned:
+217 226 class _Streamed:
+241 238 class _Std:
+260 289 class _Tee:
+275 342 class _State:
+293 410 class _To:
+314 427 class Capture:
+333 441 class _Capturing:
+354 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
-55 145 def with_values(self) -> Record:
-60 147 return self._with_values({})
+56 145 def with_values(self) -> Record:
+61 147 return self._with_values({})
 66 149 def _with_values(self, values: dict[str, Any]) -> Record:
 70 150 merged: dict[str, Any] = {}
-77 151 for k, v in values.items():
-84 152 merged[k] = v
-87 151 for k, v in values.items():
-88 153 for k, v in self.values.items():
-96 154 if k not in merged:
-97 155 merged[k] = v
-103 156 return self._holding(merged)
-107 158 def _holding(self, values: dict[str, Any]) -> Record:
-111 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
-113 160 self.trace_id, self.span_id)
-121 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
-124 177 self.sink = sink
-125 178 self.plan = plan
-126 179 self.low = low
-130 208 def __init__(self, plan: int) -> None:
-132 209 self.plan = plan
-136 211 def write(self, r: Record) -> None:
-140 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
-145 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
-147 228 self.stream = stream
-148 229 self.kind = kind
-149 230 self.color = color
-150 231 self.time = time
-154 233 def write(self, r: Record) -> None:
+75 151 for k, v in values.items():
+82 152 merged[k] = v
+85 151 for k, v in values.items():
+86 153 for k, v in self.values.items():
+93 154 if k not in merged:
+94 155 merged[k] = v
+100 156 return self._holding(merged)
+104 158 def _holding(self, values: dict[str, Any]) -> Record:
+108 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
+110 160 self.trace_id, self.span_id)
+118 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
+120 177 self.sink = sink
+121 178 self.plan = plan
+122 179 self.low = low
+126 208 def __init__(self, plan: int) -> None:
+128 209 self.plan = plan
+132 211 def write(self, r: Record) -> None:
+136 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
+141 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
+143 228 self.stream = stream
+144 229 self.kind = kind
+145 230 self.color = color
+146 231 self.time = time
+150 233 def write(self, r: Record) -> None:
+157 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
+160 235 r.thread, r.span, r.trace_id, r.span_id))
 161 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
-164 235 r.thread, r.span, r.trace_id, r.span_id))
-165 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
-173 241 def __init__(self, number: int) -> None:
-175 242 self.number = number
-179 244 def write(self, s: str, /) -> int:
-181 245 return 0
-189 290 def __init__(self, sinks: tuple[tuple[int, Sink], ...]) -> None:
-192 291 self.sinks = sinks
-198 293 def write(self, r: Record) -> None:
-202 294 for level, sink in self.sinks:
-204 295 if _level(r.level) >= _level(level):
-206 296 try:
-207 297 sink(r)
-l 207 208
-209 299 _sink_raised(e)
-l 209 210
-216 343 def __init__(self) -> None:
-222 344 self.sink: Sink = stderr()
-225 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
-236 411 def __init__(self, sink: Sink) -> None:
-238 412 self.sink = sink
-242 414 def __enter__(self) -> None:
-247 415 _push(self.sink)
-252 417 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
-256 418 _pop()
-261 430 def __init__(self) -> None:
-265 431 self.records: list[Record] = []
-269 433 def messages(self) -> list[str]:
-271 434 return [r.msg for r in self.records]
-279 436 def _keep(self, r: Record) -> None:
-281 437 self.records.append(r)
-285 442 def __init__(self) -> None:
-289 443 self.capture = Capture()
-293 445 def __enter__(self) -> Capture:
-298 446 _push(self.capture._keep)
-299 447 return self.capture
-304 449 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
-308 450 _pop()
-313 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
-316 473 self._name = name
-317 474 self._values = values
-321 477 def name(self) -> str:
-323 478 return self._name
-327 480 def debug(self, msg: str, /) -> None:
-331 481 _untyped()
-332 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
-337 484 def info(self, msg: str, /) -> None:
-341 485 _untyped()
-342 486 _deliver({}, self._name, INFO, msg, "", 0, "")
-347 488 def warning(self, msg: str, /) -> None:
-351 489 _untyped()
-352 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
-357 492 def error(self, msg: str, /) -> None:
-361 493 _untyped()
-362 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
-367 496 def log(self, level: int, msg: str, /) -> None:
-371 497 _untyped()
-373 498 _deliver({}, self._name, level, msg, "", 0, "")
-378 500 def enabled(self, level: int, /) -> bool:
-380 501 return _wanted(self._name, level)
-385 503 def bind(self) -> Logger:
-390 505 return self._bind({})
-395 507 def _bind(self, values: dict[str, Any]) -> Logger:
-401 509 for k, v in self._values.items():
-405 510 if k not in values:
-406 511 values[k] = v
-410 509 for k, v in self._values.items():
-411 512 return Logger(self._name, values)
-420 32 def _level(n: int) -> int:
-422 34 return max(1 - _NEVER, min(n, _NEVER - 1))
-429 43 def _set_level(level: int) -> None: ...
-435 47 def _set_levels(spec: str) -> None: ...
-441 51 def _set_redact(keys: str) -> None: ...
-447 55 def _set_values(values: dict[str, Any]) -> None: ...
-455 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
-461 71 def _tee_plan(parts: str) -> int: ...
-467 75 def _set_route(plan: int, low: int) -> None: ...
-473 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
-481 83 def _push_route(plan: int, low: int) -> None: ...
-487 87 def _pop_route() -> None: ...
-493 91 def _enter_sink() -> bool: ...
-499 95 def _leave_sink() -> None: ...
-505 99 def _complain(kind: int, text: str) -> None: ...
-511 103 def _wanted(name: str, level: int) -> bool: ...
-517 107 def _now() -> int: ...
-523 111 def _thread() -> int: ...
-531 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
-546 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
-564 125 def _safe_str(exc: BaseException, /) -> str: ...
-570 190 def _same(a: Sink, b: Sink) -> bool: ...
-576 193 def _known(sink: Sink) -> _BuiltIn:
-580 194 for b in _made:
-583 195 if _same(b.sink, sink):
-584 196 return b
-589 197 return _BuiltIn(sink, 0, -_NEVER)
-594 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
-599 201 if len(_made) >= _KEPT:
-600 202 del _made[0]
-602 203 _made.append(_BuiltIn(sink, plan, low))
-604 204 return sink
-608 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-614 216 return _sink_of(_plan(kind, stream, color, time))
-621 219 def _sink_of(plan: int) -> Sink:
-625 220 for b in _made:
-626 221 if b.plan == plan and b.low == _NEVER:
-627 222 return b.sink
-632 223 return _remember(_Planned(plan).write, plan, _NEVER)
-645 248 def stderr() -> Sink:
-650 250 return _planned(1, 2, False, True)
-657 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
-661 255 if isinstance(stream, _Std):
-663 256 return _planned(2, stream.number, color, time)
-670 257 return _Streamed(stream, 2, color, time).write
-679 280 def _said(e: Exception) -> str:
-683 281 name, text = type(e).__name__, _safe_str(e)
-687 282 return f"{name}: {text}" if text else name
-691 285 def _sink_raised(e: Exception) -> None:
-695 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
-705 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
-714 304 sink = _Tee(sinks).write
-717 305 parts = ""
-719 306 low = _NEVER
-720 307 for level, s in sinks:
-722 308 b = _known(s)
-723 309 if b.plan != 0:
-725 310 parts += f"{_level(level)}:{b.plan} "
-729 311 if b.low != _NEVER:
-730 312 low = min(low, max(_level(level), b.low))
-738 313 return _remember(sink, _tee_plan(parts), low)
-748 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
-763 355 if values is not None:
-764 356 for k in values:
-767 357 if k in _OWN_KEYS:
-770 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-778 359 if redact is not None:
-780 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-790 361 if values is not None:
-791 362 _set_values(values)
-793 363 if level is not None:
-794 364 _set_level(level)
-796 365 if levels is not None:
-798 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-814 367 if sink is not None:
-815 368 b = _known(sink)
-816 369 _state.sink = sink
-819 370 _set_deliver(_deliver)
-820 371 _set_route(b.plan, b.low)
-826 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-836 375 if _enter_sink():
-837 376 try:
-838 377 thread = _thread()
-839 378 stack = _state.stacks.get(thread)
-843 379 sink = stack[-1] if stack is not None else _state.sink
-853 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 838 856
-857 382 _sink_raised(e)
-l 857 858
-859 384 _leave_sink()
-l 859 860
-870 387 def _push(sink: Sink) -> None:
-876 388 b = _known(sink)
-877 389 thread = _thread()
-878 390 stack = _state.stacks.get(thread)
-880 391 if stack is None:
-881 392 _state.stacks[thread] = [sink]
-884 394 stack.append(sink)
-887 395 _set_deliver(_deliver)
-888 396 _push_route(b.plan, b.low)
-892 399 def _pop() -> None:
-896 400 _pop_route()
-897 401 thread = _thread()
-898 402 stack = _state.stacks.get(thread)
-900 403 if stack is not None:
-901 404 stack.pop()
-902 405 if not stack:
-903 406 del _state.stacks[thread]
-914 421 def to(sink: Sink, /) -> _To:
-916 423 return _To(sink)
-921 453 def capture() -> _Capturing:
-923 455 return _Capturing()
-931 464 def _untyped() -> None:
-937 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-948 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-951 516 return Logger(name, values)
-955 519 def debug(msg: str, /) -> None:
-959 520 _untyped()
-960 521 _deliver({}, "", DEBUG, msg, "", 0, "")
-965 524 def info(msg: str, /) -> None:
-969 525 _untyped()
-970 526 _deliver({}, "", INFO, msg, "", 0, "")
-975 529 def warning(msg: str, /) -> None:
-979 530 _untyped()
-980 531 _deliver({}, "", WARNING, msg, "", 0, "")
-985 534 def error(msg: str, /) -> None:
-989 535 _untyped()
-990 536 _deliver({}, "", ERROR, msg, "", 0, "")
-995 548 def bind() -> Logger:
-997 549 return _logger("", {})
-1001 552 def logger(name: str, /) -> Logger:
-1005 553 return _logger(name, {})
-1009 185 _made: Final[list[_BuiltIn]] = []
-1017 348 _state: Final = _State()
-1019 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-1033 185 _made: Final[list[_BuiltIn]] = []
+169 241 def __init__(self, number: int) -> None:
+171 242 self.number = number
+175 244 def write(self, s: str, /) -> int:
+177 245 return 0
+185 290 def __init__(self, sinks: tuple[tuple[int, Sink], ...]) -> None:
+187 291 self.sinks = sinks
+191 293 def write(self, r: Record) -> None:
+195 294 for level, sink in self.sinks:
+197 295 if _level(r.level) >= _level(level):
+198 296 try:
+199 297 sink(r)
+l 199 200
+201 299 _sink_raised(e)
+l 201 202
+208 343 def __init__(self) -> None:
+213 344 self.sink: Sink = stderr()
+215 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
+224 411 def __init__(self, sink: Sink) -> None:
+226 412 self.sink = sink
+230 414 def __enter__(self) -> None:
+235 415 _push(self.sink)
+240 417 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
+244 418 _pop()
+249 430 def __init__(self) -> None:
+253 431 self.records: list[Record] = []
+257 433 def messages(self) -> list[str]:
+259 434 return [r.msg for r in self.records]
+267 436 def _keep(self, r: Record) -> None:
+269 437 self.records.append(r)
+273 442 def __init__(self) -> None:
+277 443 self.capture = Capture()
+281 445 def __enter__(self) -> Capture:
+286 446 _push(self.capture._keep)
+287 447 return self.capture
+292 449 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: object) -> None:
+296 450 _pop()
+301 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
+303 473 self._name = name
+304 474 self._values = values
+308 477 def name(self) -> str:
+310 478 return self._name
+314 480 def debug(self, msg: str, /) -> None:
+318 481 _untyped()
+319 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
+323 484 def info(self, msg: str, /) -> None:
+327 485 _untyped()
+328 486 _deliver({}, self._name, INFO, msg, "", 0, "")
+332 488 def warning(self, msg: str, /) -> None:
+336 489 _untyped()
+337 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
+342 492 def error(self, msg: str, /) -> None:
+346 493 _untyped()
+347 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
+352 496 def log(self, level: int, msg: str, /) -> None:
+356 497 _untyped()
+357 498 _deliver({}, self._name, level, msg, "", 0, "")
+361 500 def enabled(self, level: int, /) -> bool:
+363 501 return _wanted(self._name, level)
+368 503 def bind(self) -> Logger:
+373 505 return self._bind({})
+378 507 def _bind(self, values: dict[str, Any]) -> Logger:
+384 509 for k, v in self._values.items():
+388 510 if k not in values:
+389 511 values[k] = v
+393 509 for k, v in self._values.items():
+394 512 return Logger(self._name, values)
+403 32 def _level(n: int) -> int:
+405 34 return max(1 - _NEVER, min(n, _NEVER - 1))
+410 43 def _set_level(level: int) -> None: ...
+416 47 def _set_levels(spec: str) -> None: ...
+422 51 def _set_redact(keys: str) -> None: ...
+428 55 def _set_values(values: dict[str, Any]) -> None: ...
+436 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
+442 71 def _tee_plan(parts: str) -> int: ...
+448 75 def _set_route(plan: int, low: int) -> None: ...
+454 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
+460 83 def _push_route(plan: int, low: int) -> None: ...
+466 87 def _pop_route() -> None: ...
+472 91 def _enter_sink() -> bool: ...
+478 95 def _leave_sink() -> None: ...
+484 99 def _complain(kind: int, text: str) -> None: ...
+490 103 def _wanted(name: str, level: int) -> bool: ...
+496 107 def _now() -> int: ...
+502 111 def _thread() -> int: ...
+510 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
+522 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
+538 125 def _safe_str(exc: BaseException, /) -> str: ...
+544 190 def _same(a: Sink, b: Sink) -> bool: ...
+550 193 def _known(sink: Sink) -> _BuiltIn:
+554 194 for b in _made:
+557 195 if _same(b.sink, sink):
+558 196 return b
+563 197 return _BuiltIn(sink, 0, -_NEVER)
+568 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
+572 201 if len(_made) >= _KEPT:
+573 202 del _made[0]
+575 203 _made.append(_BuiltIn(sink, plan, low))
+576 204 return sink
+580 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
+585 216 return _sink_of(_plan(kind, stream, color, time))
+591 219 def _sink_of(plan: int) -> Sink:
+595 220 for b in _made:
+596 221 if b.plan == plan and b.low == _NEVER:
+597 222 return b.sink
+602 223 return _remember(_Planned(plan).write, plan, _NEVER)
+614 248 def stderr() -> Sink:
+619 250 return _planned(1, 2, False, True)
+625 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
+629 255 if isinstance(stream, _Std):
+631 256 return _planned(2, stream.number, color, time)
+637 257 return _Streamed(stream, 2, color, time).write
+646 280 def _said(e: Exception) -> str:
+650 281 name, text = type(e).__name__, _safe_str(e)
+653 282 return f"{name}: {text}" if text else name
+657 285 def _sink_raised(e: Exception) -> None:
+661 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
+671 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
+678 304 sink = _Tee(sinks).write
+680 305 parts = ""
+682 306 low = _NEVER
+683 307 for level, s in sinks:
+685 308 b = _known(s)
+686 309 if b.plan != 0:
+688 310 parts += f"{_level(level)}:{b.plan} "
+692 311 if b.low != _NEVER:
+693 312 low = min(low, max(_level(level), b.low))
+700 313 return _remember(sink, _tee_plan(parts), low)
+709 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
+718 355 if values is not None:
+719 356 for k in values:
+722 357 if k in _OWN_KEYS:
+725 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+733 359 if redact is not None:
+735 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+744 361 if values is not None:
+745 362 _set_values(values)
+747 363 if level is not None:
+748 364 _set_level(level)
+750 365 if levels is not None:
+752 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+766 367 if sink is not None:
+767 368 b = _known(sink)
+768 369 _state.sink = sink
+769 370 _set_deliver(_deliver)
+770 371 _set_route(b.plan, b.low)
+776 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+783 375 if _enter_sink():
+784 376 try:
+785 377 thread = _thread()
+786 378 stack = _state.stacks.get(thread)
+790 379 sink = stack[-1] if stack is not None else _state.sink
+800 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 785 802
+803 382 _sink_raised(e)
+l 803 804
+805 384 _leave_sink()
+l 805 806
+816 387 def _push(sink: Sink) -> None:
+822 388 b = _known(sink)
+823 389 thread = _thread()
+824 390 stack = _state.stacks.get(thread)
+826 391 if stack is None:
+827 392 _state.stacks[thread] = [sink]
+829 394 stack.append(sink)
+832 395 _set_deliver(_deliver)
+833 396 _push_route(b.plan, b.low)
+837 399 def _pop() -> None:
+841 400 _pop_route()
+842 401 thread = _thread()
+843 402 stack = _state.stacks.get(thread)
+844 403 if stack is not None:
+845 404 stack.pop()
+846 405 if not stack:
+847 406 del _state.stacks[thread]
+858 421 def to(sink: Sink, /) -> _To:
+860 423 return _To(sink)
+865 453 def capture() -> _Capturing:
+867 455 return _Capturing()
+875 464 def _untyped() -> None:
+881 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+893 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+895 516 return Logger(name, values)
+899 519 def debug(msg: str, /) -> None:
+903 520 _untyped()
+904 521 _deliver({}, "", DEBUG, msg, "", 0, "")
+908 524 def info(msg: str, /) -> None:
+912 525 _untyped()
+913 526 _deliver({}, "", INFO, msg, "", 0, "")
+917 529 def warning(msg: str, /) -> None:
+921 530 _untyped()
+922 531 _deliver({}, "", WARNING, msg, "", 0, "")
+926 534 def error(msg: str, /) -> None:
+930 535 _untyped()
+931 536 _deliver({}, "", ERROR, msg, "", 0, "")
+935 548 def bind() -> Logger:
+937 549 return _logger("", {})
+941 552 def logger(name: str, /) -> Logger:
+945 553 return _logger(name, {})
+949 185 _made: Final[list[_BuiltIn]] = []
+956 348 _state: Final = _State()
+958 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+967 185 _made: Final[list[_BuiltIn]] = []
 file log_sinks.cppm log_sinks.py
 0 137 main()
-31 9 class Out:
-46 18 class Counter:
-64 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
-90 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-109 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
-134 105 def bad(r: log.Record) -> None:
-141 108 def logs(r: log.Record) -> None:
-148 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
-161 133 later(lambda: log.info("in a lambda"))
+30 9 class Out:
+45 18 class Counter:
+63 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
+89 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+108 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
+133 105 def bad(r: log.Record) -> None:
+140 108 def logs(r: log.Record) -> None:
+147 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
+160 133 later(lambda: log.info("in a lambda"))
 file log_sinks.impl.cpp log_sinks.py
 0 137 main()
-24 10 def __init__(self, name: str) -> None:
-26 11 self.name = name
-30 13 def write(self, s: str, /) -> int:
-34 14 print(self.name, s, end="")
-35 15 return len(s)
-f 31 36 13 write
-39 19 def __init__(self) -> None:
-41 20 self.n = 0
-45 22 def count(self, r: log.Record) -> None:
-49 23 self.n += 1
-50 24 print("counted", self.n, r.msg)
-f 46 51 22 count
-54 27 def shown(r: log.Record) -> None:
-58 28 print(r.level, r.logger, r.msg, sorted(r.values), r.file, r.line, r.func, repr(r.span), repr(r.trace_id), repr(r.span_id))
-62 29 print(r.time_ns > 1_700_000_000 * 10**9, r.thread != 0)
-f 55 64 27 shown
-66 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
-f 73 77 35 <lambda>
-f 80 84 35 <lambda>
-87 32 def kinds() -> None:
-91 33 kept: list[log.Record] = []
-92 34 c = Counter()
+29 10 def __init__(self, name: str) -> None:
+31 11 self.name = name
+35 13 def write(self, s: str, /) -> int:
+39 14 print(self.name, s, end="")
+40 15 return len(s)
+f 36 41 13 write
+44 19 def __init__(self) -> None:
+46 20 self.n = 0
+50 22 def count(self, r: log.Record) -> None:
+54 23 self.n += 1
+55 24 print("counted", self.n, r.msg)
+f 51 56 22 count
+59 27 def shown(r: log.Record) -> None:
+63 28 print(r.level, r.logger, r.msg, sorted(r.values), r.file, r.line, r.func, repr(r.span), repr(r.trace_id), repr(r.span_id))
+66 29 print(r.time_ns > 1_700_000_000 * 10**9, r.thread != 0)
+f 60 68 27 shown
+70 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
+f 77 81 35 <lambda>
+f 84 88 35 <lambda>
+91 32 def kinds() -> None:
+95 33 kept: list[log.Record] = []
+96 34 c = Counter()
 111 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
-125 36 for s in sinks:
-127 37 log.configure(sink=s)
-133 38 log.info("one", a=1)
-143 39 log.bind(b=2).info("two", a=1)
-160 40 print([r.msg for r in kept], c.n)
-167 42 again = log.Text(Out("again"), time=False)
-172 43 for r in kept:
-173 44 again(r)
-f 88 175 32 kinds
-177 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-f 184 188 49 <lambda>
-191 47 def tees() -> None:
-195 48 kept: list[log.Record] = []
-232 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-245 50 (log.WARNING, log.tee((log.ERROR, log.Text(Out("inner"), time=False))))), level=log.DEBUG)
-256 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-259 50 (log.WARNING, log.tee((log.ERROR, log.Text(Out("inner"), time=False))))), level=log.DEBUG)
-260 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-272 51 log.debug("d")
-283 52 log.info("i")
-294 53 log.warning("w")
-305 54 log.error("e")
-317 55 print([r.msg for r in kept])
-324 56 log.configure(sink=log.tee())
-337 57 log.error("to nothing")
-348 58 log.configure(level=log.INFO)
-f 192 355 47 tees
-357 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
-f 364 368 71 <lambda>
-371 61 def standard() -> None:
-390 63 log.configure(sink=log.Text(sys.stdout, time=False))
-401 64 log.info("to stdout", a=1)
-412 65 print("between")
-413 66 log.warning("again", b="x y")
-426 67 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, log.Text(sys.stdout, time=False, color=True))))
-453 68 log.info("once")
-464 69 log.error("twice")
-475 70 kept: list[log.Record] = []
-478 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
-502 72 log.info("the runtime's alone")
-513 73 log.error("both")
-524 74 print(len(kept))
-526 75 log.Text(sys.stdout, time=False)(kept[0])
-f 372 534 61 standard
-537 78 def is_masked(r: log.Record, key: str) -> bool:
-542 79 v = r.values[key]
-546 80 return isinstance(v, str) and v == "***"
-f 538 552 78 is_masked
-555 83 def blocks() -> None:
-576 84 log.configure(sink=log.Text(Out("process"), time=False))
-598 85 with log.to(log.Text(Out("outer"), time=False)):
-606 86 log.info("1")
-617 87 with log.capture() as cap:
-622 88 log.info("2", secret="s")
-635 89 log.debug("not wanted")
-650 90 with log.to(log.Text(sys.stdout, time=False)):
-659 91 log.info("3")
-l 658 673
-675 90 with log.to(log.Text(sys.stdout, time=False)):
-676 92 log.info("4")
-l 619 689
-691 87 with log.capture() as cap:
-692 93 log.info("5")
-704 94 print(cap.messages(), is_masked(cap.records[0], "secret"))
-l 605 709
-711 85 with log.to(log.Text(Out("outer"), time=False)):
-712 95 try:
-713 96 with log.capture() as cap:
-718 97 log.info("6")
-732 98 raise KeyError("left")
-l 715 734
-736 96 with log.capture() as cap:
-l 713 737
-738 100 log.info("7")
-l 738 749
-751 101 print(cap.messages())
-f 556 753 83 blocks
-755 105 def bad(r: log.Record) -> None:
-760 106 raise ValueError("no room for " + r.msg)
-f 756 762 105 bad
-764 108 def logs(r: log.Record) -> None:
-770 109 log.error("from a sink")
-782 110 print("handled", r.msg)
-f 765 783 108 logs
-785 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
-f 786 790 116 <lambda>
-793 104 def raising() -> None:
-797 105 def bad(r: log.Record) -> None:
-799 108 def logs(r: log.Record) -> None:
-823 112 log.configure(sink=bad)
-829 113 log.info("lost")
-840 114 log.info("lost too")
-851 115 print("the program goes on")
-853 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
-870 117 log.info("kept")
-881 118 log.configure(sink=logs)
-887 119 log.info("a")
-898 120 log.info("b")
-f 794 909 104 raising
-912 123 def later(f: Callable[[], None]) -> None:
-916 124 f()
-f 913 917 123 later
-919 133 later(lambda: log.info("in a lambda"))
-f 920 936 133 <lambda>
-939 127 def main() -> None:
-943 128 kinds()
-944 129 tees()
-945 130 standard()
-946 131 blocks()
-947 132 raising()
-948 133 later(lambda: log.info("in a lambda"))
-f 940 949 127 main
-952 6 from snakehead import log
-f 953 957 1 <module>
-975 127 def main() -> None:
-980 137 main()
+122 36 for s in sinks:
+123 37 log.configure(sink=s)
+126 38 log.info("one", a=1)
+136 39 log.bind(b=2).info("two", a=1)
+153 40 print([r.msg for r in kept], c.n)
+158 42 again = log.Text(Out("again"), time=False)
+161 43 for r in kept:
+162 44 again(r)
+f 92 164 32 kinds
+166 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+f 173 177 49 <lambda>
+180 47 def tees() -> None:
+184 48 kept: list[log.Record] = []
+202 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+213 50 (log.WARNING, log.tee((log.ERROR, log.Text(Out("inner"), time=False))))), level=log.DEBUG)
+221 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+223 50 (log.WARNING, log.tee((log.ERROR, log.Text(Out("inner"), time=False))))), level=log.DEBUG)
+224 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+231 51 log.debug("d")
+242 52 log.info("i")
+253 53 log.warning("w")
+264 54 log.error("e")
+276 55 print([r.msg for r in kept])
+282 56 log.configure(sink=log.tee())
+290 57 log.error("to nothing")
+301 58 log.configure(level=log.INFO)
+f 181 304 47 tees
+306 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
+f 313 317 71 <lambda>
+320 61 def standard() -> None:
+336 63 log.configure(sink=log.Text(sys.stdout, time=False))
+344 64 log.info("to stdout", a=1)
+355 65 print("between")
+356 66 log.warning("again", b="x y")
+369 67 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, log.Text(sys.stdout, time=False, color=True))))
+390 68 log.info("once")
+401 69 log.error("twice")
+412 70 kept: list[log.Record] = []
+415 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
+434 72 log.info("the runtime's alone")
+445 73 log.error("both")
+456 74 print(len(kept))
+458 75 log.Text(sys.stdout, time=False)(kept[0])
+f 321 466 61 standard
+469 78 def is_masked(r: log.Record, key: str) -> bool:
+474 79 v = r.values[key]
+478 80 return isinstance(v, str) and v == "***"
+f 470 484 78 is_masked
+487 83 def blocks() -> None:
+503 84 log.configure(sink=log.Text(Out("process"), time=False))
+521 85 with log.to(log.Text(Out("outer"), time=False)):
+527 86 log.info("1")
+538 87 with log.capture() as cap:
+543 88 log.info("2", secret="s")
+555 89 log.debug("not wanted")
+569 90 with log.to(log.Text(sys.stdout, time=False)):
+577 91 log.info("3")
+l 576 589
+591 90 with log.to(log.Text(sys.stdout, time=False)):
+592 92 log.info("4")
+l 540 604
+606 87 with log.capture() as cap:
+607 93 log.info("5")
+619 94 print(cap.messages(), is_masked(cap.records[0], "secret"))
+l 526 624
+626 85 with log.to(log.Text(Out("outer"), time=False)):
+627 95 try:
+628 96 with log.capture() as cap:
+633 97 log.info("6")
+646 98 raise KeyError("left")
+l 630 647
+649 96 with log.capture() as cap:
+l 628 650
+651 100 log.info("7")
+l 651 662
+664 101 print(cap.messages())
+f 488 666 83 blocks
+668 105 def bad(r: log.Record) -> None:
+673 106 raise ValueError("no room for " + r.msg)
+f 669 674 105 bad
+676 108 def logs(r: log.Record) -> None:
+680 109 log.error("from a sink")
+692 110 print("handled", r.msg)
+f 677 693 108 logs
+695 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
+f 696 700 116 <lambda>
+703 104 def raising() -> None:
+707 105 def bad(r: log.Record) -> None:
+709 108 def logs(r: log.Record) -> None:
+718 112 log.configure(sink=bad)
+721 113 log.info("lost")
+732 114 log.info("lost too")
+743 115 print("the program goes on")
+745 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
+758 117 log.info("kept")
+769 118 log.configure(sink=logs)
+772 119 log.info("a")
+783 120 log.info("b")
+f 704 794 104 raising
+797 123 def later(f: Callable[[], None]) -> None:
+801 124 f()
+f 798 802 123 later
+804 133 later(lambda: log.info("in a lambda"))
+f 805 820 133 <lambda>
+823 127 def main() -> None:
+827 128 kinds()
+828 129 tees()
+829 130 standard()
+830 131 blocks()
+831 132 raising()
+832 133 later(lambda: log.info("in a lambda"))
+f 824 833 127 main
+836 6 from snakehead import log
+f 837 841 1 <module>
+859 127 def main() -> None:
+864 137 main()

@@ -15,12 +15,17 @@ export module str_translate_fault;
 
 import snakehead;
 
+namespace snk::str_translate_fault {
+
+namespace py = snakehead;
+using py::Int, py::dict;
+
+}  // namespace snk::str_translate_fault
+
 export namespace snk::str_translate_fault {
 
-inline constexpr const char* snk_file_ = "str_translate_fault.py";
-
 // L5: def table(n: int) -> dict[int, int]:
-SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n);
+SNK_SMALL dict<Int, Int> table(Int n);
 
 // L9: def main() -> None:
 void main();

@@ -12,69 +12,74 @@ export module exception_args_outlive;
 
 import snakehead;
 
+namespace snk::exception_args_outlive {
+
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object, py::str;
+
+}  // namespace snk::exception_args_outlive
+
 export namespace snk::exception_args_outlive {
 
-inline constexpr const char* snk_file_ = "exception_args_outlive.py";
-
 // L6: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Own(Exception):
-struct Own : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int m{};
+struct Own : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int m{};
 
     // L12: def __init__(self, k: K, m: int) -> None:
-    SNK_SMALL void init_(K* k, snakehead::Int m);
+    SNK_SMALL void init_(K* k, Int m);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Sup(Exception):
-struct Sup : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Sup : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L17: def __init__(self, k: K) -> None:
     SNK_SMALL void init_(K* k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class Bare(Exception):
-struct Bare : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bare : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class Sub(Own):
 struct Sub : Own {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def f(i: int, how: int) -> None:
-void f(snakehead::Int i, snakehead::Int how);
+void f(Int i, Int how);
 
 // L47: def g(i: int) -> int:
-snakehead::Int g(snakehead::Int i);
+Int g(Int i);
 
 // L52: def show(a: object) -> str:
-SNK_SMALL snakehead::str show(snakehead::Any a);
+SNK_SMALL str show(Any a);
 
 // L59: def main() -> None:
 void main();

@@ -22,117 +22,109 @@ import threading;
 
 namespace snk::threads_given_iterator {
 
+using py::Optional, py::fn;
+
+constexpr const char* snk_file_ = "threads_given_iterator.py";
+
 // L14: def add(x: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int x)
+SNK_SMALL Int add(Int x)
 {
-    return x + snakehead::len(snakehead::load_global(::snk::threads_given_iterator::ADD));
+    return x + py::len(py::load_global(threads_given_iterator::ADD));
 }
 
 // L18: def keep(x: int) -> bool:
-SNK_SMALL bool keep(snakehead::Int x)
+SNK_SMALL bool keep(Int x)
 {
-    return x < snakehead::len(snakehead::load_global(::snk::threads_given_iterator::KEEP));
+    return x < py::len(py::load_global(threads_given_iterator::KEEP));
 }
 
 // L22: def scale(x: int) -> int:
-SNK_SMALL snakehead::Int scale(snakehead::Int x)
+SNK_SMALL Int scale(Int x)
 {
-    return x * snakehead::len(snakehead::load_global(::snk::threads_given_iterator::SCALE));
+    return x * py::len(py::load_global(threads_given_iterator::SCALE));
 }
 
 // L26: def total(it: Iterator[int]) -> None:
-void total(snakehead::Iterator<snakehead::Int>* it)
+void total(Iterator<Int>* it)
 {
     SNK_DEF("total", 26, void);
 
     // L27: OUT.append(sum(it))
-    snakehead::Int snk_h_sum_of_comp_27_19 = 0;
-    snakehead::Int snk_h_elt_27_19;
+    Int sum_of_comp = 0;
+    Int elt;
     // L27: it))
-    snakehead::Iterator<snakehead::Int>* generator_1 = it;
-            SNK_ROOTS(snk_h_sum_of_comp_27_19, snk_h_elt_27_19, generator_1);
-    while (generator_1->next(snk_h_elt_27_19)) {  SNK_KEEP(snk_h_elt_27_19); SNK_GC_POLL(27);
-        snk_h_sum_of_comp_27_19 += snk_h_elt_27_19;  SNK_KEEP(snk_h_sum_of_comp_27_19);
+    Iterator<Int>* generator_1 = it;  SNK_ROOTS(sum_of_comp, elt, generator_1);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(27);
+        sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(snk_h_elt_27_19); SNK_DROP(generator_1); SNK_CHECK_GC(27);
-    snakehead::load_global(::snk::threads_given_iterator::OUT_).append(snk_h_sum_of_comp_27_19);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(27);
+    py::load_global(threads_given_iterator::OUT_).append(sum_of_comp);
 }
 
 // L30: def totals(its: dict[str, Iterator[int]]) -> None:
-void totals(snakehead::dict<snakehead::str, snakehead::Iterator<snakehead::Int>*> its)
+void totals(dict<str, Iterator<Int>*> its)
 {
     SNK_DEF("totals", 30, void);
-    SNK_ROOTS(its, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Iterator<snakehead::Int>*) it, (snakehead::Int) snk_h_sum_of_comp_32_23,
-            (snakehead::Int) snk_h_elt_32_23, (snakehead::Iterator<snakehead::Int>*) generator_1);
+    SNK_ROOTS(its, (py::shadow::ErasedWide) held, (Iterator<Int>*) it, (Int) sum_of_comp, (Int) elt,
+            (Iterator<Int>*) generator_1);
 
     {
-        auto snk_held_2 = its.values();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::Iterator<snakehead::Int>* it : snk_held_2) {  SNK_KEEP(it); SNK_GC_POLL(31);
+        auto held = its.values();  SNK_KEEP(held); SNK_GC();
+        for (Iterator<Int>* it : held) {  SNK_KEEP(it); SNK_GC_POLL(31);
             // L32: OUT.append(sum(it))
-            snakehead::Int snk_h_sum_of_comp_32_23 = 0;  SNK_KEEP(snk_h_sum_of_comp_32_23);
-            snakehead::Int snk_h_elt_32_23;  SNK_KEEP(snk_h_elt_32_23);
+            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+            Int elt;  SNK_KEEP(elt);
             // L32: it))
-            snakehead::Iterator<snakehead::Int>* generator_1 = it;  SNK_KEEP(generator_1);
-            while (generator_1->next(snk_h_elt_32_23)) {
-                        SNK_KEEP(snk_h_elt_32_23); SNK_GC_POLL(32);
-                snk_h_sum_of_comp_32_23 += snk_h_elt_32_23;  SNK_KEEP(snk_h_sum_of_comp_32_23);
+            Iterator<Int>* generator_1 = it;  SNK_KEEP(generator_1);
+            while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(32);
+                sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
             }
-                    SNK_KEEP(snk_h_elt_32_23); SNK_DROP(generator_1); SNK_CHECK(32);
-            snakehead::load_global(::snk::threads_given_iterator::OUT_).append(
-                    snk_h_sum_of_comp_32_23);
+                    SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(32);
+            py::load_global(threads_given_iterator::OUT_).append(sum_of_comp);
         }
     }
             SNK_CHECK(31);
 }
 
 // L35: def pairs(it: Iterator[tuple[int, int]]) -> None:
-void pairs(snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* it)
+void pairs(Iterator<std::pair<Int, Int>>* it)
 {
     SNK_DEF("pairs", 35, void);
 
     // L36: OUT.append(sum(a * b for a, b in it))
-    snakehead::Int snk_h_sum_of_comp_36_18 = 0;
-    std::pair<snakehead::Int, snakehead::Int> snk_h_item36_29_36_18;
+    Int sum_of_comp = 0;
+    std::pair<Int, Int> item36_29;
     // L36: (a * b for a, b in it))
-    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = it;
-            SNK_ROOTS(snk_h_sum_of_comp_36_18, snk_h_item36_29_36_18, generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
-    while (generator_1->next(snk_h_item36_29_36_18)) {
-                SNK_KEEP(snk_h_item36_29_36_18); SNK_GC_POLL(36);
-        auto snk_held_3 = snk_h_item36_29_36_18;  SNK_KEEP(snk_held_3);
-        auto& [snk_h_v_a_36_18, snk_h_v_b_36_18] = snk_held_3;
-        snk_h_sum_of_comp_36_18 += snk_h_v_a_36_18 * snk_h_v_b_36_18;
-                SNK_KEEP(snk_h_sum_of_comp_36_18);
+    Iterator<std::pair<Int, Int>>* generator_1 = it;
+            SNK_ROOTS(sum_of_comp, item36_29, generator_1, (py::shadow::ErasedWide) held);
+    while (generator_1->next(item36_29)) {  SNK_KEEP(item36_29); SNK_GC_POLL(36);
+        auto held = item36_29;  SNK_KEEP(held);
+        auto& [a, b] = held;
+        sum_of_comp += a * b;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(snk_h_item36_29_36_18); SNK_DROP(generator_1, snk_h_item36_29_36_18);
-            SNK_CHECK_GC(36);
-    snakehead::load_global(::snk::threads_given_iterator::OUT_).append(snk_h_sum_of_comp_36_18);
+            SNK_KEEP(item36_29); SNK_DROP(generator_1, item36_29); SNK_CHECK_GC(36);
+    py::load_global(threads_given_iterator::OUT_).append(sum_of_comp);
 }
 
 // L39: def main() -> None:
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((snakehead::Iterator<snakehead::Int>*) mapped,
-            (snakehead::dict<snakehead::str, snakehead::Iterator<snakehead::Int>*>) kept,
-            (snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*) numbered,
-            (snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1,
-            (snakehead::fn<void()>) _call1_2, (::snk::threading::Thread*) thread_2,
-            (snakehead::fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3,
-            (snakehead::shadow::ErasedWide) snk_held_4, (::snk::threading::Thread*) t);
+    SNK_ROOTS((Iterator<Int>*) mapped, (dict<str, Iterator<Int>*>) kept,
+            (Iterator<std::pair<Int, Int>>*) numbered, (fn<void()>) _call1_1,
+            (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
+            (::snk::threading::Thread*) thread_2, (fn<void()>) _call1_3,
+            (::snk::threading::Thread*) thread_3, (py::shadow::ErasedWide) held,
+            (::snk::threading::Thread*) t);
 
-    snakehead::Iterator<snakehead::Int>* mapped =
-            snakehead::map_iter(::snk::threads_given_iterator::add,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}));
-            SNK_KEEP(mapped); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Iterator<snakehead::Int>*> kept;  SNK_KEEP(kept);
-    kept.set("a", snakehead::filter_iter(::snk::threads_given_iterator::keep,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4})));  SNK_GC();
-    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* numbered =
-            snakehead::enumerate_iter(snakehead::map_iter(::snk::threads_given_iterator::scale,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2})), 0);
-            SNK_KEEP(numbered); SNK_GC();
+    Iterator<Int>* mapped = py::map_iter(threads_given_iterator::add,
+            py::iter_list(list<Int>{1, 2}));  SNK_KEEP(mapped); SNK_GC();
+    dict<str, Iterator<Int>*> kept;  SNK_KEEP(kept);
+    kept.set("a", py::filter_iter(threads_given_iterator::keep,
+            py::iter_list(list<Int>{1, 2, 3, 4})));  SNK_GC();
+    Iterator<std::pair<Int, Int>>* numbered =
+            py::enumerate_iter(py::map_iter(threads_given_iterator::scale,
+            py::iter_list(list<Int>{1, 2})), 0);  SNK_KEEP(numbered); SNK_GC();
     // L44: for t in [
     //          Thread(target=total, args=(mapped,)),
     //          Thread(target=totals, args=(kept,)),
@@ -140,45 +132,39 @@ void main()
     //      ]:
     //          t.start()
     //          t.join()
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<snakehead::Iterator<snakehead::Int>*>(
-            ::snk::threads_given_iterator::total, mapped);  SNK_KEEP(_call1_1); SNK_DROP(mapped);
+    fn<void()> _call1_1 = ::snk::threading::_call1<Iterator<Int>*>(threads_given_iterator::total,
+            mapped);  SNK_KEEP(_call1_1); SNK_DROP(mapped);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "total");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "total");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(45);
-    snakehead::fn<void()> _call1_2 =
-            ::snk::threading::_call1<snakehead::dict<snakehead::str,
-            snakehead::Iterator<snakehead::Int>*>>(::snk::threads_given_iterator::totals, kept);
-            SNK_KEEP(_call1_2); SNK_DROP(kept);
+    fn<void()> _call1_2 = ::snk::threading::_call1<dict<str, Iterator<Int>*>>(
+            threads_given_iterator::totals, kept);  SNK_KEEP(_call1_2); SNK_DROP(kept);
     ::snk::threading::Thread* thread_2 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "totals");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
+            Optional<str>{py::nothing}, "totals");
             SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(46);
-    snakehead::fn<void()> _call1_3 =
-            ::snk::threading::_call1<snakehead::Iterator<std::pair<snakehead::Int,
-            snakehead::Int>>*>(::snk::threads_given_iterator::pairs, numbered);
-            SNK_KEEP(_call1_3); SNK_DROP(numbered);
+    fn<void()> _call1_3 = ::snk::threading::_call1<Iterator<std::pair<Int, Int>>*>(
+            threads_given_iterator::pairs, numbered);  SNK_KEEP(_call1_3); SNK_DROP(numbered);
     ::snk::threading::Thread* thread_3 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_3,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "pairs");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_3,
+            Optional<str>{py::nothing}, "pairs");
             SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK_GC(47);
     {
-        auto snk_held_4 = snakehead::list<::snk::threading::Thread*>{
+        auto held = list<::snk::threading::Thread*>{
                 thread_1,
                 thread_2,
-                thread_3};  SNK_KEEP(snk_held_4);
-        for (::snk::threading::Thread* t : snk_held_4) {  SNK_KEEP(t); SNK_GC_POLL(44);
+                thread_3};  SNK_KEEP(held);
+        for (::snk::threading::Thread* t : held) {  SNK_KEEP(t); SNK_GC_POLL(44);
             t->start();  SNK_CHECK(49);
-            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(50);
+            t->join(Optional<double>{py::nothing});  SNK_CHECK(50);
         }
     }
             SNK_DROP(thread_1, thread_2, thread_3);
-    snakehead::print(snakehead::load_global(::snk::threads_given_iterator::OUT_),
-            snakehead::len(snakehead::load_global(::snk::threads_given_iterator::ADD)),
-            snakehead::len(snakehead::load_global(::snk::threads_given_iterator::KEEP)),
-            snakehead::len(snakehead::load_global(::snk::threads_given_iterator::SCALE)));
-            SNK_CHECK_GC(51);
+    py::print(py::load_global(threads_given_iterator::OUT_),
+            py::len(py::load_global(threads_given_iterator::ADD)),
+            py::len(py::load_global(threads_given_iterator::KEEP)),
+            py::len(py::load_global(threads_given_iterator::SCALE)));  SNK_CHECK_GC(51);
 }
 
 // threads_given_iterator.py's top, which the initialisation runs.
@@ -188,37 +174,32 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_iterator::ADD,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1, 2}));
-    snakehead::store_global(::snk::threads_given_iterator::KEEP,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1, 2, 3}));
-    snakehead::store_global(::snk::threads_given_iterator::SCALE,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1, 2, 3, 4}));
-    snakehead::store_global(::snk::threads_given_iterator::OUT_,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>()));  SNK_GC();
+    py::store_global(threads_given_iterator::ADD, py::stored_global<list<Int>>(list<Int>{1, 2}));
+    py::store_global(threads_given_iterator::KEEP,
+            py::stored_global<list<Int>>(list<Int>{1, 2, 3}));
+    py::store_global(threads_given_iterator::SCALE,
+            py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4}));
+    py::store_global(threads_given_iterator::OUT_, py::stored_global<list<Int>>(list<Int>()));
+            SNK_GC();
 
-    ::snk::threads_given_iterator::main();  SNK_CHECK(54);
+    threads_given_iterator::main();  SNK_CHECK(54);
 }
 
 // The module's initialisation (threads_given_iterator.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """Iterators given to a thread by way of a variable, a dict and another iterator: the
@@ -229,7 +210,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_iterator::snk_h_init();  SNK_CHECK(2);
+    threads_given_iterator::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::threads_given_iterator

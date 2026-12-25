@@ -18,14 +18,19 @@ export module claims;
 
 import snakehead;
 
-export namespace snk::claims {
+namespace snk::claims {
 
-inline constexpr const char* snk_file_ = "claims.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::claims
+
+export namespace snk::claims {
 
 // L13: @dataclass(frozen=True)
 // L14: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
@@ -35,16 +40,16 @@ struct Vec {
     // L21: def scaled(self, k: float) -> "Vec":
     SNK_SMALL Vec scaled(double k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Body:
-struct Body : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Body : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Vec pos{};
     Vec vel{};
-    snakehead::Int steps{};
+    Int steps{};
 
     // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
     SNK_SMALL void init_(const Vec& pos, const Vec& vel);
@@ -58,21 +63,21 @@ struct Body : snakehead::Object {
     SNK_SMALL double speed();
 
     // L43: def label(self) -> str:
-    virtual snakehead::str label();
+    virtual str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: @final
 // L48: class Rock(Body):
 struct Rock : Body {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L50: def label(self) -> str:
-    SNK_SMALL snakehead::str label() override;
+    SNK_SMALL str label() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: @noraise
@@ -82,25 +87,23 @@ SNK_SMALL double clamp(double v, double lo, double hi);
 
 // L64: @noalloc
 // L65: def peak(xs: list[int], n: int) -> int:
-snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+Int peak(list<Int> xs, Int n);
 
 // L72: @noraise
 // L73: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n);
+Int fib(Int n);
 
 // L79: @noalloc
 // L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
-snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
-        snakehead::list<snakehead::str> keys);
+Int count_in(dict<str, Int> d, list<str> keys);
 
 // L89: @noraise
 // L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
-snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
-        snakehead::list<snakehead::str> keys);
+Int count_safe(dict<str, Int> d, list<str> keys);
 
 // L100: @noraise
 // L101: def at(xs: list[int], i: int) -> int:
-snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+Int at(list<Int> xs, Int i);
 
 // L108: def main() -> None:
 void main();

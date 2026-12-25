@@ -12,15 +12,20 @@ export module except_as_leaving;
 
 import snakehead;
 
+namespace snk::except_as_leaving {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::except_as_leaving
+
 export namespace snk::except_as_leaving {
 
-inline constexpr const char* snk_file_ = "except_as_leaving.py";
-
 // L1: def g() -> int:
-snakehead::Int g();
+Int g();
 
 // L12: def h() -> int:
-snakehead::Int h();
+Int h();
 
 // except_as_leaving.py's top, which the initialisation runs.
 void snk_h_top();

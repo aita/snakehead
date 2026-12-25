@@ -39,11 +39,12 @@ import snakehead;
 
 namespace snk::threading {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::Optional, py::fn, py::str;
 
 void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -52,10 +53,10 @@ export namespace snk::threading {
 // L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
-struct Lock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _state{};
+struct Lock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _state{};
 
     // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -81,9 +82,9 @@ struct Lock : snakehead::Object {
 
     // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object)
     //         -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L577: class Thread:
@@ -92,14 +93,14 @@ struct Lock : snakehead::Object {
 // This class can be safely subclassed in a limited fashion. There are two ways
 // to specify the activity: by passing a callable object to the constructor, or
 // by overriding the run() method in a subclass.
-struct Thread : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<void()> _target{};
-    snakehead::str name{};
-    snakehead::Int _ident{};
-    snakehead::Int _started{};
-    snakehead::Int _done{};
+struct Thread : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<void()> _target{};
+    str name{};
+    Int _ident{};
+    Int _started{};
+    Int _done{};
 
     // L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None =
     //         None, _target_name: str = "") -> None:
@@ -108,10 +109,8 @@ struct Thread : snakehead::Object {
     //
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
-    SNK_SMALL void init_(snakehead::fn<void()> target = nullptr,
-            snakehead::Optional<snakehead::str> name =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::str _target_name = "");
+    SNK_SMALL void init_(fn<void()> target = nullptr,
+            Optional<str> name = Optional<str>{py::nothing}, str _target_name = "");
 
     // L600: def start(self) -> None:
     // Start the thread's activity.
@@ -134,28 +133,27 @@ struct Thread : snakehead::Object {
     // This blocks the calling thread until the thread whose join() method is
     // called terminates -- either normally or through an unhandled exception
     // or until the optional timeout occurs.
-    void join(snakehead::Optional<double> timeout =
-            snakehead::Optional<double>{snakehead::nothing});
+    void join(Optional<double> timeout = Optional<double>{py::nothing});
 
     // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    SNK_SMALL snakehead::Optional<snakehead::Int> ident();
+    SNK_SMALL Optional<Int> ident();
 
     // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double TIMEOUT_MAX{};
 inline Lock* _counter_lock{};
-inline snakehead::Int _counter{};
+inline Int _counter{};
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident();
+SNK_SMALL Int get_ident();
 
 }  // namespace snk::threading
 
@@ -171,7 +169,7 @@ SNK_SMALL void _lock_release(Lock* lock);
 SNK_SMALL bool _lock_locked(Lock* lock);
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
+SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run);
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
 SNK_SMALL bool _thread_join(Thread* thread, double timeout);
@@ -189,7 +187,7 @@ void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 
 // L567: def _newname(target: str) -> str:
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -198,10 +196,10 @@ export namespace snk::threading {
 // L652: def run() -> None:
 template <class N>
 struct run_closure_0 {
-    snakehead::fn<void()> function;
+    fn<void()> function;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class N> void run_closure_0<N>::operator()()
@@ -211,23 +209,23 @@ template <class N> void run_closure_0<N>::operator()()
     function();  SNK_CHECK_GC(653);
 }
 
-template <class N> void run_closure_0<N>::trace_fields(snakehead::Tracer& t) const
+template <class N> void run_closure_0<N>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
+    py::trace(t, this->function);
 }
 
 // L651: def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-template <class N> snakehead::fn<void()> _call0(snakehead::fn<void()> function, N _)
+template <class N> fn<void()> _call0(fn<void()> function, N _)
 {
-    snakehead::fn<void()> run = run_closure_0<N>{function};
+    fn<void()> run = run_closure_0<N>{function};
     return run;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _counter_lock);
-    snakehead::trace(snk_h_tracer, _counter);
+    py::trace(tracer, _counter_lock);
+    py::trace(tracer, _counter);
 }
 
 // ../../stdlib/threading.py's top, which the initialisation runs.

@@ -16,27 +16,32 @@ export module print_argument_order;
 
 import snakehead;
 
+namespace snk::print_argument_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::print_argument_order
+
 export namespace snk::print_argument_order {
 
-inline constexpr const char* snk_file_ = "print_argument_order.py";
-
 // L6: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L10: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def g() -> int:
-SNK_SMALL snakehead::Int g();
+SNK_SMALL Int g();
 
 // L20: def main() -> None:
 void main();

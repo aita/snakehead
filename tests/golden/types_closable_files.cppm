@@ -17,37 +17,43 @@ import snakehead;
 import _snakehead_protocols;
 import io;
 
+namespace snk::types_closable_files {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::types_closable_files
+
 export namespace snk::types_closable_files {
 
 inline constexpr const char* snk_file_ = "types_closable_files.py";
 
-inline snakehead::str p{};
+inline str p{};
 inline ::snk::io::TextIOWrapper* w{};
 inline ::snk::io::BufferedReader* r{};
 inline ::snk::io::TextIOWrapper* t{};
 
 // L8: def shut(xs: list[Closable]) -> None:
-void shut(snakehead::list<::snk::_snakehead_protocols::Closable*> xs);
+void shut(list<::snk::_snakehead_protocols::Closable*> xs);
 
 // L13: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> snakehead::Int size(
-        Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Seekable_f f)
 {
-    SNK_DEF("size", 13, snakehead::Int);  SNK_ROOTS(f);
+    SNK_DEF("size", 13, Int);  SNK_ROOTS(f);
 
     f->seek(0, 2);  SNK_CHECK_GC(14);
     // L15: return f.tell()
-    snakehead::Int tell_1 = f->tell();  SNK_CHECK(15);
+    Int tell_1 = f->tell();  SNK_CHECK(15);
     return tell_1;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, r);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, p);
+    py::trace(tracer, w);
+    py::trace(tracer, r);
+    py::trace(tracer, t);
 }
 
 // types_closable_files.py's top, which the initialisation runs.

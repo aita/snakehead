@@ -20,11 +20,12 @@ import snakehead;
 
 namespace snk::int_wide_products {
 
+constexpr const char* snk_file_ = "int_wide_products.py";
+
 // L12: def mix(seed: int) -> int:
-SNK_SMALL snakehead::Int mix(snakehead::Int seed)
+SNK_SMALL Int mix(Int seed)
 {
-    return snakehead::small(static_cast<std::int64_t>(seed.low_bits() *
-            2654435761ULL & 4294967295ULL));
+    return py::small(static_cast<std::int64_t>(seed.low_bits() * 2654435761ULL & 4294967295ULL));
 }
 
 // L16: def main() -> None:
@@ -33,13 +34,12 @@ void main()
     SNK_DEF("main", 16, void);
 
     std::int64_t x = 3;
-    snakehead::print(x * std::int64_t{2654435761}, std::int64_t{2654435761} * x,
+    py::print(x * std::int64_t{2654435761}, std::int64_t{2654435761} * x,
             x * -std::int64_t{2654435761});
-    snakehead::print(x * GOLDEN, GOLDEN * x);
-    snakehead::print(::snk::int_wide_products::mix(1), ::snk::int_wide_products::mix(12345));
-            SNK_CHECK(20);
+    py::print(x * GOLDEN, GOLDEN * x);
+    py::print(int_wide_products::mix(1), int_wide_products::mix(12345));  SNK_CHECK(20);
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
-        snakehead::print(i * x, x * i, 3 * i, i * 3);
+        py::print(i * x, x * i, 3 * i, i * 3);
     }
 }
 

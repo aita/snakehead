@@ -18,23 +18,28 @@ export module io_pieces;
 
 import snakehead;
 
+namespace snk::io_pieces {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::io_pieces
+
 export namespace snk::io_pieces {
 
-inline constexpr const char* snk_file_ = "io_pieces.py";
-
-inline snakehead::str PATH{};
+inline str PATH{};
 
 // L10: def lines(size: int) -> None:
 // The lines before one that cannot be decoded, and where the error is in its piece.
-void lines(snakehead::Int size);
+void lines(Int size);
 
 // L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATH);
+    py::trace(tracer, PATH);
 }
 
 // io_pieces.py's top, which the initialisation runs.

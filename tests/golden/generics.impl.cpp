@@ -21,29 +21,29 @@ import snakehead;
 namespace snk::generics {
 
 // (the __init__ @dataclass generates)
-void Unit::init_(snakehead::str name, snakehead::Int hp)
+void Unit::init_(str name, Int hp)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->hp = snakehead::stored<snakehead::Int>(this, hp);
+    this->name = py::stored<str>(this, name);
+    this->hp = py::stored<Int>(this, hp);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
+Int lambda_closure_0::operator()(Int x)
 {
     return x * 10;
 }
 
-snakehead::str lambda_closure_1::operator()(snakehead::Int x)
+str lambda_closure_1::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 73, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("<lambda>", 73, str);  SNK_ROOTS((str) value_1);
 
     // L73: str(x) + "!"))
-    snakehead::str value_1 = snakehead::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(73);
+    str value_1 = py::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(73);
     return value_1;
 }
 
-snakehead::Int lambda_closure_2::operator()(snakehead::str s)
+Int lambda_closure_2::operator()(str s)
 {
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 bool lambda_closure_3::operator()(Unit* u)
@@ -51,17 +51,17 @@ bool lambda_closure_3::operator()(Unit* u)
     return u->hp > 0;
 }
 
-snakehead::str lambda_closure_4::operator()(Unit* u)
+str lambda_closure_4::operator()(Unit* u)
 {
     return u->name;
 }
 
-snakehead::Int lambda_closure_5::operator()(Unit* u)
+Int lambda_closure_5::operator()(Unit* u)
 {
     return u->hp;
 }
 
-bool lambda_closure_6::operator()(snakehead::Int x)
+bool lambda_closure_6::operator()(Int x)
 {
     return x > 100;
 }
@@ -71,125 +71,101 @@ void main()
 {
     SNK_DEF("main", 70, void);
 
-    snakehead::list<snakehead::Int> nums{3, 1, 4, 1, 5};
+    list<Int> nums{3, 1, 4, 1, 5};
     // L72: print(first(nums), last(nums), first(["a", "b"]))
-    snakehead::Int first_1 = ::snk::generics::first<snakehead::Int>(nums);  SNK_CHECK(72);
-    snakehead::Int last_1 = ::snk::generics::last<snakehead::Int>(nums);  SNK_CHECK(72);
-    snakehead::str first_2 = ::snk::generics::first<snakehead::str>(
-            snakehead::list<snakehead::str>{"a", "b"});  SNK_CHECK(72);
-            SNK_ROOTS(nums, (snakehead::list<snakehead::Int>) map_list_1,
-                    (snakehead::list<Unit*>) units, (snakehead::Int) snk_u,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::list<snakehead::str>) repeat_1,
-                    (snakehead::list<snakehead::Int>) ends_1,
-                    (snakehead::list<snakehead::Int>) reversed_copy_1,
-                    (snakehead::list<snakehead::Int>) empty, (snakehead::Int) snk_u_1,
-                    (snakehead::Int) value_1);
-    snakehead::print(first_1, last_1, first_2);  SNK_CHECK_GC(72);
+    Int first_1 = generics::first<Int>(nums);  SNK_CHECK(72);
+    Int last_1 = generics::last<Int>(nums);  SNK_CHECK(72);
+    str first_2 = generics::first<str>(list<str>{"a", "b"});  SNK_CHECK(72);
+            SNK_ROOTS(nums, (list<Int>) map_list_1, (list<Unit*>) units, (Int) snk_u,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<str>) repeat_1, (list<Int>) ends_1, (list<Int>) reversed_copy_1,
+                    (list<Int>) empty, (Int) snk_u_1, (Int) value_1);
+    py::print(first_1, last_1, first_2);  SNK_CHECK_GC(72);
     // L73: print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-    snakehead::list<snakehead::Int> map_list_1 =
-            ::snk::generics::map_list<snakehead::Int, snakehead::Int>(nums, lambda_closure_0{});
+    list<Int> map_list_1 = generics::map_list<Int, Int>(nums, lambda_closure_0{});
             SNK_KEEP(map_list_1); SNK_CHECK(73);
-    snakehead::list<snakehead::str> map_list_2 =
-            ::snk::generics::map_list<snakehead::Int, snakehead::str>(nums, lambda_closure_1{});
-            SNK_CHECK(73);
-    snakehead::print(map_list_1, map_list_2);
+    list<str> map_list_2 = generics::map_list<Int, str>(nums, lambda_closure_1{});  SNK_CHECK(73);
+    py::print(map_list_1, map_list_2);
             SNK_KEEP(map_list_1); SNK_DROP(map_list_1); SNK_CHECK_GC(73);
     // L74: print(map_list(["ab", "cde"], lambda s: len(s)))
-    snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{"ab", "cde"};
-    snakehead::fn<snakehead::Int(snakehead::str)> f = lambda_closure_2{};
-    snakehead::list<snakehead::Int> map_list_3 =
-            ::snk::generics::map_list<snakehead::str, snakehead::Int>(xs, f);  SNK_CHECK(74);
-    snakehead::print(map_list_3);  SNK_CHECK_GC(74);
-    snakehead::list<Unit*> units{snakehead::init_rooted(snakehead::make<Unit>(), "orc", 3),
-            snakehead::init_rooted(snakehead::make<Unit>(), "elf", 0),
-            snakehead::init_rooted(snakehead::make<Unit>(), "imp", 7)};  SNK_KEEP(units); SNK_GC();
-    snakehead::list<Unit*> alive = ::snk::generics::keep<Unit*>(units, lambda_closure_3{});
-            SNK_CHECK(76);
+    list<str> xs = list<str>{"ab", "cde"};
+    fn<Int(str)> f = lambda_closure_2{};
+    list<Int> map_list_3 = generics::map_list<str, Int>(xs, f);  SNK_CHECK(74);
+    py::print(map_list_3);  SNK_CHECK_GC(74);
+    list<Unit*> units{py::init_rooted(py::make<Unit>(), "orc", 3),
+            py::init_rooted(py::make<Unit>(), "elf", 0),
+            py::init_rooted(py::make<Unit>(), "imp", 7)};  SNK_KEEP(units); SNK_GC();
+    list<Unit*> alive = generics::keep<Unit*>(units, lambda_closure_3{});  SNK_CHECK(76);
     // L77: print(len(alive), map_list(alive, lambda u: u.name))
-    snakehead::Int snk_u = snakehead::len(alive);  SNK_KEEP(snk_u);
-    snakehead::list<snakehead::str> map_list_4 =
-            ::snk::generics::map_list<Unit*, snakehead::str>(alive, lambda_closure_4{});
+    Int snk_u = py::len(alive);  SNK_KEEP(snk_u);
+    list<str> map_list_4 = generics::map_list<Unit*, str>(alive, lambda_closure_4{});
             SNK_CHECK(77);
-    snakehead::print(snk_u, map_list_4);  SNK_KEEP(snk_u); SNK_CHECK_GC(77);
-    auto snk_held_1 = ::snk::generics::swap<snakehead::Int, snakehead::str>(
-            std::pair<snakehead::Int, snakehead::str>{1, "x"});  SNK_KEEP(snk_held_1);
-    auto& [s1, n1] = snk_held_1;  SNK_CHECK(78);
-    auto snk_held_2 = ::snk::generics::swap<snakehead::str, double>(
-            std::pair<snakehead::str, double>{"y", 2.5});  SNK_KEEP(snk_held_2);
-    auto& [f2, s2] = snk_held_2;  SNK_CHECK(79);
-    snakehead::print(s1, n1, f2, s2);  SNK_CHECK_GC(80);
-    snakehead::dict<snakehead::str, snakehead::Int> ages =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"ann", 31}, {"bob", 42}};
+    py::print(snk_u, map_list_4);  SNK_KEEP(snk_u); SNK_CHECK_GC(77);
+    auto held = generics::swap<Int, str>(std::pair<Int, str>{1, "x"});  SNK_KEEP(held);
+    auto& [s1, n1] = held;  SNK_CHECK(78);
+    auto held_2 = generics::swap<str, double>(std::pair<str, double>{"y", 2.5});  SNK_KEEP(held_2);
+    auto& [f2, s2] = held_2;  SNK_CHECK(79);
+    py::print(s1, n1, f2, s2);  SNK_CHECK_GC(80);
+    dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};
     // L82: print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
-    snakehead::Int get_or_1 = ::snk::generics::get_or<snakehead::str, snakehead::Int>(ages, "bob",
-            0);  SNK_CHECK(82);
-    snakehead::Int get_or_2 = ::snk::generics::get_or<snakehead::str, snakehead::Int>(ages, "cy",
-            -1);  SNK_CHECK(82);
-    snakehead::print(get_or_1, get_or_2);  SNK_CHECK_GC(82);
+    Int get_or_1 = generics::get_or<str, Int>(ages, "bob", 0);  SNK_CHECK(82);
+    Int get_or_2 = generics::get_or<str, Int>(ages, "cy", -1);  SNK_CHECK(82);
+    py::print(get_or_1, get_or_2);  SNK_CHECK_GC(82);
     // L83: print(repeat("ha", 3), repeat(0.5, 2))
-    snakehead::list<snakehead::str> repeat_1 = ::snk::generics::repeat<snakehead::str>("ha", 3);
-            SNK_KEEP(repeat_1); SNK_CHECK(83);
-    snakehead::list<double> repeat_2 = ::snk::generics::repeat<double>(0.5, 2);  SNK_CHECK(83);
-    snakehead::print(repeat_1, repeat_2);  SNK_KEEP(repeat_1); SNK_DROP(repeat_1); SNK_CHECK_GC(83);
+    list<str> repeat_1 = generics::repeat<str>("ha", 3);  SNK_KEEP(repeat_1); SNK_CHECK(83);
+    list<double> repeat_2 = generics::repeat<double>(0.5, 2);  SNK_CHECK(83);
+    py::print(repeat_1, repeat_2);  SNK_KEEP(repeat_1); SNK_DROP(repeat_1); SNK_CHECK_GC(83);
     // L84: print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
-    snakehead::list<snakehead::Int> ends_1 = ::snk::generics::ends<snakehead::Int>(nums);
-            SNK_KEEP(ends_1); SNK_CHECK(84);
-    snakehead::list<snakehead::Int> reversed_copy_1 =
-            ::snk::generics::reversed_copy<snakehead::Int>(nums);
+    list<Int> ends_1 = generics::ends<Int>(nums);  SNK_KEEP(ends_1); SNK_CHECK(84);
+    list<Int> reversed_copy_1 = generics::reversed_copy<Int>(nums);
             SNK_KEEP(reversed_copy_1); SNK_CHECK(84);
-    snakehead::list<snakehead::str> reversed_copy_2 =
-            ::snk::generics::reversed_copy<snakehead::str>(
-            snakehead::list<snakehead::str>{"p", "q"});  SNK_CHECK(84);
-    snakehead::print(ends_1, reversed_copy_1, reversed_copy_2);
+    list<str> reversed_copy_2 = generics::reversed_copy<str>(list<str>{"p", "q"});  SNK_CHECK(84);
+    py::print(ends_1, reversed_copy_1, reversed_copy_2);
             SNK_KEEP(ends_1, reversed_copy_1); SNK_DROP(ends_1, reversed_copy_1); SNK_CHECK_GC(84);
     // L85: print(first(map_list(units, lambda u: u.hp)))
-    snakehead::list<snakehead::Int> map_list_5 =
-            ::snk::generics::map_list<Unit*, snakehead::Int>(units, lambda_closure_5{});
+    list<Int> map_list_5 = generics::map_list<Unit*, Int>(units, lambda_closure_5{});
             SNK_DROP(units); SNK_CHECK(85);
-    snakehead::Int first_3 = ::snk::generics::first<snakehead::Int>(map_list_5);  SNK_CHECK(85);
-    snakehead::print(first_3);  SNK_CHECK_GC(85);
-    snakehead::list<snakehead::Int> empty;  SNK_KEEP(empty);
+    Int first_3 = generics::first<Int>(map_list_5);  SNK_CHECK(85);
+    py::print(first_3);  SNK_CHECK_GC(85);
+    list<Int> empty;  SNK_KEEP(empty);
     // L87: print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else
     //         last(empty))
-    snakehead::Int snk_u_1 = snakehead::len(snakehead::sys::argv);  SNK_KEEP(snk_u_1);
-    snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (snakehead::len(empty) > 0) {
-        snakehead::list<snakehead::Int> keep_1 =
-                ::snk::generics::keep<snakehead::Int>(nums, lambda_closure_6{});  SNK_CHECK(87);
-        snakehead::Int first_4 = ::snk::generics::first<snakehead::Int>(keep_1);  SNK_CHECK(87);
+    Int snk_u_1 = py::len(py::sys::argv);  SNK_KEEP(snk_u_1);
+    Int value_1;  SNK_KEEP(value_1);
+    if (py::len(empty) > 0) {
+        list<Int> keep_1 = generics::keep<Int>(nums, lambda_closure_6{});  SNK_CHECK(87);
+        Int first_4 = generics::first<Int>(keep_1);  SNK_CHECK(87);
         value_1 = first_4;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int last_2 = ::snk::generics::last<snakehead::Int>(empty);  SNK_CHECK(87);
+        Int last_2 = generics::last<Int>(empty);  SNK_CHECK(87);
         value_1 = last_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(empty, nums);
-    snakehead::print(snk_u_1, value_1);  SNK_KEEP(snk_u_1, value_1); SNK_CHECK_GC(87);
+    py::print(snk_u_1, value_1);  SNK_KEEP(snk_u_1, value_1); SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Unit::trace_fields(snakehead::Tracer& t) const
+void Unit::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->hp);
+    py::trace(t, this->name);
+    py::trace(t, this->hp);
 }
 
 SNK_CLASS_TABLES(Unit, "Unit", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::generics

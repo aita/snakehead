@@ -28,64 +28,67 @@ import snakehead;
 import snakehead_files;
 import snakehead_osbase;
 
+namespace snk::os::path {
+
+namespace py = snakehead;
+using py::Optional, py::str, py::tuple_of;
+
+}  // namespace snk::os::path
+
 export namespace snk::os::path {
 
-inline snakehead::str curdir{};
-inline snakehead::str pardir{};
-inline snakehead::str extsep{};
-inline snakehead::str sep{};
-inline snakehead::str pathsep{};
-inline snakehead::str defpath{};
-inline snakehead::Optional<snakehead::str> altsep =
-        snakehead::Optional<snakehead::str>{std::monostate{}};
-inline snakehead::str devnull{};
+inline str curdir{};
+inline str pardir{};
+inline str extsep{};
+inline str sep{};
+inline str pathsep{};
+inline str defpath{};
+inline Optional<str> altsep = Optional<str>{std::monostate{}};
+inline str devnull{};
 
 // L45: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-SNK_SMALL snakehead::str normcase(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL str normcase(std::variant<::snk::snakehead_files::PathLike*, str> s);
 
 // L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
-        snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>> p);
+SNK_SMALL str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
+        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
 // L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> split(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L127: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
-SNK_SMALL snakehead::str realpath(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
+SNK_SMALL str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict =
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>, false});
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, curdir);
-    snakehead::trace(snk_h_tracer, pardir);
-    snakehead::trace(snk_h_tracer, extsep);
-    snakehead::trace(snk_h_tracer, sep);
-    snakehead::trace(snk_h_tracer, pathsep);
-    snakehead::trace(snk_h_tracer, defpath);
-    snakehead::trace(snk_h_tracer, altsep);
-    snakehead::trace(snk_h_tracer, devnull);
+    py::trace(tracer, curdir);
+    py::trace(tracer, pardir);
+    py::trace(tracer, extsep);
+    py::trace(tracer, sep);
+    py::trace(tracer, pathsep);
+    py::trace(tracer, defpath);
+    py::trace(tracer, altsep);
+    py::trace(tracer, devnull);
 }
 
 // ../../stdlib/os/path.py's top, which the initialisation runs.

@@ -30,42 +30,41 @@ namespace snk::binascii {
 
 // L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
-snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
+list<Int> _values(bytes alphabet)
 {
-    snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{64} * 256;
+    list<Int> table = list<Int>{64} * 256;
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(alphabet);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(alphabet);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::Int i_big_1;
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set_unchecked(alphabet.unchecked(i).value(), snakehead::small(i));
+            table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
         }
     }
     return table;
 }
 
 // L173: def _crc_table() -> list[int]:
-snakehead::list<snakehead::Int> _crc_table()
+list<Int> _crc_table()
 {
-    snakehead::list<snakehead::Int> table;
+    list<Int> table;
     for (std::int64_t n = 0; n < 256; n++) {
-        snakehead::Int c = snakehead::small(n);
+        Int c = py::small(n);
         for (std::int64_t k = 0; k < 8; k++) {
             c = static_cast<std::int64_t>(c.low_bits() & 1ULL) != 0
-                    ? snakehead::own::xor_<2>(snakehead::Int(std::int64_t{3988292384}),
-                    snakehead::rshift(c, snakehead::Int(1)))
-                    : snakehead::rshift(c, snakehead::Int(1));
+                    ? py::own::xor_<2>(Int(std::int64_t{3988292384}), py::rshift(c, Int(1)))
+                    : py::rshift(c, Int(1));
         }
         table.append(c);
     }
@@ -78,42 +77,41 @@ namespace snk::binascii {
 
 // L186: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
-snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
+Int crc32(bytes data, Int value)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int crc = snakehead::small(
-            static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{4294967295});
+    Int crc =
+            py::small(static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{
+            4294967295});
     // L189: for i in range(len(data)):
     //           crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(data);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(data);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::Int i_big_1;
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-            snakehead::Int item_1{};
-            SNK_REQUIRE(::snk::binascii::CRC_.item(
+            Int item_1{};
+            SNK_REQUIRE(binascii::CRC_.item(
                     static_cast<std::int64_t>((
                     crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL), item_1),
                     190);
-            snakehead::replace(crc, snakehead::own::xor_<2>(item_1,
-                    snakehead::rshift(crc, snakehead::Int(8))));
+            py::replace(crc, py::own::xor_<2>(item_1, py::rshift(crc, Int(8))));
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-            snakehead::Int item_2{};
-            SNK_REQUIRE(::snk::binascii::CRC_.item(
+            Int item_2{};
+            SNK_REQUIRE(binascii::CRC_.item(
                     static_cast<std::int64_t>((
                     crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL), item_2), 190);
-            snakehead::replace(crc, snakehead::own::xor_<2>(item_2,
-                    snakehead::rshift(crc, snakehead::Int(8))));
+            py::replace(crc, py::own::xor_<2>(item_2, py::rshift(crc, Int(8))));
         }
     }
     return crc ^ std::int64_t{4294967295};
@@ -122,41 +120,38 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 // ../../stdlib/binascii.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"0123456789abcdef">());
-    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"0123456789ABCDEF">());
-    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
+    binascii::HEX_ = py::stored_global<bytes>(py::bytes_literal<"0123456789abcdef">());
+    binascii::HEX_UPPER_ = py::stored_global<bytes>(py::bytes_literal<"0123456789ABCDEF">());
+    binascii::BASE64_ = py::stored_global<bytes>(
+            py::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
             ));
 
     // L42: _BASE64_VALUES = _values(_BASE64)
-    snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
-    ::snk::binascii::BASE64_VALUES_ =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
+    list<Int> _values_1 = binascii::_values(binascii::BASE64_);
+    binascii::BASE64_VALUES_ = py::stored_global<list<Int>>(_values_1);
 
     // L183: _CRC = _crc_table()
-    snakehead::list<snakehead::Int> _crc_table_1 = ::snk::binascii::_crc_table();
-    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_crc_table_1);
+    list<Int> _crc_table_1 = binascii::_crc_table();
+    binascii::CRC_ = py::stored_global<list<Int>>(_crc_table_1);
 }
 
 // The module's initialisation (../../stdlib/binascii.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

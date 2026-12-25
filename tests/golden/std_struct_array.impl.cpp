@@ -20,616 +20,455 @@ import struct_;
 
 namespace snk::std_struct_array {
 
+using py::Int, py::bytearray, py::bytes, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_struct_array.py";
+
 // L9: def main() -> None:
 void main()
 {
     SNK_DEF("main", 9, void);
 
     // L10: a = array("B", range(16))
-    snakehead::list<snakehead::Int> snk_h_comp_10_19;
-            SNK_ROOTS_GROUPS((snk_h_comp_10_19, (snakehead::array<snakehead::Int>) a,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_11_10,
-                    (snakehead::Int) snk_h_part_struct_at_11_10, (snakehead::Int) tmp_1,
-                    (snakehead::Int) tmp_2,
-                    (std::pair<snakehead::Int, snakehead::Int>) snk_h_part_struct_struct_11_10,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_11_43,
-                    (snakehead::Int) snk_h_part_struct_at_11_43, (snakehead::Int) tmp_3,
-                    (snakehead::Int) tmp_4,
-                    (std::pair<snakehead::Int, snakehead::Int>) snk_h_part_struct_struct_11_43,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_11_77,
-                    (snakehead::Int) snk_h_part_struct_at_11_77, (snakehead::bytes) tmp_5,
-                    (snakehead::Int) tmp_6, (snakehead::Int) tmp_7,
-                    (snakehead::array<snakehead::Int>) h,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_13_10,
-                    (snakehead::Int) snk_h_part_struct_at_13_10, (snakehead::Int) tmp_8,
-                    (snakehead::Int) tmp_9, (snakehead::Int) tmp_10, (snakehead::Int) tmp_11,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_struct_struct_13_10,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_13_35,
-                    (snakehead::Int) snk_h_part_struct_at_13_35,
-                    (std::tuple<snakehead::Int>) snk_h_part_struct_struct_13_35,
-                    (snakehead::array<double>) d,
-                    (snakehead::array<double>) snk_h_part_struct_buffer_15_10,
-                    (snakehead::Int) snk_h_part_struct_at_15_10,
-                    (std::pair<double, double>) snk_h_part_struct_struct_15_10,
-                    (snakehead::array<double>) snk_h_part_struct_buffer_15_35,
-                    (snakehead::Int) snk_h_part_struct_at_15_35,
-                    (std::tuple<double>) snk_h_part_struct_struct_15_35,
-                    (snakehead::array<double>) snk_h_part_struct_buffer_16_4,
-                    (snakehead::Int) snk_h_part_struct_at_16_4,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_17_4,
-                    (snakehead::Int) snk_h_part_struct_at_17_4,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_18_4,
-                    (snakehead::Int) snk_h_part_struct_at_18_4,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_19_4,
-                    (snakehead::Int) snk_h_part_struct_at_19_4,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_20_4,
-                    (snakehead::Int) snk_h_part_struct_at_20_4,
-                    (snakehead::array<snakehead::Int>) empty,
-                    (snakehead::shadow::ErasedWide) snk_held_7, (snakehead::Int) f,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_26_22,
-                    (snakehead::Int) snk_h_part_struct_at_26_22,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_28_16,
-                    (snakehead::Int) snk_h_part_struct_at_28_16,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_30_22,
-                    (snakehead::Int) snk_h_part_struct_at_30_22,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_32_16,
-                    (snakehead::Int) snk_h_part_struct_at_32_16,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_34_16,
-                    (snakehead::Int) snk_h_part_struct_at_34_16,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_36_22,
-                    (snakehead::Int) snk_h_part_struct_at_36_22, (snakehead::Int) tmp_14,
-                    (snakehead::Int) tmp_15, (snakehead::array<snakehead::Int>) tmp_18,
-                    (snakehead::array<snakehead::Int>) value_1),
-                    ((snakehead::array<snakehead::Int>) pixels,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_41_8,
-                    (snakehead::Int) snk_h_part_struct_at_41_8,
-                    (snakehead::array<snakehead::Int>) snk_h_part_struct_buffer_42_18,
-                    (snakehead::Int) snk_h_part_struct_at_42_18, (snakehead::Int) tmp_19,
-                    (snakehead::Int) tmp_20, (snakehead::Int) tmp_21, (snakehead::Int) tmp_22,
-                    (snakehead::Int) tmp_23, (snakehead::Int) tmp_24, (snakehead::Int) tmp_25,
-                    (snakehead::Int) tmp_26, (snakehead::Int) tmp_27, (snakehead::Int) tmp_28,
-                    (snakehead::Int) tmp_29, (snakehead::Int) tmp_30, (snakehead::Int) tmp_31,
-                    (snakehead::Int) tmp_32, (snakehead::Int) tmp_33, (snakehead::Int) tmp_34,
-                    (snakehead::bytearray) b, (snakehead::bytearray) snk_h_part_struct_buffer_44_4,
-                    (snakehead::Int) snk_h_part_struct_at_44_4));
-    for (std::int64_t snk_h_elt_10_19 = 0; snk_h_elt_10_19 < 16; snk_h_elt_10_19++) {  SNK_GC();
-        snk_h_comp_10_19.append(snakehead::small(snk_h_elt_10_19));
+    list<Int> comp;
+            SNK_ROOTS_GROUPS((comp, (py::array<Int>) a, (py::array<Int>) part_struct_buffer,
+                    (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2,
+                    (std::pair<Int, Int>) part_struct_struct, (py::array<Int>) part_struct_buffer_2,
+                    (Int) part_struct_at_2, (Int) tmp_3, (Int) tmp_4,
+                    (std::pair<Int, Int>) part_struct_struct_2,
+                    (py::array<Int>) part_struct_buffer_3, (Int) part_struct_at_3, (bytes) tmp_5,
+                    (Int) tmp_6, (Int) tmp_7, (py::array<Int>) h,
+                    (py::array<Int>) part_struct_buffer_4, (Int) part_struct_at_4, (Int) tmp_8,
+                    (Int) tmp_9, (Int) tmp_10, (Int) tmp_11,
+                    (std::tuple<Int, Int, Int, Int>) part_struct_struct_4,
+                    (py::array<Int>) part_struct_buffer_5, (Int) part_struct_at_5,
+                    (std::tuple<Int>) part_struct_struct_5, (py::array<double>) d,
+                    (py::array<double>) part_struct_buffer_6, (Int) part_struct_at_6,
+                    (std::pair<double, double>) part_struct_struct_6,
+                    (py::array<double>) part_struct_buffer_7, (Int) part_struct_at_7,
+                    (std::tuple<double>) part_struct_struct_7,
+                    (py::array<double>) part_struct_buffer_8, (Int) part_struct_at_8,
+                    (py::array<Int>) part_struct_buffer_9, (Int) part_struct_at_9,
+                    (py::array<Int>) part_struct_buffer_10, (Int) part_struct_at_10,
+                    (py::array<Int>) part_struct_buffer_11, (Int) part_struct_at_11,
+                    (py::array<Int>) part_struct_buffer_12, (Int) part_struct_at_12,
+                    (py::array<Int>) empty, (py::shadow::ErasedWide) held, (Int) f,
+                    (py::array<Int>) part_struct_buffer_13, (Int) part_struct_at_13,
+                    (py::array<Int>) part_struct_buffer_14, (Int) part_struct_at_14,
+                    (py::array<Int>) part_struct_buffer_15, (Int) part_struct_at_15,
+                    (py::array<Int>) part_struct_buffer_16, (Int) part_struct_at_16,
+                    (py::array<Int>) part_struct_buffer_17, (Int) part_struct_at_17,
+                    (py::array<Int>) part_struct_buffer_18, (Int) part_struct_at_18, (Int) tmp_14,
+                    (Int) tmp_15, (py::array<Int>) tmp_18, (py::array<Int>) value_1),
+                    ((py::array<Int>) pixels, (py::array<Int>) part_struct_buffer_19,
+                    (Int) part_struct_at_19, (py::array<Int>) part_struct_buffer_20,
+                    (Int) part_struct_at_20, (Int) tmp_19, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22,
+                    (Int) tmp_23, (Int) tmp_24, (Int) tmp_25, (Int) tmp_26, (Int) tmp_27,
+                    (Int) tmp_28, (Int) tmp_29, (Int) tmp_30, (Int) tmp_31, (Int) tmp_32,
+                    (Int) tmp_33, (Int) tmp_34, (bytearray) b, (bytearray) part_struct_buffer_21,
+                    (Int) part_struct_at_21));
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
     }
-    snakehead::array<snakehead::Int> a =
-            snakehead::array_of_list<snakehead::Int, 'B'>(snk_h_comp_10_19);
-            SNK_KEEP(a, snk_h_comp_10_19); SNK_DROP(snk_h_comp_10_19); SNK_CHECK_GC(10);
+    py::array<Int> a = py::array_of_list<Int, 'B'>(comp);
+            SNK_KEEP(a, comp); SNK_DROP(comp); SNK_CHECK_GC(10);
     // L11: print(struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7),
     //         HEADER.unpack_from(a, 2))
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_11_10 =
-            snakehead::structs::snapshot(a);  SNK_KEEP(snk_h_part_struct_buffer_11_10, a); SNK_GC();
-    std::int64_t snk_h_part_struct_offset_11_10 = 3;
-    snakehead::Int snk_h_part_struct_at_11_10 =
-            ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_11_10),
-            snakehead::small(snk_h_part_struct_offset_11_10), 6);
-            SNK_KEEP(snk_h_part_struct_at_11_10, snk_h_part_struct_buffer_11_10); SNK_CHECK_GC(11);
+    py::array<Int> part_struct_buffer = py::structs::snapshot(a);
+            SNK_KEEP(part_struct_buffer, a); SNK_GC();
+    std::int64_t part_struct_offset = 3;
+    Int part_struct_at = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer),
+            py::small(part_struct_offset), 6);
+            SNK_KEEP(part_struct_at, part_struct_buffer); SNK_CHECK_GC(11);
     // L11: struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a,
     //         2))
-    snakehead::Int tmp_1 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_10,
-            snk_h_part_struct_at_11_10, 2, true);
-            SNK_KEEP(tmp_1, snk_h_part_struct_buffer_11_10, snk_h_part_struct_at_11_10); SNK_GC();
-    snakehead::Int tmp_2 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_10,
-            snk_h_part_struct_at_11_10 + 2, 4, true);
-            SNK_KEEP(tmp_2, snk_h_part_struct_buffer_11_10);
-            SNK_DROP(snk_h_part_struct_buffer_11_10); SNK_GC();
-    std::pair<snakehead::Int, snakehead::Int> snk_h_part_struct_struct_11_10 =
-            std::pair<snakehead::Int, snakehead::Int>{tmp_1, tmp_2};
-            SNK_KEEP(snk_h_part_struct_struct_11_10);
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_11_43 =
-            snakehead::structs::snapshot(a);  SNK_KEEP(snk_h_part_struct_buffer_11_43, a); SNK_GC();
-    std::int64_t snk_h_part_struct_offset_11_43 = -7;
-    snakehead::Int snk_h_part_struct_at_11_43 =
-            ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_11_43),
-            snakehead::small(snk_h_part_struct_offset_11_43), 6);
-            SNK_KEEP(snk_h_part_struct_at_11_43, snk_h_part_struct_buffer_11_43); SNK_CHECK_GC(11);
+    Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
+            SNK_KEEP(tmp_1, part_struct_buffer, part_struct_at); SNK_GC();
+    Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 4, true);
+            SNK_KEEP(tmp_2, part_struct_buffer); SNK_DROP(part_struct_buffer); SNK_GC();
+    std::pair<Int, Int> part_struct_struct = std::pair<Int, Int>{tmp_1, tmp_2};
+            SNK_KEEP(part_struct_struct);
+    py::array<Int> part_struct_buffer_2 = py::structs::snapshot(a);
+            SNK_KEEP(part_struct_buffer_2, a); SNK_GC();
+    std::int64_t part_struct_offset_2 = -7;
+    Int part_struct_at_2 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_2),
+            py::small(part_struct_offset_2), 6);
+            SNK_KEEP(part_struct_at_2, part_struct_buffer_2); SNK_CHECK_GC(11);
     // L11: struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
-    snakehead::Int tmp_3 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_43,
-            snk_h_part_struct_at_11_43, 2, false);
-            SNK_KEEP(tmp_3, snk_h_part_struct_buffer_11_43, snk_h_part_struct_at_11_43); SNK_GC();
-    snakehead::Int tmp_4 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_43,
-            snk_h_part_struct_at_11_43 + 2, 4, false);
-            SNK_KEEP(tmp_4, snk_h_part_struct_buffer_11_43);
-            SNK_DROP(snk_h_part_struct_buffer_11_43); SNK_GC();
-    std::pair<snakehead::Int, snakehead::Int> snk_h_part_struct_struct_11_43 =
-            std::pair<snakehead::Int, snakehead::Int>{tmp_3, tmp_4};
-            SNK_KEEP(snk_h_part_struct_struct_11_43);
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_11_77 =
-            snakehead::structs::snapshot(a);  SNK_KEEP(snk_h_part_struct_buffer_11_77, a); SNK_GC();
-    std::int64_t snk_h_part_struct_offset_11_77 = 2;
-    snakehead::Int snk_h_part_struct_at_11_77 =
-            ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_11_77),
-            snakehead::small(snk_h_part_struct_offset_11_77), 10);
-            SNK_KEEP(snk_h_part_struct_at_11_77, snk_h_part_struct_buffer_11_77); SNK_CHECK_GC(11);
+    Int tmp_3 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 2, false);
+            SNK_KEEP(tmp_3, part_struct_buffer_2, part_struct_at_2); SNK_GC();
+    Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 2, 4, false);
+            SNK_KEEP(tmp_4, part_struct_buffer_2); SNK_DROP(part_struct_buffer_2); SNK_GC();
+    std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_3, tmp_4};
+            SNK_KEEP(part_struct_struct_2);
+    py::array<Int> part_struct_buffer_3 = py::structs::snapshot(a);
+            SNK_KEEP(part_struct_buffer_3, a); SNK_GC();
+    std::int64_t part_struct_offset_3 = 2;
+    Int part_struct_at_3 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_3),
+            py::small(part_struct_offset_3), 10);
+            SNK_KEEP(part_struct_at_3, part_struct_buffer_3); SNK_CHECK_GC(11);
     // L11: HEADER.unpack_from(a, 2))
-    snakehead::bytes tmp_5 = snakehead::structs::read_bytes(snk_h_part_struct_buffer_11_77,
-            snk_h_part_struct_at_11_77, 4);
-            SNK_KEEP(tmp_5, snk_h_part_struct_buffer_11_77, snk_h_part_struct_at_11_77); SNK_GC();
-    snakehead::Int tmp_6 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_77,
-            snk_h_part_struct_at_11_77 + 4, 2, true);
-            SNK_KEEP(tmp_6, snk_h_part_struct_buffer_11_77); SNK_GC();
-    snakehead::Int tmp_7 = snakehead::structs::read_uint(snk_h_part_struct_buffer_11_77,
-            snk_h_part_struct_at_11_77 + 6, 4, true);
-            SNK_KEEP(tmp_7, snk_h_part_struct_buffer_11_77);
-            SNK_DROP(snk_h_part_struct_buffer_11_77); SNK_GC();
-    std::tuple<snakehead::bytes, snakehead::Int, snakehead::Int> snk_h_part_struct_struct_11_77 =
-            std::tuple<snakehead::bytes, snakehead::Int, snakehead::Int>{tmp_5, tmp_6, tmp_7};
-            SNK_DROP(tmp_5);
-    snakehead::print(snk_h_part_struct_struct_11_10, snk_h_part_struct_struct_11_43,
-            snk_h_part_struct_struct_11_77);
-            SNK_KEEP(snk_h_part_struct_struct_11_10, snk_h_part_struct_struct_11_43);
-            SNK_DROP(snk_h_part_struct_struct_11_10, snk_h_part_struct_struct_11_43);
-            SNK_CHECK_GC(11);
-    snakehead::array<snakehead::Int> h =
-            snakehead::array_of_list<snakehead::Int, 'h'>(
-            snakehead::list<snakehead::Int>{1, -2, 300, 400});  SNK_KEEP(h); SNK_CHECK_GC(12);
+    bytes tmp_5 = py::structs::read_bytes(part_struct_buffer_3, part_struct_at_3, 4);
+            SNK_KEEP(tmp_5, part_struct_buffer_3, part_struct_at_3); SNK_GC();
+    Int tmp_6 = py::structs::read_uint(part_struct_buffer_3, part_struct_at_3 + 4, 2, true);
+            SNK_KEEP(tmp_6, part_struct_buffer_3); SNK_GC();
+    Int tmp_7 = py::structs::read_uint(part_struct_buffer_3, part_struct_at_3 + 6, 4, true);
+            SNK_KEEP(tmp_7, part_struct_buffer_3); SNK_DROP(part_struct_buffer_3); SNK_GC();
+    std::tuple<bytes, Int, Int> part_struct_struct_3 =
+            std::tuple<bytes, Int, Int>{tmp_5, tmp_6, tmp_7};  SNK_DROP(tmp_5);
+    py::print(part_struct_struct, part_struct_struct_2, part_struct_struct_3);
+            SNK_KEEP(part_struct_struct, part_struct_struct_2);
+            SNK_DROP(part_struct_struct, part_struct_struct_2); SNK_CHECK_GC(11);
+    py::array<Int> h = py::array_of_list<Int, 'h'>(list<Int>{1, -2, 300, 400});
+            SNK_KEEP(h); SNK_CHECK_GC(12);
     // L13: print(struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_13_10 =
-            snakehead::structs::snapshot(h);  SNK_KEEP(snk_h_part_struct_buffer_13_10, h); SNK_GC();
-    snakehead::Int snk_h_part_struct_at_13_10 =
-            ::snk::struct_::_exact(snakehead::structs::byte_length(snk_h_part_struct_buffer_13_10),
-            8);
-            SNK_KEEP(snk_h_part_struct_at_13_10, snk_h_part_struct_buffer_13_10); SNK_CHECK_GC(13);
+    py::array<Int> part_struct_buffer_4 = py::structs::snapshot(h);
+            SNK_KEEP(part_struct_buffer_4, h); SNK_GC();
+    Int part_struct_at_4 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_4),
+            8);  SNK_KEEP(part_struct_at_4, part_struct_buffer_4); SNK_CHECK_GC(13);
     // L13: struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
-    snakehead::Int tmp_8 = snakehead::structs::read_int(snk_h_part_struct_buffer_13_10,
-            snk_h_part_struct_at_13_10, 2, true);
-            SNK_KEEP(tmp_8, snk_h_part_struct_buffer_13_10, snk_h_part_struct_at_13_10); SNK_GC();
-    snakehead::Int tmp_9 = snakehead::structs::read_int(snk_h_part_struct_buffer_13_10,
-            snk_h_part_struct_at_13_10 + 2, 2, true);
-            SNK_KEEP(tmp_9, snk_h_part_struct_buffer_13_10); SNK_GC();
-    snakehead::Int tmp_10 = snakehead::structs::read_int(snk_h_part_struct_buffer_13_10,
-            snk_h_part_struct_at_13_10 + 4, 2, true);
-            SNK_KEEP(tmp_10, snk_h_part_struct_buffer_13_10); SNK_GC();
-    snakehead::Int tmp_11 = snakehead::structs::read_int(snk_h_part_struct_buffer_13_10,
-            snk_h_part_struct_at_13_10 + 6, 2, true);
-            SNK_KEEP(tmp_11, snk_h_part_struct_buffer_13_10);
-            SNK_DROP(snk_h_part_struct_buffer_13_10); SNK_GC();
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> snk_h_part_struct_struct_13_10 =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{tmp_8, tmp_9,
-            tmp_10, tmp_11};  SNK_KEEP(snk_h_part_struct_struct_13_10);
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_13_35 =
-            snakehead::structs::snapshot(h);  SNK_KEEP(snk_h_part_struct_buffer_13_35, h); SNK_GC();
-    std::int64_t snk_h_part_struct_offset_13_35 = 4;
-    snakehead::Int snk_h_part_struct_at_13_35 =
-            ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_13_35),
-            snakehead::small(snk_h_part_struct_offset_13_35), 4);
-            SNK_KEEP(snk_h_part_struct_at_13_35, snk_h_part_struct_buffer_13_35); SNK_CHECK_GC(13);
-    std::tuple<snakehead::Int> snk_h_part_struct_struct_13_35 =
-            std::tuple<snakehead::Int>{snakehead::structs::read_int(snk_h_part_struct_buffer_13_35,
-            snk_h_part_struct_at_13_35, 4, true)};
-            SNK_KEEP(snk_h_part_struct_struct_13_35, snk_h_part_struct_buffer_13_35);
-            SNK_KEEP(snk_h_part_struct_at_13_35); SNK_DROP(snk_h_part_struct_buffer_13_35);
-            SNK_GC();
-    snakehead::print(snk_h_part_struct_struct_13_10, snk_h_part_struct_struct_13_35,
-            snakehead::len(h));
-            SNK_KEEP(snk_h_part_struct_struct_13_10, snk_h_part_struct_struct_13_35);
-            SNK_DROP(snk_h_part_struct_struct_13_10, snk_h_part_struct_struct_13_35);
-            SNK_CHECK_GC(13);
-    snakehead::array<double> d = snakehead::array_of_list<double, 'd'>(
-            snakehead::list<double>{1.5, 2.5});  SNK_KEEP(d); SNK_CHECK_GC(14);
+    Int tmp_8 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 2, true);
+            SNK_KEEP(tmp_8, part_struct_buffer_4, part_struct_at_4); SNK_GC();
+    Int tmp_9 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 2, 2, true);
+            SNK_KEEP(tmp_9, part_struct_buffer_4); SNK_GC();
+    Int tmp_10 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 4, 2, true);
+            SNK_KEEP(tmp_10, part_struct_buffer_4); SNK_GC();
+    Int tmp_11 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 6, 2, true);
+            SNK_KEEP(tmp_11, part_struct_buffer_4); SNK_DROP(part_struct_buffer_4); SNK_GC();
+    std::tuple<Int, Int, Int, Int> part_struct_struct_4 =
+            std::tuple<Int, Int, Int, Int>{tmp_8, tmp_9, tmp_10, tmp_11};
+            SNK_KEEP(part_struct_struct_4);
+    py::array<Int> part_struct_buffer_5 = py::structs::snapshot(h);
+            SNK_KEEP(part_struct_buffer_5, h); SNK_GC();
+    std::int64_t part_struct_offset_4 = 4;
+    Int part_struct_at_5 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_5),
+            py::small(part_struct_offset_4), 4);
+            SNK_KEEP(part_struct_at_5, part_struct_buffer_5); SNK_CHECK_GC(13);
+    std::tuple<Int> part_struct_struct_5 =
+            std::tuple<Int>{py::structs::read_int(part_struct_buffer_5, part_struct_at_5, 4, true)};
+            SNK_KEEP(part_struct_struct_5, part_struct_buffer_5, part_struct_at_5);
+            SNK_DROP(part_struct_buffer_5); SNK_GC();
+    py::print(part_struct_struct_4, part_struct_struct_5, py::len(h));
+            SNK_KEEP(part_struct_struct_4, part_struct_struct_5);
+            SNK_DROP(part_struct_struct_4, part_struct_struct_5); SNK_CHECK_GC(13);
+    py::array<double> d = py::array_of_list<double, 'd'>(list<double>{1.5, 2.5});
+            SNK_KEEP(d); SNK_CHECK_GC(14);
     // L15: print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
-    snakehead::array<double> snk_h_part_struct_buffer_15_10 = snakehead::structs::snapshot(d);
-            SNK_KEEP(snk_h_part_struct_buffer_15_10, d); SNK_GC();
-    snakehead::Int snk_h_part_struct_at_15_10 =
-            ::snk::struct_::_exact(snakehead::structs::byte_length(snk_h_part_struct_buffer_15_10),
-            16);
-            SNK_KEEP(snk_h_part_struct_at_15_10, snk_h_part_struct_buffer_15_10); SNK_CHECK_GC(15);
+    py::array<double> part_struct_buffer_6 = py::structs::snapshot(d);
+            SNK_KEEP(part_struct_buffer_6, d); SNK_GC();
+    Int part_struct_at_6 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_6),
+            16);  SNK_KEEP(part_struct_at_6, part_struct_buffer_6); SNK_CHECK_GC(15);
     // L15: struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
-    double tmp_12 = snakehead::structs::read_float(snk_h_part_struct_buffer_15_10,
-            snk_h_part_struct_at_15_10, 8, true);
-            SNK_KEEP(snk_h_part_struct_buffer_15_10, snk_h_part_struct_at_15_10); SNK_GC();
-    double tmp_13 = snakehead::structs::read_float(snk_h_part_struct_buffer_15_10,
-            snk_h_part_struct_at_15_10 + 8, 8, true);
-            SNK_KEEP(snk_h_part_struct_buffer_15_10); SNK_DROP(snk_h_part_struct_buffer_15_10);
-            SNK_GC();
-    std::pair<double, double> snk_h_part_struct_struct_15_10 =
-            std::pair<double, double>{tmp_12, tmp_13};  SNK_KEEP(snk_h_part_struct_struct_15_10);
-    snakehead::array<double> snk_h_part_struct_buffer_15_35 = snakehead::structs::snapshot(d);
-            SNK_KEEP(snk_h_part_struct_buffer_15_35, d); SNK_GC();
-    std::int64_t snk_h_part_struct_offset_15_35 = 8;
-    snakehead::Int snk_h_part_struct_at_15_35 =
-            ::snk::struct_::_start(snakehead::structs::byte_length(snk_h_part_struct_buffer_15_35),
-            snakehead::small(snk_h_part_struct_offset_15_35), 8);
-            SNK_KEEP(snk_h_part_struct_at_15_35, snk_h_part_struct_buffer_15_35); SNK_CHECK_GC(15);
-    std::tuple<double> snk_h_part_struct_struct_15_35 =
-            std::tuple<double>{snakehead::structs::read_float(snk_h_part_struct_buffer_15_35,
-            snk_h_part_struct_at_15_35, 8, true)};
-            SNK_KEEP(snk_h_part_struct_struct_15_35, snk_h_part_struct_buffer_15_35);
-            SNK_KEEP(snk_h_part_struct_at_15_35); SNK_DROP(snk_h_part_struct_buffer_15_35);
-            SNK_GC();
-    snakehead::print(snk_h_part_struct_struct_15_10, snk_h_part_struct_struct_15_35);
-            SNK_KEEP(snk_h_part_struct_struct_15_10, snk_h_part_struct_struct_15_35);
-            SNK_DROP(snk_h_part_struct_struct_15_10, snk_h_part_struct_struct_15_35); SNK_GC();
+    double tmp_12 = py::structs::read_float(part_struct_buffer_6, part_struct_at_6, 8, true);
+            SNK_KEEP(part_struct_buffer_6, part_struct_at_6); SNK_GC();
+    double tmp_13 = py::structs::read_float(part_struct_buffer_6, part_struct_at_6 + 8, 8, true);
+            SNK_KEEP(part_struct_buffer_6); SNK_DROP(part_struct_buffer_6); SNK_GC();
+    std::pair<double, double> part_struct_struct_6 = std::pair<double, double>{tmp_12, tmp_13};
+            SNK_KEEP(part_struct_struct_6);
+    py::array<double> part_struct_buffer_7 = py::structs::snapshot(d);
+            SNK_KEEP(part_struct_buffer_7, d); SNK_GC();
+    std::int64_t part_struct_offset_5 = 8;
+    Int part_struct_at_7 = ::snk::struct_::_start(py::structs::byte_length(part_struct_buffer_7),
+            py::small(part_struct_offset_5), 8);
+            SNK_KEEP(part_struct_at_7, part_struct_buffer_7); SNK_CHECK_GC(15);
+    std::tuple<double> part_struct_struct_7 =
+            std::tuple<double>{py::structs::read_float(part_struct_buffer_7, part_struct_at_7, 8,
+            true)};
+            SNK_KEEP(part_struct_struct_7, part_struct_buffer_7, part_struct_at_7);
+            SNK_DROP(part_struct_buffer_7); SNK_GC();
+    py::print(part_struct_struct_6, part_struct_struct_7);
+            SNK_KEEP(part_struct_struct_6, part_struct_struct_7);
+            SNK_DROP(part_struct_struct_6, part_struct_struct_7); SNK_GC();
     // L16: struct.pack_into("<d", d, 8, -0.25)
-    snakehead::array<double> snk_h_part_struct_buffer_16_4 = d;
-            SNK_KEEP(snk_h_part_struct_buffer_16_4);
-    std::int64_t snk_h_part_struct_offset_16_4 = 8;
-    double snk_h_part_struct_value1_16_4 = -0.25;
-    snakehead::Int snk_h_part_struct_at_16_4 =
-            ::snk::struct_::_into_start(snakehead::structs::byte_length(
-            snk_h_part_struct_buffer_16_4), snakehead::small(snk_h_part_struct_offset_16_4), 8);
-            SNK_KEEP(snk_h_part_struct_at_16_4, snk_h_part_struct_buffer_16_4); SNK_CHECK_GC(16);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_16_4, snk_h_part_struct_at_16_4, 8,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_16_4, snk_h_part_struct_buffer_16_4); SNK_GC();
-    snakehead::structs::write_float(snk_h_part_struct_buffer_16_4, snk_h_part_struct_at_16_4, 8,
-            true, snk_h_part_struct_value1_16_4);
-            SNK_KEEP(snk_h_part_struct_at_16_4, snk_h_part_struct_buffer_16_4);
-            SNK_DROP(snk_h_part_struct_buffer_16_4); SNK_CHECK_GC(16);
-    bool snk_h_part_struct_struct_16_4 = true;
+    py::array<double> part_struct_buffer_8 = d;  SNK_KEEP(part_struct_buffer_8);
+    std::int64_t part_struct_offset_6 = 8;
+    double part_struct_value1 = -0.25;
+    Int part_struct_at_8 = ::snk::struct_::_into_start(
+            py::structs::byte_length(part_struct_buffer_8), py::small(part_struct_offset_6), 8);
+            SNK_KEEP(part_struct_at_8, part_struct_buffer_8); SNK_CHECK_GC(16);
+    py::structs::write_bytes(part_struct_buffer_8, part_struct_at_8, 8, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_8, part_struct_buffer_8); SNK_GC();
+    py::structs::write_float(part_struct_buffer_8, part_struct_at_8, 8, true, part_struct_value1);
+            SNK_KEEP(part_struct_at_8, part_struct_buffer_8); SNK_DROP(part_struct_buffer_8);
+            SNK_CHECK_GC(16);
+    bool part_struct_struct_8 = true;
     // L17: struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_17_4 = h;
-            SNK_KEEP(snk_h_part_struct_buffer_17_4);
-    std::int64_t snk_h_part_struct_offset_17_4 = 1;
-    std::int64_t snk_h_part_struct_value2_17_4 = -1;
-    snakehead::Int snk_h_part_struct_at_17_4 =
-            ::snk::struct_::_into_start(snakehead::structs::byte_length(
-            snk_h_part_struct_buffer_17_4), snakehead::small(snk_h_part_struct_offset_17_4), 3);
-            SNK_KEEP(snk_h_part_struct_at_17_4, snk_h_part_struct_buffer_17_4); SNK_CHECK_GC(17);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_17_4, snk_h_part_struct_at_17_4, 3,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_17_4, snk_h_part_struct_buffer_17_4); SNK_GC();
+    py::array<Int> part_struct_buffer_9 = h;  SNK_KEEP(part_struct_buffer_9);
+    std::int64_t part_struct_offset_7 = 1;
+    std::int64_t part_struct_value2 = -1;
+    Int part_struct_at_9 = ::snk::struct_::_into_start(
+            py::structs::byte_length(part_struct_buffer_9), py::small(part_struct_offset_7), 3);
+            SNK_KEEP(part_struct_at_9, part_struct_buffer_9); SNK_CHECK_GC(17);
+    py::structs::write_bytes(part_struct_buffer_9, part_struct_at_9, 3, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_9, part_struct_buffer_9); SNK_GC();
     // L17: struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-    snakehead::Int _int_1 = ::snk::struct_::_int(43981, "H", 2, false);  SNK_CHECK(17);
-    snakehead::structs::write_int(snk_h_part_struct_buffer_17_4, snk_h_part_struct_at_17_4, 2, true,
-            _int_1);  SNK_KEEP(snk_h_part_struct_at_17_4, snk_h_part_struct_buffer_17_4); SNK_GC();
+    Int _int_1 = ::snk::struct_::_int(43981, "H", 2, false);  SNK_CHECK(17);
+    py::structs::write_int(part_struct_buffer_9, part_struct_at_9, 2, true, _int_1);
+            SNK_KEEP(part_struct_at_9, part_struct_buffer_9); SNK_GC();
     // L17: struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-    snakehead::Int _int_2 = ::snk::struct_::_int(snakehead::small(snk_h_part_struct_value2_17_4),
-            "b", 1, true);  SNK_CHECK(17);
-    snakehead::structs::write_int(snk_h_part_struct_buffer_17_4, snk_h_part_struct_at_17_4 + 2, 1,
-            true, _int_2);
-            SNK_KEEP(snk_h_part_struct_buffer_17_4); SNK_DROP(snk_h_part_struct_buffer_17_4);
-            SNK_GC();
-    bool snk_h_part_struct_struct_17_4 = true;
+    Int _int_2 = ::snk::struct_::_int(py::small(part_struct_value2), "b", 1, true);  SNK_CHECK(17);
+    py::structs::write_int(part_struct_buffer_9, part_struct_at_9 + 2, 1, true, _int_2);
+            SNK_KEEP(part_struct_buffer_9); SNK_DROP(part_struct_buffer_9); SNK_GC();
+    bool part_struct_struct_9 = true;
     // L18: struct.pack_into("5s", a, 2, b"xy")
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_18_4 = a;
-            SNK_KEEP(snk_h_part_struct_buffer_18_4);
-    std::int64_t snk_h_part_struct_offset_18_4 = 2;
-    snakehead::Int snk_h_part_struct_at_18_4 =
-            ::snk::struct_::_into_start(snakehead::structs::byte_length(
-            snk_h_part_struct_buffer_18_4), snakehead::small(snk_h_part_struct_offset_18_4), 5);
-            SNK_KEEP(snk_h_part_struct_at_18_4, snk_h_part_struct_buffer_18_4); SNK_CHECK_GC(18);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_18_4, snk_h_part_struct_at_18_4, 5,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_18_4, snk_h_part_struct_buffer_18_4); SNK_GC();
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_18_4, snk_h_part_struct_at_18_4, 5,
-            snakehead::bytes_literal<"xy">());
-            SNK_KEEP(snk_h_part_struct_at_18_4, snk_h_part_struct_buffer_18_4);
-            SNK_DROP(snk_h_part_struct_buffer_18_4); SNK_GC();
-    bool snk_h_part_struct_struct_18_4 = true;
+    py::array<Int> part_struct_buffer_10 = a;  SNK_KEEP(part_struct_buffer_10);
+    std::int64_t part_struct_offset_8 = 2;
+    Int part_struct_at_10 = ::snk::struct_::_into_start(
+            py::structs::byte_length(part_struct_buffer_10), py::small(part_struct_offset_8), 5);
+            SNK_KEEP(part_struct_at_10, part_struct_buffer_10); SNK_CHECK_GC(18);
+    py::structs::write_bytes(part_struct_buffer_10, part_struct_at_10, 5, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_10, part_struct_buffer_10); SNK_GC();
+    py::structs::write_bytes(part_struct_buffer_10, part_struct_at_10, 5,
+            py::bytes_literal<"xy">());
+            SNK_KEEP(part_struct_at_10, part_struct_buffer_10); SNK_DROP(part_struct_buffer_10);
+            SNK_GC();
+    bool part_struct_struct_10 = true;
     // L19: struct.pack_into("4p", a, -5, b"pqrst")
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_19_4 = a;
-            SNK_KEEP(snk_h_part_struct_buffer_19_4);
-    std::int64_t snk_h_part_struct_offset_19_4 = -5;
-    snakehead::Int snk_h_part_struct_at_19_4 =
-            ::snk::struct_::_into_start(snakehead::structs::byte_length(
-            snk_h_part_struct_buffer_19_4), snakehead::small(snk_h_part_struct_offset_19_4), 4);
-            SNK_KEEP(snk_h_part_struct_at_19_4, snk_h_part_struct_buffer_19_4); SNK_CHECK_GC(19);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_19_4, snk_h_part_struct_at_19_4, 4,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_19_4, snk_h_part_struct_buffer_19_4); SNK_GC();
-    snakehead::structs::write_pascal(snk_h_part_struct_buffer_19_4, snk_h_part_struct_at_19_4, 4,
-            snakehead::bytes_literal<"pqrst">());
-            SNK_KEEP(snk_h_part_struct_at_19_4, snk_h_part_struct_buffer_19_4);
-            SNK_DROP(snk_h_part_struct_buffer_19_4); SNK_GC();
-    bool snk_h_part_struct_struct_19_4 = true;
+    py::array<Int> part_struct_buffer_11 = a;  SNK_KEEP(part_struct_buffer_11);
+    std::int64_t part_struct_offset_9 = -5;
+    Int part_struct_at_11 = ::snk::struct_::_into_start(
+            py::structs::byte_length(part_struct_buffer_11), py::small(part_struct_offset_9), 4);
+            SNK_KEEP(part_struct_at_11, part_struct_buffer_11); SNK_CHECK_GC(19);
+    py::structs::write_bytes(part_struct_buffer_11, part_struct_at_11, 4, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_11, part_struct_buffer_11); SNK_GC();
+    py::structs::write_pascal(part_struct_buffer_11, part_struct_at_11, 4,
+            py::bytes_literal<"pqrst">());
+            SNK_KEEP(part_struct_at_11, part_struct_buffer_11); SNK_DROP(part_struct_buffer_11);
+            SNK_GC();
+    bool part_struct_struct_11 = true;
     // L20: struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_20_4 = a;
-            SNK_KEEP(snk_h_part_struct_buffer_20_4);
-    std::int64_t snk_h_part_struct_offset_20_4 = 8;
-    snakehead::Int snk_h_part_struct_at_20_4 =
-            ::snk::struct_::_into_start(snakehead::structs::byte_length(
-            snk_h_part_struct_buffer_20_4), snakehead::small(snk_h_part_struct_offset_20_4), 7);
-            SNK_KEEP(snk_h_part_struct_at_20_4, snk_h_part_struct_buffer_20_4); SNK_CHECK_GC(20);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_20_4, snk_h_part_struct_at_20_4, 7,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_20_4, snk_h_part_struct_buffer_20_4); SNK_GC();
-    snakehead::structs::write_int(snk_h_part_struct_buffer_20_4, snk_h_part_struct_at_20_4, 1, true,
-            snakehead::Int(true));
-            SNK_KEEP(snk_h_part_struct_at_20_4, snk_h_part_struct_buffer_20_4); SNK_GC();
-    snakehead::structs::write_float(snk_h_part_struct_buffer_20_4, snk_h_part_struct_at_20_4 + 1, 2,
-            true, 0.5);  SNK_KEEP(snk_h_part_struct_buffer_20_4); SNK_CHECK_GC(20);
-    snakehead::structs::write_float(snk_h_part_struct_buffer_20_4, snk_h_part_struct_at_20_4 + 3, 4,
-            true, 1e10);
-            SNK_KEEP(snk_h_part_struct_buffer_20_4); SNK_DROP(snk_h_part_struct_buffer_20_4);
-            SNK_CHECK_GC(20);
-    bool snk_h_part_struct_struct_20_4 = true;
-    snakehead::print(a, h, d);  SNK_KEEP(a, d, h); SNK_DROP(d); SNK_CHECK_GC(21);
-    snakehead::array<snakehead::Int> empty = snakehead::array_new<snakehead::Int, 'i'>();
-            SNK_KEEP(empty); SNK_GC();
+    py::array<Int> part_struct_buffer_12 = a;  SNK_KEEP(part_struct_buffer_12);
+    std::int64_t part_struct_offset_10 = 8;
+    Int part_struct_at_12 = ::snk::struct_::_into_start(
+            py::structs::byte_length(part_struct_buffer_12), py::small(part_struct_offset_10), 7);
+            SNK_KEEP(part_struct_at_12, part_struct_buffer_12); SNK_CHECK_GC(20);
+    py::structs::write_bytes(part_struct_buffer_12, part_struct_at_12, 7, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_12, part_struct_buffer_12); SNK_GC();
+    py::structs::write_int(part_struct_buffer_12, part_struct_at_12, 1, true, Int(true));
+            SNK_KEEP(part_struct_at_12, part_struct_buffer_12); SNK_GC();
+    py::structs::write_float(part_struct_buffer_12, part_struct_at_12 + 1, 2, true, 0.5);
+            SNK_KEEP(part_struct_buffer_12); SNK_CHECK_GC(20);
+    py::structs::write_float(part_struct_buffer_12, part_struct_at_12 + 3, 4, true, 1e10);
+            SNK_KEEP(part_struct_buffer_12); SNK_DROP(part_struct_buffer_12); SNK_CHECK_GC(20);
+    bool part_struct_struct_12 = true;
+    py::print(a, h, d);  SNK_KEEP(a, d, h); SNK_DROP(d); SNK_CHECK_GC(21);
+    py::array<Int> empty = py::array_new<Int, 'i'>();  SNK_KEEP(empty); SNK_GC();
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Int>{0, 1, 2, 3, 4, 5};
-                SNK_KEEP(snk_held_7);
-        for (snakehead::Int f : snk_held_7) {  SNK_KEEP(f); SNK_GC_POLL(23);
+        auto&& held = list<Int>{0, 1, 2, 3, 4, 5};  SNK_KEEP(held);
+        for (Int f : held) {  SNK_KEEP(f); SNK_GC_POLL(23);
             SNK_TRY {
                 if (f == 0) {
                     // L26: print(struct.unpack("<i", empty))
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_26_22 =
-                            snakehead::structs::snapshot(empty);
-                            SNK_KEEP(snk_h_part_struct_buffer_26_22, empty);
-                    snakehead::Int snk_h_part_struct_at_26_22 =
-                            ::snk::struct_::_exact(snakehead::structs::byte_length(
-                            snk_h_part_struct_buffer_26_22), 4);
-                            SNK_KEEP(snk_h_part_struct_at_26_22, snk_h_part_struct_buffer_26_22);
-                            SNK_CHECK(26);
-                    std::tuple<snakehead::Int> snk_h_part_struct_struct_26_22 =
-                            std::tuple<snakehead::Int>{
-                            snakehead::structs::read_int(snk_h_part_struct_buffer_26_22,
-                            snk_h_part_struct_at_26_22, 4, true)};
-                            SNK_KEEP(snk_h_part_struct_buffer_26_22, snk_h_part_struct_at_26_22);
-                            SNK_DROP(snk_h_part_struct_buffer_26_22);
-                    snakehead::print(snk_h_part_struct_struct_26_22);  SNK_CHECK(26);
+                    py::array<Int> part_struct_buffer_13 = py::structs::snapshot(empty);
+                            SNK_KEEP(part_struct_buffer_13, empty);
+                    Int part_struct_at_13 = ::snk::struct_::_exact(
+                            py::structs::byte_length(part_struct_buffer_13), 4);
+                            SNK_KEEP(part_struct_at_13, part_struct_buffer_13); SNK_CHECK(26);
+                    std::tuple<Int> part_struct_struct_13 =
+                            std::tuple<Int>{py::structs::read_int(part_struct_buffer_13,
+                            part_struct_at_13, 4, true)};
+                            SNK_KEEP(part_struct_buffer_13, part_struct_at_13);
+                            SNK_DROP(part_struct_buffer_13);
+                    py::print(part_struct_struct_13);  SNK_CHECK(26);
                 } else if (f == 1) {
                     // L28: struct.pack_into("<i", empty, 0, 1)
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_28_16 = empty;
-                            SNK_KEEP(snk_h_part_struct_buffer_28_16);
-                    std::int64_t snk_h_part_struct_offset_28_16 = 0;
-                    snakehead::Int snk_h_part_struct_at_28_16 =
-                            ::snk::struct_::_into_start(
-                            snakehead::structs::byte_length(snk_h_part_struct_buffer_28_16),
-                            snakehead::small(snk_h_part_struct_offset_28_16), 4);
-                            SNK_KEEP(snk_h_part_struct_at_28_16, snk_h_part_struct_buffer_28_16);
-                            SNK_CHECK(28);
-                    snakehead::structs::write_bytes(snk_h_part_struct_buffer_28_16,
-                            snk_h_part_struct_at_28_16, 4, snakehead::bytes_literal<"">());
-                            SNK_KEEP(snk_h_part_struct_at_28_16, snk_h_part_struct_buffer_28_16);
+                    py::array<Int> part_struct_buffer_14 = empty;  SNK_KEEP(part_struct_buffer_14);
+                    std::int64_t part_struct_offset_11 = 0;
+                    Int part_struct_at_14 = ::snk::struct_::_into_start(
+                            py::structs::byte_length(part_struct_buffer_14),
+                            py::small(part_struct_offset_11), 4);
+                            SNK_KEEP(part_struct_at_14, part_struct_buffer_14); SNK_CHECK(28);
+                    py::structs::write_bytes(part_struct_buffer_14, part_struct_at_14, 4,
+                            py::bytes_literal<"">());
+                            SNK_KEEP(part_struct_at_14, part_struct_buffer_14);
                     // L28: struct.pack_into("<i", empty, 0, 1)
-                    snakehead::Int _int_3 = ::snk::struct_::_int(1, "i", 4, true);  SNK_CHECK(28);
-                    snakehead::structs::write_int(snk_h_part_struct_buffer_28_16,
-                            snk_h_part_struct_at_28_16, 4, true, _int_3);
-                            SNK_KEEP(snk_h_part_struct_at_28_16, snk_h_part_struct_buffer_28_16);
-                            SNK_DROP(snk_h_part_struct_buffer_28_16);
-                    bool snk_h_part_struct_struct_28_16 = true;
+                    Int _int_3 = ::snk::struct_::_int(1, "i", 4, true);  SNK_CHECK(28);
+                    py::structs::write_int(part_struct_buffer_14, part_struct_at_14, 4, true,
+                            _int_3);
+                            SNK_KEEP(part_struct_at_14, part_struct_buffer_14);
+                            SNK_DROP(part_struct_buffer_14);
+                    bool part_struct_struct_14 = true;
                 } else if (f == 2) {
                     // L30: print(struct.unpack_from("<q", h, 1))
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_30_22 =
-                            snakehead::structs::snapshot(h);
-                            SNK_KEEP(snk_h_part_struct_buffer_30_22, h);
-                    std::int64_t snk_h_part_struct_offset_30_22 = 1;
-                    snakehead::Int snk_h_part_struct_at_30_22 =
-                            ::snk::struct_::_start(snakehead::structs::byte_length(
-                            snk_h_part_struct_buffer_30_22),
-                            snakehead::small(snk_h_part_struct_offset_30_22), 8);
-                            SNK_KEEP(snk_h_part_struct_at_30_22, snk_h_part_struct_buffer_30_22);
-                            SNK_CHECK(30);
-                    std::tuple<snakehead::Int> snk_h_part_struct_struct_30_22 =
-                            std::tuple<snakehead::Int>{
-                            snakehead::structs::read_int(snk_h_part_struct_buffer_30_22,
-                            snk_h_part_struct_at_30_22, 8, true)};
-                            SNK_KEEP(snk_h_part_struct_buffer_30_22, snk_h_part_struct_at_30_22);
-                            SNK_DROP(snk_h_part_struct_buffer_30_22);
-                    snakehead::print(snk_h_part_struct_struct_30_22);  SNK_CHECK(30);
+                    py::array<Int> part_struct_buffer_15 = py::structs::snapshot(h);
+                            SNK_KEEP(part_struct_buffer_15, h);
+                    std::int64_t part_struct_offset_12 = 1;
+                    Int part_struct_at_15 = ::snk::struct_::_start(
+                            py::structs::byte_length(part_struct_buffer_15),
+                            py::small(part_struct_offset_12), 8);
+                            SNK_KEEP(part_struct_at_15, part_struct_buffer_15); SNK_CHECK(30);
+                    std::tuple<Int> part_struct_struct_15 =
+                            std::tuple<Int>{py::structs::read_int(part_struct_buffer_15,
+                            part_struct_at_15, 8, true)};
+                            SNK_KEEP(part_struct_buffer_15, part_struct_at_15);
+                            SNK_DROP(part_struct_buffer_15);
+                    py::print(part_struct_struct_15);  SNK_CHECK(30);
                 } else if (f == 3) {
                     // L32: struct.pack_into("<q", h, -7, 1)
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_32_16 = h;
-                            SNK_KEEP(snk_h_part_struct_buffer_32_16);
-                    std::int64_t snk_h_part_struct_offset_32_16 = -7;
-                    snakehead::Int snk_h_part_struct_at_32_16 =
-                            ::snk::struct_::_into_start(
-                            snakehead::structs::byte_length(snk_h_part_struct_buffer_32_16),
-                            snakehead::small(snk_h_part_struct_offset_32_16), 8);
-                            SNK_KEEP(snk_h_part_struct_at_32_16, snk_h_part_struct_buffer_32_16);
-                            SNK_CHECK(32);
-                    snakehead::structs::write_bytes(snk_h_part_struct_buffer_32_16,
-                            snk_h_part_struct_at_32_16, 8, snakehead::bytes_literal<"">());
-                            SNK_KEEP(snk_h_part_struct_at_32_16, snk_h_part_struct_buffer_32_16);
+                    py::array<Int> part_struct_buffer_16 = h;  SNK_KEEP(part_struct_buffer_16);
+                    std::int64_t part_struct_offset_13 = -7;
+                    Int part_struct_at_16 = ::snk::struct_::_into_start(
+                            py::structs::byte_length(part_struct_buffer_16),
+                            py::small(part_struct_offset_13), 8);
+                            SNK_KEEP(part_struct_at_16, part_struct_buffer_16); SNK_CHECK(32);
+                    py::structs::write_bytes(part_struct_buffer_16, part_struct_at_16, 8,
+                            py::bytes_literal<"">());
+                            SNK_KEEP(part_struct_at_16, part_struct_buffer_16);
                     // L32: struct.pack_into("<q", h, -7, 1)
-                    snakehead::Int _int_4 = ::snk::struct_::_int(1, "q", 8, true);  SNK_CHECK(32);
-                    snakehead::structs::write_int(snk_h_part_struct_buffer_32_16,
-                            snk_h_part_struct_at_32_16, 8, true, _int_4);
-                            SNK_KEEP(snk_h_part_struct_at_32_16, snk_h_part_struct_buffer_32_16);
-                            SNK_DROP(snk_h_part_struct_buffer_32_16);
-                    bool snk_h_part_struct_struct_32_16 = true;
+                    Int _int_4 = ::snk::struct_::_int(1, "q", 8, true);  SNK_CHECK(32);
+                    py::structs::write_int(part_struct_buffer_16, part_struct_at_16, 8, true,
+                            _int_4);
+                            SNK_KEEP(part_struct_at_16, part_struct_buffer_16);
+                            SNK_DROP(part_struct_buffer_16);
+                    bool part_struct_struct_16 = true;
                 } else if (f == 4) {
                     // L34: struct.pack_into("<H", a, 0, 70000)
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_34_16 = a;
-                            SNK_KEEP(snk_h_part_struct_buffer_34_16);
-                    std::int64_t snk_h_part_struct_offset_34_16 = 0;
-                    snakehead::Int snk_h_part_struct_at_34_16 =
-                            ::snk::struct_::_into_start(
-                            snakehead::structs::byte_length(snk_h_part_struct_buffer_34_16),
-                            snakehead::small(snk_h_part_struct_offset_34_16), 2);
-                            SNK_KEEP(snk_h_part_struct_at_34_16, snk_h_part_struct_buffer_34_16);
-                            SNK_CHECK(34);
-                    snakehead::structs::write_bytes(snk_h_part_struct_buffer_34_16,
-                            snk_h_part_struct_at_34_16, 2, snakehead::bytes_literal<"">());
-                            SNK_KEEP(snk_h_part_struct_at_34_16, snk_h_part_struct_buffer_34_16);
+                    py::array<Int> part_struct_buffer_17 = a;  SNK_KEEP(part_struct_buffer_17);
+                    std::int64_t part_struct_offset_14 = 0;
+                    Int part_struct_at_17 = ::snk::struct_::_into_start(
+                            py::structs::byte_length(part_struct_buffer_17),
+                            py::small(part_struct_offset_14), 2);
+                            SNK_KEEP(part_struct_at_17, part_struct_buffer_17); SNK_CHECK(34);
+                    py::structs::write_bytes(part_struct_buffer_17, part_struct_at_17, 2,
+                            py::bytes_literal<"">());
+                            SNK_KEEP(part_struct_at_17, part_struct_buffer_17);
                     // L34: struct.pack_into("<H", a, 0, 70000)
-                    snakehead::Int _int_5 = ::snk::struct_::_int(70000, "H", 2, false);
-                            SNK_CHECK(34);
-                    snakehead::structs::write_int(snk_h_part_struct_buffer_34_16,
-                            snk_h_part_struct_at_34_16, 2, true, _int_5);
-                            SNK_KEEP(snk_h_part_struct_at_34_16, snk_h_part_struct_buffer_34_16);
-                            SNK_DROP(snk_h_part_struct_buffer_34_16);
-                    bool snk_h_part_struct_struct_34_16 = true;
+                    Int _int_5 = ::snk::struct_::_int(70000, "H", 2, false);  SNK_CHECK(34);
+                    py::structs::write_int(part_struct_buffer_17, part_struct_at_17, 2, true,
+                            _int_5);
+                            SNK_KEEP(part_struct_at_17, part_struct_buffer_17);
+                            SNK_DROP(part_struct_buffer_17);
+                    bool part_struct_struct_17 = true;
                 } else {
                     // L36: print(struct.unpack("<3h", h))
-                    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_36_22 =
-                            snakehead::structs::snapshot(h);
-                            SNK_KEEP(snk_h_part_struct_buffer_36_22, h);
-                    snakehead::Int snk_h_part_struct_at_36_22 =
-                            ::snk::struct_::_exact(snakehead::structs::byte_length(
-                            snk_h_part_struct_buffer_36_22), 6);
-                            SNK_KEEP(snk_h_part_struct_at_36_22, snk_h_part_struct_buffer_36_22);
-                            SNK_CHECK(36);
+                    py::array<Int> part_struct_buffer_18 = py::structs::snapshot(h);
+                            SNK_KEEP(part_struct_buffer_18, h);
+                    Int part_struct_at_18 = ::snk::struct_::_exact(
+                            py::structs::byte_length(part_struct_buffer_18), 6);
+                            SNK_KEEP(part_struct_at_18, part_struct_buffer_18); SNK_CHECK(36);
                     // L36: struct.unpack("<3h", h))
-                    snakehead::Int tmp_14 = snakehead::structs::read_int(
-                            snk_h_part_struct_buffer_36_22, snk_h_part_struct_at_36_22, 2, true);
-                            SNK_KEEP(tmp_14, snk_h_part_struct_buffer_36_22);
-                            SNK_KEEP(snk_h_part_struct_at_36_22);
-                    snakehead::Int tmp_15 = snakehead::structs::read_int(
-                            snk_h_part_struct_buffer_36_22, snk_h_part_struct_at_36_22 + 2, 2,
-                            true);  SNK_KEEP(tmp_15, snk_h_part_struct_buffer_36_22);
-                    snakehead::Int tmp_16 = snakehead::structs::read_int(
-                            snk_h_part_struct_buffer_36_22, snk_h_part_struct_at_36_22 + 4, 2,
-                            true);
-                            SNK_KEEP(snk_h_part_struct_buffer_36_22);
-                            SNK_DROP(snk_h_part_struct_buffer_36_22);
-                    std::tuple<snakehead::Int, snakehead::Int,
-                            snakehead::Int> snk_h_part_struct_struct_36_22 =
-                            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{tmp_14,
-                            tmp_15, tmp_16};
-                    snakehead::print(snk_h_part_struct_struct_36_22);  SNK_CHECK(36);
+                    Int tmp_14 = py::structs::read_int(part_struct_buffer_18, part_struct_at_18, 2,
+                            true);  SNK_KEEP(tmp_14, part_struct_buffer_18, part_struct_at_18);
+                    Int tmp_15 = py::structs::read_int(part_struct_buffer_18, part_struct_at_18 + 2,
+                            2, true);  SNK_KEEP(tmp_15, part_struct_buffer_18);
+                    Int tmp_16 = py::structs::read_int(part_struct_buffer_18, part_struct_at_18 + 4,
+                            2, true);
+                            SNK_KEEP(part_struct_buffer_18); SNK_DROP(part_struct_buffer_18);
+                    std::tuple<Int, Int, Int> part_struct_struct_18 =
+                            std::tuple<Int, Int, Int>{tmp_14, tmp_15, tmp_16};
+                    py::print(part_struct_struct_18);  SNK_CHECK(36);
                 }
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L38: print(e)
-                snakehead::str tmp_17 = snakehead::exception_str(e);  SNK_CHECK(38);
-                snakehead::print(tmp_17);  SNK_CHECK(38);
+                str tmp_17 = py::exception_str(e);  SNK_CHECK(38);
+                py::print(tmp_17);  SNK_CHECK(38);
             } SNK_END_TRY
         }
     }
             SNK_DROP(a, empty, h);
     // L39: pixels = array("I", [0]) * 4
-    snakehead::array<snakehead::Int> tmp_18 =
-            snakehead::array_of_list<snakehead::Int, 'I'>(snakehead::list<snakehead::Int>{0});
+    py::array<Int> tmp_18 = py::array_of_list<Int, 'I'>(list<Int>{0});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(39);
-    snakehead::array<snakehead::Int> value_1 = tmp_18 * 4;
-            SNK_KEEP(value_1); SNK_DROP(tmp_18); SNK_CHECK_GC(39);
-    snakehead::array<snakehead::Int> pixels = value_1;  SNK_KEEP(pixels); SNK_DROP(value_1);
+    py::array<Int> value_1 = tmp_18 * 4;  SNK_KEEP(value_1); SNK_DROP(tmp_18); SNK_CHECK_GC(39);
+    py::array<Int> pixels = value_1;  SNK_KEEP(pixels); SNK_DROP(value_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(40);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-            snakehead::array<snakehead::Int> snk_h_part_struct_buffer_41_8 = pixels;
-                    SNK_KEEP(snk_h_part_struct_buffer_41_8);
-            std::int64_t snk_h_part_struct_offset_41_8 = i * 4;
-            std::int64_t snk_h_part_struct_value1_41_8 = i;
-            std::int64_t snk_h_part_struct_value2_41_8 = 2 * i;
-            std::int64_t snk_h_part_struct_value3_41_8 = 3 * i;
-            snakehead::Int snk_h_part_struct_at_41_8 =
-                    ::snk::struct_::_into_start(
-                    snakehead::structs::byte_length(snk_h_part_struct_buffer_41_8),
-                    snakehead::small(snk_h_part_struct_offset_41_8), 4);
-                    SNK_KEEP(snk_h_part_struct_at_41_8, snk_h_part_struct_buffer_41_8);
+            py::array<Int> part_struct_buffer_19 = pixels;  SNK_KEEP(part_struct_buffer_19);
+            std::int64_t part_struct_offset_15 = i * 4;
+            std::int64_t part_struct_value1_2 = i;
+            std::int64_t part_struct_value2_2 = 2 * i;
+            std::int64_t part_struct_value3 = 3 * i;
+            Int part_struct_at_19 = ::snk::struct_::_into_start(
+                    py::structs::byte_length(part_struct_buffer_19),
+                    py::small(part_struct_offset_15), 4);
+                    SNK_KEEP(part_struct_at_19, part_struct_buffer_19); SNK_CHECK(41);
+            py::structs::write_bytes(part_struct_buffer_19, part_struct_at_19, 4,
+                    py::bytes_literal<"">());  SNK_KEEP(part_struct_at_19, part_struct_buffer_19);
+            // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
+            Int _int_6 = ::snk::struct_::_int(py::small(part_struct_value1_2), "B", 1, false);
                     SNK_CHECK(41);
-            snakehead::structs::write_bytes(snk_h_part_struct_buffer_41_8,
-                    snk_h_part_struct_at_41_8, 4, snakehead::bytes_literal<"">());
-                    SNK_KEEP(snk_h_part_struct_at_41_8, snk_h_part_struct_buffer_41_8);
+            py::structs::write_int(part_struct_buffer_19, part_struct_at_19, 1, true, _int_6);
+                    SNK_KEEP(part_struct_at_19, part_struct_buffer_19);
             // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-            snakehead::Int _int_6 = ::snk::struct_::_int(
-                    snakehead::small(snk_h_part_struct_value1_41_8), "B", 1, false);  SNK_CHECK(41);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_41_8, snk_h_part_struct_at_41_8,
-                    1, true, _int_6);
-                    SNK_KEEP(snk_h_part_struct_at_41_8, snk_h_part_struct_buffer_41_8);
+            Int _int_7 = ::snk::struct_::_int(py::small(part_struct_value2_2), "B", 1, false);
+                    SNK_CHECK(41);
+            py::structs::write_int(part_struct_buffer_19, part_struct_at_19 + 1, 1, true, _int_7);
+                    SNK_KEEP(part_struct_buffer_19);
             // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-            snakehead::Int _int_7 = ::snk::struct_::_int(
-                    snakehead::small(snk_h_part_struct_value2_41_8), "B", 1, false);  SNK_CHECK(41);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_41_8,
-                    snk_h_part_struct_at_41_8 + 1, 1, true, _int_7);
-                    SNK_KEEP(snk_h_part_struct_buffer_41_8);
+            Int _int_8 = ::snk::struct_::_int(py::small(part_struct_value3), "B", 1, false);
+                    SNK_CHECK(41);
+            py::structs::write_int(part_struct_buffer_19, part_struct_at_19 + 2, 1, true, _int_8);
+                    SNK_KEEP(part_struct_buffer_19);
             // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-            snakehead::Int _int_8 = ::snk::struct_::_int(
-                    snakehead::small(snk_h_part_struct_value3_41_8), "B", 1, false);  SNK_CHECK(41);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_41_8,
-                    snk_h_part_struct_at_41_8 + 2, 1, true, _int_8);
-                    SNK_KEEP(snk_h_part_struct_buffer_41_8);
-            // L41: struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-            snakehead::Int _int_9 = ::snk::struct_::_int(255, "B", 1, false);  SNK_CHECK(41);
-            snakehead::structs::write_int(snk_h_part_struct_buffer_41_8,
-                    snk_h_part_struct_at_41_8 + 3, 1, true, _int_9);
-                    SNK_KEEP(snk_h_part_struct_buffer_41_8);
-                    SNK_DROP(snk_h_part_struct_buffer_41_8);
-            bool snk_h_part_struct_struct_41_8 = true;
+            Int _int_9 = ::snk::struct_::_int(255, "B", 1, false);  SNK_CHECK(41);
+            py::structs::write_int(part_struct_buffer_19, part_struct_at_19 + 3, 1, true, _int_9);
+                    SNK_KEEP(part_struct_buffer_19); SNK_DROP(part_struct_buffer_19);
+            bool part_struct_struct_19 = true;
         }
     }
     // L42: print(pixels, struct.unpack("<16B", pixels))
-    snakehead::array<snakehead::Int> snk_h_part_struct_buffer_42_18 =
-            snakehead::structs::snapshot(pixels);
-            SNK_KEEP(snk_h_part_struct_buffer_42_18, pixels); SNK_GC();
-    snakehead::Int snk_h_part_struct_at_42_18 =
-            ::snk::struct_::_exact(snakehead::structs::byte_length(snk_h_part_struct_buffer_42_18),
-            16);
-            SNK_KEEP(snk_h_part_struct_at_42_18, snk_h_part_struct_buffer_42_18); SNK_CHECK_GC(42);
+    py::array<Int> part_struct_buffer_20 = py::structs::snapshot(pixels);
+            SNK_KEEP(part_struct_buffer_20, pixels); SNK_GC();
+    Int part_struct_at_20 = ::snk::struct_::_exact(py::structs::byte_length(part_struct_buffer_20),
+            16);  SNK_KEEP(part_struct_at_20, part_struct_buffer_20); SNK_CHECK_GC(42);
     // L42: struct.unpack("<16B", pixels))
-    snakehead::Int tmp_19 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18, 1, true);
-            SNK_KEEP(tmp_19, snk_h_part_struct_buffer_42_18, snk_h_part_struct_at_42_18); SNK_GC();
-    snakehead::Int tmp_20 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 1, 1, true);
-            SNK_KEEP(tmp_20, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_21 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 2, 1, true);
-            SNK_KEEP(tmp_21, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_22 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 3, 1, true);
-            SNK_KEEP(tmp_22, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_23 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 4, 1, true);
-            SNK_KEEP(tmp_23, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_24 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 5, 1, true);
-            SNK_KEEP(tmp_24, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_25 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 6, 1, true);
-            SNK_KEEP(tmp_25, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_26 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 7, 1, true);
-            SNK_KEEP(tmp_26, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_27 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 8, 1, true);
-            SNK_KEEP(tmp_27, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_28 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 9, 1, true);
-            SNK_KEEP(tmp_28, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_29 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 10, 1, true);
-            SNK_KEEP(tmp_29, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_30 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 11, 1, true);
-            SNK_KEEP(tmp_30, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_31 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 12, 1, true);
-            SNK_KEEP(tmp_31, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_32 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 13, 1, true);
-            SNK_KEEP(tmp_32, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_33 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 14, 1, true);
-            SNK_KEEP(tmp_33, snk_h_part_struct_buffer_42_18); SNK_GC();
-    snakehead::Int tmp_34 = snakehead::structs::read_uint(snk_h_part_struct_buffer_42_18,
-            snk_h_part_struct_at_42_18 + 15, 1, true);
-            SNK_KEEP(tmp_34, snk_h_part_struct_buffer_42_18);
-            SNK_DROP(snk_h_part_struct_buffer_42_18); SNK_GC();
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int> snk_h_part_struct_struct_42_18 =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-            snakehead::Int, snakehead::Int>{tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25,
-            tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34};
-    snakehead::print(pixels, snk_h_part_struct_struct_42_18);
-            SNK_KEEP(pixels); SNK_DROP(pixels); SNK_CHECK_GC(42);
-    snakehead::bytearray b = snakehead::bytearray::of_count(6);  SNK_KEEP(b); SNK_CHECK_GC(43);
+    Int tmp_19 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20, 1, true);
+            SNK_KEEP(tmp_19, part_struct_buffer_20, part_struct_at_20); SNK_GC();
+    Int tmp_20 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 1, 1, true);
+            SNK_KEEP(tmp_20, part_struct_buffer_20); SNK_GC();
+    Int tmp_21 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 2, 1, true);
+            SNK_KEEP(tmp_21, part_struct_buffer_20); SNK_GC();
+    Int tmp_22 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 3, 1, true);
+            SNK_KEEP(tmp_22, part_struct_buffer_20); SNK_GC();
+    Int tmp_23 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 4, 1, true);
+            SNK_KEEP(tmp_23, part_struct_buffer_20); SNK_GC();
+    Int tmp_24 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 5, 1, true);
+            SNK_KEEP(tmp_24, part_struct_buffer_20); SNK_GC();
+    Int tmp_25 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 6, 1, true);
+            SNK_KEEP(tmp_25, part_struct_buffer_20); SNK_GC();
+    Int tmp_26 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 7, 1, true);
+            SNK_KEEP(tmp_26, part_struct_buffer_20); SNK_GC();
+    Int tmp_27 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 8, 1, true);
+            SNK_KEEP(tmp_27, part_struct_buffer_20); SNK_GC();
+    Int tmp_28 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 9, 1, true);
+            SNK_KEEP(tmp_28, part_struct_buffer_20); SNK_GC();
+    Int tmp_29 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 10, 1, true);
+            SNK_KEEP(tmp_29, part_struct_buffer_20); SNK_GC();
+    Int tmp_30 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 11, 1, true);
+            SNK_KEEP(tmp_30, part_struct_buffer_20); SNK_GC();
+    Int tmp_31 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 12, 1, true);
+            SNK_KEEP(tmp_31, part_struct_buffer_20); SNK_GC();
+    Int tmp_32 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 13, 1, true);
+            SNK_KEEP(tmp_32, part_struct_buffer_20); SNK_GC();
+    Int tmp_33 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 14, 1, true);
+            SNK_KEEP(tmp_33, part_struct_buffer_20); SNK_GC();
+    Int tmp_34 = py::structs::read_uint(part_struct_buffer_20, part_struct_at_20 + 15, 1, true);
+            SNK_KEEP(tmp_34, part_struct_buffer_20); SNK_DROP(part_struct_buffer_20); SNK_GC();
+    std::tuple<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int,
+            Int> part_struct_struct_20 =
+            std::tuple<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int,
+            Int>{tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28,
+            tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34};
+    py::print(pixels, part_struct_struct_20);  SNK_KEEP(pixels); SNK_DROP(pixels); SNK_CHECK_GC(42);
+    bytearray b = bytearray::of_count(6);  SNK_KEEP(b); SNK_CHECK_GC(43);
     // L44: struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-    snakehead::bytearray snk_h_part_struct_buffer_44_4 = b;
-            SNK_KEEP(snk_h_part_struct_buffer_44_4);
-    std::int64_t snk_h_part_struct_offset_44_4 = 1;
-    snakehead::Int snk_h_part_struct_at_44_4 =
-            ::snk::struct_::_into_start(snakehead::len(snk_h_part_struct_buffer_44_4),
-            snakehead::small(snk_h_part_struct_offset_44_4), 5);
-            SNK_KEEP(snk_h_part_struct_at_44_4); SNK_CHECK(44);
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_44_4, snk_h_part_struct_at_44_4, 5,
-            snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_h_part_struct_at_44_4, snk_h_part_struct_buffer_44_4); SNK_GC();
-    snakehead::structs::write_bytes(snk_h_part_struct_buffer_44_4, snk_h_part_struct_at_44_4, 3,
-            snakehead::bytes_literal<"abcdef">());
-            SNK_KEEP(snk_h_part_struct_at_44_4, snk_h_part_struct_buffer_44_4); SNK_GC();
+    bytearray part_struct_buffer_21 = b;  SNK_KEEP(part_struct_buffer_21);
+    std::int64_t part_struct_offset_16 = 1;
+    Int part_struct_at_21 = ::snk::struct_::_into_start(py::len(part_struct_buffer_21),
+            py::small(part_struct_offset_16), 5);  SNK_KEEP(part_struct_at_21); SNK_CHECK(44);
+    py::structs::write_bytes(part_struct_buffer_21, part_struct_at_21, 5, py::bytes_literal<"">());
+            SNK_KEEP(part_struct_at_21, part_struct_buffer_21); SNK_GC();
+    py::structs::write_bytes(part_struct_buffer_21, part_struct_at_21, 3,
+            py::bytes_literal<"abcdef">());
+            SNK_KEEP(part_struct_at_21, part_struct_buffer_21); SNK_GC();
     // L44: struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-    snakehead::Int _int_10 = ::snk::struct_::_int(513, "H", 2, false);  SNK_CHECK(44);
-    snakehead::structs::write_int(snk_h_part_struct_buffer_44_4, snk_h_part_struct_at_44_4 + 3, 2,
-            false, _int_10);
-            SNK_KEEP(snk_h_part_struct_buffer_44_4); SNK_DROP(snk_h_part_struct_buffer_44_4);
-            SNK_GC();
-    bool snk_h_part_struct_struct_44_4 = true;
-    snakehead::print(b);  SNK_KEEP(b); SNK_DROP(b); SNK_GC();
+    Int _int_10 = ::snk::struct_::_int(513, "H", 2, false);  SNK_CHECK(44);
+    py::structs::write_int(part_struct_buffer_21, part_struct_at_21 + 3, 2, false, _int_10);
+            SNK_KEEP(part_struct_buffer_21); SNK_DROP(part_struct_buffer_21); SNK_GC();
+    bool part_struct_struct_21 = true;
+    py::print(b);  SNK_KEEP(b); SNK_DROP(b); SNK_GC();
 }
 
 // std_struct_array.py's top, which the initialisation runs.
@@ -641,32 +480,32 @@ void snk_h_top()
     // L6: HEADER = struct.Struct("<4sHI")
 
     ::snk::struct_::Struct* struct_1 =
-            snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "<4sHI"});
+            py::init_rooted(py::make<::snk::struct_::Struct>(),
+            std::variant<bytes, str>{std::in_place_index<1>, "<4sHI"});
             SNK_KEEP(struct_1); SNK_CHECK_GC(6);
-    ::snk::std_struct_array::HEADER = snakehead::stored_global<::snk::struct_::Struct*>(struct_1);
+    std_struct_array::HEADER = py::stored_global<::snk::struct_::Struct*>(struct_1);
             SNK_DROP(struct_1); SNK_CHECK(6);
 
-    ::snk::std_struct_array::main();  SNK_CHECK(48);
+    std_struct_array::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (std_struct_array.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -675,7 +514,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_struct_array::snk_h_init();  SNK_CHECK(3);
+    std_struct_array::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::std_struct_array

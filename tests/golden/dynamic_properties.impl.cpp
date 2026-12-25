@@ -14,16 +14,20 @@ import snakehead;
 
 namespace snk::dynamic_properties {
 
+using py::AttributeError, py::str;
+
+constexpr const char* snk_file_ = "dynamic_properties.py";
+
 // L3: def __init__(self, x):
-SNK_SMALL void P::init_(snakehead::Int x)
+SNK_SMALL void P::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L7: def double(self):
-SNK_SMALL snakehead::Int P::double_()
+SNK_SMALL Int P::double_()
 {
-    return x * 2;
+    return this->x * 2;
 }
 
 // L11: def bad(self):
@@ -32,12 +36,11 @@ void P::bad()
     SNK_DEF("bad", 11, void);
 
     // L12: raise AttributeError("nope")
-    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-            snakehead::box(snakehead::str("nope"))), 12);
+    SNK_RAISE(py::exception_with<AttributeError>(py::box(str("nope"))), 12);
 }
 
 // L40: def __init__(self, x):
-SNK_SMALL void Q::init_(snakehead::Int x)
+SNK_SMALL void Q::init_(Int x)
 {
     SNK_DEF("__init__", 40, void);
 
@@ -45,22 +48,21 @@ SNK_SMALL void Q::init_(snakehead::Int x)
 }
 
 // L44: def triple(self):
-SNK_SMALL snakehead::Int Q::triple()
+SNK_SMALL Int Q::triple()
 {
-    return x * 3;
+    return this->x * 3;
 }
 
 // L15: def f(o):
-SNK_SMALL snakehead::Any f(snakehead::Any o)
+SNK_SMALL Any f(Any o)
 {
-    SNK_DEF("f", 15, snakehead::Any);
+    SNK_DEF("f", 15, Any);
 
-    static constinit const snakehead::dyn::Site site_double_1{"double"};
-            SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2);
+    static constinit const py::dyn::Site site_double_1{"double"};
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L16: return o.double + 1
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_double_1, o);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    snakehead::Any tmp_2 = snakehead::dyn::add(tmp_1, snakehead::box(snakehead::Int(1)));
+    Any tmp_1 = py::dyn::getattr(site_double_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
     return tmp_2;
 }
@@ -69,106 +71,91 @@ SNK_SMALL snakehead::Any f(snakehead::Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::Any) f_1, (snakehead::Any) tmp_1,
-            (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::Any) tmp_4,
-            (snakehead::str) tmp_5, (snakehead::str) tmp_6, (snakehead::str) tmp_8, (Q*) q_1,
-            (snakehead::Any) tmp_9, (snakehead::Any) tmp_10, (snakehead::Any) f_2,
-            (snakehead::Any) tmp_11, (snakehead::Any) tmp_12, (snakehead::str) tmp_13);
+    SNK_ROOTS((py::stack<P>) p_obj, (Any) f_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+            (str) tmp_5, (str) tmp_6, (str) tmp_8, (Q*) q_1, (Any) tmp_9, (Any) tmp_10, (Any) f_2,
+            (Any) tmp_11, (Any) tmp_12, (str) tmp_13);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    static constinit const snakehead::dyn::Site site_double_1{"double"};
-    static constinit const snakehead::dyn::Site site_bad_1{"bad"};
-    static constinit const snakehead::dyn::Site site_double_2{"double"};
-    static constinit const snakehead::dyn::Site site_triple_1{"triple"};
-    static constinit const snakehead::dyn::Site site_double_3{"double"};
-    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
-    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    static constinit const py::dyn::Site site_double_1{"double"};
+    static constinit const py::dyn::Site site_bad_1{"bad"};
+    static constinit const py::dyn::Site site_double_2{"double"};
+    static constinit const py::dyn::Site site_triple_1{"triple"};
+    static constinit const py::dyn::Site site_double_3{"double"};
+    dynamic_properties::p = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_properties::q = py::stored_global<Any>(Any());  SNK_GC();
 
     // L19: print(f(P(4)))
-    snakehead::Any f_1 = ::snk::dynamic_properties::f(
-            snakehead::box(snakehead::init(snakehead::make<P>(), 4)));
+    Any f_1 = dynamic_properties::f(py::box(py::init(py::make<P>(), 4)));
             SNK_KEEP(f_1); SNK_CHECK_GC(19);
-    snakehead::print(f_1);  SNK_KEEP(f_1); SNK_CHECK_GC(19);
-    snakehead::print(snakehead::init(p_obj.make(), 2)->double_());  SNK_CHECK_GC(20);
-    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::init(snakehead::make<P>(), 3)));  SNK_GC();
+    py::print(f_1);  SNK_KEEP(f_1); SNK_CHECK_GC(19);
+    py::print(py::init(p_obj.make(), 2)->double_());  SNK_CHECK_GC(20);
+    dynamic_properties::p = py::stored_global<Any>(py::box(py::init(py::make<P>(), 3)));  SNK_GC();
     // L22: print(getattr(p, "double"))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {::snk::dynamic_properties::p, snakehead::box(snakehead::str("double"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     // L23: print(hasattr(p, "double"), hasattr(p, "bad"))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-            {::snk::dynamic_properties::p, snakehead::box(snakehead::str("double"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-            {::snk::dynamic_properties::p, snakehead::box(snakehead::str("bad"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    snakehead::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(23);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::p, py::box(str("bad"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(23);
     // L24: print(getattr(p, "bad", "dflt"))
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {::snk::dynamic_properties::p, snakehead::box(snakehead::str("bad")),
-            snakehead::box(snakehead::str("dflt"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
-    snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {dynamic_properties::p, py::box(str("bad")), py::box(str("dflt"))});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
     SNK_TRY {
-        snakehead::dyn::setattr(site_double_1, ::snk::dynamic_properties::p,
-                snakehead::box(snakehead::Int(5)));  SNK_CHECK_GC(26);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        py::dyn::setattr(site_double_1, dynamic_properties::p, py::box(Int(5)));  SNK_CHECK_GC(26);
+    } SNK_EXCEPT(AttributeError, e) {
         // L28: print(e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-        snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(28);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
+        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                {::snk::dynamic_properties::p, snakehead::box(snakehead::str("double")),
-                snakehead::box(snakehead::Int(5))});  SNK_CHECK_GC(30);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        py::dyn::run(py::dyn::Op(49), "setattr",
+                {dynamic_properties::p, py::box(str("double")), py::box(Int(5))});
+                SNK_CHECK_GC(30);
+    } SNK_EXCEPT(AttributeError, e) {
         // L32: print(e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-        snakehead::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(32);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
+        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         // L34: print(p.bad)
-        snakehead::Any tmp_7 = snakehead::dyn::getattr(site_bad_1, ::snk::dynamic_properties::p);
-                SNK_CHECK(34);
-        snakehead::print(tmp_7);  SNK_CHECK_GC(34);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        Any tmp_7 = py::dyn::getattr(site_bad_1, dynamic_properties::p);  SNK_CHECK(34);
+        py::print(tmp_7);  SNK_CHECK_GC(34);
+    } SNK_EXCEPT(AttributeError, e) {
         // L36: print("caught", e)
-        snakehead::str tmp_8 = snakehead::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(36);
-        snakehead::print("caught", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(36);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(36);
+        py::print("caught", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(36);
     } SNK_END_TRY
 
     // L48: q = Q(5)
-    Q* q_1 = snakehead::init(snakehead::make<Q>(), 5);  SNK_KEEP(q_1); SNK_CHECK(48);
-    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::box(q_1));
-            SNK_KEEP(q_1); SNK_GC();
+    Q* q_1 = py::init(py::make<Q>(), 5);  SNK_KEEP(q_1); SNK_CHECK(48);
+    dynamic_properties::q = py::stored_global<Any>(py::box(q_1));  SNK_KEEP(q_1); SNK_GC();
     // L49: print(q.double, q.triple, f(q))
-    snakehead::Any tmp_9 = snakehead::dyn::getattr(site_double_2, ::snk::dynamic_properties::q);
+    Any tmp_9 = py::dyn::getattr(site_double_2, dynamic_properties::q);
             SNK_KEEP(tmp_9); SNK_CHECK(49);
-    snakehead::Any tmp_10 = snakehead::dyn::getattr(site_triple_1, ::snk::dynamic_properties::q);
+    Any tmp_10 = py::dyn::getattr(site_triple_1, dynamic_properties::q);
             SNK_KEEP(tmp_10); SNK_CHECK(49);
-    snakehead::Any f_2 = ::snk::dynamic_properties::f(::snk::dynamic_properties::q);
-            SNK_KEEP(f_2); SNK_CHECK(49);
-    snakehead::print(tmp_9, tmp_10, f_2);  SNK_KEEP(f_2, tmp_10, tmp_9); SNK_CHECK_GC(49);
+    Any f_2 = dynamic_properties::f(dynamic_properties::q);  SNK_KEEP(f_2); SNK_CHECK(49);
+    py::print(tmp_9, tmp_10, f_2);  SNK_KEEP(f_2, tmp_10, tmp_9); SNK_CHECK_GC(49);
     // L50: print(hasattr(q, "double"), getattr(q, "triple"))
-    snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-            {::snk::dynamic_properties::q, snakehead::box(snakehead::str("double"))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
-    snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {::snk::dynamic_properties::q, snakehead::box(snakehead::str("triple"))});
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::q, py::box(str("double"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {dynamic_properties::q, py::box(str("triple"))});
             SNK_KEEP(tmp_12); SNK_DROP(f_1, f_2, q_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4);
             SNK_DROP(tmp_9); SNK_CHECK_GC(50);
-    snakehead::print(tmp_11, tmp_12);
+    py::print(tmp_11, tmp_12);
             SNK_KEEP(tmp_11, tmp_12); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(50);
     SNK_TRY {
-        snakehead::dyn::setattr(site_double_3, ::snk::dynamic_properties::q,
-                snakehead::box(snakehead::Int(1)));  SNK_CHECK_GC(52);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        py::dyn::setattr(site_double_3, dynamic_properties::q, py::box(Int(1)));  SNK_CHECK_GC(52);
+    } SNK_EXCEPT(AttributeError, e) {
         // L54: print(e)
-        snakehead::str tmp_13 = snakehead::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(54);
-        snakehead::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(54);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(54);
+        py::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(54);
     } SNK_END_TRY
 }
 
@@ -176,19 +163,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -197,28 +184,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_properties::snk_h_init();  SNK_CHECK(0);
+    dynamic_properties::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->x);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, P::gc_type.finalize,
-        false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 1, snakehead::ancestors<P>};
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
+        &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<P>};
 
 }  // namespace snk::dynamic_properties

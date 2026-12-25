@@ -17,19 +17,16 @@ export module std_datetime;
 import snakehead;
 import datetime;
 
-export namespace snk::std_datetime {
-
-inline constexpr const char* snk_file_ = "std_datetime.py";
-
-}  // namespace snk::std_datetime
-
 namespace snk::std_datetime {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,49 +52,49 @@ export namespace snk::std_datetime {
 
 // L7: class Fixed(tzinfo):
 struct Fixed : ::snk::datetime::snk_h_type_tzinfo {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::datetime::timedelta> _offset{};
-    snakehead::str _label{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::datetime::timedelta> _offset{};
+    str _label{};
 
     // L8: def __init__(self, minutes: int, name: str) -> None:
-    SNK_SMALL void init_(snakehead::Int minutes, snakehead::str name);
+    SNK_SMALL void init_(Int minutes, str name);
 
     // L12: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* utcoffset(::snk::datetime::datetime* dt) override;
 
     // L15: def tzname(self, dt: datetime | None, /) -> str | None:
-    SNK_SMALL snakehead::Optional<snakehead::str> tzname(::snk::datetime::datetime* dt) override;
+    SNK_SMALL Optional<str> tzname(::snk::datetime::datetime* dt) override;
 
     // L18: def dst(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* dst(::snk::datetime::datetime* dt) override;
 
     // L21: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_() override;
+    SNK_SMALL str repr_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Holiday(date):
 struct Holiday : ::snk::datetime::snk_h_type_date {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: lambda d:
 struct lambda_closure_0 {
     double operator()(::snk::datetime::timedelta* d);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L43: lambda d:
 struct lambda_closure_1 {
     double operator()(::snk::datetime::timedelta* d);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: def deltas() -> None:
@@ -105,9 +102,9 @@ void deltas();
 
 // L68: lambda x:
 struct lambda_closure_2 {
-    snakehead::Int operator()(::snk::datetime::snk_h_type_date* x);
+    Int operator()(::snk::datetime::snk_h_type_date* x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: def dates() -> None:

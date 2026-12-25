@@ -22,6 +22,10 @@ import snakehead;
 
 namespace snk::class_attribute_narrowed {
 
+using py::AttributeError, py::Iterator, py::TypeError, py::none;
+
+constexpr const char* snk_file_ = "class_attribute_narrowed.py";
+
 // L51: class Sub(Node):
 SNK_SMALL bool Sub::snk_h_get0_ready()
 {
@@ -29,40 +33,38 @@ SNK_SMALL bool Sub::snk_h_get0_ready()
 }
 
 // L83: def __str__(self) -> str:
-snakehead::str Temp::str_()
+str Temp::str_()
 {
-    SNK_DEF("__str__", 83, snakehead::str);
+    SNK_DEF("__str__", 83, str);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     // L84: return f"{self.value}{self.unit}"
-    double snk_h_attribute_value_0;
-    if (snakehead::field_is_set(this, &Temp::fields_set_, 1)) {
+    double attribute_value_0;
+    if (py::field_is_set(this, &Temp::fields_set_, 1)) {
         // L84: self.value}{self.unit}"
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Temp::fields_set_, 1, "value"), 84);
-        snk_h_attribute_value_0 = snakehead::get_field(this, &Temp::value, &Temp::fields_set_, 1,
-                "value");
+        SNK_REQUIRE(py::field_set_ok(this, &Temp::fields_set_, 1, "value"), 84);
+        attribute_value_0 = py::get_field(this, &Temp::value, &Temp::fields_set_, 1, "value");
     } else {
-        snk_h_attribute_value_0 = snk_h_class_TempZd_value;
+        attribute_value_0 = snk_h_class_TempZd_value;
     }
-    snakehead::str snk_h_attribute_value_1;
-    if (snakehead::field_is_set(this, &Temp::fields_set_, 0)) {
+    str attribute_value_1;
+    if (py::field_is_set(this, &Temp::fields_set_, 0)) {
         // L84: self.unit}"
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Temp::fields_set_, 0, "unit"), 84);
-        snk_h_attribute_value_1 = snakehead::get_field(this, &Temp::unit, &Temp::fields_set_, 0,
-                "unit");
+        SNK_REQUIRE(py::field_set_ok(this, &Temp::fields_set_, 0, "unit"), 84);
+        attribute_value_1 = py::get_field(this, &Temp::unit, &Temp::fields_set_, 0, "unit");
     } else {
-        snk_h_attribute_value_1 = "C";
+        attribute_value_1 = "C";
     }
-            SNK_ROOTS(snk_h_attribute_value_1);
-    return snakehead::format(snk_h_attribute_value_0, snk_h_attribute_value_1);
+            SNK_ROOTS(attribute_value_1);
+    return py::format(attribute_value_0, attribute_value_1);
 }
 
 // L11: def __init__(self, v: int) -> None:
-void Node::init_(snakehead::Int v)
+void Node::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
     if (v > 5) {
-        snakehead::set_field(this, &Node::ready, &Node::fields_set_, 3) = true;
+        py::set_field(this, &Node::ready, &Node::fields_set_, 3) = true;
     }
 }
 
@@ -71,123 +73,120 @@ void Node::link(Node* n)
 {
     SNK_DEF("link", 16, void);
 
-    snakehead::set_field(this, &Node::next, &Node::fields_set_, 0) = n;
-            SNK_ROOTS((Node*) snk_h_attribute_value_1);
+    py::set_field(this, &Node::next, &Node::fields_set_, 0) = n;
+            SNK_ROOTS((Node*) attribute_value_1);
     // L18: print(self.next.v)
-    Node* snk_h_attribute_value_1;
-    if (snakehead::field_is_set(this, &Node::fields_set_, 0)) {
+    Node* attribute_value_1;
+    if (py::field_is_set(this, &Node::fields_set_, 0)) {
         // L18: self.next.v)
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 0, "next"), 18);
-        snk_h_attribute_value_1 = snakehead::get_field(this, &Node::next, &Node::fields_set_, 0,
-                "next");  SNK_KEEP(snk_h_attribute_value_1);
+        SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 18);
+        attribute_value_1 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
+                SNK_KEEP(attribute_value_1);
     } else {
-        snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                SNK_KEEP(snk_h_attribute_value_1);
+        attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                SNK_KEEP(attribute_value_1);
     }
-    SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_1, "v"), 18);
-    snakehead::print(snakehead::not_none(snk_h_attribute_value_1)->v);
-            SNK_DROP(snk_h_attribute_value_1); SNK_CHECK_GC(18);
+    SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "v"), 18);
+    py::print(py::not_none(attribute_value_1)->v);  SNK_DROP(attribute_value_1); SNK_CHECK_GC(18);
 }
 
 // L20: def drop(self) -> None:
 void Node::drop()
 {
-    snakehead::set_field(this, &Node::next, &Node::fields_set_, 0) = nullptr;
-    snakehead::set_field(this, &Node::tag, &Node::fields_set_, 1) =
-            snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "dropped"});
+    py::set_field(this, &Node::next, &Node::fields_set_, 0) = nullptr;
+    py::set_field(this, &Node::tag, &Node::fields_set_, 1) =
+            py::stored<std::variant<Int, str>>(this,
+            std::variant<Int, str>{std::in_place_index<1>, "dropped"});
 }
 
 // L24: def total(self) -> int:
-snakehead::Int Node::total()
+Int Node::total()
 {
-    SNK_DEF_RECURSIVE("total", 24, snakehead::Int);
-    SNK_ROOTS(this, (Node*) snk_h_attribute_value_0, (snakehead::Int) tmp_1,
-            (Node*) snk_h_attribute_value_1, (snakehead::Int) total_1);
+    SNK_DEF_RECURSIVE("total", 24, Int);
+    SNK_ROOTS(this, (Node*) attribute_value_0, (Int) tmp_1, (Node*) attribute_value_1,
+            (Int) total_1);
 
     // L25: if self.next is not None:
     //          return self.v + self.next.total()
-    Node* snk_h_attribute_value_0;
-    if (snakehead::field_is_set(this, &Node::fields_set_, 0)) {
+    Node* attribute_value_0;
+    if (py::field_is_set(this, &Node::fields_set_, 0)) {
         // L25: self.next is not None:
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 0, "next"), 25);
-        snk_h_attribute_value_0 = snakehead::get_field(this, &Node::next, &Node::fields_set_, 0,
-                "next");  SNK_KEEP(snk_h_attribute_value_0);
+        SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 25);
+        attribute_value_0 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
+                SNK_KEEP(attribute_value_0);
     } else {
-        snk_h_attribute_value_0 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                SNK_KEEP(snk_h_attribute_value_0);
+        attribute_value_0 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                SNK_KEEP(attribute_value_0);
     }
-    if (snk_h_attribute_value_0 != snakehead::none) {
+    if (attribute_value_0 != none) {
         // L26: return self.v + self.next.total()
-        snakehead::Int tmp_1 = v;  SNK_KEEP(tmp_1);
-        Node* snk_h_attribute_value_1;
-        if (snakehead::field_is_set(this, &Node::fields_set_, 0)) {
+        Int tmp_1 = this->v;  SNK_KEEP(tmp_1);
+        Node* attribute_value_1;
+        if (py::field_is_set(this, &Node::fields_set_, 0)) {
             // L26: self.next.total()
-            SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 0, "next"), 26);
-            snk_h_attribute_value_1 = snakehead::get_field(this, &Node::next, &Node::fields_set_, 0,
-                    "next");  SNK_KEEP(snk_h_attribute_value_1);
+            SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 26);
+            attribute_value_1 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
+                    SNK_KEEP(attribute_value_1);
         } else {
-            snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                    SNK_KEEP(snk_h_attribute_value_1);
+            attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                    SNK_KEEP(attribute_value_1);
         }
-        SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_1, "total"), 26);
-        snakehead::Int total_1 = snakehead::not_none(snk_h_attribute_value_1)->total();
-                SNK_KEEP(total_1); SNK_DROP(snk_h_attribute_value_1); SNK_CHECK_GC(26);
+        SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "total"), 26);
+        Int total_1 = py::not_none(attribute_value_1)->total();
+                SNK_KEEP(total_1); SNK_DROP(attribute_value_1); SNK_CHECK_GC(26);
         return tmp_1 + total_1;
     }
-    return v;
+    return this->v;
 }
 
 // L29: def bad(self) -> str:
-snakehead::str Node::bad()
+str Node::bad()
 {
-    SNK_DEF("bad", 29, snakehead::str);
+    SNK_DEF("bad", 29, str);
 
-    snakehead::str result = {};
+    str result = {};
     bool returning = false;
-            SNK_ROOTS(this, result, (Node*) snk_h_attribute_value_0,
-                    (Node*) snk_h_attribute_value_1, (snakehead::str) tmp_1,
-                    (snakehead::str) tmp_2);
+            SNK_ROOTS(this, result, (Node*) attribute_value_0, (Node*) attribute_value_1,
+                    (str) tmp_1, (str) tmp_2);
     // L30: if self.next is not None:
     //          self.drop()
     //          try:
     //              return str(self.next.v)
     //          except AttributeError as e:
     //              return str(e)
-    Node* snk_h_attribute_value_0;
-    if (snakehead::field_is_set(this, &Node::fields_set_, 0)) {
+    Node* attribute_value_0;
+    if (py::field_is_set(this, &Node::fields_set_, 0)) {
         // L30: self.next is not None:
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 0, "next"), 30);
-        snk_h_attribute_value_0 = snakehead::get_field(this, &Node::next, &Node::fields_set_, 0,
-                "next");  SNK_KEEP(snk_h_attribute_value_0);
+        SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 30);
+        attribute_value_0 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
+                SNK_KEEP(attribute_value_0);
     } else {
-        snk_h_attribute_value_0 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                SNK_KEEP(snk_h_attribute_value_0);
+        attribute_value_0 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                SNK_KEEP(attribute_value_0);
     }
-    if (snk_h_attribute_value_0 != snakehead::none) {
+    if (attribute_value_0 != none) {
         drop();
         SNK_TRY {
             // L33: return str(self.next.v)
-            Node* snk_h_attribute_value_1;
-            if (snakehead::field_is_set(this, &Node::fields_set_, 0)) {
+            Node* attribute_value_1;
+            if (py::field_is_set(this, &Node::fields_set_, 0)) {
                 // L33: self.next.v)
-                SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 0, "next"), 33);
-                snk_h_attribute_value_1 = snakehead::get_field(this, &Node::next,
-                        &Node::fields_set_, 0, "next");  SNK_KEEP(snk_h_attribute_value_1);
+                SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 33);
+                attribute_value_1 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
+                        SNK_KEEP(attribute_value_1);
             } else {
-                snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                        SNK_KEEP(snk_h_attribute_value_1);
+                attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                        SNK_KEEP(attribute_value_1);
             }
-            SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_1, "v"), 33);
-            snakehead::str tmp_1 = snakehead::to_str(
-                    snakehead::not_none(snk_h_attribute_value_1)->v);
-                    SNK_KEEP(tmp_1); SNK_DROP(snk_h_attribute_value_1); SNK_CHECK_GC(33);
+            SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "v"), 33);
+            str tmp_1 = py::to_str(py::not_none(attribute_value_1)->v);
+                    SNK_KEEP(tmp_1); SNK_DROP(attribute_value_1); SNK_CHECK_GC(33);
             result = tmp_1;  SNK_KEEP(result);
             returning = true;
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+        } SNK_EXCEPT(AttributeError, e) {
             returning = false;
             // L35: return str(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
+            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
         } SNK_END_TRY
@@ -198,11 +197,11 @@ snakehead::str Node::bad()
 }
 
 // L38: def tagged(self) -> int:
-snakehead::Int Node::tagged()
+Int Node::tagged()
 {
-    SNK_DEF("tagged", 38, snakehead::Int);
+    SNK_DEF("tagged", 38, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
     // L39: if isinstance(self.tag, int):
     //          self.drop()
@@ -210,39 +209,34 @@ snakehead::Int Node::tagged()
     //              return self.tag + 1
     //          except TypeError:
     //              return -1
-    std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_0;
-    if (snakehead::field_is_set(this, &Node::fields_set_, 1)) {
+    std::variant<Int, str> attribute_value_0;
+    if (py::field_is_set(this, &Node::fields_set_, 1)) {
         // L39: self.tag, int):
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 1, "tag"), 39);
-        snk_h_attribute_value_0 = snakehead::get_field(this, &Node::tag, &Node::fields_set_, 1,
-                "tag");
+        SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 1, "tag"), 39);
+        attribute_value_0 = py::get_field(this, &Node::tag, &Node::fields_set_, 1, "tag");
     } else {
-        snk_h_attribute_value_0 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag;
+        attribute_value_0 = class_attribute_narrowed::snk_h_class_NodeZd_tag;
     }
-            SNK_ROOTS(this, result, snk_h_attribute_value_0,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_attribute_value_1);
-    if (snk_h_attribute_value_0.index() == 0) {
+            SNK_ROOTS(this, result, attribute_value_0, (std::variant<Int, str>) attribute_value_1);
+    if (attribute_value_0.index() == 0) {
         drop();
         SNK_TRY {
             // L42: return self.tag + 1
-            std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_1;
-                    SNK_KEEP(snk_h_attribute_value_1);
-            if (snakehead::field_is_set(this, &Node::fields_set_, 1)) {
+            std::variant<Int, str> attribute_value_1;  SNK_KEEP(attribute_value_1);
+            if (py::field_is_set(this, &Node::fields_set_, 1)) {
                 // L42: self.tag + 1
-                SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 1, "tag"), 42);
-                snk_h_attribute_value_1 = snakehead::get_field(this, &Node::tag, &Node::fields_set_,
-                        1, "tag");  SNK_KEEP(snk_h_attribute_value_1);
+                SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 1, "tag"), 42);
+                attribute_value_1 = py::get_field(this, &Node::tag, &Node::fields_set_, 1, "tag");
+                        SNK_KEEP(attribute_value_1);
             } else {
-                snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag;
-                        SNK_KEEP(snk_h_attribute_value_1);
+                attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_tag;
+                        SNK_KEEP(attribute_value_1);
             }
-            SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_1, nullptr, "int",
-                    "int|str"), 42);
-            result = *std::get_if<0>(&snk_h_attribute_value_1) + 1;
-                    SNK_KEEP(result, snk_h_attribute_value_1); SNK_DROP(snk_h_attribute_value_1);
-                    SNK_GC();
+            SNK_REQUIRE(py::holds_member<0>(attribute_value_1, nullptr, "int", "int|str"), 42);
+            result = *std::get_if<0>(&attribute_value_1) + 1;
+                    SNK_KEEP(result, attribute_value_1); SNK_DROP(attribute_value_1); SNK_GC();
             returning = true;
-        } SNK_EXCEPT(snakehead::TypeError) {
+        } SNK_EXCEPT(TypeError) {
             returning = false;
             result = -1;  SNK_KEEP(result);
             returning = true;
@@ -254,24 +248,21 @@ snakehead::Int Node::tagged()
 }
 
 // L47: def add(self, x: int) -> None:
-void Node::add(snakehead::Int x)
+void Node::add(Int x)
 {
     SNK_DEF("add", 47, void);
 
     // L48: self.items = self.items + [x]
-    snakehead::list<snakehead::Int> snk_h_attribute_value_1 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-    if (snakehead::field_is_set(this, &Node::fields_set_, 2)) {
+    list<Int> attribute_value_1 = py::unset<list<Int>>();
+    if (py::field_is_set(this, &Node::fields_set_, 2)) {
         // L48: self.items + [x]
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Node::fields_set_, 2, "items"), 48);
-        snk_h_attribute_value_1 = snakehead::get_field(this, &Node::items, &Node::fields_set_, 2,
-                "items");
+        SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 2, "items"), 48);
+        attribute_value_1 = py::get_field(this, &Node::items, &Node::fields_set_, 2, "items");
     } else {
-        snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
+        attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_items;
     }
-    snakehead::set_field(this, &Node::items, &Node::fields_set_, 2) =
-            snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snk_h_attribute_value_1 + snakehead::list<snakehead::Int>{x});  SNK_GC_WITH(this);
+    py::set_field(this, &Node::items, &Node::fields_set_, 2) =
+            py::stored<list<Int>>(this, attribute_value_1 + list<Int>{x});  SNK_GC_WITH(this);
 }
 
 // L5: class Node:
@@ -285,372 +276,331 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next =
-            snakehead::stored_global<Node*>(nullptr);
-    ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag =
-            snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_ROOTS((snakehead::Int) total_1, (snakehead::str) bad_1,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_attribute_value_10,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_attribute_value_11,
-                    (snakehead::Int) tagged_1,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_attribute_value_12,
-                    (snakehead::list<snakehead::Int>) snk_h_attribute_value_13,
-                    (snakehead::list<snakehead::Int>) snk_h_attribute_value_14,
-                    (snakehead::list<snakehead::Int>) snk_h_attribute_value_15,
-                    (snakehead::list<snakehead::Int>) snk_h_attribute_value_16,
-                    (snakehead::list<snakehead::Int>) snk_h_attribute_value_17,
-                    (Node*) snk_h_attribute_value_21, (Node*) snk_h_attribute_value_22,
-                    (snakehead::Int) snk_u, (snakehead::list<Node*>) snk_h_comp_73_8,
-                    (std::pair<Node*, Node*>) snk_h_item74_4,
-                    (snakehead::Iterator<std::pair<Node*, Node*>>*) generator_1, (Node*) item_1,
-                    (Temp*) snk_h_print_arg0_91_0, (Temp*) snk_h_print_arg1_91_0,
-                    (snakehead::str) snk_h_attribute_value_34,
-                    (snakehead::str) snk_h_attribute_value_35,
-                    (snakehead::str) snk_h_print_text0_91_0);
-    ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    class_attribute_narrowed::snk_h_class_NodeZd_next = py::stored_global<Node*>(nullptr);
+    class_attribute_narrowed::snk_h_class_NodeZd_tag =
+            py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 0});
+            SNK_ROOTS((Int) total_1, (str) bad_1, (std::variant<Int, str>) attribute_value_10,
+                    (std::variant<Int, str>) attribute_value_11, (Int) tagged_1,
+                    (std::variant<Int, str>) attribute_value_12, (list<Int>) attribute_value_13,
+                    (list<Int>) attribute_value_14, (list<Int>) attribute_value_15,
+                    (list<Int>) attribute_value_16, (list<Int>) attribute_value_17,
+                    (Node*) attribute_value_21, (Node*) attribute_value_22, (Int) snk_u,
+                    (list<Node*>) comp, (std::pair<Node*, Node*>) item74_4,
+                    (Iterator<std::pair<Node*, Node*>>*) generator_1, (Node*) item_1,
+                    (Temp*) print_arg0, (Temp*) print_arg1, (str) attribute_value_34,
+                    (str) attribute_value_35, (str) print_text0);
+    class_attribute_narrowed::snk_h_class_NodeZd_items = py::stored_global<list<Int>>(list<Int>());
+            SNK_GC();
 
     // L55: a, b = Node(1), Node(9)
     std::pair<Node*, Node*> values_1 =
-            std::pair<Node*, Node*>{snakehead::init(snakehead::make<Node>(), 1),
-            snakehead::init(snakehead::make<Node>(), 9)};
-    ::snk::class_attribute_narrowed::a = snakehead::stored_global<Node*>(values_1.first);
-    ::snk::class_attribute_narrowed::b = snakehead::stored_global<Node*>(values_1.second);
-    ::snk::class_attribute_narrowed::a->link(::snk::class_attribute_narrowed::b);  SNK_CHECK(56);
+            std::pair<Node*, Node*>{py::init(py::make<Node>(), 1), py::init(py::make<Node>(), 9)};
+    class_attribute_narrowed::a = py::stored_global<Node*>(values_1.first);
+    class_attribute_narrowed::b = py::stored_global<Node*>(values_1.second);
+    class_attribute_narrowed::a->link(class_attribute_narrowed::b);  SNK_CHECK(56);
     // L57: print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
-    snakehead::Int total_1 = ::snk::class_attribute_narrowed::a->total();
-            SNK_KEEP(total_1); SNK_CHECK(57);
-    snakehead::Int total_2 = ::snk::class_attribute_narrowed::b->total();  SNK_CHECK(57);
-    bool snk_h_attribute_value_6;
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 3)) {
+    Int total_1 = class_attribute_narrowed::a->total();  SNK_KEEP(total_1); SNK_CHECK(57);
+    Int total_2 = class_attribute_narrowed::b->total();  SNK_CHECK(57);
+    bool attribute_value_6;
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 3)) {
         // L57: a.ready, b.ready, Sub(1).ready, Node.ready)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                3, "ready"), 57);
-        snk_h_attribute_value_6 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::ready, &Node::fields_set_, 3, "ready");
-    } else {
-        snk_h_attribute_value_6 = ::snk::class_attribute_narrowed::a->snk_h_get0_ready();
-    }
-    bool snk_h_attribute_value_7;
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 3)) {
-        // L57: b.ready, Sub(1).ready, Node.ready)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::b, &Node::fields_set_,
-                3, "ready"), 57);
-        snk_h_attribute_value_7 = snakehead::get_field(::snk::class_attribute_narrowed::b,
-                &Node::ready, &Node::fields_set_, 3, "ready");
-    } else {
-        snk_h_attribute_value_7 = ::snk::class_attribute_narrowed::b->snk_h_get0_ready();
-    }
-    Sub* snk_h_attribute_of_8 = snakehead::init(snakehead::make<Sub>(), 1);
-    bool snk_h_attribute_value_8;
-    if (snakehead::field_is_set(snk_h_attribute_of_8, &Node::fields_set_, 3)) {
-        // L57: Sub(1).ready, Node.ready)
-        SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_8, &Node::fields_set_, 3, "ready"),
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 3, "ready"),
                 57);
-        snk_h_attribute_value_8 = snakehead::get_field(snk_h_attribute_of_8, &Node::ready,
+        attribute_value_6 = py::get_field(class_attribute_narrowed::a, &Node::ready,
                 &Node::fields_set_, 3, "ready");
     } else {
-        snk_h_attribute_value_8 = snk_h_attribute_of_8->snk_h_get0_ready();
+        attribute_value_6 = class_attribute_narrowed::a->snk_h_get0_ready();
     }
-    snakehead::print(total_1, total_2, snk_h_attribute_value_6, snk_h_attribute_value_7,
-            snk_h_attribute_value_8, snk_h_class_NodeZd_ready);
-            SNK_KEEP(total_1); SNK_CHECK_GC(57);
+    bool attribute_value_7;
+    if (py::field_is_set(class_attribute_narrowed::b, &Node::fields_set_, 3)) {
+        // L57: b.ready, Sub(1).ready, Node.ready)
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::b, &Node::fields_set_, 3, "ready"),
+                57);
+        attribute_value_7 = py::get_field(class_attribute_narrowed::b, &Node::ready,
+                &Node::fields_set_, 3, "ready");
+    } else {
+        attribute_value_7 = class_attribute_narrowed::b->snk_h_get0_ready();
+    }
+    Sub* attribute_of_8 = py::init(py::make<Sub>(), 1);
+    bool attribute_value_8;
+    if (py::field_is_set(attribute_of_8, &Node::fields_set_, 3)) {
+        // L57: Sub(1).ready, Node.ready)
+        SNK_REQUIRE(py::field_set_ok(attribute_of_8, &Node::fields_set_, 3, "ready"), 57);
+        attribute_value_8 = py::get_field(attribute_of_8, &Node::ready, &Node::fields_set_, 3,
+                "ready");
+    } else {
+        attribute_value_8 = attribute_of_8->snk_h_get0_ready();
+    }
+    py::print(total_1, total_2, attribute_value_6, attribute_value_7, attribute_value_8,
+            snk_h_class_NodeZd_ready);  SNK_KEEP(total_1); SNK_CHECK_GC(57);
     // L58: print(a.bad(), a.bad())
-    snakehead::str bad_1 = ::snk::class_attribute_narrowed::a->bad();
-            SNK_KEEP(bad_1); SNK_CHECK(58);
-    snakehead::str bad_2 = ::snk::class_attribute_narrowed::a->bad();  SNK_CHECK(58);
-    snakehead::print(bad_1, bad_2);  SNK_KEEP(bad_1); SNK_DROP(bad_1); SNK_CHECK_GC(58);
+    str bad_1 = class_attribute_narrowed::a->bad();  SNK_KEEP(bad_1); SNK_CHECK(58);
+    str bad_2 = class_attribute_narrowed::a->bad();  SNK_CHECK(58);
+    py::print(bad_1, bad_2);  SNK_KEEP(bad_1); SNK_DROP(bad_1); SNK_CHECK_GC(58);
     // L59: print(a.tag, b.tag, b.tagged(), b.tag)
-    std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_10;
-            SNK_KEEP(snk_h_attribute_value_10);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 1)) {
+    std::variant<Int, str> attribute_value_10;  SNK_KEEP(attribute_value_10);
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 1)) {
         // L59: a.tag, b.tag, b.tagged(), b.tag)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                1, "tag"), 59);
-        snk_h_attribute_value_10 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::tag, &Node::fields_set_, 1, "tag");  SNK_KEEP(snk_h_attribute_value_10);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 1, "tag"),
+                59);
+        attribute_value_10 = py::get_field(class_attribute_narrowed::a, &Node::tag,
+                &Node::fields_set_, 1, "tag");  SNK_KEEP(attribute_value_10);
     } else {
-        snk_h_attribute_value_10 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag;
-                SNK_KEEP(snk_h_attribute_value_10);
+        attribute_value_10 = class_attribute_narrowed::snk_h_class_NodeZd_tag;
+                SNK_KEEP(attribute_value_10);
     }
-    std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_11;
-            SNK_KEEP(snk_h_attribute_value_11);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 1)) {
+    std::variant<Int, str> attribute_value_11;  SNK_KEEP(attribute_value_11);
+    if (py::field_is_set(class_attribute_narrowed::b, &Node::fields_set_, 1)) {
         // L59: b.tag, b.tagged(), b.tag)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::b, &Node::fields_set_,
-                1, "tag"), 59);
-        snk_h_attribute_value_11 = snakehead::get_field(::snk::class_attribute_narrowed::b,
-                &Node::tag, &Node::fields_set_, 1, "tag");  SNK_KEEP(snk_h_attribute_value_11);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::b, &Node::fields_set_, 1, "tag"),
+                59);
+        attribute_value_11 = py::get_field(class_attribute_narrowed::b, &Node::tag,
+                &Node::fields_set_, 1, "tag");  SNK_KEEP(attribute_value_11);
     } else {
-        snk_h_attribute_value_11 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag;
-                SNK_KEEP(snk_h_attribute_value_11);
+        attribute_value_11 = class_attribute_narrowed::snk_h_class_NodeZd_tag;
+                SNK_KEEP(attribute_value_11);
     }
-    snakehead::Int tagged_1 = ::snk::class_attribute_narrowed::b->tagged();
-            SNK_KEEP(tagged_1); SNK_CHECK(59);
-    std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_12;
-            SNK_KEEP(snk_h_attribute_value_12);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 1)) {
+    Int tagged_1 = class_attribute_narrowed::b->tagged();  SNK_KEEP(tagged_1); SNK_CHECK(59);
+    std::variant<Int, str> attribute_value_12;  SNK_KEEP(attribute_value_12);
+    if (py::field_is_set(class_attribute_narrowed::b, &Node::fields_set_, 1)) {
         // L59: b.tag)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::b, &Node::fields_set_,
-                1, "tag"), 59);
-        snk_h_attribute_value_12 = snakehead::get_field(::snk::class_attribute_narrowed::b,
-                &Node::tag, &Node::fields_set_, 1, "tag");  SNK_KEEP(snk_h_attribute_value_12);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::b, &Node::fields_set_, 1, "tag"),
+                59);
+        attribute_value_12 = py::get_field(class_attribute_narrowed::b, &Node::tag,
+                &Node::fields_set_, 1, "tag");  SNK_KEEP(attribute_value_12);
     } else {
-        snk_h_attribute_value_12 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_tag;
-                SNK_KEEP(snk_h_attribute_value_12);
+        attribute_value_12 = class_attribute_narrowed::snk_h_class_NodeZd_tag;
+                SNK_KEEP(attribute_value_12);
     }
-    snakehead::print(::snk::class_attribute_narrowed::union_text_(snk_h_attribute_value_10),
-            ::snk::class_attribute_narrowed::union_text_(snk_h_attribute_value_11), tagged_1,
-            ::snk::class_attribute_narrowed::union_text_(snk_h_attribute_value_12));
+    py::print(class_attribute_narrowed::union_text_(attribute_value_10),
+            class_attribute_narrowed::union_text_(attribute_value_11), tagged_1,
+            class_attribute_narrowed::union_text_(attribute_value_12));
             SNK_KEEP(tagged_1);
-            SNK_DROP(snk_h_attribute_value_10, snk_h_attribute_value_11, snk_h_attribute_value_12);
-            SNK_CHECK_GC(59);
-    ::snk::class_attribute_narrowed::a->add(3);  SNK_CHECK(60);
-    ::snk::class_attribute_narrowed::a->add(4);  SNK_CHECK(61);
-    ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items.append(100);
+            SNK_DROP(attribute_value_10, attribute_value_11, attribute_value_12); SNK_CHECK_GC(59);
+    class_attribute_narrowed::a->add(3);  SNK_CHECK(60);
+    class_attribute_narrowed::a->add(4);  SNK_CHECK(61);
+    class_attribute_narrowed::snk_h_class_NodeZd_items.append(100);
     // L63: print(a.items, b.items, Node.items)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_13 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(snk_h_attribute_value_13);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
+    list<Int> attribute_value_13 = py::unset<list<Int>>();  SNK_KEEP(attribute_value_13);
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L63: a.items, b.items, Node.items)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                2, "items"), 63);
-        snk_h_attribute_value_13 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::items, &Node::fields_set_, 2, "items");  SNK_KEEP(snk_h_attribute_value_13);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 2, "items"),
+                63);
+        attribute_value_13 = py::get_field(class_attribute_narrowed::a, &Node::items,
+                &Node::fields_set_, 2, "items");  SNK_KEEP(attribute_value_13);
     } else {
-        snk_h_attribute_value_13 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
-                SNK_KEEP(snk_h_attribute_value_13);
+        attribute_value_13 = class_attribute_narrowed::snk_h_class_NodeZd_items;
+                SNK_KEEP(attribute_value_13);
     }
-    snakehead::list<snakehead::Int> snk_h_attribute_value_14 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(snk_h_attribute_value_14);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 2)) {
+    list<Int> attribute_value_14 = py::unset<list<Int>>();  SNK_KEEP(attribute_value_14);
+    if (py::field_is_set(class_attribute_narrowed::b, &Node::fields_set_, 2)) {
         // L63: b.items, Node.items)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::b, &Node::fields_set_,
-                2, "items"), 63);
-        snk_h_attribute_value_14 = snakehead::get_field(::snk::class_attribute_narrowed::b,
-                &Node::items, &Node::fields_set_, 2, "items");  SNK_KEEP(snk_h_attribute_value_14);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::b, &Node::fields_set_, 2, "items"),
+                63);
+        attribute_value_14 = py::get_field(class_attribute_narrowed::b, &Node::items,
+                &Node::fields_set_, 2, "items");  SNK_KEEP(attribute_value_14);
     } else {
-        snk_h_attribute_value_14 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
-                SNK_KEEP(snk_h_attribute_value_14);
+        attribute_value_14 = class_attribute_narrowed::snk_h_class_NodeZd_items;
+                SNK_KEEP(attribute_value_14);
     }
-    snakehead::print(snk_h_attribute_value_13, snk_h_attribute_value_14,
-            ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items);
-            SNK_KEEP(snk_h_attribute_value_13, snk_h_attribute_value_14);
-            SNK_DROP(snk_h_attribute_value_13, snk_h_attribute_value_14); SNK_CHECK_GC(63);
+    py::print(attribute_value_13, attribute_value_14,
+            class_attribute_narrowed::snk_h_class_NodeZd_items);
+            SNK_KEEP(attribute_value_13, attribute_value_14);
+            SNK_DROP(attribute_value_13, attribute_value_14); SNK_CHECK_GC(63);
     // L64: a.items.append(5)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_15 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(snk_h_attribute_value_15);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
+    list<Int> attribute_value_15 = py::unset<list<Int>>();  SNK_KEEP(attribute_value_15);
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L64: a.items.append(5)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                2, "items"), 64);
-        snk_h_attribute_value_15 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::items, &Node::fields_set_, 2, "items");  SNK_KEEP(snk_h_attribute_value_15);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 2, "items"),
+                64);
+        attribute_value_15 = py::get_field(class_attribute_narrowed::a, &Node::items,
+                &Node::fields_set_, 2, "items");  SNK_KEEP(attribute_value_15);
     } else {
-        snk_h_attribute_value_15 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
-                SNK_KEEP(snk_h_attribute_value_15);
+        attribute_value_15 = class_attribute_narrowed::snk_h_class_NodeZd_items;
+                SNK_KEEP(attribute_value_15);
     }
-    snk_h_attribute_value_15.append(5);  SNK_DROP(snk_h_attribute_value_15);
+    attribute_value_15.append(5);  SNK_DROP(attribute_value_15);
     // L65: print(a.items, Sub(2).items)
-    snakehead::list<snakehead::Int> snk_h_attribute_value_16 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(snk_h_attribute_value_16);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 2)) {
+    list<Int> attribute_value_16 = py::unset<list<Int>>();  SNK_KEEP(attribute_value_16);
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 2)) {
         // L65: a.items, Sub(2).items)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                2, "items"), 65);
-        snk_h_attribute_value_16 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::items, &Node::fields_set_, 2, "items");  SNK_KEEP(snk_h_attribute_value_16);
-    } else {
-        snk_h_attribute_value_16 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
-                SNK_KEEP(snk_h_attribute_value_16);
-    }
-    Sub* snk_h_attribute_of_17 = snakehead::init(snakehead::make<Sub>(), 2);
-    snakehead::list<snakehead::Int> snk_h_attribute_value_17 =
-            snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(snk_h_attribute_value_17);
-    if (snakehead::field_is_set(snk_h_attribute_of_17, &Node::fields_set_, 2)) {
-        // L65: Sub(2).items)
-        SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_17, &Node::fields_set_, 2, "items"),
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 2, "items"),
                 65);
-        snk_h_attribute_value_17 = snakehead::get_field(snk_h_attribute_of_17, &Node::items,
-                &Node::fields_set_, 2, "items");  SNK_KEEP(snk_h_attribute_value_17);
+        attribute_value_16 = py::get_field(class_attribute_narrowed::a, &Node::items,
+                &Node::fields_set_, 2, "items");  SNK_KEEP(attribute_value_16);
     } else {
-        snk_h_attribute_value_17 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items;
-                SNK_KEEP(snk_h_attribute_value_17);
+        attribute_value_16 = class_attribute_narrowed::snk_h_class_NodeZd_items;
+                SNK_KEEP(attribute_value_16);
     }
-    snakehead::print(snk_h_attribute_value_16, snk_h_attribute_value_17);
-            SNK_KEEP(snk_h_attribute_value_16, snk_h_attribute_value_17);
-            SNK_DROP(snk_h_attribute_value_16, snk_h_attribute_value_17); SNK_CHECK_GC(65);
-    ::snk::class_attribute_narrowed::n =
-            snakehead::stored_global<Node*>(::snk::class_attribute_narrowed::a);
-    while (::snk::class_attribute_narrowed::n != snakehead::none) {  SNK_GC_POLL(67);
-        snakehead::print(::snk::class_attribute_narrowed::n->v);  SNK_CHECK(68);
+    Sub* attribute_of_17 = py::init(py::make<Sub>(), 2);
+    list<Int> attribute_value_17 = py::unset<list<Int>>();  SNK_KEEP(attribute_value_17);
+    if (py::field_is_set(attribute_of_17, &Node::fields_set_, 2)) {
+        // L65: Sub(2).items)
+        SNK_REQUIRE(py::field_set_ok(attribute_of_17, &Node::fields_set_, 2, "items"), 65);
+        attribute_value_17 = py::get_field(attribute_of_17, &Node::items, &Node::fields_set_, 2,
+                "items");  SNK_KEEP(attribute_value_17);
+    } else {
+        attribute_value_17 = class_attribute_narrowed::snk_h_class_NodeZd_items;
+                SNK_KEEP(attribute_value_17);
+    }
+    py::print(attribute_value_16, attribute_value_17);
+            SNK_KEEP(attribute_value_16, attribute_value_17);
+            SNK_DROP(attribute_value_16, attribute_value_17); SNK_CHECK_GC(65);
+    class_attribute_narrowed::n = py::stored_global<Node*>(class_attribute_narrowed::a);
+    while (class_attribute_narrowed::n != none) {  SNK_GC_POLL(67);
+        py::print(class_attribute_narrowed::n->v);  SNK_CHECK(68);
         // L69: n = n.next
-        Node* snk_h_attribute_of_19 = ::snk::class_attribute_narrowed::n;
-        Node* snk_h_attribute_value_19;
-        if (snakehead::field_is_set(snk_h_attribute_of_19, &Node::fields_set_, 0)) {
+        Node* attribute_of_19 = class_attribute_narrowed::n;
+        Node* attribute_value_19;
+        if (py::field_is_set(attribute_of_19, &Node::fields_set_, 0)) {
             // L69: n.next
-            SNK_REQUIRE(snakehead::field_set_ok(snk_h_attribute_of_19, &Node::fields_set_, 0,
-                    "next"), 69);
-            snk_h_attribute_value_19 = snakehead::get_field(snk_h_attribute_of_19, &Node::next,
-                    &Node::fields_set_, 0, "next");
+            SNK_REQUIRE(py::field_set_ok(attribute_of_19, &Node::fields_set_, 0, "next"), 69);
+            attribute_value_19 = py::get_field(attribute_of_19, &Node::next, &Node::fields_set_, 0,
+                    "next");
         } else {
-            snk_h_attribute_value_19 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
+            attribute_value_19 = class_attribute_narrowed::snk_h_class_NodeZd_next;
         }
-        ::snk::class_attribute_narrowed::n =
-                snakehead::stored_global<Node*>(snk_h_attribute_value_19);
+        class_attribute_narrowed::n = py::stored_global<Node*>(attribute_value_19);
     }
     // L70: if a.next is None:
     //          a.next = Sub(3)
     //          print(a.next.v, a.total())
-    Node* snk_h_attribute_value_21;
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 0)) {
+    Node* attribute_value_21;
+    if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 0)) {
         // L70: a.next is None:
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a, &Node::fields_set_,
-                0, "next"), 70);
-        snk_h_attribute_value_21 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                &Node::next, &Node::fields_set_, 0, "next");  SNK_KEEP(snk_h_attribute_value_21);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 0, "next"),
+                70);
+        attribute_value_21 = py::get_field(class_attribute_narrowed::a, &Node::next,
+                &Node::fields_set_, 0, "next");  SNK_KEEP(attribute_value_21);
     } else {
-        snk_h_attribute_value_21 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                SNK_KEEP(snk_h_attribute_value_21);
+        attribute_value_21 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                SNK_KEEP(attribute_value_21);
     }
-    if (snk_h_attribute_value_21 == snakehead::none) {
-        snakehead::set_field(::snk::class_attribute_narrowed::a, &Node::next, &Node::fields_set_,
-                0) = snakehead::init(snakehead::make<Sub>(), 3);
+    if (attribute_value_21 == none) {
+        py::set_field(class_attribute_narrowed::a, &Node::next, &Node::fields_set_, 0) =
+                py::init(py::make<Sub>(), 3);
         // L72: print(a.next.v, a.total())
-        Node* snk_h_attribute_value_22;
-        if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 0)) {
+        Node* attribute_value_22;
+        if (py::field_is_set(class_attribute_narrowed::a, &Node::fields_set_, 0)) {
             // L72: a.next.v, a.total())
-            SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::a,
-                    &Node::fields_set_, 0, "next"), 72);
-            snk_h_attribute_value_22 = snakehead::get_field(::snk::class_attribute_narrowed::a,
-                    &Node::next, &Node::fields_set_, 0, "next");
-                    SNK_KEEP(snk_h_attribute_value_22);
+            SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::a, &Node::fields_set_, 0,
+                    "next"), 72);
+            attribute_value_22 = py::get_field(class_attribute_narrowed::a, &Node::next,
+                    &Node::fields_set_, 0, "next");  SNK_KEEP(attribute_value_22);
         } else {
-            snk_h_attribute_value_22 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
-                    SNK_KEEP(snk_h_attribute_value_22);
+            attribute_value_22 = class_attribute_narrowed::snk_h_class_NodeZd_next;
+                    SNK_KEEP(attribute_value_22);
         }
-        SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_22, "v"), 72);
-        snakehead::Int snk_u = snakehead::not_none(snk_h_attribute_value_22)->v;
-                SNK_KEEP(snk_u); SNK_DROP(snk_h_attribute_value_22);
-        snakehead::Int total_3 = ::snk::class_attribute_narrowed::a->total();  SNK_CHECK(72);
-        snakehead::print(snk_u, total_3);  SNK_KEEP(snk_u); SNK_CHECK_GC(72);
+        SNK_REQUIRE(py::not_none_attr_ok(attribute_value_22, "v"), 72);
+        Int snk_u = py::not_none(attribute_value_22)->v;
+                SNK_KEEP(snk_u); SNK_DROP(attribute_value_22);
+        Int total_3 = class_attribute_narrowed::a->total();  SNK_CHECK(72);
+        py::print(snk_u, total_3);  SNK_KEEP(snk_u); SNK_CHECK_GC(72);
     }
-            SNK_DROP(snk_h_attribute_value_21);
-    snakehead::list<Node*> snk_h_comp_73_8;  SNK_KEEP(snk_h_comp_73_8);
-    for (std::int64_t snk_h_v_i_73_8 = 0; snk_h_v_i_73_8 < 4; ) {  SNK_GC_POLL(73);
-        const std::int64_t snk_h_v_i_73_8_end_1 = snakehead::range_block_end(snk_h_v_i_73_8, 4, 1);
-        for (; snk_h_v_i_73_8 < snk_h_v_i_73_8_end_1; snk_h_v_i_73_8++) {  SNK_GC();
-            snk_h_comp_73_8.append(snakehead::init(snakehead::make<Node>(),
-                    snakehead::small(snk_h_v_i_73_8)));
+            SNK_DROP(attribute_value_21);
+    list<Node*> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(73);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
-    ::snk::class_attribute_narrowed::nodes =
-            snakehead::stored_global<snakehead::list<Node*>>(snk_h_comp_73_8);
-            SNK_DROP(snk_h_comp_73_8);
-    std::pair<Node*, Node*> snk_h_item74_4;  SNK_KEEP(snk_h_item74_4);
+    class_attribute_narrowed::nodes = py::stored_global<list<Node*>>(comp);  SNK_DROP(comp);
+    std::pair<Node*, Node*> item74_4;  SNK_KEEP(item74_4);
     // L74: for x, y in zip(nodes, nodes[1:]):
     //          x.next = y
-    snakehead::Iterator<std::pair<Node*, Node*>>* generator_1 =
-            snakehead::zip_iter(snakehead::iter_list(::snk::class_attribute_narrowed::nodes),
-            snakehead::iter_list(::snk::class_attribute_narrowed::nodes.slice(1,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>())));
+    Iterator<std::pair<Node*, Node*>>* generator_1 =
+            py::zip_iter(py::iter_list(class_attribute_narrowed::nodes),
+            py::iter_list(class_attribute_narrowed::nodes.slice(1,
+            py::int_constant<std::int64_t{9223372036854775807}>())));
             SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(snk_h_item74_4)) {  SNK_KEEP(snk_h_item74_4); SNK_GC_POLL(74);
+    while (generator_1->next(item74_4)) {  SNK_KEEP(item74_4); SNK_GC_POLL(74);
         // L74: for x, y in zip(nodes, nodes[1:]):
-        std::pair<Node*, Node*> values_2 = snk_h_item74_4;
-        ::snk::class_attribute_narrowed::x = snakehead::stored_global<Node*>(values_2.first);
-        ::snk::class_attribute_narrowed::y = snakehead::stored_global<Node*>(values_2.second);
-        ::snk::class_attribute_narrowed::snk_h_set_x = true;
-        ::snk::class_attribute_narrowed::snk_h_set_y = true;
+        std::pair<Node*, Node*> values_2 = item74_4;
+        class_attribute_narrowed::x = py::stored_global<Node*>(values_2.first);
+        class_attribute_narrowed::y = py::stored_global<Node*>(values_2.second);
+        class_attribute_narrowed::snk_h_set_x = true;
+        class_attribute_narrowed::snk_h_set_y = true;
         // L75: x.next = y
-        Node* y_1 = ::snk::class_attribute_narrowed::y;
-        Node* x_1 = ::snk::class_attribute_narrowed::x;
-        snakehead::set_field(x_1, &Node::next, &Node::fields_set_, 0) = y_1;
+        Node* y_1 = class_attribute_narrowed::y;
+        Node* x_1 = class_attribute_narrowed::x;
+        py::set_field(x_1, &Node::next, &Node::fields_set_, 0) = y_1;
     }
-            SNK_KEEP(snk_h_item74_4); SNK_DROP(generator_1, snk_h_item74_4); SNK_CHECK(74);
+            SNK_KEEP(item74_4); SNK_DROP(generator_1, item74_4); SNK_CHECK(74);
     // L76: print(nodes[0].total())
     Node* item_1 = nullptr;
-    SNK_REQUIRE(::snk::class_attribute_narrowed::nodes.item(0, item_1), 76);  SNK_KEEP(item_1);
-    snakehead::Int total_4 = item_1->total();  SNK_DROP(item_1); SNK_CHECK(76);
-    snakehead::print(total_4);  SNK_CHECK_GC(76);
+    SNK_REQUIRE(class_attribute_narrowed::nodes.item(0, item_1), 76);  SNK_KEEP(item_1);
+    Int total_4 = item_1->total();  SNK_DROP(item_1); SNK_CHECK(76);
+    py::print(total_4);  SNK_CHECK_GC(76);
 
-    ::snk::class_attribute_narrowed::t = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
+    class_attribute_narrowed::t = py::stored_global<Temp*>(py::make<Temp>());
     // L88: t.value += 1.0
-    double snk_h_attribute_value_32;
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 1)) {
+    double attribute_value_32;
+    if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 1)) {
         // L88: t.value += 1.0
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::t, &Temp::fields_set_,
-                1, "value"), 88);
-        snk_h_attribute_value_32 = snakehead::get_field(::snk::class_attribute_narrowed::t,
-                &Temp::value, &Temp::fields_set_, 1, "value");
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 1, "value"),
+                88);
+        attribute_value_32 = py::get_field(class_attribute_narrowed::t, &Temp::value,
+                &Temp::fields_set_, 1, "value");
     } else {
-        snk_h_attribute_value_32 = snk_h_class_TempZd_value;
+        attribute_value_32 = snk_h_class_TempZd_value;
     }
-    snakehead::set_field(::snk::class_attribute_narrowed::t, &Temp::value, &Temp::fields_set_, 1) =
-            snk_h_attribute_value_32 + 1.0;
-    snakehead::set_field(::snk::class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(::snk::class_attribute_narrowed::t, "F");
-    ::snk::class_attribute_narrowed::u = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
+    py::set_field(class_attribute_narrowed::t, &Temp::value, &Temp::fields_set_, 1) =
+            attribute_value_32 + 1.0;
+    py::set_field(class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0) =
+            py::stored<str>(class_attribute_narrowed::t, "F");
+    class_attribute_narrowed::u = py::stored_global<Temp*>(py::make<Temp>());
     // L91: print(t, u, t.unit == u.unit)
-    Temp* snk_h_print_arg0_91_0 = ::snk::class_attribute_narrowed::t;
-            SNK_KEEP(snk_h_print_arg0_91_0);
-    Temp* snk_h_print_arg1_91_0 = ::snk::class_attribute_narrowed::u;
-            SNK_KEEP(snk_h_print_arg1_91_0);
+    Temp* print_arg0 = class_attribute_narrowed::t;  SNK_KEEP(print_arg0);
+    Temp* print_arg1 = class_attribute_narrowed::u;  SNK_KEEP(print_arg1);
     // L91: print(t, u, t.unit == u.unit)
-    snakehead::str snk_h_attribute_value_34;  SNK_KEEP(snk_h_attribute_value_34);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
+    str attribute_value_34;  SNK_KEEP(attribute_value_34);
+    if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         // L91: t.unit == u.unit)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::t, &Temp::fields_set_,
-                0, "unit"), 91);
-        snk_h_attribute_value_34 = snakehead::get_field(::snk::class_attribute_narrowed::t,
-                &Temp::unit, &Temp::fields_set_, 0, "unit");  SNK_KEEP(snk_h_attribute_value_34);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),
+                91);
+        attribute_value_34 = py::get_field(class_attribute_narrowed::t, &Temp::unit,
+                &Temp::fields_set_, 0, "unit");  SNK_KEEP(attribute_value_34);
     } else {
-        snk_h_attribute_value_34 = "C";  SNK_KEEP(snk_h_attribute_value_34);
+        attribute_value_34 = "C";  SNK_KEEP(attribute_value_34);
     }
-    snakehead::str snk_h_attribute_value_35;  SNK_KEEP(snk_h_attribute_value_35);
-    if (snakehead::field_is_set(::snk::class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
+    str attribute_value_35;  SNK_KEEP(attribute_value_35);
+    if (py::field_is_set(class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
         // L91: u.unit)
-        SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::u, &Temp::fields_set_,
-                0, "unit"), 91);
-        snk_h_attribute_value_35 = snakehead::get_field(::snk::class_attribute_narrowed::u,
-                &Temp::unit, &Temp::fields_set_, 0, "unit");  SNK_KEEP(snk_h_attribute_value_35);
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::u, &Temp::fields_set_, 0, "unit"),
+                91);
+        attribute_value_35 = py::get_field(class_attribute_narrowed::u, &Temp::unit,
+                &Temp::fields_set_, 0, "unit");  SNK_KEEP(attribute_value_35);
     } else {
-        snk_h_attribute_value_35 = "C";  SNK_KEEP(snk_h_attribute_value_35);
+        attribute_value_35 = "C";  SNK_KEEP(attribute_value_35);
     }
-    bool snk_h_print_arg2_91_0 = snk_h_attribute_value_34 == snk_h_attribute_value_35;
-            SNK_DROP(snk_h_attribute_value_34, snk_h_attribute_value_35);
-    snakehead::str snk_h_print_text0_91_0 = snk_h_print_arg0_91_0->str_();
-            SNK_KEEP(snk_h_print_text0_91_0); SNK_DROP(snk_h_print_arg0_91_0); SNK_CHECK(91);
-    snakehead::str snk_h_print_text1_91_0 = snk_h_print_arg1_91_0->str_();
-            SNK_DROP(snk_h_print_arg1_91_0); SNK_CHECK(91);
-    snakehead::print(snk_h_print_text0_91_0, snk_h_print_text1_91_0, snk_h_print_arg2_91_0);
-            SNK_KEEP(snk_h_print_text0_91_0); SNK_DROP(snk_h_print_text0_91_0); SNK_CHECK_GC(91);
+    bool print_arg2 = attribute_value_34 == attribute_value_35;
+            SNK_DROP(attribute_value_34, attribute_value_35);
+    str print_text0 = print_arg0->str_();
+            SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(91);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(91);
+    py::print(print_text0, print_text1, print_arg2);
+            SNK_KEEP(print_text0); SNK_DROP(print_text0); SNK_CHECK_GC(91);
 }
 
 // The module's initialisation (class_attribute_narrowed.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -659,37 +609,37 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_attribute_narrowed::snk_h_init();  SNK_CHECK(6);
+    class_attribute_narrowed::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->next);
-    snakehead::trace(t, this->tag);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->ready);
-    snakehead::trace(t, this->v);
+    py::trace(t, this->next);
+    py::trace(t, this->tag);
+    py::trace(t, this->items);
+    py::trace(t, this->ready);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Node::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-        Node::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Node::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Node>};
+const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Node::gc_type.finalize, false, 0,
+        &Sub::descriptor};
+const py::Descriptor Sub::descriptor{"Sub", &Node::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Node>};
 
-void Temp::trace_fields(snakehead::Tracer& t) const
+void Temp::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->unit);
-    snakehead::trace(t, this->value);
+    py::trace(t, this->unit);
+    py::trace(t, this->value);
 }
 
 SNK_CLASS_TABLES(Temp, "Temp", "__main__");

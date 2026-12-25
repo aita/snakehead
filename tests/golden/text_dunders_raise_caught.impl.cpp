@@ -20,32 +20,35 @@ import snakehead;
 
 namespace snk::text_dunders_raise_caught {
 
+using py::Exception, py::KeyError, py::RuntimeError, py::ValueError, py::dict, py::list, py::set;
+
+constexpr const char* snk_file_ = "text_dunders_raise_caught.py";
+
 // (object.__str__: its __repr__)
-snakehead::str Bad::str_()
+str Bad::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Bad::format_(snakehead::str)
+str Bad::format_(str)
 {
     return str_();
 }
 
 // L8: def __repr__(self) -> str:
-snakehead::str Bad::repr_()
+str Bad::repr_()
 {
-    SNK_DEF("__repr__", 8, snakehead::str);
+    SNK_DEF("__repr__", 8, str);
 
     // L9: raise ValueError("no repr")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("no repr"))), 9);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no repr"))), 9);
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Odd::init_(snakehead::Int n)
+SNK_SMALL void Odd::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L16: def __eq__(self, o: object) -> bool:
@@ -53,171 +56,152 @@ bool Odd::eq_(Odd* o)
 {
     SNK_DEF("__eq__", 16, bool);
 
-    if (n == 3) {
+    if (this->n == 3) {
         // L18: raise RuntimeError("no eq")
-        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("no eq"))), 18);
+        SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("no eq"))), 18);
     }
-    return o->n == n;
+    return o->n == this->n;
 }
 
 // L21: def __hash__(self) -> int:
-snakehead::Int Odd::hash_()
+Int Odd::hash_()
 {
-    SNK_DEF("__hash__", 21, snakehead::Int);
+    SNK_DEF("__hash__", 21, Int);
 
-    if (n == 4) {
+    if (this->n == 4) {
         // L23: raise KeyError("no hash")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("no hash"))), 23);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("no hash"))), 23);
     }
     return 1;
 }
 
 // (the __init__ @dataclass generates)
-void Box::init_(Bad* b, snakehead::Int n)
+void Box::init_(Bad* b, Int n)
 {
     this->b = b;
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Box::repr_() const
+str Box::repr_() const
 {
-    const auto snk_h_text_b = b->repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Box(b=", snk_h_text_b, ", n=", n, ")");
+    const auto text_b = b->repr_();
+    if (py::raised())
+        return str();
+    return py::format("Box(b=", text_b, ", n=", n, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Box::str_()
+str Box::str_()
 {
     return repr_();
 }
 
 // L33: def show(k: int) -> None:
-void show(snakehead::Int k)
+void show(Int k)
 {
     SNK_DEF("show", 33, void);
-    SNK_ROOTS(k, (snakehead::stack<Bad>) bad_obj, (snakehead::stack<Box>) box_obj,
-            (snakehead::str) tmp_1, (snakehead::str) _format_1, (snakehead::str) value_1,
-            (snakehead::str) _str_1, (snakehead::dict<Odd*, snakehead::Int>) tmp_3,
-            (snakehead::Int) item_1, (snakehead::Int) tmp_6, (snakehead::Int) tmp_7,
-            (snakehead::str) tmp_8, (snakehead::str) tmp_11);
+    SNK_ROOTS(k, (py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (str) tmp_1, (str) _format_1,
+            (str) value_1, (str) _str_1, (dict<Odd*, Int>) tmp_3, (Int) item_1, (Int) tmp_6,
+            (Int) tmp_7, (str) tmp_8, (str) tmp_11);
 
-    snakehead::stack<Bad> bad_obj;  SNK_KEEP(bad_obj);
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Bad> bad_obj;  SNK_KEEP(bad_obj);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     if (k == 0) {
-        snakehead::print("x", snakehead::list<Bad*>{snakehead::make<Bad>()}, 2);  SNK_CHECK_GC(36);
+        py::print("x", list<Bad*>{py::make<Bad>()}, 2);  SNK_CHECK_GC(36);
     } else if (k == 1) {
-        snakehead::print("x", snakehead::dict<snakehead::Int, Bad*>{{1, snakehead::make<Bad>()}});
-                SNK_CHECK_GC(38);
+        py::print("x", dict<Int, Bad*>{{1, py::make<Bad>()}});  SNK_CHECK_GC(38);
     } else if (k == 2) {
         // L40: print(str((1, Bad())))
-        snakehead::str tmp_1 = snakehead::str(
-                snakehead::repr_text(std::pair<snakehead::Int, Bad*>{1, snakehead::make<Bad>()}));
+        str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(40);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(40);
     } else if (k == 3) {
         // L42: print(f"a{Bad()}b{k}")
-        snakehead::str _format_1 = bad_obj.make()->format_("");
-                SNK_KEEP(_format_1); SNK_CHECK_GC(42);
-        snakehead::str value_1 = snakehead::format("a", _format_1, "b", k);
+        str _format_1 = bad_obj.make()->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(42);
+        str value_1 = py::format("a", _format_1, "b", k);
                 SNK_KEEP(value_1, _format_1, k); SNK_DROP(_format_1); SNK_CHECK_GC(42);
-        snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(42);
+        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(42);
     } else if (k == 4) {
         // L44: print(Box(Bad(), 1))
-        snakehead::str _str_1 = snakehead::init_rooted(box_obj.make(), snakehead::make<Bad>(),
-                1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(44);
-        snakehead::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(44);
+        str _str_1 = py::init_rooted(box_obj.make(), py::make<Bad>(), 1)->str_();
+                SNK_KEEP(_str_1); SNK_CHECK_GC(44);
+        py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(44);
     } else if (k == 5) {
         // L46: print([Odd(3)] == [Odd(3)])
-        bool value_2 = snakehead::py_eq(
-                snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
-                snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)});
-                SNK_CHECK_GC(46);
-        snakehead::print(value_2);  SNK_GC();
+        bool value_2 = py::py_eq(list<Odd*>{py::init(py::make<Odd>(), 3)},
+                list<Odd*>{py::init(py::make<Odd>(), 3)});  SNK_CHECK_GC(46);
+        py::print(value_2);  SNK_GC();
     } else if (k == 6) {
         // L48: print(Odd(1) in [Odd(3)])
-        bool tmp_2 = snakehead::py_contains(
-                snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
-                snakehead::init(snakehead::make<Odd>(), 1));  SNK_CHECK_GC(48);
-        snakehead::print(tmp_2);  SNK_GC();
+        bool tmp_2 = py::py_contains(list<Odd*>{py::init(py::make<Odd>(), 3)},
+                py::init(py::make<Odd>(), 1));  SNK_CHECK_GC(48);
+        py::print(tmp_2);  SNK_GC();
     } else if (k == 7) {
         // L50: print({Odd(3): 1}[Odd(1)])
-        snakehead::dict<Odd*, snakehead::Int> tmp_3 =
-                snakehead::dict<Odd*, snakehead::Int>{
-                {snakehead::init(snakehead::make<Odd>(), 3), 1}};  SNK_KEEP(tmp_3); SNK_CHECK(50);
-        snakehead::Int item_1{};
-        SNK_REQUIRE(tmp_3.item(snakehead::init(snakehead::make<Odd>(), 1), item_1), 50);
+        dict<Odd*, Int> tmp_3 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 3), 1}};
+                SNK_KEEP(tmp_3); SNK_CHECK(50);
+        Int item_1{};
+        SNK_REQUIRE(tmp_3.item(py::init(py::make<Odd>(), 1), item_1), 50);
                 SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
-        snakehead::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(50);
+        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(50);
     } else if (k == 8) {
         // L52: print(len({Odd(4): 1}))
-        snakehead::dict<Odd*, snakehead::Int> tmp_4 =
-                snakehead::dict<Odd*, snakehead::Int>{
-                {snakehead::init(snakehead::make<Odd>(), 4), 1}};  SNK_CHECK(52);
-        snakehead::Int tmp_5 = snakehead::len(tmp_4);  SNK_CHECK(52);
-        snakehead::print(tmp_5);  SNK_GC();
+        dict<Odd*, Int> tmp_4 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 4), 1}};  SNK_CHECK(52);
+        Int tmp_5 = py::len(tmp_4);  SNK_CHECK(52);
+        py::print(tmp_5);  SNK_GC();
     } else if (k == 9) {
         // L54: print([Odd(3)].index(Odd(2)))
-        snakehead::Int tmp_6 = snakehead::py_index(
-                snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
-                snakehead::init(snakehead::make<Odd>(), 2));  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
-        snakehead::print(tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+        Int tmp_6 = py::py_index(list<Odd*>{py::init(py::make<Odd>(), 3)},
+                py::init(py::make<Odd>(), 2));  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
     } else if (k == 10) {
-        snakehead::py_remove(snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 3)},
-                snakehead::init(snakehead::make<Odd>(), 2));  SNK_CHECK_GC(56);
+        py::py_remove(list<Odd*>{py::init(py::make<Odd>(), 3)}, py::init(py::make<Odd>(), 2));
+                SNK_CHECK_GC(56);
     } else if (k == 11) {
         // L58: print([Odd(2), Odd(3)].count(Odd(1)))
-        snakehead::Int tmp_7 = snakehead::py_count(
-                snakehead::list<Odd*>{snakehead::init(snakehead::make<Odd>(), 2),
-                snakehead::init(snakehead::make<Odd>(), 3)},
-                snakehead::init(snakehead::make<Odd>(), 1));  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
-        snakehead::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
+        Int tmp_7 =
+                py::py_count(list<Odd*>{py::init(py::make<Odd>(), 2), py::init(py::make<Odd>(), 3)},
+                py::init(py::make<Odd>(), 1));  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
+        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
     } else if (k == 12) {
-        snakehead::print("a\355\240\200", "b");  SNK_CHECK_GC(60);
+        py::print("a\355\240\200", "b");  SNK_CHECK_GC(60);
     } else if (k == 13) {
         // L62: print("b", chr(0xD801))
-        snakehead::str tmp_8 = snakehead::chr(55297);  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
-        snakehead::print("b", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(62);
+        str tmp_8 = py::chr(55297);  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
+        py::print("b", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(62);
     } else if (k == 14) {
         // L64: print(len({Odd(1), Odd(4)}))
-        snakehead::set<Odd*> tmp_9 = snakehead::set<Odd*>{
-                snakehead::init(snakehead::make<Odd>(), 1),
-                snakehead::init(snakehead::make<Odd>(), 4)};  SNK_CHECK(64);
-        snakehead::Int tmp_10 = snakehead::len(tmp_9);  SNK_CHECK(64);
-        snakehead::print(tmp_10);  SNK_GC();
+        set<Odd*> tmp_9 = set<Odd*>{py::init(py::make<Odd>(), 1), py::init(py::make<Odd>(), 4)};
+                SNK_CHECK(64);
+        Int tmp_10 = py::len(tmp_9);  SNK_CHECK(64);
+        py::print(tmp_10);  SNK_GC();
     } else if (k == 15) {
         // L66: print(repr([[Bad()]]), "after")
-        snakehead::str tmp_11 = snakehead::str(
-                repr_text(snakehead::list<snakehead::list<Bad*>>{
-                snakehead::list<Bad*>{snakehead::make<Bad>()}}));
+        str tmp_11 = str(repr_text(list<list<Bad*>>{list<Bad*>{py::make<Bad>()}}));
                 SNK_KEEP(tmp_11); SNK_CHECK_GC(66);
-        snakehead::print(tmp_11, "after");  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(66);
+        py::print(tmp_11, "after");  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(66);
     } else {
-        snakehead::print("end");  SNK_GC();
+        py::print("end");  SNK_GC();
     }
 }
 
 // L71: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 71, void);  SNK_ROOTS((snakehead::str) snk_u);
+    SNK_DEF("main", 71, void);  SNK_ROOTS((str) snk_u);
 
     for (std::int64_t k = 0; k < 19; ) {  SNK_GC_POLL(72);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 19, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 19, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                ::snk::text_dunders_raise_caught::show(snakehead::small(k));  SNK_CHECK(74);
-            } SNK_EXCEPT(snakehead::Exception, e) {
-                snakehead::print();
+                text_dunders_raise_caught::show(py::small(k));  SNK_CHECK(74);
+            } SNK_EXCEPT(Exception, e) {
+                py::print();
                 // L77: print(k, type(e).__name__, e)
-                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u);
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(77);
-                snakehead::print(k, snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(77);
+                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(77);
+                py::print(k, snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(77);
             } SNK_END_TRY
         }
     }
@@ -228,21 +212,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::text_dunders_raise_caught::main();  SNK_CHECK_GC(80);
+    text_dunders_raise_caught::main();  SNK_CHECK_GC(80);
 }
 
 // The module's initialisation (text_dunders_raise_caught.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -251,29 +235,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::text_dunders_raise_caught::snk_h_init();  SNK_CHECK(80);
+    text_dunders_raise_caught::snk_h_init();  SNK_CHECK(80);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bad::trace_fields(snakehead::Tracer&) const {}
+void Bad::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
-const snakehead::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
-        snakehead::type_id("__main__", "Bad"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Bad>};
+const py::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
+const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
+        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
 
-void Odd::trace_fields(snakehead::Tracer& t) const
+void Odd::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Odd, "Odd", "__main__");
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->b);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

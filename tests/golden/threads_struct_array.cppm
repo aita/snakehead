@@ -15,25 +15,29 @@ export module threads_struct_array;
 
 import snakehead;
 
+namespace snk::threads_struct_array {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::threads_struct_array
+
 export namespace snk::threads_struct_array {
 
-inline constexpr const char* snk_file_ = "threads_struct_array.py";
-
-inline snakehead::array<snakehead::Int> SHARED =
-        snakehead::array<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> BAD = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline py::array<Int> SHARED = py::array<Int>::of_object(nullptr);
+inline list<Int> BAD = list<Int>::of_object(nullptr);
 
 // L11: def work(k: int) -> None:
-void work(snakehead::Int k);
+void work(Int k);
 
 // L22: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SHARED);
-    snakehead::trace(snk_h_tracer, BAD);
+    py::trace(tracer, SHARED);
+    py::trace(tracer, BAD);
 }
 
 // threads_struct_array.py's top, which the initialisation runs.

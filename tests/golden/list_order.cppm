@@ -15,15 +15,20 @@ export module list_order;
 
 import snakehead;
 
-export namespace snk::list_order {
+namespace snk::list_order {
 
-inline constexpr const char* snk_file_ = "list_order.py";
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::list_order
+
+export namespace snk::list_order {
 
 // L13: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::list<snakehead::str> x);
+    Int operator()(list<str> x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L5: def main() -> None:

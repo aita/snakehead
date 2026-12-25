@@ -25,43 +25,46 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed {
 
+using py::AttributeError, py::BaseException, py::TypeError, py::fn, py::none;
+
+constexpr const char* snk_file_ = "nonlocal_narrowed.py";
+
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int v)
+SNK_SMALL void Node::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L15: def __init__(self, v: int) -> None:
-SNK_SMALL void Big::init_(snakehead::Int v)
+SNK_SMALL void Big::init_(Int v)
 {
     SNK_DEF("__init__", 15, void);
 
     Node::init_(v);
-    w = snakehead::stored<snakehead::Int>(this, v * 2);
+    this->w = py::stored<Int>(this, v * 2);
 }
 
 // L21: def __init__(self, v: int) -> None:
-SNK_SMALL void AppError::init_(snakehead::Int v)
+SNK_SMALL void AppError::init_(Int v)
 {
     SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, v);
 
-    snakehead::set_exception_args(this, snakehead::box(v));  SNK_KEEP(v); SNK_GC();
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    py::set_exception_args(this, py::box(v));  SNK_KEEP(v); SNK_GC();
+    this->v = py::stored<Int>(this, v);
 }
 
 // L27: def __init__(self, v: int) -> None:
-SNK_SMALL void BigError::init_(snakehead::Int v)
+SNK_SMALL void BigError::init_(Int v)
 {
     SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, v);
 
     AppError::init_(v);  SNK_KEEP(v); SNK_CHECK_GC(28);
-    snakehead::set_field(this, &BigError::w, &BigError::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, v * 2);
+    py::set_field(this, &BigError::w, &BigError::fields_set_, 0) = py::stored<Int>(this, v * 2);
 }
 
 void clear_closure_0::operator()()
 {
-    n->value = snakehead::stored<Node*>(n, nullptr);
+    n->value = py::stored<Node*>(n, nullptr);
 }
 
 // L32: def none_again() -> None:
@@ -69,22 +72,22 @@ void none_again()
 {
     SNK_DEF("none_again", 32, void);
 
-    snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 1));
+    py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
+    n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 1));
 
-    snakehead::fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear, (snakehead::str) tmp_1);
+    fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear, (str) tmp_1);
 
-    if (n->value != snakehead::none) {
-        snakehead::print(n->value->v);  SNK_CHECK_GC(40);
+    if (n->value != none) {
+        py::print(n->value->v);  SNK_CHECK_GC(40);
         clear();  SNK_CHECK_GC(41);
         SNK_TRY {
             // L43: print(n.v)
-            SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 43);
-            snakehead::print(snakehead::not_none(n->value)->v);  SNK_CHECK_GC(43);
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            SNK_REQUIRE(py::not_none_attr_ok(n->value, "v"), 43);
+            py::print(py::not_none(n->value)->v);  SNK_CHECK_GC(43);
+        } SNK_EXCEPT(AttributeError, e) {
             // L45: print("AttributeError:", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-            snakehead::print("AttributeError:", tmp_1);
+            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            py::print("AttributeError:", tmp_1);
                     SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
         } SNK_END_TRY
     }
@@ -92,7 +95,7 @@ void none_again()
 
 void clear_closure_1::operator()()
 {
-    m->value = snakehead::stored<Node*>(m, nullptr);
+    m->value = py::stored<Node*>(m, nullptr);
 }
 
 // L48: def subclass_again() -> None:
@@ -100,26 +103,26 @@ void subclass_again()
 {
     SNK_DEF("subclass_again", 48, void);
 
-    snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
+    py::Cell<Node*>* m = py::make<py::Cell<Node*>>();
     // L49: m: Node | None = Big(2)
-    Big* big_1 = snakehead::init(snakehead::make<Big>(), 2);  SNK_CHECK(49);
-    m->value = snakehead::stored<Node*>(m, big_1);  SNK_CHECK(49);
+    Big* big_1 = py::init(py::make<Big>(), 2);  SNK_CHECK(49);
+    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(49);
 
-    snakehead::fn<void()> clear = clear_closure_1{m};  SNK_ROOTS(m, clear, (snakehead::str) tmp_1);
+    fn<void()> clear = clear_closure_1{m};  SNK_ROOTS(m, clear, (str) tmp_1);
 
-    if (snakehead::is<Big>(m->value)) {
+    if (py::is<Big>(m->value)) {
         // L56: print(m.w)
-        SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 56);
-        snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK_GC(56);
+        SNK_REQUIRE((py::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 56);
+        py::print(py::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK_GC(56);
         clear();  SNK_CHECK_GC(57);
         SNK_TRY {
             // L59: print(m.w)
-            SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 59);
-            snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK_GC(59);
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            SNK_REQUIRE((py::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 59);
+            py::print(py::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK_GC(59);
+        } SNK_EXCEPT(AttributeError, e) {
             // L61: print("AttributeError:", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-            snakehead::print("AttributeError:", tmp_1);
+            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+            py::print("AttributeError:", tmp_1);
                     SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
         } SNK_END_TRY
     }
@@ -127,8 +130,8 @@ void subclass_again()
 
 void change_closure_2::operator()()
 {
-    u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "three"});
+    u->value = py::stored<std::variant<Int, str>>(u,
+            std::variant<Int, str>{std::in_place_index<1>, "three"});
 }
 
 // L64: def union_again() -> None:
@@ -136,27 +139,25 @@ void union_again()
 {
     SNK_DEF("union_again", 64, void);
 
-    snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* u =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>>();
-    u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3});
+    py::Cell<std::variant<Int, str>>* u = py::make<py::Cell<std::variant<Int, str>>>();
+    u->value = py::stored<std::variant<Int, str>>(u,
+            std::variant<Int, str>{std::in_place_index<0>, 3});
 
-    snakehead::fn<void()> change = change_closure_2{u};  SNK_ROOTS(u, change);
+    fn<void()> change = change_closure_2{u};  SNK_ROOTS(u, change);
 
     if (u->value.index() == 0) {
         // L72: print(u + 1)
-        SNK_REQUIRE(snakehead::holds_member<0>(u->value, nullptr, "int", "int|str"), 72);
-        snakehead::print(*std::get_if<0>(&u->value) + 1);  SNK_CHECK_GC(72);
+        SNK_REQUIRE(py::holds_member<0>(u->value, nullptr, "int", "int|str"), 72);
+        py::print(*std::get_if<0>(&u->value) + 1);  SNK_CHECK_GC(72);
         change();  SNK_CHECK_GC(73);
     }
             SNK_DROP(change);
-    snakehead::print(::snk::nonlocal_narrowed::union_text_(u->value));
-            SNK_DROP(u); SNK_CHECK_GC(74);
+    py::print(nonlocal_narrowed::union_text_(u->value));  SNK_DROP(u); SNK_CHECK_GC(74);
 }
 
 void clear_closure_3::operator()()
 {
-    n->value = snakehead::stored<Node*>(n, nullptr);
+    n->value = py::stored<Node*>(n, nullptr);
 }
 
 // L77: def loop_before_def() -> None:
@@ -164,31 +165,31 @@ void loop_before_def()
 {
     SNK_DEF("loop_before_def", 77, void);
 
-    snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 3));
-            SNK_ROOTS(n, (snakehead::Int) i, (snakehead::fn<void()>) clear);
-    if (n->value != snakehead::none) {
-        snakehead::Int i = 0;  SNK_KEEP(i);
+    py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
+    n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 3));
+            SNK_ROOTS(n, (Int) i, (fn<void()>) clear);
+    if (n->value != none) {
+        Int i = 0;  SNK_KEEP(i);
         while (i < 2) {  SNK_GC_POLL(81);
             SNK_TRY {
                 // L83: print(n.v)
-                SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 83);
-                snakehead::print(snakehead::not_none(n->value)->v);  SNK_CHECK(83);
-            } SNK_EXCEPT(snakehead::AttributeError, e) {
+                SNK_REQUIRE(py::not_none_attr_ok(n->value, "v"), 83);
+                py::print(py::not_none(n->value)->v);  SNK_CHECK(83);
+            } SNK_EXCEPT(AttributeError, e) {
                 // L85: print("AttributeError:", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(85);
-                snakehead::print("AttributeError:", tmp_1);  SNK_CHECK(85);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(85);
+                py::print("AttributeError:", tmp_1);  SNK_CHECK(85);
             } SNK_END_TRY
-            snakehead::fn<void()> clear = clear_closure_3{n};  SNK_KEEP(clear);
+            fn<void()> clear = clear_closure_3{n};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(89);
-            i = snakehead::own::add<1>(i, snakehead::Int(1));  SNK_KEEP(i);
+            i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
         }
     }
 }
 
 void clear_closure_4::operator()()
 {
-    m->value = snakehead::stored<Node*>(m, nullptr);
+    m->value = py::stored<Node*>(m, nullptr);
 }
 
 // L93: def loop_before_def_subclass() -> None:
@@ -196,26 +197,26 @@ void loop_before_def_subclass()
 {
     SNK_DEF("loop_before_def_subclass", 93, void);
 
-    snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
+    py::Cell<Node*>* m = py::make<py::Cell<Node*>>();
     // L94: m: Node | None = Big(4)
-    Big* big_1 = snakehead::init(snakehead::make<Big>(), 4);  SNK_CHECK(94);
-    m->value = snakehead::stored<Node*>(m, big_1);  SNK_CHECK(94);
-            SNK_ROOTS(m, (snakehead::Int) i, (snakehead::fn<void()>) clear);
-    if (snakehead::is<Big>(m->value)) {
-        snakehead::Int i = 0;  SNK_KEEP(i);
+    Big* big_1 = py::init(py::make<Big>(), 4);  SNK_CHECK(94);
+    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(94);
+            SNK_ROOTS(m, (Int) i, (fn<void()>) clear);
+    if (py::is<Big>(m->value)) {
+        Int i = 0;  SNK_KEEP(i);
         while (i < 2) {  SNK_GC_POLL(97);
             SNK_TRY {
                 // L99: print(m.w)
-                SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 99);
-                snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK(99);
-            } SNK_EXCEPT(snakehead::AttributeError, e) {
+                SNK_REQUIRE((py::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 99);
+                py::print(py::narrowed_cast<Big, Node>(m->value)->w);  SNK_CHECK(99);
+            } SNK_EXCEPT(AttributeError, e) {
                 // L101: print("AttributeError:", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(101);
-                snakehead::print("AttributeError:", tmp_1);  SNK_CHECK(101);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(101);
+                py::print("AttributeError:", tmp_1);  SNK_CHECK(101);
             } SNK_END_TRY
-            snakehead::fn<void()> clear = clear_closure_4{m};  SNK_KEEP(clear);
+            fn<void()> clear = clear_closure_4{m};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(105);
-            i = snakehead::own::add<1>(i, snakehead::Int(1));  SNK_KEEP(i);
+            i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
         }
     }
 }
@@ -225,9 +226,9 @@ void clear_closure_5::operator()()
     SNK_DEF("clear", 116, void);  SNK_ROOTS((AppError*) apperror_1);
 
     // L118: e = AppError(2)
-    AppError* apperror_1 = snakehead::init_rooted(snakehead::make<AppError>(), 2);
+    AppError* apperror_1 = py::init_rooted(py::make<AppError>(), 2);
             SNK_KEEP(apperror_1); SNK_CHECK_GC(118);
-    e->value = snakehead::stored<AppError*>(e, apperror_1);  SNK_CHECK(118);
+    e->value = py::stored<AppError*>(e, apperror_1);  SNK_CHECK(118);
 }
 
 // L109: def handler_before_def() -> None:
@@ -235,42 +236,38 @@ void handler_before_def()
 {
     SNK_DEF("handler_before_def", 109, void);
 
-    snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
-            SNK_ROOTS(e, (BigError*) bigerror_1, (BigError*) value_1, (snakehead::fn<void()>) clear,
+    py::Cell<AppError*>* e = py::make<py::Cell<AppError*>>();
+            SNK_ROOTS(e, (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear,
                     (BigError*) value_2);
     SNK_TRY {
         // L111: raise BigError(1)
-        BigError* bigerror_1 = snakehead::init_rooted(snakehead::make<BigError>(), 1);
+        BigError* bigerror_1 = py::init_rooted(py::make<BigError>(), 1);
                 SNK_KEEP(bigerror_1); SNK_CHECK_GC(111);
         SNK_RAISE(bigerror_1, 111);
     } SNK_EXCEPT(AppError, e_value) {
-        e->value = snakehead::stored<AppError*>(e, e_value);
-        if (snakehead::is<BigError>(e->value)) {
+        e->value = py::stored<AppError*>(e, e_value);
+        if (py::is<BigError>(e->value)) {
             // L114: print(e.w)
-            SNK_REQUIRE((snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
-                    114);
-            BigError* value_1 = snakehead::narrowed_cast<BigError, AppError>(e->value);
-                    SNK_KEEP(value_1);
-            SNK_REQUIRE(snakehead::field_set_ok(value_1, &BigError::fields_set_, 0, "w"), 114);
-            snakehead::print(snakehead::get_field(value_1, &BigError::w, &BigError::fields_set_, 0,
-                    "w"));  SNK_DROP(value_1); SNK_CHECK_GC(114);
+            SNK_REQUIRE((py::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)), 114);
+            BigError* value_1 = py::narrowed_cast<BigError, AppError>(e->value);  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::field_set_ok(value_1, &BigError::fields_set_, 0, "w"), 114);
+            py::print(py::get_field(value_1, &BigError::w, &BigError::fields_set_, 0, "w"));
+                    SNK_DROP(value_1); SNK_CHECK_GC(114);
 
-            snakehead::fn<void()> clear = clear_closure_5{e};  SNK_KEEP(clear);
+            fn<void()> clear = clear_closure_5{e};  SNK_KEEP(clear);
 
             clear();  SNK_DROP(clear); SNK_CHECK_GC(120);
             SNK_TRY {
                 // L124: print(e.w)
-                SNK_REQUIRE(
-                        (snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
+                SNK_REQUIRE((py::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
                         124);
-                BigError* value_2 = snakehead::narrowed_cast<BigError, AppError>(e->value);
+                BigError* value_2 = py::narrowed_cast<BigError, AppError>(e->value);
                         SNK_KEEP(value_2);
-                SNK_REQUIRE(snakehead::field_set_ok(value_2, &BigError::fields_set_, 0, "w"), 124);
-                snakehead::print(snakehead::get_field(value_2, &BigError::w, &BigError::fields_set_,
-                        0, "w"));  SNK_DROP(value_2); SNK_CHECK_GC(124);
-            } SNK_EXCEPT_OF(snakehead::Exception,
-                    (snakehead::AttributeError, snakehead::TypeError)) {
-                snakehead::print("caught");  SNK_GC();
+                SNK_REQUIRE(py::field_set_ok(value_2, &BigError::fields_set_, 0, "w"), 124);
+                py::print(py::get_field(value_2, &BigError::w, &BigError::fields_set_, 0, "w"));
+                        SNK_DROP(value_2); SNK_CHECK_GC(124);
+            } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError)) {
+                py::print("caught");  SNK_GC();
             } SNK_END_TRY
         }
     } SNK_END_TRY
@@ -281,9 +278,9 @@ void clear_closure_6::operator()()
     SNK_DEF("clear", 140, void);  SNK_ROOTS((AppError*) apperror_1);
 
     // L142: e = AppError(4)
-    AppError* apperror_1 = snakehead::init_rooted(snakehead::make<AppError>(), 4);
+    AppError* apperror_1 = py::init_rooted(py::make<AppError>(), 4);
             SNK_KEEP(apperror_1); SNK_CHECK_GC(142);
-    e->value = snakehead::stored<AppError*>(e, apperror_1);  SNK_CHECK(142);
+    e->value = py::stored<AppError*>(e, apperror_1);  SNK_CHECK(142);
 }
 
 // L129: def handler_loop_before_def() -> None:
@@ -291,37 +288,34 @@ void handler_loop_before_def()
 {
     SNK_DEF("handler_loop_before_def", 129, void);
 
-    snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
-            SNK_ROOTS(e, (BigError*) bigerror_1, (snakehead::Int) i, (BigError*) value_1,
-                    (snakehead::fn<void()>) clear);
+    py::Cell<AppError*>* e = py::make<py::Cell<AppError*>>();
+            SNK_ROOTS(e, (BigError*) bigerror_1, (Int) i, (BigError*) value_1, (fn<void()>) clear);
     SNK_TRY {
         // L131: raise BigError(3)
-        BigError* bigerror_1 = snakehead::init_rooted(snakehead::make<BigError>(), 3);
+        BigError* bigerror_1 = py::init_rooted(py::make<BigError>(), 3);
                 SNK_KEEP(bigerror_1); SNK_CHECK_GC(131);
         SNK_RAISE(bigerror_1, 131);
     } SNK_EXCEPT(AppError, e_value) {
-        e->value = snakehead::stored<AppError*>(e, e_value);
-        if (snakehead::is<BigError>(e->value)) {
-            snakehead::Int i = 0;  SNK_KEEP(i);
+        e->value = py::stored<AppError*>(e, e_value);
+        if (py::is<BigError>(e->value)) {
+            Int i = 0;  SNK_KEEP(i);
             while (i < 2) {  SNK_GC_POLL(135);
                 SNK_TRY {
                     // L137: print(e.w)
                     SNK_REQUIRE(
-                            (snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w",
-                            false)), 137);
-                    BigError* value_1 = snakehead::narrowed_cast<BigError, AppError>(e->value);
-                            SNK_KEEP(value_1);
-                    SNK_REQUIRE(snakehead::field_set_ok(value_1, &BigError::fields_set_, 0, "w"),
+                            (py::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
                             137);
-                    snakehead::print(snakehead::get_field(value_1, &BigError::w,
-                            &BigError::fields_set_, 0, "w"));  SNK_DROP(value_1); SNK_CHECK(137);
-                } SNK_EXCEPT_OF(snakehead::Exception,
-                        (snakehead::AttributeError, snakehead::TypeError)) {
-                    snakehead::print("caught");
+                    BigError* value_1 = py::narrowed_cast<BigError, AppError>(e->value);
+                            SNK_KEEP(value_1);
+                    SNK_REQUIRE(py::field_set_ok(value_1, &BigError::fields_set_, 0, "w"), 137);
+                    py::print(py::get_field(value_1, &BigError::w, &BigError::fields_set_, 0, "w"));
+                            SNK_DROP(value_1); SNK_CHECK(137);
+                } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError)) {
+                    py::print("caught");
                 } SNK_END_TRY
-                snakehead::fn<void()> clear = clear_closure_6{e};  SNK_KEEP(clear);
+                fn<void()> clear = clear_closure_6{e};  SNK_KEEP(clear);
                 clear();  SNK_DROP(clear); SNK_CHECK(143);
-                i = snakehead::own::add<1>(i, snakehead::Int(1));  SNK_KEEP(i);
+                i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
             }
         }
     } SNK_END_TRY
@@ -332,94 +326,92 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 147, void);
 
-    ::snk::nonlocal_narrowed::none_again();  SNK_CHECK_GC(148);
-    ::snk::nonlocal_narrowed::subclass_again();  SNK_CHECK(149);
-    ::snk::nonlocal_narrowed::union_again();  SNK_CHECK(150);
-    ::snk::nonlocal_narrowed::loop_before_def();  SNK_CHECK(151);
-    ::snk::nonlocal_narrowed::loop_before_def_subclass();  SNK_CHECK(152);
-    ::snk::nonlocal_narrowed::handler_before_def();  SNK_CHECK(153);
-    ::snk::nonlocal_narrowed::handler_loop_before_def();  SNK_CHECK(154);
+    nonlocal_narrowed::none_again();  SNK_CHECK_GC(148);
+    nonlocal_narrowed::subclass_again();  SNK_CHECK(149);
+    nonlocal_narrowed::union_again();  SNK_CHECK(150);
+    nonlocal_narrowed::loop_before_def();  SNK_CHECK(151);
+    nonlocal_narrowed::loop_before_def_subclass();  SNK_CHECK(152);
+    nonlocal_narrowed::handler_before_def();  SNK_CHECK(153);
+    nonlocal_narrowed::handler_loop_before_def();  SNK_CHECK(154);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Big::trace_fields(snakehead::Tracer& t) const
+void Big::trace_fields(py::Tracer& t) const
 {
     Node::trace_fields(t);
-    snakehead::trace(t, this->w);
+    py::trace(t, this->w);
 }
 
-const snakehead::GcType Big::gc_type{sizeof(Big), &snakehead::trace_object<Big>,
-        Node::gc_type.finalize, false, 0, &Big::descriptor};
-const snakehead::Descriptor Big::descriptor{"Big", &Node::descriptor, &Big::gc_type, "__main__",
-        snakehead::type_id("__main__", "Big"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Big>, 1, snakehead::ancestors<Node>};
+const py::GcType Big::gc_type{sizeof(Big), &py::trace_object<Big>, Node::gc_type.finalize, false, 0,
+        &Big::descriptor};
+const py::Descriptor Big::descriptor{"Big", &Node::descriptor, &Big::gc_type, "__main__",
+        py::type_id("__main__", "Big"), py::Kind::Class, 0, py::object_offset_of<Big>, 1,
+        py::ancestors<Node>};
 
-void AppError::trace_fields(snakehead::Tracer& t) const
+void AppError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-const snakehead::GcType AppError::gc_type{sizeof(AppError), &snakehead::trace_object<AppError>,
-        nullptr, false, 0, &AppError::descriptor};
-const snakehead::Descriptor AppError::descriptor{"AppError", &snakehead::Exception::descriptor,
-        &AppError::gc_type, "__main__", snakehead::type_id("__main__", "AppError"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<AppError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
+        &AppError::descriptor};
+const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
+        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
 
-void BigError::trace_fields(snakehead::Tracer& t) const
+void BigError::trace_fields(py::Tracer& t) const
 {
     AppError::trace_fields(t);
-    snakehead::trace(t, this->w);
+    py::trace(t, this->w);
 }
 
-const snakehead::GcType BigError::gc_type{sizeof(BigError), &snakehead::trace_object<BigError>,
+const py::GcType BigError::gc_type{sizeof(BigError), &py::trace_object<BigError>,
         AppError::gc_type.finalize, false, 0, &BigError::descriptor};
-const snakehead::Descriptor BigError::descriptor{"BigError", &AppError::descriptor,
-        &BigError::gc_type, "__main__", snakehead::type_id("__main__", "BigError"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<BigError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, AppError>};
+const py::Descriptor BigError::descriptor{"BigError", &AppError::descriptor, &BigError::gc_type,
+        "__main__", py::type_id("__main__", "BigError"), py::Kind::Class, 0,
+        py::object_offset_of<BigError>, 3, py::ancestors<BaseException, Exception, AppError>};
 
-void clear_closure_0::trace_fields(snakehead::Tracer& t) const
+void clear_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void clear_closure_1::trace_fields(snakehead::Tracer& t) const
+void clear_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->m);
+    py::trace(t, this->m);
 }
 
-void change_closure_2::trace_fields(snakehead::Tracer& t) const
+void change_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->u);
+    py::trace(t, this->u);
 }
 
-void clear_closure_3::trace_fields(snakehead::Tracer& t) const
+void clear_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void clear_closure_4::trace_fields(snakehead::Tracer& t) const
+void clear_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->m);
+    py::trace(t, this->m);
 }
 
-void clear_closure_5::trace_fields(snakehead::Tracer& t) const
+void clear_closure_5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->e);
+    py::trace(t, this->e);
 }
 
-void clear_closure_6::trace_fields(snakehead::Tracer& t) const
+void clear_closure_6::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->e);
+    py::trace(t, this->e);
 }
 
 }  // namespace snk::nonlocal_narrowed

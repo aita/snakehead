@@ -1,84 +1,84 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-95 78 class FrameSummary:
+96 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-66 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-72 104 self.filename = filename
-73 105 self.lineno = lineno
-74 106 self.name = name
-75 109 text: str | None = None
-79 110 if line is not None:
-81 111 text = line.split("\n", 1)[0].strip()
-85 112 elif lineno is not None:
-86 113 text = ""
-88 114 self.line = text
-94 116 def __eq__(self, other: object) -> bool:
-96 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-100 123 def __repr__(self) -> str:
-106 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-117 49 def _tb_name(tb: TracebackType, /) -> str:
-124 55 def _tb_filename(tb: TracebackType, /) -> str:
-131 61 def _tb_source(tb: TracebackType, /) -> str:
-153 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-158 143 frames: list[FrameSummary] = []
-162 144 while tb is not None:
-165 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-177 146 tb = tb.tb_next
-180 147 if limit is not None:
-181 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-186 149 return frames
-190 45 _RECURSIVE_CUTOFF = 3
-194 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-196 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-202 45 _RECURSIVE_CUTOFF = 3
+69 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+73 104 self.filename = filename
+74 105 self.lineno = lineno
+75 106 self.name = name
+76 109 text: str | None = None
+78 110 if line is not None:
+80 111 text = line.split("\n", 1)[0].strip()
+82 112 elif lineno is not None:
+83 113 text = ""
+85 114 self.line = text
+91 116 def __eq__(self, other: object) -> bool:
+93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 123 def __repr__(self) -> str:
+104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 143 frames: list[FrameSummary] = []
+158 144 while tb is not None:
+161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+169 146 tb = tb.tb_next
+172 147 if limit is not None:
+173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+177 149 return frames
+181 45 _RECURSIVE_CUTOFF = 3
+185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+193 45 _RECURSIVE_CUTOFF = 3
 file traceback_field.cppm traceback_field.py
-22 7 class Report:
-35 13 class Late(Report):
+27 7 class Report:
+40 13 class Late(Report):
 file traceback_field.impl.cpp traceback_field.py
-22 8 def __init__(self, tb: TracebackType, at: float) -> None:
-24 9 self.tb = tb
-25 10 self.at = at
-29 14 def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
-33 15 super().__init__(tb, at)
-34 16 self.urgent = urgent
-f 30 35 14 __init__
-38 19 def fail(n: int) -> None:
-43 20 raise ValueError(f"number {n}")
-f 39 45 19 fail
-48 23 def report(n: int) -> Report:
-54 24 try:
-55 25 fail(n)
-l 55 56
-57 27 tb = e.__traceback__
-58 28 assert tb is not None
-62 29 return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
-l 57 76
-77 24 try:
-80 30 raise AssertionError
-f 49 81 23 report
-84 33 def churn(n: int) -> int:
-88 34 kept: list[list[int]] = []
-93 35 for i in range(n):
-107 36 kept.append([i, i + 1])
-108 37 if len(kept) > 100:
-109 38 kept.clear()
-117 36 kept.append([i, i + 1])
-118 37 if len(kept) > 100:
-119 38 kept.clear()
-124 39 return len(kept)
-f 85 125 33 churn
-128 42 def names(tb: TracebackType) -> list[str]:
-132 43 return [frame.name for frame in traceback.extract_tb(tb)]
-f 129 146 42 names
-149 46 def main() -> None:
-153 47 reports = [report(i) for i in range(50)]
-171 48 print(churn(200000))
-174 49 for r in reports:
-176 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
-183 51 print(churn(200000))
-187 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
-f 150 217 46 main
-220 3 import traceback
-226 55 main()
-f 221 227 1 <module>
-231 3 import traceback
+26 8 def __init__(self, tb: TracebackType, at: float) -> None:
+28 9 self.tb = tb
+29 10 self.at = at
+33 14 def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
+37 15 super().__init__(tb, at)
+38 16 self.urgent = urgent
+f 34 39 14 __init__
+42 19 def fail(n: int) -> None:
+47 20 raise ValueError(f"number {n}")
+f 43 49 19 fail
+52 23 def report(n: int) -> Report:
+58 24 try:
+59 25 fail(n)
+l 59 60
+61 27 tb = e.__traceback__
+62 28 assert tb is not None
+66 29 return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
+l 61 79
+80 24 try:
+83 30 raise AssertionError
+f 53 84 23 report
+87 33 def churn(n: int) -> int:
+91 34 kept: list[list[int]] = []
+96 35 for i in range(n):
+109 36 kept.append([i, i + 1])
+110 37 if len(kept) > 100:
+111 38 kept.clear()
+119 36 kept.append([i, i + 1])
+120 37 if len(kept) > 100:
+121 38 kept.clear()
+126 39 return len(kept)
+f 88 127 33 churn
+130 42 def names(tb: TracebackType) -> list[str]:
+134 43 return [frame.name for frame in traceback.extract_tb(tb)]
+f 131 145 42 names
+148 46 def main() -> None:
+152 47 reports = [report(i) for i in range(50)]
+165 48 print(churn(200000))
+167 49 for r in reports:
+169 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
+175 51 print(churn(200000))
+179 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
+f 149 202 46 main
+205 3 import traceback
+211 55 main()
+f 206 212 1 <module>
+216 3 import traceback

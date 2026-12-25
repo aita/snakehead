@@ -12,26 +12,30 @@ export module std_quopri;
 
 import snakehead;
 
+namespace snk::std_quopri {
+
+namespace py = snakehead;
+using py::bytes, py::list;
+
+}  // namespace snk::std_quopri
+
 export namespace snk::std_quopri {
 
-inline constexpr const char* snk_file_ = "std_quopri.py";
-
-inline snakehead::list<snakehead::bytes> SAMPLES =
-        snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::bytes data{};
+inline list<bytes> SAMPLES = list<bytes>::of_object(nullptr);
+inline bytes data{};
 inline bool snk_h_set_data{};
-inline snakehead::bytes coded{};
+inline bytes coded{};
 inline bool snk_h_set_coded{};
-inline snakehead::bytes text{};
+inline bytes text{};
 inline bool snk_h_set_text{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SAMPLES);
-    snakehead::trace(snk_h_tracer, data);
-    snakehead::trace(snk_h_tracer, coded);
-    snakehead::trace(snk_h_tracer, text);
+    py::trace(tracer, SAMPLES);
+    py::trace(tracer, data);
+    py::trace(tracer, coded);
+    py::trace(tracer, text);
 }
 
 // std_quopri.py's top, which the initialisation runs.

@@ -17,9 +17,13 @@ export module keyerror_tuple_key;
 
 import snakehead;
 
-export namespace snk::keyerror_tuple_key {
+namespace snk::keyerror_tuple_key {
 
-inline constexpr const char* snk_file_ = "keyerror_tuple_key.py";
+namespace py = snakehead;
+
+}  // namespace snk::keyerror_tuple_key
+
+export namespace snk::keyerror_tuple_key {
 
 // L5: def main() -> None:
 void main();

@@ -19,55 +19,55 @@ import snakehead;
 
 namespace snk::protocol_defaults {
 
+using py::TypeError, py::str;
+
 // L12: def go(self, x: int, y: int = 5) -> int:
-snakehead::Int A::go(snakehead::Int x, snakehead::Int y)
+Int A::go(Int x, Int y)
 {
     return x - y;
 }
 
 // L15: def named(self, a: int, b: int = 1, *, c: int = 2) -> int:
-SNK_SMALL snakehead::Int A::named(snakehead::Int a, snakehead::Int b, snakehead::Int c)
+SNK_SMALL Int A::named(Int a, Int b, Int c)
 {
-    return snakehead::own::add<3>(snakehead::own::add<2>(a, 10 * b), 100 * c);
+    return py::own::add<3>(py::own::add<2>(a, 10 * b), 100 * c);
 }
 
 // L12: def go(self, x: int, y: int = 5) -> int:
-snakehead::Int A::snk_h_dflt_go(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::Int y)
+Int A::snk_h_dflt_go(Int mask, Int x, Int y)
 {
-    SNK_LIB_DEF(snakehead::Int);
+    SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) == 1) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L12: def go(self, x: int, y: int = 5) -> int:
         //          return x - y
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
-                "A.go() missing 1 required positional argument: 'x'"))), 12);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("A.go() missing 1 required positional argument: 'x'"))), 12);
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = 5;
     }
     return go(x, y);
 }
 
 // L20: def go(self, x: int, y: int = 7) -> int:
-SNK_SMALL snakehead::Int C::go(snakehead::Int x, snakehead::Int y)
+SNK_SMALL Int C::go(Int x, Int y)
 {
-    return snakehead::own::sub<2>(x, 2 * y);
+    return py::own::sub<2>(x, 2 * y);
 }
 
 // L20: def go(self, x: int, y: int = 7) -> int:
-snakehead::Int C::snk_h_dflt_go(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::Int y)
+Int C::snk_h_dflt_go(Int mask, Int x, Int y)
 {
-    SNK_LIB_DEF(snakehead::Int);
+    SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) == 1) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L20: def go(self, x: int, y: int = 7) -> int:
         //          return x - 2 * y
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
-                "C.go() missing 1 required positional argument: 'x'"))), 20);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("C.go() missing 1 required positional argument: 'x'"))), 20);
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = 7;
     }
     return go(x, y);
@@ -77,67 +77,60 @@ snakehead::Int C::snk_h_dflt_go(snakehead::Int snk_h_mask, snakehead::Int x, sna
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<A>) a_obj_1,
-            (snakehead::stack<A>) a_obj_2, (snakehead::Int) run_1, (snakehead::Int) run_2,
-            (snakehead::Int) bound_1, (snakehead::Int) bound_2,
-            (snakehead::list<snakehead::Int>) snk_h_comp_34_48,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Pr*) snk_h_v_x_34_48,
-            (snakehead::Int) snk_h_dflt_go_1, (snakehead::Int) snk_h_dflt_go_2);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2, (Int) run_1,
+            (Int) run_2, (Int) bound_1, (Int) bound_2, (list<Int>) comp,
+            (py::shadow::ErasedWide) held, (Pr*) x, (Int) dflt_go_1, (Int) dflt_go_2);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    snakehead::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
 
-    ::snk::protocol_defaults::ac = snakehead::stored_global<A*>(snakehead::make<C>());
-    ::snk::protocol_defaults::xs = snakehead::stored_global<snakehead::list<Pr*>>(
-            snakehead::list<Pr*>{snakehead::make<Pr_of<A*>>(::snk::protocol_defaults::ac),
-            snakehead::make<Pr_of<A*>>(snakehead::make<A>())});
+    protocol_defaults::ac = py::stored_global<A*>(py::make<C>());
+    protocol_defaults::xs = py::stored_global<list<Pr*>>(
+            list<Pr*>{py::make<Pr_of<A*>>(protocol_defaults::ac),
+            py::make<Pr_of<A*>>(py::make<A>())});
     // L34: print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1),
     //         A().go(1))
-    snakehead::Int run_1 = ::snk::protocol_defaults::run<A*>(::snk::protocol_defaults::ac);
-            SNK_KEEP(run_1); SNK_CHECK(34);
-    snakehead::Int run_2 = ::snk::protocol_defaults::run<A*>(a_obj.make());
-            SNK_KEEP(run_2); SNK_CHECK_GC(34);
-    snakehead::Int bound_1 = ::snk::protocol_defaults::bound<A*>(::snk::protocol_defaults::ac);
+    Int run_1 = protocol_defaults::run<A*>(protocol_defaults::ac);  SNK_KEEP(run_1); SNK_CHECK(34);
+    Int run_2 = protocol_defaults::run<A*>(a_obj.make());  SNK_KEEP(run_2); SNK_CHECK_GC(34);
+    Int bound_1 = protocol_defaults::bound<A*>(protocol_defaults::ac);
             SNK_KEEP(bound_1); SNK_CHECK(34);
-    snakehead::Int bound_2 = ::snk::protocol_defaults::bound<A*>(a_obj_1.make());
+    Int bound_2 = protocol_defaults::bound<A*>(a_obj_1.make());
             SNK_KEEP(bound_2); SNK_CHECK_GC(34);
-    snakehead::list<snakehead::Int> snk_h_comp_34_48;  SNK_KEEP(snk_h_comp_34_48);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::protocol_defaults::xs;  SNK_KEEP(snk_held_1);
-        for (Pr* snk_h_v_x_34_48 : snk_held_1) {  SNK_KEEP(snk_h_v_x_34_48); SNK_GC_POLL(34);
+        auto&& held = protocol_defaults::xs;  SNK_KEEP(held);
+        for (Pr* x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
             // L34: [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
-            snakehead::Int go_1 = snk_h_v_x_34_48->go(3, 1);  SNK_CHECK(34);
-            snk_h_comp_34_48.append(go_1);
+            Int go_1 = x->go(3, 1);  SNK_CHECK(34);
+            comp.append(go_1);
         }
     }
-    snakehead::Int snk_h_dflt_go_1 = ::snk::protocol_defaults::ac->snk_h_dflt_go(2, 1, 5);
-            SNK_KEEP(snk_h_dflt_go_1); SNK_CHECK(34);
-    snakehead::Int snk_h_dflt_go_2 = a_obj_2.make()->snk_h_dflt_go(2, 1, 5);
-            SNK_KEEP(snk_h_dflt_go_2); SNK_CHECK_GC(34);
-    snakehead::print(run_1, run_2, bound_1, bound_2, snk_h_comp_34_48, snk_h_dflt_go_1,
-            snk_h_dflt_go_2);
-            SNK_KEEP(bound_1, bound_2, run_1, run_2, snk_h_comp_34_48, snk_h_dflt_go_1);
-            SNK_KEEP(snk_h_dflt_go_2); SNK_DROP(snk_h_comp_34_48); SNK_CHECK_GC(34);
+    Int dflt_go_1 = protocol_defaults::ac->snk_h_dflt_go(2, 1, 5);
+            SNK_KEEP(dflt_go_1); SNK_CHECK(34);
+    Int dflt_go_2 = a_obj_2.make()->snk_h_dflt_go(2, 1, 5);  SNK_KEEP(dflt_go_2); SNK_CHECK_GC(34);
+    py::print(run_1, run_2, bound_1, bound_2, comp, dflt_go_1, dflt_go_2);
+            SNK_KEEP(bound_1, bound_2, run_1, run_2, comp, dflt_go_1, dflt_go_2); SNK_DROP(comp);
+            SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (protocol_defaults.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -146,27 +139,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_defaults::snk_h_init();  SNK_CHECK(32);
+    protocol_defaults::snk_h_init();  SNK_CHECK(32);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0,
-        &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 1, snakehead::ancestors<A>};
+const py::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::protocol_defaults

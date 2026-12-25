@@ -15,6 +15,13 @@ export module overload_shadowed;
 
 import snakehead;
 
+namespace snk::overload_shadowed {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::overload_shadowed
+
 export namespace snk::overload_shadowed {
 
 inline constexpr const char* snk_file_ = "overload_shadowed.py";
@@ -22,207 +29,174 @@ inline constexpr const char* snk_file_ = "overload_shadowed.py";
 // L17: def told(y: int | str) -> bool:
 template <class T>
 struct told_closure_0 {
-    bool operator()(std::variant<snakehead::Int, snakehead::str> y);
+    bool operator()(std::variant<Int, str> y);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> bool told_closure_0<T>::operator()(
-        std::variant<snakehead::Int, snakehead::str> y)
+template <class T> bool told_closure_0<T>::operator()(std::variant<Int, str> y)
 {
     return y.index() == 1;
 }
 
-template <class T> void told_closure_0<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void told_closure_0<T>::trace_fields(py::Tracer&) const {}
 
 // L11: def count[T](x: list[T] | dict[str, T], y: int) -> int:
-template <class T> snakehead::Int count(snakehead::list<T> x, snakehead::Int y)
+template <class T> Int count(list<T> x, Int y)
 {
-    SNK_DEF("count", 11, snakehead::Int);
+    SNK_DEF("count", 11, Int);
 
-    snakehead::list<std::variant<snakehead::Int, snakehead::str>> mixed{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "c"}};
-    snakehead::list<snakehead::Int> snk_h_comp_13_12;
-            SNK_ROOTS(x, y, mixed, snk_h_comp_13_12,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_v_y_13_12,
-                    (snakehead::list<snakehead::Int>) texts,
-                    (snakehead::dict<snakehead::Int, bool>) snk_h_comp_14_14,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_counted14_49_14_14,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::dict<snakehead::Int, bool>) is_text,
-                    (snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>) told,
-                    (snakehead::Int) tmp_1, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::Int) tmp_3, (snakehead::Int) tmp_4);
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_v_y_13_12 : mixed) {
-                SNK_KEEP(snk_h_v_y_13_12); SNK_POLL(13);
-        if (snk_h_v_y_13_12.index() == 1) {  SNK_GC();
-            snk_h_comp_13_12.append(1);
+    list<std::variant<Int, str>> mixed{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<0>, 2},
+            std::variant<Int, str>{std::in_place_index<1>, "b"},
+            std::variant<Int, str>{std::in_place_index<1>, "c"}};
+    list<Int> comp;
+            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
+                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_49,
+                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
+                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
+        if (y_2.index() == 1) {  SNK_GC();
+            comp.append(1);
         }
     }
-    snakehead::list<snakehead::Int> texts = snk_h_comp_13_12;
-            SNK_KEEP(texts); SNK_DROP(snk_h_comp_13_12);
-    snakehead::dict<snakehead::Int, bool> snk_h_comp_14_14;  SNK_KEEP(snk_h_comp_14_14);
-    std::int64_t snk_h_count14_49_14_14 = 0;
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_counted14_49_14_14 : mixed) {
-                SNK_KEEP(snk_h_counted14_49_14_14); SNK_GC_POLL(14);
-        auto snk_held_1 = std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::str>>{
-                snk_h_count14_49_14_14, snk_h_counted14_49_14_14};  SNK_KEEP(snk_held_1);
-        auto& [snk_h_v_i_14_14, snk_h_v_y_14_14] = snk_held_1;
-        snk_h_count14_49_14_14 += 1;
-        snk_h_comp_14_14.set(snk_h_v_i_14_14, snk_h_v_y_14_14.index() == 1);
+    list<Int> texts = comp;  SNK_KEEP(texts); SNK_DROP(comp);
+    dict<Int, bool> comp_2;  SNK_KEEP(comp_2);
+    std::int64_t count14_49 = 0;
+    for (std::variant<Int, str> counted14_49 : mixed) {  SNK_KEEP(counted14_49); SNK_GC_POLL(14);
+        auto held = std::pair<Int, std::variant<Int, str>>{count14_49, counted14_49};
+                SNK_KEEP(held);
+        auto& [i, y_3] = held;
+        count14_49 += 1;
+        comp_2.set(i, y_3.index() == 1);
     }
-    snakehead::dict<snakehead::Int, bool> is_text = snk_h_comp_14_14;
-            SNK_KEEP(is_text); SNK_DROP(snk_h_comp_14_14);
+    dict<Int, bool> is_text = comp_2;  SNK_KEEP(is_text); SNK_DROP(comp_2);
     // L15: any_int = any(isinstance(y, int) for y in mixed)
-    bool snk_h_comp_15_14 = false;
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_v_y_15_14 : mixed) {  SNK_POLL(15);
-        if (snk_h_v_y_15_14.index() == 0) {
-            snk_h_comp_15_14 = true;
+    bool comp_3 = false;
+    for (std::variant<Int, str> y_4 : mixed) {  SNK_POLL(15);
+        if (y_4.index() == 0) {
+            comp_3 = true;
             break;
         }
     }
             SNK_DROP(mixed);
-    bool any_int = snk_h_comp_15_14;
+    bool any_int = comp_3;
 
-    snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)> told = told_closure_0<T>{};
-            SNK_KEEP(told);
+    fn<bool(std::variant<Int, str>)> told = told_closure_0<T>{};  SNK_KEEP(told);
 
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if
     //         any_int else 0) + (5 if told("a") else 0) + len(x)
-    snakehead::Int tmp_1 = snakehead::own::add<1>(y * 1000,
-            snakehead::small(snakehead::len(texts).value() * 100));
+    Int tmp_1 = py::own::add<1>(y * 1000, py::small(py::len(texts).value() * 100));
             SNK_KEEP(tmp_1); SNK_DROP(texts, y);
 
-    std::int64_t snk_h_sum_of_comp_20_44 = 0;
+    std::int64_t sum_of_comp = 0;
 
     {
-        auto&& snk_held_2 = is_text.values();  SNK_KEEP(snk_held_2); SNK_GC();
+        auto&& held_2 = is_text.values();  SNK_KEEP(held_2); SNK_GC();
 
-        for (bool snk_h_v_v_20_44 : snk_held_2) {  SNK_POLL(20);
+        for (bool v : held_2) {  SNK_POLL(20);
 
-            if (snk_h_v_v_20_44) {
-                snk_h_sum_of_comp_20_44 += 1;
+            if (v) {
+                sum_of_comp += 1;
             }
         }
     }
-    std::int64_t tmp_2 = snk_h_sum_of_comp_20_44 * 10;
-    snakehead::Int tmp_3 = snakehead::own::add<1>(
-            snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
-            any_int ? snakehead::Int(1) : snakehead::Int(0));  SNK_KEEP(tmp_3);
-    snakehead::Int tmp_4 =
-            told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"})
-            ? snakehead::Int(5) : snakehead::Int(0);  SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
-    snakehead::Int tmp_5 = snakehead::own::add<1>(tmp_3, tmp_4);
-    return snakehead::own::add<1>(tmp_5, snakehead::len(x));
+    std::int64_t tmp_2 = sum_of_comp * 10;
+    Int tmp_3 = py::own::add<1>(py::own::add<1>(tmp_1, py::small(tmp_2)),
+            any_int ? Int(1) : Int(0));  SNK_KEEP(tmp_3);
+    Int tmp_4 = told(std::variant<Int, str>{std::in_place_index<1>, "a"}) ? Int(5) : Int(0);
+            SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
+    Int tmp_5 = py::own::add<1>(tmp_3, tmp_4);
+    return py::own::add<1>(tmp_5, py::len(x));
 }
 
 // L17: def told(y: int | str) -> bool:
 template <class T>
 struct told_closure_1 {
-    bool operator()(std::variant<snakehead::Int, snakehead::str> y);
+    bool operator()(std::variant<Int, str> y);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> bool told_closure_1<T>::operator()(
-        std::variant<snakehead::Int, snakehead::str> y)
+template <class T> bool told_closure_1<T>::operator()(std::variant<Int, str> y)
 {
     return y.index() == 1;
 }
 
-template <class T> void told_closure_1<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void told_closure_1<T>::trace_fields(py::Tracer&) const {}
 
 // L11: def count[T](x: list[T] | dict[str, T], y: int) -> int:
-template <class T> snakehead::Int snk_h_ov1_count(snakehead::dict<snakehead::str, T> x,
-        snakehead::Int y)
+template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
 {
-    SNK_DEF("count", 11, snakehead::Int);
+    SNK_DEF("count", 11, Int);
 
-    snakehead::list<std::variant<snakehead::Int, snakehead::str>> mixed{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "c"}};
-    snakehead::list<snakehead::Int> snk_h_comp_13_4100012;
-            SNK_ROOTS(x, y, mixed, snk_h_comp_13_4100012,
-                    (std::variant<snakehead::Int, snakehead::str>) snk_h_v_y_13_4100012,
-                    (snakehead::list<snakehead::Int>) texts,
-                    (snakehead::dict<snakehead::Int, bool>) snk_h_comp_14_4100014,
-                    (
-                    std::variant<snakehead::Int,
-                    snakehead::str>) snk_h_counted14_4100049_14_4100014,
-                    (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::dict<snakehead::Int, bool>) is_text,
-                    (snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>) told,
-                    (snakehead::Int) tmp_1, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::Int) tmp_3, (snakehead::Int) tmp_4);
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_v_y_13_4100012 : mixed) {
-                SNK_KEEP(snk_h_v_y_13_4100012); SNK_POLL(13);
-        if (snk_h_v_y_13_4100012.index() == 1) {  SNK_GC();
-            snk_h_comp_13_4100012.append(1);
+    list<std::variant<Int, str>> mixed{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<0>, 2},
+            std::variant<Int, str>{std::in_place_index<1>, "b"},
+            std::variant<Int, str>{std::in_place_index<1>, "c"}};
+    list<Int> comp;
+            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
+                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_4100049,
+                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
+                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
+        if (y_2.index() == 1) {  SNK_GC();
+            comp.append(1);
         }
     }
-    snakehead::list<snakehead::Int> texts = snk_h_comp_13_4100012;
-            SNK_KEEP(texts); SNK_DROP(snk_h_comp_13_4100012);
-    snakehead::dict<snakehead::Int, bool> snk_h_comp_14_4100014;  SNK_KEEP(snk_h_comp_14_4100014);
-    std::int64_t snk_h_count14_4100049_14_4100014 = 0;
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_counted14_4100049_14_4100014 : mixed) {
-                SNK_KEEP(snk_h_counted14_4100049_14_4100014); SNK_GC_POLL(14);
-        auto snk_held_3 = std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::str>>{
-                snk_h_count14_4100049_14_4100014, snk_h_counted14_4100049_14_4100014};
-                SNK_KEEP(snk_held_3);
-        auto& [snk_h_v_i_14_4100014, snk_h_v_y_14_4100014] = snk_held_3;
-        snk_h_count14_4100049_14_4100014 += 1;
-        snk_h_comp_14_4100014.set(snk_h_v_i_14_4100014, snk_h_v_y_14_4100014.index() == 1);
+    list<Int> texts = comp;  SNK_KEEP(texts); SNK_DROP(comp);
+    dict<Int, bool> comp_2;  SNK_KEEP(comp_2);
+    std::int64_t count14_4100049 = 0;
+    for (std::variant<Int, str> counted14_4100049 : mixed) {
+                SNK_KEEP(counted14_4100049); SNK_GC_POLL(14);
+        auto held = std::pair<Int, std::variant<Int, str>>{count14_4100049, counted14_4100049};
+                SNK_KEEP(held);
+        auto& [i, y_3] = held;
+        count14_4100049 += 1;
+        comp_2.set(i, y_3.index() == 1);
     }
-    snakehead::dict<snakehead::Int, bool> is_text = snk_h_comp_14_4100014;
-            SNK_KEEP(is_text); SNK_DROP(snk_h_comp_14_4100014);
+    dict<Int, bool> is_text = comp_2;  SNK_KEEP(is_text); SNK_DROP(comp_2);
     // L15: any_int = any(isinstance(y, int) for y in mixed)
-    bool snk_h_comp_15_4100014 = false;
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_v_y_15_4100014 : mixed) {  SNK_POLL(15);
-        if (snk_h_v_y_15_4100014.index() == 0) {
-            snk_h_comp_15_4100014 = true;
+    bool comp_3 = false;
+    for (std::variant<Int, str> y_4 : mixed) {  SNK_POLL(15);
+        if (y_4.index() == 0) {
+            comp_3 = true;
             break;
         }
     }
             SNK_DROP(mixed);
-    bool any_int = snk_h_comp_15_4100014;
+    bool any_int = comp_3;
 
-    snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)> told = told_closure_1<T>{};
-            SNK_KEEP(told);
+    fn<bool(std::variant<Int, str>)> told = told_closure_1<T>{};  SNK_KEEP(told);
 
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if
     //         any_int else 0) + (5 if told("a") else 0) + len(x)
-    snakehead::Int tmp_1 = snakehead::own::add<1>(y * 1000,
-            snakehead::small(snakehead::len(texts).value() * 100));
+    Int tmp_1 = py::own::add<1>(y * 1000, py::small(py::len(texts).value() * 100));
             SNK_KEEP(tmp_1); SNK_DROP(texts, y);
 
-    std::int64_t snk_h_sum_of_comp_20_4100044 = 0;
+    std::int64_t sum_of_comp = 0;
 
     {
-        auto&& snk_held_4 = is_text.values();  SNK_KEEP(snk_held_4); SNK_GC();
+        auto&& held_2 = is_text.values();  SNK_KEEP(held_2); SNK_GC();
 
-        for (bool snk_h_v_v_20_4100044 : snk_held_4) {  SNK_POLL(20);
+        for (bool v : held_2) {  SNK_POLL(20);
 
-            if (snk_h_v_v_20_4100044) {
-                snk_h_sum_of_comp_20_4100044 += 1;
+            if (v) {
+                sum_of_comp += 1;
             }
         }
     }
-    std::int64_t tmp_2 = snk_h_sum_of_comp_20_4100044 * 10;
-    snakehead::Int tmp_3 = snakehead::own::add<1>(
-            snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
-            any_int ? snakehead::Int(1) : snakehead::Int(0));  SNK_KEEP(tmp_3);
-    snakehead::Int tmp_4 =
-            told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"})
-            ? snakehead::Int(5) : snakehead::Int(0);  SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
-    snakehead::Int tmp_5 = snakehead::own::add<1>(tmp_3, tmp_4);
-    return snakehead::own::add<1>(tmp_5, snakehead::len(x));
+    std::int64_t tmp_2 = sum_of_comp * 10;
+    Int tmp_3 = py::own::add<1>(py::own::add<1>(tmp_1, py::small(tmp_2)),
+            any_int ? Int(1) : Int(0));  SNK_KEEP(tmp_3);
+    Int tmp_4 = told(std::variant<Int, str>{std::in_place_index<1>, "a"}) ? Int(5) : Int(0);
+            SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
+    Int tmp_5 = py::own::add<1>(tmp_3, tmp_4);
+    return py::own::add<1>(tmp_5, py::len(x));
 }
 
 // L23: def main() -> None:

@@ -11,16 +11,21 @@ export module counts;
 
 import snakehead;
 
+namespace snk::counts {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::counts
+
 export namespace snk::counts {
 
-inline constexpr const char* snk_file_ = "counts.py";
-
-inline snakehead::list<snakehead::Int> COUNTS = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> COUNTS = list<Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, COUNTS);
+    py::trace(tracer, COUNTS);
 }
 
 // counts.py's top, which the initialisation runs.

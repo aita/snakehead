@@ -18,79 +18,81 @@ import snakehead;
 
 namespace snk::constant_raises {
 
+using py::Int, py::ValueError, py::ZeroDivisionError, py::str;
+
+constexpr const char* snk_file_ = "constant_raises.py";
+
 // L6: def main() -> None:
 void main()
 {
     SNK_DEF("main", 6, void);
 
-    snakehead::Int x;
-            SNK_ROOTS(x, (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-                    (snakehead::str) tmp_4, (snakehead::Int) tmp_5, (snakehead::str) tmp_6,
-                    (snakehead::str) tmp_7);
+    Int x;
+            SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (Int) tmp_5,
+                    (str) tmp_6, (str) tmp_7);
     SNK_TRY {
         // L8: x = 1 // 0
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(0), floordiv_1), 8);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(Int(1), Int(0), floordiv_1), 8);
         x = floordiv_1;  SNK_KEEP(x);
-        snakehead::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(9);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(9);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L11: print("div", str(e))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        snakehead::print("div", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+        py::print("div", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     } SNK_END_TRY
     SNK_TRY {
         // L13: x = 1 % 0
         std::int64_t mod64_1{};
-        SNK_REQUIRE(snakehead::mod64(1, 0, mod64_1), 13);
-        x = snakehead::small(mod64_1);  SNK_KEEP(x);
-        snakehead::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(14);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        SNK_REQUIRE(py::mod64(1, 0, mod64_1), 13);
+        x = py::small(mod64_1);  SNK_KEEP(x);
+        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(14);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L16: print("mod", str(e))
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        snakehead::print("mod", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+        py::print("mod", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
     } SNK_END_TRY
     SNK_TRY {
         // L18: x = 1 << -1
-        snakehead::Int lshift_1{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(-1), lshift_1), 18);
+        Int lshift_1{};
+        SNK_REQUIRE(py::lshift(Int(1), Int(-1), lshift_1), 18);
         x = lshift_1;  SNK_KEEP(x);
-        snakehead::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(19);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(19);
+    } SNK_EXCEPT(ValueError, e) {
         // L21: print("shift", str(e))
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-        snakehead::print("shift", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(21);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+        py::print("shift", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(21);
     } SNK_END_TRY
     std::int64_t a = 3;
     SNK_TRY {
         // L24: x = a >> -2
-        snakehead::Int rshift_1{};
-        SNK_REQUIRE(snakehead::rshift(snakehead::small(a), snakehead::Int(-2), rshift_1), 24);
+        Int rshift_1{};
+        SNK_REQUIRE(py::rshift(py::small(a), Int(-2), rshift_1), 24);
         x = rshift_1;  SNK_KEEP(x);
-        snakehead::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(25);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(25);
+    } SNK_EXCEPT(ValueError, e) {
         // L27: print("rshift", str(e))
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-        snakehead::print("rshift", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
+        py::print("rshift", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         // L29: print("no", int("10", 1))
-        snakehead::Int tmp_5 = snakehead::parse_int_base("10", 1);
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        snakehead::print("no", tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Int tmp_5 = py::parse_int_base("10", 1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+        py::print("no", tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+    } SNK_EXCEPT(ValueError, e) {
         // L31: print("base", str(e))
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
-        snakehead::print("base", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(31);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
+        py::print("base", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         // L33: print("no", 1.5 / 0.0)
         double div_1{};
-        SNK_REQUIRE(snakehead::div(1.5, 0.0, div_1), 33);
-        snakehead::print("no", div_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        SNK_REQUIRE(py::div(1.5, 0.0, div_1), 33);
+        py::print("no", div_1);  SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L35: print("float", str(e))
-        snakehead::str tmp_7 = snakehead::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(35);
-        snakehead::print("float", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(35);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(35);
+        py::print("float", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -99,21 +101,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::constant_raises::main();  SNK_CHECK_GC(38);
+    constant_raises::main();  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (constant_raises.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -122,7 +124,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::constant_raises::snk_h_init();  SNK_CHECK(38);
+    constant_raises::snk_h_init();  SNK_CHECK(38);
 }
 
 }  // namespace snk::constant_raises

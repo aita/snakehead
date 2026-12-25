@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file get_type_hints.cppm get_type_hints.py
 0 62 main()
-98 13 class Shape:
-134 19 class Point:
-250 41 class Base:
-286 47 class Derived(Base):
+102 13 class Shape:
+138 19 class Point:
+248 41 class Base:
+284 47 class Derived(Base):
 file get_type_hints.impl.cpp get_type_hints.py
 0 62 main()
-74 52 def main() -> None:
-82 53 for k, v in get_type_hints(Point).items():
-101 54 print(k, v)
-104 55 print(get_type_hints(Derived))
-108 56 print(get_type_hints(Shape)["name"] is str)
-116 57 for f in reflect.fields(Point):
-119 58 print(f.name, f.cls)
-f 75 121 52 main
+72 52 def main() -> None:
+79 53 for k, v in get_type_hints(Point).items():
+95 54 print(k, v)
+98 55 print(get_type_hints(Derived))
+101 56 print(get_type_hints(Shape)["name"] is str)
+108 57 for f in reflect.fields(Point):
+111 58 print(f.name, f.cls)
+f 73 113 52 main

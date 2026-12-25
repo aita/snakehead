@@ -17,149 +17,130 @@ import struct_;
 
 namespace snk::std_struct_dynamic_formats {
 
-// L7: def into(f):
-snakehead::Any into(snakehead::Any f)
-{
-    SNK_DEF("into", 7, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::bytearray) b, (snakehead::Any) tmp_1,
-            (std::variant<snakehead::bytes, snakehead::str>) tmp_2);
+using py::Exception, py::Int, py::Iterator, py::TypeError, py::UnicodeEncodeError, py::bytearray,
+        py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
-    snakehead::bytearray b = snakehead::bytearray::of_count(9);  SNK_KEEP(b); SNK_CHECK_GC(8);
+constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
+
+// L7: def into(f):
+Any into(Any f)
+{
+    SNK_DEF("into", 7, Any);
+    SNK_ROOTS(f, (bytearray) b, (Any) tmp_1, (std::variant<bytes, str>) tmp_2);
+
+    bytearray b = bytearray::of_count(9);  SNK_KEEP(b); SNK_CHECK_GC(8);
     // L9: struct.pack_into(f, b, 1, 7)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(9);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
-    ::snk::struct_::pack_into(tmp_2, b, snakehead::box(snakehead::Int(1)),
-            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(7))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(9);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+    ::snk::struct_::pack_into(tmp_2, b, py::box(Int(1)), tuple_of<Any>{py::box(Int(7))});
             SNK_DROP(tmp_2); SNK_CHECK_GC(9);
-    return snakehead::box(b);
+    return py::box(b);
 }
 
-snakehead::Any lambda_closure_0::operator()(snakehead::Any f)
+Any lambda_closure_0::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::Any) tmp_1, (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-            (snakehead::tuple_of<snakehead::Any>) unpack_1);
+    SNK_DEF("<lambda>", 15, Any);
+    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_1);
 
     // L15: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f,
     //         bytearray(b"12345678"), 1),
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
-    snakehead::tuple_of<snakehead::Any> unpack_1 =
-            ::snk::struct_::unpack(tmp_2,
-            std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<1>,
-            snakehead::bytes_literal<"1234">()});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2,
+            std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<"1234">()});
             SNK_KEEP(unpack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
-    return snakehead::box(unpack_1);
+    return py::box(unpack_1);
 }
 
-snakehead::Any lambda_closure_1::operator()(snakehead::Any f)
+Any lambda_closure_1::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::Any) tmp_1, (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-            (snakehead::bytes) pack_1);
+    SNK_DEF("<lambda>", 15, Any);
+    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1);
 
     // L15: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
-    snakehead::bytes pack_1 = ::snk::struct_::pack(tmp_2,
-            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(5))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    bytes pack_1 = ::snk::struct_::pack(tmp_2, tuple_of<Any>{py::box(Int(5))});
             SNK_KEEP(pack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
-    return snakehead::box(pack_1);
+    return py::box(pack_1);
 }
 
-snakehead::Any lambda_closure_2::operator()(snakehead::Any f)
+Any lambda_closure_2::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::Any) tmp_1, (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-            (snakehead::tuple_of<snakehead::Any>) unpack_from_1);
+    SNK_DEF("<lambda>", 15, Any);
+    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_from_1);
 
     // L15: struct.unpack_from(f, bytearray(b"12345678"), 1),
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
-    snakehead::tuple_of<snakehead::Any> unpack_from_1 =
-            ::snk::struct_::unpack_from(tmp_2,
-            std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<0>,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"12345678">())},
-            snakehead::box(snakehead::Int(1)));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_2,
+            std::variant<bytearray, bytes>{std::in_place_index<0>,
+            bytearray::of_view(py::bytes_literal<"12345678">())}, py::box(Int(1)));
             SNK_KEEP(unpack_from_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
-    return snakehead::box(unpack_from_1);
+    return py::box(unpack_from_1);
 }
 
-snakehead::Any lambda_closure_3::operator()(snakehead::Any f)
+Any lambda_closure_3::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 16, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::Any) tmp_1, (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-            (snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>*) iter_unpack_1,
-            (snakehead::Any) tmp_3);
+    SNK_DEF("<lambda>", 16, Any);
+    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2,
+            (Iterator<tuple_of<Any>>*) iter_unpack_1, (Any) tmp_3);
 
     // L16: list(struct.iter_unpack(f, b"12345678")), into, lambda f:
     //         struct.Struct(f).unpack(b"abcd")):
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(16);
-    snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 =
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(16);
+    Iterator<tuple_of<Any>>* iter_unpack_1 =
             ::snk::struct_::iter_unpack(tmp_2,
-            std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<1>,
-            snakehead::bytes_literal<"12345678">()});  SNK_KEEP(iter_unpack_1); SNK_CHECK_GC(16);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {snakehead::dyn::from_iterator(iter_unpack_1)});
+            std::variant<bytearray, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"12345678">()});  SNK_KEEP(iter_unpack_1); SNK_CHECK_GC(16);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(iter_unpack_1)});
             SNK_KEEP(tmp_3, iter_unpack_1); SNK_DROP(f, iter_unpack_1, tmp_1, tmp_2);
             SNK_CHECK_GC(16);
     return tmp_3;
 }
 
-snakehead::Any lambda_closure_4::operator()(snakehead::Any f)
+Any lambda_closure_4::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 16, snakehead::Any);
-    SNK_ROOTS(f, (snakehead::stack<::snk::struct_::Struct>) struct_obj, (snakehead::Any) tmp_1,
-            (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-            (::snk::struct_::Struct*) struct_1, (snakehead::tuple_of<snakehead::Any>) unpack_1);
+    SNK_DEF("<lambda>", 16, Any);
+    SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj, (Any) tmp_1,
+            (std::variant<bytes, str>) tmp_2, (::snk::struct_::Struct*) struct_1,
+            (tuple_of<Any>) unpack_1);
 
-    snakehead::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
     // L16: struct.Struct(f).unpack(b"abcd")):
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {f, snakehead::box(snakehead::str("bytes | str")),
-            snakehead::box(&snakehead::BytesObject::descriptor),
-            snakehead::box(&snakehead::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(16);
-    std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-            "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
-    ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(struct_obj.make(), tmp_2);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+            {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(16);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    ::snk::struct_::Struct* struct_1 = py::init_rooted(struct_obj.make(), tmp_2);
             SNK_KEEP(struct_1); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
-    snakehead::tuple_of<snakehead::Any> unpack_1 =
-            struct_1->unpack(std::variant<snakehead::bytearray, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"abcd">()});
+    tuple_of<Any> unpack_1 = struct_1->unpack(
+            std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<"abcd">()});
             SNK_KEEP(unpack_1); SNK_DROP(struct_1); SNK_CHECK_GC(16);
-    return snakehead::box(unpack_1);
+    return py::box(unpack_1);
 }
 
 // L13: def main():
@@ -167,28 +148,20 @@ void main()
 {
     SNK_DEF("main", 13, void);
 
-    snakehead::Any f = snakehead::dyn::unbound();  SNK_CHECK(14);
-    snakehead::Any g = snakehead::dyn::unbound();  SNK_CHECK(14);
-            SNK_ROOTS(f, g, (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::Any) _dyn_f_14_4, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5,
-                    (snakehead::Any) tmp_6, (snakehead::Any) tmp_7, (snakehead::Any) tmp_8,
-                    (snakehead::shadow::ErasedWide) snk_held_8, (snakehead::Any) _dyn_g_15_8,
-                    (snakehead::str) tmp_9, (snakehead::Any) tmp_10, (snakehead::str) tmp_12,
-                    (snakehead::str) snk_u);
+    Any f = py::dyn::unbound();  SNK_CHECK(14);
+    Any g = py::dyn::unbound();  SNK_CHECK(14);
+            SNK_ROOTS(f, g, (py::shadow::ErasedWide) held, (Any) _dyn_f_14_4, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) _dyn_g_15_8, (str) tmp_9,
+                    (Any) tmp_10, (str) tmp_12, (str) snk_u);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Any>{
-                snakehead::box(snakehead::bytes_literal<"<i">()),
-                snakehead::box(snakehead::str(std::string_view("<i\000", 3))),
-                snakehead::box(snakehead::str(std::string_view("\000", 1))),
-                snakehead::box(snakehead::str("é")),
-                snakehead::box(snakehead::bytes_literal<"\377">()),
-                snakehead::box(snakehead::bytes_literal<"i\000">()),
-                snakehead::box(snakehead::str("=i2H")),
-                snakehead::box(snakehead::str(std::string_view("y\000", 2))),
-                snakehead::box(snakehead::bytes_literal<"">()), snakehead::box(snakehead::Int(3))};
-                SNK_KEEP(snk_held_7); SNK_GC();
-        for (snakehead::Any _dyn_f_14_4 : snk_held_7) {  SNK_KEEP(_dyn_f_14_4); SNK_GC_POLL(14);
+        auto&& held = list<Any>{py::box(py::bytes_literal<"<i">()),
+                py::box(str(std::string_view("<i\000", 3))),
+                py::box(str(std::string_view("\000", 1))), py::box(str("é")),
+                py::box(py::bytes_literal<"\377">()), py::box(py::bytes_literal<"i\000">()),
+                py::box(str("=i2H")), py::box(str(std::string_view("y\000", 2))),
+                py::box(py::bytes_literal<"">()), py::box(Int(3))};  SNK_KEEP(held); SNK_GC();
+        for (Any _dyn_f_14_4 : held) {  SNK_KEEP(_dyn_f_14_4); SNK_GC_POLL(14);
             f = _dyn_f_14_4;  SNK_KEEP(f);
             // L15: for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"),
             //         lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f,
@@ -201,121 +174,88 @@ void main()
             //              print(repr(f), type(e).__name__, e)
             //          except TypeError:
             //              print(repr(f), "TypeError")
-            snakehead::Any tmp_1 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::calcsize>,
-                    snakehead::fn<snakehead::Int(std::variant<snakehead::bytes, snakehead::str>)>>(
-                    ::snk::struct_::calcsize,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"format", 1, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"calcsize", ps, 1}; return &info;
-                    }(),
+            Any tmp_1 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::calcsize>,
+                    fn<Int(std::variant<bytes, str>)>>(::snk::struct_::calcsize,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"format", 1, false}};
+                    static constexpr py::dyn::FuncInfo info{"calcsize", ps, 1}; return &info; }(),
                     [](
-                    const snakehead::fn<snakehead::Int(
-                    std::variant<snakehead::bytes,
-                    snakehead::str>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK(15);
-            snakehead::Any tmp_2 = snakehead::box(&::snk::struct_::Struct::descriptor);
-                    SNK_KEEP(tmp_2);
-            snakehead::Any tmp_3 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_0{}),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
+                    const fn<Int(
+                    std::variant<bytes, str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); if (py::raised()) return Any(); return py::box(f(a0_)); });
+                    SNK_KEEP(tmp_1); SNK_CHECK(15);
+            Any tmp_2 = py::box(&::snk::struct_::Struct::descriptor);  SNK_KEEP(tmp_2);
+            Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_3); SNK_CHECK(15);
-            snakehead::Any tmp_4 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_1{}),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
+            Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_4); SNK_CHECK(15);
-            snakehead::Any tmp_5 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_2{}),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
+            Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_5); SNK_CHECK(15);
-            snakehead::Any tmp_6 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_3{}),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
+            Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_6); SNK_CHECK(15);
-            snakehead::Any tmp_7 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::std_struct_dynamic_formats::into>,
-                    snakehead::fn<snakehead::Any(snakehead::Any)>>(
-                    ::snk::std_struct_dynamic_formats::into,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"into", ps, 1}; return &info;
-                    }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+            Any tmp_7 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&std_struct_dynamic_formats::into>,
+                    fn<Any(Any)>>(std_struct_dynamic_formats::into,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"into", ps, 1}; return &info; }(),
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_7); SNK_CHECK(15);
-            snakehead::Any tmp_8 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_4{}),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"f", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
+            Any tmp_8 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_8); SNK_CHECK(15);
             {
-                auto&& snk_held_8 = snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4,
-                        tmp_5, tmp_6, tmp_7, tmp_8};  SNK_KEEP(snk_held_8);
-                for (snakehead::Any _dyn_g_15_8 : snk_held_8) {
-                            SNK_KEEP(_dyn_g_15_8); SNK_GC_POLL(15);
+                auto&& held_2 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};
+                        SNK_KEEP(held_2);
+                for (Any _dyn_g_15_8 : held_2) {  SNK_KEEP(_dyn_g_15_8); SNK_GC_POLL(15);
                     g = _dyn_g_15_8;  SNK_KEEP(g);
                     SNK_TRY {
                         // L18: print(repr(f), repr(g(f)))
-                        snakehead::str tmp_9 = snakehead::dyn::as_str(
-                                snakehead::dyn::run(snakehead::dyn::Op(30), "", {f}));
+                        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
                                 SNK_KEEP(tmp_9); SNK_CHECK(18);
-                        snakehead::Any tmp_10 = snakehead::dyn::call(g, {f});
-                                SNK_KEEP(tmp_10); SNK_CHECK(18);
-                        snakehead::str tmp_11 = snakehead::dyn::as_str(
-                                snakehead::dyn::run(snakehead::dyn::Op(30), "", {tmp_10}));
+                        Any tmp_10 = py::dyn::call(g, {f});  SNK_KEEP(tmp_10); SNK_CHECK(18);
+                        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_10}));
                                 SNK_DROP(tmp_10); SNK_CHECK(18);
-                        snakehead::print(tmp_9, tmp_11);
-                                SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK(18);
-                    } SNK_EXCEPT_OF(snakehead::Exception,
-                            (::snk::struct_::error, snakehead::UnicodeEncodeError), e) {
+                        py::print(tmp_9, tmp_11);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK(18);
+                    } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
                         // L20: print(repr(f), type(e).__name__, e)
-                        snakehead::str tmp_12 = snakehead::dyn::as_str(
-                                snakehead::dyn::run(snakehead::dyn::Op(30), "", {f}));
+                        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
                                 SNK_KEEP(tmp_12); SNK_CHECK(20);
-                        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                                SNK_KEEP(snk_u);
-                        snakehead::str tmp_13 = snakehead::exception_str(e);  SNK_CHECK(20);
-                        snakehead::print(tmp_12, snk_u, tmp_13);
+                        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                        str tmp_13 = py::exception_str(e);  SNK_CHECK(20);
+                        py::print(tmp_12, snk_u, tmp_13);
                                 SNK_KEEP(snk_u, tmp_12); SNK_DROP(snk_u, tmp_12); SNK_CHECK(20);
-                    } SNK_EXCEPT(snakehead::TypeError) {
+                    } SNK_EXCEPT(TypeError) {
                         // L22: print(repr(f), "TypeError")
-                        snakehead::str tmp_14 = snakehead::dyn::as_str(
-                                snakehead::dyn::run(snakehead::dyn::Op(30), "", {f}));
+                        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
                                 SNK_CHECK(22);
-                        snakehead::print(tmp_14, "TypeError");  SNK_CHECK(22);
+                        py::print(tmp_14, "TypeError");  SNK_CHECK(22);
                     } SNK_END_TRY
                 }
             }
@@ -330,21 +270,21 @@ void snk_h_top()
 
     ::snk::struct_::snk_h_init();
 
-    ::snk::std_struct_dynamic_formats::main();  SNK_CHECK_GC(25);
+    std_struct_dynamic_formats::main();  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (std_struct_dynamic_formats.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -353,19 +293,19 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_struct_dynamic_formats::snk_h_init();  SNK_CHECK(4);
+    std_struct_dynamic_formats::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_struct_dynamic_formats

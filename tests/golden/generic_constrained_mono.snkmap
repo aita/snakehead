@@ -1,62 +1,62 @@
 snakehead-sourcemap 1
 file generic_constrained_mono.cppm generic_constrained_mono.py
 0 53 main()
-24 7 def double[T: (int, float)](x: T) -> T:
-26 8 return x * 2
-29 7 def double[T: (int, float)](x: T) -> T:
-31 8 return x * 2
-36 11 def halve[T: (int, float)](x: T) -> float:
-41 12 return x / 2
-f 37 44 11 halve
-46 11 def halve[T: (int, float)](x: T) -> float:
+31 7 def double[T: (int, float)](x: T) -> T:
+33 8 return x * 2
+36 7 def double[T: (int, float)](x: T) -> T:
+38 8 return x * 2
+43 11 def halve[T: (int, float)](x: T) -> float:
 48 12 return x / 2
-53 15 def shout[S: (str, int)](x: S) -> str:
-57 16 return str(x) + "!"
-f 54 58 15 shout
+f 44 51 11 halve
+53 11 def halve[T: (int, float)](x: T) -> float:
+55 12 return x / 2
 60 15 def shout[S: (str, int)](x: S) -> str:
-65 16 return str(x) + "!"
-f 61 67 15 shout
-70 19 def total[T: (int, float)](xs: list[T]) -> T:
-75 20 t = xs[0] - xs[0]
-78 21 for x in xs:
-79 22 t = t + x
-81 23 return t
-f 71 82 19 total
-86 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-91 27 return x * k * 1.0
-f 87 94 26 scaled
-96 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-101 27 return x * k * 1.0
-f 97 104 26 scaled
-106 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-111 27 return x * k * 1.0
-f 107 114 26 scaled
-116 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+64 16 return str(x) + "!"
+f 61 65 15 shout
+67 15 def shout[S: (str, int)](x: S) -> str:
+72 16 return str(x) + "!"
+f 68 74 15 shout
+77 19 def total[T: (int, float)](xs: list[T]) -> T:
+82 20 t = xs[0] - xs[0]
+85 21 for x in xs:
+86 22 t = t + x
+88 23 return t
+f 78 89 19 total
+93 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+98 27 return x * k * 1.0
+f 94 101 26 scaled
+103 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+108 27 return x * k * 1.0
+f 104 111 26 scaled
+113 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
 118 27 return x * k * 1.0
-123 30 def rem3[T: (int, float)](x: T) -> T:
-125 31 return x % 3
-128 30 def rem3[T: (int, float)](x: T) -> T:
-130 31 return x % 3
-135 34 def countdown[T: (int, float)](x: T) -> int:
-139 35 if x <= 0:
-140 36 return 0
-144 37 return 1 + countdown(x - 1)
-f 136 147 34 countdown
-149 34 def countdown[T: (int, float)](x: T) -> int:
-153 35 if x <= 0:
-154 36 return 0
-158 37 return 1 + countdown(x - 1)
-f 150 161 34 countdown
+f 114 121 26 scaled
+123 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+125 27 return x * k * 1.0
+130 30 def rem3[T: (int, float)](x: T) -> T:
+132 31 return x % 3
+135 30 def rem3[T: (int, float)](x: T) -> T:
+137 31 return x % 3
+142 34 def countdown[T: (int, float)](x: T) -> int:
+146 35 if x <= 0:
+147 36 return 0
+151 37 return 1 + countdown(x - 1)
+f 143 154 34 countdown
+156 34 def countdown[T: (int, float)](x: T) -> int:
+160 35 if x <= 0:
+161 36 return 0
+165 37 return 1 + countdown(x - 1)
+f 157 168 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
-21 40 def main() -> None:
-27 41 print(double(21), double(1.25))
-30 42 print(halve(7), halve(7.0))
-34 43 print(shout("hi"), shout(3))
-40 44 print(total([1, 2, 3]), total([0.5, 0.25]))
-46 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-56 46 print(countdown(3), countdown(2.5))
-61 47 print(rem3(10), rem3(-7.5))
-63 48 g: Callable[[int], int] = double
-65 49 print(g(4))
-f 22 66 40 main
+23 40 def main() -> None:
+28 41 print(double(21), double(1.25))
+31 42 print(halve(7), halve(7.0))
+35 43 print(shout("hi"), shout(3))
+39 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+45 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+51 46 print(countdown(3), countdown(2.5))
+55 47 print(rem3(10), rem3(-7.5))
+57 48 g: Callable[[int], int] = double
+58 49 print(g(4))
+f 24 59 40 main

@@ -25,19 +25,16 @@ import concurrent.futures;
 import concurrent.futures._base;
 import concurrent.futures.thread;
 
-export namespace snk::thread_pool_calls {
-
-inline constexpr const char* snk_file_ = "thread_pool_calls.py";
-
-}  // namespace snk::thread_pool_calls
-
 namespace snk::thread_pool_calls {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,7 +46,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -62,99 +59,97 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::thread_pool_calls {
 
 // L34: class Pooled:
-struct Pooled : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
-    snakehead::member<::snk::concurrent::futures::thread::ThreadPoolExecutor> pool{};
+struct Pooled : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
+    py::member<::snk::concurrent::futures::thread::ThreadPoolExecutor> pool{};
 
     // L35: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
     // L39: def times(self, s: str) -> str:
-    SNK_SMALL snakehead::str times(snakehead::str s);
+    SNK_SMALL str times(str s);
 
     // L42: def run(self) -> list[str]:
-    snakehead::list<snakehead::str> run();
+    list<str> run();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::Int, snakehead::str> table =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline dict<Int, str> table = dict<Int, str>::of_object(nullptr);
 
 // L13: def note(s: str, k: int) -> None:
-SNK_SMALL void note(snakehead::str s, snakehead::Int k);
+SNK_SMALL void note(str s, Int k);
 
 // L17: def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str:
-SNK_SMALL snakehead::str six(snakehead::Int a, snakehead::str b, double c, bool d,
-        std::pair<snakehead::Int, snakehead::Int> e, snakehead::Optional<snakehead::Int> f);
+SNK_SMALL str six(Int a, str b, double c, bool d, std::pair<Int, Int> e, Optional<Int> f);
 
 // L21: def nap(n: int) -> int:
-SNK_SMALL snakehead::Int nap(snakehead::Int n);
+SNK_SMALL Int nap(Int n);
 
 // L26: def item(n: int) -> int:
-SNK_SMALL snakehead::Int item(snakehead::Int n);
+SNK_SMALL Int item(Int n);
 
 // L30: def deep(ex: ThreadPoolExecutor, n: int) -> int:
-snakehead::Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, snakehead::Int n);
+Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, Int n);
 
 // L53: lambda:
 struct lambda_closure_0 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: lambda a, b:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: lambda a, b:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: lambda a, b:
 struct lambda_closure_3 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: lambda a, b:
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: lambda a, b:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L85: lambda f:
 struct lambda_closure_6 {
-    void operator()(::snk::concurrent::futures::_base::Future<snakehead::Any>* f);
+    void operator()(::snk::concurrent::futures::_base::Future<Any>* f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L48: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, table);
+    py::trace(tracer, table);
 }
 
 // thread_pool_calls.py's top, which the initialisation runs.

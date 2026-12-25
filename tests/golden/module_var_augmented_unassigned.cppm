@@ -12,17 +12,22 @@ export module module_var_augmented_unassigned;
 
 import snakehead;
 
+namespace snk::module_var_augmented_unassigned {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+}  // namespace snk::module_var_augmented_unassigned
+
 export namespace snk::module_var_augmented_unassigned {
 
-inline constexpr const char* snk_file_ = "module_var_augmented_unassigned.py";
-
-inline snakehead::str s{};
+inline str s{};
 inline bool snk_h_set_s{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_n{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 inline bool snk_h_set_xs{};
-inline snakehead::fn<void()> k{};
+inline fn<void()> k{};
 inline bool snk_h_set_k{};
 
 // L9: def f() -> None:
@@ -38,12 +43,12 @@ SNK_SMALL void h();
 void inner();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, s);
+    py::trace(tracer, n);
+    py::trace(tracer, xs);
+    py::trace(tracer, k);
 }
 
 // module_var_augmented_unassigned.py's top, which the initialisation runs.

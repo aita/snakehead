@@ -1,85 +1,85 @@
 snakehead-sourcemap 1
 file generator_kinds.cppm generator_kinds.py
 0 105 main()
-65 17 class Animal:
-80 25 class Dog(Animal):
-92 8 def count(n: int) -> Iterator[int]:
-121 13 def words() -> Iterator[str]:
-145 30 def dogs() -> Generator[Dog, None, int]:
-168 36 def animals() -> Iterator[Animal]:
-193 42 def mixed() -> Iterator[int | str]:
-220 48 def maybe() -> Iterator[int | str | None]:
-247 53 def stubborn() -> Iterator[Dog]:
-281 61 def wrapper() -> Generator[Animal, None, None]:
-306 65 def greeter() -> Generator[str, Animal, None]:
-332 71 def dog_greeter() -> Generator[str, Dog, None]:
+56 17 class Animal:
+71 25 class Dog(Animal):
+83 8 def count(n: int) -> Iterator[int]:
+111 13 def words() -> Iterator[str]:
+134 30 def dogs() -> Generator[Dog, None, int]:
+157 36 def animals() -> Iterator[Animal]:
+182 42 def mixed() -> Iterator[int | str]:
+207 48 def maybe() -> Iterator[int | str | None]:
+231 53 def stubborn() -> Iterator[Dog]:
+265 61 def wrapper() -> Generator[Animal, None, None]:
+290 65 def greeter() -> Generator[str, Animal, None]:
+316 71 def dog_greeter() -> Generator[str, Dog, None]:
 file generator_kinds.impl.cpp generator_kinds.py
 0 105 main()
-26 18 def __init__(self, name: str) -> None:
-28 19 self.name = name
-32 21 def sound(self) -> str:
-34 22 return "..."
-38 26 def sound(self) -> str:
-40 27 return "woof"
-56 9 for i in range(n):
-61 10 yield i
-c 47 70 8 count
-110 14 yield "one"
-c 100 122 13 words
-162 31 yield Dog("rex")
-172 32 yield Dog("fido")
-182 33 return 2
-c 152 188 30 dogs
-228 37 yield Animal("cat")
-238 38 n = yield from dogs()
-252 39 print("dogs", n)
-c 218 261 36 animals
-301 43 yield from count(2)
-315 44 yield from words()
-329 45 yield "end"
-c 291 342 42 mixed
-382 49 yield None
-393 50 yield from mixed()
-c 372 409 48 maybe
-446 55 yield Dog("a")
-456 56 yield Dog("b")
-c 440 468 53 stubborn
-483 54 try:
-491 58 print("stubborn closed")
-492 54 try:
-c 472 501 53 stubborn
-550 62 yield from stubborn()
-c 540 566 61 wrapper
-606 66 a = yield "ready"
-621 67 while True:
-623 68 a = yield a.name + " says " + a.sound()
-c 596 634 65 greeter
-674 73 yield from greeter()
-c 664 692 71 dog_greeter
-719 76 def main() -> None:
-723 77 g = count(2)
-739 78 a = next(g, None)
-742 79 b = next(g, None)
-745 80 c = next(g, None)
-748 81 print(a, b, c)
-750 82 if a is not None:
-751 83 print("first", a + 1)
-754 84 if c is None:
-755 85 print("finished")
-758 86 w = words()
-761 87 print(next(w, 0), next(w, 0))
-772 88 for an in animals():
-776 89 print(an.name, an.sound())
-782 90 for m in mixed():
-785 91 print("mixed", m)
-789 92 for v in maybe():
-792 93 print("maybe", v)
-795 94 dg = dog_greeter()
-798 95 print(next(dg))
-801 96 print(dg.send(Dog("rex")))
-805 97 print(dg.send(Dog("max")))
-808 98 wr = wrapper()
-811 99 print(next(wr).name)
-813 100 wr.close()
-814 101 print("closed")
-f 720 815 76 main
+31 18 def __init__(self, name: str) -> None:
+33 19 self.name = name
+37 21 def sound(self) -> str:
+39 22 return "..."
+43 26 def sound(self) -> str:
+45 27 return "woof"
+61 9 for i in range(n):
+66 10 yield i
+c 52 75 8 count
+115 14 yield "one"
+c 105 127 13 words
+167 31 yield Dog("rex")
+177 32 yield Dog("fido")
+187 33 return 2
+c 157 193 30 dogs
+233 37 yield Animal("cat")
+243 38 n = yield from dogs()
+257 39 print("dogs", n)
+c 223 266 36 animals
+306 43 yield from count(2)
+320 44 yield from words()
+334 45 yield "end"
+c 296 346 42 mixed
+386 49 yield None
+396 50 yield from mixed()
+c 376 412 48 maybe
+448 55 yield Dog("a")
+458 56 yield Dog("b")
+c 442 470 53 stubborn
+485 54 try:
+493 58 print("stubborn closed")
+494 54 try:
+c 474 503 53 stubborn
+552 62 yield from stubborn()
+c 542 568 61 wrapper
+608 66 a = yield "ready"
+623 67 while True:
+625 68 a = yield a.name + " says " + a.sound()
+c 598 636 65 greeter
+676 73 yield from greeter()
+c 666 694 71 dog_greeter
+721 76 def main() -> None:
+725 77 g = count(2)
+734 78 a = next(g, None)
+735 79 b = next(g, None)
+736 80 c = next(g, None)
+738 81 print(a, b, c)
+740 82 if a is not None:
+741 83 print("first", a + 1)
+744 84 if c is None:
+745 85 print("finished")
+748 86 w = words()
+750 87 print(next(w, 0), next(w, 0))
+759 88 for an in animals():
+763 89 print(an.name, an.sound())
+769 90 for m in mixed():
+771 91 print("mixed", m)
+775 92 for v in maybe():
+777 93 print("maybe", v)
+780 94 dg = dog_greeter()
+783 95 print(next(dg))
+786 96 print(dg.send(Dog("rex")))
+790 97 print(dg.send(Dog("max")))
+793 98 wr = wrapper()
+796 99 print(next(wr).name)
+798 100 wr.close()
+799 101 print("closed")
+f 722 800 76 main

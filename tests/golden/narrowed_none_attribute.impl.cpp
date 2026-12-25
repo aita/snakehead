@@ -18,6 +18,10 @@ import snakehead;
 
 namespace snk::narrowed_none_attribute {
 
+using py::AttributeError, py::str;
+
+constexpr const char* snk_file_ = "narrowed_none_attribute.py";
+
 // L11: def __init__(self, r: float) -> None:
 SNK_SMALL void Circle::init_(double r)
 {
@@ -29,65 +33,63 @@ SNK_SMALL void Holder::init_()
 {
     SNK_DEF("__init__", 16, void);
 
-    item = snakehead::init(snakehead::make<Circle>(), 2.0);
+    this->item = py::init(py::make<Circle>(), 2.0);
 }
 
 // L19: def clear(self) -> None:
 SNK_SMALL void Holder::clear()
 {
-    item = nullptr;
+    this->item = nullptr;
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (Holder*) h, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) tmp_1, (str) tmp_2);
 
-    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Holder* h = snakehead::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
-    if (snakehead::is<Circle>(h->item)) {
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
+    if (py::is<Circle>(h->item)) {
         // L26: print(h.item.r)
         SNK_REQUIRE(
-                (snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
-                false)), 26);
-        snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
+                (py::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                26);
+        py::print(py::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
         h->clear();
         SNK_TRY {
             // L29: print(h.item.r)
             SNK_REQUIRE(
-                    (snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
+                    (py::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
                     false)), 29);
-            snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            py::print(py::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
+        } SNK_EXCEPT(AttributeError, e) {
             // L31: print("AttributeError:", e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-            snakehead::print("AttributeError:", tmp_1);
+            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            py::print("AttributeError:", tmp_1);
                     SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
         } SNK_END_TRY
     }
-    h->item = snakehead::init(snakehead::make<Circle>(), 3.0);
+    h->item = py::init(py::make<Circle>(), 3.0);
     // L33: if isinstance(h.item, Circle):
     //          h.clear()
     //          try:
     //              h.item.r = 1.0
     //          except AttributeError as e:
     //              print("AttributeError:", e)
-    SNK_REQUIRE(snakehead::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);
-            SNK_GC();
-    if (snakehead::is<Circle>(snakehead::not_none(h->item))) {
+    SNK_REQUIRE(py::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);  SNK_GC();
+    if (py::is<Circle>(py::not_none(h->item))) {
         h->clear();
         SNK_TRY {
             // L36: h.item.r = 1.0
             SNK_REQUIRE(
-                    (snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
+                    (py::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
                     true)), 36);
-            snakehead::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+            py::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
+        } SNK_EXCEPT(AttributeError, e) {
             // L38: print("AttributeError:", e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-            snakehead::print("AttributeError:", tmp_2);
+            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+            py::print("AttributeError:", tmp_2);
                     SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
@@ -95,29 +97,27 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer&) const {}
+void Shape::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
-        &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape>};
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->r);
+    py::trace(t, this->r);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
         &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-        "__main__", snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Circle>, 1, snakehead::ancestors<Shape>};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

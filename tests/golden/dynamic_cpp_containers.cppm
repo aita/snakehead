@@ -14,9 +14,13 @@ export module dynamic_cpp_containers;
 
 import snakehead;
 
-export namespace snk::dynamic_cpp_containers {
+namespace snk::dynamic_cpp_containers {
 
-inline constexpr const char* snk_file_ = "dynamic_cpp_containers.py";
+namespace py = snakehead;
+
+}  // namespace snk::dynamic_cpp_containers
+
+export namespace snk::dynamic_cpp_containers {
 
 // L7: def pairs():
 void pairs();

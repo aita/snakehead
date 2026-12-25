@@ -44,16 +44,16 @@ import snakehead;
 
 namespace snk::itertools {
 
-count::count(snakehead::Int start, snakehead::Int step) : start(start), step(step) {}
+count::count(Int start, Int step) : start(start), step(step) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool count::snk_h_step(snakehead::Int& out)
+bool count::snk_h_step(Int& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         n = start;
         while (true) {
@@ -70,31 +70,31 @@ bool count::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool count::snk_h_next(Int& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool count::next(snakehead::Int& out)
+bool count::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void count::trace_fields(snakehead::Tracer& t) const
+void count::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->start);
-    snakehead::trace(t, this->step);
-    snakehead::trace(t, this->n);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->start);
+    py::trace(t, this->step);
+    py::trace(t, this->n);
 }
 
 SNK_GENERATOR_TABLES(count, "count");

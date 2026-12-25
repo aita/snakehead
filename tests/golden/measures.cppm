@@ -15,6 +15,12 @@ export module measures;
 
 import snakehead;
 
+namespace snk::measures {
+
+namespace py = snakehead;
+
+}  // namespace snk::measures
+
 export namespace snk::measures {
 
 constexpr double UNIT = 1.5;
@@ -22,13 +28,13 @@ constexpr double UNIT = 1.5;
 // L13: @dataclass(frozen=True)
 // L14: class Box:
 struct Box {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double side;
 
     // L17: def volume(self) -> float:
     SNK_SMALL double volume() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def area(w: float, h: float) -> float:

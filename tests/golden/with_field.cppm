@@ -13,15 +13,20 @@ export module with_field;
 
 import snakehead;
 
+namespace snk::with_field {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object;
+
+}  // namespace snk::with_field
+
 export namespace snk::with_field {
 
-inline constexpr const char* snk_file_ = "with_field.py";
-
 // L5: class Gate:
-struct Gate : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Gate : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -31,24 +36,24 @@ struct Gate : snakehead::Object {
 
     // L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Gate> g{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Gate> g{};
 
     // L18: def __init__(self, g: Gate) -> None:
     SNK_SMALL void init_(Gate* g);
 
     // L21: def use(self) -> int:
-    snakehead::Int use();
+    Int use();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def main() -> None:

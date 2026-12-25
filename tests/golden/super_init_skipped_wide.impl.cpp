@@ -25,277 +25,277 @@ import snakehead;
 
 namespace snk::super_init_skipped_wide {
 
+using py::list;
+
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)
-HasF100::HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100), f100_set_(f100_set)
-{
-}
+HasF100::HasF100(Int& f100, py::SetBit f100_set) : f100(f100), f100_set_(f100_set) {}
 
 // L17: def __init__(self, k: int) -> None:
-void Wide::init_(snakehead::Int k)
+void Wide::init_(Int k)
 {
     SNK_DEF("__init__", 17, void);
 
-    snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_, 0) =
-            snakehead::stored<snakehead::Int>(this, k + 0);
-    snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_, 1) =
-            snakehead::stored<snakehead::Int>(this, k + 1);
-    snakehead::set_field(this, &Wide::f002, &Wide::fields_set_, 2, &Wide::fields_order_, 2) =
-            snakehead::stored<snakehead::Int>(this, k + 2);
-    snakehead::set_field(this, &Wide::f003, &Wide::fields_set_, 3, &Wide::fields_order_, 3) =
-            snakehead::stored<snakehead::Int>(this, k + 3);
-    snakehead::set_field(this, &Wide::f004, &Wide::fields_set_, 4, &Wide::fields_order_, 4) =
-            snakehead::stored<snakehead::Int>(this, k + 4);
-    snakehead::set_field(this, &Wide::f005, &Wide::fields_set_, 5, &Wide::fields_order_, 5) =
-            snakehead::stored<snakehead::Int>(this, k + 5);
-    snakehead::set_field(this, &Wide::f006, &Wide::fields_set_, 6, &Wide::fields_order_, 6) =
-            snakehead::stored<snakehead::Int>(this, k + 6);
-    snakehead::set_field(this, &Wide::f007, &Wide::fields_set_, 7, &Wide::fields_order_, 7) =
-            snakehead::stored<snakehead::Int>(this, k + 7);
-    snakehead::set_field(this, &Wide::f008, &Wide::fields_set_, 8, &Wide::fields_order_, 8) =
-            snakehead::stored<snakehead::Int>(this, k + 8);
-    snakehead::set_field(this, &Wide::f009, &Wide::fields_set_, 9, &Wide::fields_order_, 9) =
-            snakehead::stored<snakehead::Int>(this, k + 9);
-    snakehead::set_field(this, &Wide::f010, &Wide::fields_set_, 10, &Wide::fields_order_, 10) =
-            snakehead::stored<snakehead::Int>(this, k + 10);
-    snakehead::set_field(this, &Wide::f011, &Wide::fields_set_, 11, &Wide::fields_order_, 11) =
-            snakehead::stored<snakehead::Int>(this, k + 11);
-    snakehead::set_field(this, &Wide::f012, &Wide::fields_set_, 12, &Wide::fields_order_, 12) =
-            snakehead::stored<snakehead::Int>(this, k + 12);
-    snakehead::set_field(this, &Wide::f013, &Wide::fields_set_, 13, &Wide::fields_order_, 13) =
-            snakehead::stored<snakehead::Int>(this, k + 13);
-    snakehead::set_field(this, &Wide::f014, &Wide::fields_set_, 14, &Wide::fields_order_, 14) =
-            snakehead::stored<snakehead::Int>(this, k + 14);
-    snakehead::set_field(this, &Wide::f015, &Wide::fields_set_, 15, &Wide::fields_order_, 15) =
-            snakehead::stored<snakehead::Int>(this, k + 15);
-    snakehead::set_field(this, &Wide::f016, &Wide::fields_set_, 16, &Wide::fields_order_, 16) =
-            snakehead::stored<snakehead::Int>(this, k + 16);
-    snakehead::set_field(this, &Wide::f017, &Wide::fields_set_, 17, &Wide::fields_order_, 17) =
-            snakehead::stored<snakehead::Int>(this, k + 17);
-    snakehead::set_field(this, &Wide::f018, &Wide::fields_set_, 18, &Wide::fields_order_, 18) =
-            snakehead::stored<snakehead::Int>(this, k + 18);
-    snakehead::set_field(this, &Wide::f019, &Wide::fields_set_, 19, &Wide::fields_order_, 19) =
-            snakehead::stored<snakehead::Int>(this, k + 19);
-    snakehead::set_field(this, &Wide::f020, &Wide::fields_set_, 20, &Wide::fields_order_, 20) =
-            snakehead::stored<snakehead::Int>(this, k + 20);
-    snakehead::set_field(this, &Wide::f021, &Wide::fields_set_, 21, &Wide::fields_order_, 21) =
-            snakehead::stored<snakehead::Int>(this, k + 21);
-    snakehead::set_field(this, &Wide::f022, &Wide::fields_set_, 22, &Wide::fields_order_, 22) =
-            snakehead::stored<snakehead::Int>(this, k + 22);
-    snakehead::set_field(this, &Wide::f023, &Wide::fields_set_, 23, &Wide::fields_order_, 23) =
-            snakehead::stored<snakehead::Int>(this, k + 23);
-    snakehead::set_field(this, &Wide::f024, &Wide::fields_set_, 24, &Wide::fields_order_, 24) =
-            snakehead::stored<snakehead::Int>(this, k + 24);
-    snakehead::set_field(this, &Wide::f025, &Wide::fields_set_, 25, &Wide::fields_order_, 25) =
-            snakehead::stored<snakehead::Int>(this, k + 25);
-    snakehead::set_field(this, &Wide::f026, &Wide::fields_set_, 26, &Wide::fields_order_, 26) =
-            snakehead::stored<snakehead::Int>(this, k + 26);
-    snakehead::set_field(this, &Wide::f027, &Wide::fields_set_, 27, &Wide::fields_order_, 27) =
-            snakehead::stored<snakehead::Int>(this, k + 27);
-    snakehead::set_field(this, &Wide::f028, &Wide::fields_set_, 28, &Wide::fields_order_, 28) =
-            snakehead::stored<snakehead::Int>(this, k + 28);
-    snakehead::set_field(this, &Wide::f029, &Wide::fields_set_, 29, &Wide::fields_order_, 29) =
-            snakehead::stored<snakehead::Int>(this, k + 29);
-    snakehead::set_field(this, &Wide::f030, &Wide::fields_set_, 30, &Wide::fields_order_, 30) =
-            snakehead::stored<snakehead::Int>(this, k + 30);
-    snakehead::set_field(this, &Wide::f031, &Wide::fields_set_, 31, &Wide::fields_order_, 31) =
-            snakehead::stored<snakehead::Int>(this, k + 31);
-    snakehead::set_field(this, &Wide::f032, &Wide::fields_set_, 32, &Wide::fields_order_, 32) =
-            snakehead::stored<snakehead::Int>(this, k + 32);
-    snakehead::set_field(this, &Wide::f033, &Wide::fields_set_, 33, &Wide::fields_order_, 33) =
-            snakehead::stored<snakehead::Int>(this, k + 33);
-    snakehead::set_field(this, &Wide::f034, &Wide::fields_set_, 34, &Wide::fields_order_, 34) =
-            snakehead::stored<snakehead::Int>(this, k + 34);
-    snakehead::set_field(this, &Wide::f035, &Wide::fields_set_, 35, &Wide::fields_order_, 35) =
-            snakehead::stored<snakehead::Int>(this, k + 35);
-    snakehead::set_field(this, &Wide::f036, &Wide::fields_set_, 36, &Wide::fields_order_, 36) =
-            snakehead::stored<snakehead::Int>(this, k + 36);
-    snakehead::set_field(this, &Wide::f037, &Wide::fields_set_, 37, &Wide::fields_order_, 37) =
-            snakehead::stored<snakehead::Int>(this, k + 37);
-    snakehead::set_field(this, &Wide::f038, &Wide::fields_set_, 38, &Wide::fields_order_, 38) =
-            snakehead::stored<snakehead::Int>(this, k + 38);
-    snakehead::set_field(this, &Wide::f039, &Wide::fields_set_, 39, &Wide::fields_order_, 39) =
-            snakehead::stored<snakehead::Int>(this, k + 39);
-    snakehead::set_field(this, &Wide::f040, &Wide::fields_set_, 40, &Wide::fields_order_, 40) =
-            snakehead::stored<snakehead::Int>(this, k + 40);
-    snakehead::set_field(this, &Wide::f041, &Wide::fields_set_, 41, &Wide::fields_order_, 41) =
-            snakehead::stored<snakehead::Int>(this, k + 41);
-    snakehead::set_field(this, &Wide::f042, &Wide::fields_set_, 42, &Wide::fields_order_, 42) =
-            snakehead::stored<snakehead::Int>(this, k + 42);
-    snakehead::set_field(this, &Wide::f043, &Wide::fields_set_, 43, &Wide::fields_order_, 43) =
-            snakehead::stored<snakehead::Int>(this, k + 43);
-    snakehead::set_field(this, &Wide::f044, &Wide::fields_set_, 44, &Wide::fields_order_, 44) =
-            snakehead::stored<snakehead::Int>(this, k + 44);
-    snakehead::set_field(this, &Wide::f045, &Wide::fields_set_, 45, &Wide::fields_order_, 45) =
-            snakehead::stored<snakehead::Int>(this, k + 45);
-    snakehead::set_field(this, &Wide::f046, &Wide::fields_set_, 46, &Wide::fields_order_, 46) =
-            snakehead::stored<snakehead::Int>(this, k + 46);
-    snakehead::set_field(this, &Wide::f047, &Wide::fields_set_, 47, &Wide::fields_order_, 47) =
-            snakehead::stored<snakehead::Int>(this, k + 47);
-    snakehead::set_field(this, &Wide::f048, &Wide::fields_set_, 48, &Wide::fields_order_, 48) =
-            snakehead::stored<snakehead::Int>(this, k + 48);
-    snakehead::set_field(this, &Wide::f049, &Wide::fields_set_, 49, &Wide::fields_order_, 49) =
-            snakehead::stored<snakehead::Int>(this, k + 49);
-    snakehead::set_field(this, &Wide::f050, &Wide::fields_set_, 50, &Wide::fields_order_, 50) =
-            snakehead::stored<snakehead::Int>(this, k + 50);
-    snakehead::set_field(this, &Wide::f051, &Wide::fields_set_, 51, &Wide::fields_order_, 51) =
-            snakehead::stored<snakehead::Int>(this, k + 51);
-    snakehead::set_field(this, &Wide::f052, &Wide::fields_set_, 52, &Wide::fields_order_, 52) =
-            snakehead::stored<snakehead::Int>(this, k + 52);
-    snakehead::set_field(this, &Wide::f053, &Wide::fields_set_, 53, &Wide::fields_order_, 53) =
-            snakehead::stored<snakehead::Int>(this, k + 53);
-    snakehead::set_field(this, &Wide::f054, &Wide::fields_set_, 54, &Wide::fields_order_, 54) =
-            snakehead::stored<snakehead::Int>(this, k + 54);
-    snakehead::set_field(this, &Wide::f055, &Wide::fields_set_, 55, &Wide::fields_order_, 55) =
-            snakehead::stored<snakehead::Int>(this, k + 55);
-    snakehead::set_field(this, &Wide::f056, &Wide::fields_set_, 56, &Wide::fields_order_, 56) =
-            snakehead::stored<snakehead::Int>(this, k + 56);
-    snakehead::set_field(this, &Wide::f057, &Wide::fields_set_, 57, &Wide::fields_order_, 57) =
-            snakehead::stored<snakehead::Int>(this, k + 57);
-    snakehead::set_field(this, &Wide::f058, &Wide::fields_set_, 58, &Wide::fields_order_, 58) =
-            snakehead::stored<snakehead::Int>(this, k + 58);
-    snakehead::set_field(this, &Wide::f059, &Wide::fields_set_, 59, &Wide::fields_order_, 59) =
-            snakehead::stored<snakehead::Int>(this, k + 59);
-    snakehead::set_field(this, &Wide::f060, &Wide::fields_set_, 60, &Wide::fields_order_, 60) =
-            snakehead::stored<snakehead::Int>(this, k + 60);
-    snakehead::set_field(this, &Wide::f061, &Wide::fields_set_, 61, &Wide::fields_order_, 61) =
-            snakehead::stored<snakehead::Int>(this, k + 61);
-    snakehead::set_field(this, &Wide::f062, &Wide::fields_set_, 62, &Wide::fields_order_, 62) =
-            snakehead::stored<snakehead::Int>(this, k + 62);
-    snakehead::set_field(this, &Wide::f063, &Wide::fields_set_, 63, &Wide::fields_order_, 63) =
-            snakehead::stored<snakehead::Int>(this, k + 63);
-    snakehead::set_field(this, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) =
-            snakehead::stored<snakehead::Int>(this, k + 64);
-    snakehead::set_field(this, &Wide::f065, &Wide::fields_set_, 65, &Wide::fields_order_, 65) =
-            snakehead::stored<snakehead::Int>(this, k + 65);
-    snakehead::set_field(this, &Wide::f066, &Wide::fields_set_, 66, &Wide::fields_order_, 66) =
-            snakehead::stored<snakehead::Int>(this, k + 66);
-    snakehead::set_field(this, &Wide::f067, &Wide::fields_set_, 67, &Wide::fields_order_, 67) =
-            snakehead::stored<snakehead::Int>(this, k + 67);
-    snakehead::set_field(this, &Wide::f068, &Wide::fields_set_, 68, &Wide::fields_order_, 68) =
-            snakehead::stored<snakehead::Int>(this, k + 68);
-    snakehead::set_field(this, &Wide::f069, &Wide::fields_set_, 69, &Wide::fields_order_, 69) =
-            snakehead::stored<snakehead::Int>(this, k + 69);
-    snakehead::set_field(this, &Wide::f070, &Wide::fields_set_, 70, &Wide::fields_order_, 70) =
-            snakehead::stored<snakehead::Int>(this, k + 70);
-    snakehead::set_field(this, &Wide::f071, &Wide::fields_set_, 71, &Wide::fields_order_, 71) =
-            snakehead::stored<snakehead::Int>(this, k + 71);
-    snakehead::set_field(this, &Wide::f072, &Wide::fields_set_, 72, &Wide::fields_order_, 72) =
-            snakehead::stored<snakehead::Int>(this, k + 72);
-    snakehead::set_field(this, &Wide::f073, &Wide::fields_set_, 73, &Wide::fields_order_, 73) =
-            snakehead::stored<snakehead::Int>(this, k + 73);
-    snakehead::set_field(this, &Wide::f074, &Wide::fields_set_, 74, &Wide::fields_order_, 74) =
-            snakehead::stored<snakehead::Int>(this, k + 74);
-    snakehead::set_field(this, &Wide::f075, &Wide::fields_set_, 75, &Wide::fields_order_, 75) =
-            snakehead::stored<snakehead::Int>(this, k + 75);
-    snakehead::set_field(this, &Wide::f076, &Wide::fields_set_, 76, &Wide::fields_order_, 76) =
-            snakehead::stored<snakehead::Int>(this, k + 76);
-    snakehead::set_field(this, &Wide::f077, &Wide::fields_set_, 77, &Wide::fields_order_, 77) =
-            snakehead::stored<snakehead::Int>(this, k + 77);
-    snakehead::set_field(this, &Wide::f078, &Wide::fields_set_, 78, &Wide::fields_order_, 78) =
-            snakehead::stored<snakehead::Int>(this, k + 78);
-    snakehead::set_field(this, &Wide::f079, &Wide::fields_set_, 79, &Wide::fields_order_, 79) =
-            snakehead::stored<snakehead::Int>(this, k + 79);
-    snakehead::set_field(this, &Wide::f080, &Wide::fields_set_, 80, &Wide::fields_order_, 80) =
-            snakehead::stored<snakehead::Int>(this, k + 80);
-    snakehead::set_field(this, &Wide::f081, &Wide::fields_set_, 81, &Wide::fields_order_, 81) =
-            snakehead::stored<snakehead::Int>(this, k + 81);
-    snakehead::set_field(this, &Wide::f082, &Wide::fields_set_, 82, &Wide::fields_order_, 82) =
-            snakehead::stored<snakehead::Int>(this, k + 82);
-    snakehead::set_field(this, &Wide::f083, &Wide::fields_set_, 83, &Wide::fields_order_, 83) =
-            snakehead::stored<snakehead::Int>(this, k + 83);
-    snakehead::set_field(this, &Wide::f084, &Wide::fields_set_, 84, &Wide::fields_order_, 84) =
-            snakehead::stored<snakehead::Int>(this, k + 84);
-    snakehead::set_field(this, &Wide::f085, &Wide::fields_set_, 85, &Wide::fields_order_, 85) =
-            snakehead::stored<snakehead::Int>(this, k + 85);
-    snakehead::set_field(this, &Wide::f086, &Wide::fields_set_, 86, &Wide::fields_order_, 86) =
-            snakehead::stored<snakehead::Int>(this, k + 86);
-    snakehead::set_field(this, &Wide::f087, &Wide::fields_set_, 87, &Wide::fields_order_, 87) =
-            snakehead::stored<snakehead::Int>(this, k + 87);
-    snakehead::set_field(this, &Wide::f088, &Wide::fields_set_, 88, &Wide::fields_order_, 88) =
-            snakehead::stored<snakehead::Int>(this, k + 88);
-    snakehead::set_field(this, &Wide::f089, &Wide::fields_set_, 89, &Wide::fields_order_, 89) =
-            snakehead::stored<snakehead::Int>(this, k + 89);
-    snakehead::set_field(this, &Wide::f090, &Wide::fields_set_, 90, &Wide::fields_order_, 90) =
-            snakehead::stored<snakehead::Int>(this, k + 90);
-    snakehead::set_field(this, &Wide::f091, &Wide::fields_set_, 91, &Wide::fields_order_, 91) =
-            snakehead::stored<snakehead::Int>(this, k + 91);
-    snakehead::set_field(this, &Wide::f092, &Wide::fields_set_, 92, &Wide::fields_order_, 92) =
-            snakehead::stored<snakehead::Int>(this, k + 92);
-    snakehead::set_field(this, &Wide::f093, &Wide::fields_set_, 93, &Wide::fields_order_, 93) =
-            snakehead::stored<snakehead::Int>(this, k + 93);
-    snakehead::set_field(this, &Wide::f094, &Wide::fields_set_, 94, &Wide::fields_order_, 94) =
-            snakehead::stored<snakehead::Int>(this, k + 94);
-    snakehead::set_field(this, &Wide::f095, &Wide::fields_set_, 95, &Wide::fields_order_, 95) =
-            snakehead::stored<snakehead::Int>(this, k + 95);
-    snakehead::set_field(this, &Wide::f096, &Wide::fields_set_, 96, &Wide::fields_order_, 96) =
-            snakehead::stored<snakehead::Int>(this, k + 96);
-    snakehead::set_field(this, &Wide::f097, &Wide::fields_set_, 97, &Wide::fields_order_, 97) =
-            snakehead::stored<snakehead::Int>(this, k + 97);
-    snakehead::set_field(this, &Wide::f098, &Wide::fields_set_, 98, &Wide::fields_order_, 98) =
-            snakehead::stored<snakehead::Int>(this, k + 98);
-    snakehead::set_field(this, &Wide::f099, &Wide::fields_set_, 99, &Wide::fields_order_, 99) =
-            snakehead::stored<snakehead::Int>(this, k + 99);
-    snakehead::set_field(this, &Wide::f100, &Wide::fields_set_, 100, &Wide::fields_order_, 100) =
-            snakehead::stored<snakehead::Int>(this, k + 100);
-    snakehead::set_field(this, &Wide::f101, &Wide::fields_set_, 101, &Wide::fields_order_, 101) =
-            snakehead::stored<snakehead::Int>(this, k + 101);
-    snakehead::set_field(this, &Wide::f102, &Wide::fields_set_, 102, &Wide::fields_order_, 102) =
-            snakehead::stored<snakehead::Int>(this, k + 102);
-    snakehead::set_field(this, &Wide::f103, &Wide::fields_set_, 103, &Wide::fields_order_, 103) =
-            snakehead::stored<snakehead::Int>(this, k + 103);
-    snakehead::set_field(this, &Wide::f104, &Wide::fields_set_, 104, &Wide::fields_order_, 104) =
-            snakehead::stored<snakehead::Int>(this, k + 104);
-    snakehead::set_field(this, &Wide::f105, &Wide::fields_set_, 105, &Wide::fields_order_, 105) =
-            snakehead::stored<snakehead::Int>(this, k + 105);
-    snakehead::set_field(this, &Wide::f106, &Wide::fields_set_, 106, &Wide::fields_order_, 106) =
-            snakehead::stored<snakehead::Int>(this, k + 106);
-    snakehead::set_field(this, &Wide::f107, &Wide::fields_set_, 107, &Wide::fields_order_, 107) =
-            snakehead::stored<snakehead::Int>(this, k + 107);
-    snakehead::set_field(this, &Wide::f108, &Wide::fields_set_, 108, &Wide::fields_order_, 108) =
-            snakehead::stored<snakehead::Int>(this, k + 108);
-    snakehead::set_field(this, &Wide::f109, &Wide::fields_set_, 109, &Wide::fields_order_, 109) =
-            snakehead::stored<snakehead::Int>(this, k + 109);
-    snakehead::set_field(this, &Wide::f110, &Wide::fields_set_, 110, &Wide::fields_order_, 110) =
-            snakehead::stored<snakehead::Int>(this, k + 110);
-    snakehead::set_field(this, &Wide::f111, &Wide::fields_set_, 111, &Wide::fields_order_, 111) =
-            snakehead::stored<snakehead::Int>(this, k + 111);
-    snakehead::set_field(this, &Wide::f112, &Wide::fields_set_, 112, &Wide::fields_order_, 112) =
-            snakehead::stored<snakehead::Int>(this, k + 112);
-    snakehead::set_field(this, &Wide::f113, &Wide::fields_set_, 113, &Wide::fields_order_, 113) =
-            snakehead::stored<snakehead::Int>(this, k + 113);
-    snakehead::set_field(this, &Wide::f114, &Wide::fields_set_, 114, &Wide::fields_order_, 114) =
-            snakehead::stored<snakehead::Int>(this, k + 114);
-    snakehead::set_field(this, &Wide::f115, &Wide::fields_set_, 115, &Wide::fields_order_, 115) =
-            snakehead::stored<snakehead::Int>(this, k + 115);
-    snakehead::set_field(this, &Wide::f116, &Wide::fields_set_, 116, &Wide::fields_order_, 116) =
-            snakehead::stored<snakehead::Int>(this, k + 116);
-    snakehead::set_field(this, &Wide::f117, &Wide::fields_set_, 117, &Wide::fields_order_, 117) =
-            snakehead::stored<snakehead::Int>(this, k + 117);
-    snakehead::set_field(this, &Wide::f118, &Wide::fields_set_, 118, &Wide::fields_order_, 118) =
-            snakehead::stored<snakehead::Int>(this, k + 118);
-    snakehead::set_field(this, &Wide::f119, &Wide::fields_set_, 119, &Wide::fields_order_, 119) =
-            snakehead::stored<snakehead::Int>(this, k + 119);
-    snakehead::set_field(this, &Wide::f120, &Wide::fields_set_, 120, &Wide::fields_order_, 120) =
-            snakehead::stored<snakehead::Int>(this, k + 120);
-    snakehead::set_field(this, &Wide::f121, &Wide::fields_set_, 121, &Wide::fields_order_, 121) =
-            snakehead::stored<snakehead::Int>(this, k + 121);
-    snakehead::set_field(this, &Wide::f122, &Wide::fields_set_, 122, &Wide::fields_order_, 122) =
-            snakehead::stored<snakehead::Int>(this, k + 122);
-    snakehead::set_field(this, &Wide::f123, &Wide::fields_set_, 123, &Wide::fields_order_, 123) =
-            snakehead::stored<snakehead::Int>(this, k + 123);
-    snakehead::set_field(this, &Wide::f124, &Wide::fields_set_, 124, &Wide::fields_order_, 124) =
-            snakehead::stored<snakehead::Int>(this, k + 124);
-    snakehead::set_field(this, &Wide::f125, &Wide::fields_set_, 125, &Wide::fields_order_, 125) =
-            snakehead::stored<snakehead::Int>(this, k + 125);
-    snakehead::set_field(this, &Wide::f126, &Wide::fields_set_, 126, &Wide::fields_order_, 126) =
-            snakehead::stored<snakehead::Int>(this, k + 126);
-    snakehead::set_field(this, &Wide::f127, &Wide::fields_set_, 127, &Wide::fields_order_, 127) =
-            snakehead::stored<snakehead::Int>(this, k + 127);
-    snakehead::set_field(this, &Wide::f128, &Wide::fields_set_, 128, &Wide::fields_order_, 128) =
-            snakehead::stored<snakehead::Int>(this, k + 128);
-    snakehead::set_field(this, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) =
-            snakehead::stored<snakehead::Int>(this, k + 129);
+    py::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_, 0) =
+            py::stored<Int>(this, k + 0);
+    py::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_, 1) =
+            py::stored<Int>(this, k + 1);
+    py::set_field(this, &Wide::f002, &Wide::fields_set_, 2, &Wide::fields_order_, 2) =
+            py::stored<Int>(this, k + 2);
+    py::set_field(this, &Wide::f003, &Wide::fields_set_, 3, &Wide::fields_order_, 3) =
+            py::stored<Int>(this, k + 3);
+    py::set_field(this, &Wide::f004, &Wide::fields_set_, 4, &Wide::fields_order_, 4) =
+            py::stored<Int>(this, k + 4);
+    py::set_field(this, &Wide::f005, &Wide::fields_set_, 5, &Wide::fields_order_, 5) =
+            py::stored<Int>(this, k + 5);
+    py::set_field(this, &Wide::f006, &Wide::fields_set_, 6, &Wide::fields_order_, 6) =
+            py::stored<Int>(this, k + 6);
+    py::set_field(this, &Wide::f007, &Wide::fields_set_, 7, &Wide::fields_order_, 7) =
+            py::stored<Int>(this, k + 7);
+    py::set_field(this, &Wide::f008, &Wide::fields_set_, 8, &Wide::fields_order_, 8) =
+            py::stored<Int>(this, k + 8);
+    py::set_field(this, &Wide::f009, &Wide::fields_set_, 9, &Wide::fields_order_, 9) =
+            py::stored<Int>(this, k + 9);
+    py::set_field(this, &Wide::f010, &Wide::fields_set_, 10, &Wide::fields_order_, 10) =
+            py::stored<Int>(this, k + 10);
+    py::set_field(this, &Wide::f011, &Wide::fields_set_, 11, &Wide::fields_order_, 11) =
+            py::stored<Int>(this, k + 11);
+    py::set_field(this, &Wide::f012, &Wide::fields_set_, 12, &Wide::fields_order_, 12) =
+            py::stored<Int>(this, k + 12);
+    py::set_field(this, &Wide::f013, &Wide::fields_set_, 13, &Wide::fields_order_, 13) =
+            py::stored<Int>(this, k + 13);
+    py::set_field(this, &Wide::f014, &Wide::fields_set_, 14, &Wide::fields_order_, 14) =
+            py::stored<Int>(this, k + 14);
+    py::set_field(this, &Wide::f015, &Wide::fields_set_, 15, &Wide::fields_order_, 15) =
+            py::stored<Int>(this, k + 15);
+    py::set_field(this, &Wide::f016, &Wide::fields_set_, 16, &Wide::fields_order_, 16) =
+            py::stored<Int>(this, k + 16);
+    py::set_field(this, &Wide::f017, &Wide::fields_set_, 17, &Wide::fields_order_, 17) =
+            py::stored<Int>(this, k + 17);
+    py::set_field(this, &Wide::f018, &Wide::fields_set_, 18, &Wide::fields_order_, 18) =
+            py::stored<Int>(this, k + 18);
+    py::set_field(this, &Wide::f019, &Wide::fields_set_, 19, &Wide::fields_order_, 19) =
+            py::stored<Int>(this, k + 19);
+    py::set_field(this, &Wide::f020, &Wide::fields_set_, 20, &Wide::fields_order_, 20) =
+            py::stored<Int>(this, k + 20);
+    py::set_field(this, &Wide::f021, &Wide::fields_set_, 21, &Wide::fields_order_, 21) =
+            py::stored<Int>(this, k + 21);
+    py::set_field(this, &Wide::f022, &Wide::fields_set_, 22, &Wide::fields_order_, 22) =
+            py::stored<Int>(this, k + 22);
+    py::set_field(this, &Wide::f023, &Wide::fields_set_, 23, &Wide::fields_order_, 23) =
+            py::stored<Int>(this, k + 23);
+    py::set_field(this, &Wide::f024, &Wide::fields_set_, 24, &Wide::fields_order_, 24) =
+            py::stored<Int>(this, k + 24);
+    py::set_field(this, &Wide::f025, &Wide::fields_set_, 25, &Wide::fields_order_, 25) =
+            py::stored<Int>(this, k + 25);
+    py::set_field(this, &Wide::f026, &Wide::fields_set_, 26, &Wide::fields_order_, 26) =
+            py::stored<Int>(this, k + 26);
+    py::set_field(this, &Wide::f027, &Wide::fields_set_, 27, &Wide::fields_order_, 27) =
+            py::stored<Int>(this, k + 27);
+    py::set_field(this, &Wide::f028, &Wide::fields_set_, 28, &Wide::fields_order_, 28) =
+            py::stored<Int>(this, k + 28);
+    py::set_field(this, &Wide::f029, &Wide::fields_set_, 29, &Wide::fields_order_, 29) =
+            py::stored<Int>(this, k + 29);
+    py::set_field(this, &Wide::f030, &Wide::fields_set_, 30, &Wide::fields_order_, 30) =
+            py::stored<Int>(this, k + 30);
+    py::set_field(this, &Wide::f031, &Wide::fields_set_, 31, &Wide::fields_order_, 31) =
+            py::stored<Int>(this, k + 31);
+    py::set_field(this, &Wide::f032, &Wide::fields_set_, 32, &Wide::fields_order_, 32) =
+            py::stored<Int>(this, k + 32);
+    py::set_field(this, &Wide::f033, &Wide::fields_set_, 33, &Wide::fields_order_, 33) =
+            py::stored<Int>(this, k + 33);
+    py::set_field(this, &Wide::f034, &Wide::fields_set_, 34, &Wide::fields_order_, 34) =
+            py::stored<Int>(this, k + 34);
+    py::set_field(this, &Wide::f035, &Wide::fields_set_, 35, &Wide::fields_order_, 35) =
+            py::stored<Int>(this, k + 35);
+    py::set_field(this, &Wide::f036, &Wide::fields_set_, 36, &Wide::fields_order_, 36) =
+            py::stored<Int>(this, k + 36);
+    py::set_field(this, &Wide::f037, &Wide::fields_set_, 37, &Wide::fields_order_, 37) =
+            py::stored<Int>(this, k + 37);
+    py::set_field(this, &Wide::f038, &Wide::fields_set_, 38, &Wide::fields_order_, 38) =
+            py::stored<Int>(this, k + 38);
+    py::set_field(this, &Wide::f039, &Wide::fields_set_, 39, &Wide::fields_order_, 39) =
+            py::stored<Int>(this, k + 39);
+    py::set_field(this, &Wide::f040, &Wide::fields_set_, 40, &Wide::fields_order_, 40) =
+            py::stored<Int>(this, k + 40);
+    py::set_field(this, &Wide::f041, &Wide::fields_set_, 41, &Wide::fields_order_, 41) =
+            py::stored<Int>(this, k + 41);
+    py::set_field(this, &Wide::f042, &Wide::fields_set_, 42, &Wide::fields_order_, 42) =
+            py::stored<Int>(this, k + 42);
+    py::set_field(this, &Wide::f043, &Wide::fields_set_, 43, &Wide::fields_order_, 43) =
+            py::stored<Int>(this, k + 43);
+    py::set_field(this, &Wide::f044, &Wide::fields_set_, 44, &Wide::fields_order_, 44) =
+            py::stored<Int>(this, k + 44);
+    py::set_field(this, &Wide::f045, &Wide::fields_set_, 45, &Wide::fields_order_, 45) =
+            py::stored<Int>(this, k + 45);
+    py::set_field(this, &Wide::f046, &Wide::fields_set_, 46, &Wide::fields_order_, 46) =
+            py::stored<Int>(this, k + 46);
+    py::set_field(this, &Wide::f047, &Wide::fields_set_, 47, &Wide::fields_order_, 47) =
+            py::stored<Int>(this, k + 47);
+    py::set_field(this, &Wide::f048, &Wide::fields_set_, 48, &Wide::fields_order_, 48) =
+            py::stored<Int>(this, k + 48);
+    py::set_field(this, &Wide::f049, &Wide::fields_set_, 49, &Wide::fields_order_, 49) =
+            py::stored<Int>(this, k + 49);
+    py::set_field(this, &Wide::f050, &Wide::fields_set_, 50, &Wide::fields_order_, 50) =
+            py::stored<Int>(this, k + 50);
+    py::set_field(this, &Wide::f051, &Wide::fields_set_, 51, &Wide::fields_order_, 51) =
+            py::stored<Int>(this, k + 51);
+    py::set_field(this, &Wide::f052, &Wide::fields_set_, 52, &Wide::fields_order_, 52) =
+            py::stored<Int>(this, k + 52);
+    py::set_field(this, &Wide::f053, &Wide::fields_set_, 53, &Wide::fields_order_, 53) =
+            py::stored<Int>(this, k + 53);
+    py::set_field(this, &Wide::f054, &Wide::fields_set_, 54, &Wide::fields_order_, 54) =
+            py::stored<Int>(this, k + 54);
+    py::set_field(this, &Wide::f055, &Wide::fields_set_, 55, &Wide::fields_order_, 55) =
+            py::stored<Int>(this, k + 55);
+    py::set_field(this, &Wide::f056, &Wide::fields_set_, 56, &Wide::fields_order_, 56) =
+            py::stored<Int>(this, k + 56);
+    py::set_field(this, &Wide::f057, &Wide::fields_set_, 57, &Wide::fields_order_, 57) =
+            py::stored<Int>(this, k + 57);
+    py::set_field(this, &Wide::f058, &Wide::fields_set_, 58, &Wide::fields_order_, 58) =
+            py::stored<Int>(this, k + 58);
+    py::set_field(this, &Wide::f059, &Wide::fields_set_, 59, &Wide::fields_order_, 59) =
+            py::stored<Int>(this, k + 59);
+    py::set_field(this, &Wide::f060, &Wide::fields_set_, 60, &Wide::fields_order_, 60) =
+            py::stored<Int>(this, k + 60);
+    py::set_field(this, &Wide::f061, &Wide::fields_set_, 61, &Wide::fields_order_, 61) =
+            py::stored<Int>(this, k + 61);
+    py::set_field(this, &Wide::f062, &Wide::fields_set_, 62, &Wide::fields_order_, 62) =
+            py::stored<Int>(this, k + 62);
+    py::set_field(this, &Wide::f063, &Wide::fields_set_, 63, &Wide::fields_order_, 63) =
+            py::stored<Int>(this, k + 63);
+    py::set_field(this, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) =
+            py::stored<Int>(this, k + 64);
+    py::set_field(this, &Wide::f065, &Wide::fields_set_, 65, &Wide::fields_order_, 65) =
+            py::stored<Int>(this, k + 65);
+    py::set_field(this, &Wide::f066, &Wide::fields_set_, 66, &Wide::fields_order_, 66) =
+            py::stored<Int>(this, k + 66);
+    py::set_field(this, &Wide::f067, &Wide::fields_set_, 67, &Wide::fields_order_, 67) =
+            py::stored<Int>(this, k + 67);
+    py::set_field(this, &Wide::f068, &Wide::fields_set_, 68, &Wide::fields_order_, 68) =
+            py::stored<Int>(this, k + 68);
+    py::set_field(this, &Wide::f069, &Wide::fields_set_, 69, &Wide::fields_order_, 69) =
+            py::stored<Int>(this, k + 69);
+    py::set_field(this, &Wide::f070, &Wide::fields_set_, 70, &Wide::fields_order_, 70) =
+            py::stored<Int>(this, k + 70);
+    py::set_field(this, &Wide::f071, &Wide::fields_set_, 71, &Wide::fields_order_, 71) =
+            py::stored<Int>(this, k + 71);
+    py::set_field(this, &Wide::f072, &Wide::fields_set_, 72, &Wide::fields_order_, 72) =
+            py::stored<Int>(this, k + 72);
+    py::set_field(this, &Wide::f073, &Wide::fields_set_, 73, &Wide::fields_order_, 73) =
+            py::stored<Int>(this, k + 73);
+    py::set_field(this, &Wide::f074, &Wide::fields_set_, 74, &Wide::fields_order_, 74) =
+            py::stored<Int>(this, k + 74);
+    py::set_field(this, &Wide::f075, &Wide::fields_set_, 75, &Wide::fields_order_, 75) =
+            py::stored<Int>(this, k + 75);
+    py::set_field(this, &Wide::f076, &Wide::fields_set_, 76, &Wide::fields_order_, 76) =
+            py::stored<Int>(this, k + 76);
+    py::set_field(this, &Wide::f077, &Wide::fields_set_, 77, &Wide::fields_order_, 77) =
+            py::stored<Int>(this, k + 77);
+    py::set_field(this, &Wide::f078, &Wide::fields_set_, 78, &Wide::fields_order_, 78) =
+            py::stored<Int>(this, k + 78);
+    py::set_field(this, &Wide::f079, &Wide::fields_set_, 79, &Wide::fields_order_, 79) =
+            py::stored<Int>(this, k + 79);
+    py::set_field(this, &Wide::f080, &Wide::fields_set_, 80, &Wide::fields_order_, 80) =
+            py::stored<Int>(this, k + 80);
+    py::set_field(this, &Wide::f081, &Wide::fields_set_, 81, &Wide::fields_order_, 81) =
+            py::stored<Int>(this, k + 81);
+    py::set_field(this, &Wide::f082, &Wide::fields_set_, 82, &Wide::fields_order_, 82) =
+            py::stored<Int>(this, k + 82);
+    py::set_field(this, &Wide::f083, &Wide::fields_set_, 83, &Wide::fields_order_, 83) =
+            py::stored<Int>(this, k + 83);
+    py::set_field(this, &Wide::f084, &Wide::fields_set_, 84, &Wide::fields_order_, 84) =
+            py::stored<Int>(this, k + 84);
+    py::set_field(this, &Wide::f085, &Wide::fields_set_, 85, &Wide::fields_order_, 85) =
+            py::stored<Int>(this, k + 85);
+    py::set_field(this, &Wide::f086, &Wide::fields_set_, 86, &Wide::fields_order_, 86) =
+            py::stored<Int>(this, k + 86);
+    py::set_field(this, &Wide::f087, &Wide::fields_set_, 87, &Wide::fields_order_, 87) =
+            py::stored<Int>(this, k + 87);
+    py::set_field(this, &Wide::f088, &Wide::fields_set_, 88, &Wide::fields_order_, 88) =
+            py::stored<Int>(this, k + 88);
+    py::set_field(this, &Wide::f089, &Wide::fields_set_, 89, &Wide::fields_order_, 89) =
+            py::stored<Int>(this, k + 89);
+    py::set_field(this, &Wide::f090, &Wide::fields_set_, 90, &Wide::fields_order_, 90) =
+            py::stored<Int>(this, k + 90);
+    py::set_field(this, &Wide::f091, &Wide::fields_set_, 91, &Wide::fields_order_, 91) =
+            py::stored<Int>(this, k + 91);
+    py::set_field(this, &Wide::f092, &Wide::fields_set_, 92, &Wide::fields_order_, 92) =
+            py::stored<Int>(this, k + 92);
+    py::set_field(this, &Wide::f093, &Wide::fields_set_, 93, &Wide::fields_order_, 93) =
+            py::stored<Int>(this, k + 93);
+    py::set_field(this, &Wide::f094, &Wide::fields_set_, 94, &Wide::fields_order_, 94) =
+            py::stored<Int>(this, k + 94);
+    py::set_field(this, &Wide::f095, &Wide::fields_set_, 95, &Wide::fields_order_, 95) =
+            py::stored<Int>(this, k + 95);
+    py::set_field(this, &Wide::f096, &Wide::fields_set_, 96, &Wide::fields_order_, 96) =
+            py::stored<Int>(this, k + 96);
+    py::set_field(this, &Wide::f097, &Wide::fields_set_, 97, &Wide::fields_order_, 97) =
+            py::stored<Int>(this, k + 97);
+    py::set_field(this, &Wide::f098, &Wide::fields_set_, 98, &Wide::fields_order_, 98) =
+            py::stored<Int>(this, k + 98);
+    py::set_field(this, &Wide::f099, &Wide::fields_set_, 99, &Wide::fields_order_, 99) =
+            py::stored<Int>(this, k + 99);
+    py::set_field(this, &Wide::f100, &Wide::fields_set_, 100, &Wide::fields_order_, 100) =
+            py::stored<Int>(this, k + 100);
+    py::set_field(this, &Wide::f101, &Wide::fields_set_, 101, &Wide::fields_order_, 101) =
+            py::stored<Int>(this, k + 101);
+    py::set_field(this, &Wide::f102, &Wide::fields_set_, 102, &Wide::fields_order_, 102) =
+            py::stored<Int>(this, k + 102);
+    py::set_field(this, &Wide::f103, &Wide::fields_set_, 103, &Wide::fields_order_, 103) =
+            py::stored<Int>(this, k + 103);
+    py::set_field(this, &Wide::f104, &Wide::fields_set_, 104, &Wide::fields_order_, 104) =
+            py::stored<Int>(this, k + 104);
+    py::set_field(this, &Wide::f105, &Wide::fields_set_, 105, &Wide::fields_order_, 105) =
+            py::stored<Int>(this, k + 105);
+    py::set_field(this, &Wide::f106, &Wide::fields_set_, 106, &Wide::fields_order_, 106) =
+            py::stored<Int>(this, k + 106);
+    py::set_field(this, &Wide::f107, &Wide::fields_set_, 107, &Wide::fields_order_, 107) =
+            py::stored<Int>(this, k + 107);
+    py::set_field(this, &Wide::f108, &Wide::fields_set_, 108, &Wide::fields_order_, 108) =
+            py::stored<Int>(this, k + 108);
+    py::set_field(this, &Wide::f109, &Wide::fields_set_, 109, &Wide::fields_order_, 109) =
+            py::stored<Int>(this, k + 109);
+    py::set_field(this, &Wide::f110, &Wide::fields_set_, 110, &Wide::fields_order_, 110) =
+            py::stored<Int>(this, k + 110);
+    py::set_field(this, &Wide::f111, &Wide::fields_set_, 111, &Wide::fields_order_, 111) =
+            py::stored<Int>(this, k + 111);
+    py::set_field(this, &Wide::f112, &Wide::fields_set_, 112, &Wide::fields_order_, 112) =
+            py::stored<Int>(this, k + 112);
+    py::set_field(this, &Wide::f113, &Wide::fields_set_, 113, &Wide::fields_order_, 113) =
+            py::stored<Int>(this, k + 113);
+    py::set_field(this, &Wide::f114, &Wide::fields_set_, 114, &Wide::fields_order_, 114) =
+            py::stored<Int>(this, k + 114);
+    py::set_field(this, &Wide::f115, &Wide::fields_set_, 115, &Wide::fields_order_, 115) =
+            py::stored<Int>(this, k + 115);
+    py::set_field(this, &Wide::f116, &Wide::fields_set_, 116, &Wide::fields_order_, 116) =
+            py::stored<Int>(this, k + 116);
+    py::set_field(this, &Wide::f117, &Wide::fields_set_, 117, &Wide::fields_order_, 117) =
+            py::stored<Int>(this, k + 117);
+    py::set_field(this, &Wide::f118, &Wide::fields_set_, 118, &Wide::fields_order_, 118) =
+            py::stored<Int>(this, k + 118);
+    py::set_field(this, &Wide::f119, &Wide::fields_set_, 119, &Wide::fields_order_, 119) =
+            py::stored<Int>(this, k + 119);
+    py::set_field(this, &Wide::f120, &Wide::fields_set_, 120, &Wide::fields_order_, 120) =
+            py::stored<Int>(this, k + 120);
+    py::set_field(this, &Wide::f121, &Wide::fields_set_, 121, &Wide::fields_order_, 121) =
+            py::stored<Int>(this, k + 121);
+    py::set_field(this, &Wide::f122, &Wide::fields_set_, 122, &Wide::fields_order_, 122) =
+            py::stored<Int>(this, k + 122);
+    py::set_field(this, &Wide::f123, &Wide::fields_set_, 123, &Wide::fields_order_, 123) =
+            py::stored<Int>(this, k + 123);
+    py::set_field(this, &Wide::f124, &Wide::fields_set_, 124, &Wide::fields_order_, 124) =
+            py::stored<Int>(this, k + 124);
+    py::set_field(this, &Wide::f125, &Wide::fields_set_, 125, &Wide::fields_order_, 125) =
+            py::stored<Int>(this, k + 125);
+    py::set_field(this, &Wide::f126, &Wide::fields_set_, 126, &Wide::fields_order_, 126) =
+            py::stored<Int>(this, k + 126);
+    py::set_field(this, &Wide::f127, &Wide::fields_set_, 127, &Wide::fields_order_, 127) =
+            py::stored<Int>(this, k + 127);
+    py::set_field(this, &Wide::f128, &Wide::fields_set_, 128, &Wide::fields_order_, 128) =
+            py::stored<Int>(this, k + 128);
+    py::set_field(this, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) =
+            py::stored<Int>(this, k + 129);
 }
 
 // L151: def __init__(self, ready: bool) -> None:
@@ -303,7 +303,7 @@ SNK_SMALL void Lazy::init_(bool ready)
 {
     SNK_DEF("__init__", 151, void);
 
-    snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
+    py::stamp_field(this->ready, this->fields_order_, 130) = ready;
     if (ready) {
         Wide::init_(1000);  SNK_CHECK(154);
     }
@@ -314,7 +314,7 @@ SNK_SMALL void Base::init_()
 {
     SNK_DEF("__init__", 158, void);
 
-    ok = true;
+    this->ok = true;
     hook();  SNK_CHECK(160);
 }
 
@@ -328,76 +328,76 @@ void Late::init_()
 
     this->fields_order_.mark_each({0});
     Base::init_();  SNK_CHECK(168);
-    snakehead::set_field(this, &Late::g00, &Late::fields_set_, 0, &Late::fields_order_, 1) = 0;
-    snakehead::set_field(this, &Late::g01, &Late::fields_set_, 1, &Late::fields_order_, 2) = 1;
-    snakehead::set_field(this, &Late::g02, &Late::fields_set_, 2, &Late::fields_order_, 3) = 2;
-    snakehead::set_field(this, &Late::g03, &Late::fields_set_, 3, &Late::fields_order_, 4) = 3;
-    snakehead::set_field(this, &Late::g04, &Late::fields_set_, 4, &Late::fields_order_, 5) = 4;
-    snakehead::set_field(this, &Late::g05, &Late::fields_set_, 5, &Late::fields_order_, 6) = 5;
-    snakehead::set_field(this, &Late::g06, &Late::fields_set_, 6, &Late::fields_order_, 7) = 6;
-    snakehead::set_field(this, &Late::g07, &Late::fields_set_, 7, &Late::fields_order_, 8) = 7;
-    snakehead::set_field(this, &Late::g08, &Late::fields_set_, 8, &Late::fields_order_, 9) = 8;
-    snakehead::set_field(this, &Late::g09, &Late::fields_set_, 9, &Late::fields_order_, 10) = 9;
-    snakehead::set_field(this, &Late::g10, &Late::fields_set_, 10, &Late::fields_order_, 11) = 10;
-    snakehead::set_field(this, &Late::g11, &Late::fields_set_, 11, &Late::fields_order_, 12) = 11;
-    snakehead::set_field(this, &Late::g12, &Late::fields_set_, 12, &Late::fields_order_, 13) = 12;
-    snakehead::set_field(this, &Late::g13, &Late::fields_set_, 13, &Late::fields_order_, 14) = 13;
-    snakehead::set_field(this, &Late::g14, &Late::fields_set_, 14, &Late::fields_order_, 15) = 14;
-    snakehead::set_field(this, &Late::g15, &Late::fields_set_, 15, &Late::fields_order_, 16) = 15;
-    snakehead::set_field(this, &Late::g16, &Late::fields_set_, 16, &Late::fields_order_, 17) = 16;
-    snakehead::set_field(this, &Late::g17, &Late::fields_set_, 17, &Late::fields_order_, 18) = 17;
-    snakehead::set_field(this, &Late::g18, &Late::fields_set_, 18, &Late::fields_order_, 19) = 18;
-    snakehead::set_field(this, &Late::g19, &Late::fields_set_, 19, &Late::fields_order_, 20) = 19;
-    snakehead::set_field(this, &Late::g20, &Late::fields_set_, 20, &Late::fields_order_, 21) = 20;
-    snakehead::set_field(this, &Late::g21, &Late::fields_set_, 21, &Late::fields_order_, 22) = 21;
-    snakehead::set_field(this, &Late::g22, &Late::fields_set_, 22, &Late::fields_order_, 23) = 22;
-    snakehead::set_field(this, &Late::g23, &Late::fields_set_, 23, &Late::fields_order_, 24) = 23;
-    snakehead::set_field(this, &Late::g24, &Late::fields_set_, 24, &Late::fields_order_, 25) = 24;
-    snakehead::set_field(this, &Late::g25, &Late::fields_set_, 25, &Late::fields_order_, 26) = 25;
-    snakehead::set_field(this, &Late::g26, &Late::fields_set_, 26, &Late::fields_order_, 27) = 26;
-    snakehead::set_field(this, &Late::g27, &Late::fields_set_, 27, &Late::fields_order_, 28) = 27;
-    snakehead::set_field(this, &Late::g28, &Late::fields_set_, 28, &Late::fields_order_, 29) = 28;
-    snakehead::set_field(this, &Late::g29, &Late::fields_set_, 29, &Late::fields_order_, 30) = 29;
-    snakehead::set_field(this, &Late::g30, &Late::fields_set_, 30, &Late::fields_order_, 31) = 30;
-    snakehead::set_field(this, &Late::g31, &Late::fields_set_, 31, &Late::fields_order_, 32) = 31;
-    snakehead::set_field(this, &Late::g32, &Late::fields_set_, 32, &Late::fields_order_, 33) = 32;
-    snakehead::set_field(this, &Late::g33, &Late::fields_set_, 33, &Late::fields_order_, 34) = 33;
-    snakehead::set_field(this, &Late::g34, &Late::fields_set_, 34, &Late::fields_order_, 35) = 34;
-    snakehead::set_field(this, &Late::g35, &Late::fields_set_, 35, &Late::fields_order_, 36) = 35;
-    snakehead::set_field(this, &Late::g36, &Late::fields_set_, 36, &Late::fields_order_, 37) = 36;
-    snakehead::set_field(this, &Late::g37, &Late::fields_set_, 37, &Late::fields_order_, 38) = 37;
-    snakehead::set_field(this, &Late::g38, &Late::fields_set_, 38, &Late::fields_order_, 39) = 38;
-    snakehead::set_field(this, &Late::g39, &Late::fields_set_, 39, &Late::fields_order_, 40) = 39;
-    snakehead::set_field(this, &Late::g40, &Late::fields_set_, 40, &Late::fields_order_, 41) = 40;
-    snakehead::set_field(this, &Late::g41, &Late::fields_set_, 41, &Late::fields_order_, 42) = 41;
-    snakehead::set_field(this, &Late::g42, &Late::fields_set_, 42, &Late::fields_order_, 43) = 42;
-    snakehead::set_field(this, &Late::g43, &Late::fields_set_, 43, &Late::fields_order_, 44) = 43;
-    snakehead::set_field(this, &Late::g44, &Late::fields_set_, 44, &Late::fields_order_, 45) = 44;
-    snakehead::set_field(this, &Late::g45, &Late::fields_set_, 45, &Late::fields_order_, 46) = 45;
-    snakehead::set_field(this, &Late::g46, &Late::fields_set_, 46, &Late::fields_order_, 47) = 46;
-    snakehead::set_field(this, &Late::g47, &Late::fields_set_, 47, &Late::fields_order_, 48) = 47;
-    snakehead::set_field(this, &Late::g48, &Late::fields_set_, 48, &Late::fields_order_, 49) = 48;
-    snakehead::set_field(this, &Late::g49, &Late::fields_set_, 49, &Late::fields_order_, 50) = 49;
-    snakehead::set_field(this, &Late::g50, &Late::fields_set_, 50, &Late::fields_order_, 51) = 50;
-    snakehead::set_field(this, &Late::g51, &Late::fields_set_, 51, &Late::fields_order_, 52) = 51;
-    snakehead::set_field(this, &Late::g52, &Late::fields_set_, 52, &Late::fields_order_, 53) = 52;
-    snakehead::set_field(this, &Late::g53, &Late::fields_set_, 53, &Late::fields_order_, 54) = 53;
-    snakehead::set_field(this, &Late::g54, &Late::fields_set_, 54, &Late::fields_order_, 55) = 54;
-    snakehead::set_field(this, &Late::g55, &Late::fields_set_, 55, &Late::fields_order_, 56) = 55;
-    snakehead::set_field(this, &Late::g56, &Late::fields_set_, 56, &Late::fields_order_, 57) = 56;
-    snakehead::set_field(this, &Late::g57, &Late::fields_set_, 57, &Late::fields_order_, 58) = 57;
-    snakehead::set_field(this, &Late::g58, &Late::fields_set_, 58, &Late::fields_order_, 59) = 58;
-    snakehead::set_field(this, &Late::g59, &Late::fields_set_, 59, &Late::fields_order_, 60) = 59;
-    snakehead::set_field(this, &Late::g60, &Late::fields_set_, 60, &Late::fields_order_, 61) = 60;
-    snakehead::set_field(this, &Late::g61, &Late::fields_set_, 61, &Late::fields_order_, 62) = 61;
-    snakehead::set_field(this, &Late::g62, &Late::fields_set_, 62, &Late::fields_order_, 63) = 62;
-    snakehead::set_field(this, &Late::g63, &Late::fields_set_, 63, &Late::fields_order_, 64) = 63;
-    snakehead::set_field(this, &Late::g64, &Late::fields_set_, 64, &Late::fields_order_, 65) = 64;
-    snakehead::set_field(this, &Late::g65, &Late::fields_set_, 65, &Late::fields_order_, 66) = 65;
-    snakehead::set_field(this, &Late::g66, &Late::fields_set_, 66, &Late::fields_order_, 67) = 66;
-    snakehead::set_field(this, &Late::g67, &Late::fields_set_, 67, &Late::fields_order_, 68) = 67;
-    snakehead::set_field(this, &Late::g68, &Late::fields_set_, 68, &Late::fields_order_, 69) = 68;
-    snakehead::set_field(this, &Late::g69, &Late::fields_set_, 69, &Late::fields_order_, 70) = 69;
+    py::set_field(this, &Late::g00, &Late::fields_set_, 0, &Late::fields_order_, 1) = 0;
+    py::set_field(this, &Late::g01, &Late::fields_set_, 1, &Late::fields_order_, 2) = 1;
+    py::set_field(this, &Late::g02, &Late::fields_set_, 2, &Late::fields_order_, 3) = 2;
+    py::set_field(this, &Late::g03, &Late::fields_set_, 3, &Late::fields_order_, 4) = 3;
+    py::set_field(this, &Late::g04, &Late::fields_set_, 4, &Late::fields_order_, 5) = 4;
+    py::set_field(this, &Late::g05, &Late::fields_set_, 5, &Late::fields_order_, 6) = 5;
+    py::set_field(this, &Late::g06, &Late::fields_set_, 6, &Late::fields_order_, 7) = 6;
+    py::set_field(this, &Late::g07, &Late::fields_set_, 7, &Late::fields_order_, 8) = 7;
+    py::set_field(this, &Late::g08, &Late::fields_set_, 8, &Late::fields_order_, 9) = 8;
+    py::set_field(this, &Late::g09, &Late::fields_set_, 9, &Late::fields_order_, 10) = 9;
+    py::set_field(this, &Late::g10, &Late::fields_set_, 10, &Late::fields_order_, 11) = 10;
+    py::set_field(this, &Late::g11, &Late::fields_set_, 11, &Late::fields_order_, 12) = 11;
+    py::set_field(this, &Late::g12, &Late::fields_set_, 12, &Late::fields_order_, 13) = 12;
+    py::set_field(this, &Late::g13, &Late::fields_set_, 13, &Late::fields_order_, 14) = 13;
+    py::set_field(this, &Late::g14, &Late::fields_set_, 14, &Late::fields_order_, 15) = 14;
+    py::set_field(this, &Late::g15, &Late::fields_set_, 15, &Late::fields_order_, 16) = 15;
+    py::set_field(this, &Late::g16, &Late::fields_set_, 16, &Late::fields_order_, 17) = 16;
+    py::set_field(this, &Late::g17, &Late::fields_set_, 17, &Late::fields_order_, 18) = 17;
+    py::set_field(this, &Late::g18, &Late::fields_set_, 18, &Late::fields_order_, 19) = 18;
+    py::set_field(this, &Late::g19, &Late::fields_set_, 19, &Late::fields_order_, 20) = 19;
+    py::set_field(this, &Late::g20, &Late::fields_set_, 20, &Late::fields_order_, 21) = 20;
+    py::set_field(this, &Late::g21, &Late::fields_set_, 21, &Late::fields_order_, 22) = 21;
+    py::set_field(this, &Late::g22, &Late::fields_set_, 22, &Late::fields_order_, 23) = 22;
+    py::set_field(this, &Late::g23, &Late::fields_set_, 23, &Late::fields_order_, 24) = 23;
+    py::set_field(this, &Late::g24, &Late::fields_set_, 24, &Late::fields_order_, 25) = 24;
+    py::set_field(this, &Late::g25, &Late::fields_set_, 25, &Late::fields_order_, 26) = 25;
+    py::set_field(this, &Late::g26, &Late::fields_set_, 26, &Late::fields_order_, 27) = 26;
+    py::set_field(this, &Late::g27, &Late::fields_set_, 27, &Late::fields_order_, 28) = 27;
+    py::set_field(this, &Late::g28, &Late::fields_set_, 28, &Late::fields_order_, 29) = 28;
+    py::set_field(this, &Late::g29, &Late::fields_set_, 29, &Late::fields_order_, 30) = 29;
+    py::set_field(this, &Late::g30, &Late::fields_set_, 30, &Late::fields_order_, 31) = 30;
+    py::set_field(this, &Late::g31, &Late::fields_set_, 31, &Late::fields_order_, 32) = 31;
+    py::set_field(this, &Late::g32, &Late::fields_set_, 32, &Late::fields_order_, 33) = 32;
+    py::set_field(this, &Late::g33, &Late::fields_set_, 33, &Late::fields_order_, 34) = 33;
+    py::set_field(this, &Late::g34, &Late::fields_set_, 34, &Late::fields_order_, 35) = 34;
+    py::set_field(this, &Late::g35, &Late::fields_set_, 35, &Late::fields_order_, 36) = 35;
+    py::set_field(this, &Late::g36, &Late::fields_set_, 36, &Late::fields_order_, 37) = 36;
+    py::set_field(this, &Late::g37, &Late::fields_set_, 37, &Late::fields_order_, 38) = 37;
+    py::set_field(this, &Late::g38, &Late::fields_set_, 38, &Late::fields_order_, 39) = 38;
+    py::set_field(this, &Late::g39, &Late::fields_set_, 39, &Late::fields_order_, 40) = 39;
+    py::set_field(this, &Late::g40, &Late::fields_set_, 40, &Late::fields_order_, 41) = 40;
+    py::set_field(this, &Late::g41, &Late::fields_set_, 41, &Late::fields_order_, 42) = 41;
+    py::set_field(this, &Late::g42, &Late::fields_set_, 42, &Late::fields_order_, 43) = 42;
+    py::set_field(this, &Late::g43, &Late::fields_set_, 43, &Late::fields_order_, 44) = 43;
+    py::set_field(this, &Late::g44, &Late::fields_set_, 44, &Late::fields_order_, 45) = 44;
+    py::set_field(this, &Late::g45, &Late::fields_set_, 45, &Late::fields_order_, 46) = 45;
+    py::set_field(this, &Late::g46, &Late::fields_set_, 46, &Late::fields_order_, 47) = 46;
+    py::set_field(this, &Late::g47, &Late::fields_set_, 47, &Late::fields_order_, 48) = 47;
+    py::set_field(this, &Late::g48, &Late::fields_set_, 48, &Late::fields_order_, 49) = 48;
+    py::set_field(this, &Late::g49, &Late::fields_set_, 49, &Late::fields_order_, 50) = 49;
+    py::set_field(this, &Late::g50, &Late::fields_set_, 50, &Late::fields_order_, 51) = 50;
+    py::set_field(this, &Late::g51, &Late::fields_set_, 51, &Late::fields_order_, 52) = 51;
+    py::set_field(this, &Late::g52, &Late::fields_set_, 52, &Late::fields_order_, 53) = 52;
+    py::set_field(this, &Late::g53, &Late::fields_set_, 53, &Late::fields_order_, 54) = 53;
+    py::set_field(this, &Late::g54, &Late::fields_set_, 54, &Late::fields_order_, 55) = 54;
+    py::set_field(this, &Late::g55, &Late::fields_set_, 55, &Late::fields_order_, 56) = 55;
+    py::set_field(this, &Late::g56, &Late::fields_set_, 56, &Late::fields_order_, 57) = 56;
+    py::set_field(this, &Late::g57, &Late::fields_set_, 57, &Late::fields_order_, 58) = 57;
+    py::set_field(this, &Late::g58, &Late::fields_set_, 58, &Late::fields_order_, 59) = 58;
+    py::set_field(this, &Late::g59, &Late::fields_set_, 59, &Late::fields_order_, 60) = 59;
+    py::set_field(this, &Late::g60, &Late::fields_set_, 60, &Late::fields_order_, 61) = 60;
+    py::set_field(this, &Late::g61, &Late::fields_set_, 61, &Late::fields_order_, 62) = 61;
+    py::set_field(this, &Late::g62, &Late::fields_set_, 62, &Late::fields_order_, 63) = 62;
+    py::set_field(this, &Late::g63, &Late::fields_set_, 63, &Late::fields_order_, 64) = 63;
+    py::set_field(this, &Late::g64, &Late::fields_set_, 64, &Late::fields_order_, 65) = 64;
+    py::set_field(this, &Late::g65, &Late::fields_set_, 65, &Late::fields_order_, 66) = 65;
+    py::set_field(this, &Late::g66, &Late::fields_set_, 66, &Late::fields_order_, 67) = 66;
+    py::set_field(this, &Late::g67, &Late::fields_set_, 67, &Late::fields_order_, 68) = 67;
+    py::set_field(this, &Late::g68, &Late::fields_set_, 68, &Late::fields_order_, 69) = 68;
+    py::set_field(this, &Late::g69, &Late::fields_set_, 69, &Late::fields_order_, 70) = 69;
 }
 
 // L240: def hook(self) -> None:
@@ -405,31 +405,30 @@ SNK_SMALL void Late::hook()
 {
     SNK_DEF("hook", 240, void);
 
-    snakehead::print("hook", snakehead::field_is_set(this, &Late::fields_set_, 0),
-            snakehead::field_is_set(this, &Late::fields_set_, 69));
+    py::print("hook", py::field_is_set(this, &Late::fields_set_, 0),
+            py::field_is_set(this, &Late::fields_set_, 69));
 }
 
 // L248: def describe(w: Wide) -> str:
-SNK_SMALL snakehead::str describe(Wide* w)
+SNK_SMALL str describe(Wide* w)
 {
-    SNK_DEF("describe", 248, snakehead::str);
+    SNK_DEF("describe", 248, str);
 
     // L250: Wide(f129=0):
-    bool and_1 = snakehead::field_is_set(w, &Wide::fields_set_, 129);
+    bool and_1 = py::field_is_set(w, &Wide::fields_set_, 129);
     if (and_1) {
-        SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
-        and_1 = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
+        SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
+        and_1 = py::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
     }
-            SNK_ROOTS(w, (snakehead::str) value_1);
+            SNK_ROOTS(w, (str) value_1);
     if (and_1) {
         return "zero";
-    } else if (snakehead::field_is_set(w, &Wide::fields_set_, 129)) {
+    } else if (py::field_is_set(w, &Wide::fields_set_, 129)) {
         // L252: n):
-        SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
-        snakehead::Int n = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
+        SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
+        Int n = py::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
         // L253: return f"f129={n}"
-        snakehead::str value_1 = snakehead::format("f129=", n);
-                SNK_KEEP(value_1); SNK_CHECK_GC(253);
+        str value_1 = py::format("f129=", n);  SNK_KEEP(value_1); SNK_CHECK_GC(253);
         return value_1;
     } else {
         return "no f129";
@@ -441,45 +440,43 @@ void main()
 {
     SNK_DEF("main", 258, void);
 
-    Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);  SNK_CHECK(259);
-    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);  SNK_CHECK(260);
+    Lazy* a = py::init(py::make<Lazy>(), true);  SNK_CHECK(259);
+    Lazy* b = py::init(py::make<Lazy>(), false);  SNK_CHECK(260);
     // L261: print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 0, "f000"), 261);
-    snakehead::Int snk_u = snakehead::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 63, "f063"), 261);
-    snakehead::Int snk_u_1 = snakehead::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 64, "f064"), 261);
-    snakehead::Int snk_u_2 = snakehead::get_field(a, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 127, "f127"), 261);
-    snakehead::Int snk_u_3 = snakehead::get_field(a, &Wide::f127, &Wide::fields_set_, 127, "f127");
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 128, "f128"), 261);
-    snakehead::Int snk_u_4 = snakehead::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 129, "f129"), 261);
-            SNK_ROOTS(a, b, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (snakehead::Int) value_1,
-                    (snakehead::Int) snk_u_11, (snakehead::Int) f100_of_1,
-                    (snakehead::str) describe_1, (snakehead::str) describe_2, (Late*) c,
-                    (snakehead::Int) snk_u_12, (snakehead::Int) snk_u_13, (snakehead::Int) snk_u_14,
-                    (snakehead::Int) snk_u_15, (snakehead::Int) value_2);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
-            snakehead::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 0, "f000"), 261);
+    Int snk_u = py::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 63, "f063"), 261);
+    Int snk_u_1 = py::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 64, "f064"), 261);
+    Int snk_u_2 = py::get_field(a, &Wide::f064, &Wide::fields_set_, 64, "f064");
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 127, "f127"), 261);
+    Int snk_u_3 = py::get_field(a, &Wide::f127, &Wide::fields_set_, 127, "f127");
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 128, "f128"), 261);
+    Int snk_u_4 = py::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
+    SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 129, "f129"), 261);
+            SNK_ROOTS(a, b, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (Int) value_1,
+                    (Int) snk_u_11, (Int) f100_of_1, (str) describe_1, (str) describe_2, (Late*) c,
+                    (Int) snk_u_12, (Int) snk_u_13, (Int) snk_u_14, (Int) snk_u_15, (Int) value_2);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
+            py::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
             SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4); SNK_CHECK_GC(261);
     // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129",
     //         -1))
-    bool snk_u_5 = snakehead::field_is_set(b, &Wide::fields_set_, 0);
-    bool snk_u_6 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    bool snk_u_7 = snakehead::field_is_set(b, &Wide::fields_set_, 128);
-    snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (snakehead::field_is_set(b, &Wide::fields_set_, 129)) {
-        SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 129, "f129"), 262);
-        value_1 = snakehead::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129");
+    bool snk_u_5 = py::field_is_set(b, &Wide::fields_set_, 0);
+    bool snk_u_6 = py::field_is_set(b, &Wide::fields_set_, 64);
+    bool snk_u_7 = py::field_is_set(b, &Wide::fields_set_, 128);
+    Int value_1;  SNK_KEEP(value_1);
+    if (py::field_is_set(b, &Wide::fields_set_, 129)) {
+        SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 129, "f129"), 262);
+        value_1 = py::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129");
                 SNK_KEEP(value_1);
     } else {
-        value_1 = snakehead::Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);  SNK_KEEP(value_1);
     }
-    snakehead::print(snk_u_5, snk_u_6, snk_u_7, value_1);  SNK_KEEP(value_1); SNK_CHECK_GC(262);
-    snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}.unchecked(0),
-            snakehead::box(snakehead::Int(8)));  SNK_KEEP(b); SNK_CHECK_GC(264);
+    py::print(snk_u_5, snk_u_6, snk_u_7, value_1);  SNK_KEEP(value_1); SNK_CHECK_GC(262);
+    py::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
+    py::reflect::setattr(b, list<str>{"f128"}.unchecked(0), py::box(Int(8)));
+            SNK_KEEP(b); SNK_CHECK_GC(264);
     // L265: print(
     //           hasattr(b, "f063"),
     //           hasattr(b, "f064"),
@@ -488,320 +485,310 @@ void main()
     //           b.f064,
     //           b.f128,
     //       )
-    bool snk_u_8 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
-    bool snk_u_9 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    bool snk_u_10 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
-    bool tmp_1 = snakehead::reflect::hasattr(b,
-            snakehead::list<snakehead::str>{"f128"}.unchecked(0));  SNK_KEEP(b); SNK_CHECK(269);
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);  SNK_GC();
-    snakehead::Int snk_u_11 =
-            snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
-            SNK_KEEP(snk_u_11);
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 128, "f128"), 271);
-    snakehead::print(snk_u_8, snk_u_9, snk_u_10,
-            snakehead::line_arg(tmp_1), snk_u_11,
-            snakehead::line_arg(snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128,
-                    "f128")));  SNK_KEEP(snk_u_11); SNK_CHECK_GC(271);
+    bool snk_u_8 = py::field_is_set(b, &Wide::fields_set_, 63);
+    bool snk_u_9 = py::field_is_set(b, &Wide::fields_set_, 64);
+    bool snk_u_10 = py::field_is_set(b, &Wide::fields_set_, 65);
+    bool tmp_1 = py::reflect::hasattr(b, list<str>{"f128"}.unchecked(0));
+            SNK_KEEP(b); SNK_CHECK(269);
+    SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);  SNK_GC();
+    Int snk_u_11 =
+            py::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");  SNK_KEEP(snk_u_11);
+    SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 128, "f128"), 271);
+    py::print(snk_u_8, snk_u_9, snk_u_10,
+            py::line_arg(tmp_1), snk_u_11,
+            py::line_arg(py::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128")));
+            SNK_KEEP(snk_u_11); SNK_CHECK_GC(271);
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-    snakehead::Int f100_of_1 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(a);
+    Int f100_of_1 = super_init_skipped_wide::f100_of<Lazy*>(a);
             SNK_KEEP(f100_of_1); SNK_CHECK(273);
-    snakehead::str describe_1 = ::snk::super_init_skipped_wide::describe(a);
+    str describe_1 = super_init_skipped_wide::describe(a);
             SNK_KEEP(describe_1); SNK_DROP(a); SNK_CHECK(273);
-    snakehead::str describe_2 = ::snk::super_init_skipped_wide::describe(b);
-            SNK_KEEP(describe_2); SNK_CHECK(273);
-    Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);  SNK_CHECK(273);
-    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(wide_1);  SNK_CHECK(273);
-    snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
+    str describe_2 = super_init_skipped_wide::describe(b);  SNK_KEEP(describe_2); SNK_CHECK(273);
+    Wide* wide_1 = py::init(py::make<Wide>(), 0);  SNK_CHECK(273);
+    str describe_3 = super_init_skipped_wide::describe(wide_1);  SNK_CHECK(273);
+    py::print(f100_of_1, describe_1, describe_2, describe_3);
             SNK_KEEP(describe_1, describe_2, f100_of_1); SNK_DROP(describe_1, describe_2);
             SNK_CHECK_GC(273);
-    snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
+    py::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
     // L275: print(describe(b))
-    snakehead::str describe_4 = ::snk::super_init_skipped_wide::describe(b);  SNK_CHECK(275);
-    snakehead::print(describe_4);  SNK_CHECK_GC(275);
-    Late* c = snakehead::init(snakehead::make<Late>());  SNK_KEEP(c); SNK_CHECK(276);
+    str describe_4 = super_init_skipped_wide::describe(b);  SNK_CHECK(275);
+    py::print(describe_4);  SNK_CHECK_GC(275);
+    Late* c = py::init(py::make<Late>());  SNK_KEEP(c); SNK_CHECK(276);
     // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 0, "g00"), 277);
-    snakehead::Int snk_u_12 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
-            SNK_KEEP(snk_u_12);
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 63, "g63"), 277);
-    snakehead::Int snk_u_13 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
-            SNK_KEEP(snk_u_13);
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 64, "g64"), 277);
-    snakehead::Int snk_u_14 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
-            SNK_KEEP(snk_u_14);
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 69, "g69"), 277);
-    snakehead::Int snk_u_15 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
-            SNK_KEEP(snk_u_15);
-    bool tmp_2 = snakehead::reflect::hasattr(c,
-            snakehead::list<snakehead::str>{"g69"}.unchecked(0));
+    SNK_REQUIRE(py::field_set_ok(c, &Late::fields_set_, 0, "g00"), 277);
+    Int snk_u_12 = py::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");  SNK_KEEP(snk_u_12);
+    SNK_REQUIRE(py::field_set_ok(c, &Late::fields_set_, 63, "g63"), 277);
+    Int snk_u_13 = py::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");  SNK_KEEP(snk_u_13);
+    SNK_REQUIRE(py::field_set_ok(c, &Late::fields_set_, 64, "g64"), 277);
+    Int snk_u_14 = py::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");  SNK_KEEP(snk_u_14);
+    SNK_REQUIRE(py::field_set_ok(c, &Late::fields_set_, 69, "g69"), 277);
+    Int snk_u_15 = py::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");  SNK_KEEP(snk_u_15);
+    bool tmp_2 = py::reflect::hasattr(c, list<str>{"g69"}.unchecked(0));
             SNK_KEEP(c); SNK_DROP(c); SNK_CHECK_GC(277);
-    snakehead::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);
+    py::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);
             SNK_KEEP(snk_u_12, snk_u_13, snk_u_14, snk_u_15); SNK_CHECK_GC(277);
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-    bool tmp_3 = snakehead::reflect::hasattr(b,
-            snakehead::list<snakehead::str>{"f100"}.unchecked(0));  SNK_KEEP(b); SNK_CHECK_GC(278);
-    snakehead::Int value_2;  SNK_KEEP(value_2);
-    if (snakehead::field_is_set(b, &Wide::fields_set_, 100)) {
-        SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
-        value_2 = snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100");
+    bool tmp_3 = py::reflect::hasattr(b, list<str>{"f100"}.unchecked(0));
+            SNK_KEEP(b); SNK_CHECK_GC(278);
+    Int value_2;  SNK_KEEP(value_2);
+    if (py::field_is_set(b, &Wide::fields_set_, 100)) {
+        SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
+        value_2 = py::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100");
                 SNK_KEEP(value_2);
     } else {
-        value_2 = snakehead::Int(-1);  SNK_KEEP(value_2);
+        value_2 = Int(-1);  SNK_KEEP(value_2);
     }
-    snakehead::print(tmp_3, value_2);  SNK_KEEP(value_2); SNK_CHECK_GC(278);
+    py::print(tmp_3, value_2);  SNK_KEEP(value_2); SNK_CHECK_GC(278);
     // L279: print(f100_of(b))
-    snakehead::Int f100_of_2 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(b);
-            SNK_DROP(b); SNK_CHECK(279);
-    snakehead::print(f100_of_2);  SNK_CHECK_GC(279);
+    Int f100_of_2 = super_init_skipped_wide::f100_of<Lazy*>(b);  SNK_DROP(b); SNK_CHECK(279);
+    py::print(f100_of_2);  SNK_CHECK_GC(279);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Wide::trace_fields(snakehead::Tracer& t) const
+void Wide::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f000);
-    snakehead::trace(t, this->f001);
-    snakehead::trace(t, this->f002);
-    snakehead::trace(t, this->f003);
-    snakehead::trace(t, this->f004);
-    snakehead::trace(t, this->f005);
-    snakehead::trace(t, this->f006);
-    snakehead::trace(t, this->f007);
-    snakehead::trace(t, this->f008);
-    snakehead::trace(t, this->f009);
-    snakehead::trace(t, this->f010);
-    snakehead::trace(t, this->f011);
-    snakehead::trace(t, this->f012);
-    snakehead::trace(t, this->f013);
-    snakehead::trace(t, this->f014);
-    snakehead::trace(t, this->f015);
-    snakehead::trace(t, this->f016);
-    snakehead::trace(t, this->f017);
-    snakehead::trace(t, this->f018);
-    snakehead::trace(t, this->f019);
-    snakehead::trace(t, this->f020);
-    snakehead::trace(t, this->f021);
-    snakehead::trace(t, this->f022);
-    snakehead::trace(t, this->f023);
-    snakehead::trace(t, this->f024);
-    snakehead::trace(t, this->f025);
-    snakehead::trace(t, this->f026);
-    snakehead::trace(t, this->f027);
-    snakehead::trace(t, this->f028);
-    snakehead::trace(t, this->f029);
-    snakehead::trace(t, this->f030);
-    snakehead::trace(t, this->f031);
-    snakehead::trace(t, this->f032);
-    snakehead::trace(t, this->f033);
-    snakehead::trace(t, this->f034);
-    snakehead::trace(t, this->f035);
-    snakehead::trace(t, this->f036);
-    snakehead::trace(t, this->f037);
-    snakehead::trace(t, this->f038);
-    snakehead::trace(t, this->f039);
-    snakehead::trace(t, this->f040);
-    snakehead::trace(t, this->f041);
-    snakehead::trace(t, this->f042);
-    snakehead::trace(t, this->f043);
-    snakehead::trace(t, this->f044);
-    snakehead::trace(t, this->f045);
-    snakehead::trace(t, this->f046);
-    snakehead::trace(t, this->f047);
-    snakehead::trace(t, this->f048);
-    snakehead::trace(t, this->f049);
-    snakehead::trace(t, this->f050);
-    snakehead::trace(t, this->f051);
-    snakehead::trace(t, this->f052);
-    snakehead::trace(t, this->f053);
-    snakehead::trace(t, this->f054);
-    snakehead::trace(t, this->f055);
-    snakehead::trace(t, this->f056);
-    snakehead::trace(t, this->f057);
-    snakehead::trace(t, this->f058);
-    snakehead::trace(t, this->f059);
-    snakehead::trace(t, this->f060);
-    snakehead::trace(t, this->f061);
-    snakehead::trace(t, this->f062);
-    snakehead::trace(t, this->f063);
-    snakehead::trace(t, this->f064);
-    snakehead::trace(t, this->f065);
-    snakehead::trace(t, this->f066);
-    snakehead::trace(t, this->f067);
-    snakehead::trace(t, this->f068);
-    snakehead::trace(t, this->f069);
-    snakehead::trace(t, this->f070);
-    snakehead::trace(t, this->f071);
-    snakehead::trace(t, this->f072);
-    snakehead::trace(t, this->f073);
-    snakehead::trace(t, this->f074);
-    snakehead::trace(t, this->f075);
-    snakehead::trace(t, this->f076);
-    snakehead::trace(t, this->f077);
-    snakehead::trace(t, this->f078);
-    snakehead::trace(t, this->f079);
-    snakehead::trace(t, this->f080);
-    snakehead::trace(t, this->f081);
-    snakehead::trace(t, this->f082);
-    snakehead::trace(t, this->f083);
-    snakehead::trace(t, this->f084);
-    snakehead::trace(t, this->f085);
-    snakehead::trace(t, this->f086);
-    snakehead::trace(t, this->f087);
-    snakehead::trace(t, this->f088);
-    snakehead::trace(t, this->f089);
-    snakehead::trace(t, this->f090);
-    snakehead::trace(t, this->f091);
-    snakehead::trace(t, this->f092);
-    snakehead::trace(t, this->f093);
-    snakehead::trace(t, this->f094);
-    snakehead::trace(t, this->f095);
-    snakehead::trace(t, this->f096);
-    snakehead::trace(t, this->f097);
-    snakehead::trace(t, this->f098);
-    snakehead::trace(t, this->f099);
-    snakehead::trace(t, this->f100);
-    snakehead::trace(t, this->f101);
-    snakehead::trace(t, this->f102);
-    snakehead::trace(t, this->f103);
-    snakehead::trace(t, this->f104);
-    snakehead::trace(t, this->f105);
-    snakehead::trace(t, this->f106);
-    snakehead::trace(t, this->f107);
-    snakehead::trace(t, this->f108);
-    snakehead::trace(t, this->f109);
-    snakehead::trace(t, this->f110);
-    snakehead::trace(t, this->f111);
-    snakehead::trace(t, this->f112);
-    snakehead::trace(t, this->f113);
-    snakehead::trace(t, this->f114);
-    snakehead::trace(t, this->f115);
-    snakehead::trace(t, this->f116);
-    snakehead::trace(t, this->f117);
-    snakehead::trace(t, this->f118);
-    snakehead::trace(t, this->f119);
-    snakehead::trace(t, this->f120);
-    snakehead::trace(t, this->f121);
-    snakehead::trace(t, this->f122);
-    snakehead::trace(t, this->f123);
-    snakehead::trace(t, this->f124);
-    snakehead::trace(t, this->f125);
-    snakehead::trace(t, this->f126);
-    snakehead::trace(t, this->f127);
-    snakehead::trace(t, this->f128);
-    snakehead::trace(t, this->f129);
+    py::trace(t, this->f000);
+    py::trace(t, this->f001);
+    py::trace(t, this->f002);
+    py::trace(t, this->f003);
+    py::trace(t, this->f004);
+    py::trace(t, this->f005);
+    py::trace(t, this->f006);
+    py::trace(t, this->f007);
+    py::trace(t, this->f008);
+    py::trace(t, this->f009);
+    py::trace(t, this->f010);
+    py::trace(t, this->f011);
+    py::trace(t, this->f012);
+    py::trace(t, this->f013);
+    py::trace(t, this->f014);
+    py::trace(t, this->f015);
+    py::trace(t, this->f016);
+    py::trace(t, this->f017);
+    py::trace(t, this->f018);
+    py::trace(t, this->f019);
+    py::trace(t, this->f020);
+    py::trace(t, this->f021);
+    py::trace(t, this->f022);
+    py::trace(t, this->f023);
+    py::trace(t, this->f024);
+    py::trace(t, this->f025);
+    py::trace(t, this->f026);
+    py::trace(t, this->f027);
+    py::trace(t, this->f028);
+    py::trace(t, this->f029);
+    py::trace(t, this->f030);
+    py::trace(t, this->f031);
+    py::trace(t, this->f032);
+    py::trace(t, this->f033);
+    py::trace(t, this->f034);
+    py::trace(t, this->f035);
+    py::trace(t, this->f036);
+    py::trace(t, this->f037);
+    py::trace(t, this->f038);
+    py::trace(t, this->f039);
+    py::trace(t, this->f040);
+    py::trace(t, this->f041);
+    py::trace(t, this->f042);
+    py::trace(t, this->f043);
+    py::trace(t, this->f044);
+    py::trace(t, this->f045);
+    py::trace(t, this->f046);
+    py::trace(t, this->f047);
+    py::trace(t, this->f048);
+    py::trace(t, this->f049);
+    py::trace(t, this->f050);
+    py::trace(t, this->f051);
+    py::trace(t, this->f052);
+    py::trace(t, this->f053);
+    py::trace(t, this->f054);
+    py::trace(t, this->f055);
+    py::trace(t, this->f056);
+    py::trace(t, this->f057);
+    py::trace(t, this->f058);
+    py::trace(t, this->f059);
+    py::trace(t, this->f060);
+    py::trace(t, this->f061);
+    py::trace(t, this->f062);
+    py::trace(t, this->f063);
+    py::trace(t, this->f064);
+    py::trace(t, this->f065);
+    py::trace(t, this->f066);
+    py::trace(t, this->f067);
+    py::trace(t, this->f068);
+    py::trace(t, this->f069);
+    py::trace(t, this->f070);
+    py::trace(t, this->f071);
+    py::trace(t, this->f072);
+    py::trace(t, this->f073);
+    py::trace(t, this->f074);
+    py::trace(t, this->f075);
+    py::trace(t, this->f076);
+    py::trace(t, this->f077);
+    py::trace(t, this->f078);
+    py::trace(t, this->f079);
+    py::trace(t, this->f080);
+    py::trace(t, this->f081);
+    py::trace(t, this->f082);
+    py::trace(t, this->f083);
+    py::trace(t, this->f084);
+    py::trace(t, this->f085);
+    py::trace(t, this->f086);
+    py::trace(t, this->f087);
+    py::trace(t, this->f088);
+    py::trace(t, this->f089);
+    py::trace(t, this->f090);
+    py::trace(t, this->f091);
+    py::trace(t, this->f092);
+    py::trace(t, this->f093);
+    py::trace(t, this->f094);
+    py::trace(t, this->f095);
+    py::trace(t, this->f096);
+    py::trace(t, this->f097);
+    py::trace(t, this->f098);
+    py::trace(t, this->f099);
+    py::trace(t, this->f100);
+    py::trace(t, this->f101);
+    py::trace(t, this->f102);
+    py::trace(t, this->f103);
+    py::trace(t, this->f104);
+    py::trace(t, this->f105);
+    py::trace(t, this->f106);
+    py::trace(t, this->f107);
+    py::trace(t, this->f108);
+    py::trace(t, this->f109);
+    py::trace(t, this->f110);
+    py::trace(t, this->f111);
+    py::trace(t, this->f112);
+    py::trace(t, this->f113);
+    py::trace(t, this->f114);
+    py::trace(t, this->f115);
+    py::trace(t, this->f116);
+    py::trace(t, this->f117);
+    py::trace(t, this->f118);
+    py::trace(t, this->f119);
+    py::trace(t, this->f120);
+    py::trace(t, this->f121);
+    py::trace(t, this->f122);
+    py::trace(t, this->f123);
+    py::trace(t, this->f124);
+    py::trace(t, this->f125);
+    py::trace(t, this->f126);
+    py::trace(t, this->f127);
+    py::trace(t, this->f128);
+    py::trace(t, this->f129);
 }
 
-const snakehead::GcType Wide::gc_type{sizeof(Wide), &snakehead::trace_object<Wide>, nullptr, false,
-        0, &Wide::descriptor};
-const snakehead::Descriptor Wide::descriptor{"Wide", nullptr, &Wide::gc_type, "__main__",
-        snakehead::type_id("__main__", "Wide"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Wide>, 0, nullptr, &Wide_table_};
+const py::GcType Wide::gc_type{sizeof(Wide), &py::trace_object<Wide>, nullptr, false, 0,
+        &Wide::descriptor};
+const py::Descriptor Wide::descriptor{"Wide", nullptr, &Wide::gc_type, "__main__",
+        py::type_id("__main__", "Wide"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Wide>, 0, nullptr,
+        &Wide_table_};
 
-void Lazy::trace_fields(snakehead::Tracer& t) const
+void Lazy::trace_fields(py::Tracer& t) const
 {
     Wide::trace_fields(t);
-    snakehead::trace(t, this->ready);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-        Wide::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Wide::descriptor, &Lazy::gc_type, "__main__",
-        snakehead::type_id("__main__", "Lazy"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Lazy>, 1,
-        snakehead::ancestors<Wide>, &Lazy_table_};
+const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Wide::gc_type.finalize, false,
+        0, &Lazy::descriptor};
+const py::Descriptor Lazy::descriptor{"Lazy", &Wide::descriptor, &Lazy::gc_type, "__main__",
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Lazy>, 1, py::ancestors<Wide>, &Lazy_table_};
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->ok);
+    py::trace(t, this->ok);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Base>, 0, nullptr, &Base_table_};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
+        &Base_table_};
 
-void Late::trace_fields(snakehead::Tracer& t) const
+void Late::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->g00);
-    snakehead::trace(t, this->g01);
-    snakehead::trace(t, this->g02);
-    snakehead::trace(t, this->g03);
-    snakehead::trace(t, this->g04);
-    snakehead::trace(t, this->g05);
-    snakehead::trace(t, this->g06);
-    snakehead::trace(t, this->g07);
-    snakehead::trace(t, this->g08);
-    snakehead::trace(t, this->g09);
-    snakehead::trace(t, this->g10);
-    snakehead::trace(t, this->g11);
-    snakehead::trace(t, this->g12);
-    snakehead::trace(t, this->g13);
-    snakehead::trace(t, this->g14);
-    snakehead::trace(t, this->g15);
-    snakehead::trace(t, this->g16);
-    snakehead::trace(t, this->g17);
-    snakehead::trace(t, this->g18);
-    snakehead::trace(t, this->g19);
-    snakehead::trace(t, this->g20);
-    snakehead::trace(t, this->g21);
-    snakehead::trace(t, this->g22);
-    snakehead::trace(t, this->g23);
-    snakehead::trace(t, this->g24);
-    snakehead::trace(t, this->g25);
-    snakehead::trace(t, this->g26);
-    snakehead::trace(t, this->g27);
-    snakehead::trace(t, this->g28);
-    snakehead::trace(t, this->g29);
-    snakehead::trace(t, this->g30);
-    snakehead::trace(t, this->g31);
-    snakehead::trace(t, this->g32);
-    snakehead::trace(t, this->g33);
-    snakehead::trace(t, this->g34);
-    snakehead::trace(t, this->g35);
-    snakehead::trace(t, this->g36);
-    snakehead::trace(t, this->g37);
-    snakehead::trace(t, this->g38);
-    snakehead::trace(t, this->g39);
-    snakehead::trace(t, this->g40);
-    snakehead::trace(t, this->g41);
-    snakehead::trace(t, this->g42);
-    snakehead::trace(t, this->g43);
-    snakehead::trace(t, this->g44);
-    snakehead::trace(t, this->g45);
-    snakehead::trace(t, this->g46);
-    snakehead::trace(t, this->g47);
-    snakehead::trace(t, this->g48);
-    snakehead::trace(t, this->g49);
-    snakehead::trace(t, this->g50);
-    snakehead::trace(t, this->g51);
-    snakehead::trace(t, this->g52);
-    snakehead::trace(t, this->g53);
-    snakehead::trace(t, this->g54);
-    snakehead::trace(t, this->g55);
-    snakehead::trace(t, this->g56);
-    snakehead::trace(t, this->g57);
-    snakehead::trace(t, this->g58);
-    snakehead::trace(t, this->g59);
-    snakehead::trace(t, this->g60);
-    snakehead::trace(t, this->g61);
-    snakehead::trace(t, this->g62);
-    snakehead::trace(t, this->g63);
-    snakehead::trace(t, this->g64);
-    snakehead::trace(t, this->g65);
-    snakehead::trace(t, this->g66);
-    snakehead::trace(t, this->g67);
-    snakehead::trace(t, this->g68);
-    snakehead::trace(t, this->g69);
+    py::trace(t, this->g00);
+    py::trace(t, this->g01);
+    py::trace(t, this->g02);
+    py::trace(t, this->g03);
+    py::trace(t, this->g04);
+    py::trace(t, this->g05);
+    py::trace(t, this->g06);
+    py::trace(t, this->g07);
+    py::trace(t, this->g08);
+    py::trace(t, this->g09);
+    py::trace(t, this->g10);
+    py::trace(t, this->g11);
+    py::trace(t, this->g12);
+    py::trace(t, this->g13);
+    py::trace(t, this->g14);
+    py::trace(t, this->g15);
+    py::trace(t, this->g16);
+    py::trace(t, this->g17);
+    py::trace(t, this->g18);
+    py::trace(t, this->g19);
+    py::trace(t, this->g20);
+    py::trace(t, this->g21);
+    py::trace(t, this->g22);
+    py::trace(t, this->g23);
+    py::trace(t, this->g24);
+    py::trace(t, this->g25);
+    py::trace(t, this->g26);
+    py::trace(t, this->g27);
+    py::trace(t, this->g28);
+    py::trace(t, this->g29);
+    py::trace(t, this->g30);
+    py::trace(t, this->g31);
+    py::trace(t, this->g32);
+    py::trace(t, this->g33);
+    py::trace(t, this->g34);
+    py::trace(t, this->g35);
+    py::trace(t, this->g36);
+    py::trace(t, this->g37);
+    py::trace(t, this->g38);
+    py::trace(t, this->g39);
+    py::trace(t, this->g40);
+    py::trace(t, this->g41);
+    py::trace(t, this->g42);
+    py::trace(t, this->g43);
+    py::trace(t, this->g44);
+    py::trace(t, this->g45);
+    py::trace(t, this->g46);
+    py::trace(t, this->g47);
+    py::trace(t, this->g48);
+    py::trace(t, this->g49);
+    py::trace(t, this->g50);
+    py::trace(t, this->g51);
+    py::trace(t, this->g52);
+    py::trace(t, this->g53);
+    py::trace(t, this->g54);
+    py::trace(t, this->g55);
+    py::trace(t, this->g56);
+    py::trace(t, this->g57);
+    py::trace(t, this->g58);
+    py::trace(t, this->g59);
+    py::trace(t, this->g60);
+    py::trace(t, this->g61);
+    py::trace(t, this->g62);
+    py::trace(t, this->g63);
+    py::trace(t, this->g64);
+    py::trace(t, this->g65);
+    py::trace(t, this->g66);
+    py::trace(t, this->g67);
+    py::trace(t, this->g68);
+    py::trace(t, this->g69);
 }
 
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-        Base::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::gc_type, "__main__",
-        snakehead::type_id("__main__", "Late"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Late>, 1,
-        snakehead::ancestors<Base>, &Late_table_};
+const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, Base::gc_type.finalize, false,
+        0, &Late::descriptor};
+const py::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::gc_type, "__main__",
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Late>, 1, py::ancestors<Base>, &Late_table_};
 
 }  // namespace snk::super_init_skipped_wide

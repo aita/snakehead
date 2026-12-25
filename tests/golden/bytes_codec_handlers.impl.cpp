@@ -20,48 +20,46 @@ import snakehead;
 
 namespace snk::bytes_codec_handlers {
 
+using py::Int, py::UnicodeDecodeError, py::UnicodeEncodeError, py::list;
+
+constexpr const char* snk_file_ = "bytes_codec_handlers.py";
+
 // L7: def decoded(b: bytes, enc: str, errors: str) -> None:
-void decoded(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
+void decoded(bytes b, str enc, str errors)
 {
-    SNK_DEF("decoded", 7, void);
-    SNK_ROOTS(b, enc, errors, (snakehead::str) tmp_1, (snakehead::Int) tmp_2,
-            (snakehead::Int) tmp_3);
+    SNK_DEF("decoded", 7, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1, (Int) tmp_2, (Int) tmp_3);
 
     SNK_TRY {
         // L9: print("decode", enc, errors, repr(b.decode(enc, errors)))
-        snakehead::str tmp_1 = b.decode_named(enc, errors);
-                SNK_KEEP(tmp_1, enc, errors); SNK_CHECK_GC(9);
-        snakehead::print("decode", enc, errors, snakehead::repr(tmp_1));
+        str tmp_1 = b.decode_named(enc, errors);  SNK_KEEP(tmp_1, enc, errors); SNK_CHECK_GC(9);
+        py::print("decode", enc, errors, py::repr(tmp_1));
                 SNK_KEEP(enc, errors, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
-    } SNK_EXCEPT(snakehead::UnicodeDecodeError, e) {
+    } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L11: print("decode", enc, errors, e.start, e.end)
-        snakehead::Int tmp_2 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        snakehead::Int tmp_3 = snakehead::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        snakehead::print("decode", enc, errors, tmp_2, tmp_3);
+        Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+        py::print("decode", enc, errors, tmp_2, tmp_3);
                 SNK_KEEP(enc, errors, tmp_2, tmp_3); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
 // L14: def encoded(s: str, enc: str, errors: str) -> None:
-void encoded(snakehead::str s, snakehead::str enc, snakehead::str errors)
+void encoded(str s, str enc, str errors)
 {
     SNK_DEF("encoded", 14, void);
-    SNK_ROOTS(s, enc, errors, (snakehead::bytes) tmp_1, (snakehead::Int) tmp_2,
-            (snakehead::Int) tmp_3);
+    SNK_ROOTS(s, enc, errors, (bytes) tmp_1, (Int) tmp_2, (Int) tmp_3);
 
     SNK_TRY {
         // L16: print("encode", enc, errors, repr(s.encode(enc, errors)))
-        snakehead::bytes tmp_1 = snakehead::encode_named(s, enc, errors);
+        bytes tmp_1 = py::encode_named(s, enc, errors);
                 SNK_KEEP(tmp_1, s, enc, errors); SNK_CHECK_GC(16);
-        snakehead::print("encode", enc, errors, snakehead::str(repr_text(tmp_1)));
+        py::print("encode", enc, errors, str(repr_text(tmp_1)));
                 SNK_KEEP(enc, errors, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
-    } SNK_EXCEPT(snakehead::UnicodeEncodeError, e) {
+    } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L18: print("encode", enc, errors, e.start, e.end)
-        snakehead::Int tmp_2 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        snakehead::Int tmp_3 = snakehead::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        snakehead::print("encode", enc, errors, tmp_2, tmp_3);
+        Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+        Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        py::print("encode", enc, errors, tmp_2, tmp_3);
                 SNK_KEEP(enc, errors, tmp_2, tmp_3); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
@@ -70,41 +68,32 @@ void encoded(snakehead::str s, snakehead::str enc, snakehead::str errors)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((snakehead::list<snakehead::bytes>) broken, (snakehead::str) enc,
-            (snakehead::str) errors, (snakehead::bytes) b,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) enc_item_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) errors_item_1,
-            (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_4, (snakehead::str) tmp_5, (snakehead::str) tmp_6,
-            (snakehead::str) tmp_7, (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) s,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) enc_item_2,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) errors_item_2,
-            (snakehead::str) bogus, (snakehead::str) tmp_8, (snakehead::bytes) tmp_9,
-            (snakehead::bytes) tmp_10, (snakehead::bytes) tmp_11, (snakehead::str) tmp_12,
-            (snakehead::str) tmp_13, (snakehead::str) tmp_14, (snakehead::str) tmp_15,
-            (snakehead::str) tmp_16, (snakehead::shadow::ErasedWide) snk_held_6,
-            (snakehead::str) errors_item_3);
+    SNK_ROOTS((list<bytes>) broken, (str) enc, (str) errors, (bytes) b,
+            (py::shadow::ErasedWide) held, (str) enc_item_1, (py::shadow::ErasedWide) held_2,
+            (str) errors_item_1, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
+            (str) tmp_6, (str) tmp_7, (py::shadow::ErasedWide) held_3, (str) s,
+            (py::shadow::ErasedWide) held_4, (str) enc_item_2, (py::shadow::ErasedWide) held_5,
+            (str) errors_item_2, (str) bogus, (str) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
+            (bytes) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16,
+            (py::shadow::ErasedWide) held_6, (str) errors_item_3);
 
-    snakehead::list<snakehead::bytes> broken{snakehead::bytes_literal<"a\377b">(),
-            snakehead::bytes_literal<"\342\202">(), snakehead::bytes_literal<"\342(\241">(),
-            snakehead::bytes_literal<"\355\240\200">(), snakehead::bytes_literal<"\377\377">(),
-            snakehead::bytes_literal<"a\355\262\200b\355\260">()};  SNK_KEEP(broken); SNK_GC();
-    snakehead::str enc;  SNK_KEEP(enc);
-    snakehead::str errors;  SNK_KEEP(errors);
-    for (snakehead::bytes b : broken) {  SNK_KEEP(b); SNK_GC_POLL(23);
+    list<bytes> broken{py::bytes_literal<"a\377b">(), py::bytes_literal<"\342\202">(),
+            py::bytes_literal<"\342(\241">(), py::bytes_literal<"\355\240\200">(),
+            py::bytes_literal<"\377\377">(), py::bytes_literal<"a\355\262\200b\355\260">()};
+            SNK_KEEP(broken); SNK_GC();
+    str enc;  SNK_KEEP(enc);
+    str errors;  SNK_KEEP(errors);
+    for (bytes b : broken) {  SNK_KEEP(b); SNK_GC_POLL(23);
         {
-            auto&& snk_held_1 = snakehead::list<snakehead::str>{"utf-8", "ascii"};
-                    SNK_KEEP(snk_held_1);
-            for (snakehead::str enc_item_1 : snk_held_1) {  SNK_KEEP(enc_item_1); SNK_GC();
+            auto&& held = list<str>{"utf-8", "ascii"};  SNK_KEEP(held);
+            for (str enc_item_1 : held) {  SNK_KEEP(enc_item_1); SNK_GC();
                 enc = enc_item_1;  SNK_KEEP(enc); SNK_POLL(24);
                 {
-                    auto&& snk_held_2 = snakehead::list<snakehead::str>{"ignore", "replace",
-                            "backslashreplace", "surrogateescape", "surrogatepass", "strict"};
-                            SNK_KEEP(snk_held_2);
-                    for (snakehead::str errors_item_1 : snk_held_2) {
-                                SNK_KEEP(errors_item_1); SNK_GC();
+                    auto&& held_2 = list<str>{"ignore", "replace", "backslashreplace",
+                            "surrogateescape", "surrogatepass", "strict"};  SNK_KEEP(held_2);
+                    for (str errors_item_1 : held_2) {  SNK_KEEP(errors_item_1); SNK_GC();
                         errors = errors_item_1;  SNK_KEEP(errors); SNK_POLL(25);
-                        ::snk::bytes_codec_handlers::decoded(b, enc, errors);  SNK_CHECK(26);
+                        bytes_codec_handlers::decoded(b, enc, errors);  SNK_CHECK(26);
                     }
                 }
             }
@@ -117,32 +106,28 @@ void main()
     //              for errors in ["ignore", "replace", "backslashreplace", "surrogateescape",
     //         "surrogatepass", "strict"]:
     //                  encoded(s, enc, errors)
-    snakehead::str tmp_1 = snakehead::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    snakehead::str tmp_2 = snakehead::format("a", tmp_1, "b");
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::str tmp_3 = snakehead::chr(56448);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-    snakehead::str tmp_4 = snakehead::chr(56575);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    snakehead::str tmp_5 = snakehead::chr(56385);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
-    snakehead::str tmp_6 = snakehead::format(tmp_3, "x", tmp_4, tmp_5);
+    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    str tmp_2 = py::format("a", tmp_1, "b");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_3 = py::chr(56448);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    str tmp_4 = py::chr(56575);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
+    str tmp_5 = py::chr(56385);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
+    str tmp_6 = py::format(tmp_3, "x", tmp_4, tmp_5);
             SNK_KEEP(tmp_6, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_GC();
-    snakehead::str tmp_7 = snakehead::chr(56553);  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
+    str tmp_7 = py::chr(56553);  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"café", tmp_2, "caf€", tmp_6,
-                "long enough to be ascii " + tmp_7};  SNK_KEEP(snk_held_3); SNK_GC();
-        for (snakehead::str s : snk_held_3) {  SNK_KEEP(s); SNK_GC_POLL(27);
+        auto&& held_3 = list<str>{"café", tmp_2, "caf€", tmp_6,
+                "long enough to be ascii " + tmp_7};  SNK_KEEP(held_3); SNK_GC();
+        for (str s : held_3) {  SNK_KEEP(s); SNK_GC_POLL(27);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::str>{"utf-8", "ascii", "latin-1"};
-                        SNK_KEEP(snk_held_4);
-                for (snakehead::str enc_item_2 : snk_held_4) {  SNK_KEEP(enc_item_2); SNK_GC();
+                auto&& held_4 = list<str>{"utf-8", "ascii", "latin-1"};  SNK_KEEP(held_4);
+                for (str enc_item_2 : held_4) {  SNK_KEEP(enc_item_2); SNK_GC();
                     enc = enc_item_2;  SNK_KEEP(enc); SNK_POLL(28);
                     {
-                        auto&& snk_held_5 = snakehead::list<snakehead::str>{"ignore", "replace",
-                                "backslashreplace", "surrogateescape", "surrogatepass", "strict"};
-                                SNK_KEEP(snk_held_5);
-                        for (snakehead::str errors_item_2 : snk_held_5) {
-                                    SNK_KEEP(errors_item_2); SNK_GC();
+                        auto&& held_5 = list<str>{"ignore", "replace", "backslashreplace",
+                                "surrogateescape", "surrogatepass", "strict"};  SNK_KEEP(held_5);
+                        for (str errors_item_2 : held_5) {  SNK_KEEP(errors_item_2); SNK_GC();
                             errors = errors_item_2;  SNK_KEEP(errors); SNK_POLL(29);
-                            ::snk::bytes_codec_handlers::encoded(s, enc, errors);  SNK_CHECK(30);
+                            bytes_codec_handlers::encoded(s, enc, errors);  SNK_CHECK(30);
                         }
                     }
                 }
@@ -150,64 +135,53 @@ void main()
         }
     }
             SNK_DROP(enc);
-    snakehead::str bogus = snakehead::str("bog") + snakehead::str("us");  SNK_KEEP(bogus); SNK_GC();
+    str bogus = str("bog") + str("us");  SNK_KEEP(bogus); SNK_GC();
     // L33: print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
-    snakehead::str tmp_8 = snakehead::bytes_literal<"\377">().decode_named("latin-1", bogus);
+    str tmp_8 = py::bytes_literal<"\377">().decode_named("latin-1", bogus);
             SNK_KEEP(tmp_8, bogus); SNK_DROP(bogus); SNK_CHECK_GC(33);
-    snakehead::print("latin-1 decode", snakehead::repr(tmp_8));
+    py::print("latin-1 decode", py::repr(tmp_8));
             SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(33);
     // L35: print(repr("caf\xe9".encode("ascii", "ignore")))
-    snakehead::bytes tmp_9 = snakehead::encode_named("café", "ascii", "ignore");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
-    snakehead::print(snakehead::str(repr_text(tmp_9)));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_GC();
+    bytes tmp_9 = py::encode_named("café", "ascii", "ignore");  SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
+    py::print(str(repr_text(tmp_9)));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_GC();
     // L36: print(repr("caf\xe9".encode("ascii", "replace")))
-    snakehead::bytes tmp_10 = snakehead::encode_named("café", "ascii", "replace");
+    bytes tmp_10 = py::encode_named("café", "ascii", "replace");
             SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
-    snakehead::print(snakehead::str(repr_text(tmp_10)));
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_GC();
+    py::print(str(repr_text(tmp_10)));  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_GC();
     // L37: print(repr("caf€".encode("latin-1", "backslashreplace")))
-    snakehead::bytes tmp_11 = snakehead::encode_named("caf€", "latin-1", "backslashreplace");
+    bytes tmp_11 = py::encode_named("caf€", "latin-1", "backslashreplace");
             SNK_KEEP(tmp_11); SNK_CHECK_GC(37);
-    snakehead::print(snakehead::str(repr_text(tmp_11)));
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_GC();
+    py::print(str(repr_text(tmp_11)));  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_GC();
     // L38: print(repr(b"a\xffb".decode("utf-8", "ignore")))
-    snakehead::str tmp_12 = snakehead::bytes_literal<"a\377b">().decode_named("utf-8", "ignore");
+    str tmp_12 = py::bytes_literal<"a\377b">().decode_named("utf-8", "ignore");
             SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
-    snakehead::print(snakehead::repr(tmp_12));
-            SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
+    py::print(py::repr(tmp_12));  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
     // L39: print(repr(b"a\xffb".decode("utf-8", "replace")))
-    snakehead::str tmp_13 = snakehead::bytes_literal<"a\377b">().decode_named("utf-8", "replace");
+    str tmp_13 = py::bytes_literal<"a\377b">().decode_named("utf-8", "replace");
             SNK_KEEP(tmp_13); SNK_CHECK_GC(39);
-    snakehead::print(snakehead::repr(tmp_13));
-            SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(39);
+    py::print(py::repr(tmp_13));  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(39);
     // L40: print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
-    snakehead::str tmp_14 = snakehead::bytes_literal<"a\377b">().decode_named("utf-8",
-            "backslashreplace");  SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
-    snakehead::print(snakehead::repr(tmp_14));
-            SNK_KEEP(tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(40);
+    str tmp_14 = py::bytes_literal<"a\377b">().decode_named("utf-8", "backslashreplace");
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
+    py::print(py::repr(tmp_14));  SNK_KEEP(tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(40);
     // L41: print(repr(b"a\xffb".decode("ascii", "replace")))
-    snakehead::str tmp_15 = snakehead::bytes_literal<"a\377b">().decode_named("ascii", "replace");
+    str tmp_15 = py::bytes_literal<"a\377b">().decode_named("ascii", "replace");
             SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
-    snakehead::print(snakehead::repr(tmp_15));
-            SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(41);
+    py::print(py::repr(tmp_15));  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(41);
     // L42: print(repr(b"abc".decode("ascii", "strict")))
-    snakehead::str tmp_16 = snakehead::bytes_literal<"abc">().decode_ascii();
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(42);
-    snakehead::print(snakehead::repr(tmp_16));
-            SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(42);
+    str tmp_16 = py::bytes_literal<"abc">().decode_ascii();  SNK_KEEP(tmp_16); SNK_CHECK_GC(42);
+    py::print(py::repr(tmp_16));  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(42);
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::str>{snakehead::str("ign") +
-                snakehead::str("ore"), snakehead::str("repl") + snakehead::str("ace"),
-                snakehead::str("backslash") + snakehead::str("replace")};
-                SNK_KEEP(snk_held_6); SNK_GC();
-        for (snakehead::str errors_item_3 : snk_held_6) {  SNK_KEEP(errors_item_3); SNK_GC();
+        auto&& held_6 = list<str>{str("ign") + str("ore"), str("repl") + str("ace"),
+                str("backslash") + str("replace")};  SNK_KEEP(held_6); SNK_GC();
+        for (str errors_item_3 : held_6) {  SNK_KEEP(errors_item_3); SNK_GC();
             errors = errors_item_3;  SNK_KEEP(errors); SNK_POLL(44);
-            ::snk::bytes_codec_handlers::decoded(snakehead::bytes_literal<"a\377b">(), "utf-8",
-                    errors);  SNK_CHECK(45);
-            ::snk::bytes_codec_handlers::decoded(snakehead::bytes_literal<"a\377b">(), "ascii",
-                    errors);  SNK_CHECK(46);
-            ::snk::bytes_codec_handlers::encoded("café", "ascii", errors);  SNK_CHECK(47);
-            ::snk::bytes_codec_handlers::encoded("caf€", "latin-1", errors);  SNK_CHECK(48);
+            bytes_codec_handlers::decoded(py::bytes_literal<"a\377b">(), "utf-8", errors);
+                    SNK_CHECK(45);
+            bytes_codec_handlers::decoded(py::bytes_literal<"a\377b">(), "ascii", errors);
+                    SNK_CHECK(46);
+            bytes_codec_handlers::encoded("café", "ascii", errors);  SNK_CHECK(47);
+            bytes_codec_handlers::encoded("caf€", "latin-1", errors);  SNK_CHECK(48);
         }
     }
 }

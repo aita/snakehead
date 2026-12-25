@@ -20,23 +20,14 @@ import snakehead;
 
 namespace snk::value_optional_alias {
 
-using snakehead::operator*;
-
-}  // namespace snk::value_optional_alias
-
-export namespace snk::value_optional_alias {
-
-inline constexpr const char* snk_file_ = "value_optional_alias.py";
-
-}  // namespace snk::value_optional_alias
-
-namespace snk::value_optional_alias {
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -63,41 +54,40 @@ export namespace snk::value_optional_alias {
 // L8: @dataclass(frozen=True)
 // L9: class Reg:
 struct Reg {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int num;
+    static const py::Descriptor descriptor;
+    Int num;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Reg& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: @dataclass(frozen=True)
 // L17: class Mem:
-struct Mem : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<Reg> base{};
-    snakehead::Int disp{};
+struct Mem : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Reg> base{};
+    Int disp{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Optional<Reg> base, snakehead::Int disp);
+    void init_(Optional<Reg> base, Int disp);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Mem* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def describe(r: OptReg = None) -> str:
-SNK_SMALL snakehead::str describe(
-        snakehead::Optional<Reg> r = snakehead::Optional<Reg>{snakehead::nothing});
+SNK_SMALL str describe(Optional<Reg> r = Optional<Reg>{py::nothing});
 
 // L26: def run() -> None:
 void run();

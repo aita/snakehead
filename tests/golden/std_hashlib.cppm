@@ -13,9 +13,13 @@ export module std_hashlib;
 
 import snakehead;
 
-export namespace snk::std_hashlib {
+namespace snk::std_hashlib {
 
-inline constexpr const char* snk_file_ = "std_hashlib.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_hashlib
+
+export namespace snk::std_hashlib {
 
 // L7: def main() -> None:
 void main();

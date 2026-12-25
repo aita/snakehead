@@ -22,6 +22,13 @@ export module stat;
 
 import snakehead;
 
+namespace snk::stat {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::stat
+
 export namespace snk::stat {
 
 constexpr std::int64_t S_IFIFO_ = 4096;
@@ -29,15 +36,15 @@ constexpr std::int64_t S_IFIFO_ = 4096;
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode);
+SNK_SMALL Int S_IMODE(Int mode);
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode);
+SNK_SMALL Int S_IFMT_(Int mode);
 
 // L86: def S_ISFIFO(mode: int, /) -> bool:
 // Return True if mode is from a FIFO (named pipe).
-SNK_SMALL bool S_ISFIFO_(snakehead::Int mode);
+SNK_SMALL bool S_ISFIFO_(Int mode);
 
 }  // namespace snk::stat

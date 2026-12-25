@@ -1,64 +1,64 @@
 snakehead-sourcemap 1
 file generic_union_none_param.cppm generic_union_none_param.py
 0 87 main()
-66 50 class Node:
-78 8 def opt[T](x: T | None, d: T) -> T:
-80 9 if x is None:
-81 10 return d
-83 11 return x
-87 14 def lst[T](xs: list[T] | None, d: T) -> T:
-89 15 if xs is None or not xs:
-90 16 return d
-92 17 return xs[0]
-99 26 def first[T](x: T | None) -> T | None:
-101 27 return x
-105 30 def later[T](d: T, x: T | None) -> T:
-107 31 if x is None:
-108 32 return d
-110 33 return x
+58 50 class Node:
+70 8 def opt[T](x: T | None, d: T) -> T:
+72 9 if x is None:
+73 10 return d
+75 11 return x
+79 14 def lst[T](xs: list[T] | None, d: T) -> T:
+81 15 if xs is None or not xs:
+82 16 return d
+84 17 return xs[0]
+91 26 def first[T](x: T | None) -> T | None:
+93 27 return x
+97 30 def later[T](d: T, x: T | None) -> T:
+99 31 if x is None:
+100 32 return d
+102 33 return x
 file generic_union_none_param.impl.cpp generic_union_none_param.py
 0 87 main()
-26 51 def __init__(self, v: int) -> None:
-28 52 self.v = v
-32 20 def maybe(n: int) -> int | None:
-34 21 if n > 2:
-35 22 return n * 10
-37 23 return None
-41 36 def is_or_s(n: int) -> int | str:
-43 37 if n > 1:
-44 38 return n
-46 39 return "a"
-50 42 def is_s_or_none(n: int) -> int | str | None:
-53 43 if n > 2:
-54 44 return n
+28 51 def __init__(self, v: int) -> None:
+30 52 self.v = v
+34 20 def maybe(n: int) -> int | None:
+36 21 if n > 2:
+37 22 return n * 10
+39 23 return None
+43 36 def is_or_s(n: int) -> int | str:
+45 37 if n > 1:
+46 38 return n
+48 39 return "a"
+52 42 def is_s_or_none(n: int) -> int | str | None:
+54 43 if n > 2:
+55 44 return n
 57 45 if n > 0:
 58 46 return "s"
-61 47 return None
-65 55 def maybe_node(n: int) -> Node | None:
-69 56 if n > 2:
-70 57 return Node(n)
-72 58 return None
-f 66 73 55 maybe_node
-76 61 def node_text(n: Node | None) -> str:
-80 62 if n is None:
-81 63 return "none"
-85 64 return "node " + str(n.v)
-f 77 88 61 node_text
-91 67 def main() -> None:
-100 68 print(opt(3, 4))
-102 69 print(opt(None, "z"))
-104 70 print(opt("a", "b"))
-106 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
-110 72 print(lst([5], 0))
-113 73 print(lst(None, 1.5))
-115 74 empty: list[str] = []
-116 75 print(lst(empty, "empty"))
-119 76 words: list[str] | None = ["x", "y"]
-122 77 print(lst(words, "none"))
-124 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-142 79 print(first(is_or_s(2)), first(is_or_s(0)))
-161 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-173 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-195 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-210 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 92 226 67 main
+60 47 return None
+64 55 def maybe_node(n: int) -> Node | None:
+68 56 if n > 2:
+69 57 return Node(n)
+71 58 return None
+f 65 72 55 maybe_node
+75 61 def node_text(n: Node | None) -> str:
+79 62 if n is None:
+80 63 return "none"
+84 64 return "node " + str(n.v)
+f 76 86 61 node_text
+89 67 def main() -> None:
+97 68 print(opt(3, 4))
+98 69 print(opt(None, "z"))
+100 70 print(opt("a", "b"))
+102 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
+105 72 print(lst([5], 0))
+107 73 print(lst(None, 1.5))
+109 74 empty: list[str] = []
+110 75 print(lst(empty, "empty"))
+112 76 words: list[str] | None = ["x", "y"]
+114 77 print(lst(words, "none"))
+115 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+130 79 print(first(is_or_s(2)), first(is_or_s(0)))
+146 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+155 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+177 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+192 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 90 207 67 main

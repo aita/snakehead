@@ -17,12 +17,17 @@ export module enumerate_big_start;
 
 import snakehead;
 
+namespace snk::enumerate_big_start {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::enumerate_big_start
+
 export namespace snk::enumerate_big_start {
 
-inline constexpr const char* snk_file_ = "enumerate_big_start.py";
-
 // L5: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L13: def main() -> None:
 void main();

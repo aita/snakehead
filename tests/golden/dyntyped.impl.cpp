@@ -19,10 +19,14 @@ import loose;
 
 namespace snk::dyntyped {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "dyntyped.py";
+
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void Guard::init_(snakehead::Int n)
+SNK_SMALL void Guard::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L17: def __enter__(self) -> Guard:
@@ -32,22 +36,21 @@ SNK_SMALL Guard* Guard::enter_()
 }
 
 // L20: def __exit__(self, t: object, e: object, tb: object) -> bool:
-SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
+SNK_SMALL bool Guard::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 20, bool);
 
-    snakehead::print("exit");
-    return n > 1;
+    py::print("exit");
+    return this->n > 1;
 }
 
 // (the __init__ @dataclass generates)
-void Bag::init_(snakehead::str name, snakehead::list<snakehead::Int> xs, snakehead::Int n,
-        snakehead::list<snakehead::str> ks)
+void Bag::init_(str name, list<Int> xs, Int n, list<str> ks)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->ks = snakehead::stored<snakehead::list<snakehead::str>>(this, ks);
+    this->name = py::stored<str>(this, name);
+    this->xs = py::stored<list<Int>>(this, xs);
+    this->n = py::stored<Int>(this, n);
+    this->ks = py::stored<list<str>>(this, ks);
 }
 
 // L34: def __init__(self) -> None:
@@ -55,42 +58,37 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 34, void);
 
-    xs = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{3, 1, 2});
-    ys = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
-    ss = snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>{"a", "b"});
-    ps = snakehead::stored<snakehead::list<std::pair<snakehead::str, snakehead::Int>>>(this,
-            snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-            std::pair<snakehead::str, snakehead::Int>{"k", 1},
-            std::pair<snakehead::str, snakehead::Int>{"l", 2}});
+    this->xs = py::stored<list<Int>>(this, list<Int>{3, 1, 2});
+    this->ys = py::stored<list<Int>>(this, this->xs);
+    this->ss = py::stored<list<str>>(this, list<str>{"a", "b"});
+    this->ps = py::stored<list<std::pair<str, Int>>>(this,
+            list<std::pair<str, Int>>{std::pair<str, Int>{"k", 1}, std::pair<str, Int>{"l", 2}});
 }
 
 // L42: def __init__(self, name: str, first: Node | None = None) -> None:
-SNK_SMALL void Node::init_(snakehead::str name, Node* first)
+SNK_SMALL void Node::init_(str name, Node* first)
 {
     SNK_DEF("__init__", 42, void);
 
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->first = first;  SNK_ROOTS(this);
-    peers = snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>());  SNK_GC();
-    same = snakehead::stored<snakehead::list<Node*>>(this, peers);
-    other = snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>());  SNK_GC();
+    this->peers = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
+    this->same = py::stored<list<Node*>>(this, this->peers);
+    this->other = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
 }
 
 // (the __init__ @dataclass generates)
-void D::init_(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b,
-        snakehead::list<snakehead::str> names)
+void D::init_(list<Int> a, list<Int> b, list<str> names)
 {
-    this->a = snakehead::stored<snakehead::list<snakehead::Int>>(this, a);
-    this->b = snakehead::stored<snakehead::list<snakehead::Int>>(this, b);
-    this->names = snakehead::stored<snakehead::list<snakehead::str>>(this, names);
+    this->a = py::stored<list<Int>>(this, a);
+    this->b = py::stored<list<Int>>(this, b);
+    this->names = py::stored<list<str>>(this, names);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str D::repr_() const
+str D::repr_() const
 {
-    return snakehead::format("D(a=", a, ", b=", b, ", names=", names, ")");
+    return py::format("D(a=", a, ", b=", b, ", names=", names, ")");
 }
 
 // L62: def __init__(self, s: float) -> None:
@@ -102,7 +100,7 @@ SNK_SMALL void Square::init_(double s)
 // L65: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return s * s;
+    return this->s * this->s;
 }
 
 // L70: def __init__(self, shape: Shape) -> None:
@@ -121,99 +119,84 @@ SNK_SMALL void Holder::swap(Shape* shape)
 void main()
 {
     SNK_DEF("main", 77, void);
-    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (snakehead::stack<Node>) node_obj,
-            (snakehead::str) tmp_1, (snakehead::Any) make_1, (Box*) b, (snakehead::Any) deepcopy_1,
-            (Box*) c, (snakehead::Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
-            (snakehead::Any) deepcopy_2, (Node*) k, (snakehead::list<Node*>) snk_u, (Node*) node_1,
-            (snakehead::Int) snk_u_1, (Node*) item_1, (snakehead::Int) snk_u_2,
-            (snakehead::Int) snk_u_3, (Node*) item_2, (snakehead::Int) snk_u_5, (Node*) item_3,
-            (snakehead::list<snakehead::Int>) shared, (snakehead::list<D*>) ds,
-            (snakehead::Any) tmp_2, (snakehead::Any) deepcopy_3, (snakehead::list<D*>) es,
-            (Holder*) h, (Node*) node_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (str) tmp_1, (Any) make_1,
+            (Box*) b, (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
+            (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,
+            (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2, (Int) snk_u_5,
+            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_2, (Any) deepcopy_3,
+            (list<D*>) es, (Holder*) h, (Node*) node_2);
 
-    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    ::snk::loose::use(snakehead::box(snakehead::init(snakehead::make<Guard>(), 1)),
-            snakehead::box(false));  SNK_CHECK_GC(78);
-    ::snk::loose::use(snakehead::box(snakehead::init(snakehead::make<Guard>(), 2)),
-            snakehead::box(true));  SNK_CHECK_GC(79);
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(false));  SNK_CHECK_GC(78);
+    ::snk::loose::use(py::box(py::init(py::make<Guard>(), 2)), py::box(true));  SNK_CHECK_GC(79);
     SNK_TRY {
-        ::snk::loose::use(snakehead::box(snakehead::init(snakehead::make<Guard>(), 1)),
-                snakehead::box(true));  SNK_CHECK_GC(81);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(true));
+                SNK_CHECK_GC(81);
+    } SNK_EXCEPT(ValueError, e) {
         // L83: print("left", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
-        snakehead::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(83);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+        py::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(83);
     } SNK_END_TRY
     // L84: loose.show(loose.make(Bag))
-    snakehead::Any make_1 = ::snk::loose::make(snakehead::box(&Bag::descriptor));
-            SNK_KEEP(make_1); SNK_CHECK_GC(84);
+    Any make_1 = ::snk::loose::make(py::box(&Bag::descriptor));  SNK_KEEP(make_1); SNK_CHECK_GC(84);
     ::snk::loose::show(make_1);  SNK_CHECK(84);
-    Box* b = snakehead::init_rooted(snakehead::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(85);
+    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(85);
     // L86: c = copy.deepcopy(b)
-    snakehead::Any deepcopy_1 = ::snk::copy::deepcopy(snakehead::box(b), snakehead::Any());
+    Any deepcopy_1 = ::snk::copy::deepcopy(py::box(b), Any());
             SNK_KEEP(deepcopy_1, b); SNK_CHECK_GC(86);
-    Box* c = snakehead::dyn::to_object<Box>(deepcopy_1, false);
-            SNK_KEEP(c, deepcopy_1); SNK_CHECK_GC(86);
+    Box* c = py::dyn::to_object<Box>(deepcopy_1, false);  SNK_KEEP(c, deepcopy_1); SNK_CHECK_GC(86);
     c->xs.append(5);
-    snakehead::print(c->xs, c->ys, b->xs, b->ys);  SNK_CHECK_GC(88);
+    py::print(c->xs, c->ys, b->xs, b->ys);  SNK_CHECK_GC(88);
     // L89: s = copy.copy(b)
-    snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(b));
-            SNK_KEEP(copy_1, b); SNK_CHECK_GC(89);
-    Box* s = snakehead::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(s, copy_1); SNK_CHECK_GC(89);
+    Any copy_1 = ::snk::copy::copy(py::box(b));  SNK_KEEP(copy_1, b); SNK_CHECK_GC(89);
+    Box* s = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(s, copy_1); SNK_CHECK_GC(89);
     s->xs.append(6);
-    snakehead::print(b->xs, s->ys);  SNK_CHECK_GC(91);
+    py::print(b->xs, s->ys);  SNK_CHECK_GC(91);
     b->xs.pop();  SNK_CHECK_GC(92);
-    ::snk::loose::reads(snakehead::box(b));  SNK_KEEP(b); SNK_CHECK_GC(93);
-    Node* n = snakehead::init_rooted(snakehead::make<Node>(), "n", nullptr);
-            SNK_KEEP(n); SNK_CHECK_GC(94);
-    Node* m = snakehead::init_rooted(snakehead::make<Node>(), "m", nullptr);
-            SNK_KEEP(m); SNK_CHECK_GC(95);
+    ::snk::loose::reads(py::box(b));  SNK_KEEP(b); SNK_CHECK_GC(93);
+    Node* n = py::init_rooted(py::make<Node>(), "n", nullptr);  SNK_KEEP(n); SNK_CHECK_GC(94);
+    Node* m = py::init_rooted(py::make<Node>(), "m", nullptr);  SNK_KEEP(m); SNK_CHECK_GC(95);
     n->peers.append(m);
     n->peers.append(n);
-    m->other = snakehead::stored<snakehead::list<Node*>>(m, n->peers);
-    m->peers = snakehead::stored<snakehead::list<Node*>>(m, n->peers);
+    m->other = py::stored<list<Node*>>(m, n->peers);
+    m->peers = py::stored<list<Node*>>(m, n->peers);
     // L100: k = copy.deepcopy(n)
-    snakehead::Any deepcopy_2 = ::snk::copy::deepcopy(snakehead::box(n), snakehead::Any());
+    Any deepcopy_2 = ::snk::copy::deepcopy(py::box(n), Any());
             SNK_KEEP(deepcopy_2, n); SNK_CHECK_GC(100);
-    Node* k = snakehead::dyn::to_object<Node>(deepcopy_2, false);
+    Node* k = py::dyn::to_object<Node>(deepcopy_2, false);
             SNK_KEEP(k, deepcopy_2); SNK_CHECK_GC(100);
     // L101: k.peers.append(Node("new"))
-    snakehead::list<Node*> snk_u = k->peers;  SNK_KEEP(snk_u);
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(), "new", nullptr);
+    list<Node*> snk_u = k->peers;  SNK_KEEP(snk_u);
+    Node* node_1 = py::init_rooted(py::make<Node>(), "new", nullptr);
             SNK_KEEP(node_1); SNK_CHECK_GC(101);
     snk_u.append(node_1);
     // L102: print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k,
     //         len(n.peers), k.peers[0].name)
-    snakehead::Int snk_u_1 = snakehead::len(k->same);  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = py::len(k->same);  SNK_KEEP(snk_u_1);
     Node* item_1 = nullptr;
     SNK_REQUIRE(k->peers.item(0, item_1), 102);  SNK_KEEP(item_1);
-    snakehead::Int snk_u_2 = snakehead::len(item_1->other);  SNK_KEEP(snk_u_2);
-    snakehead::Int snk_u_3 = snakehead::len(k->peers.unchecked(0)->peers);  SNK_KEEP(snk_u_3);
+    Int snk_u_2 = py::len(item_1->other);  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = py::len(k->peers.unchecked(0)->peers);  SNK_KEEP(snk_u_3);
     Node* item_2 = nullptr;
     SNK_REQUIRE(k->peers.item(1, item_2), 102);  SNK_KEEP(item_2);
-    bool snk_u_4 = snakehead::same_object(item_2, k);
-    snakehead::Int snk_u_5 = snakehead::len(n->peers);  SNK_KEEP(snk_u_5);
+    bool snk_u_4 = py::same_object(item_2, k);
+    Int snk_u_5 = py::len(n->peers);  SNK_KEEP(snk_u_5);
     Node* item_3 = nullptr;
     SNK_REQUIRE(k->peers.item(0, item_3), 102);  SNK_KEEP(item_3);
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);
+    py::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);
             SNK_KEEP(snk_u_1, snk_u_2, snk_u_3, snk_u_5); SNK_CHECK_GC(102);
-    snakehead::list<snakehead::Int> shared{1, 2};  SNK_KEEP(shared);
-    snakehead::list<D*> ds{snakehead::init_rooted(snakehead::make<D>(), shared, shared,
-            snakehead::list<snakehead::str>()),
-            snakehead::init_rooted(snakehead::make<D>(), shared,
-            snakehead::list<snakehead::Int>{1, 2}, snakehead::list<snakehead::str>())};
+    list<Int> shared{1, 2};  SNK_KEEP(shared);
+    list<D*> ds{py::init_rooted(py::make<D>(), shared, shared, list<str>()),
+            py::init_rooted(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};
             SNK_KEEP(ds); SNK_GC();
     // L105: es = copy.deepcopy(ds)
-    snakehead::Any tmp_2 = snakehead::dyn::box_list(ds, "list[D]");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-    snakehead::Any deepcopy_3 = ::snk::copy::deepcopy(tmp_2, snakehead::Any());
-            SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);
-    snakehead::list<D*> es = snakehead::dyn::given<snakehead::dyn::Given::Keep>(deepcopy_3,
-            [](const snakehead::Any& v) -> snakehead::list<D*> {
-             return snakehead::dyn::to_list_by<D*>(v, "list[D]",
-            [](const snakehead::Any& x) -> D* { return snakehead::dyn::to_object<D>(x, false); });
-            });
+    Any tmp_2 = py::dyn::box_list(ds, "list[D]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
+    Any deepcopy_3 = ::snk::copy::deepcopy(tmp_2, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);
+    list<D*> es = py::dyn::given<py::dyn::Given::Keep>(deepcopy_3,
+            [](const Any& v) -> list<D*> {
+             return py::dyn::to_list_by<D*>(v, "list[D]",
+            [](const Any& x) -> D* { return py::dyn::to_object<D>(x, false); }); });
             SNK_KEEP(es, deepcopy_3);
             SNK_DROP(b, c, copy_1, deepcopy_1, deepcopy_2, deepcopy_3, item_1, item_2);
             SNK_DROP(item_3, k, m, make_1, node_1, s, shared, snk_u); SNK_DROP(tmp_2);
@@ -222,17 +205,14 @@ void main()
     D* item_4 = nullptr;
     SNK_REQUIRE(es.item(0, item_4), 106);
     item_4->a.append(3);
-    snakehead::print(es, ds);  SNK_KEEP(ds, es); SNK_DROP(ds, es); SNK_CHECK_GC(107);
-    Holder* h = snakehead::init(holder_obj.make(),
-            snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 2.0)));
-            SNK_KEEP(h); SNK_GC();
-    h->swap(snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 3.0)));
+    py::print(es, ds);  SNK_KEEP(ds, es); SNK_DROP(ds, es); SNK_CHECK_GC(107);
+    Holder* h = py::init(holder_obj.make(),
+            py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)));  SNK_KEEP(h); SNK_GC();
+    h->swap(py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 3.0)));
     // L110: print(h.shape.area(), Node("a", n).first is n)
     double area_1 = h->shape->area();  SNK_DROP(h); SNK_CHECK(110);
-    Node* node_2 = snakehead::init_rooted(node_obj.make(), "a", n);
-            SNK_KEEP(node_2); SNK_CHECK_GC(110);
-    snakehead::print(area_1, snakehead::same_object(node_2->first, n));
-            SNK_DROP(n, node_2); SNK_GC();
+    Node* node_2 = py::init_rooted(node_obj.make(), "a", n);  SNK_KEEP(node_2); SNK_CHECK_GC(110);
+    py::print(area_1, py::same_object(node_2->first, n));  SNK_DROP(n, node_2); SNK_GC();
 }
 
 // dyntyped.py's top, which the initialisation runs.
@@ -242,21 +222,21 @@ void snk_h_top()
 
     ::snk::copy::snk_h_init();
 
-    ::snk::dyntyped::main();  SNK_CHECK_GC(113);
+    dyntyped::main();  SNK_CHECK_GC(113);
 }
 
 // The module's initialisation (dyntyped.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -265,75 +245,73 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dyntyped::snk_h_init();  SNK_CHECK(6);
+    dyntyped::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Guard::trace_fields(snakehead::Tracer& t) const
+void Guard::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Guard, "Guard", "__main__");
 
-void Bag::trace_fields(snakehead::Tracer& t) const
+void Bag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->ks);
+    py::trace(t, this->name);
+    py::trace(t, this->xs);
+    py::trace(t, this->n);
+    py::trace(t, this->ks);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->ys);
-    snakehead::trace(t, this->ss);
-    snakehead::trace(t, this->ps);
+    py::trace(t, this->xs);
+    py::trace(t, this->ys);
+    py::trace(t, this->ss);
+    py::trace(t, this->ps);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->first);
-    snakehead::trace(t, this->peers);
-    snakehead::trace(t, this->same);
-    snakehead::trace(t, this->other);
+    py::trace(t, this->name);
+    py::trace(t, this->first);
+    py::trace(t, this->peers);
+    py::trace(t, this->same);
+    py::trace(t, this->other);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->names);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->names);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 static const bool D_repr_registered_ =
-        snakehead::register_object_repr(&D::descriptor,
-        [](snakehead::Object* o) -> snakehead::str { return static_cast<D*>(o)->repr_(); });
+        py::register_object_repr(&D::descriptor,
+        [](Object* o) -> str { return static_cast<D*>(o)->repr_(); });
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, nullptr, false, 0,
-        &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
-        snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>};
+const py::GcType Square::gc_type{sizeof(Square), nullptr, nullptr, false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>};
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->shape);
+    py::trace(t, this->shape);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

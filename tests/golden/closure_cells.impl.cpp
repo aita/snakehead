@@ -21,31 +21,33 @@ import snakehead;
 
 namespace snk::closure_cells {
 
+constexpr const char* snk_file_ = "closure_cells.py";
+
 // L79: def __init__(self, label: str) -> None:
-void Button::init_(snakehead::str label)
+void Button::init_(str label)
 {
     SNK_DEF("__init__", 79, void);
 
-    this->label = snakehead::stored<snakehead::str>(this, label);
-    clicks = 0;
-    on_click = snakehead::stored<snakehead::fn<snakehead::str()>>(this, lambda_closure_12{this});
+    this->label = py::stored<str>(this, label);
+    this->clicks = 0;
+    this->on_click = py::stored<fn<str()>>(this, lambda_closure_12{this});
 }
 
 // L84: def click(self) -> str:
-SNK_SMALL snakehead::str Button::click()
+SNK_SMALL str Button::click()
 {
-    SNK_DEF("click", 84, snakehead::str);
+    SNK_DEF("click", 84, str);
 
-    clicks += 1;  SNK_ROOTS((snakehead::str) result_1);
+    this->clicks += 1;  SNK_ROOTS((str) result_1);
     // L86: return self.on_click()
-    snakehead::str result_1 = on_click();  SNK_KEEP(result_1); SNK_CHECK_GC(86);
+    str result_1 = this->on_click();  SNK_KEEP(result_1); SNK_CHECK_GC(86);
     return result_1;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Vec::repr_() const
+str Vec::repr_() const
 {
-    return snakehead::format("Vec(x=", x, ", y=", y, ")");
+    return py::format("Vec(x=", x, ", y=", y, ")");
 }
 
 Vec lambda_closure_13::operator()(double k)
@@ -54,41 +56,41 @@ Vec lambda_closure_13::operator()(double k)
 }
 
 // L102: def __init__(self, owner: str) -> None:
-SNK_SMALL void Account::init_(snakehead::str owner)
+SNK_SMALL void Account::init_(str owner)
 {
-    this->owner = snakehead::stored<snakehead::str>(this, owner);
-    balance = 0;
+    this->owner = py::stored<str>(this, owner);
+    this->balance = 0;
 }
 
 // L106: def deposit(self, n: int) -> int:
-snakehead::Int Account::deposit(snakehead::Int n)
+Int Account::deposit(Int n)
 {
-    balance += n;
-    return balance;
+    this->balance += n;
+    return this->balance;
 }
 
 // L112: def deposit(self, n: int) -> int:
-SNK_SMALL snakehead::Int Savings::deposit(snakehead::Int n)
+SNK_SMALL Int Savings::deposit(Int n)
 {
-    balance += n * 2;
-    return balance;
+    this->balance += n * 2;
+    return this->balance;
 }
 
 // L82: lambda:
-snakehead::str lambda_closure_12::operator()()
+str lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 82, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("<lambda>", 82, str);  SNK_ROOTS((str) value_1);
 
     // L82: self.label + " clicked " + str(self.clicks)
-    snakehead::str value_1 = snakehead::format(self_->label, " clicked ", self_->clicks);
+    str value_1 = py::format(self_->label, " clicked ", self_->clicks);
             SNK_KEEP(value_1); SNK_CHECK_GC(82);
     return value_1;
 }
 
 // L94: def scaler(self) -> "Callable[[float], Vec]":
-snakehead::fn<Vec(double)> Vec::scaler() const
+fn<Vec(double)> Vec::scaler() const
 {
-    SNK_DEF("scaler", 94, snakehead::fn<Vec(double)>);
+    SNK_DEF("scaler", 94, fn<Vec(double)>);
 
     return lambda_closure_13{*this};
 }
@@ -96,204 +98,193 @@ snakehead::fn<Vec(double)> Vec::scaler() const
 // L97: def dot(self, other: "Vec") -> float:
 double Vec::dot(const Vec& other) const
 {
-    return x * other.x + y * other.y;
+    return this->x * other.x + this->y * other.y;
 }
 
-snakehead::Int bump_closure_0::operator()()
+Int bump_closure_0::operator()()
 {
     count->value += 1;
     return count->value;
 }
 
-snakehead::Int peek_closure_1::operator()()
+Int peek_closure_1::operator()()
 {
     return count->value;
 }
 
 // L10: def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(
-        snakehead::Int start)
+std::pair<fn<Int()>, fn<Int()>> make_counter(Int start)
 {
-    SNK_DEF("make_counter", 10,
-            std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>>);
+    SNK_DEF("make_counter", 10, std::pair<fn<Int()>, fn<Int()>>);
 
-    snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = snakehead::stored<snakehead::Int>(count, start);
+    py::Cell<Int>* count = py::make<py::Cell<Int>>();
+    count->value = py::stored<Int>(count, start);
 
-    snakehead::fn<snakehead::Int()> bump = bump_closure_0{count};
+    fn<Int()> bump = bump_closure_0{count};
 
-    snakehead::fn<snakehead::Int()> peek = peek_closure_1{count};
+    fn<Int()> peek = peek_closure_1{count};
     return {bump, peek};
 }
 
-snakehead::str add_closure_2::operator()(snakehead::str s)
+str add_closure_2::operator()(str s)
 {
-    if (snakehead::len(text->value) != 0) {
-        text->value = snakehead::stored<snakehead::str>(text, text->value + "," + s);
+    if (py::len(text->value) != 0) {
+        text->value = py::stored<str>(text, text->value + "," + s);
     } else {
-        text->value = snakehead::stored<snakehead::str>(text, s);
+        text->value = py::stored<str>(text, s);
     }
     return text->value;
 }
 
 // L23: def running_text() -> Callable[[str], str]:
-snakehead::fn<snakehead::str(snakehead::str)> running_text()
+fn<str(str)> running_text()
 {
-    SNK_DEF("running_text", 23, snakehead::fn<snakehead::str(snakehead::str)>);
+    SNK_DEF("running_text", 23, fn<str(str)>);
 
-    snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
-    text->value = snakehead::stored<snakehead::str>(text, "");
+    py::Cell<str>* text = py::make<py::Cell<str>>();
+    text->value = py::stored<str>(text, "");
 
-    snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_2{text};
+    fn<str(str)> add = add_closure_2{text};
     return add;
 }
 
-snakehead::Int lambda_closure_3::operator()()
+Int lambda_closure_3::operator()()
 {
     return x->value * 10;
 }
 
 // L36: def late_binding() -> list[int]:
-snakehead::list<snakehead::Int> late_binding()
+list<Int> late_binding()
 {
-    SNK_DEF("late_binding", 36, snakehead::list<snakehead::Int>);
+    SNK_DEF("late_binding", 36, list<Int>);
 
-    snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* x = py::make<py::Cell<Int>>();
     x->value = 1;
-    snakehead::fn<snakehead::Int()> f = lambda_closure_3{x};
-            SNK_ROOTS(x, f, (snakehead::Int) result_1, (snakehead::Int) first,
-                    (snakehead::Int) result_2);
+    fn<Int()> f = lambda_closure_3{x};
+            SNK_ROOTS(x, f, (Int) result_1, (Int) first, (Int) result_2);
     // L39: first = f()
-    snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(39);
-    snakehead::Int first = result_1;  SNK_KEEP(first);
+    Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(39);
+    Int first = result_1;  SNK_KEEP(first);
     x->value = 2;  SNK_DROP(x);
     // L41: return [first, f()]
-    snakehead::Int result_2 = f();  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(41);
-    return snakehead::list<snakehead::Int>{first, result_2};
+    Int result_2 = f();  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(41);
+    return list<Int>{first, result_2};
 }
 
-snakehead::Int fact_closure_4::operator()(snakehead::Int k)
+Int fact_closure_4::operator()(Int k)
 {
-    SNK_DEF_RECURSIVE("fact", 45, snakehead::Int);
+    SNK_DEF_RECURSIVE("fact", 45, Int);
 
     if (k <= 1) {
         return 1;
     }
-            SNK_ROOTS(k, (snakehead::Int) result_1);
+            SNK_ROOTS(k, (Int) result_1);
     // L48: return k * fact(k - 1)
-    snakehead::Int result_1 = fact->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(48);
+    Int result_1 = fact->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(48);
     return k * result_1;
 }
 
 // L44: def factorial(n: int) -> int:
-snakehead::Int factorial(snakehead::Int n)
+Int factorial(Int n)
 {
-    SNK_DEF("factorial", 44, snakehead::Int);
+    SNK_DEF("factorial", 44, Int);
 
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact =
-            snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    fact->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(fact,
-            fact_closure_4{fact});  SNK_ROOTS(fact, (snakehead::Int) result_1);
+    py::Cell<fn<Int(Int)>>* fact = py::make<py::Cell<fn<Int(Int)>>>();
+    fact->value = py::stored<fn<Int(Int)>>(fact, fact_closure_4{fact});
+            SNK_ROOTS(fact, (Int) result_1);
     // L49: return fact(n)
-    snakehead::Int result_1 = fact->value(n);  SNK_KEEP(result_1); SNK_DROP(fact); SNK_CHECK_GC(49);
+    Int result_1 = fact->value(n);  SNK_KEEP(result_1); SNK_DROP(fact); SNK_CHECK_GC(49);
     return result_1;
 }
 
-snakehead::Int fib_closure_5::operator()(snakehead::Int k)
+Int fib_closure_5::operator()(Int k)
 {
-    SNK_DEF_RECURSIVE("fib", 55, snakehead::Int);
+    SNK_DEF_RECURSIVE("fib", 55, Int);
 
     if (k < 2) {
         return k;
     }
-            SNK_ROOTS(k, (snakehead::Int) result_1);
+            SNK_ROOTS(k, (Int) result_1);
     if (memo.contains(k)) {  SNK_KEEP(k);
         // L59: return memo[k]
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(memo.item(k, item_1), 59);
         return item_1;
     } else {  SNK_KEEP(k);
     }
             SNK_GC();
     // L60: r = fib(k - 1) + fib(k - 2)
-    snakehead::Int result_1 = fib->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK(60);
-    snakehead::Int result_2 = fib->value(k - 2);  SNK_CHECK(60);
-    snakehead::Int r = result_1 + result_2;
+    Int result_1 = fib->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK(60);
+    Int result_2 = fib->value(k - 2);  SNK_CHECK(60);
+    Int r = result_1 + result_2;
     memo.set(k, r);
     return r;
 }
 
 // L52: def fib_memo(n: int) -> int:
-snakehead::Int fib_memo(snakehead::Int n)
+Int fib_memo(Int n)
 {
-    SNK_DEF("fib_memo", 52, snakehead::Int);
+    SNK_DEF("fib_memo", 52, Int);
 
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib =
-            snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    snakehead::dict<snakehead::Int, snakehead::Int> memo;
+    py::Cell<fn<Int(Int)>>* fib = py::make<py::Cell<fn<Int(Int)>>>();
+    dict<Int, Int> memo;
 
-    fib->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(fib,
-            fib_closure_5{memo, fib});  SNK_ROOTS(fib, (snakehead::Int) result_1);
+    fib->value = py::stored<fn<Int(Int)>>(fib, fib_closure_5{memo, fib});
+            SNK_ROOTS(fib, (Int) result_1);
     // L63: return fib(n)
-    snakehead::Int result_1 = fib->value(n);  SNK_KEEP(result_1); SNK_DROP(fib); SNK_CHECK_GC(63);
+    Int result_1 = fib->value(n);  SNK_KEEP(result_1); SNK_DROP(fib); SNK_CHECK_GC(63);
     return result_1;
 }
 
-snakehead::str greet_closure_6::operator()(snakehead::str name, snakehead::str greeting,
-        snakehead::Int times)
+str greet_closure_6::operator()(str name, str greeting, Int times)
 {
-    SNK_DEF("greet", 67, snakehead::str);  SNK_ROOTS(times, (snakehead::str) value_1);
+    SNK_DEF("greet", 67, str);  SNK_ROOTS(times, (str) value_1);
 
     // L68: return (greeting + " " + name + "! ") * times
-    snakehead::str value_1 = snakehead::format(greeting, " ", name, "! ") * times;
+    str value_1 = py::format(greeting, " ", name, "! ") * times;
             SNK_KEEP(value_1); SNK_DROP(times); SNK_CHECK_GC(68);
     return value_1;
 }
 
 // L66: def greet_all(names: list[str]) -> list[str]:
-snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
+list<str> greet_all(list<str> names)
 {
-    SNK_DEF("greet_all", 66, snakehead::list<snakehead::str>);
+    SNK_DEF("greet_all", 66, list<str>);
 
-    snakehead::fn<snakehead::str(snakehead::str, snakehead::str, snakehead::Int)> greet =
-            greet_closure_6{};
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(names, greet, out_, (snakehead::str) n, (snakehead::str) result_2,
-                    (snakehead::str) result_3, (snakehead::str) result_4);
-    for (snakehead::str n : names) {  SNK_KEEP(n); SNK_GC_POLL(70);
+    fn<str(str, str, Int)> greet = greet_closure_6{};
+    list<str> out_;
+            SNK_ROOTS(names, greet, out_, (str) n, (str) result_2, (str) result_3, (str) result_4);
+    for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(70);
         // L71: out.append(greet(n))
-        snakehead::str result_1 = greet(n, "hello", snakehead::Int(1));  SNK_KEEP(n); SNK_CHECK(71);
+        str result_1 = greet(n, "hello", Int(1));  SNK_KEEP(n); SNK_CHECK(71);
         out_.append(result_1);
     }
             SNK_DROP(names);
     // L72: out.append(greet("bob", "hi"))
-    snakehead::str result_2 = greet("bob", "hi", snakehead::Int(1));
-            SNK_KEEP(result_2); SNK_CHECK_GC(72);
+    str result_2 = greet("bob", "hi", Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(72);
     out_.append(result_2);  SNK_DROP(result_2);
     // L73: out.append(greet("cy", times=2))
-    snakehead::str result_3 = greet("cy", "hello", snakehead::Int(2));
-            SNK_KEEP(result_3); SNK_CHECK_GC(73);
+    str result_3 = greet("cy", "hello", Int(2));  SNK_KEEP(result_3); SNK_CHECK_GC(73);
     out_.append(result_3);  SNK_DROP(result_3);
     // L74: out.append(greet("dee", greeting="yo", times=3))
-    snakehead::str result_4 = greet("dee", "yo", snakehead::Int(3));
+    str result_4 = greet("dee", "yo", Int(3));
             SNK_KEEP(result_4); SNK_DROP(greet); SNK_CHECK_GC(74);
     out_.append(result_4);
     return out_;
 }
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::Int x)
+SNK_SMALL Int apply_twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("apply_twice", 117, snakehead::Int);  SNK_ROOTS(f, x, (snakehead::Int) result_1);
+    SNK_DEF("apply_twice", 117, Int);  SNK_ROOTS(f, x, (Int) result_1);
 
     f(x);  SNK_KEEP(x); SNK_CHECK_GC(118);
     // L119: return f(x)
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(f, x); SNK_CHECK_GC(119);
+    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(f, x); SNK_CHECK_GC(119);
     return result_1;
 }
 
-void remember_closure_7::operator()(snakehead::Int k)
+void remember_closure_7::operator()(Int k)
 {
     seen.append(k);
 }
@@ -302,7 +293,7 @@ void add_seen_closure_8::operator()()
 {
     SNK_DEF("add_seen", 154, void);
 
-    for (snakehead::Int k : seen) {  SNK_POLL(156);
+    for (Int k : seen) {  SNK_POLL(156);
         total->value += k;  SNK_GC_BIG(total->value);
     }
 }
@@ -312,114 +303,98 @@ void main()
 {
     SNK_DEF("main", 122, void);
 
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-            SNK_ROOTS(total, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) result_1,
-                    (snakehead::Int) result_2, (snakehead::Int) result_3,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) result_4,
-                    (snakehead::Int) result_5, (snakehead::Int) result_6,
-                    (snakehead::fn<snakehead::str(snakehead::str)>) add,
-                    (snakehead::list<snakehead::Int>) late_binding_1, (snakehead::Int) factorial_1,
-                    (Button*) b, (Vec) v, (snakehead::fn<Vec(double)>) s, (Vec) snk_u,
-                    (Account*) acct, (snakehead::fn<snakehead::Int(snakehead::Int)>) dep,
-                    (snakehead::Int) result_7, (snakehead::Int) apply_twice_1, (Account*) sav,
-                    (snakehead::Int) apply_twice_2, (snakehead::fn<double(Vec)>) dot_v,
-                    (snakehead::list<snakehead::Int>) seen,
-                    (snakehead::fn<void(snakehead::Int)>) remember,
-                    (snakehead::fn<void()>) add_seen);
-    auto snk_held_1 = ::snk::closure_cells::make_counter(10);  SNK_KEEP(snk_held_1); SNK_GC();
-    auto& [bump, peek] = snk_held_1;  SNK_CHECK(123);
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
+            SNK_ROOTS(total, (py::shadow::ErasedWide) held, (Int) result_1, (Int) result_2,
+                    (Int) result_3, (py::shadow::ErasedWide) held_2, (Int) result_4, (Int) result_5,
+                    (Int) result_6, (fn<str(str)>) add, (list<Int>) late_binding_1,
+                    (Int) factorial_1, (Button*) b, (Vec) v, (fn<Vec(double)>) s, (Vec) snk_u,
+                    (Account*) acct, (fn<Int(Int)>) dep, (Int) result_7, (Int) apply_twice_1,
+                    (Account*) sav, (Int) apply_twice_2, (fn<double(Vec)>) dot_v, (list<Int>) seen,
+                    (fn<void(Int)>) remember, (fn<void()>) add_seen);
+    auto held = closure_cells::make_counter(10);  SNK_KEEP(held); SNK_GC();
+    auto& [bump, peek] = held;  SNK_CHECK(123);
     // L124: print(bump(), bump(), peek())
-    snakehead::Int result_1 = bump();  SNK_KEEP(result_1); SNK_CHECK_GC(124);
-    snakehead::Int result_2 = bump();  SNK_KEEP(result_2); SNK_CHECK_GC(124);
-    snakehead::Int result_3 = peek();  SNK_KEEP(result_3); SNK_CHECK_GC(124);
-    snakehead::print(result_1, result_2, result_3);
+    Int result_1 = bump();  SNK_KEEP(result_1); SNK_CHECK_GC(124);
+    Int result_2 = bump();  SNK_KEEP(result_2); SNK_CHECK_GC(124);
+    Int result_3 = peek();  SNK_KEEP(result_3); SNK_CHECK_GC(124);
+    py::print(result_1, result_2, result_3);
             SNK_KEEP(result_1, result_2, result_3); SNK_CHECK_GC(124);
-    auto snk_held_2 = ::snk::closure_cells::make_counter(0);  SNK_KEEP(snk_held_2);
-    auto& [bump2, peek2] = snk_held_2;  SNK_CHECK(125);
+    auto held_2 = closure_cells::make_counter(0);  SNK_KEEP(held_2);
+    auto& [bump2, peek2] = held_2;  SNK_CHECK(125);
     // L126: print(bump2(), peek(), peek2())
-    snakehead::Int result_4 = bump2();  SNK_KEEP(result_4); SNK_CHECK_GC(126);
-    snakehead::Int result_5 = peek();  SNK_KEEP(result_5); SNK_CHECK_GC(126);
-    snakehead::Int result_6 = peek2();  SNK_KEEP(result_6); SNK_CHECK_GC(126);
-    snakehead::print(result_4, result_5, result_6);
+    Int result_4 = bump2();  SNK_KEEP(result_4); SNK_CHECK_GC(126);
+    Int result_5 = peek();  SNK_KEEP(result_5); SNK_CHECK_GC(126);
+    Int result_6 = peek2();  SNK_KEEP(result_6); SNK_CHECK_GC(126);
+    py::print(result_4, result_5, result_6);
             SNK_KEEP(result_4, result_5, result_6); SNK_CHECK_GC(126);
-    snakehead::fn<snakehead::str(snakehead::str)> add = ::snk::closure_cells::running_text();
-            SNK_KEEP(add); SNK_CHECK(127);
+    fn<str(str)> add = closure_cells::running_text();  SNK_KEEP(add); SNK_CHECK(127);
     add("a");  SNK_GC();
     add("b");  SNK_GC();
-    snakehead::print(add("c"));  SNK_DROP(add); SNK_CHECK_GC(130);
+    py::print(add("c"));  SNK_DROP(add); SNK_CHECK_GC(130);
     // L131: print(late_binding(), factorial(10), fib_memo(30))
-    snakehead::list<snakehead::Int> late_binding_1 = ::snk::closure_cells::late_binding();
+    list<Int> late_binding_1 = closure_cells::late_binding();
             SNK_KEEP(late_binding_1); SNK_CHECK(131);
-    snakehead::Int factorial_1 = ::snk::closure_cells::factorial(10);
-            SNK_KEEP(factorial_1); SNK_CHECK(131);
-    snakehead::Int fib_memo_1 = ::snk::closure_cells::fib_memo(30);  SNK_CHECK(131);
-    snakehead::print(late_binding_1, factorial_1, fib_memo_1);
+    Int factorial_1 = closure_cells::factorial(10);  SNK_KEEP(factorial_1); SNK_CHECK(131);
+    Int fib_memo_1 = closure_cells::fib_memo(30);  SNK_CHECK(131);
+    py::print(late_binding_1, factorial_1, fib_memo_1);
             SNK_KEEP(factorial_1, late_binding_1); SNK_DROP(late_binding_1); SNK_CHECK_GC(131);
     // L132: print(greet_all(["ann"]))
-    snakehead::list<snakehead::str> greet_all_1 =
-            ::snk::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"});
-            SNK_CHECK(132);
-    snakehead::print(greet_all_1);  SNK_CHECK_GC(132);
-    Button* b = snakehead::init_rooted(snakehead::make<Button>(), "ok");
-            SNK_KEEP(b); SNK_CHECK_GC(133);
+    list<str> greet_all_1 = closure_cells::greet_all(list<str>{"ann"});  SNK_CHECK(132);
+    py::print(greet_all_1);  SNK_CHECK_GC(132);
+    Button* b = py::init_rooted(py::make<Button>(), "ok");  SNK_KEEP(b); SNK_CHECK_GC(133);
     b->click();  SNK_CHECK(134);
     // L135: print(b.click())
-    snakehead::str click_1 = b->click();  SNK_DROP(b); SNK_CHECK(135);
-    snakehead::print(click_1);  SNK_CHECK_GC(135);
+    str click_1 = b->click();  SNK_DROP(b); SNK_CHECK(135);
+    py::print(click_1);  SNK_CHECK_GC(135);
     Vec v{1.0, 2.0};  SNK_KEEP(v);
-    snakehead::fn<Vec(double)> s = v.scaler();  SNK_KEEP(s); SNK_CHECK(137);
+    fn<Vec(double)> s = v.scaler();  SNK_KEEP(s); SNK_CHECK(137);
     // L138: print(s(3.0), s(0.5).dot(v))
     Vec snk_u = s(3.0);  SNK_KEEP(snk_u); SNK_GC();
     double snk_u_1 = s(0.5).dot(v);  SNK_DROP(s); SNK_GC();
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(138);
-    Account* acct = snakehead::init(snakehead::make<Account>(), "ann");  SNK_KEEP(acct);
-    snakehead::fn<snakehead::Int(snakehead::Int)> dep =
-            snakehead::bind_method(acct, &Account::deposit);  SNK_KEEP(dep, acct); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(138);
+    Account* acct = py::init(py::make<Account>(), "ann");  SNK_KEEP(acct);
+    fn<Int(Int)> dep = py::bind_method(acct, &Account::deposit);  SNK_KEEP(dep, acct); SNK_GC();
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-    snakehead::Int result_7 = dep(snakehead::Int(5));
-            SNK_KEEP(result_7); SNK_DROP(dep); SNK_CHECK_GC(141);
-    snakehead::Int apply_twice_1 = ::snk::closure_cells::apply_twice(
-            snakehead::bind_method(acct, &Account::deposit), 10);
+    Int result_7 = dep(Int(5));  SNK_KEEP(result_7); SNK_DROP(dep); SNK_CHECK_GC(141);
+    Int apply_twice_1 = closure_cells::apply_twice(py::bind_method(acct, &Account::deposit), 10);
             SNK_KEEP(apply_twice_1, acct); SNK_CHECK_GC(141);
-    snakehead::print(result_7, apply_twice_1, acct->balance);
+    py::print(result_7, apply_twice_1, acct->balance);
             SNK_KEEP(apply_twice_1, result_7); SNK_DROP(acct); SNK_CHECK_GC(141);
-    Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");  SNK_KEEP(sav);
+    Account* sav = py::init(py::make<Savings>(), "bob");  SNK_KEEP(sav);
     // L143: print(apply_twice(sav.deposit, 1))
-    snakehead::Int apply_twice_2 = ::snk::closure_cells::apply_twice(
-            snakehead::bind_method(sav, &Account::deposit), 1);
+    Int apply_twice_2 = closure_cells::apply_twice(py::bind_method(sav, &Account::deposit), 1);
             SNK_KEEP(apply_twice_2, sav); SNK_DROP(sav); SNK_CHECK_GC(143);
-    snakehead::print(apply_twice_2);  SNK_KEEP(apply_twice_2); SNK_CHECK_GC(143);
-    snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
+    py::print(apply_twice_2);  SNK_KEEP(apply_twice_2); SNK_CHECK_GC(143);
+    fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);
             SNK_KEEP(dot_v, v); SNK_DROP(v); SNK_GC();
-    snakehead::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
-    snakehead::list<snakehead::Int> seen;  SNK_KEEP(seen);
+    py::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
+    list<Int> seen;  SNK_KEEP(seen);
 
-    snakehead::fn<void(snakehead::Int)> remember = remember_closure_7{seen};  SNK_KEEP(remember);
+    fn<void(Int)> remember = remember_closure_7{seen};  SNK_KEEP(remember);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(150);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            remember(snakehead::Int(i * i));
+            remember(Int(i * i));
         }
     }
             SNK_DROP(remember);
     total->value = 0;
 
-    snakehead::fn<void()> add_seen = add_seen_closure_8{seen, total};  SNK_KEEP(add_seen);
+    fn<void()> add_seen = add_seen_closure_8{seen, total};  SNK_KEEP(add_seen);
     add_seen();  SNK_DROP(add_seen); SNK_CHECK_GC(158);
     // L159: print(assigned_inside())
-    std::pair<snakehead::Int, snakehead::Int> assigned_inside_1 =
-            ::snk::closure_cells::assigned_inside();  SNK_CHECK(159);
-    snakehead::print(assigned_inside_1);  SNK_CHECK_GC(159);
+    std::pair<Int, Int> assigned_inside_1 = closure_cells::assigned_inside();  SNK_CHECK(159);
+    py::print(assigned_inside_1);  SNK_CHECK_GC(159);
     // L160: print(seen, total, seen[total])
-    snakehead::Int snk_u_2 = total->value;
-    snakehead::Int item_1{};
+    Int snk_u_2 = total->value;
+    Int item_1{};
     SNK_REQUIRE(seen.item(total->value, item_1), 160);  SNK_DROP(total);
-    snakehead::print(seen, snk_u_2, item_1);  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(160);
+    py::print(seen, snk_u_2, item_1);  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(160);
 }
 
-void setk_closure_9::operator()(snakehead::Int v)
+void setk_closure_9::operator()(Int v)
 {
-    k->value = snakehead::stored<snakehead::Int>(k, v);
+    k->value = py::stored<Int>(k, v);
 }
 
 void deep_closure_10::operator()()
@@ -427,143 +402,143 @@ void deep_closure_10::operator()()
     total->value = 7;
 }
 
-snakehead::Int outer_closure_11::operator()()
+Int outer_closure_11::operator()()
 {
-    SNK_DEF("outer", 173, snakehead::Int);
+    SNK_DEF("outer", 173, Int);
 
-    snakehead::fn<void()> deep = deep_closure_10{total};  SNK_ROOTS(deep);
+    fn<void()> deep = deep_closure_10{total};  SNK_ROOTS(deep);
     deep();  SNK_DROP(deep); SNK_CHECK_GC(177);
     return total->value;
 }
 
 // L163: def assigned_inside() -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> assigned_inside()
+std::pair<Int, Int> assigned_inside()
 {
-    SNK_DEF("assigned_inside", 163, std::pair<snakehead::Int, snakehead::Int>);
+    SNK_DEF("assigned_inside", 163, std::pair<Int, Int>);
 
-    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
     k->value = 1;
     total->value = 0;
 
-    snakehead::fn<void(snakehead::Int)> setk = setk_closure_9{k};
+    fn<void(Int)> setk = setk_closure_9{k};
 
-    snakehead::fn<snakehead::Int()> outer = outer_closure_11{total};
-            SNK_ROOTS(k, total, setk, outer, (snakehead::Int) tmp_1, (snakehead::Int) result_1);
-    setk(snakehead::Int(5));  SNK_DROP(setk); SNK_GC();
+    fn<Int()> outer = outer_closure_11{total};
+            SNK_ROOTS(k, total, setk, outer, (Int) tmp_1, (Int) result_1);
+    setk(Int(5));  SNK_DROP(setk); SNK_GC();
     // L180: return (k, outer() + total)
-    snakehead::Int tmp_1 = k->value;  SNK_KEEP(tmp_1); SNK_DROP(k);
-    snakehead::Int result_1 = outer();  SNK_KEEP(result_1); SNK_DROP(outer); SNK_CHECK_GC(180);
-    snakehead::Int tmp_2 = result_1 + total->value;
+    Int tmp_1 = k->value;  SNK_KEEP(tmp_1); SNK_DROP(k);
+    Int result_1 = outer();  SNK_KEEP(result_1); SNK_DROP(outer); SNK_CHECK_GC(180);
+    Int tmp_2 = result_1 + total->value;
     return {tmp_1, tmp_2};
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_12::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void Button::trace_fields(snakehead::Tracer& t) const
+void Button::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->clicks);
-    snakehead::trace(t, this->on_click);
+    py::trace(t, this->label);
+    py::trace(t, this->clicks);
+    py::trace(t, this->on_click);
 }
 
 SNK_CLASS_TABLES(Button, "Button", "__main__");
 
-void Vec::trace_fields(snakehead::Tracer& t) const
+void Vec::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
 
-void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_13::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void Account::trace_fields(snakehead::Tracer& t) const
+void Account::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->balance);
+    py::trace(t, this->owner);
+    py::trace(t, this->balance);
 }
 
 SNK_CLASS_TABLES(Account, "Account", "__main__");
 
-void Savings::trace_fields(snakehead::Tracer& t) const
+void Savings::trace_fields(py::Tracer& t) const
 {
     Account::trace_fields(t);
 }
 
-const snakehead::GcType Savings::gc_type{sizeof(Savings), &snakehead::trace_object<Savings>,
+const py::GcType Savings::gc_type{sizeof(Savings), &py::trace_object<Savings>,
         Account::gc_type.finalize, false, 0, &Savings::descriptor};
-const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
-        "__main__", snakehead::type_id("__main__", "Savings"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Savings>, 1, snakehead::ancestors<Account>};
+const py::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
+        "__main__", py::type_id("__main__", "Savings"), py::Kind::Class, 0,
+        py::object_offset_of<Savings>, 1, py::ancestors<Account>};
 
-void bump_closure_0::trace_fields(snakehead::Tracer& t) const
+void bump_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->count);
+    py::trace(t, this->count);
 }
 
-void peek_closure_1::trace_fields(snakehead::Tracer& t) const
+void peek_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->count);
+    py::trace(t, this->count);
 }
 
-void add_closure_2::trace_fields(snakehead::Tracer& t) const
+void add_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
+    py::trace(t, this->text);
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void fact_closure_4::trace_fields(snakehead::Tracer& t) const
+void fact_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fact);
+    py::trace(t, this->fact);
 }
 
-void fib_closure_5::trace_fields(snakehead::Tracer& t) const
+void fib_closure_5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->memo);
-    snakehead::trace(t, this->fib);
+    py::trace(t, this->memo);
+    py::trace(t, this->fib);
 }
 
-void greet_closure_6::trace_fields(snakehead::Tracer&) const {}
+void greet_closure_6::trace_fields(py::Tracer&) const {}
 
-void remember_closure_7::trace_fields(snakehead::Tracer& t) const
+void remember_closure_7::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->seen);
+    py::trace(t, this->seen);
 }
 
-void add_seen_closure_8::trace_fields(snakehead::Tracer& t) const
+void add_seen_closure_8::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->seen);
-    snakehead::trace(t, this->total);
+    py::trace(t, this->seen);
+    py::trace(t, this->total);
 }
 
-void setk_closure_9::trace_fields(snakehead::Tracer& t) const
+void setk_closure_9::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void deep_closure_10::trace_fields(snakehead::Tracer& t) const
+void deep_closure_10::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->total);
+    py::trace(t, this->total);
 }
 
-void outer_closure_11::trace_fields(snakehead::Tracer& t) const
+void outer_closure_11::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->total);
+    py::trace(t, this->total);
 }
 
 }  // namespace snk::closure_cells

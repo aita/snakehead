@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file dataclass_inheritance.cppm dataclass_inheritance.py
 0 118 main()
-27 9 class Named:
-39 15 class Shape(Named):
-68 27 class Polygon(Shape):
-87 33 class Square(Polygon):
-110 44 class Tagged(Shape):
-131 50 class Labeled(Shape):
-150 54 class Plain(Square):
-161 61 class Custom(Polygon):
-178 71 class Base:
-201 77 class Derived(Base):
-220 82 class Node:
-240 88 class Leaf(Node):
+32 9 class Named:
+44 15 class Shape(Named):
+73 27 class Polygon(Shape):
+92 33 class Square(Polygon):
+114 44 class Tagged(Shape):
+134 50 class Labeled(Shape):
+153 54 class Plain(Square):
+164 61 class Custom(Polygon):
+181 71 class Base:
+204 77 class Derived(Base):
+223 82 class Node:
+243 88 class Leaf(Node):
 file dataclass_inheritance.impl.cpp dataclass_inheritance.py
 0 118 main()
-25 10 def describe(self) -> str:
-27 11 return "a thing"
-g 39
-g 46
-g 52
+27 10 def describe(self) -> str:
+29 11 return "a thing"
+g 41
+g 47
+g 53
 59 19 def __post_init__(self) -> None:
 63 20 print("Shape.__post_init__", self.name)
 f 60 64 19 __post_init__
@@ -28,53 +28,53 @@ f 60 64 19 __post_init__
 f 68 75 22 describe
 g 87
 g 94
-g 114
-g 121
-130 37 def __post_init__(self, scale: float) -> None:
-134 38 print("Square.__post_init__", self.name, scale)
-135 39 self.size = self.size * scale
-136 40 self.sides = 4
-f 131 137 37 __post_init__
-g 151
-g 158
-g 176
-g 183
-192 57 def area(self) -> float:
-194 58 return self.size * self.size
-198 62 def __init__(self, name: str, depth: int) -> None:
-202 63 super().__init__(name, 5, "blue")
-203 64 self.depth = depth
-f 199 205 62 __init__
-208 66 def describe(self) -> str:
-210 67 return "custom " + self.name
-g 221
-g 227
-g 233
-g 248
-g 254
-g 269
-g 286
-g 300
-317 92 def show(s: Shape) -> None:
-322 93 print(s, s.describe())
-f 318 327 92 show
-330 96 def main() -> None:
-355 97 s = Shape("blob")
-357 98 p = Polygon("tri")
-359 99 q = Square("sq", 4, "green", 2.0, 3.0)
-361 100 t = Tagged("tag", 1, ["a"], hidden=5)
-363 101 lab = Labeled("lab", label="L")
-365 102 for x in [s, p, q, t, lab]:
-368 103 show(x)
-371 104 pl = Plain("plain", size=2.0)
-374 105 print(pl, pl.area(), pl.describe())
-379 106 c = Custom("cu", 7)
-382 107 print(c, c.depth, c.describe())
-391 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-400 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-408 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-421 111 print(Shape("a", 3) in shapes)
-425 112 root = Node(1)
-427 113 leaf = Leaf(2, root, 0.5)
-430 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 331 438 96 main
+g 113
+g 120
+129 37 def __post_init__(self, scale: float) -> None:
+133 38 print("Square.__post_init__", self.name, scale)
+134 39 self.size = self.size * scale
+135 40 self.sides = 4
+f 130 136 37 __post_init__
+g 149
+g 155
+g 173
+g 180
+189 57 def area(self) -> float:
+191 58 return self.size * self.size
+195 62 def __init__(self, name: str, depth: int) -> None:
+199 63 super().__init__(name, 5, "blue")
+200 64 self.depth = depth
+f 196 201 62 __init__
+204 66 def describe(self) -> str:
+206 67 return "custom " + self.name
+g 217
+g 223
+g 229
+g 243
+g 249
+g 264
+g 280
+g 294
+310 92 def show(s: Shape) -> None:
+315 93 print(s, s.describe())
+f 311 319 92 show
+322 96 def main() -> None:
+346 97 s = Shape("blob")
+347 98 p = Polygon("tri")
+349 99 q = Square("sq", 4, "green", 2.0, 3.0)
+351 100 t = Tagged("tag", 1, ["a"], hidden=5)
+353 101 lab = Labeled("lab", label="L")
+355 102 for x in [s, p, q, t, lab]:
+358 103 show(x)
+361 104 pl = Plain("plain", size=2.0)
+364 105 print(pl, pl.area(), pl.describe())
+368 106 c = Custom("cu", 7)
+371 107 print(c, c.depth, c.describe())
+379 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+387 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+394 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+407 111 print(Shape("a", 3) in shapes)
+411 112 root = Node(1)
+412 113 leaf = Leaf(2, root, 0.5)
+415 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 323 422 96 main

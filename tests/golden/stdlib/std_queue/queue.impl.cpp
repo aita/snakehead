@@ -30,6 +30,8 @@ import time;
 
 namespace snk::queue {
 
+using py::BaseException;
+
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -40,42 +42,38 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Empty::trace_fields(snakehead::Tracer&) const {}
+void Empty::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
-        false, 0, &Empty::descriptor};
-const snakehead::Descriptor Empty::descriptor{"queue.Empty", &snakehead::Exception::descriptor,
-        &Empty::gc_type, "queue", snakehead::type_id("queue", "Empty"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Empty>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Empty::gc_type{sizeof(Empty), &py::trace_object<Empty>, nullptr, false, 0,
+        &Empty::descriptor};
+const py::Descriptor Empty::descriptor{"queue.Empty", &Exception::descriptor, &Empty::gc_type,
+        "queue", py::type_id("queue", "Empty"), py::Kind::Class, 0, py::object_offset_of<Empty>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Full::trace_fields(snakehead::Tracer&) const {}
+void Full::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Full::gc_type{sizeof(Full), &snakehead::trace_object<Full>, nullptr, false,
-        0, &Full::descriptor};
-const snakehead::Descriptor Full::descriptor{"queue.Full", &snakehead::Exception::descriptor,
-        &Full::gc_type, "queue", snakehead::type_id("queue", "Full"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Full>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Full::gc_type{sizeof(Full), &py::trace_object<Full>, nullptr, false, 0,
+        &Full::descriptor};
+const py::Descriptor Full::descriptor{"queue.Full", &Exception::descriptor, &Full::gc_type, "queue",
+        py::type_id("queue", "Full"), py::Kind::Class, 0, py::object_offset_of<Full>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void ShutDown::trace_fields(snakehead::Tracer&) const {}
+void ShutDown::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType ShutDown::gc_type{sizeof(ShutDown), &snakehead::trace_object<ShutDown>,
-        nullptr, false, 0, &ShutDown::descriptor};
-const snakehead::Descriptor ShutDown::descriptor{"queue.ShutDown",
-        &snakehead::Exception::descriptor, &ShutDown::gc_type, "queue",
-        snakehead::type_id("queue", "ShutDown"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<ShutDown>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType ShutDown::gc_type{sizeof(ShutDown), &py::trace_object<ShutDown>, nullptr, false, 0,
+        &ShutDown::descriptor};
+const py::Descriptor ShutDown::descriptor{"queue.ShutDown", &Exception::descriptor,
+        &ShutDown::gc_type, "queue", py::type_id("queue", "ShutDown"), py::Kind::Class, 0,
+        py::object_offset_of<ShutDown>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::queue

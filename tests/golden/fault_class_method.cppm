@@ -15,46 +15,51 @@ export module fault_class_method;
 
 import snakehead;
 
+namespace snk::fault_class_method {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::fault_class_method
+
 export namespace snk::fault_class_method {
 
-inline constexpr const char* snk_file_ = "fault_class_method.py";
-
 // L5: class Level:
-struct Level : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _n{};
+struct Level : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def n(self) -> int:
-    SNK_SMALL snakehead::Int n();
+    SNK_SMALL Int n();
 
     // L15: def n(self, value: int) -> None:
-    void snk_h_set_n(snakehead::Int value);
+    void snk_h_set_n(Int value);
 
     // L21: def text(value: int) -> str:
-    SNK_SMALL static snakehead::str text(snakehead::Int value);
+    SNK_SMALL static str text(Int value);
 
     // L25: def parse(cls, s: str) -> "Level":
-    SNK_SMALL Level* parse(snakehead::str s);
+    SNK_SMALL Level* parse(str s);
 
     // L25: def parse(cls, s: str) -> "Level":
-    virtual Level* snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0);
+    virtual Level* snk_h_new_0_Level_1(Int snk_h_maker_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Deep(Level):
 struct Deep : Level {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L29: class Deep(Level):
-    SNK_SMALL Level* snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL Level* snk_h_new_0_Level_1(Int snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def main() -> None:

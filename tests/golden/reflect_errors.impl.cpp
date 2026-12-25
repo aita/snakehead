@@ -22,10 +22,14 @@ import snakehead;
 
 namespace snk::reflect_errors {
 
+using py::AttributeError, py::OverflowError, py::TypeError, py::list;
+
+constexpr const char* snk_file_ = "reflect_errors.py";
+
 // (the __init__ @dataclass generates)
-void Packed::init_(snakehead::Int n, double scale)
+void Packed::init_(Int n, double scale)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
     post_init_(scale);
 }
 
@@ -35,101 +39,93 @@ SNK_SMALL void Packed::post_init_(double scale)
     SNK_DEF("__post_init__", 18, void);
 
     // L19: self.n *= int(scale)
-    snakehead::Int tmp_1 = snakehead::to_int(scale);  SNK_CHECK(19);
-    n *= tmp_1;
+    Int tmp_1 = py::to_int(scale);  SNK_CHECK(19);
+    this->n *= tmp_1;
 }
 
 // L21: def bump(self) -> None:
 SNK_SMALL void Packed::bump()
 {
-    n += 1;
+    this->n += 1;
 }
 
 // (the __init__ @dataclass generates)
-void Plain::init_(snakehead::Int n, snakehead::str tag, snakehead::Optional<snakehead::Int> count,
-        snakehead::Int raw)
+void Plain::init_(Int n, str tag, Optional<Int> count, Int raw)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
     post_init_(tag, count, raw);
 }
 
 // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-SNK_SMALL void Plain::post_init_(snakehead::str tag, snakehead::Optional<snakehead::Int> count,
-        snakehead::Int raw)
+SNK_SMALL void Plain::post_init_(str tag, Optional<Int> count, Int raw)
 {
-    n += raw;
+    this->n += raw;
 }
 
 // (the __init__ @dataclass generates)
-void Label::init_(snakehead::str name, snakehead::Int size)
+void Label::init_(str name, Int size)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->size = snakehead::stored<snakehead::Int>(this, size);
+    this->name = py::stored<str>(this, name);
+    this->size = py::stored<Int>(this, size);
 }
 
 // L41: def show(self) -> str:
-SNK_SMALL snakehead::str Label::show()
+SNK_SMALL str Label::show()
 {
-    return name;
+    return this->name;
 }
 
 // (the __init__ @dataclass generates)
-void Drone::init_(snakehead::Int hp, double speed, float small, Packed* owner)
+void Drone::init_(Int hp, double speed, float small, Packed* owner)
 {
-    this->hp = snakehead::stored<snakehead::Int>(this, hp);
+    this->hp = py::stored<Int>(this, hp);
     this->speed = speed;
     this->small = small;
     this->owner = owner;
 }
 
 // L53: def report(what: str, e: Exception) -> None:
-SNK_SMALL void report(snakehead::str what, snakehead::Exception* e)
+SNK_SMALL void report(str what, Exception* e)
 {
-    SNK_DEF("report", 53, void);
-    SNK_ROOTS(what, e, (snakehead::str) snk_u, (snakehead::str) tmp_1);
+    SNK_DEF("report", 53, void);  SNK_ROOTS(what, e, (str) snk_u, (str) tmp_1);
 
     // L54: print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(54);
-    snakehead::print(what, snk_u, snakehead::is<snakehead::AttributeError>(e), tmp_1);
+    str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(54);
+    py::print(what, snk_u, py::is<AttributeError>(e), tmp_1);
             SNK_KEEP(snk_u, tmp_1, what); SNK_DROP(e, snk_u, tmp_1, what); SNK_CHECK_GC(54);
 }
 
 // L57: def text(v: Any) -> str:
-snakehead::str text(snakehead::Any v)
+str text(Any v)
 {
-    SNK_DEF("text", 57, snakehead::str);
-    SNK_ROOTS(v, (snakehead::Int) tmp_2, (snakehead::str) value_1, (snakehead::str) tmp_4);
+    SNK_DEF("text", 57, str);  SNK_ROOTS(v, (Int) tmp_2, (str) value_1, (str) tmp_4);
 
-    if (snakehead::any_is_bool(v)) {  SNK_KEEP(v);
+    if (py::any_is_bool(v)) {  SNK_KEEP(v);
         // L59: return "bool " + str(v)
-        bool tmp_1 = snakehead::unbox_bool(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(59);
-        return snakehead::format("bool ", tmp_1);
+        bool tmp_1 = py::unbox_bool(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(59);
+        return py::format("bool ", tmp_1);
     } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (snakehead::any_is_int(v)) {  SNK_KEEP(v);
+    if (py::any_is_int(v)) {  SNK_KEEP(v);
         // L61: return "int " + str(v)
-        snakehead::Int tmp_2 = snakehead::unbox_int(v, nullptr);
-                SNK_KEEP(tmp_2, v); SNK_CHECK_GC(61);
-        snakehead::str value_1 = snakehead::format("int ", tmp_2);
-                SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(61);
+        Int tmp_2 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_2, v); SNK_CHECK_GC(61);
+        str value_1 = py::format("int ", tmp_2);  SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(61);
         return value_1;
     } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (snakehead::any_is_float(v)) {  SNK_KEEP(v);
+    if (py::any_is_float(v)) {  SNK_KEEP(v);
         // L63: return "float " + str(v)
-        double tmp_3 = snakehead::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(63);
-        return snakehead::format("float ", tmp_3);
+        double tmp_3 = py::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(63);
+        return py::format("float ", tmp_3);
     } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (snakehead::any_is_str(v)) {  SNK_KEEP(v);
+    if (py::any_is_str(v)) {  SNK_KEEP(v);
         // L65: return "str " + v
-        snakehead::str tmp_4 = snakehead::unbox_str(v, nullptr);
-                SNK_KEEP(tmp_4, v); SNK_CHECK_GC(65);
+        str tmp_4 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_4, v); SNK_CHECK_GC(65);
         return "str " + tmp_4;
     } else {  SNK_KEEP(v);
     }
@@ -145,187 +141,169 @@ snakehead::str text(snakehead::Any v)
 void main()
 {
     SNK_DEF("main", 71, void);
-    SNK_ROOTS((Packed*) p, (Drone*) d, (Label*) lab, (Plain*) pl, (snakehead::str) n,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) n_item_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) n_item_2,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) n_item_3,
-            (snakehead::str) text_2, (snakehead::Any) value,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) n_item_4,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) n_item_5,
-            (snakehead::str) snk_u, (snakehead::str) tmp_3, (snakehead::str) snk_u_1,
-            (snakehead::str) tmp_4, (snakehead::str) snk_u_2, (snakehead::str) tmp_5);
+    SNK_ROOTS((Packed*) p, (Drone*) d, (Label*) lab, (Plain*) pl, (str) n,
+            (py::shadow::ErasedWide) held, (str) n_item_1, (py::shadow::ErasedWide) held_2,
+            (str) n_item_2, (py::shadow::ErasedWide) held_3, (str) n_item_3, (str) text_2,
+            (Any) value, (py::shadow::ErasedWide) held_4, (str) n_item_4,
+            (py::shadow::ErasedWide) held_5, (str) n_item_5, (str) snk_u, (str) tmp_3,
+            (str) snk_u_1, (str) tmp_4, (str) snk_u_2, (str) tmp_5);
 
-    Packed* p = snakehead::init_rooted(snakehead::make<Packed>(), 1, 2.0);
-            SNK_KEEP(p); SNK_CHECK_GC(72);
-    Drone* d = snakehead::init_rooted(snakehead::make<Drone>(), 3, 1.0, static_cast<float>(0.5),
-            nullptr);  SNK_KEEP(d); SNK_GC();
-    Label* lab = snakehead::init_rooted(snakehead::make<Label>(), "a", 1);  SNK_KEEP(lab); SNK_GC();
-    Plain* pl = snakehead::init_rooted(snakehead::make<Plain>(), 1, "t",
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0);  SNK_KEEP(pl); SNK_GC();
-    snakehead::str n;  SNK_KEEP(n);
+    Packed* p = py::init_rooted(py::make<Packed>(), 1, 2.0);  SNK_KEEP(p); SNK_CHECK_GC(72);
+    Drone* d = py::init_rooted(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
+            SNK_KEEP(d); SNK_GC();
+    Label* lab = py::init_rooted(py::make<Label>(), "a", 1);  SNK_KEEP(lab); SNK_GC();
+    Plain* pl = py::init_rooted(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
+            SNK_KEEP(pl); SNK_GC();
+    str n;  SNK_KEEP(n);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"n", "nope", "__dict__", "scale"};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::str n_item_1 : snk_held_1) {  SNK_KEEP(n_item_1); SNK_GC();
+        auto&& held = list<str>{"n", "nope", "__dict__", "scale"};  SNK_KEEP(held);
+        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(77);
             SNK_TRY {
-                snakehead::Any v = snakehead::reflect::getattr(p, n);
-                        SNK_KEEP(p, n); SNK_CHECK(79);
+                Any v = py::reflect::getattr(p, n);  SNK_KEEP(p, n); SNK_CHECK(79);
                 // L80: print("getattr", n, text(v))
-                snakehead::str text_1 = ::snk::reflect_errors::text(v);  SNK_CHECK(80);
-                snakehead::print("getattr", n, text_1);  SNK_KEEP(n); SNK_CHECK(80);
-            } SNK_EXCEPT(snakehead::AttributeError, e) {
-                ::snk::reflect_errors::report("getattr " + n, e);  SNK_CHECK(82);
+                str text_1 = reflect_errors::text(v);  SNK_CHECK(80);
+                py::print("getattr", n, text_1);  SNK_KEEP(n); SNK_CHECK(80);
+            } SNK_EXCEPT(AttributeError, e) {
+                reflect_errors::report("getattr " + n, e);  SNK_CHECK(82);
             } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"n", "nope", "scale", "bump", "LIMIT"};
-                SNK_KEEP(snk_held_2);
-        for (snakehead::str n_item_2 : snk_held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        auto&& held_2 = list<str>{"n", "nope", "scale", "bump", "LIMIT"};  SNK_KEEP(held_2);
+        for (str n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(83);
             // L84: print("hasattr", n, hasattr(p, n))
-            bool tmp_1 = snakehead::reflect::hasattr(p, n);  SNK_KEEP(p, n); SNK_CHECK(84);
-            snakehead::print("hasattr", n, tmp_1);  SNK_KEEP(n); SNK_CHECK(84);
+            bool tmp_1 = py::reflect::hasattr(p, n);  SNK_KEEP(p, n); SNK_CHECK(84);
+            py::print("hasattr", n, tmp_1);  SNK_KEEP(n); SNK_CHECK(84);
         }
     }
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"tag", "count", "raw"};
-                SNK_KEEP(snk_held_3);
-        for (snakehead::str n_item_3 : snk_held_3) {  SNK_KEEP(n_item_3); SNK_GC();
+        auto&& held_3 = list<str>{"tag", "count", "raw"};  SNK_KEEP(held_3);
+        for (str n_item_3 : held_3) {  SNK_KEEP(n_item_3); SNK_GC();
             n = n_item_3;  SNK_KEEP(n); SNK_POLL(86);
-            snakehead::Any iv = snakehead::reflect::getattr(pl, n);  SNK_KEEP(pl, n); SNK_CHECK(87);
+            Any iv = py::reflect::getattr(pl, n);  SNK_KEEP(pl, n); SNK_CHECK(87);
             // L88: print("initvar", n, text(iv), hasattr(pl, n))
-            snakehead::str text_2 = ::snk::reflect_errors::text(iv);
-                    SNK_KEEP(text_2); SNK_CHECK(88);
-            bool tmp_2 = snakehead::reflect::hasattr(pl, n);  SNK_KEEP(pl, n); SNK_CHECK(88);
-            snakehead::print("initvar", n, text_2, tmp_2);
+            str text_2 = reflect_errors::text(iv);  SNK_KEEP(text_2); SNK_CHECK(88);
+            bool tmp_2 = py::reflect::hasattr(pl, n);  SNK_KEEP(pl, n); SNK_CHECK(88);
+            py::print("initvar", n, text_2, tmp_2);
                     SNK_KEEP(n, text_2); SNK_DROP(text_2); SNK_CHECK(88);
         }
     }
             SNK_DROP(pl);
-    snakehead::Any value = snakehead::box(snakehead::Int(5));  SNK_KEEP(value); SNK_GC();
+    Any value = py::box(Int(5));  SNK_KEEP(value); SNK_GC();
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"nope", "LIMIT", "bump", "scale"};
-                SNK_KEEP(snk_held_4);
-        for (snakehead::str n_item_4 : snk_held_4) {  SNK_KEEP(n_item_4); SNK_GC();
+        auto&& held_4 = list<str>{"nope", "LIMIT", "bump", "scale"};  SNK_KEEP(held_4);
+        for (str n_item_4 : held_4) {  SNK_KEEP(n_item_4); SNK_GC();
             n = n_item_4;  SNK_KEEP(n); SNK_POLL(91);
             SNK_TRY {
-                snakehead::reflect::setattr(p, n, value);  SNK_KEEP(n, p, value); SNK_CHECK(93);
-                snakehead::print("set", n);  SNK_KEEP(n); SNK_CHECK(94);
-            } SNK_EXCEPT(snakehead::AttributeError, e) {
-                ::snk::reflect_errors::report("setattr " + n, e);  SNK_CHECK(96);
+                py::reflect::setattr(p, n, value);  SNK_KEEP(n, p, value); SNK_CHECK(93);
+                py::print("set", n);  SNK_KEEP(n); SNK_CHECK(94);
+            } SNK_EXCEPT(AttributeError, e) {
+                reflect_errors::report("setattr " + n, e);  SNK_CHECK(96);
             } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"name", "size", "nope", "show"};
-                SNK_KEEP(snk_held_5);
-        for (snakehead::str n_item_5 : snk_held_5) {  SNK_KEEP(n_item_5); SNK_GC();
+        auto&& held_5 = list<str>{"name", "size", "nope", "show"};  SNK_KEEP(held_5);
+        for (str n_item_5 : held_5) {  SNK_KEEP(n_item_5); SNK_GC();
             n = n_item_5;  SNK_KEEP(n); SNK_POLL(98);
             SNK_TRY {
-                snakehead::reflect::setattr(lab, n, value);
-                        SNK_KEEP(lab, n, value); SNK_CHECK(100);
-            } SNK_EXCEPT(snakehead::FrozenInstanceError, e) {
-                ::snk::reflect_errors::report("frozen " + n, e);  SNK_CHECK(102);
+                py::reflect::setattr(lab, n, value);  SNK_KEEP(lab, n, value); SNK_CHECK(100);
+            } SNK_EXCEPT(py::FrozenInstanceError, e) {
+                reflect_errors::report("frozen " + n, e);  SNK_CHECK(102);
             } SNK_END_TRY
         }
     }
             SNK_DROP(value);
     SNK_TRY {
-        snakehead::reflect::set(lab, "size", snakehead::box(snakehead::Int(2)));
-                SNK_KEEP(lab); SNK_CHECK_GC(104);
-    } SNK_EXCEPT(snakehead::FrozenInstanceError, e) {
-        ::snk::reflect_errors::report("reflect.set frozen", e);  SNK_CHECK(106);
+        py::reflect::set(lab, "size", py::box(Int(2)));  SNK_KEEP(lab); SNK_CHECK_GC(104);
+    } SNK_EXCEPT(py::FrozenInstanceError, e) {
+        reflect_errors::report("reflect.set frozen", e);  SNK_CHECK(106);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::reflect::set(d, "small", snakehead::box(1e300));  SNK_KEEP(d); SNK_CHECK_GC(109);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::reflect::set(d, "small", py::box(1e300));  SNK_KEEP(d); SNK_CHECK_GC(109);
+    } SNK_EXCEPT(OverflowError, e) {
         // L111: print("reflect.set", type(e).__name__, str(e))
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-        snakehead::print("reflect.set", snk_u, tmp_3);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
+        py::print("reflect.set", snk_u, tmp_3);
                 SNK_KEEP(snk_u, tmp_3); SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(111);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::reflect::set(d, "hp", snakehead::box(snakehead::str("x")));
-                SNK_KEEP(d); SNK_CHECK_GC(113);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::reflect::set(d, "hp", py::box(str("x")));  SNK_KEEP(d); SNK_CHECK_GC(113);
+    } SNK_EXCEPT(TypeError, e) {
         // L115: print("reflect.set", type(e).__name__, str(e))
-        snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u_1); SNK_GC();
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(115);
-        snakehead::print("reflect.set", snk_u_1, tmp_4);
+        str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(115);
+        py::print("reflect.set", snk_u_1, tmp_4);
                 SNK_KEEP(snk_u_1, tmp_4); SNK_DROP(snk_u_1, tmp_4); SNK_CHECK_GC(115);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::reflect::set(d, "owner", snakehead::box(lab));
-                SNK_KEEP(d, lab); SNK_CHECK_GC(117);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::reflect::set(d, "owner", py::box(lab));  SNK_KEEP(d, lab); SNK_CHECK_GC(117);
+    } SNK_EXCEPT(TypeError, e) {
         // L119: print("reflect.set", type(e).__name__, str(e))
-        snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u_2); SNK_GC();
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(119);
-        snakehead::print("reflect.set", snk_u_2, tmp_5);
+        str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2); SNK_GC();
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(119);
+        py::print("reflect.set", snk_u_2, tmp_5);
                 SNK_KEEP(snk_u_2, tmp_5); SNK_DROP(snk_u_2, tmp_5); SNK_CHECK_GC(119);
     } SNK_END_GUARD  SNK_DROP(lab); SNK_PASS();
-    snakehead::print(d->hp, d->speed, static_cast<double>(d->small), p->n);
+    py::print(d->hp, d->speed, static_cast<double>(d->small), p->n);
             SNK_DROP(d, p); SNK_CHECK_GC(120);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Packed::trace_fields(snakehead::Tracer& t) const
+void Packed::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::GcType Packed::gc_type{sizeof(Packed), &snakehead::trace_object<Packed>, nullptr,
-        false, 0, &Packed::descriptor};
-const snakehead::Descriptor Packed::descriptor{"Packed", nullptr, &Packed::gc_type, "__main__",
-        snakehead::type_id("__main__", "Packed"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Packed>, 0, nullptr, &Packed_table_};
+const py::GcType Packed::gc_type{sizeof(Packed), &py::trace_object<Packed>, nullptr, false, 0,
+        &Packed::descriptor};
+const py::Descriptor Packed::descriptor{"Packed", nullptr, &Packed::gc_type, "__main__",
+        py::type_id("__main__", "Packed"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Packed>, 0, nullptr,
+        &Packed_table_};
 
-void Plain::trace_fields(snakehead::Tracer& t) const
+void Plain::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
-        false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Plain>, 0, nullptr, &Plain_table_};
+const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, nullptr, false, 0,
+        &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Plain>, 0, nullptr,
+        &Plain_table_};
 
-void Label::trace_fields(snakehead::Tracer& t) const
+void Label::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
 }
 
-const snakehead::GcType Label::gc_type{sizeof(Label), &snakehead::trace_object<Label>, nullptr,
-        false, 0, &Label::descriptor};
-const snakehead::Descriptor Label::descriptor{"Label", nullptr, &Label::gc_type, "__main__",
-        snakehead::type_id("__main__", "Label"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Label>, 0, nullptr, &Label_table_};
+const py::GcType Label::gc_type{sizeof(Label), &py::trace_object<Label>, nullptr, false, 0,
+        &Label::descriptor};
+const py::Descriptor Label::descriptor{"Label", nullptr, &Label::gc_type, "__main__",
+        py::type_id("__main__", "Label"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Label>, 0, nullptr,
+        &Label_table_};
 
-void Drone::trace_fields(snakehead::Tracer& t) const
+void Drone::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->hp);
-    snakehead::trace(t, this->speed);
-    snakehead::trace(t, this->small);
-    snakehead::trace(t, this->owner);
+    py::trace(t, this->hp);
+    py::trace(t, this->speed);
+    py::trace(t, this->small);
+    py::trace(t, this->owner);
 }
 
-const snakehead::GcType Drone::gc_type{sizeof(Drone), &snakehead::trace_object<Drone>, nullptr,
-        false, 0, &Drone::descriptor};
-const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
-        snakehead::type_id("__main__", "Drone"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Drone>, 0, nullptr, &Drone_table_};
+const py::GcType Drone::gc_type{sizeof(Drone), &py::trace_object<Drone>, nullptr, false, 0,
+        &Drone::descriptor};
+const py::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
+        py::type_id("__main__", "Drone"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Drone>, 0, nullptr,
+        &Drone_table_};
 
 }  // namespace snk::reflect_errors

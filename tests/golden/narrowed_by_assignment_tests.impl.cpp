@@ -18,64 +18,69 @@ import snakehead;
 
 namespace snk::narrowed_by_assignment_tests {
 
+using py::ValueError, py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "narrowed_by_assignment_tests.py";
+
 // L6: def __init__(self, v: int) -> None:
-SNK_SMALL void P::init_(snakehead::Int v)
+SNK_SMALL void P::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L11: def __init__(self, v: int) -> None:
-SNK_SMALL void T::init_(snakehead::Int v)
+SNK_SMALL void T::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L14: def __bool__(self) -> bool:
 SNK_SMALL bool T::snk_u_ZuZubool_Zu()
 {
-    return v > 0;
+    return this->v > 0;
 }
 
 // L18: def truth(p: P | None) -> int:
-SNK_SMALL snakehead::Int truth(P* p)
+SNK_SMALL Int truth(P* p)
 {
-    SNK_DEF("truth", 18, snakehead::Int);
+    SNK_DEF("truth", 18, Int);
 
-    snakehead::stack<P> p_obj;
-    p = snakehead::init(p_obj.make(), 1);
-    if (p != snakehead::none) {
+    py::stack<P> p_obj;
+    p = py::init(p_obj.make(), 1);
+    if (p != none) {
         return p->v;
     }
     return 0;
 }
 
 // L25: def truth2(p: T | None) -> int:
-SNK_SMALL snakehead::Int truth2(T* p)
+SNK_SMALL Int truth2(T* p)
 {
-    SNK_DEF("truth2", 25, snakehead::Int);
+    SNK_DEF("truth2", 25, Int);
 
-    snakehead::stack<T> t_obj;
-    p = snakehead::init(t_obj.make(), 0);
+    py::stack<T> t_obj;
+    p = py::init(t_obj.make(), 0);
     if (p->snk_u_ZuZubool_Zu()) {
         return p->v;
     }
-    return !p->snk_u_ZuZubool_Zu() ? snakehead::Int(5) : snakehead::Int(6);
+    return !p->snk_u_ZuZubool_Zu() ? Int(5) : Int(6);
 }
 
 // L32: def inst(v: int | str) -> int:
-SNK_SMALL snakehead::Int inst(std::variant<snakehead::Int, snakehead::str> v)
+SNK_SMALL Int inst(std::variant<Int, str> v)
 {
-    v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
+    v = std::variant<Int, str>{std::in_place_index<0>, 5};
     if (v.index() == 1) {
-        return snakehead::len(*std::get_if<1>(&v));
+        return py::len(*std::get_if<1>(&v));
     }
     return *std::get_if<0>(&v) + 1;
 }
 
 // L39: def inst2(v: int | str | float) -> int:
-SNK_SMALL snakehead::Int inst2(std::variant<double, snakehead::Int, snakehead::str> v)
+SNK_SMALL Int inst2(std::variant<double, Int, str> v)
 {
-    v = std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>, 5};
+    v = std::variant<double, Int, str>{std::in_place_index<1>, 5};
     if (v.index() == 2 || v.index() == 0) {
         return 1;
     }
@@ -83,106 +88,101 @@ SNK_SMALL snakehead::Int inst2(std::variant<double, snakehead::Int, snakehead::s
 }
 
 // L46: def mat(v: int | str | None) -> int:
-SNK_SMALL snakehead::Int mat(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
+SNK_SMALL Int mat(std::variant<Int, str, std::monostate> v)
 {
-    v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "abc"};
+    v = std::variant<Int, str, std::monostate>{std::in_place_index<1>, "abc"};
     if (v.index() == 0) {
         return 1;
     } else if (v.index() == 1) {
-        return snakehead::len(*std::get_if<1>(&v));
+        return py::len(*std::get_if<1>(&v));
     } else {
         return 2;
     }
 }
 
 // L57: def eq(v: int | str, p: P | None) -> int:
-SNK_SMALL snakehead::Int eq(std::variant<snakehead::Int, snakehead::str> v, P* p)
+SNK_SMALL Int eq(std::variant<Int, str> v, P* p)
 {
-    SNK_DEF("eq", 57, snakehead::Int);
+    SNK_DEF("eq", 57, Int);
 
-    snakehead::stack<P> p_obj;
-    v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
-    p = snakehead::init(p_obj.make(), 3);
+    py::stack<P> p_obj;
+    v = std::variant<Int, str>{std::in_place_index<0>, 5};
+    p = py::init(p_obj.make(), 3);
     P* q = p;
-    snakehead::Optional<snakehead::Int> a = snakehead::Optional<snakehead::Int>{snakehead::some, 3};
-    if (*std::get_if<0>(&v) == 5 && snakehead::same_object(p, q) && p == q &&
-            a != snakehead::none) {
+    Optional<Int> a = Optional<Int>{py::some, 3};
+    if (*std::get_if<0>(&v) == 5 && py::same_object(p, q) && p == q && a != none) {
         return *a + *std::get_if<0>(&v);
     }
     return 0;
 }
 
 // L67: def tr(x: P | None) -> int:
-snakehead::Int tr(P* x)
+Int tr(P* x)
 {
-    SNK_DEF("tr", 67, snakehead::Int);
-    SNK_ROOTS(x, (snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1,
-            (snakehead::Int) result);
+    SNK_DEF("tr", 67, Int);
+    SNK_ROOTS(x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Int) result);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    snakehead::Int result = 0;  SNK_KEEP(result);
-    x = snakehead::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    Int result = 0;  SNK_KEEP(result);
+    x = py::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     SNK_TRY {
         x = nullptr;  SNK_KEEP(x);
         // L71: raise ValueError("a")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("a"))), 71);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        if (x == snakehead::none) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 71);
+    } SNK_EXCEPT(ValueError) {
+        if (x == none) {
             result = 7;  SNK_KEEP(result);
             return;
         }
         result = x->v;  SNK_KEEP(result);
     } SNK_FINALLY {
-        x = snakehead::init(p_obj_1.make(), 4);  SNK_KEEP(x); SNK_GC();
-        snakehead::print(x->v);  SNK_CHECK_GC(78);
+        x = py::init(p_obj_1.make(), 4);  SNK_KEEP(x); SNK_GC();
+        py::print(x->v);  SNK_CHECK_GC(78);
     } SNK_END_TRY
     return result;
 }
 
 // L81: def loop() -> int:
-snakehead::Int loop()
+Int loop()
 {
-    SNK_DEF("loop", 81, snakehead::Int);
+    SNK_DEF("loop", 81, Int);
 
-    snakehead::Optional<snakehead::Int> best =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing};
+    Optional<Int> best = Optional<Int>{py::nothing};
     {
-        auto snk_held_1 = snakehead::list<snakehead::Int>{3, 1, 2};
-        for (snakehead::Int i : snk_held_1) {  SNK_GC_WITH(best, snk_held_1, i); SNK_POLL(83);
-            if (best == snakehead::none || i < *best) {
-                best = snakehead::Optional<snakehead::Int>{snakehead::some, i};
+        auto held = list<Int>{3, 1, 2};
+        for (Int i : held) {  SNK_GC_WITH(best, held, i); SNK_POLL(83);
+            if (best == none || i < *best) {
+                best = Optional<Int>{py::some, i};
             }
         }
     }
-    snakehead::Optional<snakehead::str> last =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};
-    last = snakehead::Optional<snakehead::str>{snakehead::some, "z"};
-    snakehead::Int n = snakehead::len(*last);  SNK_GC_WITH(best, last, n);
-    while (last != snakehead::none) {  SNK_GC_WITH(best, last, n); SNK_POLL(89);
+    Optional<str> last = Optional<str>{py::nothing};
+    last = Optional<str>{py::some, "z"};
+    Int n = py::len(*last);  SNK_GC_WITH(best, last, n);
+    while (last != none) {  SNK_GC_WITH(best, last, n); SNK_POLL(89);
         n += 1;
-        last = snakehead::Optional<snakehead::str>{snakehead::nothing};
+        last = Optional<str>{py::nothing};
     }
-    return best == snakehead::none ? n : snakehead::own::add<1>(*best * 10, n);
+    return best == none ? n : py::own::add<1>(*best * 10, n);
 }
 
 // L95: def lam() -> int:
-SNK_SMALL snakehead::Int lam()
+SNK_SMALL Int lam()
 {
-    SNK_DEF("lam", 95, snakehead::Int);
+    SNK_DEF("lam", 95, Int);
 
-    snakehead::Optional<snakehead::Int> x = snakehead::Optional<snakehead::Int>{snakehead::some, 4};
-    snakehead::list<snakehead::Optional<snakehead::Int>> f{x};
-    x = snakehead::Optional<snakehead::Int>{snakehead::nothing};
-    f.append(snakehead::Optional<snakehead::Int>{snakehead::some, 8});
-    return snakehead::len(f);
+    Optional<Int> x = Optional<Int>{py::some, 4};
+    list<Optional<Int>> f{x};
+    x = Optional<Int>{py::nothing};
+    f.append(Optional<Int>{py::some, 8});
+    return py::len(f);
 }
 
 // L116: def k(v: int | str | None) -> int:
-SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
+SNK_SMALL Int k(std::variant<Int, str, std::monostate> v)
 {
-    v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
+    v = std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5};
     if (v.index() == 0) {
         return *std::get_if<0>(&v);
     }
@@ -190,30 +190,29 @@ SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::mon
 }
 
 // L123: def m(v: int | None) -> int:
-SNK_SMALL snakehead::Int m(snakehead::Optional<snakehead::Int> v)
+SNK_SMALL Int m(Optional<Int> v)
 {
-    v = snakehead::Optional<snakehead::Int>{snakehead::some, 5};
-    if (v != snakehead::none) {
+    v = Optional<Int>{py::some, 5};
+    if (v != none) {
         return *v;
     }
-    if (v == snakehead::none) {
-        v = snakehead::Optional<snakehead::Int>{snakehead::some, 6};
+    if (v == none) {
+        v = Optional<Int>{py::some, 6};
     }
     return *v;
 }
 
 // L132: def n(v: int | None) -> int:
-snakehead::Int n(snakehead::Optional<snakehead::Int> v)
+Int n(Optional<Int> v)
 {
-    SNK_DEF("n", 132, snakehead::Int);
+    SNK_DEF("n", 132, Int);
 
-    v = snakehead::Optional<snakehead::Int>{snakehead::some, 5};
+    v = Optional<Int>{py::some, 5};
     for (std::int64_t i = 0; i < 3; i++) {
-        if (v == snakehead::none) {
+        if (v == none) {
             return 1;
         }
-        v = i != 0 ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
-                : snakehead::Optional<snakehead::Int>{snakehead::some, 3};
+        v = i != 0 ? Optional<Int>{py::nothing} : Optional<Int>{py::some, 3};
     }
     return 2;
 }
@@ -234,57 +233,50 @@ void snk_h_top()
     //           loop(),
     //           lam(),
     //       )
-    snakehead::Int truth_1 = ::snk::narrowed_by_assignment_tests::truth(nullptr);  SNK_CHECK(104);
-    snakehead::Int truth2_1 = ::snk::narrowed_by_assignment_tests::truth2(nullptr);  SNK_CHECK(105);
+    Int truth_1 = narrowed_by_assignment_tests::truth(nullptr);  SNK_CHECK(104);
+    Int truth2_1 = narrowed_by_assignment_tests::truth2(nullptr);  SNK_CHECK(105);
 
-    snakehead::Int snk_u = ::snk::narrowed_by_assignment_tests::inst(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
-    snakehead::Int snk_u_1 = ::snk::narrowed_by_assignment_tests::inst2(
-            std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>, "a"});
-    snakehead::Int snk_u_2 = ::snk::narrowed_by_assignment_tests::mat(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>});
-    snakehead::Int eq_1 = ::snk::narrowed_by_assignment_tests::eq(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, nullptr);
-            SNK_CHECK(109);
-            SNK_ROOTS(truth_1, truth2_1, snk_u, snk_u_1, snk_u_2, eq_1, (snakehead::Int) tr_1,
-                    (snakehead::Int) loop_1, (snakehead::Int) lam_1);
-    snakehead::Int tr_1 = ::snk::narrowed_by_assignment_tests::tr(nullptr);
-            SNK_KEEP(tr_1); SNK_CHECK_GC(110);
-    snakehead::Int loop_1 = ::snk::narrowed_by_assignment_tests::loop();
-            SNK_KEEP(loop_1); SNK_CHECK(111);
-    snakehead::Int lam_1 = ::snk::narrowed_by_assignment_tests::lam();
-            SNK_KEEP(lam_1); SNK_CHECK(112);
-    snakehead::print(
-            snakehead::line_arg(truth_1),
-            snakehead::line_arg(truth2_1), snk_u, snk_u_1, snk_u_2,
-            snakehead::line_arg(eq_1),
-            snakehead::line_arg(tr_1),
-            snakehead::line_arg(loop_1),
-            snakehead::line_arg(lam_1));  SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(112);
+    Int snk_u = narrowed_by_assignment_tests::inst(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
+    Int snk_u_1 = narrowed_by_assignment_tests::inst2(
+            std::variant<double, Int, str>{std::in_place_index<2>, "a"});
+    Int snk_u_2 = narrowed_by_assignment_tests::mat(
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+    Int eq_1 = narrowed_by_assignment_tests::eq(std::variant<Int, str>{std::in_place_index<1>, "a"},
+            nullptr);  SNK_CHECK(109);
+            SNK_ROOTS(truth_1, truth2_1, snk_u, snk_u_1, snk_u_2, eq_1, (Int) tr_1, (Int) loop_1,
+                    (Int) lam_1);
+    Int tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_KEEP(tr_1); SNK_CHECK_GC(110);
+    Int loop_1 = narrowed_by_assignment_tests::loop();  SNK_KEEP(loop_1); SNK_CHECK(111);
+    Int lam_1 = narrowed_by_assignment_tests::lam();  SNK_KEEP(lam_1); SNK_CHECK(112);
+    py::print(
+            py::line_arg(truth_1),
+            py::line_arg(truth2_1), snk_u, snk_u_1, snk_u_2,
+            py::line_arg(eq_1),
+            py::line_arg(tr_1),
+            py::line_arg(loop_1),
+            py::line_arg(lam_1));  SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(112);
 
     // L141: print(k(1), m(2), n(3))
-    snakehead::Int snk_u_3 = ::snk::narrowed_by_assignment_tests::k(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            1});
-    snakehead::Int snk_u_4 = ::snk::narrowed_by_assignment_tests::m(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
-    snakehead::Int n_1 = ::snk::narrowed_by_assignment_tests::n(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(141);
-    snakehead::print(snk_u_3, snk_u_4, n_1);  SNK_CHECK_GC(141);
+    Int snk_u_3 = narrowed_by_assignment_tests::k(
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
+    Int snk_u_4 = narrowed_by_assignment_tests::m(Optional<Int>{py::some, 2});
+    Int n_1 = narrowed_by_assignment_tests::n(Optional<Int>{py::some, 3});  SNK_CHECK(141);
+    py::print(snk_u_3, snk_u_4, n_1);  SNK_CHECK_GC(141);
 }
 
 // The module's initialisation (narrowed_by_assignment_tests.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -294,21 +286,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::narrowed_by_assignment_tests::snk_h_init();  SNK_CHECK(103);
+    narrowed_by_assignment_tests::snk_h_init();  SNK_CHECK(103);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void T::trace_fields(snakehead::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");

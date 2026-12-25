@@ -1,67 +1,67 @@
 snakehead-sourcemap 1
 file reflect_methods.cppm reflect_methods.py
 0 78 main()
-24 8 class Shape:
-51 29 class Square(Shape):
+29 8 class Shape:
+56 29 class Square(Shape):
 file reflect_methods.impl.cpp reflect_methods.py
 0 78 main()
-22 9 def __init__(self, size: int) -> None:
-24 10 self.size = size
-28 12 def area(self) -> int:
-30 13 return 0
-34 15 def scaled(self, k: int) -> int:
-36 16 return self.size * k
-40 18 def describe(self, prefix: str, n: int) -> str:
-45 19 return prefix + str(n * self.size)
-f 41 48 18 describe
-51 21 def reset(self) -> None:
-53 22 self.size = 0
-57 25 def double(self) -> int:
-59 26 return self.size * 2
-63 30 def area(self) -> int:
-65 31 return self.size * self.size
-69 33 def diagonal(self) -> float:
-74 34 return self.size * 1.4142
-f 70 77 33 diagonal
-80 37 def call0(s: Shape, name: str) -> None:
-87 38 try:
-90 39 m = reflect.method(s, name, int)
-149 40 print(name, m())
-l 88 150
-152 42 print("AttributeError:", e)
-l 151 155
-157 44 print("TypeError:", e)
-l 156 159
-f 81 160 37 call0
-163 47 def main() -> None:
-167 48 s: Shape = Square(3)
-170 49 f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
-253 50 print(f(4))
-257 51 d = reflect.method(s, "describe", str, str, int)
-316 52 print(d("n=", 2))
-318 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
-322 54 call0(s, name)
-325 55 try:
-328 56 g = reflect.method(s, "diagonal", float)
-392 57 print(g())
-l 326 394
-396 59 print("TypeError:", e)
-l 395 398
-399 60 try:
-402 61 reflect.method(Shape(2), "diagonal", float)
-l 400 464
-466 63 print("AttributeError:", e)
-l 465 469
-472 64 r = reflect.method(s, "reset", None)
-529 65 r()
-530 66 print(s.size)
-534 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
-587 68 print(h(5))
-588 69 try:
-591 70 reflect.as_method(getattr(s, "size"), int)
-l 589 646
-648 72 print("TypeError:", e)
-l 647 650
-651 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
-727 74 print(ms[0]())
-f 164 728 47 main
+26 9 def __init__(self, size: int) -> None:
+28 10 self.size = size
+32 12 def area(self) -> int:
+34 13 return 0
+38 15 def scaled(self, k: int) -> int:
+40 16 return self.size * k
+44 18 def describe(self, prefix: str, n: int) -> str:
+49 19 return prefix + str(n * self.size)
+f 45 52 18 describe
+55 21 def reset(self) -> None:
+57 22 self.size = 0
+61 25 def double(self) -> int:
+63 26 return self.size * 2
+67 30 def area(self) -> int:
+69 31 return self.size * self.size
+73 33 def diagonal(self) -> float:
+78 34 return self.size * 1.4142
+f 74 81 33 diagonal
+84 37 def call0(s: Shape, name: str) -> None:
+90 38 try:
+93 39 m = reflect.method(s, name, int)
+143 40 print(name, m())
+l 91 144
+146 42 print("AttributeError:", e)
+l 145 148
+150 44 print("TypeError:", e)
+l 149 152
+f 85 153 37 call0
+156 47 def main() -> None:
+160 48 s: Shape = Square(3)
+163 49 f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
+224 50 print(f(4))
+227 51 d = reflect.method(s, "describe", str, str, int)
+281 52 print(d("n=", 2))
+283 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
+287 54 call0(s, name)
+290 55 try:
+293 56 g = reflect.method(s, "diagonal", float)
+346 57 print(g())
+l 291 348
+350 59 print("TypeError:", e)
+l 349 352
+353 60 try:
+356 61 reflect.method(Shape(2), "diagonal", float)
+l 354 407
+409 63 print("AttributeError:", e)
+l 408 411
+414 64 r = reflect.method(s, "reset", None)
+463 65 r()
+464 66 print(s.size)
+467 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
+514 68 print(h(5))
+515 69 try:
+518 70 reflect.as_method(getattr(s, "size"), int)
+l 516 566
+568 72 print("TypeError:", e)
+l 567 570
+571 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
+637 74 print(ms[0]())
+f 157 638 47 main

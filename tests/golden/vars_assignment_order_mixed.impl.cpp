@@ -24,17 +24,19 @@ import snakehead;
 
 namespace snk::vars_assignment_order_mixed {
 
+using py::Any, py::dict;
+
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)
-HasTag::HasTag(snakehead::str& tag, snakehead::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
+HasTag::HasTag(str& tag, py::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
 
 // L16: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
     SNK_DEF("__init__", 16, void);
 
-    snakehead::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_, 0) =
-            snakehead::stored<snakehead::str>(this, "r");
+    py::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_, 0) =
+            py::stored<str>(this, "r");
     ping();
 }
 
@@ -46,7 +48,7 @@ SNK_SMALL void Mid::init_(bool go)
 {
     SNK_DEF("__init__", 25, void);
 
-    snakehead::stamp_field(mid, this->fields_order_, 1) = 1;
+    py::stamp_field(this->mid, this->fields_order_, 1) = 1;
     if (go) {
         Root::init_();  SNK_CHECK(28);
     }
@@ -58,44 +60,41 @@ SNK_SMALL void Leaf::init_(bool go)
     SNK_DEF("__init__", 32, void);
 
     Mid::init_(go);  SNK_CHECK(33);
-    snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 2;
+    py::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 2;
 }
 
 // L36: def ping(self) -> None:
 SNK_SMALL void Leaf::ping()
 {
-    snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 20;
+    py::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 20;
 }
 
 // (the __init__ @dataclass generates)
-void Slot::init_(snakehead::Int a, snakehead::Int b)
+void Slot::init_(Int a, Int b)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slot::a, &Slot::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, a);
-    snakehead::set_field(this, &Slot::b, &Slot::fields_set_, 1) =
-            snakehead::stored<snakehead::Int>(this, b);
+    py::set_field(this, &Slot::a, &Slot::fields_set_, 0) = py::stored<Int>(this, a);
+    py::set_field(this, &Slot::b, &Slot::fields_set_, 1) = py::stored<Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Slot::repr_() const
+str Slot::repr_() const
 {
-    if (!snakehead::require_set(this, &Slot::fields_set_, 0, "a"))
-        return snakehead::str();
-    if (!snakehead::require_set(this, &Slot::fields_set_, 1, "b"))
-        return snakehead::str();
-    return snakehead::format(snakehead::type_qual_name(type), "(a=", a, ", b=", b, ")");
+    if (!py::require_set(this, &Slot::fields_set_, 0, "a"))
+        return str();
+    if (!py::require_set(this, &Slot::fields_set_, 1, "b"))
+        return str();
+    return py::format(py::type_qual_name(type), "(a=", a, ", b=", b, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Slot::eq_(const Slot* snk_h_other) const
+bool Slot::eq_(const Slot* other) const
 {
-    return this == snk_h_other || type == snk_h_other->type &&
-            (snakehead::require_set(this, &Slot::fields_set_, 0, "a") &&
-            snakehead::require_set(snk_h_other, &Slot::fields_set_, 0, "a") &&
-            a == snk_h_other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") &&
-            snakehead::require_set(snk_h_other, &Slot::fields_set_, 1, "b") &&
-            b == snk_h_other->b));
+    return this == other || type == other->type &&
+            (py::require_set(this, &Slot::fields_set_, 0, "a") &&
+            py::require_set(other, &Slot::fields_set_, 0, "a") && a == other->a &&
+            (py::require_set(this, &Slot::fields_set_, 1, "b") &&
+            py::require_set(other, &Slot::fields_set_, 1, "b") && b == other->b));
 }
 
 // L58: def __init__(self, go: bool) -> None:
@@ -109,22 +108,20 @@ SNK_SMALL void Skips::init_(bool go)
 }
 
 // L44: def names(o: Root) -> list[str]:
-snakehead::list<snakehead::str> names(Root* o)
+list<str> names(Root* o)
 {
-    SNK_DEF("names", 44, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 44, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(out_, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    list<str> out_;
+            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L46: for k, v in vars(o).items():
     //          out.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     {
-        auto&& snk_held_2 = tmp_1.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(46);
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(46);
             out_.append(k);
         }
     }
@@ -135,121 +132,111 @@ snakehead::list<snakehead::str> names(Root* o)
 void main()
 {
     SNK_DEF("main", 63, void);
-    SNK_ROOTS((snakehead::stack<Skips>) skips_obj, (snakehead::stack<Skips>) skips_obj_1,
-            (snakehead::stack<Skips>) skips_obj_2, (Leaf*) a, (Leaf*) b,
-            (snakehead::list<snakehead::str>) names_1, (snakehead::list<snakehead::str>) names_2,
-            (snakehead::list<snakehead::str>) names_4, (snakehead::list<snakehead::str>) names_5,
-            (Slot*) s, (Slot*) t, (snakehead::str) tmp_1, (Slot*) skips_1, (snakehead::str) tmp_2);
+    SNK_ROOTS((py::stack<Skips>) skips_obj, (py::stack<Skips>) skips_obj_1,
+            (py::stack<Skips>) skips_obj_2, (Leaf*) a, (Leaf*) b, (list<str>) names_1,
+            (list<str>) names_2, (list<str>) names_4, (list<str>) names_5, (Slot*) s, (Slot*) t,
+            (str) tmp_1, (Slot*) skips_1, (str) tmp_2);
 
-    snakehead::stack<Skips> skips_obj;  SNK_KEEP(skips_obj);
-    snakehead::stack<Skips> skips_obj_1;  SNK_KEEP(skips_obj_1);
-    snakehead::stack<Skips> skips_obj_2;  SNK_KEEP(skips_obj_2);
-    Leaf* a = snakehead::init(snakehead::make<Leaf>(), true);  SNK_KEEP(a); SNK_CHECK(64);
-    Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);  SNK_KEEP(b); SNK_CHECK(65);
+    py::stack<Skips> skips_obj;  SNK_KEEP(skips_obj);
+    py::stack<Skips> skips_obj_1;  SNK_KEEP(skips_obj_1);
+    py::stack<Skips> skips_obj_2;  SNK_KEEP(skips_obj_2);
+    Leaf* a = py::init(py::make<Leaf>(), true);  SNK_KEEP(a); SNK_CHECK(64);
+    Leaf* b = py::init(py::make<Leaf>(), false);  SNK_KEEP(b); SNK_CHECK(65);
     // L66: print(names(a), names(b), names(Root()))
-    snakehead::list<snakehead::str> names_1 = ::snk::vars_assignment_order_mixed::names(a);
-            SNK_KEEP(names_1); SNK_CHECK_GC(66);
-    snakehead::list<snakehead::str> names_2 = ::snk::vars_assignment_order_mixed::names(b);
-            SNK_KEEP(names_2); SNK_CHECK(66);
-    Root* root_1 = snakehead::init(snakehead::make<Root>());  SNK_CHECK(66);
-    snakehead::list<snakehead::str> names_3 = ::snk::vars_assignment_order_mixed::names(root_1);
-            SNK_CHECK(66);
-    snakehead::print(names_1, names_2, names_3);
+    list<str> names_1 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_1); SNK_CHECK_GC(66);
+    list<str> names_2 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_2); SNK_CHECK(66);
+    Root* root_1 = py::init(py::make<Root>());  SNK_CHECK(66);
+    list<str> names_3 = vars_assignment_order_mixed::names(root_1);  SNK_CHECK(66);
+    py::print(names_1, names_2, names_3);
             SNK_KEEP(names_1, names_2); SNK_DROP(names_1, names_2); SNK_CHECK_GC(66);
-    ::snk::vars_assignment_order_mixed::retag<Leaf*>(b, "p");  SNK_CHECK(67);
+    vars_assignment_order_mixed::retag<Leaf*>(b, "p");  SNK_CHECK(67);
     // L68: print(names(b), b.tag)
-    snakehead::list<snakehead::str> names_4 = ::snk::vars_assignment_order_mixed::names(b);
-            SNK_KEEP(names_4); SNK_CHECK(68);
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
-    snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
+    list<str> names_4 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_4); SNK_CHECK(68);
+    SNK_REQUIRE(py::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
+    py::print(names_4, py::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
             SNK_KEEP(names_4); SNK_DROP(names_4); SNK_CHECK_GC(68);
-    ::snk::vars_assignment_order_mixed::retag<Leaf*>(a, "q");  SNK_CHECK(69);
+    vars_assignment_order_mixed::retag<Leaf*>(a, "q");  SNK_CHECK(69);
     // L70: print(names(a), a.tag)
-    snakehead::list<snakehead::str> names_5 = ::snk::vars_assignment_order_mixed::names(a);
-            SNK_KEEP(names_5); SNK_CHECK(70);
-    SNK_REQUIRE(snakehead::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
-    snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
+    list<str> names_5 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_5); SNK_CHECK(70);
+    SNK_REQUIRE(py::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
+    py::print(names_5, py::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
             SNK_KEEP(names_5); SNK_DROP(names_5); SNK_CHECK_GC(70);
-    Slot* s = snakehead::init(skips_obj.make(), true);  SNK_KEEP(s); SNK_CHECK_GC(71);
-    Slot* t = snakehead::init(skips_obj_1.make(), false);  SNK_KEEP(t); SNK_CHECK_GC(72);
+    Slot* s = py::init(skips_obj.make(), true);  SNK_KEEP(s); SNK_CHECK_GC(71);
+    Slot* t = py::init(skips_obj_1.make(), false);  SNK_KEEP(t); SNK_CHECK_GC(72);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    snakehead::str tmp_1 = snakehead::str(repr_text(s));  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(73);
-    Slot* skips_1 = snakehead::init(skips_obj_2.make(), true);  SNK_KEEP(skips_1); SNK_CHECK_GC(73);
+    str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(73);
+    Slot* skips_1 = py::init(skips_obj_2.make(), true);  SNK_KEEP(skips_1); SNK_CHECK_GC(73);
     bool eq_1 = s->eq_(skips_1);  SNK_KEEP(skips_1); SNK_DROP(skips_1); SNK_CHECK(73);
-    snakehead::print(tmp_1, eq_1, snakehead::field_is_set(t, &Slot::fields_set_, 0));
+    py::print(tmp_1, eq_1, py::field_is_set(t, &Slot::fields_set_, 0));
             SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
-    snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
-            SNK_DROP(b);
-    snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
-            SNK_DROP(a);
+    py::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;  SNK_DROP(b);
+    py::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;  SNK_DROP(a);
     // L76: print(repr(t), s == t)
-    snakehead::str tmp_2 = snakehead::str(repr_text(t));  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(76);
+    str tmp_2 = str(repr_text(t));  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(76);
     bool eq_2 = s->eq_(t);  SNK_KEEP(t); SNK_DROP(s, t); SNK_CHECK(76);
-    snakehead::print(tmp_2, eq_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(76);
+    py::print(tmp_2, eq_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(76);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Root::trace_fields(snakehead::Tracer& t) const
+void Root::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-        0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-        snakehead::type_id("__main__", "Root"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Root>, 0, nullptr, &Root_table_};
+const py::GcType Root::gc_type{sizeof(Root), &py::trace_object<Root>, nullptr, false, 0,
+        &Root::descriptor};
+const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
+        py::type_id("__main__", "Root"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Root>, 0, nullptr,
+        &Root_table_};
 
-void Mid::trace_fields(snakehead::Tracer& t) const
+void Mid::trace_fields(py::Tracer& t) const
 {
     Root::trace_fields(t);
-    snakehead::trace(t, this->mid);
+    py::trace(t, this->mid);
 }
 
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>,
-        Root::gc_type.finalize, false, 0, &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-        snakehead::type_id("__main__", "Mid"), snakehead::Kind::Class, snakehead::DescFlags::closed,
-        snakehead::object_offset_of<Mid>, 1, snakehead::ancestors<Root>, &Mid_table_};
+const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type.finalize, false, 0,
+        &Mid::descriptor};
+const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
+        py::type_id("__main__", "Mid"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Mid>, 1, py::ancestors<Root>, &Mid_table_};
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
     Mid::trace_fields(t);
-    snakehead::trace(t, this->late);
+    py::trace(t, this->late);
 }
 
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-        Mid::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
-        snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Leaf>, 2,
-        snakehead::ancestors<Root, Mid>, &Leaf_table_};
+const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Mid::gc_type.finalize, false,
+        0, &Leaf::descriptor};
+const py::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Leaf>, 2, py::ancestors<Root, Mid>, &Leaf_table_};
 
-void Slot::trace_fields(snakehead::Tracer& t) const
+void Slot::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType Slot::gc_type{sizeof(Slot), &snakehead::trace_object<Slot>, nullptr, false,
-        0, &Slot::descriptor};
-const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
-        snakehead::type_id("__main__", "Slot"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Slot>, 0, nullptr, &Slot_table_};
+const py::GcType Slot::gc_type{sizeof(Slot), &py::trace_object<Slot>, nullptr, false, 0,
+        &Slot::descriptor};
+const py::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
+        py::type_id("__main__", "Slot"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Slot>, 0, nullptr,
+        &Slot_table_};
 
-void Skips::trace_fields(snakehead::Tracer& t) const
+void Skips::trace_fields(py::Tracer& t) const
 {
     Slot::trace_fields(t);
 }
 
-const snakehead::GcType Skips::gc_type{sizeof(Skips), &snakehead::trace_object<Skips>,
-        Slot::gc_type.finalize, false, 0, &Skips::descriptor};
-const snakehead::Descriptor Skips::descriptor{"Skips", &Slot::descriptor, &Skips::gc_type,
-        "__main__", snakehead::type_id("__main__", "Skips"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Skips>, 1,
-        snakehead::ancestors<Slot>, &Skips_table_};
+const py::GcType Skips::gc_type{sizeof(Skips), &py::trace_object<Skips>, Slot::gc_type.finalize,
+        false, 0, &Skips::descriptor};
+const py::Descriptor Skips::descriptor{"Skips", &Slot::descriptor, &Skips::gc_type, "__main__",
+        py::type_id("__main__", "Skips"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Skips>, 1, py::ancestors<Slot>, &Skips_table_};
 
 }  // namespace snk::vars_assignment_order_mixed

@@ -16,20 +16,24 @@ import snakehead;
 
 namespace snk::isinstance_evaluated {
 
+using py::none;
+
+constexpr const char* snk_file_ = "isinstance_evaluated.py";
+
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L13: def made(n: int) -> Node:
-SNK_SMALL Node* made(snakehead::Int n)
+SNK_SMALL Node* made(Int n)
 {
     SNK_DEF("made", 13, Node*);  SNK_ROOTS(n);
 
-    snakehead::print("made", n);  SNK_KEEP(n); SNK_CHECK_GC(14);
-    return n > 1 ? static_cast<Node*>(snakehead::init(snakehead::make<Leaf>(), n))
-            : snakehead::init(snakehead::make<Node>(), n);
+    py::print("made", n);  SNK_KEEP(n); SNK_CHECK_GC(14);
+    return n > 1 ? static_cast<Node*>(py::init(py::make<Leaf>(), n))
+            : py::init(py::make<Node>(), n);
 }
 
 // isinstance_evaluated.py's top, which the initialisation runs.
@@ -39,18 +43,18 @@ void snk_h_top()
 
     // L18: print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
 
-    Node* made_1 = ::snk::isinstance_evaluated::made(1);  SNK_KEEP(made_1); SNK_CHECK_GC(18);
-    bool snk_u = made_1 != snakehead::none;  SNK_DROP(made_1);
-    Node* made_2 = ::snk::isinstance_evaluated::made(2);  SNK_CHECK(18);
-    bool snk_u_1 = snakehead::is<Leaf>(made_2);
-    Node* made_3 = ::snk::isinstance_evaluated::made(1);  SNK_CHECK(18);
-    bool snk_u_2 = snakehead::is<Leaf>(made_3);
-    snakehead::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
+    Node* made_1 = isinstance_evaluated::made(1);  SNK_KEEP(made_1); SNK_CHECK_GC(18);
+    bool snk_u = made_1 != none;  SNK_DROP(made_1);
+    Node* made_2 = isinstance_evaluated::made(2);  SNK_CHECK(18);
+    bool snk_u_1 = py::is<Leaf>(made_2);
+    Node* made_3 = isinstance_evaluated::made(1);  SNK_CHECK(18);
+    bool snk_u_2 = py::is<Leaf>(made_3);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
     // L19: if not isinstance(made(3), Node):
     //          print("never")
-    Node* made_4 = ::snk::isinstance_evaluated::made(3);  SNK_KEEP(made_4); SNK_CHECK(19);
-    if (!(made_4 != snakehead::none)) {
-        snakehead::print("never");  SNK_GC();
+    Node* made_4 = isinstance_evaluated::made(3);  SNK_KEEP(made_4); SNK_CHECK(19);
+    if (!(made_4 != none)) {
+        py::print("never");  SNK_GC();
     }
 }
 
@@ -58,14 +62,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -75,27 +79,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::isinstance_evaluated::snk_h_init();  SNK_CHECK(18);
+    isinstance_evaluated::snk_h_init();  SNK_CHECK(18);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
     Node::trace_fields(t);
 }
 
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-        Node::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-        snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Leaf>, 1, snakehead::ancestors<Node>};
+const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Node::gc_type.finalize, false,
+        0, &Leaf::descriptor};
+const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 1,
+        py::ancestors<Node>};
 
 }  // namespace snk::isinstance_evaluated

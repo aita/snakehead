@@ -18,366 +18,327 @@ import snakehead;
 
 namespace snk::type_name_union {
 
+using py::TypeError;
+
+constexpr const char* snk_file_ = "type_name_union.py";
+
 // L50: def __init__(self, value: int | str | A) -> None:
-SNK_SMALL void Holder::init_(std::variant<A*, snakehead::Int, snakehead::str> value)
+SNK_SMALL void Holder::init_(std::variant<A*, Int, str> value)
 {
-    this->value = snakehead::stored<std::variant<A*, snakehead::Int, snakehead::str>>(this, value);
+    this->value = py::stored<std::variant<A*, Int, str>>(this, value);
 }
 
 // L53: def kind(self) -> str:
-snakehead::str Holder::kind()
+str Holder::kind()
 {
-    SNK_DEF("kind", 53, snakehead::str);
+    SNK_DEF("kind", 53, str);
 
     // L54: return type(self.value).__name__
-    std::variant<A*, snakehead::Int, snakehead::str> snk_h_part_typed_54_20 = value;
-    snakehead::str snk_h_part_type_name_54_20;
-            SNK_ROOTS(snk_h_part_typed_54_20, snk_h_part_type_name_54_20);
-    if (snk_h_part_typed_54_20.index() == 0) {
-        snk_h_part_type_name_54_20 = snakehead::type_attr_name(
-                snakehead::type_of(*std::get_if<0>(&snk_h_part_typed_54_20)));
-                SNK_KEEP(snk_h_part_type_name_54_20, snk_h_part_typed_54_20); SNK_GC();
-    } else if (snk_h_part_typed_54_20.index() == 1) {
-        snk_h_part_type_name_54_20 = "int";  SNK_KEEP(snk_h_part_type_name_54_20);
+    std::variant<A*, Int, str> part_typed = this->value;
+    str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
+    if (part_typed.index() == 0) {
+        part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
+                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+    } else if (part_typed.index() == 1) {
+        part_type_name = "int";  SNK_KEEP(part_type_name);
     } else {
-        snk_h_part_type_name_54_20 = "str";  SNK_KEEP(snk_h_part_type_name_54_20);
+        part_type_name = "str";  SNK_KEEP(part_type_name);
     }
-    return snk_h_part_type_name_54_20;
+    return part_type_name;
 }
 
 // L16: def f(x: T) -> str:
-snakehead::str f(
-        std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-        std::monostate> x)
+str f(std::variant<A*, double, Int, list<Int>, str, std::monostate> x)
 {
-    SNK_DEF("f", 16, snakehead::str);
+    SNK_DEF("f", 16, str);
 
     // L17: return type(x).__name__
-    std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-            std::monostate> snk_h_part_typed_17_16 = x;
-    snakehead::str snk_h_part_type_name_17_16;
-            SNK_ROOTS(snk_h_part_typed_17_16, snk_h_part_type_name_17_16);
-    if (snk_h_part_typed_17_16.index() == 0) {
-        snk_h_part_type_name_17_16 = snakehead::type_attr_name(
-                snakehead::type_of(*std::get_if<0>(&snk_h_part_typed_17_16)));
-                SNK_KEEP(snk_h_part_type_name_17_16, snk_h_part_typed_17_16); SNK_GC();
-    } else if (snk_h_part_typed_17_16.index() == 1) {
-        snk_h_part_type_name_17_16 = "float";  SNK_KEEP(snk_h_part_type_name_17_16);
-    } else if (snk_h_part_typed_17_16.index() == 2) {
-        snk_h_part_type_name_17_16 = "int";  SNK_KEEP(snk_h_part_type_name_17_16);
-    } else if (snk_h_part_typed_17_16.index() == 3) {
-        snk_h_part_type_name_17_16 = "list";  SNK_KEEP(snk_h_part_type_name_17_16);
-    } else if (snk_h_part_typed_17_16.index() == 4) {
-        snk_h_part_type_name_17_16 = "str";  SNK_KEEP(snk_h_part_type_name_17_16);
+    std::variant<A*, double, Int, list<Int>, str, std::monostate> part_typed = x;
+    str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
+    if (part_typed.index() == 0) {
+        part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
+                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+    } else if (part_typed.index() == 1) {
+        part_type_name = "float";  SNK_KEEP(part_type_name);
+    } else if (part_typed.index() == 2) {
+        part_type_name = "int";  SNK_KEEP(part_type_name);
+    } else if (part_typed.index() == 3) {
+        part_type_name = "list";  SNK_KEEP(part_type_name);
+    } else if (part_typed.index() == 4) {
+        part_type_name = "str";  SNK_KEEP(part_type_name);
     } else {
-        snk_h_part_type_name_17_16 = "NoneType";  SNK_KEEP(snk_h_part_type_name_17_16);
+        part_type_name = "NoneType";  SNK_KEEP(part_type_name);
     }
-    return snk_h_part_type_name_17_16;
+    return part_type_name;
 }
 
 // L24: def g(x: int | str, y: A | None, z: dict[str, int] | tuple[int, int]) -> None:
-void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-        std::pair<snakehead::Int, snakehead::Int>> z)
+void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<Int, Int>> z)
 {
     SNK_DEF("g", 24, void);
 
     // L25: print(type(x).__name__, type(y).__name__, type(z).__name__)
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_25_15 = x;
-    snakehead::str snk_h_part_type_name_25_15;
-    if (snk_h_part_typed_25_15.index() == 0) {
-        snk_h_part_type_name_25_15 = "int";
+    std::variant<Int, str> part_typed = x;
+    str part_type_name;
+    if (part_typed.index() == 0) {
+        part_type_name = "int";
     } else {
-        snk_h_part_type_name_25_15 = "str";
+        part_type_name = "str";
     }
-            SNK_ROOTS(x, y, z, snk_h_part_type_name_25_15, (snakehead::str) snk_u,
-                    (snakehead::str) snk_h_part_type_name_25_51,
-                    (snakehead::str) snk_h_part_type_name_28_32);
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(y));
-            SNK_KEEP(snk_u); SNK_DROP(y); SNK_GC();
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::pair<snakehead::Int, snakehead::Int>> snk_h_part_typed_25_51 = z;  SNK_DROP(z);
-    snakehead::str snk_h_part_type_name_25_51;  SNK_KEEP(snk_h_part_type_name_25_51);
-    if (snk_h_part_typed_25_51.index() == 0) {
-        snk_h_part_type_name_25_51 = "dict";  SNK_KEEP(snk_h_part_type_name_25_51);
+            SNK_ROOTS(x, y, z, part_type_name, (str) snk_u, (str) part_type_name_2,
+                    (str) part_type_name_3);
+    str snk_u = py::type_attr_name(py::type_of(y));  SNK_KEEP(snk_u); SNK_DROP(y); SNK_GC();
+    std::variant<dict<str, Int>, std::pair<Int, Int>> part_typed_2 = z;  SNK_DROP(z);
+    str part_type_name_2;  SNK_KEEP(part_type_name_2);
+    if (part_typed_2.index() == 0) {
+        part_type_name_2 = "dict";  SNK_KEEP(part_type_name_2);
     } else {
-        snk_h_part_type_name_25_51 = "tuple";  SNK_KEEP(snk_h_part_type_name_25_51);
+        part_type_name_2 = "tuple";  SNK_KEEP(part_type_name_2);
     }
-    snakehead::print(snk_h_part_type_name_25_15, snk_u, snk_h_part_type_name_25_51);
-            SNK_KEEP(snk_h_part_type_name_25_15, snk_h_part_type_name_25_51, snk_u);
-            SNK_DROP(snk_h_part_type_name_25_15, snk_h_part_type_name_25_51, snk_u);
-            SNK_CHECK_GC(25);
+    py::print(part_type_name, snk_u, part_type_name_2);
+            SNK_KEEP(part_type_name, part_type_name_2, snk_u);
+            SNK_DROP(part_type_name, part_type_name_2, snk_u); SNK_CHECK_GC(25);
     if (x.index() == 0) {
-        snakehead::print(snakehead::type_attr_name(&snakehead::int_type));  SNK_CHECK_GC(27);
+        py::print(py::type_attr_name(&py::int_type));  SNK_CHECK_GC(27);
     }
     // L28: raise TypeError(f"bad {type(x).__name__}")
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_28_32 = x;  SNK_DROP(x);
-    snakehead::str snk_h_part_type_name_28_32;  SNK_KEEP(snk_h_part_type_name_28_32);
-    if (snk_h_part_typed_28_32.index() == 0) {
-        snk_h_part_type_name_28_32 = "int";  SNK_KEEP(snk_h_part_type_name_28_32);
+    std::variant<Int, str> part_typed_3 = x;  SNK_DROP(x);
+    str part_type_name_3;  SNK_KEEP(part_type_name_3);
+    if (part_typed_3.index() == 0) {
+        part_type_name_3 = "int";  SNK_KEEP(part_type_name_3);
     } else {
-        snk_h_part_type_name_28_32 = "str";  SNK_KEEP(snk_h_part_type_name_28_32);
+        part_type_name_3 = "str";  SNK_KEEP(part_type_name_3);
     }
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-            snakehead::box(snakehead::format("bad ", snk_h_part_type_name_28_32))), 28);
+    SNK_RAISE(py::exception_with<TypeError>(py::box(py::format("bad ", part_type_name_3))), 28);
 }
 
 // L41: def h(a: int | None, b: str | None) -> None:
-void h(snakehead::Optional<snakehead::Int> a, snakehead::Optional<snakehead::str> b)
+void h(Optional<Int> a, Optional<str> b)
 {
     SNK_DEF("h", 41, void);
 
     // L42: print(type(a).__name__, type(b).__name__)
-    snakehead::Optional<snakehead::Int> snk_h_part_typed_42_15 = a;
-    snakehead::str snk_h_part_type_name_42_15;
-    if (snk_h_part_typed_42_15.index() == 0) {
-        snk_h_part_type_name_42_15 = "int";
+    Optional<Int> part_typed = a;
+    str part_type_name;
+    if (part_typed.index() == 0) {
+        part_type_name = "int";
     } else {
-        snk_h_part_type_name_42_15 = "NoneType";
+        part_type_name = "NoneType";
     }
-    snakehead::Optional<snakehead::str> snk_h_part_typed_42_33 = b;
-    snakehead::str snk_h_part_type_name_42_33;
-    if (snk_h_part_typed_42_33.index() == 0) {
-        snk_h_part_type_name_42_33 = "str";
+    Optional<str> part_typed_2 = b;
+    str part_type_name_2;
+    if (part_typed_2.index() == 0) {
+        part_type_name_2 = "str";
     } else {
-        snk_h_part_type_name_42_33 = "NoneType";
+        part_type_name_2 = "NoneType";
     }
-            SNK_ROOTS(snk_h_part_type_name_42_15, snk_h_part_type_name_42_33);
-    snakehead::print(snk_h_part_type_name_42_15, snk_h_part_type_name_42_33);
-            SNK_KEEP(snk_h_part_type_name_42_15, snk_h_part_type_name_42_33);
-            SNK_DROP(snk_h_part_type_name_42_15, snk_h_part_type_name_42_33); SNK_CHECK_GC(42);
+            SNK_ROOTS(part_type_name, part_type_name_2);
+    py::print(part_type_name, part_type_name_2);
+            SNK_KEEP(part_type_name, part_type_name_2); SNK_DROP(part_type_name, part_type_name_2);
+            SNK_CHECK_GC(42);
 }
 
 // L60: def names(xs: list[int | str]) -> list[str]:
-snakehead::list<snakehead::str> names(
-        snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
+list<str> names(list<std::variant<Int, str>> xs)
 {
-    SNK_DEF("names", 60, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 60, list<str>);
 
-    snakehead::list<snakehead::str> snk_h_comp_61_11;
-    for (std::variant<snakehead::Int, snakehead::str> snk_h_v_x_61_11 : xs) {
-                SNK_GC_WITH(xs, snk_h_comp_61_11, snk_h_v_x_61_11); SNK_POLL(61);
+    list<str> comp;
+    for (std::variant<Int, str> x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(61);
         // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
-        std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_61_49 = snk_h_v_x_61_11;
-        snakehead::str snk_h_part_type_name_61_49;
-        if (snk_h_part_typed_61_49.index() == 0) {
-            snk_h_part_type_name_61_49 = "int";
+        std::variant<Int, str> part_typed = x;
+        str part_type_name;
+        if (part_typed.index() == 0) {
+            part_type_name = "int";
         } else {
-            snk_h_part_type_name_61_49 = "str";
+            part_type_name = "str";
         }
-        if (snk_h_part_type_name_61_49 != "str" ||
-                snk_h_v_x_61_11 == std::variant<snakehead::Int, snakehead::str>{
-                std::in_place_index<1>, "b"}) {
+        if (part_type_name != "str" || x == std::variant<Int, str>{std::in_place_index<1>, "b"}) {
             // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
-            std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_61_17 = snk_h_v_x_61_11;
-            snakehead::str snk_h_part_type_name_61_17;
-            if (snk_h_part_typed_61_17.index() == 0) {
-                snk_h_part_type_name_61_17 = "int";
+            std::variant<Int, str> part_typed_2 = x;
+            str part_type_name_2;
+            if (part_typed_2.index() == 0) {
+                part_type_name_2 = "int";
             } else {
-                snk_h_part_type_name_61_17 = "str";
+                part_type_name_2 = "str";
             }
-            snk_h_comp_61_11.append(snk_h_part_type_name_61_17);
+            comp.append(part_type_name_2);
         }
     }
-    return snk_h_comp_61_11;
+    return comp;
 }
 
 // L64: def first(xs: list[int | str]) -> str:
-snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
+str first(list<std::variant<Int, str>> xs)
 {
-    SNK_DEF("first", 64, snakehead::str);
+    SNK_DEF("first", 64, str);
 
     std::int64_t n = 0;
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
     while (true) {
         // L66: type(xs[n]).__name__ == "int" and n + 1 < len(xs):
-        std::variant<snakehead::Int, snakehead::str> item_1{};
+        std::variant<Int, str> item_1{};
         SNK_REQUIRE(xs.item(n, item_1), 66);
-        std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_66_15 = item_1;
-        snakehead::str snk_h_part_type_name_66_15;
-        if (snk_h_part_typed_66_15.index() == 0) {
-            snk_h_part_type_name_66_15 = "int";
+        std::variant<Int, str> part_typed = item_1;
+        str part_type_name;
+        if (part_typed.index() == 0) {
+            part_type_name = "int";
         } else {
-            snk_h_part_type_name_66_15 = "str";
+            part_type_name = "str";
         }
-        if (!(snk_h_part_type_name_66_15 == "int" && snakehead::small(n + 1) < snakehead::len(xs)))
+        if (!(part_type_name == "int" && py::small(n + 1) < py::len(xs)))
             break;  SNK_POLL(66);
         n += 1;
     }
     // L68: return type(xs[n]).__qualname__
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_68_16 = xs.unchecked(n);
-    snakehead::str snk_h_part_type_name_68_16;
-    if (snk_h_part_typed_68_16.index() == 0) {
-        snk_h_part_type_name_68_16 = "int";
+    std::variant<Int, str> part_typed_2 = xs.unchecked(n);
+    str part_type_name_2;
+    if (part_typed_2.index() == 0) {
+        part_type_name_2 = "int";
     } else {
-        snk_h_part_type_name_68_16 = "str";
+        part_type_name_2 = "str";
     }
-    return snk_h_part_type_name_68_16;
+    return part_type_name_2;
 }
 
 // type_name_union.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<B>) b_obj, (snakehead::stack<B>) b_obj_1, (snakehead::str) f_1,
-            (snakehead::str) f_2, (snakehead::str) f_3, (snakehead::str) f_4, (snakehead::str) f_5,
-            (snakehead::str) f_6, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::str) v_item_1, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (snakehead::str) kind_1, (snakehead::str) snk_h_part_type_name_71_49,
-            (snakehead::list<snakehead::str>) names_1, (snakehead::str) first_1,
-            (snakehead::list<snakehead::str>) snk_h_comp_73_15,
-            (snakehead::shadow::ErasedWide) snk_held_2, (Holder*) snk_h_v_x_73_15);
+    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
+            (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
+            (str) tmp_1, (str) tmp_2, (str) kind_1, (str) part_type_name, (list<str>) names_1,
+            (str) first_1, (list<str>) comp, (py::shadow::ErasedWide) held_2, (Holder*) x);
 
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
 
     // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
     //          print(v)
-    snakehead::str f_1 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<2>, 1});
-            SNK_KEEP(f_1); SNK_CHECK_GC(20);
-    snakehead::str f_2 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<4>, "a"});
-            SNK_KEEP(f_2); SNK_CHECK(20);
-    snakehead::str f_3 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<1>, 1.5});
-            SNK_KEEP(f_3); SNK_CHECK(20);
-    snakehead::str f_4 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<3>,
-            snakehead::list<snakehead::Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20);
-    snakehead::str f_5 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<0>, b_obj.make()});
-            SNK_KEEP(f_5); SNK_CHECK_GC(20);
-    snakehead::str f_6 = ::snk::type_name_union::f(
-            std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
-            snakehead::str, std::monostate>{std::in_place_index<5>});  SNK_KEEP(f_6); SNK_CHECK(20);
+    str f_1 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<2>, 1});  SNK_KEEP(f_1); SNK_CHECK_GC(20);
+    str f_2 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<4>, "a"});  SNK_KEEP(f_2); SNK_CHECK(20);
+    str f_3 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<1>, 1.5});  SNK_KEEP(f_3); SNK_CHECK(20);
+    str f_4 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<3>, list<Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20);
+    str f_5 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<0>, b_obj.make()});  SNK_KEEP(f_5); SNK_CHECK_GC(20);
+    str f_6 =
+            type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
+            std::in_place_index<5>});  SNK_KEEP(f_6); SNK_CHECK(20);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{f_1, f_2, f_3, f_4, f_5, f_6};
-                SNK_KEEP(snk_held_1);
+        auto&& held = list<str>{f_1, f_2, f_3, f_4, f_5, f_6};  SNK_KEEP(held);
 
-        for (snakehead::str v_item_1 : snk_held_1) {  SNK_KEEP(v_item_1); SNK_GC();
-            ::snk::type_name_union::v = v_item_1;  SNK_POLL(20);
+        for (str v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+            type_name_union::v = v_item_1;  SNK_POLL(20);
 
 
-            ::snk::type_name_union::snk_h_set_v = true;
+            type_name_union::snk_h_set_v = true;
             // L21: print(v)
-            snakehead::str v_1 = ::snk::type_name_union::v;
-            snakehead::print(v_1);  SNK_CHECK(21);
+            str v_1 = type_name_union::v;
+            py::print(v_1);  SNK_CHECK(21);
         }
     }
 
     SNK_TRY {
-        ::snk::type_name_union::g(std::variant<snakehead::Int, snakehead::str>{
-                std::in_place_index<0>, 1}, nullptr,
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                std::pair<snakehead::Int, snakehead::Int>>{std::in_place_index<0>,
-                snakehead::dict<snakehead::str, snakehead::Int>()});  SNK_CHECK_GC(32);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        type_name_union::g(std::variant<Int, str>{std::in_place_index<0>, 1}, nullptr,
+                std::variant<dict<str, Int>, std::pair<Int, Int>>{std::in_place_index<0>,
+                dict<str, Int>()});  SNK_CHECK_GC(32);
+    } SNK_EXCEPT(TypeError, e) {
         // L34: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::type_name_union::g(std::variant<snakehead::Int, snakehead::str>{
-                std::in_place_index<1>, ""}, b_obj_1.make(),
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                std::pair<snakehead::Int, snakehead::Int>>{std::in_place_index<1>,
-                std::pair<snakehead::Int, snakehead::Int>{1, 2}});  SNK_CHECK_GC(36);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        type_name_union::g(std::variant<Int, str>{std::in_place_index<1>, ""}, b_obj_1.make(),
+                std::variant<dict<str, Int>, std::pair<Int, Int>>{std::in_place_index<1>,
+                std::pair<Int, Int>{1, 2}});  SNK_CHECK_GC(36);
+    } SNK_EXCEPT(TypeError, e) {
         // L38: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
     } SNK_END_TRY
 
-    ::snk::type_name_union::h(snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(45);
-    ::snk::type_name_union::h(snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::some, ""});  SNK_CHECK(46);
+    type_name_union::h(Optional<Int>{py::some, 1}, Optional<str>{py::nothing});  SNK_CHECK(45);
+    type_name_union::h(Optional<Int>{py::nothing}, Optional<str>{py::some, ""});  SNK_CHECK(46);
 
-    ::snk::type_name_union::shared =
-            snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5});
+    type_name_union::shared = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 5});
 
     // L71: print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
-    snakehead::str kind_1 = snakehead::init(snakehead::make<Holder>(),
-            std::variant<A*, snakehead::Int, snakehead::str>{std::in_place_index<1>, 1})->kind();
+    str kind_1 = py::init(py::make<Holder>(),
+            std::variant<A*, Int, str>{std::in_place_index<1>, 1})->kind();
             SNK_KEEP(kind_1); SNK_CHECK(71);
-    snakehead::str kind_2 = snakehead::init(snakehead::make<Holder>(),
-            std::variant<A*, snakehead::Int, snakehead::str>{std::in_place_index<0>,
-            snakehead::make<B>()})->kind();  SNK_CHECK(71);
+    str kind_2 = py::init(py::make<Holder>(),
+            std::variant<A*, Int, str>{std::in_place_index<0>, py::make<B>()})->kind();
+            SNK_CHECK(71);
 
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_71_49 =
-            ::snk::type_name_union::shared;
-    snakehead::str snk_h_part_type_name_71_49;  SNK_KEEP(snk_h_part_type_name_71_49);
+    std::variant<Int, str> part_typed = type_name_union::shared;
+    str part_type_name;  SNK_KEEP(part_type_name);
 
-    if (snk_h_part_typed_71_49.index() == 0) {
-        snk_h_part_type_name_71_49 = "int";  SNK_KEEP(snk_h_part_type_name_71_49);
+    if (part_typed.index() == 0) {
+        part_type_name = "int";  SNK_KEEP(part_type_name);
     } else {
-        snk_h_part_type_name_71_49 = "str";  SNK_KEEP(snk_h_part_type_name_71_49);
+        part_type_name = "str";  SNK_KEEP(part_type_name);
     }
-    snakehead::print(kind_1, kind_2, snk_h_part_type_name_71_49);
-            SNK_KEEP(kind_1, snk_h_part_type_name_71_49);
-            SNK_DROP(kind_1, snk_h_part_type_name_71_49); SNK_CHECK_GC(71);
+    py::print(kind_1, kind_2, part_type_name);
+            SNK_KEEP(kind_1, part_type_name); SNK_DROP(kind_1, part_type_name); SNK_CHECK_GC(71);
     // L72: print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
-    snakehead::list<snakehead::str> names_1 =
-            ::snk::type_name_union::names(
-            snakehead::list<std::variant<snakehead::Int, snakehead::str>>{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}});
+    list<str> names_1 = type_name_union::names(
+            list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<1>, "b"}});
             SNK_KEEP(names_1); SNK_CHECK(72);
-    snakehead::str first_1 = ::snk::type_name_union::first(
-            snakehead::list<std::variant<snakehead::Int, snakehead::str>>{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}});
+    str first_1 = type_name_union::first(
+            list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<0>, 2},
+            std::variant<Int, str>{std::in_place_index<1>, "x"}});
             SNK_KEEP(first_1); SNK_CHECK(72);
-    snakehead::str first_2 = ::snk::type_name_union::first(
-            snakehead::list<std::variant<snakehead::Int, snakehead::str>>{
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}});
+    str first_2 = type_name_union::first(
+            list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1}});
             SNK_CHECK(72);
-    snakehead::print(names_1, first_1, first_2);
+    py::print(names_1, first_1, first_2);
             SNK_KEEP(first_1, names_1); SNK_DROP(first_1, names_1); SNK_CHECK_GC(72);
     // L73: print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-    snakehead::list<snakehead::str> snk_h_comp_73_15;  SNK_KEEP(snk_h_comp_73_15);
+    list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_2 = snakehead::list<Holder*>{
-                snakehead::init(snakehead::make<Holder>(),
-                std::variant<A*, snakehead::Int, snakehead::str>{std::in_place_index<2>, "s"}),
-                snakehead::init(snakehead::make<Holder>(),
-                std::variant<A*, snakehead::Int, snakehead::str>{std::in_place_index<1>, 2})};
-                SNK_KEEP(snk_held_2);
-        for (Holder* snk_h_v_x_73_15 : snk_held_2) {  SNK_KEEP(snk_h_v_x_73_15); SNK_GC_POLL(73);
-            snk_h_comp_73_15.append(snakehead::type_attr_name(snakehead::type_of(snk_h_v_x_73_15)));
+        auto&& held_2 =
+                list<Holder*>{py::init(py::make<Holder>(),
+                std::variant<A*, Int, str>{std::in_place_index<2>, "s"}),
+                py::init(py::make<Holder>(),
+                std::variant<A*, Int, str>{std::in_place_index<1>, 2})};  SNK_KEEP(held_2);
+        for (Holder* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(73);
+            comp.append(py::type_attr_name(py::type_of(x)));
         }
     }
-    snakehead::print(snakehead::str(", ").join(snk_h_comp_73_15));
-            SNK_KEEP(snk_h_comp_73_15); SNK_DROP(snk_h_comp_73_15); SNK_CHECK_GC(73);
+    py::print(str(", ").join(comp));  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(73);
 }
 
 // The module's initialisation (type_name_union.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -386,32 +347,30 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::type_name_union::snk_h_init();  SNK_CHECK(20);
+    type_name_union::snk_h_init();  SNK_CHECK(20);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
+    py::trace(t, this->value);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

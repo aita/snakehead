@@ -22,198 +22,201 @@ import snakehead;
 
 namespace snk::named_tuples {
 
+using py::dict, py::set;
+
+constexpr const char* snk_file_ = "named_tuples.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& snk_h_other) const
+bool Point::lt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x < snk_h_other.x;
+    if (x != other.x) {
+        return x < other.x;
     }
-    if (y != snk_h_other.y) {
-        return y < snk_h_other.y;
+    if (y != other.y) {
+        return y < other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::le_(const Point& snk_h_other) const
+bool Point::le_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x <= snk_h_other.x;
+    if (x != other.x) {
+        return x <= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y <= snk_h_other.y;
+    if (y != other.y) {
+        return y <= other.y;
     }
     return true;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::gt_(const Point& snk_h_other) const
+bool Point::gt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x > snk_h_other.x;
+    if (x != other.x) {
+        return x > other.x;
     }
-    if (y != snk_h_other.y) {
-        return y > snk_h_other.y;
+    if (y != other.y) {
+        return y > other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::ge_(const Point& snk_h_other) const
+bool Point::ge_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x >= snk_h_other.x;
+    if (x != other.x) {
+        return x >= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y >= snk_h_other.y;
+    if (y != other.y) {
+        return y >= other.y;
     }
     return true;
 }
 
 // L14: def norm1(self) -> int:
-SNK_SMALL snakehead::Int Point::norm1() const
+SNK_SMALL Int Point::norm1() const
 {
-    SNK_DEF("norm1", 14, snakehead::Int);
+    SNK_DEF("norm1", 14, Int);
 
-    return snakehead::abs_int(x) + snakehead::abs_int(y);
+    return py::abs_int(this->x) + py::abs_int(this->y);
 }
 
 // (the __init__ @dataclass generates)
-void Person::init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
+void Person::init_(str name, Int age, list<str> tags)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->age = snakehead::stored<snakehead::Int>(this, age);
-    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
+    this->name = py::stored<str>(this, name);
+    this->age = py::stored<Int>(this, age);
+    this->tags = py::stored<list<str>>(this, tags);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Person::repr_() const
+str Person::repr_() const
 {
-    return snakehead::format("Person(name=", snakehead::repr(name), ", age=", age, ", tags=", tags,
-            ")");
+    return py::format("Person(name=", py::repr(name), ", age=", age, ", tags=", tags, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Person::eq_(const Person* snk_h_other) const
+bool Person::eq_(const Person* other) const
 {
-    return this == snk_h_other || name == snk_h_other->name && age == snk_h_other->age &&
-            snakehead::py_eq(tags, snk_h_other->tags);
+    return this == other || name == other->name && age == other->age &&
+            py::py_eq(tags, other->tags);
 }
 
 // (the __init__ @dataclass generates)
-void Grade::init_(snakehead::str subject, snakehead::Int score)
+void Grade::init_(str subject, Int score)
 {
-    this->subject = snakehead::stored<snakehead::str>(this, subject);
-    this->score = snakehead::stored<snakehead::Int>(this, score);
+    this->subject = py::stored<str>(this, subject);
+    this->score = py::stored<Int>(this, score);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Grade::repr_() const
+str Grade::repr_() const
 {
-    return snakehead::format("Grade(subject=", snakehead::repr(subject), ", score=", score, ")");
+    return py::format("Grade(subject=", py::repr(subject), ", score=", score, ")");
 }
 
 // (tuple order: the first field that differs decides)
-bool Grade::lt_(const Grade* snk_h_other) const
+bool Grade::lt_(const Grade* other) const
 {
-    if (subject != snk_h_other->subject) {
-        return subject < snk_h_other->subject;
+    if (subject != other->subject) {
+        return subject < other->subject;
     }
-    if (score != snk_h_other->score) {
-        return score < snk_h_other->score;
+    if (score != other->score) {
+        return score < other->score;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Grade::gt_(const Grade* snk_h_other) const
+bool Grade::gt_(const Grade* other) const
 {
-    if (subject != snk_h_other->subject) {
-        return subject > snk_h_other->subject;
+    if (subject != other->subject) {
+        return subject > other->subject;
     }
-    if (score != snk_h_other->score) {
-        return score > snk_h_other->score;
+    if (score != other->score) {
+        return score > other->score;
     }
     return false;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Marked::repr_() const
+str Marked::repr_() const
 {
-    const auto snk_h_text_at = at.repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Marked(at=", snk_h_text_at, ", rank=", rank, ")");
+    const auto text_at = at.repr_();
+    if (py::raised())
+        return str();
+    return py::format("Marked(at=", text_at, ", rank=", rank, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Marked::eq_(const Marked& snk_h_other) const
+bool Marked::eq_(const Marked& other) const
 {
-    return at.eq_(snk_h_other.at) && rank == snk_h_other.rank;
+    return at.eq_(other.at) && rank == other.rank;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Marked::lt_(const Marked& snk_h_other) const
+bool Marked::lt_(const Marked& other) const
 {
-    if (!at.eq_(snk_h_other.at)) {
-        return at.lt_(snk_h_other.at);
+    if (!at.eq_(other.at)) {
+        return at.lt_(other.at);
     }
-    if (rank != snk_h_other.rank) {
-        return rank < snk_h_other.rank;
+    if (rank != other.rank) {
+        return rank < other.rank;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Marked::le_(const Marked& snk_h_other) const
+bool Marked::le_(const Marked& other) const
 {
-    if (!at.eq_(snk_h_other.at)) {
-        return at.le_(snk_h_other.at);
+    if (!at.eq_(other.at)) {
+        return at.le_(other.at);
     }
-    if (rank != snk_h_other.rank) {
-        return rank <= snk_h_other.rank;
+    if (rank != other.rank) {
+        return rank <= other.rank;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Marked::gt_(const Marked& snk_h_other) const
+bool Marked::gt_(const Marked& other) const
 {
-    if (!at.eq_(snk_h_other.at)) {
-        return at.gt_(snk_h_other.at);
+    if (!at.eq_(other.at)) {
+        return at.gt_(other.at);
     }
-    if (rank != snk_h_other.rank) {
-        return rank > snk_h_other.rank;
+    if (rank != other.rank) {
+        return rank > other.rank;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Marked::ge_(const Marked& snk_h_other) const
+bool Marked::ge_(const Marked& other) const
 {
-    if (!at.eq_(snk_h_other.at)) {
-        return at.ge_(snk_h_other.at);
+    if (!at.eq_(other.at)) {
+        return at.ge_(other.at);
     }
-    if (rank != snk_h_other.rank) {
-        return rank >= snk_h_other.rank;
+    if (rank != other.rank) {
+        return rank >= other.rank;
     }
     return true;
 }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
+SNK_SMALL Point shift(const Point& p, Int dx)
 {
     return {p.x + dx, p.y};
 }
@@ -222,121 +225,113 @@ SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((snakehead::stack<Grade>) grade_obj, (snakehead::stack<Grade>) grade_obj_1,
-            (snakehead::stack<Grade>) grade_obj_2, (snakehead::stack<Grade>) grade_obj_3,
-            (snakehead::stack<Person>) person_obj, (snakehead::stack<Person>) person_obj_1,
-            (snakehead::stack<Person>) person_obj_2, (Point) p, (Point) q,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::list<Point>) points,
-            (snakehead::Int) total, (const Point&) snk_h_item50_8,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::set<Point>) seen,
-            (snakehead::dict<Grade*, snakehead::str>) best, (Person*) ann, (Person*) older,
-            (Marked) m, (snakehead::set<Marked>) marks);
+    SNK_ROOTS((py::stack<Grade>) grade_obj, (py::stack<Grade>) grade_obj_1,
+            (py::stack<Grade>) grade_obj_2, (py::stack<Grade>) grade_obj_3,
+            (py::stack<Person>) person_obj, (py::stack<Person>) person_obj_1,
+            (py::stack<Person>) person_obj_2, (Point) p, (Point) q, (py::shadow::ErasedWide) held,
+            (list<Point>) points, (Int) total, (const Point&) item50_8,
+            (py::shadow::ErasedWide) held_2, (set<Point>) seen, (dict<Grade*, str>) best,
+            (Person*) ann, (Person*) older, (Marked) m, (set<Marked>) marks);
 
-    snakehead::stack<Grade> grade_obj;  SNK_KEEP(grade_obj);
-    snakehead::stack<Grade> grade_obj_1;  SNK_KEEP(grade_obj_1);
-    snakehead::stack<Grade> grade_obj_2;  SNK_KEEP(grade_obj_2);
-    snakehead::stack<Grade> grade_obj_3;  SNK_KEEP(grade_obj_3);
-    snakehead::stack<Person> person_obj;  SNK_KEEP(person_obj);
-    snakehead::stack<Person> person_obj_1;  SNK_KEEP(person_obj_1);
-    snakehead::stack<Person> person_obj_2;  SNK_KEEP(person_obj_2);
+    py::stack<Grade> grade_obj;  SNK_KEEP(grade_obj);
+    py::stack<Grade> grade_obj_1;  SNK_KEEP(grade_obj_1);
+    py::stack<Grade> grade_obj_2;  SNK_KEEP(grade_obj_2);
+    py::stack<Grade> grade_obj_3;  SNK_KEEP(grade_obj_3);
+    py::stack<Person> person_obj;  SNK_KEEP(person_obj);
+    py::stack<Person> person_obj_1;  SNK_KEEP(person_obj_1);
+    py::stack<Person> person_obj_2;  SNK_KEEP(person_obj_2);
     Point p{3, -4};  SNK_KEEP(p);
     Point q{1, 0};  SNK_KEEP(q);
     // L42: print(p, q, p.norm1(), q.y)
-    snakehead::Int norm1_1 = p.norm1();  SNK_CHECK(42);
-    snakehead::print(p, q, norm1_1, q.y);  SNK_KEEP(p, q); SNK_CHECK_GC(42);
-    snakehead::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
-    auto snk_held_1 = as_tuple_(p);  SNK_KEEP(snk_held_1, p); SNK_GC();
-    auto& [x, y] = snk_held_1;
-    snakehead::print(x + y);  SNK_CHECK_GC(45);
-    snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
-            p.gt_(q));  SNK_KEEP(p, q); SNK_GC();
-    snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});  SNK_CHECK_GC(47);
-    snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
-    snakehead::Int total = 0;  SNK_KEEP(total);
-    for (const Point& snk_h_item50_8 : points) {  SNK_KEEP(snk_h_item50_8); SNK_GC_POLL(50);
-        auto snk_held_2 = as_tuple_(snk_h_item50_8);  SNK_KEEP(snk_held_2, snk_h_item50_8);
-        auto& [a, b] = snk_held_2;
+    Int norm1_1 = p.norm1();  SNK_CHECK(42);
+    py::print(p, q, norm1_1, q.y);  SNK_KEEP(p, q); SNK_CHECK_GC(42);
+    py::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
+    auto held = as_tuple_(p);  SNK_KEEP(held, p); SNK_GC();
+    auto& [x, y] = held;
+    py::print(x + y);  SNK_CHECK_GC(45);
+    py::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p), p.gt_(q));
+            SNK_KEEP(p, q); SNK_GC();
+    py::print(named_tuples::shift(p, 2), Point{p.x, 9});  SNK_CHECK_GC(47);
+    list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
+    Int total = 0;  SNK_KEEP(total);
+    for (const Point& item50_8 : points) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
+        auto held_2 = as_tuple_(item50_8);  SNK_KEEP(held_2, item50_8);
+        auto& [a, b] = held_2;
         total += a * b;  SNK_KEEP(total);
     }
             SNK_DROP(points);
-    snakehead::print(total, snakehead::init_rooted(grade_obj.make(), "math",
-            3)->lt_(snakehead::init_rooted(grade_obj_1.make(), "math", 4)),
-            snakehead::init_rooted(grade_obj_2.make(), "art",
-            9)->gt_(snakehead::init_rooted(grade_obj_3.make(), "math", 1)));
+    py::print(total, py::init_rooted(grade_obj.make(), "math",
+            3)->lt_(py::init_rooted(grade_obj_1.make(), "math", 4)),
+            py::init_rooted(grade_obj_2.make(), "art",
+            9)->gt_(py::init_rooted(grade_obj_3.make(), "math", 1)));
             SNK_KEEP(total); SNK_CHECK_GC(52);
-    snakehead::set<Point> seen = snakehead::set<Point>{p, Point{3, -4}, q};
-            SNK_KEEP(seen); SNK_DROP(p);
-    snakehead::print(snakehead::len(seen), seen.contains(Point{1, 0}));  SNK_DROP(seen); SNK_GC();
-    snakehead::dict<Grade*, snakehead::str> best =
-            snakehead::dict<Grade*, snakehead::str>{
-            {snakehead::init_rooted(snakehead::make<Grade>(), "art", 9), "top"}};
-            SNK_KEEP(best); SNK_GC();
-    best.set(snakehead::init_rooted(snakehead::make<Grade>(), "art", 9), "still top");  SNK_GC();
-    snakehead::print(best);  SNK_KEEP(best); SNK_DROP(best); SNK_CHECK_GC(57);
-    Person* ann = snakehead::init_rooted(person_obj.make(), "Ann", 31,
-            snakehead::list<snakehead::str>{"a"});  SNK_KEEP(ann); SNK_GC();
+    set<Point> seen = set<Point>{p, Point{3, -4}, q};  SNK_KEEP(seen); SNK_DROP(p);
+    py::print(py::len(seen), seen.contains(Point{1, 0}));  SNK_DROP(seen); SNK_GC();
+    dict<Grade*, str> best = dict<Grade*, str>{
+            {py::init_rooted(py::make<Grade>(), "art", 9), "top"}};  SNK_KEEP(best); SNK_GC();
+    best.set(py::init_rooted(py::make<Grade>(), "art", 9), "still top");  SNK_GC();
+    py::print(best);  SNK_KEEP(best); SNK_DROP(best); SNK_CHECK_GC(57);
+    Person* ann = py::init_rooted(person_obj.make(), "Ann", 31, list<str>{"a"});
+            SNK_KEEP(ann); SNK_GC();
     ann->tags.append("b");
-    snakehead::print(ann, ann->name,
-            ann->eq_(snakehead::init_rooted(person_obj_1.make(), "Ann", 31,
-            snakehead::list<snakehead::str>{"a", "b"})));  SNK_KEEP(ann); SNK_CHECK_GC(60);
-    Person* older = snakehead::init_rooted(person_obj_2.make(), ann->name, 32, ann->tags);
+    py::print(ann, ann->name,
+            ann->eq_(py::init_rooted(person_obj_1.make(), "Ann", 31, list<str>{"a", "b"})));
+            SNK_KEEP(ann); SNK_CHECK_GC(60);
+    Person* older = py::init_rooted(person_obj_2.make(), ann->name, 32, ann->tags);
             SNK_KEEP(older); SNK_GC();
-    snakehead::print(older->age, snakehead::len(older->tags), older->eq_(ann));
+    py::print(older->age, py::len(older->tags), older->eq_(ann));
             SNK_KEEP(ann); SNK_DROP(ann, older); SNK_CHECK_GC(62);
     Marked m{Point{1, 2}, 1};  SNK_KEEP(m);
-    snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
+    py::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
             m.eq_(Marked{Point{1, 2}, 1}));  SNK_KEEP(m); SNK_CHECK_GC(64);
-    snakehead::set<Marked> marks = snakehead::set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
+    set<Marked> marks = set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
             SNK_KEEP(marks); SNK_DROP(m, q);
-    snakehead::print(snakehead::len(marks), marks.contains(Marked{Point{1, 0}, 0}));
-            SNK_DROP(marks); SNK_GC();
+    py::print(py::len(marks), marks.contains(Marked{Point{1, 0}, 0}));  SNK_DROP(marks); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void Person::trace_fields(snakehead::Tracer& t) const
+void Person::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->age);
-    snakehead::trace(t, this->tags);
+    py::trace(t, this->name);
+    py::trace(t, this->age);
+    py::trace(t, this->tags);
 }
 
-const snakehead::GcType Person::gc_type{sizeof(Person), &snakehead::trace_object<Person>, nullptr,
-        false, 0, &Person::descriptor};
-const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
-        snakehead::type_id("__main__", "Person"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Person>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Person>};
+const py::GcType Person::gc_type{sizeof(Person), &py::trace_object<Person>, nullptr, false, 0,
+        &Person::descriptor};
+const py::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_type, "__main__",
+        py::type_id("__main__", "Person"), py::Kind::Class, 0, py::object_offset_of<Person>, 0,
+        nullptr, nullptr, &py::detail::namedtuple_items<Person>};
 
-void Grade::trace_fields(snakehead::Tracer& t) const
+void Grade::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->subject);
-    snakehead::trace(t, this->score);
+    py::trace(t, this->subject);
+    py::trace(t, this->score);
 }
 
-const snakehead::GcType Grade::gc_type{sizeof(Grade), &snakehead::trace_object<Grade>, nullptr,
-        false, 0, &Grade::descriptor};
-const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
-        snakehead::type_id("__main__", "Grade"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Grade>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Grade>};
+const py::GcType Grade::gc_type{sizeof(Grade), &py::trace_object<Grade>, nullptr, false, 0,
+        &Grade::descriptor};
+const py::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type, "__main__",
+        py::type_id("__main__", "Grade"), py::Kind::Class, 0, py::object_offset_of<Grade>, 0,
+        nullptr, nullptr, &py::detail::namedtuple_items<Grade>};
 
-void Marked::trace_fields(snakehead::Tracer& t) const
+void Marked::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->rank);
+    py::trace(t, this->at);
+    py::trace(t, this->rank);
 }
 
-const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Marked"), snakehead::Kind::Value};
+const py::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Marked"), py::Kind::Value};
 
 }  // namespace snk::named_tuples

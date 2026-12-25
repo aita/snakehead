@@ -16,34 +16,37 @@ export module overload_keyword_only;
 
 import snakehead;
 
+namespace snk::overload_keyword_only {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
+
+}  // namespace snk::overload_keyword_only
+
 export namespace snk::overload_keyword_only {
 
-inline constexpr const char* snk_file_ = "overload_keyword_only.py";
-
 // L6: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
-SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode = "r",
-        snakehead::Optional<snakehead::str> enc =
-        snakehead::Optional<snakehead::str>{snakehead::nothing});
+SNK_SMALL std::variant<A*, B*> op(str p, str mode = "r",
+        Optional<str> enc = Optional<str>{py::nothing});
 
 // L28: def must(n: int | str, *, k: int = 1) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(
-        std::variant<snakehead::Int, snakehead::str> n, snakehead::Int k = 1);
+SNK_SMALL std::variant<Int, str> must(std::variant<Int, str> n, Int k = 1);
 
 // L32: def main() -> None:
 void main();

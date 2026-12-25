@@ -16,100 +16,91 @@ import snakehead;
 namespace snk::protocol_two_ways {
 
 // L7: def __init__(self, items: list[int]) -> None:
-SNK_SMALL void Bag::init_(snakehead::list<snakehead::Int> items)
+SNK_SMALL void Bag::init_(list<Int> items)
 {
-    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
-    unit = snakehead::stored<snakehead::str>(this, "item");
+    this->items = py::stored<list<Int>>(this, items);
+    this->unit = py::stored<str>(this, "item");
 }
 
 // L11: def size(self) -> int:
-SNK_SMALL snakehead::Int Bag::size()
+SNK_SMALL Int Bag::size()
 {
-    return snakehead::len(items);
+    return py::len(this->items);
 }
 
 // L16: def __init__(self, text: str) -> None:
-SNK_SMALL void Rope::init_(snakehead::str text)
+SNK_SMALL void Rope::init_(str text)
 {
-    pad = 7;
-    this->text = snakehead::stored<snakehead::str>(this, text);
-    unit = snakehead::stored<snakehead::str>(this, "metre");
+    this->pad = 7;
+    this->text = py::stored<str>(this, text);
+    this->unit = py::stored<str>(this, "metre");
 }
 
 // L21: def size(self) -> int:
-SNK_SMALL snakehead::Int Rope::size()
+SNK_SMALL Int Rope::size()
 {
-    return snakehead::small(snakehead::len(text).value() * 2);
+    return py::small(py::len(this->text).value() * 2);
 }
 
 // (the attributes: references to the object's own fields)
-Sized2::Sized2(snakehead::str& unit) : unit(unit) {}
+Sized2::Sized2(str& unit) : unit(unit) {}
 
 // L49: def main() -> None:
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((snakehead::stack<Rope>) rope_obj, (snakehead::stack<Rope>) rope_obj_1,
-            (snakehead::stack<Rope>) rope_obj_2, (snakehead::stack<Rope>) rope_obj_3, (Bag*) b,
-            (snakehead::Int) measure_1, (snakehead::Int) measure_2, (snakehead::Int) measure_3,
-            (snakehead::str) units_1, (snakehead::str) units_2,
-            (std::pair<snakehead::Int, snakehead::str>) first_1,
-            (std::pair<snakehead::Int, snakehead::str>) first_2, (snakehead::Int) larger_1);
+    SNK_ROOTS((py::stack<Rope>) rope_obj, (py::stack<Rope>) rope_obj_1,
+            (py::stack<Rope>) rope_obj_2, (py::stack<Rope>) rope_obj_3, (Bag*) b, (Int) measure_1,
+            (Int) measure_2, (Int) measure_3, (str) units_1, (str) units_2,
+            (std::pair<Int, str>) first_1, (std::pair<Int, str>) first_2, (Int) larger_1);
 
-    snakehead::stack<Rope> rope_obj;  SNK_KEEP(rope_obj);
-    snakehead::stack<Rope> rope_obj_1;  SNK_KEEP(rope_obj_1);
-    snakehead::stack<Rope> rope_obj_2;  SNK_KEEP(rope_obj_2);
-    snakehead::stack<Rope> rope_obj_3;  SNK_KEEP(rope_obj_3);
-    Bag* b = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1, 2});
-            SNK_KEEP(b);
+    py::stack<Rope> rope_obj;  SNK_KEEP(rope_obj);
+    py::stack<Rope> rope_obj_1;  SNK_KEEP(rope_obj_1);
+    py::stack<Rope> rope_obj_2;  SNK_KEEP(rope_obj_2);
+    py::stack<Rope> rope_obj_3;  SNK_KEEP(rope_obj_3);
+    Bag* b = py::init(py::make<Bag>(), list<Int>{1, 2});  SNK_KEEP(b);
     // L51: print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b,
     //         Rope("abc")], Rope("")))
-    snakehead::Int measure_1 = ::snk::protocol_two_ways::measure<Bag*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Bag*>>(b),
-            snakehead::make<Sized2_of<Rope*>>(snakehead::init(snakehead::make<Rope>(), "abc"))}, b);
+    Int measure_1 = protocol_two_ways::measure<Bag*>(
+            list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
+            py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
             SNK_KEEP(measure_1); SNK_CHECK_GC(51);
-    snakehead::Int measure_2 = ::snk::protocol_two_ways::measure<Bag*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Rope*>>(
-            snakehead::init(snakehead::make<Rope>(), "abc")), snakehead::make<Sized2_of<Bag*>>(b)},
-            b);  SNK_KEEP(measure_2); SNK_CHECK(51);
-    snakehead::Int measure_3 = ::snk::protocol_two_ways::measure<Rope*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Bag*>>(b),
-            snakehead::make<Sized2_of<Rope*>>(snakehead::init(snakehead::make<Rope>(), "abc"))},
-            snakehead::init(rope_obj.make(), ""));  SNK_KEEP(measure_3); SNK_CHECK_GC(51);
-    snakehead::print(measure_1, measure_2, measure_3);
+    Int measure_2 = protocol_two_ways::measure<Bag*>(
+            list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc")),
+            py::make<Sized2_of<Bag*>>(b)}, b);  SNK_KEEP(measure_2); SNK_CHECK(51);
+    Int measure_3 = protocol_two_ways::measure<Rope*>(
+            list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
+            py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))},
+            py::init(rope_obj.make(), ""));  SNK_KEEP(measure_3); SNK_CHECK_GC(51);
+    py::print(measure_1, measure_2, measure_3);
             SNK_KEEP(measure_1, measure_2, measure_3); SNK_CHECK_GC(51);
     // L52: print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
-    snakehead::str units_1 = ::snk::protocol_two_ways::units<Bag*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Bag*>>(b),
-            snakehead::make<Sized2_of<Rope*>>(snakehead::init(snakehead::make<Rope>(), "abc"))}, b);
+    str units_1 = protocol_two_ways::units<Bag*>(
+            list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
+            py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
             SNK_KEEP(units_1); SNK_CHECK(52);
-    snakehead::str units_2 = ::snk::protocol_two_ways::units<Rope*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Rope*>>(
-            snakehead::init(snakehead::make<Rope>(), "abc")), snakehead::make<Sized2_of<Bag*>>(b)},
-            snakehead::init(rope_obj_1.make(), ""));  SNK_KEEP(units_2); SNK_CHECK_GC(52);
-    snakehead::print(units_1, units_2);
+    str units_2 = protocol_two_ways::units<Rope*>(
+            list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc")),
+            py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_1.make(), ""));
+            SNK_KEEP(units_2); SNK_CHECK_GC(52);
+    py::print(units_1, units_2);
             SNK_KEEP(units_1, units_2); SNK_DROP(units_1, units_2); SNK_CHECK_GC(52);
     // L53: print(first([Rope("abc")], b), first([b], Rope("abc")))
-    std::pair<snakehead::Int, snakehead::str> first_1 =
-            ::snk::protocol_two_ways::first<Bag*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Rope*>>(
-            snakehead::init(snakehead::make<Rope>(), "abc"))}, b);
+    std::pair<Int, str> first_1 = protocol_two_ways::first<Bag*>(
+            list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
             SNK_KEEP(first_1); SNK_CHECK(53);
-    std::pair<snakehead::Int, snakehead::str> first_2 =
-            ::snk::protocol_two_ways::first<Rope*>(
-            snakehead::list<Sized2*>{snakehead::make<Sized2_of<Bag*>>(b)},
-            snakehead::init(rope_obj_2.make(), "abc"));  SNK_KEEP(first_2); SNK_CHECK_GC(53);
-    snakehead::print(first_1, first_2);
+    std::pair<Int, str> first_2 = protocol_two_ways::first<Rope*>(
+            list<Sized2*>{py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_2.make(), "abc"));
+            SNK_KEEP(first_2); SNK_CHECK_GC(53);
+    py::print(first_1, first_2);
             SNK_KEEP(first_1, first_2); SNK_DROP(first_1, first_2); SNK_CHECK_GC(53);
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
-    snakehead::Int larger_1 = ::snk::protocol_two_ways::larger<Bag*, Rope*>(
-            snakehead::list<Bag*>{b, snakehead::init(snakehead::make<Bag>(),
-            snakehead::list<snakehead::Int>())}, snakehead::init(rope_obj_3.make(), "x"));
-            SNK_KEEP(larger_1); SNK_CHECK_GC(54);
-    snakehead::Int larger_2 = ::snk::protocol_two_ways::larger<Rope*, Bag*>(
-            snakehead::list<Rope*>{snakehead::init(snakehead::make<Rope>(), "abc")}, b);
-            SNK_DROP(b); SNK_CHECK(54);
-    snakehead::print(larger_1, larger_2);  SNK_KEEP(larger_1); SNK_CHECK_GC(54);
+    Int larger_1 = protocol_two_ways::larger<Bag*, Rope*>(
+            list<Bag*>{b, py::init(py::make<Bag>(), list<Int>())},
+            py::init(rope_obj_3.make(), "x"));  SNK_KEEP(larger_1); SNK_CHECK_GC(54);
+    Int larger_2 = protocol_two_ways::larger<Rope*, Bag*>(
+            list<Rope*>{py::init(py::make<Rope>(), "abc")}, b);  SNK_DROP(b); SNK_CHECK(54);
+    py::print(larger_1, larger_2);  SNK_KEEP(larger_1); SNK_CHECK_GC(54);
 }
 
 // protocol_two_ways.py's top, which the initialisation runs.
@@ -117,21 +108,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::protocol_two_ways::main();  SNK_CHECK_GC(57);
+    protocol_two_ways::main();  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (protocol_two_ways.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -140,24 +131,24 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_two_ways::snk_h_init();  SNK_CHECK(57);
+    protocol_two_ways::snk_h_init();  SNK_CHECK(57);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bag::trace_fields(snakehead::Tracer& t) const
+void Bag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->unit);
+    py::trace(t, this->items);
+    py::trace(t, this->unit);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Rope::trace_fields(snakehead::Tracer& t) const
+void Rope::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->pad);
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->unit);
+    py::trace(t, this->pad);
+    py::trace(t, this->text);
+    py::trace(t, this->unit);
 }
 
 SNK_CLASS_TABLES(Rope, "Rope", "__main__");

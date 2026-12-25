@@ -15,10 +15,12 @@ import snakehead;
 
 namespace snk::dynamic_typed_place_keeps {
 
+constexpr const char* snk_file_ = "dynamic_typed_place_keeps.py";
+
 // L9: def __init__(self, n):
-SNK_SMALL void N::init_(snakehead::Int n)
+SNK_SMALL void N::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // (the __init__ @dataclass generates)
@@ -31,54 +33,54 @@ void Box::init_(N* o)
 // L25: def __post_init__(self):
 void Box::post_init_()
 {
-    ::snk::dynamic_typed_place_keeps::KEPT.append(o);
+    dynamic_typed_place_keeps::KEPT.append(this->o);
 }
 
 // L16: def keep(o: N) -> int:
-SNK_SMALL snakehead::Int keep(N* o)
+SNK_SMALL Int keep(N* o)
 {
-    ::snk::dynamic_typed_place_keeps::KEPT.append(o);
+    dynamic_typed_place_keeps::KEPT.append(o);
     return 1;
 }
 
 // L29: def handed(k):
-SNK_SMALL snakehead::Int handed(snakehead::Int k)
+SNK_SMALL Int handed(Int k)
 {
-    SNK_DEF("handed", 29, snakehead::Int);
+    SNK_DEF("handed", 29, Int);
 
-    N* b = snakehead::init(snakehead::make<N>(), k + 1);
-    return ::snk::dynamic_typed_place_keeps::keep(b);
+    N* b = py::init(py::make<N>(), k + 1);
+    return dynamic_typed_place_keeps::keep(b);
 }
 
 // L34: def boxed(k):
-SNK_SMALL snakehead::Int boxed(snakehead::Int k)
+SNK_SMALL Int boxed(Int k)
 {
-    SNK_DEF("boxed", 34, snakehead::Int);  SNK_ROOTS((snakehead::stack<Box>) box_obj, (N*) b);
+    SNK_DEF("boxed", 34, Int);  SNK_ROOTS((py::stack<Box>) box_obj, (N*) b);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    N* b = snakehead::init(snakehead::make<N>(), k + 20);  SNK_KEEP(b);
-    return snakehead::init_rooted(box_obj.make(), b)->o->n;
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    N* b = py::init(py::make<N>(), k + 20);  SNK_KEEP(b);
+    return py::init_rooted(box_obj.make(), b)->o->n;
 }
 
 // L39: def back(k):
-SNK_SMALL N* back(snakehead::Int k)
+SNK_SMALL N* back(Int k)
 {
     SNK_DEF("back", 39, N*);
 
-    N* b = snakehead::init(snakehead::make<N>(), k + 50);
+    N* b = py::init(py::make<N>(), k + 50);
     N* c = b;
     return c;
 }
 
 // L45: def fill(k):
-SNK_SMALL snakehead::Int fill(snakehead::Int k)
+SNK_SMALL Int fill(Int k)
 {
-    SNK_DEF("fill", 45, snakehead::Int);
+    SNK_DEF("fill", 45, Int);
 
-    snakehead::stack<N> n_obj;
-    snakehead::stack<N> n_obj_1;
-    N* a = snakehead::init(n_obj.make(), k * 7);
-    N* b = snakehead::init(n_obj_1.make(), k * 11);
+    py::stack<N> n_obj;
+    py::stack<N> n_obj_1;
+    N* a = py::init(n_obj.make(), k * 7);
+    N* b = py::init(n_obj_1.make(), k * 11);
     return a->n + b->n;
 }
 
@@ -87,49 +89,42 @@ void main()
 {
     SNK_DEF("main", 51, void);
 
-    snakehead::list<N*> got;
-    snakehead::Int total = 0;
-            SNK_ROOTS(got, total, (snakehead::Int) handed_1,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_58_17,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (N*) snk_h_v_o_58_17,
-                    (snakehead::Any) snk_u, (snakehead::list<snakehead::Any>) snk_h_comp_58_38,
-                    (N*) snk_h_v_o_58_38, (snakehead::Any) snk_u_1);
+    list<N*> got;
+    Int total = 0;
+            SNK_ROOTS(got, total, (Int) handed_1, (list<Any>) comp, (py::shadow::ErasedWide) held,
+                    (N*) o, (Any) snk_u, (list<Any>) comp_2, (N*) o_2, (Any) snk_u_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L55: total += handed(i) + boxed(i)
-            snakehead::Int handed_1 = ::snk::dynamic_typed_place_keeps::handed(snakehead::small(i));
+            Int handed_1 = dynamic_typed_place_keeps::handed(py::small(i));
                     SNK_KEEP(handed_1); SNK_CHECK(55);
-            snakehead::Int boxed_1 = ::snk::dynamic_typed_place_keeps::boxed(snakehead::small(i));
-                    SNK_CHECK(55);
+            Int boxed_1 = dynamic_typed_place_keeps::boxed(py::small(i));  SNK_CHECK(55);
             total += handed_1 + boxed_1;  SNK_KEEP(total);
             // L56: got.append(back(i))
-            N* back_1 = ::snk::dynamic_typed_place_keeps::back(snakehead::small(i));  SNK_CHECK(56);
+            N* back_1 = dynamic_typed_place_keeps::back(py::small(i));  SNK_CHECK(56);
             got.append(back_1);
             // L57: total += fill(i + 100)
-            snakehead::Int fill_1 = ::snk::dynamic_typed_place_keeps::fill(
-                    snakehead::small(i + 100));  SNK_CHECK(57);
+            Int fill_1 = dynamic_typed_place_keeps::fill(py::small(i + 100));  SNK_CHECK(57);
             total += fill_1;  SNK_KEEP(total);
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
-    snakehead::list<snakehead::Any> snk_h_comp_58_17;  SNK_KEEP(snk_h_comp_58_17);
+    list<Any> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::dynamic_typed_place_keeps::KEPT;  SNK_KEEP(snk_held_1);
-        for (N* snk_h_v_o_58_17 : snk_held_1) {  SNK_KEEP(snk_h_v_o_58_17); SNK_GC_POLL(58);
-            snk_h_comp_58_17.append(snakehead::box(snk_h_v_o_58_17->n));  SNK_CHECK(58);
+        auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
+        for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
+            comp.append(py::box(o->n));  SNK_CHECK(58);
         }
     }
-    snakehead::Any snk_u = snakehead::box(snk_h_comp_58_17);
-            SNK_KEEP(snk_u, snk_h_comp_58_17); SNK_DROP(snk_h_comp_58_17); SNK_GC();
-    snakehead::list<snakehead::Any> snk_h_comp_58_38;  SNK_KEEP(snk_h_comp_58_38);
-    for (N* snk_h_v_o_58_38 : got) {  SNK_KEEP(snk_h_v_o_58_38); SNK_GC_POLL(58);
-        snk_h_comp_58_38.append(snakehead::box(snk_h_v_o_58_38->n));  SNK_CHECK(58);
+    Any snk_u = py::box(comp);  SNK_KEEP(snk_u, comp); SNK_DROP(comp); SNK_GC();
+    list<Any> comp_2;  SNK_KEEP(comp_2);
+    for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
+        comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
     }
             SNK_DROP(got);
-    snakehead::Any snk_u_1 = snakehead::box(snk_h_comp_58_38);
-            SNK_KEEP(snk_u_1, snk_h_comp_58_38); SNK_DROP(snk_h_comp_58_38); SNK_GC();
-    snakehead::print(total, snk_u, snk_u_1);
+    Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1, comp_2); SNK_DROP(comp_2); SNK_GC();
+    py::print(total, snk_u, snk_u_1);
             SNK_KEEP(snk_u, snk_u_1, total); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(58);
 }
 
@@ -138,29 +133,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_typed_place_keeps::KEPT =
-            snakehead::stored_global<snakehead::list<N*>>(snakehead::list<N*>());  SNK_GC();
+    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>());  SNK_GC();
 
-    ::snk::dynamic_typed_place_keeps::main();  SNK_CHECK(61);
+    dynamic_typed_place_keeps::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (dynamic_typed_place_keeps.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -169,22 +163,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_typed_place_keeps::snk_h_init();  SNK_CHECK(13);
+    dynamic_typed_place_keeps::snk_h_init();  SNK_CHECK(13);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->o);
+    py::trace(t, this->o);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

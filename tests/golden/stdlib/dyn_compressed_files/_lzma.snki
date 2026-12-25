@@ -66,4 +66,4 @@ def compress(data: bytes, format: int, check: int, preset: int | None, filters: 
 def decompress(data: bytes, format: int, memlimit: int | None, filters: list[Any] | None) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes data, format, memlimit
 def is_check_supported(check_id: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError; may allocate; escapes check_id
 def $init() -> None: may allocate
-cpp-interface a6dd68934ad279be9bfb6cb664b0a7b6
+cpp-interface 8ed7ba5549d71ee8d44ef732e53949ab

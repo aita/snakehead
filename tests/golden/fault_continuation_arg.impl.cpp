@@ -14,60 +14,62 @@ import snakehead;
 
 namespace snk::fault_continuation_arg {
 
+using py::IndexError;
+
+constexpr const char* snk_file_ = "fault_continuation_arg.py";
+
 // L7: def join(a: str, b: str) -> str:
-SNK_SMALL snakehead::str join(snakehead::str a, snakehead::str b)
+SNK_SMALL str join(str a, str b)
 {
     return a + b;
 }
 
 // L11: def total(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int total(snakehead::Int a, snakehead::Int b)
+SNK_SMALL Int total(Int a, Int b)
 {
     return a + b;
 }
 
 // L15: def pick(xs: list[str], i: int) -> str:
-SNK_SMALL snakehead::str pick(snakehead::list<snakehead::str> xs, snakehead::Int i)
+SNK_SMALL str pick(list<str> xs, Int i)
 {
-    SNK_DEF("pick", 15, snakehead::str);
+    SNK_DEF("pick", 15, str);
 
     // L16: return join(xs[0],
     //                  xs[i])
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 16);
-    snakehead::str item_2{};
+    str item_2{};
     SNK_REQUIRE(xs.item(i, item_2), 17);  SNK_ROOTS(item_2);
-    return ::snk::fault_continuation_arg::join(item_1,
-            snakehead::line_arg(item_2));
+    return fault_continuation_arg::join(item_1,
+            py::line_arg(item_2));
 }
 
 // L20: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 20, void);
-    SNK_ROOTS((snakehead::Int) item_1, (snakehead::str) tmp_1, (snakehead::str) pick_1);
+    SNK_DEF("main", 20, void);  SNK_ROOTS((Int) item_1, (str) tmp_1, (str) pick_1);
 
     SNK_TRY {
         // L22: print(total(1,
         //                  [1, 2][5]))
-        snakehead::Int item_1{};
-        SNK_REQUIRE((snakehead::list<snakehead::Int>{1, 2}.item(5, item_1)), 23);  SNK_KEEP(item_1);
-        snakehead::print(::snk::fault_continuation_arg::total(1,
-                snakehead::line_arg(item_1)));  SNK_CHECK_GC(23);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        Int item_1{};
+        SNK_REQUIRE((list<Int>{1, 2}.item(5, item_1)), 23);  SNK_KEEP(item_1);
+        py::print(fault_continuation_arg::total(1,
+                py::line_arg(item_1)));  SNK_CHECK_GC(23);
+    } SNK_EXCEPT(IndexError, e) {
         // L25: print("caught", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        snakehead::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     } SNK_END_TRY
     // L26: print(pick(["a", "b"],
     //                 1))
-    snakehead::str pick_1 = ::snk::fault_continuation_arg::pick(
-            snakehead::list<snakehead::str>{"a", "b"}, 1);  SNK_KEEP(pick_1); SNK_CHECK_GC(26);
-    snakehead::print(pick_1);  SNK_KEEP(pick_1); SNK_DROP(pick_1); SNK_CHECK_GC(26);
+    str pick_1 = fault_continuation_arg::pick(list<str>{"a", "b"}, 1);
+            SNK_KEEP(pick_1); SNK_CHECK_GC(26);
+    py::print(pick_1);  SNK_KEEP(pick_1); SNK_DROP(pick_1); SNK_CHECK_GC(26);
     // L28: print(pick(["a", "b"], 7))
-    snakehead::str pick_2 = ::snk::fault_continuation_arg::pick(
-            snakehead::list<snakehead::str>{"a", "b"}, 7);  SNK_CHECK(28);
-    snakehead::print(pick_2);  SNK_CHECK_GC(28);
+    str pick_2 = fault_continuation_arg::pick(list<str>{"a", "b"}, 7);  SNK_CHECK(28);
+    py::print(pick_2);  SNK_CHECK_GC(28);
 }
 
 }  // namespace snk::fault_continuation_arg

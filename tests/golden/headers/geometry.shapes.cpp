@@ -11,10 +11,12 @@
 
 namespace snk::geometry::shapes {
 
+constexpr const char* snk_file_ = "geometry/shapes.py";
+
 // L6: def __init__(self, name: str, at: Vec) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec& at)
+SNK_SMALL void Shape::init_(str name, const ::snk::geometry::vec::Vec& at)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->at = at;
 }
 
@@ -25,17 +27,16 @@ double Shape::area()
 }
 
 // L13: def describe(self) -> str:
-SNK_SMALL snakehead::str Shape::describe()
+SNK_SMALL str Shape::describe()
 {
-    SNK_DEF("describe", 13, snakehead::str);
+    SNK_DEF("describe", 13, str);
 
     // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
-    snakehead::str tmp_1 = name;
-    double tmp_2 = at.x;
-    double tmp_3 = at.y;
+    str tmp_1 = this->name;
+    double tmp_2 = this->at.x;
+    double tmp_3 = this->at.y;
     double area_1 = area();  SNK_ROOTS(this, tmp_1);
-    return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
-            snakehead::fixed(area_1, 2));
+    return py::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ", py::fixed(area_1, 2));
 }
 
 // L18: def __init__(self, at: Vec, side: float) -> None:
@@ -50,11 +51,11 @@ SNK_SMALL void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
 // L22: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L26: def total_area(shapes: list[Shape]) -> float:
-double total_area(snakehead::list<Shape*> shapes)
+double total_area(list<Shape*> shapes)
 {
     SNK_DEF("total_area", 26, double);
 
@@ -69,14 +70,14 @@ double total_area(snakehead::list<Shape*> shapes)
 
 // L33: def spread(shapes: list[Shape]) -> float:
 // The largest dot product of two positions.
-double spread(snakehead::list<Shape*> shapes)
+double spread(list<Shape*> shapes)
 {
     SNK_DEF("spread", 33, double);
 
     double best = 0.0;
     for (Shape* a : shapes) {  SNK_POLL(36);
         for (Shape* b : shapes) {  SNK_POLL(37);
-            best = snakehead::max_of<double>(best, ::snk::geometry::vec::dot(a->at, b->at));
+            best = py::max_of<double>(best, ::snk::geometry::vec::dot(a->at, b->at));
         }
     }
     return best;
@@ -84,29 +85,28 @@ double spread(snakehead::list<Shape*> shapes)
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->at);
+    py::trace(t, this->name);
+    py::trace(t, this->at);
 }
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-        false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
-        "geometry.shapes", snakehead::type_id("geometry.shapes", "Shape"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Shape>};
+const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
+        &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
+        "geometry.shapes", py::type_id("geometry.shapes", "Shape"), py::Kind::Class, 0,
+        py::object_offset_of<Shape>};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
+    py::trace(t, this->side);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
-        &Square::gc_type, "geometry.shapes", snakehead::type_id("geometry.shapes", "Square"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Square>, 1,
-        snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
+        &Square::gc_type, "geometry.shapes", py::type_id("geometry.shapes", "Square"),
+        py::Kind::Class, 0, py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 }  // namespace snk::geometry::shapes

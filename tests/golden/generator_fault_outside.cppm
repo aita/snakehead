@@ -16,116 +16,120 @@ export module generator_fault_outside;
 
 import snakehead;
 
+namespace snk::generator_fault_outside {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::str;
+
+}  // namespace snk::generator_fault_outside
+
 export namespace snk::generator_fault_outside {
 
-inline constexpr const char* snk_file_ = "generator_fault_outside.py";
-
 // L8: class Scope:
-struct Scope : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Scope : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L12: def __enter__(self) -> "Scope":
     SNK_SMALL Scope* enter_();
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(BaseException* exc);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct leaf final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     leaf();
 
     // L22: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def stack() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct stack final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct stack final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Int v;
-    snakehead::BaseException* e = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Int v;
+    BaseException* e = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
     int tstate_2 = 0;
-    snakehead::BaseException* hexc_2 = nullptr;
-    snakehead::BaseException* hprev_2 = nullptr;
-    ::snk::generator_fault_outside::leaf* leaf_1 = nullptr;
+    BaseException* hexc_2 = nullptr;
+    BaseException* hprev_2 = nullptr;
+    generator_fault_outside::leaf* leaf_1 = nullptr;
     int tstate_3 = 0;
-    snakehead::BaseException* hexc_3 = nullptr;
+    BaseException* hexc_3 = nullptr;
     Scope* with_4 = nullptr;
     int tstate_4 = 0;
-    snakehead::BaseException* hexc_4 = nullptr;
+    BaseException* hexc_4 = nullptr;
 
     stack();
 
     // L30: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // L31: try (except): the body, to its next yield (false when it ends)
-    bool body_2(snakehead::Int& out);
+    bool body_2(Int& out);
 
     // L32: for: the body, to its next yield (false when it ends)
-    bool body_3(snakehead::Int& out);
+    bool body_3(Int& out);
 
     // L33: with: the body, to its next yield (false when it ends)
-    bool body_4(snakehead::Int& out);
+    bool body_4(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def main() -> None:

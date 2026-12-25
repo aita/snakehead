@@ -17,54 +17,56 @@ import snakehead;
 
 namespace snk::key_raises {
 
+using py::RecursionError, py::ValueError, py::list;
+
+constexpr const char* snk_file_ = "key_raises.py";
+
 // L56: def __enter__(self) -> None:
 SNK_SMALL void Quiet::enter_() {}
 
 // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
 //         TracebackType | None) -> None:
-SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 59, bool);
 
     // L61: return note("exit")
-    ::snk::key_raises::note("exit");  SNK_CHECK(61);
+    key_raises::note("exit");  SNK_CHECK(61);
     return false;
     return false;
 }
 
 // L7: def key(n: int) -> int:
-snakehead::Int key(snakehead::Int n)
+Int key(Int n)
 {
-    SNK_DEF("key", 7, snakehead::Int);
+    SNK_DEF("key", 7, Int);
 
     if (n == 2) {
         // L9: raise ValueError("no key for 2")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("no key for 2"))), 9);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no key for 2"))), 9);
     }
     return -n;
 }
 
 // L13: def deep(n: int) -> int:
-snakehead::Int deep(snakehead::Int n)
+Int deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 13, snakehead::Int);  SNK_ROOTS(n, (snakehead::Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 13, Int);  SNK_ROOTS(n, (Int) deep_1);
 
     // L14: return deep(n + 1)
-    snakehead::Int deep_1 = ::snk::key_raises::deep(n + 1);
-            SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(14);
+    Int deep_1 = key_raises::deep(n + 1);  SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(14);
     return deep_1;
 }
 
 // L17: def deep_key(n: int) -> int:
-SNK_SMALL snakehead::Int deep_key(snakehead::Int n)
+SNK_SMALL Int deep_key(Int n)
 {
-    SNK_DEF("deep_key", 17, snakehead::Int);
+    SNK_DEF("deep_key", 17, Int);
 
     // L18: return deep(0) if n == 1 else n
-    snakehead::Int value_1;  SNK_ROOTS(n, value_1, (snakehead::Int) deep_1);
+    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
     if (n == 1) {
-        snakehead::Int deep_1 = ::snk::key_raises::deep(0);  SNK_KEEP(deep_1); SNK_CHECK_GC(18);
+        Int deep_1 = key_raises::deep(0);  SNK_KEEP(deep_1); SNK_CHECK_GC(18);
         value_1 = deep_1;  SNK_KEEP(value_1);
     } else {
         value_1 = n;  SNK_KEEP(value_1);
@@ -72,7 +74,7 @@ SNK_SMALL snakehead::Int deep_key(snakehead::Int n)
     return value_1;
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
+Int lambda_closure_0::operator()(Int n)
 {
     return -n;
 }
@@ -82,72 +84,67 @@ void sorts()
 {
     SNK_DEF("sorts", 21, void);
 
-    snakehead::list<snakehead::Int> xs{3, 2, 1, 4};
-            SNK_ROOTS(xs, (snakehead::list<snakehead::Int>) tmp_1, (snakehead::Int) tmp_2,
-                    (snakehead::Int) tmp_3);
+    list<Int> xs{3, 2, 1, 4};  SNK_ROOTS(xs, (list<Int>) tmp_1, (Int) tmp_2, (Int) tmp_3);
     SNK_TRY {
-        xs.sort_by(::snk::key_raises::key, false);  SNK_CHECK_GC(24);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("sort: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(26);
+        xs.sort_by(key_raises::key, false);  SNK_CHECK_GC(24);
+    } SNK_EXCEPT(ValueError) {
+        py::print("sort: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(26);
     } SNK_END_TRY
     SNK_TRY {
-        xs.sort_by(::snk::key_raises::key, true);  SNK_CHECK_GC(28);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("sort reverse: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(30);
+        xs.sort_by(key_raises::key, true);  SNK_CHECK_GC(28);
+    } SNK_EXCEPT(ValueError) {
+        py::print("sort reverse: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(30);
     } SNK_END_TRY
     SNK_TRY {
-        xs.sort_by(::snk::key_raises::deep_key, false);  SNK_CHECK_GC(32);
-    } SNK_EXCEPT(snakehead::RecursionError) {
-        snakehead::print("sort deep:", xs);  SNK_KEEP(xs); SNK_CHECK_GC(34);
+        xs.sort_by(key_raises::deep_key, false);  SNK_CHECK_GC(32);
+    } SNK_EXCEPT(RecursionError) {
+        py::print("sort deep:", xs);  SNK_KEEP(xs); SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
         // L36: print(sorted(xs, key=key))
-        snakehead::list<snakehead::Int> tmp_1 =
-                snakehead::sorted_by(xs, ::snk::key_raises::key, false);
+        list<Int> tmp_1 = py::sorted_by(xs, key_raises::key, false);
                 SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(36);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("sorted: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(38);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+    } SNK_EXCEPT(ValueError) {
+        py::print("sorted: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: print(min(xs, key=key))
-        snakehead::Int tmp_2 = snakehead::list_min_by(xs, ::snk::key_raises::key);
-                SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(40);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("min: ValueError");  SNK_GC();
+        Int tmp_2 = py::list_min_by(xs, key_raises::key);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(40);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+    } SNK_EXCEPT(ValueError) {
+        py::print("min: ValueError");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L44: print(max(5, 2, 7, key=key))
-        snakehead::Int tmp_3 = snakehead::max_by(::snk::key_raises::key, 5, 2, 7);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("max: ValueError");  SNK_GC();
+        Int tmp_3 = py::max_by(key_raises::key, 5, 2, 7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+    } SNK_EXCEPT(ValueError) {
+        py::print("max: ValueError");  SNK_GC();
     } SNK_END_TRY
     xs.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(47);
-    snakehead::print("sorted after", xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(48);
+    py::print("sorted after", xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(48);
 }
 
 // L51: def note(s: str) -> None:
-SNK_SMALL void note(snakehead::str s)
+SNK_SMALL void note(str s)
 {
     SNK_DEF("note", 51, void);
 
-    snakehead::print("note", s);  SNK_CHECK(52);
+    py::print("note", s);  SNK_CHECK(52);
 }
 
 // L64: def exits() -> None:
 void exits()
 {
     SNK_DEF("exits", 64, void);
-    SNK_ROOTS((snakehead::stack<Quiet>) quiet_obj, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (py::shadow::ErasedWide) held);
 
-    snakehead::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     {
-        auto&& snk_held_1 = quiet_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH(snk_held_1, 65, void) {
-            snakehead::print("in");  SNK_GC();
+        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 65, void) {
+            py::print("in");  SNK_GC();
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -158,8 +155,8 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 69, void);
 
-    ::snk::key_raises::sorts();  SNK_CHECK_GC(70);
-    ::snk::key_raises::exits();  SNK_CHECK(71);
+    key_raises::sorts();  SNK_CHECK_GC(70);
+    key_raises::exits();  SNK_CHECK(71);
 }
 
 // key_raises.py's top, which the initialisation runs.
@@ -167,21 +164,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::key_raises::main();  SNK_CHECK_GC(74);
+    key_raises::main();  SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (key_raises.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -190,19 +187,17 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::key_raises::snk_h_init();  SNK_CHECK(74);
+    key_raises::snk_h_init();  SNK_CHECK(74);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Quiet::trace_fields(snakehead::Tracer&) const {}
+void Quiet::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
-        &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        snakehead::type_id("__main__", "Quiet"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Quiet>};
+const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::key_raises

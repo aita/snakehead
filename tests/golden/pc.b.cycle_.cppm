@@ -13,15 +13,20 @@ export module pc.b.cycle_;
 
 import snakehead;
 
+namespace snk::pc::b {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::pc::b
+
 export namespace snk::pc::b {
 
-inline constexpr const char* snk_file_ = "pc/b.py";
-
 // L7: def load() -> int:
-snakehead::Int load();
+Int load();
 
 // L12: def read() -> int:
-snakehead::Int read();
+Int read();
 
 // pc/b.py's top, which the initialisation runs.
 void snk_h_top();
@@ -32,18 +37,23 @@ void snk_h_init();
 
 }  // namespace snk::pc::b
 
+namespace snk::pc::a {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::pc::a
+
 export namespace snk::pc::a {
 
-inline constexpr const char* snk_file_ = "pc/a.py";
-
 inline std::int64_t snk_h_at{};
-inline snakehead::Int LIMIT{};
+inline Int LIMIT{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_at);
-    snakehead::trace(snk_h_tracer, LIMIT);
+    py::trace(tracer, snk_h_at);
+    py::trace(tracer, LIMIT);
 }
 
 // pc/a.py's top, which the initialisation runs.

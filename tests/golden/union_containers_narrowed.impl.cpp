@@ -20,75 +20,77 @@ import snakehead;
 
 namespace snk::union_containers_narrowed {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "union_containers_narrowed.py";
+
 // (the __init__ @dataclass generates)
-void A::init_(snakehead::Int x)
+void A::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    return snakehead::format("A(x=", x, ")");
+    return py::format("A(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str A::str_()
+str A::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool A::eq_(const A* snk_h_other) const
+bool A::eq_(const A* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x;
+    return this == other || x == other->x;
 }
 
 // (the __init__ @dataclass generates)
-void B::init_(snakehead::Int x)
+void B::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L17: def ints(d: dict[int, int] | None) -> int:
-SNK_SMALL snakehead::Int ints(
-        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> d)
+SNK_SMALL Int ints(Optional<dict<Int, Int>> d)
 {
-    SNK_DEF("ints", 17, snakehead::Int);
+    SNK_DEF("ints", 17, Int);
 
-    if (d != snakehead::none) {
+    if (d != none) {
         (*d).set(5, 6);  SNK_GC_WITH(d);
         // L20: return d[1] + len(d)
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE((*d).item(1, item_1), 20);  SNK_GC_WITH(d, item_1);
-        return item_1 + snakehead::len(*d);
+        return item_1 + py::len(*d);
     }
     return -1;
 }
 
 // L24: def strs(d: dict[str, int] | int) -> int:
-SNK_SMALL snakehead::Int strs(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int> d)
+SNK_SMALL Int strs(std::variant<dict<str, Int>, Int> d)
 {
-    SNK_DEF("strs", 24, snakehead::Int);  SNK_ROOTS(d, (snakehead::Int) item_1);
+    SNK_DEF("strs", 24, Int);  SNK_ROOTS(d, (Int) item_1);
 
     if (d.index() == 0) {
         // L26: return d["a"] + sum(d.values())
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE((*std::get_if<0>(&d)).item("a", item_1), 26);  SNK_KEEP(d, item_1); SNK_GC();
-        return item_1 + snakehead::list_sum((*std::get_if<0>(&d)).values_view().list());
+        return item_1 + py::list_sum((*std::get_if<0>(&d)).values_view().list());
     }
     return *std::get_if<1>(&d);
 }
 
 // L30: def objects(d: dict[str, A] | A | None) -> int:
-SNK_SMALL snakehead::Int objects(
-        std::variant<A*, snakehead::dict<snakehead::str, A*>, std::monostate> d)
+SNK_SMALL Int objects(std::variant<A*, dict<str, A*>, std::monostate> d)
 {
-    SNK_DEF("objects", 30, snakehead::Int);
+    SNK_DEF("objects", 30, Int);
 
     if (d.index() == 0) {
-        snakehead::Int x = (*std::get_if<0>(&d))->x;
+        Int x = (*std::get_if<0>(&d))->x;
         return x;
     } else if (d.index() == 1) {
         // L35: return d["a"].x
@@ -101,17 +103,16 @@ SNK_SMALL snakehead::Int objects(
 }
 
 // L40: def first(d: dict[int, A] | None) -> A:
-A* first(snakehead::Optional<snakehead::dict<snakehead::Int, A*>> d)
+A* first(Optional<dict<Int, A*>> d)
 {
-    SNK_DEF("first", 40, A*);
-    SNK_ROOTS(d, (snakehead::shadow::ErasedWide) snk_held_1, (A*) item_1);
+    SNK_DEF("first", 40, A*);  SNK_ROOTS(d, (py::shadow::ErasedWide) held, (A*) item_1);
 
-    if (d == snakehead::none) {
-        return snakehead::init_rooted(snakehead::make<A>(), 0);
+    if (d == none) {
+        return py::init_rooted(py::make<A>(), 0);
     }
     {
-        auto&& snk_held_1 = (*d).items();  SNK_KEEP(snk_held_1, d); SNK_GC();
-        for (auto [k, v] : snk_held_1) {  SNK_POLL(43);
+        auto&& held = (*d).items();  SNK_KEEP(held, d); SNK_GC();
+        for (auto [k, v] : held) {  SNK_POLL(43);
             if (k > 1) {
                 return v;
             }
@@ -124,16 +125,15 @@ A* first(snakehead::Optional<snakehead::dict<snakehead::Int, A*>> d)
 }
 
 // L49: def by_class(d: dict[A, int] | B | int) -> int:
-SNK_SMALL snakehead::Int by_class(
-        std::variant<B*, snakehead::dict<A*, snakehead::Int>, snakehead::Int> d)
+SNK_SMALL Int by_class(std::variant<B*, dict<A*, Int>, Int> d)
 {
-    SNK_DEF("by_class", 49, snakehead::Int);  SNK_ROOTS(d, (snakehead::Int) item_1);
+    SNK_DEF("by_class", 49, Int);  SNK_ROOTS(d, (Int) item_1);
 
     if (d.index() == 1) {
         // L51: return d[A(1)]
-        snakehead::Int item_1{};
-        SNK_REQUIRE((*std::get_if<1>(&d)).item(snakehead::init_rooted(snakehead::make<A>(), 1),
-                item_1), 51);  SNK_KEEP(d, item_1); SNK_GC();
+        Int item_1{};
+        SNK_REQUIRE((*std::get_if<1>(&d)).item(py::init_rooted(py::make<A>(), 1), item_1), 51);
+                SNK_KEEP(d, item_1); SNK_GC();
         return item_1;
     }
     if (d.index() == 0) {
@@ -143,119 +143,107 @@ SNK_SMALL snakehead::Int by_class(
 }
 
 // L57: def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
-SNK_SMALL bool two(snakehead::Optional<snakehead::dict<bool, snakehead::Int>> d,
-        snakehead::Optional<snakehead::dict<A*, snakehead::Int>> e)
+SNK_SMALL bool two(Optional<dict<bool, Int>> d, Optional<dict<A*, Int>> e)
 {
     SNK_DEF("two", 57, bool);
 
-    if (d == snakehead::none) {
+    if (d == none) {
         return false;
     }
     // L60: return d[True] == 1 and e == {A(1): 2}
-    snakehead::Int item_1{};  SNK_ROOTS(d, e, item_1);
+    Int item_1{};  SNK_ROOTS(d, e, item_1);
     SNK_REQUIRE((*d).item(true, item_1), 60);  SNK_KEEP(d, item_1); SNK_DROP(d); SNK_GC();
-    return item_1 == 1 && snakehead::py_eq(e,
-            snakehead::Optional<snakehead::dict<A*, snakehead::Int>>{snakehead::some,
-            snakehead::dict<A*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<A>(), 1), 2}}});
+    return item_1 == 1 && py::py_eq(e,
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_rooted(py::make<A>(), 1), 2}}});
 }
 
 // L63: def grown(s: set[int] | None) -> int:
-SNK_SMALL snakehead::Int grown(snakehead::Optional<snakehead::set<snakehead::Int>> s)
+SNK_SMALL Int grown(Optional<set<Int>> s)
 {
-    SNK_DEF("grown", 63, snakehead::Int);  SNK_ROOTS(s);
+    SNK_DEF("grown", 63, Int);  SNK_ROOTS(s);
 
-    if (s != snakehead::none) {
+    if (s != none) {
         (*s).add(7);  SNK_KEEP(s); SNK_GC();
-        return snakehead::small(snakehead::len(*s).value() +
-                ((*s).contains(7) ? snakehead::Int(1) : snakehead::Int(0)).value());
+        return py::small(py::len(*s).value() + ((*s).contains(7) ? Int(1) : Int(0)).value());
     }
     return -1;
 }
 
 // L70: def set_or_int(s: set[int] | int) -> int:
-SNK_SMALL snakehead::Int set_or_int(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s)
+SNK_SMALL Int set_or_int(std::variant<Int, set<Int>> s)
 {
     if (s.index() == 1) {
-        return snakehead::len(*std::get_if<1>(&s));
+        return py::len(*std::get_if<1>(&s));
     }
     return *std::get_if<0>(&s);
 }
 
 // L76: def frozen(s: frozenset[str] | None) -> bool:
-SNK_SMALL bool frozen(snakehead::Optional<snakehead::frozenset<snakehead::str>> s)
+SNK_SMALL bool frozen(Optional<frozenset<str>> s)
 {
     SNK_DEF("frozen", 76, bool);
 
-    return s != snakehead::none && (*s).contains("a");
+    return s != none && (*s).contains("a");
 }
 
 // L80: def frozen_or_str(s: frozenset[str] | str | None) -> int:
-SNK_SMALL snakehead::Int frozen_or_str(
-        std::variant<snakehead::frozenset<snakehead::str>, snakehead::str, std::monostate> s)
+SNK_SMALL Int frozen_or_str(std::variant<frozenset<str>, str, std::monostate> s)
 {
     if (s.index() == 0) {
-        return snakehead::len(*std::get_if<0>(&s));
+        return py::len(*std::get_if<0>(&s));
     }
-    return s == snakehead::none ? snakehead::Int(0) : snakehead::Int(-1);
+    return s == none ? Int(0) : Int(-1);
 }
 
 // L86: def either_set(s: frozenset[str] | set[int] | None) -> int:
-SNK_SMALL snakehead::Int either_set(
-        std::variant<snakehead::frozenset<snakehead::str>, snakehead::set<snakehead::Int>,
-        std::monostate> s)
+SNK_SMALL Int either_set(std::variant<frozenset<str>, set<Int>, std::monostate> s)
 {
     if (s.index() == 0) {
-        return snakehead::len(*std::get_if<0>(&s));
+        return py::len(*std::get_if<0>(&s));
     } else if (s.index() == 1) {
-        return snakehead::small(-snakehead::len(*std::get_if<1>(&s)).value());
+        return py::small(-py::len(*std::get_if<1>(&s)).value());
     } else {
         return 0;
     }
 }
 
 // L96: def same(s: set[int] | int, t: set[int] | int) -> bool:
-SNK_SMALL bool same(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s,
-        std::variant<snakehead::Int, snakehead::set<snakehead::Int>> t)
+SNK_SMALL bool same(std::variant<Int, set<Int>> s, std::variant<Int, set<Int>> t)
 {
     SNK_DEF("same", 96, bool);
 
-    return snakehead::py_eq(s, t);
+    return py::py_eq(s, t);
 }
 
 // L100: def pair(t: tuple[dict[str, int], int] | None) -> int:
-SNK_SMALL snakehead::Int pair(
-        snakehead::Optional<std::pair<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::Int>> t)
+SNK_SMALL Int pair(Optional<std::pair<dict<str, Int>, Int>> t)
 {
-    SNK_DEF("pair", 100, snakehead::Int);
+    SNK_DEF("pair", 100, Int);
 
-    if (t == snakehead::none) {
+    if (t == none) {
         return 0;
     }
     auto [d, n] = *t;
     // L104: return d["a"] + n
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(d.item("a", item_1), 104);
     return item_1 + n;
 }
 
 // L107: def pair_or_str(t: tuple[dict[int, int] | None, int] | str) -> int:
-SNK_SMALL snakehead::Int pair_or_str(
-        std::variant<snakehead::str,
-        std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-        snakehead::Int>> t)
+SNK_SMALL Int pair_or_str(std::variant<str, std::pair<Optional<dict<Int, Int>>, Int>> t)
 {
-    SNK_DEF("pair_or_str", 107, snakehead::Int);
+    SNK_DEF("pair_or_str", 107, Int);
 
     if (t.index() == 1) {
         auto [d, n] = *std::get_if<1>(&t);
         // L110: return n if d is None else d[1] + n
-        snakehead::Int value_1;
-        if (d == snakehead::none) {
+        Int value_1;
+        if (d == none) {
             value_1 = n;
         } else {
-            snakehead::Int item_1{};
+            Int item_1{};
             SNK_REQUIRE((*d).item(1, item_1), 110);
             value_1 = item_1 + n;
         }
@@ -265,18 +253,15 @@ SNK_SMALL snakehead::Int pair_or_str(
 }
 
 // L114: def of_dicts(t: list[dict[int, int]] | int) -> int:
-SNK_SMALL snakehead::Int of_dicts(
-        std::variant<snakehead::Int,
-        snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>> t)
+SNK_SMALL Int of_dicts(std::variant<Int, list<dict<Int, Int>>> t)
 {
-    SNK_DEF("of_dicts", 114, snakehead::Int);
+    SNK_DEF("of_dicts", 114, Int);
 
     if (t.index() == 1) {
         // L116: return t[0][1]
-        snakehead::dict<snakehead::Int, snakehead::Int> item_1 =
-                snakehead::unfilled<snakehead::dict<snakehead::Int, snakehead::Int>>();
+        dict<Int, Int> item_1 = py::unfilled<dict<Int, Int>>();
         SNK_REQUIRE((*std::get_if<1>(&t)).item(0, item_1), 116);
-        snakehead::Int item_2{};
+        Int item_2{};
         SNK_REQUIRE(item_1.item(1, item_2), 116);
         return item_2;
     }
@@ -287,182 +272,131 @@ SNK_SMALL snakehead::Int of_dicts(
 void main()
 {
     SNK_DEF("main", 120, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::dict<snakehead::Int, snakehead::Int>) shared,
-            (snakehead::Int) ints_1, (snakehead::Int) ints_2, (snakehead::Int) strs_1,
-            (snakehead::Int) objects_1, (snakehead::Int) objects_2, (A*) snk_h_print_arg0_125_4,
-            (A*) snk_h_print_arg1_125_4, (snakehead::Int) by_class_1, (snakehead::Int) by_class_2,
-            (snakehead::Int) grown_1, (snakehead::Int) grown_2,
-            (snakehead::frozenset<snakehead::str>) tmp_1,
-            (snakehead::frozenset<snakehead::str>) tmp_2,
-            (snakehead::frozenset<snakehead::str>) tmp_3, (snakehead::Int) pair_1,
-            (snakehead::Int) pair_2, (snakehead::Int) pair_or_str_1, (snakehead::Int) pair_or_str_2,
-            (snakehead::Int) pair_or_str_3);
+    SNK_ROOTS((py::stack<A>) a_obj, (dict<Int, Int>) shared, (Int) ints_1, (Int) ints_2,
+            (Int) strs_1, (Int) objects_1, (Int) objects_2, (A*) print_arg0, (A*) print_arg1,
+            (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
+            (frozenset<str>) tmp_1, (frozenset<str>) tmp_2, (frozenset<str>) tmp_3, (Int) pair_1,
+            (Int) pair_2, (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::dict<snakehead::Int, snakehead::Int> shared =
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}};  SNK_KEEP(shared);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    dict<Int, Int> shared = dict<Int, Int>{{1, 2}};  SNK_KEEP(shared);
     // L122: print(ints(shared), ints({1: 3}), ints(None), shared)
-    snakehead::Int ints_1 = ::snk::union_containers_narrowed::ints(
-            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::some,
-            shared});  SNK_KEEP(ints_1); SNK_CHECK_GC(122);
-    snakehead::Int ints_2 = ::snk::union_containers_narrowed::ints(
-            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::some,
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 3}}});
+    Int ints_1 = union_containers_narrowed::ints(Optional<dict<Int, Int>>{py::some, shared});
+            SNK_KEEP(ints_1); SNK_CHECK_GC(122);
+    Int ints_2 = union_containers_narrowed::ints(
+            Optional<dict<Int, Int>>{py::some, dict<Int, Int>{{1, 3}}});
             SNK_KEEP(ints_2); SNK_CHECK(122);
-    snakehead::Int ints_3 = ::snk::union_containers_narrowed::ints(
-            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
-            snakehead::nothing});  SNK_CHECK(122);
-    snakehead::print(ints_1, ints_2, ints_3, shared);
+    Int ints_3 = union_containers_narrowed::ints(Optional<dict<Int, Int>>{py::nothing});
+            SNK_CHECK(122);
+    py::print(ints_1, ints_2, ints_3, shared);
             SNK_KEEP(ints_1, ints_2, shared); SNK_DROP(shared); SNK_CHECK_GC(122);
     // L123: print(strs({"a": 1, "b": 2}), strs(5))
-    snakehead::Int strs_1 = ::snk::union_containers_narrowed::strs(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
-            {"b", 2}}});  SNK_KEEP(strs_1); SNK_CHECK(123);
-    snakehead::Int strs_2 = ::snk::union_containers_narrowed::strs(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int>{
-            std::in_place_index<1>, 5});  SNK_CHECK(123);
-    snakehead::print(strs_1, strs_2);  SNK_KEEP(strs_1); SNK_CHECK_GC(123);
+    Int strs_1 = union_containers_narrowed::strs(
+            std::variant<dict<str, Int>, Int>{std::in_place_index<0>,
+            dict<str, Int>{{"a", 1}, {"b", 2}}});  SNK_KEEP(strs_1); SNK_CHECK(123);
+    Int strs_2 = union_containers_narrowed::strs(
+            std::variant<dict<str, Int>, Int>{std::in_place_index<1>, 5});  SNK_CHECK(123);
+    py::print(strs_1, strs_2);  SNK_KEEP(strs_1); SNK_CHECK_GC(123);
     // L124: print(objects({"a": A(3)}), objects(A(4)), objects(None))
-    snakehead::Int objects_1 = ::snk::union_containers_narrowed::objects(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>, std::monostate>{
-            std::in_place_index<1>,
-            snakehead::dict<snakehead::str, A*>{
-            {"a", snakehead::init_rooted(snakehead::make<A>(), 3)}}});
+    Int objects_1 = union_containers_narrowed::objects(
+            std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<1>,
+            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 3)}}});
             SNK_KEEP(objects_1); SNK_CHECK_GC(124);
-    snakehead::Int objects_2 = ::snk::union_containers_narrowed::objects(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>, std::monostate>{
-            std::in_place_index<0>, snakehead::init_rooted(a_obj.make(), 4)});
-            SNK_KEEP(objects_2); SNK_CHECK_GC(124);
-    snakehead::Int objects_3 = ::snk::union_containers_narrowed::objects(
-            std::variant<A*, snakehead::dict<snakehead::str, A*>, std::monostate>{
-            std::in_place_index<2>});  SNK_CHECK(124);
-    snakehead::print(objects_1, objects_2, objects_3);
-            SNK_KEEP(objects_1, objects_2); SNK_CHECK_GC(124);
+    Int objects_2 = union_containers_narrowed::objects(
+            std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<0>,
+            py::init_rooted(a_obj.make(), 4)});  SNK_KEEP(objects_2); SNK_CHECK_GC(124);
+    Int objects_3 = union_containers_narrowed::objects(
+            std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<2>});
+            SNK_CHECK(124);
+    py::print(objects_1, objects_2, objects_3);  SNK_KEEP(objects_1, objects_2); SNK_CHECK_GC(124);
     // L125: print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
-    A* snk_h_print_arg0_125_4 = ::snk::union_containers_narrowed::first(
-            snakehead::Optional<snakehead::dict<snakehead::Int, A*>>{snakehead::some,
-            snakehead::dict<snakehead::Int, A*>{
-            {1, snakehead::init_rooted(snakehead::make<A>(), 1)},
-            {2, snakehead::init_rooted(snakehead::make<A>(), 2)}}});
-            SNK_KEEP(snk_h_print_arg0_125_4); SNK_CHECK_GC(125);
-    A* snk_h_print_arg1_125_4 = ::snk::union_containers_narrowed::first(
-            snakehead::Optional<snakehead::dict<snakehead::Int, A*>>{snakehead::some,
-            snakehead::dict<snakehead::Int, A*>{
-            {1, snakehead::init_rooted(snakehead::make<A>(), 1)}}});
-            SNK_KEEP(snk_h_print_arg1_125_4); SNK_CHECK_GC(125);
-    A* snk_h_print_arg2_125_4 = ::snk::union_containers_narrowed::first(
-            snakehead::Optional<snakehead::dict<snakehead::Int, A*>>{snakehead::nothing});
+    A* print_arg0 = union_containers_narrowed::first(
+            Optional<dict<Int, A*>>{py::some,
+            dict<Int, A*>{{1, py::init_rooted(py::make<A>(), 1)},
+            {2, py::init_rooted(py::make<A>(), 2)}}});  SNK_KEEP(print_arg0); SNK_CHECK_GC(125);
+    A* print_arg1 = union_containers_narrowed::first(
+            Optional<dict<Int, A*>>{py::some,
+            dict<Int, A*>{{1, py::init_rooted(py::make<A>(), 1)}}});
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(125);
+    A* print_arg2 = union_containers_narrowed::first(Optional<dict<Int, A*>>{py::nothing});
             SNK_CHECK(125);
-    snakehead::str snk_h_print_text0_125_4 = snk_h_print_arg0_125_4->str_();
-            SNK_DROP(snk_h_print_arg0_125_4); SNK_CHECK(125);
-    snakehead::str snk_h_print_text1_125_4 = snk_h_print_arg1_125_4->str_();
-            SNK_DROP(snk_h_print_arg1_125_4); SNK_CHECK(125);
-    snakehead::str snk_h_print_text2_125_4 = snk_h_print_arg2_125_4->str_();  SNK_CHECK(125);
-    snakehead::print(snk_h_print_text0_125_4, snk_h_print_text1_125_4, snk_h_print_text2_125_4);
-            SNK_CHECK_GC(125);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(125);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(125);
+    str print_text2 = print_arg2->str_();  SNK_CHECK(125);
+    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(125);
     // L126: print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
-    snakehead::Int by_class_1 = ::snk::union_containers_narrowed::by_class(
-            std::variant<B*, snakehead::dict<A*, snakehead::Int>, snakehead::Int>{
-            std::in_place_index<1>,
-            snakehead::dict<A*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<A>(), 1), 9}}});
+    Int by_class_1 = union_containers_narrowed::by_class(
+            std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<1>,
+            dict<A*, Int>{{py::init_rooted(py::make<A>(), 1), 9}}});
             SNK_KEEP(by_class_1); SNK_CHECK_GC(126);
-    snakehead::Int by_class_2 = ::snk::union_containers_narrowed::by_class(
-            std::variant<B*, snakehead::dict<A*, snakehead::Int>, snakehead::Int>{
-            std::in_place_index<0>, snakehead::init_rooted(snakehead::make<B>(), 3)});
-            SNK_KEEP(by_class_2); SNK_CHECK_GC(126);
-    snakehead::Int by_class_3 = ::snk::union_containers_narrowed::by_class(
-            std::variant<B*, snakehead::dict<A*, snakehead::Int>, snakehead::Int>{
-            std::in_place_index<2>, 7});  SNK_CHECK(126);
-    snakehead::print(by_class_1, by_class_2, by_class_3);
+    Int by_class_2 = union_containers_narrowed::by_class(
+            std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<0>,
+            py::init_rooted(py::make<B>(), 3)});  SNK_KEEP(by_class_2); SNK_CHECK_GC(126);
+    Int by_class_3 = union_containers_narrowed::by_class(
+            std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<2>, 7});  SNK_CHECK(126);
+    py::print(by_class_1, by_class_2, by_class_3);
             SNK_KEEP(by_class_1, by_class_2); SNK_CHECK_GC(126);
     // L127: print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
-    bool two_1 = ::snk::union_containers_narrowed::two(
-            snakehead::Optional<snakehead::dict<bool, snakehead::Int>>{snakehead::some,
-            snakehead::dict<bool, snakehead::Int>{{true, 1}}},
-            snakehead::Optional<snakehead::dict<A*, snakehead::Int>>{snakehead::some,
-            snakehead::dict<A*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<A>(), 1), 2}}});  SNK_CHECK_GC(127);
-    bool two_2 = ::snk::union_containers_narrowed::two(
-            snakehead::Optional<snakehead::dict<bool, snakehead::Int>>{snakehead::some,
-            snakehead::dict<bool, snakehead::Int>{{true, 1}}},
-            snakehead::Optional<snakehead::dict<A*, snakehead::Int>>{snakehead::some,
-            snakehead::dict<A*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<A>(), 1), 3}}});  SNK_CHECK_GC(127);
-    bool two_3 = ::snk::union_containers_narrowed::two(
-            snakehead::Optional<snakehead::dict<bool, snakehead::Int>>{snakehead::nothing},
-            snakehead::Optional<snakehead::dict<A*, snakehead::Int>>{snakehead::nothing});
-            SNK_CHECK(127);
-    snakehead::print(two_1, two_2, two_3);  SNK_GC();
+    bool two_1 = union_containers_narrowed::two(
+            Optional<dict<bool, Int>>{py::some, dict<bool, Int>{{true, 1}}},
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_rooted(py::make<A>(), 1), 2}}});  SNK_CHECK_GC(127);
+    bool two_2 = union_containers_narrowed::two(
+            Optional<dict<bool, Int>>{py::some, dict<bool, Int>{{true, 1}}},
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_rooted(py::make<A>(), 1), 3}}});  SNK_CHECK_GC(127);
+    bool two_3 = union_containers_narrowed::two(Optional<dict<bool, Int>>{py::nothing},
+            Optional<dict<A*, Int>>{py::nothing});  SNK_CHECK(127);
+    py::print(two_1, two_2, two_3);  SNK_GC();
     // L128: print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-    snakehead::Int grown_1 = ::snk::union_containers_narrowed::grown(
-            snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
-            snakehead::set<snakehead::Int>{1, 2}});  SNK_KEEP(grown_1); SNK_CHECK(128);
-    snakehead::Int grown_2 = ::snk::union_containers_narrowed::grown(
-            snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::nothing});
+    Int grown_1 = union_containers_narrowed::grown(Optional<set<Int>>{py::some, set<Int>{1, 2}});
+            SNK_KEEP(grown_1); SNK_CHECK(128);
+    Int grown_2 = union_containers_narrowed::grown(Optional<set<Int>>{py::nothing});
             SNK_KEEP(grown_2); SNK_CHECK(128);
-    snakehead::print(grown_1, grown_2,
-            ::snk::union_containers_narrowed::set_or_int(
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{1, 2}}),
-            ::snk::union_containers_narrowed::set_or_int(
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<0>,
-            5}));  SNK_KEEP(grown_1, grown_2); SNK_CHECK_GC(128);
+    py::print(grown_1, grown_2,
+            union_containers_narrowed::set_or_int(
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1, 2}}),
+            union_containers_narrowed::set_or_int(
+            std::variant<Int, set<Int>>{std::in_place_index<0>, 5}));
+            SNK_KEEP(grown_1, grown_2); SNK_CHECK_GC(128);
     // L129: print(frozen(frozenset(["a"])), frozen(None))
-    snakehead::frozenset<snakehead::str> tmp_1 =
-            snakehead::frozenset_of(snakehead::list<snakehead::str>{"a"});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
-    bool frozen_1 = ::snk::union_containers_narrowed::frozen(
-            snakehead::Optional<snakehead::frozenset<snakehead::str>>{snakehead::some, tmp_1});
+    frozenset<str> tmp_1 = py::frozenset_of(list<str>{"a"});  SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
+    bool frozen_1 = union_containers_narrowed::frozen(Optional<frozenset<str>>{py::some, tmp_1});
             SNK_DROP(tmp_1); SNK_CHECK(129);
-    bool frozen_2 = ::snk::union_containers_narrowed::frozen(
-            snakehead::Optional<snakehead::frozenset<snakehead::str>>{snakehead::nothing});
+    bool frozen_2 = union_containers_narrowed::frozen(Optional<frozenset<str>>{py::nothing});
             SNK_CHECK(129);
-    snakehead::print(frozen_1, frozen_2);  SNK_GC();
+    py::print(frozen_1, frozen_2);  SNK_GC();
     // L130: print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
-    snakehead::frozenset<snakehead::str> tmp_2 =
-            snakehead::frozenset_of(snakehead::list<snakehead::str>{"a"});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(130);
-    snakehead::print(::snk::union_containers_narrowed::frozen_or_str(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::str, std::monostate>{
-            std::in_place_index<0>, tmp_2}),
-            ::snk::union_containers_narrowed::frozen_or_str(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::str, std::monostate>{
-            std::in_place_index<1>, "a"}),
-            ::snk::union_containers_narrowed::frozen_or_str(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::str, std::monostate>{
-            std::in_place_index<2>}));  SNK_DROP(tmp_2); SNK_CHECK_GC(130);
+    frozenset<str> tmp_2 = py::frozenset_of(list<str>{"a"});  SNK_KEEP(tmp_2); SNK_CHECK_GC(130);
+    py::print(union_containers_narrowed::frozen_or_str(
+            std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<0>, tmp_2}),
+            union_containers_narrowed::frozen_or_str(
+            std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<1>, "a"}),
+            union_containers_narrowed::frozen_or_str(
+            std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<2>}));
+            SNK_DROP(tmp_2); SNK_CHECK_GC(130);
     // L131: print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-    snakehead::frozenset<snakehead::str> tmp_3 =
-            snakehead::frozenset_of(snakehead::set<snakehead::str>{"a", "b"});
+    frozenset<str> tmp_3 = py::frozenset_of(set<str>{"a", "b"});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(131);
-    snakehead::print(::snk::union_containers_narrowed::either_set(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::set<snakehead::Int>,
-            std::monostate>{std::in_place_index<0>, tmp_3}),
-            ::snk::union_containers_narrowed::either_set(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::set<snakehead::Int>,
-            std::monostate>{std::in_place_index<1>, snakehead::set<snakehead::Int>{1}}),
-            ::snk::union_containers_narrowed::either_set(
-            std::variant<snakehead::frozenset<snakehead::str>, snakehead::set<snakehead::Int>,
-            std::monostate>{std::in_place_index<2>}));  SNK_DROP(tmp_3); SNK_CHECK_GC(131);
+    py::print(union_containers_narrowed::either_set(
+            std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<0>, tmp_3}),
+            union_containers_narrowed::either_set(
+            std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<1>,
+            set<Int>{1}}),
+            union_containers_narrowed::either_set(
+            std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<2>}));
+            SNK_DROP(tmp_3); SNK_CHECK_GC(131);
     // L132: print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
-    bool same_1 = ::snk::union_containers_narrowed::same(
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{1, 2}},
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{2, 1}});  SNK_CHECK(132);
-    bool same_2 = ::snk::union_containers_narrowed::same(
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{1}},
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{2}});  SNK_CHECK(132);
-    bool same_3 = ::snk::union_containers_narrowed::same(
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<1>,
-            snakehead::set<snakehead::Int>{1}},
-            std::variant<snakehead::Int, snakehead::set<snakehead::Int>>{std::in_place_index<0>,
-            1});  SNK_CHECK(132);
-    snakehead::print(same_1, same_2, same_3);  SNK_GC();
+    bool same_1 = union_containers_narrowed::same(
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1, 2}},
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{2, 1}});  SNK_CHECK(132);
+    bool same_2 = union_containers_narrowed::same(
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1}},
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{2}});  SNK_CHECK(132);
+    bool same_3 = union_containers_narrowed::same(
+            std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1}},
+            std::variant<Int, set<Int>>{std::in_place_index<0>, 1});  SNK_CHECK(132);
+    py::print(same_1, same_2, same_3);  SNK_GC();
     // L133: print(
     //           pair(({"a": 1}, 2)),
     //           pair(None),
@@ -470,67 +404,52 @@ void main()
     //           pair_or_str((None, 3)),
     //           pair_or_str("x"),
     //       )
-    snakehead::Int pair_1 = ::snk::union_containers_narrowed::pair(
-            snakehead::Optional<std::pair<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::Int>>{snakehead::some,
-            std::pair<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int>{
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}, 2}});
+    Int pair_1 = union_containers_narrowed::pair(
+            Optional<std::pair<dict<str, Int>, Int>>{py::some,
+            std::pair<dict<str, Int>, Int>{dict<str, Int>{{"a", 1}}, 2}});
             SNK_KEEP(pair_1); SNK_CHECK(134);
-    snakehead::Int pair_2 = ::snk::union_containers_narrowed::pair(
-            snakehead::Optional<std::pair<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::Int>>{snakehead::nothing});  SNK_KEEP(pair_2); SNK_CHECK(135);
-    snakehead::Int pair_or_str_1 = ::snk::union_containers_narrowed::pair_or_str(
-            std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-            snakehead::Int>>{std::in_place_index<1>,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-            snakehead::Int>{snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
-            snakehead::some, snakehead::dict<snakehead::Int, snakehead::Int>{{1, 5}}}, 2}});
+    Int pair_2 = union_containers_narrowed::pair(
+            Optional<std::pair<dict<str, Int>, Int>>{py::nothing});
+            SNK_KEEP(pair_2); SNK_CHECK(135);
+    Int pair_or_str_1 = union_containers_narrowed::pair_or_str(
+            std::variant<str, std::pair<Optional<dict<Int, Int>>, Int>>{std::in_place_index<1>,
+            std::pair<Optional<dict<Int, Int>>, Int>{
+            Optional<dict<Int, Int>>{py::some, dict<Int, Int>{{1, 5}}}, 2}});
             SNK_KEEP(pair_or_str_1); SNK_CHECK(136);
-    snakehead::Int pair_or_str_2 = ::snk::union_containers_narrowed::pair_or_str(
-            std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-            snakehead::Int>>{std::in_place_index<1>,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-            snakehead::Int>{snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
-            snakehead::nothing}, 3}});  SNK_KEEP(pair_or_str_2); SNK_CHECK(137);
-    snakehead::Int pair_or_str_3 = ::snk::union_containers_narrowed::pair_or_str(
-            std::variant<snakehead::str,
-            std::pair<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>,
-            snakehead::Int>>{std::in_place_index<0>, "x"});
-            SNK_KEEP(pair_or_str_3); SNK_CHECK(138);
-    snakehead::print(
-            snakehead::line_arg(pair_1),
-            snakehead::line_arg(pair_2),
-            snakehead::line_arg(pair_or_str_1),
-            snakehead::line_arg(pair_or_str_2),
-            snakehead::line_arg(pair_or_str_3));  SNK_CHECK_GC(138);
+    Int pair_or_str_2 = union_containers_narrowed::pair_or_str(
+            std::variant<str, std::pair<Optional<dict<Int, Int>>, Int>>{std::in_place_index<1>,
+            std::pair<Optional<dict<Int, Int>>, Int>{Optional<dict<Int, Int>>{py::nothing}, 3}});
+            SNK_KEEP(pair_or_str_2); SNK_CHECK(137);
+    Int pair_or_str_3 = union_containers_narrowed::pair_or_str(
+            std::variant<str, std::pair<Optional<dict<Int, Int>>, Int>>{std::in_place_index<0>,
+            "x"});  SNK_KEEP(pair_or_str_3); SNK_CHECK(138);
+    py::print(
+            py::line_arg(pair_1),
+            py::line_arg(pair_2),
+            py::line_arg(pair_or_str_1),
+            py::line_arg(pair_or_str_2),
+            py::line_arg(pair_or_str_3));  SNK_CHECK_GC(138);
     // L140: print(of_dicts([{1: 8}]), of_dicts(3))
-    snakehead::Int of_dicts_1 = ::snk::union_containers_narrowed::of_dicts(
-            std::variant<snakehead::Int,
-            snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>>{
-            std::in_place_index<1>,
-            snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>{
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 8}}}});  SNK_CHECK(140);
-    snakehead::Int of_dicts_2 = ::snk::union_containers_narrowed::of_dicts(
-            std::variant<snakehead::Int,
-            snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>>{
-            std::in_place_index<0>, 3});  SNK_CHECK(140);
-    snakehead::print(of_dicts_1, of_dicts_2);  SNK_CHECK_GC(140);
+    Int of_dicts_1 = union_containers_narrowed::of_dicts(
+            std::variant<Int, list<dict<Int, Int>>>{std::in_place_index<1>,
+            list<dict<Int, Int>>{dict<Int, Int>{{1, 8}}}});  SNK_CHECK(140);
+    Int of_dicts_2 = union_containers_narrowed::of_dicts(
+            std::variant<Int, list<dict<Int, Int>>>{std::in_place_index<0>, 3});  SNK_CHECK(140);
+    py::print(of_dicts_1, of_dicts_2);  SNK_CHECK_GC(140);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");

@@ -14,28 +14,27 @@ import snakehead;
 
 namespace snk::uncaught_nul {
 
+using py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "uncaught_nul.py";
+
 // L2: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 2, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) snk_u, (snakehead::str) tmp_2);
+    SNK_DEF("main", 2, void);  SNK_ROOTS((str) tmp_1, (str) snk_u, (str) tmp_2);
 
     SNK_TRY {
         // L4: raise ValueError("a\x00z")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str(std::string_view("a\000z", 3)))), 4);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str(std::string_view("a\000z", 3)))), 4);
+    } SNK_EXCEPT(ValueError, e) {
         // L6: print(repr(str(e)), len(str(e)))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        snakehead::str snk_u = snakehead::repr(tmp_1);
-                SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        snakehead::print(snk_u, snakehead::len(tmp_2));
-                SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+        str snk_u = py::repr(tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        py::print(snk_u, py::len(tmp_2));  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
     } SNK_END_TRY
     // L7: raise ValueError("a\x00z")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str(std::string_view("a\000z", 3)))), 7);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str(std::string_view("a\000z", 3)))), 7);
 }
 
 // uncaught_nul.py's top, which the initialisation runs.
@@ -43,21 +42,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::uncaught_nul::main();  SNK_CHECK_GC(10);
+    uncaught_nul::main();  SNK_CHECK_GC(10);
 }
 
 // The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -66,7 +65,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::uncaught_nul::snk_h_init();  SNK_CHECK(10);
+    uncaught_nul::snk_h_init();  SNK_CHECK(10);
 }
 
 }  // namespace snk::uncaught_nul

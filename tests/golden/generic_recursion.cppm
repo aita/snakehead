@@ -14,160 +14,156 @@ export module generic_recursion;
 
 import snakehead;
 
+namespace snk::generic_recursion {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::none, py::str;
+
+}  // namespace snk::generic_recursion
+
 export namespace snk::generic_recursion {
 
 inline constexpr const char* snk_file_ = "generic_recursion.py";
 
-template <class T> snakehead::Int size(snakehead::list<T> xs);
-template <class T> bool odd(T x, snakehead::Int n);
+template <class T> Int size(list<T> xs);
+template <class T> bool odd(T x, Int n);
 
 // L58: class Node[T]:
 template <class T>
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
-    snakehead::member<Node<T>> next{};
+    py::member<Node<T>> next{};
 
     // L59: def __init__(self, x: T, next: "Node[T] | None") -> None:
     void init_(T x, Node<T>* next);
 
     // L63: def count(self) -> int:
-    snakehead::Int count();
+    Int count();
 
     // L68: def wrap(self) -> "Node[list[T]]":
-    Node<snakehead::list<T>>* wrap();
+    Node<list<T>>* wrap();
 
     // L71: def of[U](self, y: U) -> "Node[tuple[T, U]]":
     template <class U> Node<std::pair<T, U>>* of(U y)
     {
         SNK_DEF("of", 71, Node<std::pair<T, U>>*);
 
-        return snakehead::init(snakehead::make<Node<std::pair<T, U>>>(), std::pair<T, U>{x, y},
-                nullptr);
+        return py::init(py::make<Node<std::pair<T, U>>>(), std::pair<T, U>{this->x, y}, nullptr);
     }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L59: def __init__(self, x: T, next: "Node[T] | None") -> None:
 template <class T> void Node<T>::init_(T x, Node<T>* next)
 {
-    this->x = snakehead::stored<T>(this, x);
+    this->x = py::stored<T>(this, x);
     this->next = next;
 }
 
 // L63: def count(self) -> int:
-template <class T> snakehead::Int Node<T>::count()
+template <class T> Int Node<T>::count()
 {
-    SNK_DEF_RECURSIVE("count", 63, snakehead::Int);
+    SNK_DEF_RECURSIVE("count", 63, Int);
 
-    if (next == snakehead::none) {
+    if (this->next == none) {
         return 1;
     }
     // L66: return 1 + self.next.count()
-    SNK_REQUIRE(snakehead::not_none_attr_ok(next, "count"), 66);
-            SNK_ROOTS(this, (snakehead::Int) count_1);
-    snakehead::Int count_1 = snakehead::not_none(next)->count();
-            SNK_KEEP(count_1); SNK_CHECK_GC(66);
+    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this, (Int) count_1);
+    Int count_1 = py::not_none(this->next)->count();  SNK_KEEP(count_1); SNK_CHECK_GC(66);
     return 1 + count_1;
 }
 
 // L68: def wrap(self) -> "Node[list[T]]":
-template <class T> Node<snakehead::list<T>>* Node<T>::wrap()
+template <class T> Node<list<T>>* Node<T>::wrap()
 {
-    SNK_DEF("wrap", 68, Node<snakehead::list<T>>*);
+    SNK_DEF("wrap", 68, Node<list<T>>*);
 
-    return snakehead::init(snakehead::make<Node<snakehead::list<T>>>(), snakehead::list<T>{x},
-            nullptr);
+    return py::init(py::make<Node<list<T>>>(), list<T>{this->x}, nullptr);
 }
 
-template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->x);
+    py::trace(t, this->next);
 }
 
-template <class T> const snakehead::GcType Node<T>::gc_type{sizeof(Node<T>),
-        &snakehead::trace_object<Node<T>>, nullptr, false, 0, &Node<T>::descriptor};
-template <class T> const snakehead::Descriptor Node<T>::descriptor{"Node", nullptr,
-        &Node<T>::gc_type, "__main__", snakehead::type_id("__main__", "Node"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Node<T>>};
+template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
+        nullptr, false, 0, &Node<T>::descriptor};
+template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        py::object_offset_of<Node<T>>};
 
 // L7: def swap[A, B](a: A, b: B, n: int) -> int:
-template <class A, class B> snakehead::Int swap(A a, B b, snakehead::Int n)
+template <class A, class B> Int swap(A a, B b, Int n)
 {
-    SNK_DEF_RECURSIVE("swap", 7, snakehead::Int);
-    SNK_ROOTS(a, b, n, (snakehead::Int) size_1, (snakehead::Int) swap_1);
+    SNK_DEF_RECURSIVE("swap", 7, Int);  SNK_ROOTS(a, b, n, (Int) size_1, (Int) swap_1);
 
     if (n == 0) {
         // L9: return size([a]) + 2 * size([b, b])
-        snakehead::Int size_1 = ::snk::generic_recursion::size<A>(snakehead::list<A>{a});
-                SNK_KEEP(size_1); SNK_CHECK_GC(9);
-        snakehead::Int size_2 = ::snk::generic_recursion::size<B>(snakehead::list<B>{b, b});
-                SNK_CHECK(9);
-        return snakehead::own::add<2>(size_1, 2 * size_2);
+        Int size_1 = generic_recursion::size<A>(list<A>{a});  SNK_KEEP(size_1); SNK_CHECK_GC(9);
+        Int size_2 = generic_recursion::size<B>(list<B>{b, b});  SNK_CHECK(9);
+        return py::own::add<2>(size_1, 2 * size_2);
     }
     // L10: return swap(b, a, n - 1) + 1
-    snakehead::Int swap_1 = ::snk::generic_recursion::swap<B, A>(b, a, n - 1);
+    Int swap_1 = generic_recursion::swap<B, A>(b, a, n - 1);
             SNK_KEEP(swap_1); SNK_DROP(a, b, n); SNK_CHECK_GC(10);
     return swap_1 + 1;
 }
 
 // L13: def fixed[A](a: A, n: int) -> str:
-template <class A> snakehead::str fixed(A a, snakehead::Int n)
+template <class A> str fixed(A a, Int n)
 {
-    SNK_DEF_RECURSIVE("fixed", 13, snakehead::str);
-    SNK_ROOTS(n, (snakehead::str) tmp_1, (snakehead::str) fixed_1);
+    SNK_DEF_RECURSIVE("fixed", 13, str);  SNK_ROOTS(n, (str) tmp_1, (str) fixed_1);
 
     if (n == 0) {
         // L15: return str(n)
-        snakehead::str tmp_1 = snakehead::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(15);
+        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(15);
         return tmp_1;
     }
     // L16: return "." + fixed([1], n - 1)
-    snakehead::str fixed_1 = ::snk::generic_recursion::fixed<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1}, n - 1);
+    str fixed_1 = generic_recursion::fixed<list<Int>>(list<Int>{1}, n - 1);
             SNK_KEEP(fixed_1); SNK_DROP(n); SNK_CHECK_GC(16);
     return "." + fixed_1;
 }
 
 // L19: def larger[T](x: T, n: int) -> int:
-template <class T> snakehead::Int larger(T x, snakehead::Int n)
+template <class T> Int larger(T x, Int n)
 {
-    SNK_DEF_RECURSIVE("larger", 19, snakehead::Int);
-    SNK_ROOTS(x, n, (snakehead::Int) size_1, (snakehead::Int) larger_1);
+    SNK_DEF_RECURSIVE("larger", 19, Int);  SNK_ROOTS(x, n, (Int) size_1, (Int) larger_1);
 
     if (n == 0) {
         // L21: return size([x, x])
-        snakehead::Int size_1 = ::snk::generic_recursion::size<T>(snakehead::list<T>{x, x});
-                SNK_KEEP(size_1); SNK_CHECK_GC(21);
+        Int size_1 = generic_recursion::size<T>(list<T>{x, x});  SNK_KEEP(size_1); SNK_CHECK_GC(21);
         return size_1;
     }
     // L22: return larger(x, n - 1)
-    snakehead::Int larger_1 = ::snk::generic_recursion::larger<T>(x, n - 1);
+    Int larger_1 = generic_recursion::larger<T>(x, n - 1);
             SNK_KEEP(larger_1); SNK_DROP(n, x); SNK_CHECK_GC(22);
     return larger_1;
 }
 
 // L25: def size[T](xs: list[T]) -> int:
-template <class T> snakehead::Int size(snakehead::list<T> xs)
+template <class T> Int size(list<T> xs)
 {
-    SNK_DEF_RECURSIVE("size", 25, snakehead::Int);
+    SNK_DEF_RECURSIVE("size", 25, Int);
 
-    if (snakehead::len(xs) == 0) {
+    if (py::len(xs) == 0) {
         return 0;
     }
-            SNK_ROOTS(xs, (snakehead::Int) size_1);
+            SNK_ROOTS(xs, (Int) size_1);
     // L28: return 1 + size(xs[1:])
-    snakehead::Int size_1 = ::snk::generic_recursion::size<T>(
-            xs.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+    Int size_1 = generic_recursion::size<T>(
+            xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_KEEP(size_1); SNK_DROP(xs); SNK_CHECK_GC(28);
     return 1 + size_1;
 }
 
 // L31: def even[T](x: T, n: int) -> bool:
-template <class T> bool even(T x, snakehead::Int n)
+template <class T> bool even(T x, Int n)
 {
     SNK_DEF_RECURSIVE("even", 31, bool);
 
@@ -176,12 +172,12 @@ template <class T> bool even(T x, snakehead::Int n)
     }
             SNK_ROOTS(n);
     // L34: return odd(x, n - 1)
-    bool odd_1 = ::snk::generic_recursion::odd<T>(x, n - 1);  SNK_DROP(n); SNK_CHECK_GC(34);
+    bool odd_1 = generic_recursion::odd<T>(x, n - 1);  SNK_DROP(n); SNK_CHECK_GC(34);
     return odd_1;
 }
 
 // L37: def odd[T](x: T, n: int) -> bool:
-template <class T> bool odd(T x, snakehead::Int n)
+template <class T> bool odd(T x, Int n)
 {
     SNK_DEF_RECURSIVE("odd", 37, bool);
 
@@ -190,36 +186,36 @@ template <class T> bool odd(T x, snakehead::Int n)
     }
             SNK_ROOTS(n);
     // L40: return even(x, n - 1)
-    bool even_1 = ::snk::generic_recursion::even<T>(x, n - 1);  SNK_DROP(n); SNK_CHECK_GC(40);
+    bool even_1 = generic_recursion::even<T>(x, n - 1);  SNK_DROP(n); SNK_CHECK_GC(40);
     return even_1;
 }
 
 // L43: def never[T](x: T, n: int) -> int:
-template <class T> snakehead::Int never(T x, snakehead::Int n)
+template <class T> Int never(T x, Int n)
 {
-    SNK_DEF_RECURSIVE("never", 43, snakehead::Int);
+    SNK_DEF_RECURSIVE("never", 43, Int);
 
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(x, n, (snakehead::Int) never_1);
+            SNK_ROOTS(x, n, (Int) never_1);
     // L46: return never([x], n - 1)
-    snakehead::Int never_1 = ::snk::generic_recursion::never<snakehead::list<T>>(
-            snakehead::list<T>{x}, n - 1);  SNK_KEEP(never_1); SNK_DROP(n, x); SNK_CHECK_GC(46);
+    Int never_1 = generic_recursion::never<list<T>>(list<T>{x}, n - 1);
+            SNK_KEEP(never_1); SNK_DROP(n, x); SNK_CHECK_GC(46);
     return never_1;
 }
 
 // L50: def again(y: T, k: int) -> T:
 template <class T>
 struct again_closure_0 {
-    snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>* again;
-    snakehead::fn<T(T)> f;
-    T operator()(T y, snakehead::Int k);
+    py::Cell<fn<T(T, Int)>>* again;
+    fn<T(T)> f;
+    T operator()(T y, Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> T again_closure_0<T>::operator()(T y, snakehead::Int k)
+template <class T> T again_closure_0<T>::operator()(T y, Int k)
 {
     SNK_DEF_RECURSIVE("again", 50, T);
 
@@ -227,29 +223,27 @@ template <class T> T again_closure_0<T>::operator()(T y, snakehead::Int k)
         return y;
     }
     // L53: return again(f(y), k - 1)
-    snakehead::fn<T(T, snakehead::Int)> tmp_1 = again->value;
-            SNK_ROOTS(k, tmp_1, (T) tmp_2, (T) result_1);
+    fn<T(T, Int)> tmp_1 = again->value;  SNK_ROOTS(k, tmp_1, (T) tmp_2, (T) result_1);
     T tmp_2 = f(y);  SNK_KEEP(tmp_2); SNK_GC();
     T result_1 = tmp_1(tmp_2, k - 1);
             SNK_KEEP(result_1, tmp_2); SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(53);
     return result_1;
 }
 
-template <class T> void again_closure_0<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void again_closure_0<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->again);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->again);
+    py::trace(t, this->f);
 }
 
 // L49: def apply[T](f: Callable[[T], T], x: T, n: int) -> T:
-template <class T> T apply(snakehead::fn<T(T)> f, T x, snakehead::Int n)
+template <class T> T apply(fn<T(T)> f, T x, Int n)
 {
     SNK_DEF("apply", 49, T);
 
-    snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>* again =
-            snakehead::make<snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>>();
-    again->value = snakehead::stored<snakehead::fn<T(T, snakehead::Int)>>(again,
-            again_closure_0<T>{again, f});  SNK_ROOTS(again, (T) result_1);
+    py::Cell<fn<T(T, Int)>>* again = py::make<py::Cell<fn<T(T, Int)>>>();
+    again->value = py::stored<fn<T(T, Int)>>(again, again_closure_0<T>{again, f});
+            SNK_ROOTS(again, (T) result_1);
     // L55: return again(x, n)
 
     T result_1 = again->value(x, n);  SNK_KEEP(result_1); SNK_DROP(again); SNK_CHECK_GC(55);
@@ -258,9 +252,9 @@ template <class T> T apply(snakehead::fn<T(T)> f, T x, snakehead::Int n)
 
 // L77: lambda v:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L75: def main() -> None:

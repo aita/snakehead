@@ -18,14 +18,19 @@ import snakehead;
 
 namespace snk::system_exit_alias {
 
-// L6: def plus_one(v: int | None) -> int:
-snakehead::Int plus_one(snakehead::Optional<snakehead::Int> v)
-{
-    SNK_DEF("plus_one", 6, snakehead::Int);
+using py::none;
+using py::operator*;
 
-    if (v == snakehead::none) {
+constexpr const char* snk_file_ = "system_exit_alias.py";
+
+// L6: def plus_one(v: int | None) -> int:
+Int plus_one(Optional<Int> v)
+{
+    SNK_DEF("plus_one", 6, Int);
+
+    if (v == none) {
         // L8: s.exit(4)
-        SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(4))), 8);
+        SNK_RAISE(py::system_exit(py::box(Int(4))), 8);
     }
     return *v + 1;
 }
@@ -36,28 +41,26 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L12: print(plus_one(1))
-    snakehead::Int plus_one_1 = ::snk::system_exit_alias::plus_one(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(12);
-    snakehead::print(plus_one_1);  SNK_CHECK(12);
+    Int plus_one_1 = system_exit_alias::plus_one(Optional<Int>{py::some, 1});  SNK_CHECK(12);
+    py::print(plus_one_1);  SNK_CHECK(12);
     // L13: print(plus_one(None))
-    snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(13);
-    snakehead::print(plus_one_2);  SNK_CHECK(13);
-    snakehead::print("not reached");
+    Int plus_one_2 = system_exit_alias::plus_one(Optional<Int>{py::nothing});  SNK_CHECK(13);
+    py::print(plus_one_2);  SNK_CHECK(13);
+    py::print("not reached");
 }
 
 // The module's initialisation (system_exit_alias.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -66,7 +69,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::system_exit_alias::snk_h_init();  SNK_CHECK(12);
+    system_exit_alias::snk_h_init();  SNK_CHECK(12);
 }
 
 }  // namespace snk::system_exit_alias

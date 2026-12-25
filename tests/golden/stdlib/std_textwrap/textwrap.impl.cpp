@@ -32,6 +32,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
+using py::list, py::none;
+
 // L335: def dedent(text: str) -> str:
 // Remove any common leading whitespace from every line in `text`.
 //
@@ -44,60 +46,53 @@ namespace snk::textwrap {
 // considered to have no common leading whitespace.
 //
 // Entirely blank lines are normalized to a newline character.
-snakehead::str dedent(snakehead::str text)
+str dedent(str text)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), text, (snakehead::list<snakehead::str>) lines,
-            (snakehead::list<snakehead::str>) snk_h_comp_353_22, (snakehead::str) snk_h_v_ln_353_22,
-            (snakehead::list<snakehead::str>) non_blank_lines, (snakehead::str) value_1,
-            (snakehead::str) l1, (snakehead::str) value_2,
-            (snakehead::list<snakehead::str>) snk_h_comp_361_21,
-            (snakehead::str) snk_h_v_ln_361_21);
+    SNK_LIB_FRAME(str);
+    SNK_ROOTS_IN(py::ctx(), text, (list<str>) lines, (list<str>) comp, (str) ln,
+            (list<str>) non_blank_lines, (str) value_1, (str) l1, (str) value_2, (list<str>) comp_2,
+            (str) ln_2);
 
-    snakehead::list<snakehead::str> lines = text.split("\n");
-            SNK_KEEP(lines); SNK_DROP(text); SNK_CHECK(350);
-    snakehead::list<snakehead::str> snk_h_comp_353_22;  SNK_KEEP(snk_h_comp_353_22);
-    for (snakehead::str snk_h_v_ln_353_22 : lines) {  SNK_KEEP(snk_h_v_ln_353_22);
-        if (snakehead::len(snk_h_v_ln_353_22) != 0 && !snk_h_v_ln_353_22.isspace_()) {
-            snk_h_comp_353_22.append(snk_h_v_ln_353_22);
+    list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_DROP(text); SNK_CHECK(350);
+    list<str> comp;  SNK_KEEP(comp);
+    for (str ln : lines) {  SNK_KEEP(ln);
+        if (py::len(ln) != 0 && !ln.isspace_()) {
+            comp.append(ln);
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_353_22;
-            SNK_KEEP(non_blank_lines); SNK_DROP(snk_h_comp_353_22);
+    list<str> non_blank_lines = comp;  SNK_KEEP(non_blank_lines); SNK_DROP(comp);
     // L354: l1 = min(non_blank_lines) if non_blank_lines else ""
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (snakehead::len(non_blank_lines) != 0) {
-        snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
-                SNK_KEEP(non_blank_lines); SNK_CHECK(354);
+    str value_1;  SNK_KEEP(value_1);
+    if (py::len(non_blank_lines) != 0) {
+        str tmp_1 = py::list_min(non_blank_lines);  SNK_KEEP(non_blank_lines); SNK_CHECK(354);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         value_1 = "";  SNK_KEEP(value_1);
     }
-    snakehead::str l1 = value_1;  SNK_KEEP(l1); SNK_DROP(value_1);
+    str l1 = value_1;  SNK_KEEP(l1); SNK_DROP(value_1);
     // L355: l2 = max(non_blank_lines) if non_blank_lines else ""
-    snakehead::str value_2;  SNK_KEEP(value_2);
-    if (snakehead::len(non_blank_lines) != 0) {
-        snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
-                SNK_KEEP(non_blank_lines); SNK_CHECK(355);
+    str value_2;  SNK_KEEP(value_2);
+    if (py::len(non_blank_lines) != 0) {
+        str tmp_2 = py::list_max(non_blank_lines);  SNK_KEEP(non_blank_lines); SNK_CHECK(355);
         value_2 = tmp_2;  SNK_KEEP(value_2);
     } else {
         value_2 = "";  SNK_KEEP(value_2);
     }
             SNK_DROP(non_blank_lines);
-    snakehead::str l2 = value_2;  SNK_DROP(value_2);
+    str l2 = value_2;  SNK_DROP(value_2);
     std::int64_t margin = 0;
     // L359: while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
     //           margin += 1
     while (true) {
-        bool and_1 = snakehead::small(margin) < snakehead::len(l1);
+        bool and_1 = py::small(margin) < py::len(l1);
         if (and_1) {
-            snakehead::str tmp_3 = l1.unchecked(margin);
-            snakehead::str item_1{};
+            str tmp_3 = l1.unchecked(margin);
+            str item_1{};
             SNK_REQUIRE(l2.item(margin, item_1), 359);
             and_1 = tmp_3 == item_1;
         }
         if (and_1) {
-            and_1 = snakehead::text_has(" \t", l1.code_unchecked(margin));
+            and_1 = py::text_has(" \t", l1.code_unchecked(margin));
         }
         if (!and_1)
             break;
@@ -105,13 +100,12 @@ snakehead::str dedent(snakehead::str text)
     }
             SNK_DROP(l1);
     // L361: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> snk_h_comp_361_21;  SNK_KEEP(snk_h_comp_361_21);
-    for (snakehead::str snk_h_v_ln_361_21 : lines) {  SNK_KEEP(snk_h_v_ln_361_21);
-        snk_h_comp_361_21.append(!snk_h_v_ln_361_21.isspace_()
-                ? snk_h_v_ln_361_21.slice(margin, snakehead::len(snk_h_v_ln_361_21)) : "");
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (str ln_2 : lines) {  SNK_KEEP(ln_2);
+        comp_2.append(!ln_2.isspace_() ? ln_2.slice(margin, py::len(ln_2)) : "");
     }
             SNK_DROP(lines);
-    return snakehead::str("\n").join(snk_h_comp_361_21);
+    return str("\n").join(comp_2);
 }
 
 // L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
@@ -121,21 +115,20 @@ snakehead::str dedent(snakehead::str text)
 // where 'predicate(line)' is True. If 'predicate' is not provided,
 // it will default to adding 'prefix' to all non-empty lines that do not
 // consist solely of whitespace characters.
-snakehead::str indent(snakehead::str text, snakehead::str prefix,
-        snakehead::fn<bool(snakehead::str)> predicate)
+str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::list<snakehead::str> prefixed_lines;
-            SNK_ROOTS_IN(snakehead::ctx(), text, prefix, predicate, prefixed_lines,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) line);
+    list<str> prefixed_lines;
+            SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
+                    (py::shadow::ErasedWide) held, (str) line);
     {
-        auto&& snk_held_1 = text.splitlines(true);  SNK_KEEP(snk_held_1);
-        for (snakehead::str line : snk_held_1) {  SNK_KEEP(line);
+        auto&& held = text.splitlines(true);  SNK_KEEP(held);
+        for (str line : held) {  SNK_KEEP(line);
             // L376: if (not line.isspace()) if predicate is None else predicate(line):
             //           prefixed_lines.append(prefix)
             bool value_1;
-            if (predicate == snakehead::none) {
+            if (predicate == none) {
                 value_1 = !line.isspace_();
             } else {
                 bool result_1 = predicate(line);  SNK_KEEP(line); SNK_CHECK(376);
@@ -148,7 +141,7 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         }
     }
             SNK_DROP(predicate, prefix);
-    return snakehead::str("").join(prefixed_lines);
+    return str("").join(prefixed_lines);
 }
 
 }  // namespace snk::textwrap

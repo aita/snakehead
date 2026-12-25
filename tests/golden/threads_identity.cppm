@@ -17,36 +17,41 @@ export module threads_identity;
 
 import snakehead;
 
+namespace snk::threads_identity {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::threads_identity
+
 export namespace snk::threads_identity {
 
-inline constexpr const char* snk_file_ = "threads_identity.py";
-
 // L6: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> IDS = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<Key*> KEYS = snakehead::list<Key*>::of_object(nullptr);
+inline list<Int> IDS = list<Int>::of_object(nullptr);
+inline list<Key*> KEYS = list<Key*>::of_object(nullptr);
 
 // L15: def make(n: int) -> None:
-SNK_SMALL void make(snakehead::Int n);
+SNK_SMALL void make(Int n);
 
 // L22: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, IDS);
-    snakehead::trace(snk_h_tracer, KEYS);
+    py::trace(tracer, IDS);
+    py::trace(tracer, KEYS);
 }
 
 // threads_identity.py's top, which the initialisation runs.

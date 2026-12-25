@@ -14,49 +14,54 @@ export module int_text_noraise;
 
 import snakehead;
 
-export namespace snk::int_text_noraise {
+namespace snk::int_text_noraise {
 
-inline constexpr const char* snk_file_ = "int_text_noraise.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::int_text_noraise
+
+export namespace snk::int_text_noraise {
 
 // L6: @dataclass
 // L7: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int64_t n{};
-    snakehead::str s{};
+    str s{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::int64_t n, snakehead::str s);
+    void init_(std::int64_t n, str s);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: @noraise
 // L13: def fixed(n: i64, b: bool, x: float) -> str:
-SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x);
+SNK_SMALL str fixed(std::int64_t n, bool b, double x);
 
 // L17: @noraise
 // L18: def ranged(n: int) -> str:
-SNK_SMALL snakehead::str ranged(snakehead::Int n);
+SNK_SMALL str ranged(Int n);
 
 // L24: @noraise
 // L25: def caught(n: int) -> str:
-snakehead::str caught(snakehead::Int n);
+str caught(Int n);
 
 // L32: @noraise
 // L33: def counted(k: i64) -> int:
-snakehead::Int counted(std::int64_t k);
+Int counted(std::int64_t k);
 
 // L52: @noraise
 // L53: def bounded(n: int, xs: list[int], s: str) -> None:
-void bounded(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::str s);
+void bounded(Int n, list<Int> xs, str s);
 
 // int_text_noraise.py's top, which the initialisation runs.
 void snk_h_top();

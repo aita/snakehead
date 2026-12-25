@@ -22,50 +22,53 @@ import snakehead;
 
 namespace snk::runtime_errors_caught {
 
+using py::Exception, py::OverflowError, py::bytearray, py::bytes, py::dict;
+
+constexpr const char* snk_file_ = "runtime_errors_caught.py";
+
 // L5: def rep(s: str, n: int) -> str:
-SNK_SMALL snakehead::str rep(snakehead::str s, snakehead::Int n)
+SNK_SMALL str rep(str s, Int n)
 {
-    SNK_DEF_LEAF("rep", 5, snakehead::str);
+    SNK_DEF_LEAF("rep", 5, str);
 
     // L6: return s * n
-    snakehead::str value_1 = s * n;  SNK_CHECK(6);
+    str value_1 = s * n;  SNK_CHECK(6);
     return value_1;
 }
 
 // L9: def grow(xs: list[int], n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> grow(snakehead::list<snakehead::Int> xs, snakehead::Int n)
+SNK_SMALL list<Int> grow(list<Int> xs, Int n)
 {
-    SNK_DEF("grow", 9, snakehead::list<snakehead::Int>);  SNK_ROOTS(xs, n);
+    SNK_DEF("grow", 9, list<Int>);  SNK_ROOTS(xs, n);
 
     xs *= n;  SNK_KEEP(xs); SNK_DROP(n); SNK_CHECK_GC(10);
     return xs;
 }
 
 // L14: def saug(s: str, n: int) -> str:
-snakehead::str saug(snakehead::str s, snakehead::Int n)
+str saug(str s, Int n)
 {
-    SNK_DEF("saug", 14, snakehead::str);
-    SNK_ROOTS(s, n, (snakehead::str) r_1, (snakehead::str) tmp_1);
+    SNK_DEF("saug", 14, str);  SNK_ROOTS(s, n, (str) r_1, (str) tmp_1);
 
     SNK_TRY {
-        snakehead::str r_1 = s * n;  SNK_KEEP(r_1); SNK_CHECK_GC(16);
+        str r_1 = s * n;  SNK_KEEP(r_1); SNK_CHECK_GC(16);
         s = r_1;  SNK_KEEP(s);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+    } SNK_EXCEPT(OverflowError, e) {
         // L18: print("s", s, e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        snakehead::print("s", s, tmp_1);  SNK_KEEP(s, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(18);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+        py::print("s", s, tmp_1);  SNK_KEEP(s, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(18);
     } SNK_END_TRY
     return s;
 }
 
 // L22: def half(n: int) -> float:
-SNK_SMALL double half(snakehead::Int n)
+SNK_SMALL double half(Int n)
 {
     SNK_DEF_LEAF("half", 22, double);
 
     // L23: return n * 0.5
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 23);
+    SNK_REQUIRE(py::to_float(n, value_1), 23);
     return value_1 * 0.5;
 }
 
@@ -74,83 +77,71 @@ void main()
 {
     SNK_DEF("main", 26, void);
 
-    snakehead::Int big =
+    Int big =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-            &snakehead::bigint::Big::gc_type, 45, 45,
-            {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u,
-            104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u,
-            498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u,
-            697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u,
-            342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-            436u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-            SNK_ROOTS(big, xs, (snakehead::bytearray) b, (snakehead::str) tmp_12,
-                    (snakehead::str) tmp_13, (snakehead::str) snk_u);
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
-            SNK_KEEP(b); SNK_GC();
+            []() noexcept { static constexpr py::bigint::Constant<45> k{&py::bigint::Big::gc_type,
+            45, 45, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u,
+            213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u,
+            75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u,
+            196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
+            22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
+            991945829u, 436u}}; return py::bigint::constant_int(k); }());
+    list<Int> xs{1, 2, 3};
+            SNK_ROOTS(big, xs, (bytearray) b, (str) tmp_12, (str) tmp_13, (str) snk_u);
+    bytearray b = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
     for (std::int64_t k = 0; k < 40; ) {  SNK_GC_POLL(30);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 40, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 40, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
                     // L34: print(rep("ab", big))
-                    snakehead::str rep_1 = ::snk::runtime_errors_caught::rep("ab", big);
-                            SNK_CHECK(34);
-                    snakehead::print(rep_1);  SNK_CHECK(34);
+                    str rep_1 = runtime_errors_caught::rep("ab", big);  SNK_CHECK(34);
+                    py::print(rep_1);  SNK_CHECK(34);
                 } else if (k == 1) {
                     // L36: print(grow(xs, big))
-                    snakehead::list<snakehead::Int> grow_1 =
-                            ::snk::runtime_errors_caught::grow(xs, big);  SNK_CHECK(36);
-                    snakehead::print(grow_1);  SNK_CHECK(36);
+                    list<Int> grow_1 = runtime_errors_caught::grow(xs, big);  SNK_CHECK(36);
+                    py::print(grow_1);  SNK_CHECK(36);
                 } else if (k == 2) {
                     // L38: print(saug("a", big))
-                    snakehead::str saug_1 = ::snk::runtime_errors_caught::saug("a", big);
-                            SNK_CHECK(38);
-                    snakehead::print(saug_1);  SNK_CHECK(38);
+                    str saug_1 = runtime_errors_caught::saug("a", big);  SNK_CHECK(38);
+                    py::print(saug_1);  SNK_CHECK(38);
                 } else if (k == 3) {
                     // L40: print(half(big))
-                    double half_1 = ::snk::runtime_errors_caught::half(big);  SNK_CHECK(40);
-                    snakehead::print(half_1);
+                    double half_1 = runtime_errors_caught::half(big);  SNK_CHECK(40);
+                    py::print(half_1);
                 } else if (k == 4) {
                     xs.insert(big, 1);  SNK_KEEP(big); SNK_CHECK(42);
                 } else if (k == 5) {
                     xs.pop(big);  SNK_KEEP(big); SNK_CHECK(44);
                 } else if (k == 6) {
                     // L46: print("a".center(big))
-                    snakehead::str tmp_1 = snakehead::str("a").center(big);
-                            SNK_KEEP(big); SNK_CHECK(46);
-                    snakehead::print(tmp_1);  SNK_CHECK(46);
+                    str tmp_1 = str("a").center(big);  SNK_KEEP(big); SNK_CHECK(46);
+                    py::print(tmp_1);  SNK_CHECK(46);
                 } else if (k == 7) {
                     // L48: print("a".zfill(big))
-                    snakehead::str tmp_2 = snakehead::str("a").zfill(big);
-                            SNK_KEEP(big); SNK_CHECK(48);
-                    snakehead::print(tmp_2);  SNK_CHECK(48);
+                    str tmp_2 = str("a").zfill(big);  SNK_KEEP(big); SNK_CHECK(48);
+                    py::print(tmp_2);  SNK_CHECK(48);
                 } else if (k == 8) {
                     // L50: print("a b".split(" ", big))
-                    snakehead::list<snakehead::str> tmp_3 = snakehead::str("a b").split(" ", big);
-                            SNK_KEEP(big); SNK_CHECK(50);
-                    snakehead::print(tmp_3);  SNK_CHECK(50);
+                    list<str> tmp_3 = str("a b").split(" ", big);  SNK_KEEP(big); SNK_CHECK(50);
+                    py::print(tmp_3);  SNK_CHECK(50);
                 } else if (k == 9) {
                     // L52: print("a".replace("a", "b", big))
-                    snakehead::str tmp_4 = snakehead::str("a").replace("a", "b", big);
-                            SNK_KEEP(big); SNK_CHECK(52);
-                    snakehead::print(tmp_4);  SNK_CHECK(52);
+                    str tmp_4 = str("a").replace("a", "b", big);  SNK_KEEP(big); SNK_CHECK(52);
+                    py::print(tmp_4);  SNK_CHECK(52);
                 } else if (k == 10) {
                     // L54: print(xs[::0])
-                    snakehead::list<snakehead::Int> tmp_5 = xs.slice(nullptr, nullptr, 0);
-                            SNK_CHECK(54);
-                    snakehead::print(tmp_5);  SNK_CHECK(54);
+                    list<Int> tmp_5 = xs.slice(nullptr, nullptr, 0);  SNK_CHECK(54);
+                    py::print(tmp_5);  SNK_CHECK(54);
                 } else if (k == 11) {
                     // L56: print("abc"[::0])
-                    snakehead::str tmp_6 = snakehead::str("abc").slice(nullptr, nullptr, 0);
-                            SNK_CHECK(56);
-                    snakehead::print(tmp_6);  SNK_CHECK(56);
+                    str tmp_6 = str("abc").slice(nullptr, nullptr, 0);  SNK_CHECK(56);
+                    py::print(tmp_6);  SNK_CHECK(56);
                 } else if (k == 12) {
                     // L58: print(b"abc"[::0])
-                    snakehead::bytes tmp_7 = snakehead::bytes_literal<"abc">().slice(nullptr,
-                            nullptr, 0);  SNK_CHECK(58);
-                    snakehead::print(tmp_7);
+                    bytes tmp_7 = py::bytes_literal<"abc">().slice(nullptr, nullptr, 0);
+                            SNK_CHECK(58);
+                    py::print(tmp_7);
                 } else if (k == 13) {
                     xs.erase(big);  SNK_KEEP(big); SNK_CHECK(60);
                 } else if (k == 14) {
@@ -163,115 +154,101 @@ void main()
                     b.append(300);  SNK_CHECK(68);
                 } else if (k == 18) {
                     // L70: print(bytes(big))
-                    snakehead::bytes tmp_8 = snakehead::bytes::of_count(big);
-                            SNK_KEEP(big); SNK_CHECK(70);
-                    snakehead::print(tmp_8);
+                    bytes tmp_8 = bytes::of_count(big);  SNK_KEEP(big); SNK_CHECK(70);
+                    py::print(tmp_8);
                 } else if (k == 19) {
                     // L72: print(bytearray(-1))
-                    snakehead::bytearray tmp_9 = snakehead::bytearray::of_count(-1);  SNK_CHECK(72);
-                    snakehead::print(tmp_9);
+                    bytearray tmp_9 = bytearray::of_count(-1);  SNK_CHECK(72);
+                    py::print(tmp_9);
                 } else if (k == 20) {
                     // L74: print(b"ab" * big)
-                    snakehead::bytes value_1 = snakehead::bytes_literal<"ab">() * big;
-                            SNK_CHECK(74);
-                    snakehead::print(value_1);
+                    bytes value_1 = py::bytes_literal<"ab">() * big;  SNK_CHECK(74);
+                    py::print(value_1);
                 } else if (k == 21) {
                     b *= big;  SNK_KEEP(b); SNK_CHECK(76);
                 } else if (k == 22) {
                     // L78: print(chr(big))
-                    snakehead::str tmp_10 = snakehead::chr(big);  SNK_KEEP(big); SNK_CHECK(78);
-                    snakehead::print(tmp_10);  SNK_CHECK(78);
+                    str tmp_10 = py::chr(big);  SNK_KEEP(big); SNK_CHECK(78);
+                    py::print(tmp_10);  SNK_CHECK(78);
                 } else if (k == 23) {
                     // L80: print(f"{big:.2f}")
                     double value_2{};
-                    SNK_REQUIRE(snakehead::to_float(big, value_2), 80);
-                    snakehead::print(snakehead::format(snakehead::fixed(value_2, 2)));
+                    SNK_REQUIRE(py::to_float(big, value_2), 80);
+                    py::print(py::format(py::fixed(value_2, 2)));
                 } else if (k == 24) {
                     // L82: print(str(big**20))
-                    snakehead::str tmp_11 = snakehead::to_str(snakehead::ipow(big, 20));
-                            SNK_KEEP(big); SNK_CHECK(82);
-                    snakehead::print(tmp_11);
+                    str tmp_11 = py::to_str(py::ipow(big, 20));  SNK_KEEP(big); SNK_CHECK(82);
+                    py::print(tmp_11);
                 } else if (k == 25) {
-                    snakehead::print(snakehead::list<snakehead::Int>{snakehead::ipow(big, 20)});
-                            SNK_KEEP(big); SNK_CHECK(84);
+                    py::print(list<Int>{py::ipow(big, 20)});  SNK_KEEP(big); SNK_CHECK(84);
                 } else if (k == 26) {
                     // L86: print(f"{big**20}")
-                    snakehead::str value_3 = snakehead::format(snakehead::ipow(big, 20));
-                            SNK_KEEP(big); SNK_CHECK(86);
-                    snakehead::print(value_3);
+                    str value_3 = py::format(py::ipow(big, 20));  SNK_KEEP(big); SNK_CHECK(86);
+                    py::print(value_3);
                 } else if (k == 27) {
                     // L88: print("%*d" % (big, 3))
-                    snakehead::str tmp_12 = snakehead::percent_spec("", "d", "d", big, false, 0);
+                    str tmp_12 = py::percent_spec("", "d", "d", big, false, 0);
                             SNK_KEEP(tmp_12, big); SNK_CHECK(88);
-                    snakehead::str tmp_13 = snakehead::format_int(3, snakehead::format(tmp_12));
+                    str tmp_13 = py::format_int(3, py::format(tmp_12));
                             SNK_KEEP(tmp_13, tmp_12); SNK_DROP(tmp_12); SNK_CHECK(88);
-                    snakehead::print(snakehead::format(tmp_13));
+                    py::print(py::format(tmp_13));
                             SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK(88);
                 } else if (k == 28) {
                     // L90: print("a".expandtabs(big))
-                    snakehead::str tmp_14 = snakehead::str("a").expandtabs(big);
-                            SNK_KEEP(big); SNK_CHECK(90);
-                    snakehead::print(tmp_14);  SNK_CHECK(90);
+                    str tmp_14 = str("a").expandtabs(big);  SNK_KEEP(big); SNK_CHECK(90);
+                    py::print(tmp_14);  SNK_CHECK(90);
                 } else if (k == 29) {
                     // L92: print(big / 3)
                     double truediv_1{};
-                    SNK_REQUIRE(snakehead::truediv(big, 3, truediv_1), 92);
-                    snakehead::print(truediv_1);
+                    SNK_REQUIRE(py::truediv(big, 3, truediv_1), 92);
+                    py::print(truediv_1);
                 } else if (k == 30) {
                     // L94: print(300 in b)
                     bool tmp_15 = b.contains(300);  SNK_CHECK(94);
-                    snakehead::print(tmp_15);
+                    py::print(tmp_15);
                 } else if (k == 31) {
                     // L96: print(b.find(300))
-                    snakehead::Int tmp_16 = b.find(300);  SNK_CHECK(96);
-                    snakehead::print(tmp_16);  SNK_CHECK(96);
+                    Int tmp_16 = b.find(300);  SNK_CHECK(96);
+                    py::print(tmp_16);  SNK_CHECK(96);
                 } else if (k == 32) {
-                    snakehead::print(1.5 < big, big == 1.0);
+                    py::print(1.5 < big, big == 1.0);
                 } else if (k == 33) {
                     // L100: print("x".ljust(3, "ab"))
-                    snakehead::str tmp_17 = snakehead::str("x").ljust(3, "ab");  SNK_CHECK(100);
-                    snakehead::print(tmp_17);  SNK_CHECK(100);
+                    str tmp_17 = str("x").ljust(3, "ab");  SNK_CHECK(100);
+                    py::print(tmp_17);  SNK_CHECK(100);
                 } else if (k == 34) {
                     // L102: print([1] * big)
-                    snakehead::list<snakehead::Int> value_4 = snakehead::list<snakehead::Int>{1} *
-                            big;  SNK_CHECK(102);
-                    snakehead::print(value_4);  SNK_CHECK(102);
+                    list<Int> value_4 = list<Int>{1} * big;  SNK_CHECK(102);
+                    py::print(value_4);  SNK_CHECK(102);
                 } else if (k == 35) {
                     // L104: print("a".partition(""))
-                    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_18 =
-                            snakehead::str("a").partition("");  SNK_CHECK(104);
-                    snakehead::print(tmp_18);  SNK_CHECK(104);
+                    std::tuple<str, str, str> tmp_18 = str("a").partition("");  SNK_CHECK(104);
+                    py::print(tmp_18);  SNK_CHECK(104);
                 } else if (k == 36) {
                     // L106: print(b"a".split(b""))
-                    snakehead::list<snakehead::bytes> tmp_19 =
-                            snakehead::bytes_literal<"a">().split(snakehead::bytes_literal<"">());
+                    list<bytes> tmp_19 = py::bytes_literal<"a">().split(py::bytes_literal<"">());
                             SNK_CHECK(106);
-                    snakehead::print(tmp_19);  SNK_CHECK(106);
+                    py::print(tmp_19);  SNK_CHECK(106);
                 } else if (k == 37) {
-                    xs.set_slice(nullptr, nullptr, 2, snakehead::list<snakehead::Int>{1});
-                            SNK_CHECK(108);
+                    xs.set_slice(nullptr, nullptr, 2, list<Int>{1});  SNK_CHECK(108);
                 } else if (k == 38) {
                     // L110: print({1: 2}.popitem())
-                    std::pair<snakehead::Int, snakehead::Int> tmp_20 =
-                            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}}.popitem();
-                            SNK_CHECK(110);
-                    snakehead::print(tmp_20);  SNK_CHECK(110);
+                    std::pair<Int, Int> tmp_20 = dict<Int, Int>{{1, 2}}.popitem();  SNK_CHECK(110);
+                    py::print(tmp_20);  SNK_CHECK(110);
                 } else {
                     // L112: print(ord("ab"))
-                    snakehead::Int tmp_21 = snakehead::ord("ab");  SNK_CHECK(112);
-                    snakehead::print(tmp_21);
+                    Int tmp_21 = py::ord("ab");  SNK_CHECK(112);
+                    py::print(tmp_21);
                 }
-            } SNK_EXCEPT(snakehead::Exception, e) {
+            } SNK_EXCEPT(Exception, e) {
                 // L114: print(k, type(e).__name__, e)
-                snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u);
-                snakehead::str tmp_22 = snakehead::exception_str(e);  SNK_CHECK(114);
-                snakehead::print(k, snk_u, tmp_22);
-                        SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(114);
+                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                str tmp_22 = py::exception_str(e);  SNK_CHECK(114);
+                py::print(k, snk_u, tmp_22);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(114);
             } SNK_END_TRY
         }
     }
-    snakehead::print(xs, b);  SNK_KEEP(b, xs); SNK_DROP(b, xs); SNK_CHECK_GC(115);
+    py::print(xs, b);  SNK_KEEP(b, xs); SNK_DROP(b, xs); SNK_CHECK_GC(115);
 }
 
 // runtime_errors_caught.py's top, which the initialisation runs.
@@ -279,21 +256,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::runtime_errors_caught::main();  SNK_CHECK_GC(118);
+    runtime_errors_caught::main();  SNK_CHECK_GC(118);
 }
 
 // The module's initialisation (runtime_errors_caught.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -302,7 +279,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::runtime_errors_caught::snk_h_init();  SNK_CHECK(118);
+    runtime_errors_caught::snk_h_init();  SNK_CHECK(118);
 }
 
 }  // namespace snk::runtime_errors_caught

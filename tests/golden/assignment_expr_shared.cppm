@@ -16,94 +16,98 @@ export module assignment_expr_shared;
 
 import snakehead;
 
+namespace snk::assignment_expr_shared {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::assignment_expr_shared
+
 export namespace snk::assignment_expr_shared {
 
-inline constexpr const char* snk_file_ = "assignment_expr_shared.py";
-
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<Node> next{};
 
     // L10: def __init__(self, v: int, nxt: Node | None = None) -> None:
-    SNK_SMALL void init_(snakehead::Int v, Node* nxt = nullptr);
+    SNK_SMALL void init_(Int v, Node* nxt = nullptr);
 
     // L15: def twice(self) -> int:
-    SNK_SMALL snakehead::Int twice();
+    SNK_SMALL Int twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Node* cur{};
-inline snakehead::Int count{};
+inline Int count{};
 
 // L52: def chain(node: Node | None) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct chain final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct chain final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Node* node = nullptr;
-    snakehead::Int v;
+    Int v;
     Node* last = nullptr;
     std::int64_t snk_h_v_i_57_12 = 0;
-    snakehead::list<Node*> snk_h_comp_57_12;
-    snakehead::list<Node*> items;
+    list<Node*> snk_h_comp_57_12;
+    list<Node*> items;
     Node* snk_h_v_it_58_13 = nullptr;
-    snakehead::Int snk_h_sum_of_comp_58_13;
+    Int snk_h_sum_of_comp_58_13;
     bool and_1;
-    snakehead::list<Node*> snk_h_v_it_58_13_seq_1;
-    snakehead::iterator_of<snakehead::list<Node*>> snk_h_v_it_58_13_it_1;
+    list<Node*> snk_h_v_it_58_13_seq_1;
+    py::iterator_of<list<Node*>> snk_h_v_it_58_13_it_1;
     Node* item_1 = nullptr;
 
     explicit chain(Node* node);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def make(k: int) -> Node | None:
-SNK_SMALL Node* make(snakehead::Int k);
+SNK_SMALL Node* make(Int k);
 
 // L29: def use_global(k: int) -> int:
-snakehead::Int use_global(snakehead::Int k);
+Int use_global(Int k);
 
 // L41: def step() -> int:
 struct step_closure_0 {
-    snakehead::Cell<Node*>* seen;
-    snakehead::Cell<snakehead::Int>* k;
-    snakehead::Int operator()();
+    py::Cell<Node*>* seen;
+    py::Cell<Int>* k;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def cells(k: int) -> Callable[[], int]:
-snakehead::fn<snakehead::Int()> cells(snakehead::Int k_arg);
+fn<Int()> cells(Int k_arg);
 
 // L62: def deep(n: Node | None) -> int:
-snakehead::Int deep(Node* n);
+Int deep(Node* n);
 
 // L71: def strings(words: list[str]) -> str:
-snakehead::str strings(snakehead::list<snakehead::str> words);
+str strings(list<str> words);
 
 // L81: def big(n: int) -> int:
-snakehead::Int big(snakehead::Int n);
+Int big(Int n);
 
 // L90: def bounds(xs: list[int]) -> int:
-snakehead::Int bounds(snakehead::list<snakehead::Int> xs);
+Int bounds(list<Int> xs);
 
 // L109: def held() -> None:
 void held();
@@ -112,10 +116,10 @@ void held();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, cur);
-    snakehead::trace(snk_h_tracer, count);
+    py::trace(tracer, cur);
+    py::trace(tracer, count);
 }
 
 // assignment_expr_shared.py's top, which the initialisation runs.

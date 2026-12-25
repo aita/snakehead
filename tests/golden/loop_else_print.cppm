@@ -15,15 +15,20 @@ export module loop_else_print;
 
 import snakehead;
 
+namespace snk::loop_else_print {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::loop_else_print
+
 export namespace snk::loop_else_print {
 
-inline constexpr const char* snk_file_ = "loop_else_print.py";
-
 // L7: def find(xs: list[int], x: int) -> int:
-snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x);
+Int find(list<Int> xs, Int x);
 
 // L17: def first_square_above(n: int) -> int:
-snakehead::Int first_square_above(snakehead::Int n);
+Int first_square_above(Int n);
 
 // L28: def main() -> None:
 void main();

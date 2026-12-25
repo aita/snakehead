@@ -19,101 +19,101 @@ import snakehead;
 namespace snk::boxes {
 
 // L9: def __init__(self, x: T) -> None:
-template <> void Box<snakehead::Int>::init_(snakehead::Int x)
+template <> void Box<Int>::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->x = py::stored<Int>(this, x * 2);
 }
 
 // L9: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x)
 {
-    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->x = py::stored<double>(this, x * 2.0);
 }
 
 // L12: def twice(self) -> T:
-template <> snakehead::Int Box<snakehead::Int>::twice()
+template <> Int Box<Int>::twice()
 {
-    return x * 2;
+    return this->x * 2;
 }
 
 // L12: def twice(self) -> T:
 template <> double Box<double>::twice()
 {
-    return x * 2.0;
+    return this->x * 2.0;
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, snakehead::Int y)
+template <> void Grid<Int, Int>::init_(Int x, Int y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
-    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
+    this->x = py::stored<Int>(this, x * 2);
+    this->y = py::stored<Int>(this, y * 3);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
+template <> void Grid<Int, double>::init_(Int x, double y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
-    this->y = snakehead::stored<double>(this, y * 3.0);
+    this->x = py::stored<Int>(this, x * 2);
+    this->y = py::stored<double>(this, y * 3.0);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
-template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
+template <> void Grid<double, Int>::init_(double x, Int y)
 {
-    this->x = snakehead::stored<double>(this, x * 2.0);
-    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
+    this->x = py::stored<double>(this, x * 2.0);
+    this->y = py::stored<Int>(this, y * 3);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<double, double>::init_(double x, double y)
 {
-    this->x = snakehead::stored<double>(this, x * 2.0);
-    this->y = snakehead::stored<double>(this, y * 3.0);
+    this->x = py::stored<double>(this, x * 2.0);
+    this->y = py::stored<double>(this, y * 3.0);
 }
 
 // L29: def total(self) -> float:
-template <> double Grid<snakehead::Int, snakehead::Int>::total()
+template <> double Grid<Int, Int>::total()
 {
     SNK_DEF_LEAF("total", 29, double);
 
     // L30: return self.x * self.y * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x * y, value_1), 30);
+    SNK_REQUIRE(py::to_float(this->x * this->y, value_1), 30);
     return value_1 * 1.0;
 }
 
 // L29: def total(self) -> float:
-template <> double Grid<snakehead::Int, double>::total()
+template <> double Grid<Int, double>::total()
 {
     SNK_DEF_LEAF("total", 29, double);
 
     // L30: return self.x * self.y * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x, value_1), 30);
-    return value_1 * y * 1.0;
+    SNK_REQUIRE(py::to_float(this->x, value_1), 30);
+    return value_1 * this->y * 1.0;
 }
 
 // L29: def total(self) -> float:
-template <> double Grid<double, snakehead::Int>::total()
+template <> double Grid<double, Int>::total()
 {
     SNK_DEF_LEAF("total", 29, double);
 
     // L30: return self.x * self.y * 1.0
-    double tmp_1 = x;
+    double tmp_1 = this->x;
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(y, value_1), 30);
+    SNK_REQUIRE(py::to_float(this->y, value_1), 30);
     return tmp_1 * value_1 * 1.0;
 }
 
 // L29: def total(self) -> float:
 template <> double Grid<double, double>::total()
 {
-    return x * y * 1.0;
+    return this->x * this->y * 1.0;
 }
 
 // L41: def scaled(self, x: T) -> T:
-template <> snakehead::Int Point<snakehead::Int>::scaled(snakehead::Int x) const
+template <> Int Point<Int>::scaled(Int x) const
 {
-    return snakehead::own::add<1>(x * 2, n);
+    return py::own::add<1>(x * 2, this->n);
 }
 
 // L41: def scaled(self, x: T) -> T:
@@ -123,7 +123,7 @@ template <> double Point<double>::scaled(double x) const
 
     // L42: return x * 2 + self.n
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 42);
+    SNK_REQUIRE(py::to_float(this->n, value_1), 42);
     return x * 2.0 + value_1;
 }
 
@@ -131,30 +131,26 @@ template <> double Point<double>::scaled(double x) const
 void local_use()
 {
     SNK_DEF("local_use", 49, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Grid<snakehead::Int, double>>) grid_obj, (Box<snakehead::Int>*) b,
-            (snakehead::Int) snk_u, (snakehead::Int) bump_1, (Grid<snakehead::Int, double>*) g,
-            (Point<snakehead::Int>) p, (snakehead::Int) scaled_1);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Grid<Int, double>>) grid_obj, (Box<Int>*) b,
+            (Int) snk_u, (Int) bump_1, (Grid<Int, double>*) g, (Point<Int>) p, (Int) scaled_1);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Grid<snakehead::Int, double>> grid_obj;  SNK_KEEP(grid_obj);
-    Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Grid<Int, double>> grid_obj;  SNK_KEEP(grid_obj);
+    Box<Int>* b = py::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
     // L51: print(b.twice(), b.bump("s"), b.label())
-    snakehead::Int snk_u = b->twice();  SNK_KEEP(snk_u);
-    snakehead::Int bump_1 = b->bump<snakehead::str>("s");  SNK_KEEP(bump_1); SNK_CHECK(51);
-    snakehead::print(snk_u, bump_1, b->label());
-            SNK_KEEP(bump_1, snk_u); SNK_DROP(b); SNK_CHECK_GC(51);
-    Grid<snakehead::Int, double>* g = snakehead::init(grid_obj.make(), 1, 2.5);
-            SNK_KEEP(g); SNK_GC();
+    Int snk_u = b->twice();  SNK_KEEP(snk_u);
+    Int bump_1 = b->bump<py::str>("s");  SNK_KEEP(bump_1); SNK_CHECK(51);
+    py::print(snk_u, bump_1, b->label());  SNK_KEEP(bump_1, snk_u); SNK_DROP(b); SNK_CHECK_GC(51);
+    Grid<Int, double>* g = py::init(grid_obj.make(), 1, 2.5);  SNK_KEEP(g); SNK_GC();
     // L53: print(g.scale("v"), g.total())
-    snakehead::Int scale_1 = g->scale<snakehead::str>("v");  SNK_CHECK(53);
+    Int scale_1 = g->scale<py::str>("v");  SNK_CHECK(53);
     double total_1 = g->total();  SNK_DROP(g); SNK_CHECK(53);
-    snakehead::print(scale_1, total_1);  SNK_CHECK_GC(53);
-    Point<snakehead::Int> p{1};  SNK_KEEP(p);
+    py::print(scale_1, total_1);  SNK_CHECK_GC(53);
+    Point<Int> p{1};  SNK_KEEP(p);
     // L55: print(p.scaled(2), p.tagged(0.5, 3))
-    snakehead::Int scaled_1 = p.scaled(2);  SNK_KEEP(scaled_1); SNK_CHECK(55);
-    snakehead::Int tagged_1 = p.tagged<double>(0.5, 3);  SNK_DROP(p); SNK_CHECK(55);
-    snakehead::print(scaled_1, tagged_1);  SNK_KEEP(scaled_1); SNK_CHECK_GC(55);
+    Int scaled_1 = p.scaled(2);  SNK_KEEP(scaled_1); SNK_CHECK(55);
+    Int tagged_1 = p.tagged<double>(0.5, 3);  SNK_DROP(p); SNK_CHECK(55);
+    py::print(scaled_1, tagged_1);  SNK_KEEP(scaled_1); SNK_CHECK_GC(55);
 }
 
 }  // namespace snk::boxes

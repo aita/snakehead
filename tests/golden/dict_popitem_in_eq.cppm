@@ -14,44 +14,48 @@ export module dict_popitem_in_eq;
 
 import snakehead;
 
+namespace snk::dict_popitem_in_eq {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::dict_popitem_in_eq
+
 export namespace snk::dict_popitem_in_eq {
 
-inline constexpr const char* snk_file_ = "dict_popitem_in_eq.py";
-
 // L8: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::Int h{};
-    snakehead::Int pops{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Int h{};
+    Int pops{};
 
-    SNK_SMALL void init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops);
+    SNK_SMALL void init_(Int n, Int h, Int pops);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     bool eq_(K* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline snakehead::dict<K*, snakehead::str> D =
-        snakehead::dict<K*, snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
+inline dict<K*, str> D = dict<K*, str>::of_object(nullptr);
+inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L29: def fill(n: int, pops: int) -> None:
-void fill(snakehead::Int n, snakehead::Int pops);
+void fill(Int n, Int pops);
 
 // L38: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, D);
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, D);
+    py::trace(tracer, LOG);
 }
 
 // dict_popitem_in_eq.py's top, which the initialisation runs.

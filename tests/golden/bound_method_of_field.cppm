@@ -13,65 +13,70 @@ export module bound_method_of_field;
 
 import snakehead;
 
+namespace snk::bound_method_of_field {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list;
+
+}  // namespace snk::bound_method_of_field
+
 export namespace snk::bound_method_of_field {
 
-inline constexpr const char* snk_file_ = "bound_method_of_field.py";
-
 // L8: class Inner:
-struct Inner : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::Int, bool> seen{};
-    snakehead::Int limit{};
+struct Inner : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<Int, bool> seen{};
+    Int limit{};
 
     // L9: def __init__(self, limit: int) -> None:
-    SNK_SMALL void init_(snakehead::Int limit);
+    SNK_SMALL void init_(Int limit);
 
     // L13: def ask(self, n: int) -> bool:
-    virtual bool ask(snakehead::Int n);
+    virtual bool ask(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Quiet(Inner):
 struct Quiet : Inner {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L21: def ask(self, n: int) -> bool:
-    SNK_SMALL bool ask(snakehead::Int n) override;
+    SNK_SMALL bool ask(Int n) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Outer:
-struct Outer : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Inner> inner{};
+struct Outer : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Inner> inner{};
 
     // L26: def __init__(self, inner: Inner) -> None:
     SNK_SMALL void init_(Inner* inner);
 
     // L29: def count(self, xs: list[int]) -> int:
-    snakehead::Int count(snakehead::list<snakehead::Int> xs);
+    Int count(list<Int> xs);
 
     // L33: def test(self) -> Callable[[int], bool]:
-    SNK_SMALL snakehead::fn<bool(snakehead::Int)> test();
+    SNK_SMALL fn<bool(Int)> test();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Around:
-struct Around : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Outer> outer{};
+struct Around : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Outer> outer{};
 
     // L38: def __init__(self, outer: Outer) -> None:
     SNK_SMALL void init_(Outer* outer);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def main() -> None:

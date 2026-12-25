@@ -19,4 +19,4 @@ def parse_datetimes() -> None: may raise TypeError, NotImplementedError, ZeroDiv
 def clocks() -> None: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, UnicodeEncodeError, NotImplementedError, TypeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyboardInterrupt, UnicodeEncodeError, KeyError, RecursionError, MemoryError, NotImplementedError, Exception; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyboardInterrupt, UnicodeEncodeError, KeyError, RecursionError, MemoryError, NotImplementedError, Exception; may allocate
-cpp-interface f53d992b9b35f23f661cf0db841f287e
+cpp-interface 9b0b18c46dba7f7c6515da6946f015bc

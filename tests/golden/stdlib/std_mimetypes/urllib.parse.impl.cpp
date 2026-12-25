@@ -33,135 +33,129 @@ import snakehead;
 
 namespace snk::urllib::parse {
 
+using py::ValueError, py::list, py::none;
+using py::operator*;
+
 // (the __init__ @dataclass generates)
-void SplitResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead::str path,
-        snakehead::str query, snakehead::str fragment)
+void SplitResult::init_(str scheme, str netloc, str path, str query, str fragment)
 {
-    this->scheme = snakehead::stored<snakehead::str>(this, scheme);
-    this->netloc = snakehead::stored<snakehead::str>(this, netloc);
-    this->path = snakehead::stored<snakehead::str>(this, path);
-    this->query = snakehead::stored<snakehead::str>(this, query);
-    this->fragment = snakehead::stored<snakehead::str>(this, fragment);
+    this->scheme = py::stored<str>(this, scheme);
+    this->netloc = py::stored<str>(this, netloc);
+    this->path = py::stored<str>(this, path);
+    this->query = py::stored<str>(this, query);
+    this->fragment = py::stored<str>(this, fragment);
 }
 
 // L301: def username(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::username()
+SNK_SMALL Optional<str> SplitResult::username()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L302: return _userinfo(self.netloc)[0]
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> _userinfo_1 =
-            ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(302);
+    std::pair<Optional<str>, Optional<str>> _userinfo_1 = parse::_userinfo(this->netloc);
+            SNK_CHECK(302);
     return std::get<0>(_userinfo_1);
 }
 
 // L305: def password(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::password()
+SNK_SMALL Optional<str> SplitResult::password()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L306: return _userinfo(self.netloc)[1]
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> _userinfo_1 =
-            ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(306);
+    std::pair<Optional<str>, Optional<str>> _userinfo_1 = parse::_userinfo(this->netloc);
+            SNK_CHECK(306);
     return std::get<1>(_userinfo_1);
 }
 
 // L309: def hostname(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::hostname()
+SNK_SMALL Optional<str> SplitResult::hostname()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L310: return _hostname(self.netloc)
-    snakehead::Optional<snakehead::str> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
-            SNK_CHECK(310);
+    Optional<str> _hostname_1 = parse::_hostname(this->netloc);  SNK_CHECK(310);
     return _hostname_1;
 }
 
 // L313: def port(self) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> SplitResult::port()
+SNK_SMALL Optional<Int> SplitResult::port()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L314: return _port(self.netloc)
-    snakehead::Optional<snakehead::Int> _port_1 = ::snk::urllib::parse::_port(netloc);
-            SNK_CHECK(314);
+    Optional<Int> _port_1 = parse::_port(this->netloc);  SNK_CHECK(314);
     return _port_1;
 }
 
 // L316: def geturl(self) -> str:
-SNK_SMALL snakehead::str SplitResult::geturl()
+SNK_SMALL str SplitResult::geturl()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return ::snk::urllib::parse::_unsplit(scheme, netloc, path, query, fragment, "");
+    return parse::_unsplit(this->scheme, this->netloc, this->path, this->query, this->fragment, "");
 }
 
 // (the __init__ @dataclass generates)
-void ParseResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead::str path,
-        snakehead::str params, snakehead::str query, snakehead::str fragment)
+void ParseResult::init_(str scheme, str netloc, str path, str params, str query, str fragment)
 {
-    this->scheme = snakehead::stored<snakehead::str>(this, scheme);
-    this->netloc = snakehead::stored<snakehead::str>(this, netloc);
-    this->path = snakehead::stored<snakehead::str>(this, path);
-    this->params = snakehead::stored<snakehead::str>(this, params);
-    this->query = snakehead::stored<snakehead::str>(this, query);
-    this->fragment = snakehead::stored<snakehead::str>(this, fragment);
+    this->scheme = py::stored<str>(this, scheme);
+    this->netloc = py::stored<str>(this, netloc);
+    this->path = py::stored<str>(this, path);
+    this->params = py::stored<str>(this, params);
+    this->query = py::stored<str>(this, query);
+    this->fragment = py::stored<str>(this, fragment);
 }
 
 // L329: def username(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::username()
+SNK_SMALL Optional<str> ParseResult::username()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L330: return _userinfo(self.netloc)[0]
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> _userinfo_1 =
-            ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(330);
+    std::pair<Optional<str>, Optional<str>> _userinfo_1 = parse::_userinfo(this->netloc);
+            SNK_CHECK(330);
     return std::get<0>(_userinfo_1);
 }
 
 // L333: def password(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::password()
+SNK_SMALL Optional<str> ParseResult::password()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L334: return _userinfo(self.netloc)[1]
-    std::pair<snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> _userinfo_1 =
-            ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(334);
+    std::pair<Optional<str>, Optional<str>> _userinfo_1 = parse::_userinfo(this->netloc);
+            SNK_CHECK(334);
     return std::get<1>(_userinfo_1);
 }
 
 // L337: def hostname(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::hostname()
+SNK_SMALL Optional<str> ParseResult::hostname()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L338: return _hostname(self.netloc)
-    snakehead::Optional<snakehead::str> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
-            SNK_CHECK(338);
+    Optional<str> _hostname_1 = parse::_hostname(this->netloc);  SNK_CHECK(338);
     return _hostname_1;
 }
 
 // L341: def port(self) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> ParseResult::port()
+SNK_SMALL Optional<Int> ParseResult::port()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L342: return _port(self.netloc)
-    snakehead::Optional<snakehead::Int> _port_1 = ::snk::urllib::parse::_port(netloc);
-            SNK_CHECK(342);
+    Optional<Int> _port_1 = parse::_port(this->netloc);  SNK_CHECK(342);
     return _port_1;
 }
 
 // L344: def geturl(self) -> str:
-SNK_SMALL snakehead::str ParseResult::geturl()
+SNK_SMALL str ParseResult::geturl()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return ::snk::urllib::parse::_unsplit(scheme, netloc, path, query, fragment, params);
+    return parse::_unsplit(this->scheme, this->netloc, this->path, this->query, this->fragment,
+            this->params);
 }
 
 }  // namespace snk::urllib::parse
@@ -169,141 +163,120 @@ SNK_SMALL snakehead::str ParseResult::geturl()
 namespace snk::urllib::parse {
 
 // L245: def _userinfo(netloc: str) -> tuple[str | None, str | None]:
-SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
-        snakehead::Optional<snakehead::str>> _userinfo(snakehead::str netloc)
+SNK_SMALL std::pair<Optional<str>, Optional<str>> _userinfo(str netloc)
 {
-    SNK_LIB_FRAME(
-            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
-    SNK_ROOTS_IN(snakehead::ctx(), netloc, (snakehead::shadow::ErasedWide) snk_held_22,
-            (snakehead::shadow::ErasedWide) snk_held_23);
+    SNK_LIB_FRAME(std::pair<Optional<str>, Optional<str>>);
+    SNK_ROOTS_IN(py::ctx(), netloc, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
-    auto snk_held_22 = netloc.rpartition("@");  SNK_KEEP(snk_held_22); SNK_DROP(netloc);
-    auto& [userinfo, have_info, _] = snk_held_22;  SNK_CHECK(246);
-    if (snakehead::len(have_info) == 0) {
-        return {snakehead::Optional<snakehead::str>{snakehead::nothing},
-                snakehead::Optional<snakehead::str>{snakehead::nothing}};
+    auto held = netloc.rpartition("@");  SNK_KEEP(held); SNK_DROP(netloc);
+    auto& [userinfo, have_info, _] = held;  SNK_CHECK(246);
+    if (py::len(have_info) == 0) {
+        return {Optional<str>{py::nothing}, Optional<str>{py::nothing}};
     }
-    auto snk_held_23 = userinfo.partition(":");  SNK_KEEP(snk_held_23);
-    auto& [username, have_password, password] = snk_held_23;  SNK_CHECK(249);
-    return {snakehead::Optional<snakehead::str>{snakehead::some, username},
-            snakehead::len(have_password) != 0
-            ? snakehead::Optional<snakehead::str>{snakehead::some, password}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing}};
+    auto held_2 = userinfo.partition(":");  SNK_KEEP(held_2);
+    auto& [username, have_password, password] = held_2;  SNK_CHECK(249);
+    return {Optional<str>{py::some, username},
+            py::len(have_password) != 0 ? Optional<str>{py::some, password}
+            : Optional<str>{py::nothing}};
 }
 
 // L253: def _hostinfo(netloc: str) -> tuple[str, str | None]:
-std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo(snakehead::str netloc)
+std::pair<str, Optional<str>> _hostinfo(str netloc)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::Optional<snakehead::str>>);
-    SNK_ROOTS_IN(snakehead::ctx(), netloc, (snakehead::str) hostinfo,
-            (snakehead::shadow::ErasedWide) snk_held_24, (snakehead::str) hostname,
-            (snakehead::str) port,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_1,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_2);
+    SNK_LIB_FRAME(std::pair<str, Optional<str>>);
+    SNK_ROOTS_IN(py::ctx(), netloc, (str) hostinfo, (py::shadow::ErasedWide) held, (str) hostname,
+            (str) port, (std::tuple<str, str, str>) values_1, (std::tuple<str, str, str>) values_2);
 
     // L254: hostinfo = netloc.rpartition("@")[2]
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_1 = netloc.rpartition("@");
-            SNK_DROP(netloc); SNK_CHECK(254);
-    snakehead::str hostinfo = std::get<2>(tmp_1);  SNK_KEEP(hostinfo);
-    auto snk_held_24 = hostinfo.partition("[");  SNK_KEEP(snk_held_24);
-    auto& [_, have_open_br, bracketed] = snk_held_24;  SNK_CHECK(255);
-    snakehead::str hostname;  SNK_KEEP(hostname);
-    snakehead::str port;  SNK_KEEP(port);
-    if (snakehead::len(have_open_br) != 0) {
+    std::tuple<str, str, str> tmp_1 = netloc.rpartition("@");  SNK_DROP(netloc); SNK_CHECK(254);
+    str hostinfo = std::get<2>(tmp_1);  SNK_KEEP(hostinfo);
+    auto held = hostinfo.partition("[");  SNK_KEEP(held);
+    auto& [_, have_open_br, bracketed] = held;  SNK_CHECK(255);
+    str hostname;  SNK_KEEP(hostname);
+    str port;  SNK_KEEP(port);
+    if (py::len(have_open_br) != 0) {
         // L257: hostname, _, port = bracketed.partition("]")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_1 =
-                bracketed.partition("]");  SNK_KEEP(values_1); SNK_CHECK(257);
+        std::tuple<str, str, str> values_1 = bracketed.partition("]");
+                SNK_KEEP(values_1); SNK_CHECK(257);
         hostname = std::get<0>(values_1);  SNK_KEEP(hostname, values_1);
-        _ = std::get<1>(values_1);  SNK_KEEP(snk_held_24, values_1);
+        _ = std::get<1>(values_1);  SNK_KEEP(held, values_1);
         port = std::get<2>(values_1);  SNK_KEEP(port, values_1); SNK_DROP(values_1);
         // L258: port = port.partition(":")[2]
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_2 = port.partition(":");
-                SNK_CHECK(258);
+        std::tuple<str, str, str> tmp_2 = port.partition(":");  SNK_CHECK(258);
         port = std::get<2>(tmp_2);  SNK_KEEP(port);
     } else {
         // L260: hostname, _, port = hostinfo.partition(":")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_2 =
-                hostinfo.partition(":");  SNK_KEEP(values_2); SNK_CHECK(260);
+        std::tuple<str, str, str> values_2 = hostinfo.partition(":");
+                SNK_KEEP(values_2); SNK_CHECK(260);
         hostname = std::get<0>(values_2);  SNK_KEEP(hostname, values_2);
-        _ = std::get<1>(values_2);  SNK_KEEP(snk_held_24, values_2);
+        _ = std::get<1>(values_2);  SNK_KEEP(held, values_2);
         port = std::get<2>(values_2);  SNK_KEEP(port, values_2);
     }
-    return {hostname, snakehead::len(port) != 0
-            ? snakehead::Optional<snakehead::str>{snakehead::some, port}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing}};
+    return {hostname, py::len(port) != 0 ? Optional<str>{py::some, port}
+            : Optional<str>{py::nothing}};
 }
 
 // L264: def _hostname(netloc: str) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> _hostname(snakehead::str netloc)
+SNK_SMALL Optional<str> _hostname(str netloc)
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::str) hostname,
-            (snakehead::shadow::ErasedWide) snk_held_25);
+    SNK_LIB_FRAME(Optional<str>);
+    SNK_ROOTS_IN(py::ctx(), (str) hostname, (py::shadow::ErasedWide) held);
 
     // L265: hostname = _hostinfo(netloc)[0]
-    std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo_1 =
-            ::snk::urllib::parse::_hostinfo(netloc);  SNK_CHECK(265);
-    snakehead::str hostname = std::get<0>(_hostinfo_1);  SNK_KEEP(hostname);
-    if (snakehead::len(hostname) == 0) {
-        return snakehead::Optional<snakehead::str>{snakehead::nothing};
+    std::pair<str, Optional<str>> _hostinfo_1 = parse::_hostinfo(netloc);  SNK_CHECK(265);
+    str hostname = std::get<0>(_hostinfo_1);  SNK_KEEP(hostname);
+    if (py::len(hostname) == 0) {
+        return Optional<str>{py::nothing};
     }
-    auto snk_held_25 = hostname.partition("%");  SNK_KEEP(snk_held_25); SNK_DROP(hostname);
-    auto& [name, percent, zone] = snk_held_25;  SNK_CHECK(269);
-    return snakehead::Optional<snakehead::str>{snakehead::some,
-            snakehead::format(name.lower(), percent, zone)};
+    auto held = hostname.partition("%");  SNK_KEEP(held); SNK_DROP(hostname);
+    auto& [name, percent, zone] = held;  SNK_CHECK(269);
+    return Optional<str>{py::some, py::format(name.lower(), percent, zone)};
 }
 
 // L273: def _port(netloc: str) -> int | None:
-snakehead::Optional<snakehead::Int> _port(snakehead::str netloc)
+Optional<Int> _port(str netloc)
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Optional<snakehead::str>) port,
-            (snakehead::Int) number);
+    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), (Optional<str>) port, (Int) number);
 
     // L274: port = _hostinfo(netloc)[1]
-    std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo_1 =
-            ::snk::urllib::parse::_hostinfo(netloc);  SNK_CHECK(274);
-    snakehead::Optional<snakehead::str> port = std::get<1>(_hostinfo_1);  SNK_KEEP(port);
-    if (port == snakehead::none) {
-        return snakehead::Optional<snakehead::Int>{snakehead::nothing};
+    std::pair<str, Optional<str>> _hostinfo_1 = parse::_hostinfo(netloc);  SNK_CHECK(274);
+    Optional<str> port = std::get<1>(_hostinfo_1);  SNK_KEEP(port);
+    if (port == none) {
+        return Optional<Int>{py::nothing};
     }
     if (!((*port).isdigit_() && (*port).isascii_())) {  SNK_KEEP(port);
         // L278: raise ValueError(f"Port could not be cast to integer value as {port!r}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Port could not be cast to integer value as ",
-                snakehead::repr(*port)))), 278);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("Port could not be cast to integer value as ",
+                py::repr(*port)))), 278);
     } else {  SNK_KEEP(port);
     }
-    snakehead::Int number = snakehead::parse_int(*port);
-            SNK_KEEP(number, port); SNK_DROP(port); SNK_CHECK(279);
+    Int number = py::parse_int(*port);  SNK_KEEP(number, port); SNK_DROP(port); SNK_CHECK(279);
     if (!(0 <= number && number <= 65535)) {
         // L281: raise ValueError("Port out of range 0-65535")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("Port out of range 0-65535"))), 281);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Port out of range 0-65535"))), 281);
     }
-    return snakehead::Optional<snakehead::Int>{snakehead::some, number};
+    return Optional<Int>{py::some, number};
 }
 
 // L350: def _is_ipv4(s: str) -> bool:
-bool _is_ipv4(snakehead::str s)
+bool _is_ipv4(str s)
 {
-    SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), s, (snakehead::list<snakehead::str>) parts, (snakehead::str) p);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), s, (list<str>) parts, (str) p);
 
-    snakehead::list<snakehead::str> parts = s.split(".");
-            SNK_KEEP(parts); SNK_DROP(s); SNK_CHECK(351);
-    if (snakehead::len(parts) != 4) {
+    list<str> parts = s.split(".");  SNK_KEEP(parts); SNK_DROP(s); SNK_CHECK(351);
+    if (py::len(parts) != 4) {
         return false;
     }
-    for (snakehead::str p : parts) {  SNK_KEEP(p);
-        if (!(snakehead::len(p) != 0 && snakehead::len(p) <= 3 && p.isascii_() && p.isdigit_())) {
+    for (str p : parts) {  SNK_KEEP(p);
+        if (!(py::len(p) != 0 && py::len(p) <= 3 && p.isascii_() && p.isdigit_())) {
             return false;
         }
         // L357: if (len(p) > 1 and p[0] == "0") or int(p) > 255:
         //           return False
-        bool or_1 = snakehead::len(p) > 1 && p.code_unchecked(0) == U'0';
+        bool or_1 = py::len(p) > 1 && p.code_unchecked(0) == U'0';
         if (!or_1) {
-            snakehead::Int tmp_1 = snakehead::parse_int(p);  SNK_KEEP(p); SNK_CHECK(357);
+            Int tmp_1 = py::parse_int(p);  SNK_KEEP(p); SNK_CHECK(357);
             or_1 = tmp_1 > 255;
         }
         if (or_1) {
@@ -315,30 +288,29 @@ bool _is_ipv4(snakehead::str s)
 
 // L362: def _is_ipv6(s: str) -> bool:
 // as ipaddress.IPv6Address reads it, a zone included
-bool _is_ipv6(snakehead::str s)
+bool _is_ipv6(str s)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), s, (snakehead::shadow::ErasedWide) snk_held_26,
-            (snakehead::list<snakehead::str>) parts, (snakehead::str) part,
-            (snakehead::shadow::ErasedWide) snk_held_27);
+    SNK_ROOTS_IN(py::ctx(), s, (py::shadow::ErasedWide) held, (list<str>) parts, (str) part,
+            (py::shadow::ErasedWide) held_2);
 
-    auto snk_held_26 = s.partition("%");  SNK_KEEP(snk_held_26);
-    auto& [address, percent, zone] = snk_held_26;  SNK_CHECK(364);
-    if (snakehead::len(percent) != 0 && (snakehead::len(zone) == 0 || zone.contains("%"))) {
+    auto held = s.partition("%");  SNK_KEEP(held);
+    auto& [address, percent, zone] = held;  SNK_CHECK(364);
+    if (py::len(percent) != 0 && (py::len(zone) == 0 || zone.contains("%"))) {
         return false;
     }
     if (s.contains("/")) {
         return false;
     }
             SNK_DROP(s);
-    snakehead::list<snakehead::str> parts = address.split(":");  SNK_KEEP(parts); SNK_CHECK(369);
-    if (snakehead::len(parts) < 3) {
+    list<str> parts = address.split(":");  SNK_KEEP(parts); SNK_CHECK(369);
+    if (py::len(parts) < 3) {
         return false;
     }
     if (parts[-1].contains(".")) {
         // L373: if not _is_ipv4(parts[-1]):
         //           return False
-        bool _is_ipv4_1 = ::snk::urllib::parse::_is_ipv4(parts[-1]);  SNK_CHECK(373);
+        bool _is_ipv4_1 = parse::_is_ipv4(parts[-1]);  SNK_CHECK(373);
         if (!_is_ipv4_1) {
             return false;
         }
@@ -346,12 +318,12 @@ bool _is_ipv6(snakehead::str s)
         parts.append("0");
         parts.append("0");
     }
-    if (snakehead::len(parts) > 9) {
+    if (py::len(parts) > 9) {
         return false;
     }
     std::int64_t skip = -1;
-    for (std::int64_t i = 1; i < snakehead::len(parts).value() - 1; i++) {
-        if (snakehead::len(parts.unchecked(i)) == 0) {
+    for (std::int64_t i = 1; i < py::len(parts).value() - 1; i++) {
+        if (py::len(parts.unchecked(i)) == 0) {
             if (skip >= 0) {
                 return false;
             }
@@ -362,14 +334,14 @@ bool _is_ipv6(snakehead::str s)
     std::int64_t after = 0;
     if (skip >= 0) {
         before = skip;
-        after = snakehead::len(parts).value() - skip - 1;
-        if (snakehead::len(parts.unchecked(0)) == 0) {
+        after = py::len(parts).value() - skip - 1;
+        if (py::len(parts.unchecked(0)) == 0) {
             before -= 1;
             if (before != 0) {
                 return false;
             }
         }
-        if (snakehead::len(parts[-1]) == 0) {
+        if (py::len(parts[-1]) == 0) {
             after -= 1;
             if (after != 0) {
                 return false;
@@ -378,18 +350,17 @@ bool _is_ipv6(snakehead::str s)
         if (8 - (before + after) < 1) {
             return false;
         }
-    } else if (snakehead::len(parts) != 8 || snakehead::len(parts.unchecked(0)) == 0 ||
-            snakehead::len(parts[-1]) == 0) {
+    } else if (py::len(parts) != 8 || py::len(parts.unchecked(0)) == 0 || py::len(parts[-1]) == 0) {
         return false;
     }
-    for (snakehead::str part : parts) {  SNK_KEEP(part);
-        if (snakehead::len(part) > 4) {
+    for (str part : parts) {  SNK_KEEP(part);
+        if (py::len(part) > 4) {
             return false;
         }
         {
-            auto&& snk_held_27 = part.chars();  SNK_KEEP(snk_held_27);
-            for (snakehead::str c : snk_held_27) {
-                if (!snakehead::text_has("0123456789abcdefABCDEF", c)) {
+            auto&& held_2 = part.chars();  SNK_KEEP(held_2);
+            for (str c : held_2) {
+                if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     return false;
                 }
             }
@@ -399,51 +370,50 @@ bool _is_ipv6(snakehead::str s)
 }
 
 // L412: def _check_bracketed_host(hostname: str) -> None:
-void _check_bracketed_host(snakehead::str hostname)
+void _check_bracketed_host(str hostname)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), hostname, (snakehead::shadow::ErasedWide) snk_held_28,
-            (snakehead::shadow::ErasedWide) snk_held_29);
+    SNK_ROOTS_IN(py::ctx(), hostname, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
     if (hostname.startswith("v")) {
-        auto snk_held_28 = hostname.slice(1, snakehead::len(hostname)).partition(".");
-                SNK_KEEP(snk_held_28);
-        auto& [version, dot, rest] = snk_held_28;  SNK_CHECK(415);
-        bool good = snakehead::len(version) != 0 && snakehead::len(dot) != 0 &&
-                snakehead::len(rest) != 0 && !rest.contains("\n");
+        auto held = hostname.slice(1, py::len(hostname)).partition(".");  SNK_KEEP(held);
+        auto& [version, dot, rest] = held;  SNK_CHECK(415);
+        bool good = py::len(version) != 0 && py::len(dot) != 0 && py::len(rest) != 0 &&
+                !rest.contains("\n");
         {
-            auto&& snk_held_29 = version.chars();  SNK_KEEP(snk_held_29);
-            for (snakehead::str c : snk_held_29) {
-                if (!snakehead::text_has("0123456789abcdefABCDEF", c)) {
+            auto&& held_2 = version.chars();  SNK_KEEP(held_2);
+            for (str c : held_2) {
+                if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     good = false;
                 }
             }
         }
         if (!good) {
             // L421: raise ValueError("IPvFuture address is invalid")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("IPvFuture address is invalid"))), 421);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("IPvFuture address is invalid"))),
+                    421);
         }
     } else {
         // L422: elif _is_ipv4(hostname):
         //           raise ValueError("An IPv4 address cannot be in brackets")
         //       elif not _is_ipv6(hostname):
         //           raise ValueError(f"{hostname!r} does not appear to be an IPv4 or IPv6 address")
-        bool _is_ipv4_1 = ::snk::urllib::parse::_is_ipv4(hostname);  SNK_CHECK(422);
+        bool _is_ipv4_1 = parse::_is_ipv4(hostname);  SNK_CHECK(422);
         if (_is_ipv4_1) {
             // L423: raise ValueError("An IPv4 address cannot be in brackets")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("An IPv4 address cannot be in brackets"))), 423);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("An IPv4 address cannot be in brackets"))), 423);
         } else {
             // L424: elif not _is_ipv6(hostname):
             //           raise ValueError(f"{hostname!r} does not appear to be an IPv4 or IPv6
             //         address")
-            bool _is_ipv6_1 = ::snk::urllib::parse::_is_ipv6(hostname);  SNK_CHECK(424);
+            bool _is_ipv6_1 = parse::_is_ipv6(hostname);  SNK_CHECK(424);
             if (!_is_ipv6_1) {
                 // L425: raise ValueError(f"{hostname!r} does not appear to be an IPv4 or IPv6
                 //         address")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(snakehead::repr(hostname),
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format(py::repr(hostname),
                         " does not appear to be an IPv4 or IPv6 address"))), 425);
             }
         }
@@ -451,98 +421,82 @@ void _check_bracketed_host(snakehead::str hostname)
 }
 
 // L428: def _check_bracketed_netloc(netloc: str) -> None:
-void _check_bracketed_netloc(snakehead::str netloc)
+void _check_bracketed_netloc(str netloc)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), netloc, (snakehead::str) hostname_and_port,
-            (snakehead::shadow::ErasedWide) snk_held_30, (snakehead::str) hostname,
-            (snakehead::str) _, (snakehead::str) port,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_1,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_2);
+    SNK_ROOTS_IN(py::ctx(), netloc, (str) hostname_and_port, (py::shadow::ErasedWide) held,
+            (str) hostname, (str) _, (str) port, (std::tuple<str, str, str>) values_1,
+            (std::tuple<str, str, str>) values_2);
 
     // L429: hostname_and_port = netloc.rpartition("@")[2]
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_1 = netloc.rpartition("@");
-            SNK_DROP(netloc); SNK_CHECK(429);
-    snakehead::str hostname_and_port = std::get<2>(tmp_1);  SNK_KEEP(hostname_and_port);
-    auto snk_held_30 = hostname_and_port.partition("[");  SNK_KEEP(snk_held_30);
-    auto& [before_bracket, have_open_br, bracketed] = snk_held_30;  SNK_CHECK(430);
-    snakehead::str hostname;  SNK_KEEP(hostname);
-    snakehead::str _;  SNK_KEEP(_);
-    snakehead::str port;  SNK_KEEP(port);
-    if (snakehead::len(have_open_br) != 0) {
-        if (snakehead::len(before_bracket) != 0) {
+    std::tuple<str, str, str> tmp_1 = netloc.rpartition("@");  SNK_DROP(netloc); SNK_CHECK(429);
+    str hostname_and_port = std::get<2>(tmp_1);  SNK_KEEP(hostname_and_port);
+    auto held = hostname_and_port.partition("[");  SNK_KEEP(held);
+    auto& [before_bracket, have_open_br, bracketed] = held;  SNK_CHECK(430);
+    str hostname;  SNK_KEEP(hostname);
+    str _;  SNK_KEEP(_);
+    str port;  SNK_KEEP(port);
+    if (py::len(have_open_br) != 0) {
+        if (py::len(before_bracket) != 0) {
             // L433: raise ValueError("Invalid IPv6 URL")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("Invalid IPv6 URL"))), 433);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid IPv6 URL"))), 433);
         }
         // L434: hostname, _, port = bracketed.partition("]")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_1 =
-                bracketed.partition("]");  SNK_KEEP(values_1); SNK_CHECK(434);
+        std::tuple<str, str, str> values_1 = bracketed.partition("]");
+                SNK_KEEP(values_1); SNK_CHECK(434);
         hostname = std::get<0>(values_1);  SNK_KEEP(hostname, values_1);
         _ = std::get<1>(values_1);  SNK_KEEP(_, values_1);
         port = std::get<2>(values_1);  SNK_KEEP(port, values_1); SNK_DROP(values_1);
-        if (snakehead::len(port) != 0 && !port.startswith(":")) {
+        if (py::len(port) != 0 && !port.startswith(":")) {
             // L436: raise ValueError("Invalid IPv6 URL")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("Invalid IPv6 URL"))), 436);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid IPv6 URL"))), 436);
         }
     } else {
         // L438: hostname, _, port = hostname_and_port.partition(":")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_2 =
-                hostname_and_port.partition(":");  SNK_KEEP(values_2); SNK_CHECK(438);
+        std::tuple<str, str, str> values_2 = hostname_and_port.partition(":");
+                SNK_KEEP(values_2); SNK_CHECK(438);
         hostname = std::get<0>(values_2);  SNK_KEEP(hostname, values_2);
         _ = std::get<1>(values_2);  SNK_KEEP(_, values_2);
         port = std::get<2>(values_2);  SNK_KEEP(port, values_2); SNK_DROP(values_2);
     }
             SNK_DROP(_, hostname_and_port, port);
-    ::snk::urllib::parse::_check_bracketed_host(hostname);  SNK_CHECK(439);
+    parse::_check_bracketed_host(hostname);  SNK_CHECK(439);
 }
 
 // L442: def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str |
 //         None, str, str | None, str | None]:
 // the parts of a URL, None for one that is not there
-std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>, snakehead::str,
-        snakehead::Optional<snakehead::str>,
-        snakehead::Optional<snakehead::str>> _split(snakehead::str url,
-        snakehead::Optional<snakehead::str> scheme, bool allow_fragments)
+std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _split(str url,
+        Optional<str> scheme, bool allow_fragments)
 {
-    SNK_LIB_FRAME(
-            std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
-            snakehead::str, snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>>);
-    SNK_ROOTS_IN(snakehead::ctx(), url, scheme, (snakehead::Optional<snakehead::str>) netloc,
-            (snakehead::Optional<snakehead::str>) query,
-            (snakehead::Optional<snakehead::str>) fragment, (snakehead::Int) i, (snakehead::str) c,
-            (snakehead::str) item_1, (snakehead::shadow::ErasedWide) snk_held_31,
-            (snakehead::Int) delim, (snakehead::shadow::ErasedWide) snk_held_32,
-            (snakehead::str) c_item_2, (snakehead::str) host, (snakehead::str) _,
-            (snakehead::str) rest,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_3,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_4,
-            (snakehead::shadow::ErasedWide) snk_held_33, (snakehead::str) c_item_3);
+    SNK_LIB_FRAME(std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>);
+    SNK_ROOTS_IN(py::ctx(), url, scheme, (Optional<str>) netloc, (Optional<str>) query,
+            (Optional<str>) fragment, (Int) i, (str) c, (str) item_1, (py::shadow::ErasedWide) held,
+            (Int) delim, (py::shadow::ErasedWide) held_2, (str) c_item_2, (str) host, (str) _,
+            (str) rest, (std::tuple<str, str, str>) values_3, (std::tuple<str, str, str>) values_4,
+            (py::shadow::ErasedWide) held_3, (str) c_item_3);
 
     url =
             url.lstrip(
-            snakehead::str(std::string_view(
+            str(
+            std::string_view(
             "\000\001\002\003\004\005\006\007\010\t\n\013\014\r\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037 ",
             33)));  SNK_KEEP(url);
     url = url.replace("\t", "").replace("\r", "").replace("\n", "");  SNK_KEEP(url);
-    if (scheme != snakehead::none) {
-        scheme = snakehead::Optional<snakehead::str>{snakehead::some,
-                (*scheme).strip(snakehead::str(
+    if (scheme != none) {
+        scheme = Optional<str>{py::some,
+                (*scheme).strip(
+                str(
                 std::string_view(
                 "\000\001\002\003\004\005\006\007\010\t\n\013\014\r\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037 ",
                 33))).replace("\t", "").replace("\r", "").replace("\n", "")};
                 SNK_KEEP(scheme, scheme);
     }
-    snakehead::Optional<snakehead::str> netloc =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(netloc);
-    snakehead::Optional<snakehead::str> query =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(query);
-    snakehead::Optional<snakehead::str> fragment =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(fragment);
-    snakehead::Int i = url.find(":");  SNK_KEEP(i);
-    snakehead::str c;  SNK_KEEP(c);
+    Optional<str> netloc = Optional<str>{py::nothing};  SNK_KEEP(netloc);
+    Optional<str> query = Optional<str>{py::nothing};  SNK_KEEP(query);
+    Optional<str> fragment = Optional<str>{py::nothing};  SNK_KEEP(fragment);
+    Int i = url.find(":");  SNK_KEEP(i);
+    str c;  SNK_KEEP(c);
     // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
     //           valid = True
     //           for c in url[:i]:
@@ -552,16 +506,16 @@ std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::s
     //           if valid:
     //               scheme, url = url[:i].lower(), url[i + 1:]
     if (i > 0) {
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(url.item(0, item_1), 453);  SNK_KEEP(item_1);
         if (item_1.isascii_() && url.unchecked(0).isalpha_()) {
             bool valid = true;
             {
-                auto&& snk_held_31 = url.slice(0, i).chars();  SNK_KEEP(snk_held_31, i);
-                for (snakehead::str c_item_1 : snk_held_31) {
+                auto&& held = url.slice(0, i).chars();  SNK_KEEP(held, i);
+                for (str c_item_1 : held) {
                     c = c_item_1;  SNK_KEEP(c);
                     if (
-                            !snakehead::text_has(
+                            !py::text_has(
                             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
                             c)) {
                         valid = false;
@@ -571,79 +525,74 @@ std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::s
             }
             if (valid) {
                 // L460: scheme, url = url[:i].lower(), url[i + 1:]
-                std::pair<snakehead::str, snakehead::str> values_1 =
-                        std::pair<snakehead::str, snakehead::str>{url.slice(0, i).lower(),
-                        url.slice(i.value() + 1, snakehead::len(url))};  SNK_KEEP(i);
-                snakehead::str snk_h_unpacked460_12_0 = values_1.first;
+                std::pair<str, str> values_1 =
+                        std::pair<str, str>{url.slice(0, i).lower(),
+                        url.slice(i.value() + 1, py::len(url))};  SNK_KEEP(i);
+                str unpacked460 = values_1.first;
                 url = values_1.second;  SNK_KEEP(url);
-                scheme = snakehead::Optional<snakehead::str>{snakehead::some,
-                        snk_h_unpacked460_12_0};  SNK_KEEP(scheme);
+                scheme = Optional<str>{py::some, unpacked460};  SNK_KEEP(scheme);
             }
         }
                 SNK_DROP(item_1);
     }
     if (url.slice(0, 2) == "//") {
-        snakehead::Int delim = snakehead::len(url);  SNK_KEEP(delim);
+        Int delim = py::len(url);  SNK_KEEP(delim);
         {
-            auto&& snk_held_32 = snakehead::str("/?#").chars();  SNK_KEEP(snk_held_32);
-            for (snakehead::str c_item_2 : snk_held_32) {  SNK_KEEP(c_item_2);
+            auto&& held_2 = str("/?#").chars();  SNK_KEEP(held_2);
+            for (str c_item_2 : held_2) {  SNK_KEEP(c_item_2);
                 c = c_item_2;  SNK_KEEP(c);
-                snakehead::Int found = url.find(c, 2);  SNK_KEEP(c);
+                Int found = url.find(c, 2);  SNK_KEEP(c);
                 if (found >= 0) {
-                    delim = snakehead::min_of<snakehead::Int>(delim, found);  SNK_KEEP(delim);
+                    delim = py::min_of<Int>(delim, found);  SNK_KEEP(delim);
                 }
             }
         }
         // L467: host, url = url[2:delim], url[delim:]
-        std::pair<snakehead::str, snakehead::str> values_2 =
-                std::pair<snakehead::str, snakehead::str>{url.slice(2, delim),
-                url.slice(delim, snakehead::len(url))};  SNK_KEEP(delim);
-        snakehead::str host = values_2.first;  SNK_KEEP(host);
+        std::pair<str, str> values_2 = std::pair<str, str>{url.slice(2, delim),
+                url.slice(delim, py::len(url))};  SNK_KEEP(delim);
+        str host = values_2.first;  SNK_KEEP(host);
         url = values_2.second;  SNK_KEEP(url);
         if (host.contains("[") && !host.contains("]") || host.contains("]") &&
                 !host.contains("[")) {
             // L469: raise ValueError("Invalid IPv6 URL")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("Invalid IPv6 URL"))), 469);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid IPv6 URL"))), 469);
         }
         if (host.contains("[") && host.contains("]")) {
-            ::snk::urllib::parse::_check_bracketed_netloc(host);  SNK_CHECK(471);
+            parse::_check_bracketed_netloc(host);  SNK_CHECK(471);
         }
-        netloc = snakehead::Optional<snakehead::str>{snakehead::some, host};
-                SNK_KEEP(netloc); SNK_DROP(host);
+        netloc = Optional<str>{py::some, host};  SNK_KEEP(netloc); SNK_DROP(host);
     }
-    snakehead::str _;  SNK_KEEP(_);
-    snakehead::str rest;  SNK_KEEP(rest);
+    str _;  SNK_KEEP(_);
+    str rest;  SNK_KEEP(rest);
     if (allow_fragments && url.contains("#")) {
         // L474: url, _, rest = url.partition("#")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_3 = url.partition("#");
+        std::tuple<str, str, str> values_3 = url.partition("#");
                 SNK_KEEP(values_3); SNK_CHECK(474);
         url = std::get<0>(values_3);  SNK_KEEP(url, values_3);
         _ = std::get<1>(values_3);  SNK_KEEP(_, values_3);
         rest = std::get<2>(values_3);  SNK_KEEP(rest, values_3); SNK_DROP(values_3);
-        fragment = snakehead::Optional<snakehead::str>{snakehead::some, rest};  SNK_KEEP(fragment);
+        fragment = Optional<str>{py::some, rest};  SNK_KEEP(fragment);
     }
     if (url.contains("?")) {
         // L477: url, _, rest = url.partition("?")
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> values_4 = url.partition("?");
+        std::tuple<str, str, str> values_4 = url.partition("?");
                 SNK_KEEP(values_4); SNK_CHECK(477);
         url = std::get<0>(values_4);  SNK_KEEP(url, values_4);
         _ = std::get<1>(values_4);  SNK_KEEP(_, values_4);
         rest = std::get<2>(values_4);  SNK_KEEP(rest, values_4); SNK_DROP(values_4);
-        query = snakehead::Optional<snakehead::str>{snakehead::some, rest};  SNK_KEEP(query);
+        query = Optional<str>{py::some, rest};  SNK_KEEP(query);
     }
             SNK_DROP(_, rest);
-    if (netloc != snakehead::none && !(*netloc).isascii_()) {  SNK_KEEP(netloc);
+    if (netloc != none && !(*netloc).isascii_()) {  SNK_KEEP(netloc);
         {
-            auto&& snk_held_33 = (*netloc).chars();  SNK_KEEP(snk_held_33, netloc);
-            for (snakehead::str c_item_3 : snk_held_33) {  SNK_KEEP(c_item_3);
+            auto&& held_3 = (*netloc).chars();  SNK_KEEP(held_3, netloc);
+            for (str c_item_3 : held_3) {  SNK_KEEP(c_item_3);
                 c = c_item_3;  SNK_KEEP(c);
-                if (snakehead::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠",
-                        c)) {
+                if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
                     //         under NFKC normalization")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format("netloc '", *netloc,
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("netloc '", *netloc,
                             "' contains invalid characters under NFKC normalization"))), 482);
                 }
             }
@@ -655,72 +604,64 @@ std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::s
 
 // L486: def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None,
 //         fragment: str | None) -> str:
-snakehead::str _join_parts(snakehead::Optional<snakehead::str> scheme,
-        snakehead::Optional<snakehead::str> netloc, snakehead::str url,
-        snakehead::Optional<snakehead::str> query, snakehead::Optional<snakehead::str> fragment)
+str _join_parts(Optional<str> scheme, Optional<str> netloc, str url, Optional<str> query,
+        Optional<str> fragment)
 {
-    std::uint64_t url_room = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), scheme, netloc, url, query, fragment);
-    if (netloc != snakehead::none) {
-        if (snakehead::len(url) != 0 && url.slice(0, 1) != "/") {
+    std::uint64_t url_room = 0;  SNK_ROOTS_IN(py::ctx(), scheme, netloc, url, query, fragment);
+    if (netloc != none) {
+        if (py::len(url) != 0 && url.slice(0, 1) != "/") {
             url_room = 0;
             url = "/" + url;  SNK_KEEP(url);
         }
         url_room = 0;
-        url = snakehead::format("//", *netloc, url);  SNK_KEEP(url, netloc, url);
+        url = py::format("//", *netloc, url);  SNK_KEEP(url, netloc, url);
     } else if (url.slice(0, 2) == "//") {
         url_room = 0;
         url = "//" + url;  SNK_KEEP(url);
     }
             SNK_DROP(netloc);
-    if (snakehead::truthy(scheme)) {  SNK_KEEP(scheme);
+    if (py::truthy(scheme)) {  SNK_KEEP(scheme);
         url_room = 0;
-        url = snakehead::format(*scheme, ":", url);  SNK_KEEP(url, scheme, url);
+        url = py::format(*scheme, ":", url);  SNK_KEEP(url, scheme, url);
     } else {  SNK_KEEP(scheme);
     }
             SNK_DROP(scheme);
-    if (query != snakehead::none) {
-        url = snakehead::own::append(url, url_room, "?", *query);  SNK_KEEP(url, query, url);
+    if (query != none) {
+        url = py::own::append(url, url_room, "?", *query);  SNK_KEEP(url, query, url);
     }
             SNK_DROP(query);
-    if (fragment != snakehead::none) {
-        url = snakehead::own::append(url, url_room, "#", *fragment);  SNK_KEEP(url, fragment, url);
+    if (fragment != none) {
+        url = py::own::append(url, url_room, "#", *fragment);  SNK_KEEP(url, fragment, url);
     }
-    return snakehead::own::share(url, url_room);
+    return py::own::share(url, url_room);
 }
 
 // L502: def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str =
 //         "") -> str:
 // urlunsplit() of the parts (urlunparse()'s with params): an empty one is not there
-snakehead::str _unsplit(snakehead::str scheme, snakehead::str netloc, snakehead::str url,
-        snakehead::str query, snakehead::str fragment, snakehead::str params)
+str _unsplit(str scheme, str netloc, str url, str query, str fragment, str params)
 {
     std::uint64_t url_room = 0;
-    snakehead::Optional<snakehead::str> host =
-            snakehead::Optional<snakehead::str>{snakehead::some, netloc};
-            SNK_ROOTS_IN(snakehead::ctx(), scheme, netloc, url, query, fragment, params, host);
-    if (snakehead::len(netloc) == 0) {
-        if (snakehead::len(scheme) != 0 &&
-                snakehead::py_contains(::snk::urllib::parse::_uses_netloc, scheme) &&
-                (snakehead::len(url) == 0 || url.slice(0, 1) == "/")) {  SNK_KEEP(scheme);
-            host = snakehead::Optional<snakehead::str>{snakehead::some, ""};  SNK_KEEP(host);
+    Optional<str> host = Optional<str>{py::some, netloc};
+            SNK_ROOTS_IN(py::ctx(), scheme, netloc, url, query, fragment, params, host);
+    if (py::len(netloc) == 0) {
+        if (py::len(scheme) != 0 && py::py_contains(parse::_uses_netloc, scheme) &&
+                (py::len(url) == 0 || url.slice(0, 1) == "/")) {  SNK_KEEP(scheme);
+            host = Optional<str>{py::some, ""};  SNK_KEEP(host);
         } else {  SNK_KEEP(scheme);
-            host = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(host);
+            host = Optional<str>{py::nothing};  SNK_KEEP(host);
         }
     }
             SNK_DROP(netloc);
-    if (snakehead::len(params) != 0) {
-        url = snakehead::own::append(url, url_room, ";", params);  SNK_KEEP(url, params, url);
+    if (py::len(params) != 0) {
+        url = py::own::append(url, url_room, ";", params);  SNK_KEEP(url, params, url);
     }
             SNK_DROP(params);
-    return ::snk::urllib::parse::_join_parts(snakehead::len(scheme) != 0
-            ? snakehead::Optional<snakehead::str>{snakehead::some, scheme}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing}, host,
-            snakehead::own::share(url, url_room),
-            snakehead::len(query) != 0 ? snakehead::Optional<snakehead::str>{snakehead::some, query}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::len(fragment) != 0 ? snakehead::Optional<snakehead::str>{snakehead::some,
-            fragment} : snakehead::Optional<snakehead::str>{snakehead::nothing});
+    return parse::_join_parts(py::len(scheme) != 0 ? Optional<str>{py::some, scheme}
+            : Optional<str>{py::nothing}, host, py::own::share(url, url_room),
+            py::len(query) != 0 ? Optional<str>{py::some, query} : Optional<str>{py::nothing},
+            py::len(fragment) != 0 ? Optional<str>{py::some, fragment}
+            : Optional<str>{py::nothing});
 }
 
 }  // namespace snk::urllib::parse
@@ -736,25 +677,19 @@ namespace snk::urllib::parse {
 // depending on the type of the url parameter.
 //
 // Snakehead: of str; % escapes are not expanded.
-SNK_SMALL SplitResult* urlsplit(snakehead::str url, snakehead::str scheme, bool allow_fragments)
+SNK_SMALL SplitResult* urlsplit(str url, str scheme, bool allow_fragments)
 {
     SNK_LIB_FRAME(SplitResult*);
-    SNK_ROOTS_IN(snakehead::ctx(), scheme,
-            (
-            std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
-            snakehead::str, snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>>) snk_held_34);
+    SNK_ROOTS_IN(py::ctx(), scheme,
+            (std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>) held);
 
-    std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
-            snakehead::str, snakehead::Optional<snakehead::str>,
-            snakehead::Optional<snakehead::str>> snk_held_34 =
-            ::snk::urllib::parse::_split(url,
-            snakehead::Optional<snakehead::str>{snakehead::some, scheme}, allow_fragments);
-            SNK_KEEP(snk_held_34); SNK_DROP(scheme);
-    auto& [found, netloc, path, query, fragment] = snk_held_34;  SNK_CHECK(526);
-    return snakehead::init_rooted(snakehead::make<SplitResult>(),
-            found == snakehead::none ? "" : *found, netloc == snakehead::none ? "" : *netloc, path,
-            query == snakehead::none ? "" : *query, fragment == snakehead::none ? "" : *fragment);
+    std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> held =
+            parse::_split(url, Optional<str>{py::some, scheme}, allow_fragments);
+            SNK_KEEP(held); SNK_DROP(scheme);
+    auto& [found, netloc, path, query, fragment] = held;  SNK_CHECK(526);
+    return py::init_rooted(py::make<SplitResult>(), found == none ? "" : *found,
+            netloc == none ? "" : *netloc, path, query == none ? "" : *query,
+            fragment == none ? "" : *fragment);
 }
 
 // L531: def urlparse(url: str, scheme: str = "", allow_fragments: bool = True) -> ParseResult:
@@ -765,19 +700,17 @@ SNK_SMALL SplitResult* urlsplit(snakehead::str url, snakehead::str scheme, bool 
 // above.
 //
 // Snakehead: of str; % escapes are not expanded.
-ParseResult* urlparse(snakehead::str url, snakehead::str scheme, bool allow_fragments)
+ParseResult* urlparse(str url, str scheme, bool allow_fragments)
 {
     SNK_LIB_FRAME(ParseResult*);
-    SNK_ROOTS_IN(snakehead::ctx(), (SplitResult*) split, (snakehead::str) path,
-            (snakehead::str) params, (snakehead::Int) i);
+    SNK_ROOTS_IN(py::ctx(), (SplitResult*) split, (str) path, (str) params, (Int) i);
 
-    SplitResult* split = ::snk::urllib::parse::urlsplit(url, scheme, allow_fragments);
+    SplitResult* split = parse::urlsplit(url, scheme, allow_fragments);
             SNK_KEEP(split); SNK_CHECK(540);
-    snakehead::str path = split->path;  SNK_KEEP(path);
-    snakehead::str params = "";  SNK_KEEP(params);
-    if (snakehead::py_contains(::snk::urllib::parse::_uses_params, split->scheme) &&
-            path.contains(";")) {
-        snakehead::Int i;  SNK_KEEP(i);
+    str path = split->path;  SNK_KEEP(path);
+    str params = "";  SNK_KEEP(params);
+    if (py::py_contains(parse::_uses_params, split->scheme) && path.contains(";")) {
+        Int i;  SNK_KEEP(i);
         if (path.contains("/")) {
             i = path.find(";", path.rfind("/"));  SNK_KEEP(i);
         } else {
@@ -785,117 +718,99 @@ ParseResult* urlparse(snakehead::str url, snakehead::str scheme, bool allow_frag
         }
         if (i >= 0) {
             // L549: path, params = path[:i], path[i + 1:]
-            std::pair<snakehead::str, snakehead::str> values_1 =
-                    std::pair<snakehead::str, snakehead::str>{path.slice(0, i),
-                    path.slice(i + 1, snakehead::len(path))};  SNK_KEEP(i);
+            std::pair<str, str> values_1 =
+                    std::pair<str, str>{path.slice(0, i), path.slice(i + 1, py::len(path))};
+                    SNK_KEEP(i);
             path = values_1.first;  SNK_KEEP(path);
             params = values_1.second;  SNK_KEEP(params);
         }
     }
-    return snakehead::init_rooted(snakehead::make<ParseResult>(), split->scheme, split->netloc,
-            path, params, split->query, split->fragment);
+    return py::init_rooted(py::make<ParseResult>(), split->scheme, split->netloc, path, params,
+            split->query, split->fragment);
 }
 
 // ../../stdlib/urllib/parse.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::urllib::parse::_uses_relative =
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str,
-            snakehead::str>>(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>{"", "ftp", "http", "gopher", "nntp", "imap", "wais", "file", "https",
-            "shttp", "mms", "prospero", "rtsp", "rtsps", "rtspu", "sftp", "svn", "svn+ssh", "ws",
-            "wss"});
-    ::snk::urllib::parse::_uses_netloc =
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>>(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str,
-            snakehead::str>{"", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file",
-            "mms", "https", "shttp", "snews", "prospero", "rtsp", "rtsps", "rtspu", "rsync", "svn",
+    parse::_uses_relative =
+            py::stored_global<std::tuple<str, str, str, str, str, str, str, str, str, str, str, str,
+            str, str, str, str, str, str, str,
+            str>>(
+            std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str, str, str,
+            str, str, str, str, str>{"", "ftp", "http", "gopher", "nntp", "imap", "wais", "file",
+            "https", "shttp", "mms", "prospero", "rtsp", "rtsps", "rtspu", "sftp", "svn", "svn+ssh",
+            "ws", "wss"});
+    parse::_uses_netloc =
+            py::stored_global<std::tuple<str, str, str, str, str, str, str, str, str, str, str, str,
+            str, str, str, str, str, str, str, str, str, str, str, str, str, str,
+            str>>(
+            std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str, str, str,
+            str, str, str, str, str, str, str, str, str, str, str,
+            str>{"", "ftp", "http", "gopher", "nntp", "telnet", "imap", "wais", "file", "mms",
+            "https", "shttp", "snews", "prospero", "rtsp", "rtsps", "rtspu", "rsync", "svn",
             "svn+ssh", "sftp", "nfs", "git", "git+ssh", "ws", "wss", "itms-services"});
-    ::snk::urllib::parse::_uses_params =
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str,
-            snakehead::str>>(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str, snakehead::str>{"", "ftp", "hdl", "prospero", "http", "imap", "https",
-            "shttp", "rtsp", "rtsps", "rtspu", "sip", "sips", "mms", "sftp", "tel"});
+    parse::_uses_params =
+            py::stored_global<std::tuple<str, str, str, str, str, str, str, str, str, str, str, str,
+            str, str, str,
+            str>>(
+            std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str, str, str,
+            str>{"", "ftp", "hdl", "prospero", "http", "imap", "https", "shttp", "rtsp", "rtsps",
+            "rtspu", "sip", "sips", "mms", "sftp", "tel"});
 }
 
 // The module's initialisation (../../stdlib/urllib/parse.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void SplitResult::trace_fields(snakehead::Tracer& t) const
+void SplitResult::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->scheme);
-    snakehead::trace(t, this->netloc);
-    snakehead::trace(t, this->path);
-    snakehead::trace(t, this->query);
-    snakehead::trace(t, this->fragment);
+    py::trace(t, this->scheme);
+    py::trace(t, this->netloc);
+    py::trace(t, this->path);
+    py::trace(t, this->query);
+    py::trace(t, this->fragment);
 }
 
-const snakehead::GcType SplitResult::gc_type{sizeof(SplitResult),
-        &snakehead::trace_object<SplitResult>, nullptr, false, 0, &SplitResult::descriptor};
-const snakehead::Descriptor SplitResult::descriptor{"urllib.parse.SplitResult", nullptr,
-        &SplitResult::gc_type, "urllib.parse", snakehead::type_id("urllib.parse", "SplitResult"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<SplitResult>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<SplitResult>};
+const py::GcType SplitResult::gc_type{sizeof(SplitResult), &py::trace_object<SplitResult>, nullptr,
+        false, 0, &SplitResult::descriptor};
+const py::Descriptor SplitResult::descriptor{"urllib.parse.SplitResult", nullptr,
+        &SplitResult::gc_type, "urllib.parse", py::type_id("urllib.parse", "SplitResult"),
+        py::Kind::Class, 0, py::object_offset_of<SplitResult>, 0, nullptr, nullptr,
+        &py::detail::namedtuple_items<SplitResult>};
 
-void ParseResult::trace_fields(snakehead::Tracer& t) const
+void ParseResult::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->scheme);
-    snakehead::trace(t, this->netloc);
-    snakehead::trace(t, this->path);
-    snakehead::trace(t, this->params);
-    snakehead::trace(t, this->query);
-    snakehead::trace(t, this->fragment);
+    py::trace(t, this->scheme);
+    py::trace(t, this->netloc);
+    py::trace(t, this->path);
+    py::trace(t, this->params);
+    py::trace(t, this->query);
+    py::trace(t, this->fragment);
 }
 
-const snakehead::GcType ParseResult::gc_type{sizeof(ParseResult),
-        &snakehead::trace_object<ParseResult>, nullptr, false, 0, &ParseResult::descriptor};
-const snakehead::Descriptor ParseResult::descriptor{"urllib.parse.ParseResult", nullptr,
-        &ParseResult::gc_type, "urllib.parse", snakehead::type_id("urllib.parse", "ParseResult"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<ParseResult>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<ParseResult>};
+const py::GcType ParseResult::gc_type{sizeof(ParseResult), &py::trace_object<ParseResult>, nullptr,
+        false, 0, &ParseResult::descriptor};
+const py::Descriptor ParseResult::descriptor{"urllib.parse.ParseResult", nullptr,
+        &ParseResult::gc_type, "urllib.parse", py::type_id("urllib.parse", "ParseResult"),
+        py::Kind::Class, 0, py::object_offset_of<ParseResult>, 0, nullptr, nullptr,
+        &py::detail::namedtuple_items<ParseResult>};
 
 }  // namespace snk::urllib::parse

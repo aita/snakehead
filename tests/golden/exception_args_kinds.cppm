@@ -15,20 +15,25 @@ export module exception_args_kinds;
 
 import snakehead;
 
+namespace snk::exception_args_kinds {
+
+namespace py = snakehead;
+using py::Exception, py::Int;
+
+}  // namespace snk::exception_args_kinds
+
 export namespace snk::exception_args_kinds {
 
-inline constexpr const char* snk_file_ = "exception_args_kinds.py";
-
 // L6: class Odd(Exception):
-struct Odd : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Odd : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: def fail(k: int) -> None:
-void fail(snakehead::Int k);
+void fail(Int k);
 
 // L36: def main() -> None:
 void main();

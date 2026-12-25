@@ -6,4 +6,4 @@ const GREEN: int = 2
 const _BASE: int = 10
 enum Shade(Enum): LIGHT = 1, DARK = 2
 def mix(a: int, b: int) -> int: may allocate
-cpp-interface e57b2af8b39058ccb10d19f8183ac534
+cpp-interface 5270c65f16bc9f9b34fc82ea3124114a

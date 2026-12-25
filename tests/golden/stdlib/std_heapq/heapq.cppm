@@ -38,14 +38,17 @@ import snakehead;
 
 namespace snk::heapq {
 
-template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead::Int> h,
-        snakehead::list<T> values, snakehead::list<snakehead::Int> orders, bool reverse);
-template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos);
-template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos);
-template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehead::Int pos,
-        snakehead::list<T> values, snakehead::list<snakehead::Int> orders, bool reverse);
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::list, py::str,
+        py::tuple_of;
+
+template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int> orders,
+        bool reverse);
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos);
+template <class T> void _siftup(list<T> heap, Int pos);
+template <class T> void _merge_siftup(list<Int> h, Int pos, list<T> values, list<Int> orders,
+        bool reverse);
+template <class T> list<T> _take(Iterator<T>* it);
 
 }  // namespace snk::heapq
 
@@ -70,49 +73,49 @@ export namespace snk::heapq {
 // Snakehead: no key function yet (see the module docstring).
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct merge final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    tuple_of<Iterator<T>*> iterables;
     bool reverse;
     std::int64_t direction = 0;
-    snakehead::list<T> values;
-    snakehead::list<snakehead::Int> orders;
-    snakehead::list<snakehead::Iterator<T>*> sources;
-    snakehead::list<snakehead::Int> h;
+    list<T> values;
+    list<Int> orders;
+    list<Iterator<T>*> sources;
+    list<Int> h;
     std::int64_t order = 0;
-    snakehead::Iterator<T>* iterable = nullptr;
-    snakehead::Iterator<T>* it = nullptr;
-    snakehead::list<T> first;
+    Iterator<T>* iterable = nullptr;
+    Iterator<T>* it = nullptr;
+    list<T> first;
     std::int64_t i = 0;
-    snakehead::Int s;
-    snakehead::list<T> got;
-    snakehead::Int last;
-    T x = snakehead::unset<T>();
-    snakehead::list<snakehead::Iterator<T>*> iterable_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> iterable_it_1;
-    snakehead::list<T> _take_1;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::Int i_by_1;
+    Int s;
+    list<T> got;
+    Int last;
+    T x = py::unset<T>();
+    list<Iterator<T>*> iterable_seq_1;
+    py::iterator_of<list<Iterator<T>*>> iterable_it_1;
+    list<T> _take_1;
+    Int i_from_1;
+    Int i_to_1;
+    Int i_by_1;
     std::uint64_t i_left_1;
-    T item_1 = snakehead::unset<T>();
-    snakehead::Iterator<T>* item_2 = nullptr;
-    snakehead::list<T> _take_2;
-    snakehead::Int tmp_1;
-    T item_3 = snakehead::unset<T>();
-    snakehead::Iterator<T>* item_4 = nullptr;
-    snakehead::Iterator<T>* generator_1 = nullptr;
+    T item_1 = py::unset<T>();
+    Iterator<T>* item_2 = nullptr;
+    list<T> _take_2;
+    Int tmp_1;
+    T item_3 = py::unset<T>();
+    Iterator<T>* item_4 = nullptr;
+    Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables, bool reverse = false);
+    merge(tuple_of<Iterator<T>*> iterables, bool reverse = false);
 
     // L229: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -130,11 +133,10 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> merge<T>::merge(snakehead::tuple_of<snakehead::Iterator<T>*> iterables,
-        bool reverse)
+template <class T> merge<T>::merge(tuple_of<Iterator<T>*> iterables, bool reverse)
     : iterables(iterables),
       reverse(reverse)
 {
@@ -151,12 +153,12 @@ template <class T> bool merge<T>::body_1(T& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -168,17 +170,17 @@ template <class T> bool merge<T>::body_1(T& out)
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool merge<T>::snk_h_step(T& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        direction = (reverse ? snakehead::Int(-1) : snakehead::Int(1)).value();
-        values = snakehead::list<T>();
-        orders = snakehead::list<snakehead::Int>();
-        sources = snakehead::list<snakehead::Iterator<T>*>();
-        h = snakehead::list<snakehead::Int>();
+        direction = (reverse ? Int(-1) : Int(1)).value();
+        values = list<T>();
+        orders = list<Int>();
+        sources = list<Iterator<T>*>();
+        h = list<Int>();
         order = 0;
         iterable_seq_1 = iterables;
         iterable_it_1 = iterable_seq_1.begin();
@@ -187,33 +189,33 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             ++iterable_it_1;
             it = iterable;
             // L205: first = _take(it)
-            _take_1 = ::snk::heapq::_take<T>(it);  SNK_LEAVE_PASS();
+            _take_1 = heapq::_take<T>(it);  SNK_LEAVE_PASS();
             first = _take_1;
-            if (snakehead::len(first) == 1) {
-                h.append(snakehead::len(values));
+            if (py::len(first) == 1) {
+                h.append(py::len(values));
                 values.append(first.unchecked(0));
-                orders.append(snakehead::small(order * direction));
+                orders.append(py::small(order * direction));
                 sources.append(it);
             }
             order += 1;
         }
         // L212: for i in reversed(range(len(h) // 2)):
         //           _merge_siftup(h, i, values, orders, reverse)
-        i_from_1 = snakehead::Int(0);
-        i_to_1 = snakehead::Int(snakehead::floordiv64(snakehead::len(h).value(), 2));
-        i_by_1 = snakehead::Int(1);
-        i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
-        for (i = snakehead::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
-                i = snakehead::range_next(i, -1)) {
-            ::snk::heapq::_merge_siftup<T>(h, i, values, orders, reverse);  SNK_LEAVE_PASS();
+        i_from_1 = Int(0);
+        i_to_1 = Int(py::floordiv64(py::len(h).value(), 2));
+        i_by_1 = Int(1);
+        i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
+        for (i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+                i = py::range_next(i, -1)) {
+            heapq::_merge_siftup<T>(h, i, values, orders, reverse);  SNK_LEAVE_PASS();
         }
-        while (snakehead::len(h) > 1) {
+        while (py::len(h) > 1) {
             s = h.unchecked(0);
             // L216: yield values[s]
-            item_1 = snakehead::unfilled<T>();
+            item_1 = py::unfilled<T>();
             if (!values.item(s, item_1)) {
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
             out = item_1;  SNK_KEEP(out);
             state = 1;
@@ -223,34 +225,33 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             item_2 = nullptr;
             if (!sources.item(s, item_2)) {
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            _take_2 = ::snk::heapq::_take<T>(item_2);  SNK_LEAVE_PASS();
+            _take_2 = heapq::_take<T>(item_2);  SNK_LEAVE_PASS();
             got = _take_2;
-            if (snakehead::len(got) == 1) {
+            if (py::len(got) == 1) {
                 if (!values.put(s, got.unchecked(0))) {
                     state = -1;
-                    return snakehead::raised_out(this);
+                    return py::raised_out(this);
                 }
-                ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);  SNK_LEAVE_PASS();
+                heapq::_merge_siftup<T>(h, 0, values, orders, reverse);  SNK_LEAVE_PASS();
             } else {
                 // L222: last = h.pop()
                 tmp_1 = h.pop();  SNK_LEAVE_PASS();
                 last = tmp_1;
-                if (snakehead::len(h) != 0) {
+                if (py::len(h) != 0) {
                     h.set_unchecked(0, last);
-                    ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
-                            SNK_LEAVE_PASS();
+                    heapq::_merge_siftup<T>(h, 0, values, orders, reverse);  SNK_LEAVE_PASS();
                 }
             }
         }
-        if (snakehead::len(h) != 0) {
+        if (py::len(h) != 0) {
             s = h.unchecked(0);
             // L228: yield values[s]
-            item_3 = snakehead::unfilled<T>();
+            item_3 = py::unfilled<T>();
             if (!values.item(s, item_3)) {
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
             out = item_3;  SNK_KEEP(out);
             state = 2;
@@ -260,15 +261,15 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             item_4 = nullptr;
             if (!sources.item(s, item_4)) {
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
             generator_1 = item_4;
         case 3:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 3;
                 return true;
             }
-            snakehead::close_generator(generator_1);  SNK_LEAVE_PASS();
+            py::close_generator(generator_1);  SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -278,18 +279,18 @@ template <class T> bool merge<T>::snk_h_step(T& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool merge<T>::snk_h_next(T& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool merge<T>::next(T& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -300,77 +301,74 @@ template <class T> void merge<T>::snk_h_release()
     hexc_1 = nullptr;
 }
 
-template <class T> void merge<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void merge<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->iterables);
-    snakehead::trace(t, this->reverse);
-    snakehead::trace(t, this->direction);
-    snakehead::trace(t, this->values);
-    snakehead::trace(t, this->orders);
-    snakehead::trace(t, this->sources);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->order);
-    snakehead::trace(t, this->iterable);
-    snakehead::trace(t, this->it);
-    snakehead::trace(t, this->first);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->got);
-    snakehead::trace(t, this->last);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->iterable_seq_1);
-    snakehead::trace(t, this->iterable_it_1);
-    snakehead::trace(t, this->_take_1);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_by_1);
-    snakehead::trace(t, this->i_left_1);
-    snakehead::trace(t, this->item_1);
-    snakehead::trace(t, this->item_2);
-    snakehead::trace(t, this->_take_2);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->item_3);
-    snakehead::trace(t, this->item_4);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->iterables);
+    py::trace(t, this->reverse);
+    py::trace(t, this->direction);
+    py::trace(t, this->values);
+    py::trace(t, this->orders);
+    py::trace(t, this->sources);
+    py::trace(t, this->h);
+    py::trace(t, this->order);
+    py::trace(t, this->iterable);
+    py::trace(t, this->it);
+    py::trace(t, this->first);
+    py::trace(t, this->i);
+    py::trace(t, this->s);
+    py::trace(t, this->got);
+    py::trace(t, this->last);
+    py::trace(t, this->x);
+    py::trace(t, this->iterable_seq_1);
+    py::trace(t, this->iterable_it_1);
+    py::trace(t, this->_take_1);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_by_1);
+    py::trace(t, this->i_left_1);
+    py::trace(t, this->item_1);
+    py::trace(t, this->item_2);
+    py::trace(t, this->_take_2);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->item_3);
+    py::trace(t, this->item_4);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-template <class T> const snakehead::GcType merge<T>::gc_type{sizeof(merge<T>),
-        &snakehead::trace_object<merge<T>>, nullptr, true, 0, &merge<T>::descriptor, nullptr, false,
-        nullptr, &snakehead::keep_suspended<merge<T>>};
-template <class T> const snakehead::Descriptor merge<T>::descriptor{"merge", nullptr,
-        &merge<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<merge<T>>};
+template <class T> const py::GcType merge<T>::gc_type{sizeof(merge<T>), &py::trace_object<merge<T>>,
+        nullptr, true, 0, &merge<T>::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<merge<T>>};
+template <class T> const py::Descriptor merge<T>::descriptor{"merge", nullptr, &merge<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<merge<T>>};
 
 // L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
-template <class T> void heappush(snakehead::list<T> heap, T item)
+template <class T> void heappush(list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
 
     heap.append(item);
-    ::snk::heapq::_siftdown<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1));
-            SNK_CHECK(35);
+    heapq::_siftdown<T>(heap, 0, py::small(py::len(heap).value() - 1));  SNK_CHECK(35);
 }
 
 // L38: def heappop[T: Ordered](heap: list[T], /) -> T:
 // Pop the smallest item off the heap, maintaining the heap invariant.
-template <class T> T heappop(snakehead::list<T> heap)
+template <class T> T heappop(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), heap, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) lastelt, (T) returnitem);
 
-    if (snakehead::len(heap) == 0) {
+    if (py::len(heap) == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 41);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
     T lastelt = heap.pop();  SNK_KEEP(lastelt);
-    if (snakehead::len(heap) != 0) {
+    if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);
-        ::snk::heapq::_siftup<T>(heap, 0);  SNK_CHECK(46);
+        heapq::_siftup<T>(heap, 0);  SNK_CHECK(46);
         return returnitem;
     }
     return lastelt;
@@ -386,18 +384,17 @@ template <class T> T heappop(snakehead::list<T> heap)
 //
 // if item > heap[0]:
 // item = heapreplace(heap, item)
-template <class T> T heapreplace(snakehead::list<T> heap, T item)
+template <class T> T heapreplace(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), heap, item, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
-    if (snakehead::len(heap) == 0) {
+    if (py::len(heap) == 0) {
         // L63: raise IndexError("index out of range")  # CPython's _heapq message
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 63);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 63);
     }
     T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
     heap.set_unchecked(0, item);  SNK_DROP(item);
-    ::snk::heapq::_siftup<T>(heap, 0);  SNK_CHECK(66);
+    heapq::_siftup<T>(heap, 0);  SNK_CHECK(66);
     return returnitem;
 }
 
@@ -406,17 +403,17 @@ template <class T> T heapreplace(snakehead::list<T> heap, T item)
 //
 // The combined action runs more efficiently than heappush() followed by
 // a separate call to heappop().
-template <class T> T heappushpop(snakehead::list<T> heap, T item)
+template <class T> T heappushpop(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), heap, item, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
-    if (snakehead::len(heap) != 0 && heap.unchecked(0) < item) {
+    if (py::len(heap) != 0 && heap.unchecked(0) < item) {
         // L77: returnitem = heap[0]
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(0, item_1), 77);
         T returnitem = item_1;  SNK_KEEP(returnitem);
         heap.set_unchecked(0, item);
-        ::snk::heapq::_siftup<T>(heap, 0);  SNK_CHECK(79);
+        heapq::_siftup<T>(heap, 0);  SNK_CHECK(79);
         return returnitem;
     }
     return item;
@@ -424,22 +421,21 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
 
 // L84: def heapify[T: Ordered](heap: list[T], /) -> None:
 // Transform list into a heap, in-place, in O(len(heap)) time.
-template <class T> void heapify(snakehead::list<T> heap)
+template <class T> void heapify(list<T> heap)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t n = snakehead::len(heap).value();
+    std::int64_t n = py::len(heap).value();
     // L87: for i in reversed(range(n // 2)):
     //          _siftup(heap, i)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n, 2));
-    snakehead::Int i_by_1 = snakehead::Int(1);
-            SNK_ROOTS_IN(snakehead::ctx(), heap, i_from_1, i_to_1, i_by_1);
-    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = Int(py::floordiv64(n, 2));
+    Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
             SNK_KEEP(i_from_1, i_to_1, i_by_1);
-    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
-            i = snakehead::range_next(i, -1)) {
-        ::snk::heapq::_siftup<T>(heap, i);  SNK_CHECK(88);
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+            i = py::range_next(i, -1)) {
+        heapq::_siftup<T>(heap, i);  SNK_CHECK(88);
     }
 }
 
@@ -449,137 +445,121 @@ template <class T> void heapify(snakehead::list<T> heap)
 // Equivalent to:  sorted(iterable, key=key)[:n]
 //
 // Snakehead: no key function yet (see the module docstring).
-template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Iterator<T>* iterable)
+template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
-    SNK_ROOTS_IN(snakehead::ctx(), n, iterable, (snakehead::list<T>) snk_h_comp_104_12,
-            (T) snk_h_v_x_104_12, (snakehead::Iterator<T>*) generator_1, (snakehead::list<T>) items,
-            (snakehead::list<T>) value_1, (snakehead::list<T>) values,
-            (snakehead::list<snakehead::Int>) snk_h_comp_110_13,
-            (snakehead::Int) snk_h_v_i_110_13_from_1, (snakehead::Int) snk_h_v_i_110_13_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_110_13_range_1,
-            (snakehead::Int) snk_h_v_i_110_13_big_1, (snakehead::list<snakehead::Int>) orders,
-            (snakehead::list<snakehead::Int>) snk_h_comp_111_8,
-            (snakehead::Int) snk_h_v_i_111_8_from_1, (snakehead::Int) snk_h_v_i_111_8_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_111_8_range_1,
-            (snakehead::Int) snk_h_v_i_111_8_big_1, (snakehead::list<snakehead::Int>) h,
-            (snakehead::Int) i_from_1, (snakehead::Int) i_to_1, (snakehead::Int) i_by_1, (T) top,
-            (snakehead::Int) order, (snakehead::shadow::ErasedWide) snk_held_1, (T) elem);
+    SNK_LIB_FRAME(list<T>);
+    SNK_ROOTS_IN(py::ctx(), n, iterable, (list<T>) comp, (T) x, (Iterator<T>*) generator_1,
+            (list<T>) items, (list<T>) value_1, (list<T>) values, (list<Int>) comp_2,
+            (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (list<Int>) orders, (list<Int>) comp_3, (Int) i_from_1_3, (Int) i_to_1_3,
+            (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) h, (Int) i_from_1,
+            (Int) i_to_1, (Int) i_by_1, (T) top, (Int) order, (py::shadow::ErasedWide) held,
+            (T) elem);
 
     if (n <= 0) {
-        return snakehead::list<T>();
+        return list<T>();
     }
-    snakehead::list<T> snk_h_comp_104_12;  SNK_KEEP(snk_h_comp_104_12);
-    T snk_h_v_x_104_12 = snakehead::unset<T>();  SNK_KEEP(snk_h_v_x_104_12);
+    list<T> comp;  SNK_KEEP(comp);
+    T x = py::unset<T>();  SNK_KEEP(x);
     // L104: [x for x in iterable]
-    snakehead::Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
-    while (generator_1->next(snk_h_v_x_104_12)) {  SNK_KEEP(snk_h_v_x_104_12);
-        snk_h_comp_104_12.append(snk_h_v_x_104_12);
+    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        comp.append(x);
     }
-            SNK_KEEP(snk_h_v_x_104_12); SNK_DROP(generator_1, snk_h_v_x_104_12); SNK_CHECK(104);
-    snakehead::list<T> items = snk_h_comp_104_12;  SNK_KEEP(items); SNK_DROP(snk_h_comp_104_12);
+            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(104);
+    list<T> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     if (n == 1) {
         // L106: return [min(items)] if items else []
-        snakehead::list<T> value_1 = snakehead::unset<snakehead::list<T>>();  SNK_KEEP(value_1);
-        if (snakehead::len(items) != 0) {
-            T tmp_1 = snakehead::list_min(items);  SNK_KEEP(items); SNK_CHECK(106);
-            value_1 = snakehead::list<T>{tmp_1};  SNK_KEEP(value_1);
+        list<T> value_1 = py::unset<list<T>>();  SNK_KEEP(value_1);
+        if (py::len(items) != 0) {
+            T tmp_1 = py::list_min(items);  SNK_KEEP(items); SNK_CHECK(106);
+            value_1 = list<T>{tmp_1};  SNK_KEEP(value_1);
         } else {
-            value_1 = snakehead::list<T>();  SNK_KEEP(value_1);
+            value_1 = list<T>();  SNK_KEEP(value_1);
         }
         return value_1;
     }
-    if (n >= snakehead::len(items)) {
-        return snakehead::sorted(items, false).slice(0, n);
+    if (n >= py::len(items)) {
+        return py::sorted(items, false).slice(0, n);
     }
-    snakehead::list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
-    snakehead::list<snakehead::Int> snk_h_comp_110_13;  SNK_KEEP(snk_h_comp_110_13);
+    list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     // L110: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_110_13_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_110_13_from_1);
-    snakehead::Int snk_h_v_i_110_13_to_1 = n;  SNK_KEEP(snk_h_v_i_110_13_to_1);
-    std::int64_t snk_h_v_i_110_13_a_1 = 0;
-    std::int64_t snk_h_v_i_110_13_b_1 = 0;
-    bool snk_h_v_i_110_13_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_110_13_from_1, snk_h_v_i_110_13_to_1, 1, snk_h_v_i_110_13_a_1,
-            snk_h_v_i_110_13_b_1, nullptr, &snk_h_v_i_110_13_cut_1);
-            SNK_KEEP(snk_h_v_i_110_13_from_1, snk_h_v_i_110_13_to_1);
-    if (snk_h_v_i_110_13_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_110_13_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_110_13_from_1, snk_h_v_i_110_13_to_1, 1);
-                SNK_KEEP(snk_h_v_i_110_13_range_1, snk_h_v_i_110_13_from_1, snk_h_v_i_110_13_to_1);
-        snakehead::Int snk_h_v_i_110_13_big_1;  SNK_KEEP(snk_h_v_i_110_13_big_1);
-        for (; snk_h_v_i_110_13_range_1.next(snk_h_v_i_110_13_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_110_13_big_1); SNK_KEEP_MOVED(snk_h_v_i_110_13_range_1);
-            snk_h_comp_110_13.append(snk_h_v_i_110_13_big_1);
+    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1_2, i_to_1_2);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
+                SNK_KEEP(i_range_1, i_from_1_2, i_to_1_2);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+            comp_2.append(i_big_1);
         }
     } else {
-        for (std::int64_t snk_h_v_i_110_13 = snk_h_v_i_110_13_a_1;
-                snk_h_v_i_110_13 < snk_h_v_i_110_13_b_1; snk_h_v_i_110_13++) {
-            snk_h_comp_110_13.append(snakehead::small(snk_h_v_i_110_13));
+        for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; i_2++) {
+            comp_2.append(py::small(i_2));
         }
     }
-    snakehead::list<snakehead::Int> orders = snk_h_comp_110_13;
-            SNK_KEEP(orders); SNK_DROP(snk_h_comp_110_13);
-    snakehead::list<snakehead::Int> snk_h_comp_111_8;  SNK_KEEP(snk_h_comp_111_8);
+    list<Int> orders = comp_2;  SNK_KEEP(orders); SNK_DROP(comp_2);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
     // L111: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_111_8_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_111_8_from_1);
-    snakehead::Int snk_h_v_i_111_8_to_1 = n;  SNK_KEEP(snk_h_v_i_111_8_to_1);
-    std::int64_t snk_h_v_i_111_8_a_1 = 0;
-    std::int64_t snk_h_v_i_111_8_b_1 = 0;
-    bool snk_h_v_i_111_8_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_111_8_from_1, snk_h_v_i_111_8_to_1, 1, snk_h_v_i_111_8_a_1,
-            snk_h_v_i_111_8_b_1, nullptr, &snk_h_v_i_111_8_cut_1);
-            SNK_KEEP(snk_h_v_i_111_8_from_1, snk_h_v_i_111_8_to_1);
-    if (snk_h_v_i_111_8_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_111_8_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_111_8_from_1, snk_h_v_i_111_8_to_1, 1);
-                SNK_KEEP(snk_h_v_i_111_8_range_1, snk_h_v_i_111_8_from_1, snk_h_v_i_111_8_to_1);
-        snakehead::Int snk_h_v_i_111_8_big_1;  SNK_KEEP(snk_h_v_i_111_8_big_1);
-        for (; snk_h_v_i_111_8_range_1.next(snk_h_v_i_111_8_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_111_8_big_1); SNK_KEEP_MOVED(snk_h_v_i_111_8_range_1);
-            snk_h_comp_111_8.append(snk_h_v_i_111_8_big_1);
+    Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
+    Int i_to_1_3 = n;  SNK_KEEP(i_to_1_3);
+    std::int64_t i_a_1_2 = 0;
+    std::int64_t i_b_1_2 = 0;
+    bool i_cut_1_2 = false;
+    py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
+            SNK_KEEP(i_from_1_3, i_to_1_3);
+    if (i_cut_1_2) {
+        py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
+                SNK_KEEP(i_range_1_2, i_from_1_3, i_to_1_3);
+        Int i_big_1_2;  SNK_KEEP(i_big_1_2);
+        for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
+            comp_3.append(i_big_1_2);
         }
     } else {
-        for (std::int64_t snk_h_v_i_111_8 = snk_h_v_i_111_8_a_1;
-                snk_h_v_i_111_8 < snk_h_v_i_111_8_b_1; snk_h_v_i_111_8++) {
-            snk_h_comp_111_8.append(snakehead::small(snk_h_v_i_111_8));
+        for (std::int64_t i_3 = i_a_1_2; i_3 < i_b_1_2; i_3++) {
+            comp_3.append(py::small(i_3));
         }
     }
-    snakehead::list<snakehead::Int> h = snk_h_comp_111_8;  SNK_KEEP(h); SNK_DROP(snk_h_comp_111_8);
+    list<Int> h = comp_3;  SNK_KEEP(h); SNK_DROP(comp_3);
     // L112: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, True)
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
-    snakehead::Int i_by_1 = snakehead::Int(1);  SNK_KEEP(i_by_1);
-    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = Int(py::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
+    Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
             SNK_KEEP(i_from_1, i_to_1, i_by_1);
-    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
-            i = snakehead::range_next(i, -1)) {
-        ::snk::heapq::_merge_siftup<T>(h, i, values, orders, true);  SNK_CHECK(113);
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+            i = py::range_next(i, -1)) {
+        heapq::_merge_siftup<T>(h, i, values, orders, true);  SNK_CHECK(113);
     }
     // L114: top = values[h[0]]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(h.item(0, item_1), 114);
-    T item_2 = snakehead::unfilled<T>();
+    T item_2 = py::unfilled<T>();
     SNK_REQUIRE(values.item(item_1, item_2), 114);
     T top = item_2;  SNK_KEEP(top);
-    snakehead::Int order = n;  SNK_KEEP(order);
+    Int order = n;  SNK_KEEP(order);
     {
-        auto&& snk_held_1 = items.slice(n,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_held_1, n);
-        for (T elem : snk_held_1) {  SNK_KEEP(elem);
+        auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held, n);
+        for (T elem : held) {  SNK_KEEP(elem);
             if (elem < top) {
                 // L118: values[h[0]] = elem
-                snakehead::Int item_3{};
+                Int item_3{};
                 SNK_REQUIRE(h.item(0, item_3), 118);
                 SNK_REQUIRE(values.put(item_3, elem), 118);
                 SNK_REQUIRE(orders.put(h.unchecked(0), order), 119);
-                ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, true);  SNK_CHECK(120);
+                heapq::_merge_siftup<T>(h, 0, values, orders, true);  SNK_CHECK(120);
                 // L121: top = values[h[0]]
-                snakehead::Int item_4{};
+                Int item_4{};
                 SNK_REQUIRE(h.item(0, item_4), 121);
-                T item_5 = snakehead::unfilled<T>();
+                T item_5 = py::unfilled<T>();
                 SNK_REQUIRE(values.item(item_4, item_5), 121);
                 top = item_5;  SNK_KEEP(top);
                 order += 1;  SNK_KEEP(order);
@@ -588,8 +568,8 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     }
             SNK_DROP(top);
     // L123: return _sorted_entries(h, values, orders, False)
-    snakehead::list<T> _sorted_entries_1 =
-            ::snk::heapq::_sorted_entries<T>(h, values, orders, false);  SNK_CHECK(123);
+    list<T> _sorted_entries_1 = heapq::_sorted_entries<T>(h, values, orders, false);
+            SNK_CHECK(123);
     return _sorted_entries_1;
 }
 
@@ -599,137 +579,120 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
 // Equivalent to:  sorted(iterable, key=key, reverse=True)[:n]
 //
 // Snakehead: no key function yet (see the module docstring).
-template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iterator<T>* iterable)
+template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
-    SNK_ROOTS_IN(snakehead::ctx(), n, iterable, (snakehead::list<T>) snk_h_comp_139_12,
-            (T) snk_h_v_x_139_12, (snakehead::Iterator<T>*) generator_1, (snakehead::list<T>) items,
-            (snakehead::list<T>) value_1, (snakehead::list<T>) values,
-            (snakehead::list<snakehead::Int>) snk_h_comp_145_13,
-            (snakehead::Int) snk_h_v_i_145_13_from_1, (snakehead::Int) snk_h_v_i_145_13_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_145_13_range_1,
-            (snakehead::Int) snk_h_v_i_145_13_big_1, (snakehead::list<snakehead::Int>) orders,
-            (snakehead::list<snakehead::Int>) snk_h_comp_146_8,
-            (snakehead::Int) snk_h_v_i_146_8_from_1, (snakehead::Int) snk_h_v_i_146_8_to_1,
-            (snakehead::RangeLoop<true>) snk_h_v_i_146_8_range_1,
-            (snakehead::Int) snk_h_v_i_146_8_big_1, (snakehead::list<snakehead::Int>) h,
-            (snakehead::Int) i_from_1, (snakehead::Int) i_to_1, (snakehead::Int) i_by_1, (T) top,
-            (snakehead::shadow::ErasedWide) snk_held_2, (T) elem);
+    SNK_LIB_FRAME(list<T>);
+    SNK_ROOTS_IN(py::ctx(), n, iterable, (list<T>) comp, (T) x, (Iterator<T>*) generator_1,
+            (list<T>) items, (list<T>) value_1, (list<T>) values, (list<Int>) comp_2,
+            (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (list<Int>) orders, (list<Int>) comp_3, (Int) i_from_1_3, (Int) i_to_1_3,
+            (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) h, (Int) i_from_1,
+            (Int) i_to_1, (Int) i_by_1, (T) top, (py::shadow::ErasedWide) held, (T) elem);
 
     if (n <= 0) {
-        return snakehead::list<T>();
+        return list<T>();
     }
-    snakehead::list<T> snk_h_comp_139_12;  SNK_KEEP(snk_h_comp_139_12);
-    T snk_h_v_x_139_12 = snakehead::unset<T>();  SNK_KEEP(snk_h_v_x_139_12);
+    list<T> comp;  SNK_KEEP(comp);
+    T x = py::unset<T>();  SNK_KEEP(x);
     // L139: [x for x in iterable]
-    snakehead::Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
-    while (generator_1->next(snk_h_v_x_139_12)) {  SNK_KEEP(snk_h_v_x_139_12);
-        snk_h_comp_139_12.append(snk_h_v_x_139_12);
+    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        comp.append(x);
     }
-            SNK_KEEP(snk_h_v_x_139_12); SNK_DROP(generator_1, snk_h_v_x_139_12); SNK_CHECK(139);
-    snakehead::list<T> items = snk_h_comp_139_12;  SNK_KEEP(items); SNK_DROP(snk_h_comp_139_12);
+            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(139);
+    list<T> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     if (n == 1) {
         // L141: return [max(items)] if items else []
-        snakehead::list<T> value_1 = snakehead::unset<snakehead::list<T>>();  SNK_KEEP(value_1);
-        if (snakehead::len(items) != 0) {
-            T tmp_1 = snakehead::list_max(items);  SNK_KEEP(items); SNK_CHECK(141);
-            value_1 = snakehead::list<T>{tmp_1};  SNK_KEEP(value_1);
+        list<T> value_1 = py::unset<list<T>>();  SNK_KEEP(value_1);
+        if (py::len(items) != 0) {
+            T tmp_1 = py::list_max(items);  SNK_KEEP(items); SNK_CHECK(141);
+            value_1 = list<T>{tmp_1};  SNK_KEEP(value_1);
         } else {
-            value_1 = snakehead::list<T>();  SNK_KEEP(value_1);
+            value_1 = list<T>();  SNK_KEEP(value_1);
         }
         return value_1;
     }
-    if (n >= snakehead::len(items)) {
-        return snakehead::sorted(items, true).slice(0, n);
+    if (n >= py::len(items)) {
+        return py::sorted(items, true).slice(0, n);
     }
-    snakehead::list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
-    snakehead::list<snakehead::Int> snk_h_comp_145_13;  SNK_KEEP(snk_h_comp_145_13);
+    list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     // L145: [-i for i in range(n)]
-    snakehead::Int snk_h_v_i_145_13_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_145_13_from_1);
-    snakehead::Int snk_h_v_i_145_13_to_1 = n;  SNK_KEEP(snk_h_v_i_145_13_to_1);
-    std::int64_t snk_h_v_i_145_13_a_1 = 0;
-    std::int64_t snk_h_v_i_145_13_b_1 = 0;
-    bool snk_h_v_i_145_13_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_145_13_from_1, snk_h_v_i_145_13_to_1, 1, snk_h_v_i_145_13_a_1,
-            snk_h_v_i_145_13_b_1, nullptr, &snk_h_v_i_145_13_cut_1);
-            SNK_KEEP(snk_h_v_i_145_13_from_1, snk_h_v_i_145_13_to_1);
-    if (snk_h_v_i_145_13_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_145_13_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_145_13_from_1, snk_h_v_i_145_13_to_1, 1);
-                SNK_KEEP(snk_h_v_i_145_13_range_1, snk_h_v_i_145_13_from_1, snk_h_v_i_145_13_to_1);
-        snakehead::Int snk_h_v_i_145_13_big_1;  SNK_KEEP(snk_h_v_i_145_13_big_1);
-        for (; snk_h_v_i_145_13_range_1.next(snk_h_v_i_145_13_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_145_13_big_1); SNK_KEEP_MOVED(snk_h_v_i_145_13_range_1);
-            snk_h_comp_145_13.append(snakehead::small(-snk_h_v_i_145_13_big_1.value()));
+    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1_2, i_to_1_2);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
+                SNK_KEEP(i_range_1, i_from_1_2, i_to_1_2);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+            comp_2.append(py::small(-i_big_1.value()));
         }
     } else {
-        for (std::int64_t snk_h_v_i_145_13 = snk_h_v_i_145_13_a_1;
-                snk_h_v_i_145_13 < snk_h_v_i_145_13_b_1; snk_h_v_i_145_13++) {
-            snk_h_comp_145_13.append(snakehead::small(-snk_h_v_i_145_13));
+        for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; i_2++) {
+            comp_2.append(py::small(-i_2));
         }
     }
-    snakehead::list<snakehead::Int> orders = snk_h_comp_145_13;
-            SNK_KEEP(orders); SNK_DROP(snk_h_comp_145_13);
-    snakehead::list<snakehead::Int> snk_h_comp_146_8;  SNK_KEEP(snk_h_comp_146_8);
+    list<Int> orders = comp_2;  SNK_KEEP(orders); SNK_DROP(comp_2);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
     // L146: [i for i in range(n)]
-    snakehead::Int snk_h_v_i_146_8_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_v_i_146_8_from_1);
-    snakehead::Int snk_h_v_i_146_8_to_1 = n;  SNK_KEEP(snk_h_v_i_146_8_to_1);
-    std::int64_t snk_h_v_i_146_8_a_1 = 0;
-    std::int64_t snk_h_v_i_146_8_b_1 = 0;
-    bool snk_h_v_i_146_8_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_146_8_from_1, snk_h_v_i_146_8_to_1, 1, snk_h_v_i_146_8_a_1,
-            snk_h_v_i_146_8_b_1, nullptr, &snk_h_v_i_146_8_cut_1);
-            SNK_KEEP(snk_h_v_i_146_8_from_1, snk_h_v_i_146_8_to_1);
-    if (snk_h_v_i_146_8_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_146_8_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_146_8_from_1, snk_h_v_i_146_8_to_1, 1);
-                SNK_KEEP(snk_h_v_i_146_8_range_1, snk_h_v_i_146_8_from_1, snk_h_v_i_146_8_to_1);
-        snakehead::Int snk_h_v_i_146_8_big_1;  SNK_KEEP(snk_h_v_i_146_8_big_1);
-        for (; snk_h_v_i_146_8_range_1.next(snk_h_v_i_146_8_big_1); ) {
-                    SNK_KEEP(snk_h_v_i_146_8_big_1); SNK_KEEP_MOVED(snk_h_v_i_146_8_range_1);
-            snk_h_comp_146_8.append(snk_h_v_i_146_8_big_1);
+    Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
+    Int i_to_1_3 = n;  SNK_KEEP(i_to_1_3);
+    std::int64_t i_a_1_2 = 0;
+    std::int64_t i_b_1_2 = 0;
+    bool i_cut_1_2 = false;
+    py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
+            SNK_KEEP(i_from_1_3, i_to_1_3);
+    if (i_cut_1_2) {
+        py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
+                SNK_KEEP(i_range_1_2, i_from_1_3, i_to_1_3);
+        Int i_big_1_2;  SNK_KEEP(i_big_1_2);
+        for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
+            comp_3.append(i_big_1_2);
         }
     } else {
-        for (std::int64_t snk_h_v_i_146_8 = snk_h_v_i_146_8_a_1;
-                snk_h_v_i_146_8 < snk_h_v_i_146_8_b_1; snk_h_v_i_146_8++) {
-            snk_h_comp_146_8.append(snakehead::small(snk_h_v_i_146_8));
+        for (std::int64_t i_3 = i_a_1_2; i_3 < i_b_1_2; i_3++) {
+            comp_3.append(py::small(i_3));
         }
     }
-    snakehead::list<snakehead::Int> h = snk_h_comp_146_8;  SNK_KEEP(h); SNK_DROP(snk_h_comp_146_8);
+    list<Int> h = comp_3;  SNK_KEEP(h); SNK_DROP(comp_3);
     // L147: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
-    snakehead::Int i_by_1 = snakehead::Int(1);  SNK_KEEP(i_by_1);
-    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = Int(py::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
+    Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
             SNK_KEEP(i_from_1, i_to_1, i_by_1);
-    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
-            i = snakehead::range_next(i, -1)) {
-        ::snk::heapq::_merge_siftup<T>(h, i, values, orders, false);  SNK_CHECK(148);
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+            i = py::range_next(i, -1)) {
+        heapq::_merge_siftup<T>(h, i, values, orders, false);  SNK_CHECK(148);
     }
     // L149: top = values[h[0]]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(h.item(0, item_1), 149);
-    T item_2 = snakehead::unfilled<T>();
+    T item_2 = py::unfilled<T>();
     SNK_REQUIRE(values.item(item_1, item_2), 149);
     T top = item_2;  SNK_KEEP(top);
     std::int64_t order = -n.value();
     {
-        auto&& snk_held_2 = items.slice(n,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_held_2, n);
-        for (T elem : snk_held_2) {  SNK_KEEP(elem);
+        auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held, n);
+        for (T elem : held) {  SNK_KEEP(elem);
             if (top < elem) {
                 // L153: values[h[0]] = elem
-                snakehead::Int item_3{};
+                Int item_3{};
                 SNK_REQUIRE(h.item(0, item_3), 153);
                 SNK_REQUIRE(values.put(item_3, elem), 153);
-                SNK_REQUIRE(orders.put(h.unchecked(0), snakehead::small(order)), 154);
-                ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, false);  SNK_CHECK(155);
+                SNK_REQUIRE(orders.put(h.unchecked(0), py::small(order)), 154);
+                heapq::_merge_siftup<T>(h, 0, values, orders, false);  SNK_CHECK(155);
                 // L156: top = values[h[0]]
-                snakehead::Int item_4{};
+                Int item_4{};
                 SNK_REQUIRE(h.item(0, item_4), 156);
-                T item_5 = snakehead::unfilled<T>();
+                T item_5 = py::unfilled<T>();
                 SNK_REQUIRE(values.item(item_4, item_5), 156);
                 top = item_5;  SNK_KEEP(top);
                 order -= 1;
@@ -738,8 +701,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     }
             SNK_DROP(top);
     // L158: return _sorted_entries(h, values, orders, True)
-    snakehead::list<T> _sorted_entries_1 =
-            ::snk::heapq::_sorted_entries<T>(h, values, orders, true);  SNK_CHECK(158);
+    list<T> _sorted_entries_1 = heapq::_sorted_entries<T>(h, values, orders, true);  SNK_CHECK(158);
     return _sorted_entries_1;
 }
 
@@ -750,41 +712,41 @@ namespace snk::heapq {
 // L167: lambda e:
 template <class T>
 struct lambda_closure_0 {
-    snakehead::list<T> values;
-    snakehead::list<snakehead::Int> orders;
-    std::pair<T, snakehead::Int> operator()(snakehead::Int e);
+    list<T> values;
+    list<Int> orders;
+    std::pair<T, Int> operator()(Int e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> std::pair<T, snakehead::Int> lambda_closure_0<T>::operator()(snakehead::Int e)
+template <class T> std::pair<T, Int> lambda_closure_0<T>::operator()(Int e)
 {
-    SNK_LIB_FRAME(std::pair<T, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<T, Int>);
 
     // L167: (values[e], orders[e]))
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(values.item(e, item_1), 167);
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(orders.item(e, item_2), 167);
     return {item_1, item_2};
 }
 
-template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->values);
-    snakehead::trace(t, this->orders);
+    py::trace(t, this->values);
+    py::trace(t, this->orders);
 }
 
 // L172: lambda e:
 template <class T>
 struct lambda_closure_1 {
-    snakehead::list<double> rank;
-    double operator()(snakehead::Int e);
+    list<double> rank;
+    double operator()(Int e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> double lambda_closure_1<T>::operator()(snakehead::Int e)
+template <class T> double lambda_closure_1<T>::operator()(Int e)
 {
     SNK_LIB_FRAME(double);
 
@@ -794,9 +756,9 @@ template <class T> double lambda_closure_1<T>::operator()(snakehead::Int e)
     return item_1;
 }
 
-template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->rank);
+    py::trace(t, this->rank);
 }
 
 // L161: def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse:
@@ -806,56 +768,51 @@ template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) 
 // one order, (element, order). So each entry is keyed by its rank in that order, as a float,
 // and a nan entry by a nan: the sort of those keys makes every comparison CPython's sort makes
 // of the entries, with the same outcome.
-template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead::Int> h,
-        snakehead::list<T> values, snakehead::list<snakehead::Int> orders, bool reverse)
+template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int> orders,
+        bool reverse)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
+    SNK_LIB_FRAME(list<T>);
 
     // L167: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e],
     //         orders[e]))
-    snakehead::list<snakehead::Int> snk_h_comp_167_20;
-    for (snakehead::Int snk_h_v_e_167_20 : h) {
+    list<Int> comp;
+    for (Int e : h) {
         // L167: [e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-        T item_1 = snakehead::unfilled<T>();
-        SNK_REQUIRE(values.item(snk_h_v_e_167_20, item_1), 167);
-        if (item_1 == values[snk_h_v_e_167_20]) {
-            snk_h_comp_167_20.append(snk_h_v_e_167_20);
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(values.item(e, item_1), 167);
+        if (item_1 == values[e]) {
+            comp.append(e);
         }
     }
-            SNK_ROOTS_IN(snakehead::ctx(), h, values, orders, snk_h_comp_167_20,
-                    (snakehead::list<snakehead::Int>) ranked,
-                    (snakehead::list<double>) snk_h_comp_168_11, (snakehead::list<double>) rank,
-                    (snakehead::Int) r_from_1, (snakehead::Int) r_to_1,
-                    (snakehead::RangeLoop<true>) r_range_1, (snakehead::Int) r_big_1,
-                    (snakehead::list<snakehead::Int>) entries);
-    snk_h_comp_167_20.sort_by(lambda_closure_0<T>{values, orders}, false);
-            SNK_DROP(orders); SNK_CHECK(167);
-    snakehead::list<snakehead::Int> ranked = snk_h_comp_167_20;
-            SNK_KEEP(ranked); SNK_DROP(snk_h_comp_167_20);
-    snakehead::list<double> snk_h_comp_168_11;  SNK_KEEP(snk_h_comp_168_11);
-    for (T snk_h_v_ZuZu168_11 : values) {
+            SNK_ROOTS_IN(py::ctx(), h, values, orders, comp, (list<Int>) ranked,
+                    (list<double>) comp_2, (list<double>) rank, (Int) r_from_1, (Int) r_to_1,
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (list<Int>) entries);
+    comp.sort_by(lambda_closure_0<T>{values, orders}, false);  SNK_DROP(orders); SNK_CHECK(167);
+    list<Int> ranked = comp;  SNK_KEEP(ranked); SNK_DROP(comp);
+    list<double> comp_2;  SNK_KEEP(comp_2);
+    for (T ZuZu168_11 : values) {
         // L168: [float("nan") for _ in values]
-        double tmp_1 = snakehead::parse_float("nan");  SNK_CHECK(168);
-        snk_h_comp_168_11.append(tmp_1);
+        double tmp_1 = py::parse_float("nan");  SNK_CHECK(168);
+        comp_2.append(tmp_1);
     }
-    snakehead::list<double> rank = snk_h_comp_168_11;  SNK_KEEP(rank); SNK_DROP(snk_h_comp_168_11);
+    list<double> rank = comp_2;  SNK_KEEP(rank); SNK_DROP(comp_2);
     // L169: for r in range(len(ranked)):
     //           rank[ranked[r]] = float(r)
-    snakehead::Int r_from_1 = snakehead::Int(0);  SNK_KEEP(r_from_1);
-    snakehead::Int r_to_1 = snakehead::len(ranked);  SNK_KEEP(r_to_1);
+    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
+    Int r_to_1 = py::len(ranked);  SNK_KEEP(r_to_1);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
-    snakehead::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
+    py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
             SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
-        snakehead::RangeLoop<true> r_range_1 = snakehead::RangeLoop<true>(r_from_1, r_to_1, 1);
+        py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1, r_from_1, r_to_1);
-        snakehead::Int r_big_1;  SNK_KEEP(r_big_1);
+        Int r_big_1;  SNK_KEEP(r_big_1);
         for (; r_range_1.next(r_big_1); ) {  SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1);
             // L170: rank[ranked[r]] = float(r)
             double value_1{};
-            SNK_REQUIRE(snakehead::to_float(r_big_1, value_1), 170);
+            SNK_REQUIRE(py::to_float(r_big_1, value_1), 170);
             SNK_REQUIRE(rank.put(ranked.unchecked(r_big_1.value()), value_1), 170);
         }
     } else {
@@ -864,42 +821,41 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         }
     }
             SNK_DROP(ranked);
-    snakehead::list<snakehead::Int> snk_h_comp_171_14;
-    for (snakehead::Int snk_h_v_e_171_14 : h) {
-        snk_h_comp_171_14.append(snk_h_v_e_171_14);
+    list<Int> comp_3;
+    for (Int e_2 : h) {
+        comp_3.append(e_2);
     }
             SNK_DROP(h);
-    snakehead::list<snakehead::Int> entries = snk_h_comp_171_14;  SNK_KEEP(entries);
+    list<Int> entries = comp_3;  SNK_KEEP(entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);  SNK_CHECK(172);
-    snakehead::list<T> snk_h_comp_173_11;
-    for (snakehead::Int snk_h_v_e_173_11 : entries) {
+    list<T> comp_4;
+    for (Int e_3 : entries) {
         // L173: [values[e] for e in entries]
-        T item_2 = snakehead::unfilled<T>();
-        SNK_REQUIRE(values.item(snk_h_v_e_173_11, item_2), 173);
-        snk_h_comp_173_11.append(item_2);
+        T item_2 = py::unfilled<T>();
+        SNK_REQUIRE(values.item(e_3, item_2), 173);
+        comp_4.append(item_2);
     }
-    return snk_h_comp_173_11;
+    return comp_4;
 }
 
 // L289: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos)
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos)
 {
     SNK_LIB_FRAME(void);
 
     // L290: newitem = heap[pos]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(heap.item(pos, item_1), 290);
     T newitem = item_1;
     while (pos > startpos) {
-        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
         // L293: parent = heap[parentpos]
-        T item_2 = snakehead::unfilled<T>();
+        T item_2 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(parentpos, item_2), 293);
         T parent = item_2;
         if (newitem < parent) {
             SNK_REQUIRE(heap.put(pos, parent), 295);
-            pos = snakehead::small(parentpos);
+            pos = py::small(parentpos);
             continue;
         }
         break;
@@ -908,99 +864,97 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
 }
 
 // L302: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
+template <class T> void _siftup(list<T> heap, Int pos)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t endpos = snakehead::len(heap).value();
-    snakehead::Int startpos = pos;
+    std::int64_t endpos = py::len(heap).value();
+    Int startpos = pos;
     // L305: newitem = heap[pos]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(heap.item(pos, item_1), 305);
     T newitem = item_1;
-    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
-    while (childpos < snakehead::small(endpos)) {
-        snakehead::Int rightpos = childpos + 1;
+    Int childpos = py::small(2 * pos.value() + 1);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
-        if (rightpos < snakehead::small(endpos)) {
-            T item_2 = snakehead::unfilled<T>();
+        if (rightpos < py::small(endpos)) {
+            T item_2 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
-            T item_3 = snakehead::unfilled<T>();
+            T item_3 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
             if (!(item_2 < item_3)) {
                 childpos = rightpos;
             }
         }
         // L311: heap[pos] = heap[childpos]
-        T item_4 = snakehead::unfilled<T>();
+        T item_4 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(childpos, item_4), 311);
         SNK_REQUIRE(heap.put(pos, item_4), 311);
         pos = childpos;
-        childpos = snakehead::small(2 * pos.value() + 1);
+        childpos = py::small(2 * pos.value() + 1);
     }
     SNK_REQUIRE(heap.put(pos, newitem), 314);
-    ::snk::heapq::_siftdown<T>(heap, startpos, pos);  SNK_CHECK(315);
+    heapq::_siftdown<T>(heap, startpos, pos);  SNK_CHECK(315);
 }
 
 // L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse:
 //         bool) -> bool:
-template <class T> bool _merge_before(snakehead::list<T> values,
-        snakehead::list<snakehead::Int> orders, snakehead::Int a, snakehead::Int b, bool reverse)
+template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, Int b, bool reverse)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Int x = reverse ? b : a;
-    snakehead::Int y = reverse ? a : b;
+    Int x = reverse ? b : a;
+    Int y = reverse ? a : b;
     // L355: if values[x] == values[y]:
     //           return orders[x] < orders[y]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(values.item(x, item_1), 355);
-    T item_2 = snakehead::unfilled<T>();
+    T item_2 = py::unfilled<T>();
     SNK_REQUIRE(values.item(y, item_2), 355);
     if (item_1 == item_2) {
         // L356: return orders[x] < orders[y]
-        snakehead::Int item_3{};
+        Int item_3{};
         SNK_REQUIRE(orders.item(x, item_3), 356);
-        snakehead::Int item_4{};
+        Int item_4{};
         SNK_REQUIRE(orders.item(y, item_4), 356);
         return item_3 < item_4;
     }
     // L357: return values[x] < values[y]
-    T item_5 = snakehead::unfilled<T>();
+    T item_5 = py::unfilled<T>();
     SNK_REQUIRE(values.item(x, item_5), 357);
-    T item_6 = snakehead::unfilled<T>();
+    T item_6 = py::unfilled<T>();
     SNK_REQUIRE(values.item(y, item_6), 357);
     return item_5 < item_6;
 }
 
 // L360: def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T],
 //         orders: list[int], reverse: bool) -> None:
-template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snakehead::Int startpos,
-        snakehead::Int pos, snakehead::list<T> values, snakehead::list<snakehead::Int> orders,
-        bool reverse)
+template <class T> void _merge_siftdown(list<Int> h, Int startpos, Int pos, list<T> values,
+        list<Int> orders, bool reverse)
 {
     SNK_LIB_FRAME(void);
 
     // L362: newitem = h[pos]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(h.item(pos, item_1), 362);
-    snakehead::Int newitem = item_1;
+    Int newitem = item_1;
     while (pos > startpos) {
-        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
         // L365: parent = h[parentpos]
-        snakehead::Int item_2{};
+        Int item_2{};
         SNK_REQUIRE(h.item(parentpos, item_2), 365);
-        snakehead::Int parent = item_2;
+        Int parent = item_2;
         // L366: if _merge_before(values, orders, newitem, parent, reverse):
         //           h[pos] = parent
         //           pos = parentpos
         //           continue
-        bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, newitem, parent,
-                reverse);  SNK_CHECK(366);
+        bool _merge_before_1 = heapq::_merge_before<T>(values, orders, newitem, parent, reverse);
+                SNK_CHECK(366);
         if (_merge_before_1) {
             SNK_REQUIRE(h.put(pos, parent), 367);
-            pos = snakehead::small(parentpos);
+            pos = py::small(parentpos);
             continue;
         }
         break;
@@ -1010,59 +964,59 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
 
 // L374: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int],
 //         reverse: bool) -> None:
-template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehead::Int pos,
-        snakehead::list<T> values, snakehead::list<snakehead::Int> orders, bool reverse)
+template <class T> void _merge_siftup(list<Int> h, Int pos, list<T> values, list<Int> orders,
+        bool reverse)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t endpos = snakehead::len(h).value();
-    snakehead::Int startpos = pos;
+    std::int64_t endpos = py::len(h).value();
+    Int startpos = pos;
     // L377: newitem = h[pos]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(h.item(pos, item_1), 377);
-    snakehead::Int newitem = item_1;
-    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
-    while (childpos < snakehead::small(endpos)) {
-        snakehead::Int rightpos = childpos + 1;
+    Int newitem = item_1;
+    Int childpos = py::small(2 * pos.value() + 1);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;
         // L381: if rightpos < endpos and not _merge_before(values, orders, h[childpos],
         //         h[rightpos], reverse):
         //           childpos = rightpos
-        if (rightpos < snakehead::small(endpos)) {
-            snakehead::Int item_2{};
+        if (rightpos < py::small(endpos)) {
+            Int item_2{};
             SNK_REQUIRE(h.item(childpos, item_2), 381);
-            snakehead::Int item_3{};
+            Int item_3{};
             SNK_REQUIRE(h.item(rightpos, item_3), 381);
-            bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, item_2, item_3,
-                    reverse);  SNK_CHECK(381);
+            bool _merge_before_1 = heapq::_merge_before<T>(values, orders, item_2, item_3, reverse);
+                    SNK_CHECK(381);
             if (!_merge_before_1) {
                 childpos = rightpos;
             }
         }
         // L383: h[pos] = h[childpos]
-        snakehead::Int item_4{};
+        Int item_4{};
         SNK_REQUIRE(h.item(childpos, item_4), 383);
         SNK_REQUIRE(h.put(pos, item_4), 383);
         pos = childpos;
-        childpos = snakehead::small(2 * pos.value() + 1);
+        childpos = py::small(2 * pos.value() + 1);
     }
     SNK_REQUIRE(h.put(pos, newitem), 386);
-    ::snk::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);  SNK_CHECK(387);
+    heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);  SNK_CHECK(387);
 }
 
 // L390: def _take[T](it: Iterator[T]) -> list[T]:
-template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
+template <class T> list<T> _take(Iterator<T>* it)
 {
-    SNK_LIB_FRAME(snakehead::list<T>);
+    SNK_LIB_FRAME(list<T>);
 
-    T x = snakehead::unset<T>();
+    T x = py::unset<T>();
     // L391: for x in it:
     //           return [x]
-    snakehead::Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(snakehead::ctx(), x, generator_1);
+    Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        return snakehead::list<T>{x};
+        return list<T>{x};
     }
             SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(391);
-    return snakehead::list<T>();
+    return list<T>();
 }
 
 }  // namespace snk::heapq

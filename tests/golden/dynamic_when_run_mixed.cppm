@@ -16,21 +16,26 @@ export module dynamic_when_run_mixed;
 
 import snakehead;
 
+namespace snk::dynamic_when_run_mixed {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::fn, py::list;
+
+}  // namespace snk::dynamic_when_run_mixed
+
 export namespace snk::dynamic_when_run_mixed {
 
-inline constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
-
-inline snakehead::list<snakehead::Any> mix = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::Any m{};
+inline list<Any> mix = list<Any>::of_object(nullptr);
+inline Any m{};
 
 // L8: def p(a, b):
-SNK_SMALL snakehead::Any p(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Any p(Int a, Int b);
 
 // L12: def ip(x, e):
-SNK_SMALL snakehead::Any ip(snakehead::Any x, snakehead::Int e);
+SNK_SMALL Any ip(Any x, Int e);
 
 // L17: def code(f):
-snakehead::Any code(snakehead::fn<void()> f);
+Any code(fn<void()> f);
 
 // L24: def a():
 void a();
@@ -45,10 +50,10 @@ void c();
 void d();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, mix);
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, mix);
+    py::trace(tracer, m);
 }
 
 // dynamic_when_run_mixed.py's top, which the initialisation runs.

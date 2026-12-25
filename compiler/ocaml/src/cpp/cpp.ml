@@ -105,6 +105,9 @@ type func = {
   body : stmt list;
   fsrc : int option;
   prefix : string;  (** "explicit " *)
+  fields : string list;
+      (** a method's: the fields of its object that the body names alone (no local has their name), which the printer
+          writes this->x *)
 }
 
 type member =
@@ -121,6 +124,14 @@ type decl =
   | DNamespace of string * bool * decl list  (** name, exported *)
   | DBlank
 
+(* The short names a file may use in a namespace (Spelling). *)
+type names = {
+  ns : string;
+  alias : bool;  (** py for snakehead *)
+  bare : Set.Make (String).t;  (** the runtime's types that stand alone *)
+  own : bool;  (** a name of the module's own with the last part of its namespace alone *)
+}
+
 type file = {
   header : string list;  (** comment lines at the top *)
   pragma_once : bool;  (** a header (the header form: Split) *)
@@ -129,4 +140,5 @@ type file = {
   module_name : string option;
   imports : string list;
   decls : decl list;
+  names : names list;
 }

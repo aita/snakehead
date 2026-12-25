@@ -15,15 +15,20 @@ export module frames;
 
 import snakehead;
 
-export namespace snk::frames {
+namespace snk::frames {
 
-inline constexpr const char* snk_file_ = "frames.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::frames
+
+export namespace snk::frames {
 
 // L9: @dataclass
 // L10: class Vec:
-struct Vec : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Vec : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double x{};
     double y{};
 
@@ -33,13 +38,13 @@ struct Vec : snakehead::Object {
     // L14: def length2(self) -> float:
     SNK_SMALL double length2();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double w{};
 
     // L19: def __init__(self, w: float) -> None:
@@ -48,18 +53,18 @@ struct Shape : snakehead::Object {
     // L22: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L27: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def scale(v: Vec, k: float) -> None:
@@ -73,7 +78,7 @@ SNK_SMALL double total_area(Shape* s);
 SNK_SMALL double dist2(double ax, double ay, double bx, double by);
 
 // L46: def depth(n: int) -> int:
-snakehead::Int depth(snakehead::Int n);
+Int depth(Int n);
 
 // L53: def main() -> None:
 void main();

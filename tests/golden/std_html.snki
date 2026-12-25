@@ -4,4 +4,4 @@ imports html html.entities
 def main() -> None: may raise UnicodeEncodeError, IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt; may allocate
-cpp-interface a7cac440fabb3c9b7652ef0ab175cfbc
+cpp-interface 02bb11505815ef583c7d9ffdffd13294

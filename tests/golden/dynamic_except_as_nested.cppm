@@ -12,12 +12,17 @@ export module dynamic_except_as_nested;
 
 import snakehead;
 
+namespace snk::dynamic_except_as_nested {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::dynamic_except_as_nested
+
 export namespace snk::dynamic_except_as_nested {
 
-inline constexpr const char* snk_file_ = "dynamic_except_as_nested.py";
-
 // L2: def f(n):
-void f(snakehead::Any n);
+void f(Any n);
 
 // L22: def g():
 void g();
@@ -26,7 +31,7 @@ void g();
 void h();
 
 // L54: def k(n):
-void k(snakehead::Any n);
+void k(Any n);
 
 // L77: def m():
 void m();

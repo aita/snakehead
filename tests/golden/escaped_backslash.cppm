@@ -16,9 +16,13 @@ export module escaped_backslash;
 
 import snakehead;
 
-export namespace snk::escaped_backslash {
+namespace snk::escaped_backslash {
 
-inline constexpr const char* snk_file_ = "escaped_backslash.py";
+namespace py = snakehead;
+
+}  // namespace snk::escaped_backslash
+
+export namespace snk::escaped_backslash {
 
 // L5: def main() -> None:
 void main();

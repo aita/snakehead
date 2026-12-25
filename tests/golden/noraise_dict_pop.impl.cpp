@@ -17,36 +17,40 @@ import snakehead;
 
 namespace snk::noraise_dict_pop {
 
+using py::OverflowError;
+
+constexpr const char* snk_file_ = "noraise_dict_pop.py";
+
 // L7: @noraise
 // L8: def taken(d: dict[int, int], k: int) -> int:
-SNK_SMALL snakehead::Int taken(snakehead::dict<snakehead::Int, snakehead::Int> d, snakehead::Int k)
+SNK_SMALL Int taken(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("taken", 8, snakehead::Int);
+    SNK_DEF("taken", 8, Int);
 
     return d.pop(k, 0);
 }
 
 // L12: @noraise
 // L13: def added(s: set[int], k: int) -> int:
-SNK_SMALL snakehead::Int added(snakehead::set<snakehead::Int> s, snakehead::Int k)
+SNK_SMALL Int added(set<Int> s, Int k)
 {
-    SNK_DEF("added", 13, snakehead::Int);  SNK_ROOTS(s);
+    SNK_DEF("added", 13, Int);  SNK_ROOTS(s);
 
     s.add(k);  SNK_GC();
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 // L18: def at(xs: list[int], i: int) -> int:
-snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
+Int at(list<Int> xs, Int i)
 {
-    SNK_DEF("at", 18, snakehead::Int);
+    SNK_DEF("at", 18, Int);
 
-    snakehead::Int result = 0;  SNK_ROOTS(xs, i, result, (snakehead::Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(xs, i, result, (Int) tmp_1);
     SNK_TRY {
         // L20: return xs.pop(i)
-        snakehead::Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1, i); SNK_CHECK_GC(20);
+        Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1, i); SNK_CHECK_GC(20);
         result = tmp_1;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OverflowError) {
+    } SNK_EXCEPT(OverflowError) {
         result = -1;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
@@ -57,35 +61,30 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
-    snakehead::dict<snakehead::Int, snakehead::Int> d =
-            snakehead::dict<snakehead::Int, snakehead::Int>{
+    dict<Int, Int> d = dict<Int, Int>{
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()), 5}, {1, 2}};
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 5}, {1, 2}};
     // L27: print(taken(d, 2**70), taken(d, 2**71), d)
-    snakehead::Int taken_1 = ::snk::noraise_dict_pop::taken(d,
+    Int taken_1 = noraise_dict_pop::taken(d,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(27);
-    snakehead::Int taken_2 = ::snk::noraise_dict_pop::taken(d,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(27);
+    Int taken_2 = noraise_dict_pop::taken(d,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 2048u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(27);
-            SNK_ROOTS((snakehead::Int) added_1);
-    snakehead::print(taken_1, taken_2, d);  SNK_CHECK_GC(27);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 2048u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(27);
+            SNK_ROOTS((Int) added_1);
+    py::print(taken_1, taken_2, d);  SNK_CHECK_GC(27);
     // L28: print(added({1}, 2**70), at([1, 2], 0))
-    snakehead::Int added_1 = ::snk::noraise_dict_pop::added(snakehead::set<snakehead::Int>{1},
+    Int added_1 = noraise_dict_pop::added(set<Int>{1},
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(added_1); SNK_CHECK(28);
-    snakehead::Int at_1 = ::snk::noraise_dict_pop::at(snakehead::list<snakehead::Int>{1, 2}, 0);
-            SNK_CHECK(28);
-    snakehead::print(added_1, at_1);  SNK_KEEP(added_1); SNK_CHECK_GC(28);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(added_1); SNK_CHECK(28);
+    Int at_1 = noraise_dict_pop::at(list<Int>{1, 2}, 0);  SNK_CHECK(28);
+    py::print(added_1, at_1);  SNK_KEEP(added_1); SNK_CHECK_GC(28);
 }
 
 // noraise_dict_pop.py's top, which the initialisation runs.
@@ -93,21 +92,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::noraise_dict_pop::main();  SNK_CHECK_GC(31);
+    noraise_dict_pop::main();  SNK_CHECK_GC(31);
 }
 
 // The module's initialisation (noraise_dict_pop.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -116,7 +115,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::noraise_dict_pop::snk_h_init();  SNK_CHECK(31);
+    noraise_dict_pop::snk_h_init();  SNK_CHECK(31);
 }
 
 }  // namespace snk::noraise_dict_pop

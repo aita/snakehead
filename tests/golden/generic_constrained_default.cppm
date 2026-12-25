@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::generic_constrained_default {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Optional, py::none;
+using py::operator*;
 
 }  // namespace snk::generic_constrained_default
 
@@ -36,10 +38,9 @@ template <class T> T dflt(T a, T b = 0)
 }
 
 // L7: def second[T: (int, str)](a: T, b: T | None = None) -> T:
-template <class T> T second(T a, snakehead::Optional<T> b =
-        snakehead::Optional<T>{snakehead::nothing})
+template <class T> T second(T a, Optional<T> b = Optional<T>{py::nothing})
 {
-    return b == snakehead::none ? a : *b;
+    return b == none ? a : *b;
 }
 
 // L11: def run() -> None:

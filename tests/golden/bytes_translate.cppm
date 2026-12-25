@@ -15,15 +15,20 @@ export module bytes_translate;
 
 import snakehead;
 
+namespace snk::bytes_translate {
+
+namespace py = snakehead;
+using py::bytearray, py::bytes;
+
+}  // namespace snk::bytes_translate
+
 export namespace snk::bytes_translate {
 
-inline constexpr const char* snk_file_ = "bytes_translate.py";
-
 // L2: def attempt(table: bytes, data: bytes) -> None:
-void attempt(snakehead::bytes table, snakehead::bytes data);
+void attempt(bytes table, bytes data);
 
 // L7: def pair(a: bytes, b: bytearray) -> None:
-void pair(snakehead::bytes a, snakehead::bytearray b);
+void pair(bytes a, bytearray b);
 
 // L12: def main() -> None:
 void main();

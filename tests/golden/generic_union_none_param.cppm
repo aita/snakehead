@@ -22,23 +22,15 @@ import snakehead;
 
 namespace snk::generic_union_none_param {
 
-using snakehead::operator*;
-
-}  // namespace snk::generic_union_none_param
-
-export namespace snk::generic_union_none_param {
-
-inline constexpr const char* snk_file_ = "generic_union_none_param.py";
-
-}  // namespace snk::generic_union_none_param
-
-namespace snk::generic_union_none_param {
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::none, py::str;
+using py::operator*;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,7 +42,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -63,65 +55,64 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::generic_union_none_param {
 
 // L50: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L51: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def opt[T](x: T | None, d: T) -> T:
-template <class T> T opt(snakehead::Optional<T> x, T d)
+template <class T> T opt(Optional<T> x, T d)
 {
-    if (x == snakehead::none) {
+    if (x == none) {
         return d;
     }
     return *x;
 }
 
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
-template <class T> T lst(snakehead::Optional<snakehead::list<T>> xs, T d)
+template <class T> T lst(Optional<list<T>> xs, T d)
 {
-    if (xs == snakehead::none || snakehead::len(*xs) == 0) {
+    if (xs == none || py::len(*xs) == 0) {
         return d;
     }
     return (*xs).unchecked(0);
 }
 
 // L20: def maybe(n: int) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> maybe(snakehead::Int n);
+SNK_SMALL Optional<Int> maybe(Int n);
 
 // L26: def first[T](x: T | None) -> T | None:
-template <class T> snakehead::Optional<T> first(snakehead::Optional<T> x)
+template <class T> Optional<T> first(Optional<T> x)
 {
     return x;
 }
 
 // L30: def later[T](d: T, x: T | None) -> T:
-template <class T> T later(T d, snakehead::Optional<T> x)
+template <class T> T later(T d, Optional<T> x)
 {
-    if (x == snakehead::none) {
+    if (x == none) {
         return d;
     }
     return *x;
 }
 
 // L36: def is_or_s(n: int) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> is_or_s(snakehead::Int n);
+SNK_SMALL std::variant<Int, str> is_or_s(Int n);
 
 // L42: def is_s_or_none(n: int) -> int | str | None:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none(
-        snakehead::Int n);
+SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(Int n);
 
 // L55: def maybe_node(n: int) -> Node | None:
-SNK_SMALL Node* maybe_node(snakehead::Int n);
+SNK_SMALL Node* maybe_node(Int n);
 
 // L61: def node_text(n: Node | None) -> str:
-SNK_SMALL snakehead::str node_text(Node* n);
+SNK_SMALL str node_text(Node* n);
 
 // L67: def main() -> None:
 void main();

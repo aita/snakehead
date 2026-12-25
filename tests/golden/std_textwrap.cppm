@@ -13,29 +13,34 @@ export module std_textwrap;
 
 import snakehead;
 
-export namespace snk::std_textwrap {
+namespace snk::std_textwrap {
 
-inline constexpr const char* snk_file_ = "std_textwrap.py";
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::std_textwrap
+
+export namespace snk::std_textwrap {
 
 // L12: lambda line:
 struct lambda_closure_0 {
-    bool operator()(snakehead::str line);
+    bool operator()(str line);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: lambda line:
 struct lambda_closure_1 {
-    bool operator()(snakehead::str line);
+    bool operator()(str line);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: lambda line:
 struct lambda_closure_2 {
-    bool operator()(snakehead::str line);
+    bool operator()(str line);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L6: def main() -> None:

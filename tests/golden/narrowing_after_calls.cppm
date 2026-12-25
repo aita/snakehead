@@ -18,23 +18,14 @@ import snakehead;
 
 namespace snk::narrowing_after_calls {
 
-using snakehead::operator*;
-
-}  // namespace snk::narrowing_after_calls
-
-export namespace snk::narrowing_after_calls {
-
-inline constexpr const char* snk_file_ = "narrowing_after_calls.py";
-
-}  // namespace snk::narrowing_after_calls
-
-namespace snk::narrowing_after_calls {
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -46,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -59,56 +50,56 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::narrowing_after_calls {
 
 // L6: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> v{};
-    std::variant<snakehead::Int, snakehead::str> u{};
-    snakehead::member<A> next{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> v{};
+    std::variant<Int, str> u{};
+    py::member<A> next{};
 
     // L7: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     // L12: def clear(self) -> int:
-    SNK_SMALL snakehead::Int clear();
+    SNK_SMALL Int clear();
 
     // L18: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L23: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
     // L26: def only(self) -> int:
-    SNK_SMALL snakehead::Int only();
+    SNK_SMALL Int only();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<A> a{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<A> a{};
 
     // L31: def __init__(self, a: A) -> None:
     SNK_SMALL void init_(A* a);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L107: def n7(a: A) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct n7 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct n7 final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     A* a = nullptr;
@@ -116,71 +107,68 @@ struct n7 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snak
     explicit n7(A* a);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: def val(a: A) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> val(A* a);
+SNK_SMALL Optional<Int> val(A* a);
 
 // L39: def uni(a: A) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> uni(A* a);
+SNK_SMALL std::variant<Int, str> uni(A* a);
 
 // L43: def n1(a: A, f: Callable[[], int]) -> str:
-SNK_SMALL snakehead::str n1(A* a, snakehead::fn<snakehead::Int()> f);
+SNK_SMALL str n1(A* a, fn<Int()> f);
 
 // L52: def n2(a: A) -> str:
-SNK_SMALL snakehead::str n2(A* a);
+SNK_SMALL str n2(A* a);
 
 // L60: def n3(a: A | None, k: int) -> str:
-snakehead::str n3(A* a, snakehead::Int k);
+str n3(A* a, Int k);
 
 // L70: def nm(h: H) -> str:
-SNK_SMALL snakehead::str nm(H* h);
+SNK_SMALL str nm(H* h);
 
 // L74: def n4(h: H, f: Callable[[], int]) -> str:
-SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f);
+SNK_SMALL str n4(H* h, fn<Int()> f);
 
 // L82: def n5(x: int | str | None) -> str:
-SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL str n5(std::variant<Int, str, std::monostate> x);
 
 // L93: def n6(xs: list[int | None]) -> int:
-snakehead::Int n6(snakehead::list<snakehead::Optional<snakehead::Int>> xs);
+Int n6(list<Optional<Int>> xs);
 
 // L114: def n8(d: dict[str, int | None]) -> list[str]:
-snakehead::list<snakehead::str> n8(
-        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::Int>> d);
+list<str> n8(dict<str, Optional<Int>> d);
 
 // L128: def n9(a: int | str, b: int | str) -> str:
-SNK_SMALL snakehead::str n9(std::variant<snakehead::Int, snakehead::str> a,
-        std::variant<snakehead::Int, snakehead::str> b);
+SNK_SMALL str n9(std::variant<Int, str> a, std::variant<Int, str> b);
 
 // L136: def n10(v: int | str | list[int]) -> str:
-SNK_SMALL snakehead::str n10(
-        std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str> v);
+SNK_SMALL str n10(std::variant<Int, list<Int>, str> v);
 
 // L156: def swap() -> int:
 struct swap_closure_0 {
     H* h;
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L172: def swap2() -> int:
 struct swap2_closure_1 {
     H* h;
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L147: def main() -> None:

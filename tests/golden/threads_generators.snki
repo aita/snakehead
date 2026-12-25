@@ -10,4 +10,4 @@ def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: E
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, TypeError, StopIteration, OverflowError, AssertionError, KeyError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, TypeError, StopIteration, OverflowError, AssertionError, KeyError, IndexError; may allocate
-cpp-interface 2f60b2423e13ee03cce339a94b5235b7
+cpp-interface 587055b393d0c5ccb800a474824edeae

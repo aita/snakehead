@@ -17,15 +17,20 @@ export module std_functools_operator;
 
 import snakehead;
 
-export namespace snk::std_functools_operator {
+namespace snk::std_functools_operator {
 
-inline constexpr const char* snk_file_ = "std_functools_operator.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::std_functools_operator
+
+export namespace snk::std_functools_operator {
 
 // L12: lambda a, b:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: def main() -> None:

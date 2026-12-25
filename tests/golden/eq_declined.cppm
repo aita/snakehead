@@ -19,23 +19,14 @@ import snakehead;
 
 namespace snk::eq_declined {
 
-using snakehead::operator*;
-
-}  // namespace snk::eq_declined
-
-export namespace snk::eq_declined {
-
-inline constexpr const char* snk_file_ = "eq_declined.py";
-
-}  // namespace snk::eq_declined
-
-namespace snk::eq_declined {
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,126 +51,126 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::eq_declined {
 
 // L7: class Animal:
-struct Animal : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Animal : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L11: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Animal* other);
 
     // L16: def __hash__(self) -> int:
-    virtual snakehead::Int hash_();
+    virtual Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Animal* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Animal* a, Animal* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Animal* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Animal* a, Animal* b) { return py::py_eq(a, b); }
 
 // L20: class Dog(Animal):
 struct Dog : Animal {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str breed{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str breed{};
 
     // L21: def __init__(self, name: str, breed: str) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::str breed);
+    SNK_SMALL void init_(str name, str breed);
 
     // L25: def __eq__(self, other: object) -> bool:
     bool eq_(Animal* other) override;
 
     // L30: def __hash__(self) -> int:
-    snakehead::Int hash_() override;
+    Int hash_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Dog* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Dog* a, Dog* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Dog* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Dog* a, Dog* b) { return py::py_eq(a, b); }
 
 // L34: class Cat(Animal):
 struct Cat : Animal {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class Draft:
-struct Draft : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> n{};
+struct Draft : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L39: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
+    SNK_SMALL void init_(Optional<Int> n);
 
     // L42: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class Odd:
-struct Odd : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Odd : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L50: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L53: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Odd* other);
 
     // L56: def __ne__(self, other: object) -> bool:
-    SNK_SMALL bool ne_(snakehead::Any other);
+    SNK_SMALL bool ne_(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: @dataclass
 // L63: class Pen:
-struct Pen : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Animal> animal{};
-    snakehead::Int number{};
+struct Pen : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Animal> animal{};
+    Int number{};
 
     // (the __init__ @dataclass generates)
-    void init_(Animal* animal, snakehead::Int number);
+    void init_(Animal* animal, Int number);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pen* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: class Kennel(Dog):
 struct Kennel : Dog {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L69: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Animal* other) override;
 
     // L72: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() override;
+    SNK_SMALL Int hash_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Kennel* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Kennel* a, Kennel* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Kennel* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Kennel* a, Kennel* b) { return py::py_eq(a, b); }
 
 // L76: def main() -> None:
 void main();

@@ -13,73 +13,76 @@ export module eq_with_none_fields;
 
 import snakehead;
 
-export namespace snk::eq_with_none_fields {
+namespace snk::eq_with_none_fields {
 
-inline constexpr const char* snk_file_ = "eq_with_none_fields.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
+
+}  // namespace snk::eq_with_none_fields
+
+export namespace snk::eq_with_none_fields {
 
 // L4: @dataclass(frozen=True)
 // L5: class V:
 struct V {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    static const py::Descriptor descriptor;
+    Int x;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const V& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: @dataclass
 // L10: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Optional<V> v{};
-    snakehead::member<A> a{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Optional<V> v{};
+    py::member<A> a{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Optional<V> v =
-            snakehead::Optional<V>{snakehead::nothing}, A* a = nullptr);
+    void init_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: @dataclass(eq=False)
 // L17: class E(A):
 struct E : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Optional<V> v =
-            snakehead::Optional<V>{snakehead::nothing}, A* a = nullptr);
+    void init_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::Optional<V> v = snakehead::Optional<V>{std::monostate{}};
+inline Optional<V> v = Optional<V>{std::monostate{}};
 inline bool snk_h_set_v{};
 inline E* e{};
 inline bool snk_h_set_e{};
 
 // L21: def getv(k: int) -> V | None:
-SNK_SMALL snakehead::Optional<V> getv(snakehead::Int k);
+SNK_SMALL Optional<V> getv(Int k);
 
 // L25: def gete(k: int) -> E | None:
-SNK_SMALL E* gete(snakehead::Int k);
+SNK_SMALL E* gete(Int k);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, e);
+    py::trace(tracer, k);
+    py::trace(tracer, v);
+    py::trace(tracer, e);
 }
 
 // eq_with_none_fields.py's top, which the initialisation runs.

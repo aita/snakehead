@@ -33,7 +33,8 @@ import snakehead;
 
 namespace snk::string {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Optional, py::str;
 
 }  // namespace snk::string
 
@@ -48,8 +49,6 @@ export namespace snk::string {
 // runs of whitespace characters are replaced by a single space
 // and leading and trailing whitespace are removed, otherwise
 // sep is used to split and join the words.
-snakehead::str capwords(snakehead::str s,
-        snakehead::Optional<snakehead::str> sep =
-        snakehead::Optional<snakehead::str>{snakehead::nothing});
+str capwords(str s, Optional<str> sep = Optional<str>{py::nothing});
 
 }  // namespace snk::string

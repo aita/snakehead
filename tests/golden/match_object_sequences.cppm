@@ -18,53 +18,57 @@ export module match_object_sequences;
 
 import snakehead;
 
+namespace snk::match_object_sequences {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::match_object_sequences
+
 export namespace snk::match_object_sequences {
 
-inline constexpr const char* snk_file_ = "match_object_sequences.py";
-
 // L5: class P(NamedTuple):
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y);
+    void init_(Int x, str y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const P* o) { return {o->x, o->y}; }
-inline std::uint64_t hash_key(const P* o) { return snakehead::hash_key(as_tuple_(o)); }
-inline bool key_equal(const P* a, const P* b) {
-         return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+inline std::pair<Int, str> as_tuple_(const P* o) { return {o->x, o->y}; }
+inline std::uint64_t hash_key(const P* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const P* a, const P* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L10: class Other:
-struct Other : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Other : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<snakehead::Any> vs = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::Any v{};
+inline list<Any> vs = list<Any>::of_object(nullptr);
+inline Any v{};
 inline bool snk_h_set_v{};
 
 // L14: def shown(o: object) -> str:
-snakehead::str shown(snakehead::Any o);
+str shown(Any o);
 
 // L36: def kind(o: object) -> str:
-snakehead::str kind(snakehead::Any o);
+str kind(Any o);
 
 // L53: def walk(x: Any) -> int:
-snakehead::Int walk(snakehead::Any x);
+Int walk(Any x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, vs);
-    snakehead::trace(snk_h_tracer, v);
+    py::trace(tracer, vs);
+    py::trace(tracer, v);
 }
 
 // match_object_sequences.py's top, which the initialisation runs.

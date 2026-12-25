@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file exception_text_raises.cppm exception_text_raises.py
 file exception_text_raises.impl.cpp exception_text_raises.py
-23 5 def after(s: str) -> int:
-27 6 print("after", len(s))
-28 7 return len(s)
-f 24 29 5 after
-32 10 def quiet(e: Exception) -> str:
-37 11 return str(e)
-f 33 39 10 quiet
-42 14 def show(e: Exception) -> None:
-48 15 for k in range(6):
-51 16 try:
-52 17 if k == 0:
-53 18 s = str(e)
-54 19 after(s)
-55 20 elif k == 1:
-57 21 after(repr(e))
-60 22 elif k == 2:
-62 23 print(f"{e} {after('a')}")
+27 5 def after(s: str) -> int:
+31 6 print("after", len(s))
+32 7 return len(s)
+f 28 33 5 after
+36 10 def quiet(e: Exception) -> str:
+41 11 return str(e)
+f 37 43 10 quiet
+46 14 def show(e: Exception) -> None:
+50 15 for k in range(6):
+53 16 try:
+54 17 if k == 0:
+55 18 s = str(e)
+56 19 after(s)
+57 20 elif k == 1:
+59 21 after(repr(e))
+61 22 elif k == 2:
+63 23 print(f"{e} {after('a')}")
 67 24 elif k == 3:
 69 25 print(e, after("b"))
-76 26 elif k == 4:
-77 27 x = quiet(e)
-78 28 after(x)
-81 30 d = {str(e): 1}
-85 31 after(str(len(d)))
-l 52 88
-89 33 print(k, "ValueError")
-l 89 90
-f 43 93 14 show
-96 36 show(ValueError(1, 2))
-103 37 show(ValueError(10**5000))
-173 38 show(KeyError(10**5000, "a"))
-244 39 show(OSError(2, "No such file", "a"))
-f 97 248 1 <module>
-252 36 show(ValueError(1, 2))
+73 26 elif k == 4:
+74 27 x = quiet(e)
+75 28 after(x)
+78 30 d = {str(e): 1}
+80 31 after(str(len(d)))
+l 54 83
+84 33 print(k, "ValueError")
+l 84 85
+f 47 88 14 show
+91 36 show(ValueError(1, 2))
+97 37 show(ValueError(10**5000))
+165 38 show(KeyError(10**5000, "a"))
+234 39 show(OSError(2, "No such file", "a"))
+f 92 236 1 <module>
+240 36 show(ValueError(1, 2))

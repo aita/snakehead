@@ -13,9 +13,13 @@ export module bytearray_loop_changes;
 
 import snakehead;
 
-export namespace snk::bytearray_loop_changes {
+namespace snk::bytearray_loop_changes {
 
-inline constexpr const char* snk_file_ = "bytearray_loop_changes.py";
+namespace py = snakehead;
+
+}  // namespace snk::bytearray_loop_changes
+
+export namespace snk::bytearray_loop_changes {
 
 // L3: def main() -> None:
 void main();

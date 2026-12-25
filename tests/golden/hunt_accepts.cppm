@@ -23,18 +23,17 @@ import snakehead;
 
 namespace snk::hunt_accepts {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 }  // namespace snk::hunt_accepts
 
 export namespace snk::hunt_accepts {
 
-inline constexpr const char* snk_file_ = "hunt_accepts.py";
-
 // L44: class Color(Enum):
 enum class Color { RED, GREEN };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -47,14 +46,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -64,15 +63,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -84,104 +83,102 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L11: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L12: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L17: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L22: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::fn<snakehead::Int()>> late =
-        snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
-inline snakehead::Int n{};
+inline list<fn<Int()>> late = list<fn<Int()>>::of_object(nullptr);
+inline Int n{};
 inline bool snk_h_set_n{};
-inline snakehead::list<Shape*> shapes = snakehead::list<Shape*>::of_object(nullptr);
-inline snakehead::list<Shape*> maybe = snakehead::list<Shape*>::of_object(nullptr);
-inline snakehead::list<Square*> none_first = snakehead::list<Square*>::of_object(nullptr);
-inline snakehead::list<double> mixed = snakehead::list<double>::of_object(nullptr);
-inline snakehead::fn<snakehead::Int()> g{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> h{};
+inline list<Shape*> shapes = list<Shape*>::of_object(nullptr);
+inline list<Shape*> maybe = list<Shape*>::of_object(nullptr);
+inline list<Square*> none_first = list<Square*>::of_object(nullptr);
+inline list<double> mixed = list<double>::of_object(nullptr);
+inline fn<Int()> g{};
+inline fn<Int(Int)> h{};
 inline bool c{};
 inline double x{};
 inline double y{};
 
 // L26: def scaled(k: int = 3) -> int:
-SNK_SMALL snakehead::Int scaled(snakehead::Int k = 3);
+SNK_SMALL Int scaled(Int k = 3);
 
 // L30: def add(a: int, b: int = 10) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b = 10);
+SNK_SMALL Int add(Int a, Int b = 10);
 
 // L38: def bump(x: int | None) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> bump(snakehead::Optional<snakehead::Int> x);
+SNK_SMALL Optional<Int> bump(Optional<Int> x);
 
 // L49: def parse(s: str) -> int:
-snakehead::Int parse(snakehead::str s);
+Int parse(str s);
 
 // L61: def get(i: int = i) -> int:
 struct get_closure_3 {
-    snakehead::Int operator()(snakehead::Int i);
+    Int operator()(Int i);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L63: get
 struct lambda_closure_4 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_63_18;
-    snakehead::Int get_i_default;
-    snakehead::Int operator()();
+    fn<Int(Int)> snk_h_shorter_fn_63_18;
+    Int get_i_default;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: def makers() -> list[Callable[[], int]]:
-snakehead::list<snakehead::fn<snakehead::Int()>> makers();
+list<fn<Int()>> makers();
 
 // L70: lambda:
 struct lambda_closure_0 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L80: scaled h:
 struct lambda_closure_1 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_80_23;
-    snakehead::Int operator()();
+    fn<Int(Int)> snk_h_shorter_fn_80_23;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L81: add print(g(), h(1), [f() for f in makers()]) print([f() for f in late]) print("
@@ -190,23 +187,23 @@ struct lambda_closure_1 {
 //         parse("x")) print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED !=
 //         Color.RED)
 struct lambda_closure_2 {
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> snk_h_shorter_fn_81_26;
-    snakehead::Int operator()(snakehead::Int snk_h_shorter_arg0);
+    fn<Int(Int, Int)> snk_h_shorter_fn_81_26;
+    Int operator()(Int snk_h_shorter_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, late);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, shapes);
-    snakehead::trace(snk_h_tracer, maybe);
-    snakehead::trace(snk_h_tracer, none_first);
-    snakehead::trace(snk_h_tracer, mixed);
-    snakehead::trace(snk_h_tracer, g);
-    snakehead::trace(snk_h_tracer, h);
+    py::trace(tracer, late);
+    py::trace(tracer, n);
+    py::trace(tracer, shapes);
+    py::trace(tracer, maybe);
+    py::trace(tracer, none_first);
+    py::trace(tracer, mixed);
+    py::trace(tracer, g);
+    py::trace(tracer, h);
 }
 
 // hunt_accepts.py's top, which the initialisation runs.

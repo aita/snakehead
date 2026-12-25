@@ -13,33 +13,37 @@ export module threads_array;
 import snakehead;
 import threading;
 
+namespace snk::threads_array {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::threads_array
+
 export namespace snk::threads_array {
 
-inline constexpr const char* snk_file_ = "threads_array.py";
-
-inline snakehead::array<snakehead::Int> shared =
-        snakehead::array<snakehead::Int>::of_object(nullptr);
-inline snakehead::array<double> floats = snakehead::array<double>::of_object(nullptr);
+inline py::array<Int> shared = py::array<Int>::of_object(nullptr);
+inline py::array<double> floats = py::array<double>::of_object(nullptr);
 inline ::snk::threading::Event* ready{};
 
 // L9: def add(n: int, k: int) -> None:
-void add(snakehead::Int n, snakehead::Int k);
+void add(Int n, Int k);
 
 // L19: def shuffle(n: int) -> None:
-void shuffle(snakehead::Int n);
+void shuffle(Int n);
 
 // L31: def take(n: int, out: list[int]) -> None:
-void take(snakehead::Int n, snakehead::list<snakehead::Int> out_);
+void take(Int n, list<Int> out_);
 
 // L42: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, shared);
-    snakehead::trace(snk_h_tracer, floats);
-    snakehead::trace(snk_h_tracer, ready);
+    py::trace(tracer, shared);
+    py::trace(tracer, floats);
+    py::trace(tracer, ready);
 }
 
 // threads_array.py's top, which the initialisation runs.

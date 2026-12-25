@@ -15,9 +15,13 @@ export module system_exit_message;
 
 import snakehead;
 
-export namespace snk::system_exit_message {
+namespace snk::system_exit_message {
 
-inline constexpr const char* snk_file_ = "system_exit_message.py";
+namespace py = snakehead;
+
+}  // namespace snk::system_exit_message
+
+export namespace snk::system_exit_message {
 
 // L6: def main() -> None:
 void main();

@@ -8,4 +8,4 @@ def enable() -> None: noalloc
 def disable() -> None: noalloc
 def isenabled() -> bool: noalloc
 def collect(generation: int) -> None: may raise ValueError, KeyboardInterrupt; noalloc
-cpp-interface 79332352d8e3ac6e79d3bb0d25748a8f
+cpp-interface 5e5757aa7faed7513aaf1b63344af87c

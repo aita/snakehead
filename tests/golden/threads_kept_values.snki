@@ -33,4 +33,4 @@ def finish(s: Shared) -> None: noalloc
 def main() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
 def $init() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
 def $start() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
-cpp-interface 89de4ca0b5985586418ae9ad51605728
+cpp-interface 72f80272a5032688f06e6aedffaee89a

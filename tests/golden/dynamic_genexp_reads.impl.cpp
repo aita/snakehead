@@ -19,43 +19,41 @@ import snakehead;
 
 namespace snk::dynamic_genexp_reads {
 
+using py::RuntimeError, py::ValueError;
+
+constexpr const char* snk_file_ = "dynamic_genexp_reads.py";
+
 // L108: def __init__(self, n):
-SNK_SMALL void C::init_(snakehead::Int n)
+SNK_SMALL void C::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L111: def go(self, k):
-snakehead::Any C::go(snakehead::Int k_arg)
+Any C::go(Int k_arg)
 {
-    SNK_DEF("go", 111, snakehead::Any);
+    SNK_DEF("go", 111, Any);
 
-    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    k->value = snakehead::shaded(k_arg);
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();
+    k->value = py::shaded(k_arg);
     // L112: g = (x + self.n + k for x in [1, 2])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>, snakehead::Any)> _genexpr_112_12 =
-            _genexpr_112_12_closure_45{};
-            SNK_ROOTS(this, k, _genexpr_112_12, (snakehead::Any) tmp_1,
-                    (snakehead::fn<snakehead::Any()>) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) result_1,
-                    (snakehead::Any) genexpr_112_12, (snakehead::Any) g, (snakehead::Any) tmp_3);
+    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_112_12 = _genexpr_112_12_closure_45{};
+            SNK_ROOTS(this, k, _genexpr_112_12, (Any) tmp_1, (fn<Any()>) tmp_2,
+                    (Iterator<Any>*) result_1, (Any) genexpr_112_12, (Any) g, (Any) tmp_3);
     // L112: (x + self.n + k for x in [1, 2])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    snakehead::fn<snakehead::Any()> tmp_2 = lambda_closure_46{k};  SNK_KEEP(tmp_2);
-    snakehead::Iterator<snakehead::Any>* result_1 =
-            _genexpr_112_12(tmp_1, tmp_2, snakehead::box(this));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
+    fn<Any()> tmp_2 = lambda_closure_46{k};  SNK_KEEP(tmp_2);
+    Iterator<Any>* result_1 = _genexpr_112_12(tmp_1, tmp_2, py::box(this));
             SNK_KEEP(result_1, tmp_1, tmp_2); SNK_CHECK_GC(112);
-    snakehead::Any genexpr_112_12 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_112_12 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_112_12, result_1); SNK_GC();
-    snakehead::Any g = genexpr_112_12;  SNK_KEEP(g);
-    n = 50;
+    Any g = genexpr_112_12;  SNK_KEEP(g);
+    this->n = 50;
     k->value = 500;
     // L115: return list(g)
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_3);
             SNK_DROP(_genexpr_112_12, g, genexpr_112_12, k, result_1, tmp_1, tmp_2);
             SNK_CHECK_GC(115);
@@ -63,145 +61,136 @@ snakehead::Any C::go(snakehead::Int k_arg)
 }
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-snakehead::Iterator<snakehead::Any>* _genexpr_112_12_closure_45::operator()(
-        snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_k,
-        snakehead::Any _gen_self)
+Iterator<Any>* _genexpr_112_12_closure_45::operator()(Any _gen_iter, fn<Any()> _gen_read_k,
+        Any _gen_self)
 {
-    SNK_DEF("_genexpr_112_12", 112, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_112_12", 112, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_112_12_gen>(_gen_iter, _gen_read_k,
-            _gen_self);
+    return py::make<dynamic_genexp_reads::_genexpr_112_12_gen>(_gen_iter, _gen_read_k, _gen_self);
 }
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-snakehead::Any lambda_closure_46::operator()()
+Any lambda_closure_46::operator()()
 {
-    SNK_DEF("<lambda>", 112, snakehead::Any);
+    SNK_DEF("<lambda>", 112, Any);
 
-    return snakehead::box(k->value);
+    return py::box(k->value);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_148_8_closure_38::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_148_8_closure_38::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_148_8", 148, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_148_8", 148, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_148_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_148_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_39::operator()()
+Any lambda_closure_39::operator()()
 {
-    SNK_DEF("<lambda>", 148, snakehead::Any);
+    SNK_DEF("<lambda>", 148, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_151_8_closure_40::operator()(snakehead::Any _gen_iter,
-        snakehead::Any k, snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_151_8_closure_40::operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_151_8", 151, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_151_8", 151, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_151_8_gen>(_gen_iter, k,
-            _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_151_8_gen>(_gen_iter, k, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_41::operator()()
+Any lambda_closure_41::operator()()
 {
-    SNK_DEF("<lambda>", 151, snakehead::Any);
+    SNK_DEF("<lambda>", 151, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
-generator::generator(snakehead::Int k) : k(k) {}
+generator::generator(Int k) : k(k) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool generator::snk_h_step(snakehead::Any& out)
+bool generator::snk_h_step(Any& out)
 {
     SNK_PART_OF("generator", 146);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+        n = py::make<py::Cell<Int>>();
         n->value = 1;
         // L148: g = (x + n for x in [1, 2])
         _genexpr_148_8 = _genexpr_148_8_closure_38{};
         // L148: (x + n for x in [1, 2])
-        tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-                {
-                snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                snakehead::box(snakehead::Int(2))})});  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 148);  SNK_GC();
+        tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+                {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 148);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         result_1 = _genexpr_148_8(tmp_1, lambda_closure_39{n});  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 148);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 148);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        genexpr_148_8 = snakehead::dyn::from_iterator(result_1);  SNK_GC();
+        genexpr_148_8 = py::dyn::from_iterator(result_1);  SNK_GC();
         g = genexpr_148_8;
         n->value = 100;
         // L150: yield list(g)
-        tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 150);  SNK_GC();
+        tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 150);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         out = tmp_2;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 150);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 150);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L151: h = (x + n + k for x in [1, 2])
         _genexpr_151_8 = _genexpr_151_8_closure_40{};
         // L151: (x + n + k for x in [1, 2])
-        tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-                {
-                snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                snakehead::box(snakehead::Int(2))})});  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);  SNK_GC();
+        tmp_3 = py::dyn::run(py::dyn::Op(49), "iter",
+                {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        tmp_4 = snakehead::box(k);  SNK_GC();
+        tmp_4 = py::box(k);  SNK_GC();
         tmp_5 = lambda_closure_41{n};
         result_2 = _genexpr_151_8(tmp_3, tmp_4, tmp_5);  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        genexpr_151_8 = snakehead::dyn::from_iterator(result_2);  SNK_GC();
+        genexpr_151_8 = py::dyn::from_iterator(result_2);  SNK_GC();
         h = genexpr_151_8;
         n->value = 7;
         // L153: yield list(h)
-        tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {h});  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 153);  SNK_GC();
+        tmp_6 = py::dyn::run(py::dyn::Op(49), "list", {h});  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 153);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         out = tmp_6;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 153);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 153);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -209,26 +198,26 @@ bool generator::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool generator::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool generator::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool generator::next(snakehead::Any& out)
+bool generator::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -236,15 +225,14 @@ bool generator::next(snakehead::Any& out)
 
 namespace snk::dynamic_genexp_reads {
 
-_genexpr_6_6_gen::_genexpr_6_6_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_6_6_gen::_genexpr_6_6_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L6: for: the body, to its next yield (false when it ends)
-bool _genexpr_6_6_gen::body_1(snakehead::Any& out)
+bool _genexpr_6_6_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_6_6_gen", 6);
 
@@ -257,14 +245,14 @@ bool _genexpr_6_6_gen::body_1(snakehead::Any& out)
             }
             // L6: (x + n for x in [1, 2])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 6);
+            if (py::raised()) {
+                py::tb_here(&fn_, 6);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 6);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 6);
                 tstate_1 = 0;
                 return false;
             }
@@ -272,14 +260,14 @@ bool _genexpr_6_6_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 6);
+            if (py::raised()) {
+                py::tb_here(&fn_, 6);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 6);
+        if (py::raised()) {
+            py::tb_here(&fn_, 6);
             tstate_1 = 0;
             return false;
         }
@@ -289,35 +277,34 @@ bool _genexpr_6_6_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_6_6_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_6_6_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_6_6_gen", 6);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L6: (x + n for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 6);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 6);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 6);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 6);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -325,26 +312,26 @@ bool _genexpr_6_6_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_6_6_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_6_6_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_6_6_gen::next(snakehead::Any& out)
+bool _genexpr_6_6_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -355,8 +342,7 @@ void _genexpr_6_6_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_112_12_gen::_genexpr_112_12_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_k, snakehead::Any _gen_self)
+_genexpr_112_12_gen::_genexpr_112_12_gen(Any _gen_iter, fn<Any()> _gen_read_k, Any _gen_self)
     : _gen_iter(_gen_iter),
       _gen_read_k(_gen_read_k),
       _gen_self(_gen_self)
@@ -364,7 +350,7 @@ _genexpr_112_12_gen::_genexpr_112_12_gen(snakehead::Any _gen_iter,
 }
 
 // L112: for: the body, to its next yield (false when it ends)
-bool _genexpr_112_12_gen::body_1(snakehead::Any& out)
+bool _genexpr_112_12_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_112_12_gen", 112);
 
@@ -376,27 +362,27 @@ bool _genexpr_112_12_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L112: (x + self.n + k for x in [1, 2])
-            tmp_2 = snakehead::dyn::getattr(site_n_1, _gen_self);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 112);
+            tmp_2 = py::dyn::getattr(site_n_1, _gen_self);
+            if (py::raised()) {
+                py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(x, tmp_2);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 112);
+            tmp_3 = py::dyn::add(x, tmp_2);
+            if (py::raised()) {
+                py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
             result_1 = _gen_read_k();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 112);
+            if (py::raised()) {
+                py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = snakehead::dyn::add(tmp_3, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 112);
+            tmp_4 = py::dyn::add(tmp_3, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
@@ -404,14 +390,14 @@ bool _genexpr_112_12_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 112);
+            if (py::raised()) {
+                py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 112);
+        if (py::raised()) {
+            py::tb_here(&fn_, 112);
             tstate_1 = 0;
             return false;
         }
@@ -421,35 +407,34 @@ bool _genexpr_112_12_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_112_12_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_112_12_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_112_12_gen", 112);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L112: (x + self.n + k for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 112);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 112);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 112);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 112);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -457,26 +442,26 @@ bool _genexpr_112_12_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_112_12_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_112_12_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_112_12_gen::next(snakehead::Any& out)
+bool _genexpr_112_12_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -487,15 +472,14 @@ void _genexpr_112_12_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_14_8_gen::_genexpr_14_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_14_8_gen::_genexpr_14_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L14: for: the body, to its next yield (false when it ends)
-bool _genexpr_14_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_14_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_14_8_gen", 14);
 
@@ -508,14 +492,14 @@ bool _genexpr_14_8_gen::body_1(snakehead::Any& out)
             }
             // L14: (x + n for x in xs)
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 14);
+            if (py::raised()) {
+                py::tb_here(&fn_, 14);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 14);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 14);
                 tstate_1 = 0;
                 return false;
             }
@@ -523,14 +507,14 @@ bool _genexpr_14_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 14);
+            if (py::raised()) {
+                py::tb_here(&fn_, 14);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 14);
+        if (py::raised()) {
+            py::tb_here(&fn_, 14);
             tstate_1 = 0;
             return false;
         }
@@ -540,35 +524,34 @@ bool _genexpr_14_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_14_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_14_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_14_8_gen", 14);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L14: (x + n for x in xs)
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 14);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 14);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 14);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 14);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -576,26 +559,26 @@ bool _genexpr_14_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_14_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_14_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_14_8_gen::next(snakehead::Any& out)
+bool _genexpr_14_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -606,15 +589,14 @@ void _genexpr_14_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_22_8_gen::_genexpr_22_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_22_8_gen::_genexpr_22_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L22: for: the body, to its next yield (false when it ends)
-bool _genexpr_22_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_22_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_22_8_gen", 22);
 
@@ -627,14 +609,14 @@ bool _genexpr_22_8_gen::body_1(snakehead::Any& out)
             }
             // L22: (x * n for x in range(5))
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 22);
+            if (py::raised()) {
+                py::tb_here(&fn_, 22);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::mul(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 22);
+            tmp_2 = py::dyn::mul(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 22);
                 tstate_1 = 0;
                 return false;
             }
@@ -642,14 +624,14 @@ bool _genexpr_22_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 22);
+            if (py::raised()) {
+                py::tb_here(&fn_, 22);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 22);
+        if (py::raised()) {
+            py::tb_here(&fn_, 22);
             tstate_1 = 0;
             return false;
         }
@@ -659,35 +641,34 @@ bool _genexpr_22_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_22_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_22_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_22_8_gen", 22);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L22: (x * n for x in range(5))
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 22);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 22);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 22);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 22);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -695,26 +676,26 @@ bool _genexpr_22_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_22_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_22_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_22_8_gen::next(snakehead::Any& out)
+bool _genexpr_22_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -725,8 +706,7 @@ void _genexpr_22_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_31_8_gen::_genexpr_31_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_a, snakehead::Any b)
+_genexpr_31_8_gen::_genexpr_31_8_gen(Any _gen_iter, fn<Any()> _gen_read_a, Any b)
     : _gen_iter(_gen_iter),
       _gen_read_a(_gen_read_a),
       b(b)
@@ -734,7 +714,7 @@ _genexpr_31_8_gen::_genexpr_31_8_gen(snakehead::Any _gen_iter,
 }
 
 // L31: for: the body, to its next yield (false when it ends)
-bool _genexpr_31_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_31_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_31_8_gen", 31);
 
@@ -747,20 +727,20 @@ bool _genexpr_31_8_gen::body_1(snakehead::Any& out)
             }
             // L31: (x + a + b for x in [1, 2])
             result_1 = _gen_read_a();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 31);
+            if (py::raised()) {
+                py::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 31);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(tmp_2, b);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 31);
+            tmp_3 = py::dyn::add(tmp_2, b);
+            if (py::raised()) {
+                py::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
@@ -768,14 +748,14 @@ bool _genexpr_31_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 31);
+            if (py::raised()) {
+                py::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 31);
+        if (py::raised()) {
+            py::tb_here(&fn_, 31);
             tstate_1 = 0;
             return false;
         }
@@ -785,35 +765,34 @@ bool _genexpr_31_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_31_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_31_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_31_8_gen", 31);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L31: (x + a + b for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 31);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 31);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 31);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 31);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -821,26 +800,26 @@ bool _genexpr_31_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_31_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_31_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_31_8_gen::next(snakehead::Any& out)
+bool _genexpr_31_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -851,15 +830,14 @@ void _genexpr_31_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_44_8_gen::_genexpr_44_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_44_8_gen::_genexpr_44_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L44: for: the body, to its next yield (false when it ends)
-bool _genexpr_44_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_44_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_44_8_gen", 44);
 
@@ -873,14 +851,14 @@ bool _genexpr_44_8_gen::body_1(snakehead::Any& out)
 
             // L44: (x + n for x in [10, 20, 30])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 44);
+            if (py::raised()) {
+                py::tb_here(&fn_, 44);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 44);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 44);
                 tstate_1 = 0;
                 return false;
             }
@@ -888,14 +866,14 @@ bool _genexpr_44_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 44);
+            if (py::raised()) {
+                py::tb_here(&fn_, 44);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 44);
+        if (py::raised()) {
+            py::tb_here(&fn_, 44);
             tstate_1 = 0;
             return false;
         }
@@ -905,36 +883,35 @@ bool _genexpr_44_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_44_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_44_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_44_8_gen", 44);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
 
         // L44: (x + n for x in [10, 20, 30])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 44);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 44);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -942,26 +919,26 @@ bool _genexpr_44_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_44_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_44_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_44_8_gen::next(snakehead::Any& out)
+bool _genexpr_44_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -972,8 +949,7 @@ void _genexpr_44_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_46_8_gen::_genexpr_46_8_gen(snakehead::Any _gen_iter, snakehead::Any bump,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_46_8_gen::_genexpr_46_8_gen(Any _gen_iter, Any bump, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       bump(bump),
       _gen_read_n(_gen_read_n)
@@ -981,7 +957,7 @@ _genexpr_46_8_gen::_genexpr_46_8_gen(snakehead::Any _gen_iter, snakehead::Any bu
 }
 
 // L46: for: the body, to its next yield (false when it ends)
-bool _genexpr_46_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_46_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_46_8_gen", 46);
 
@@ -994,38 +970,38 @@ bool _genexpr_46_8_gen::body_1(snakehead::Any& out)
             }
             // L46: (n * 100 + bump() + n for _ in range(3))
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::mul(result_1, snakehead::box(snakehead::Int(100)));
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            tmp_2 = py::dyn::mul(result_1, py::box(Int(100)));
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::call(bump, {});
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            tmp_3 = py::dyn::call(bump, {});
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = snakehead::dyn::add(tmp_2, tmp_3);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            tmp_4 = py::dyn::add(tmp_2, tmp_3);
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
             result_2 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_5 = snakehead::dyn::add(tmp_4, result_2);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            tmp_5 = py::dyn::add(tmp_4, result_2);
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
@@ -1033,14 +1009,14 @@ bool _genexpr_46_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 46);
+            if (py::raised()) {
+                py::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);
+        if (py::raised()) {
+            py::tb_here(&fn_, 46);
             tstate_1 = 0;
             return false;
         }
@@ -1050,35 +1026,34 @@ bool _genexpr_46_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_46_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_46_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_46_8_gen", 46);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L46: (n * 100 + bump() + n for _ in range(3))
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 46);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 46);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1086,26 +1061,26 @@ bool _genexpr_46_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_46_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_46_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_46_8_gen::next(snakehead::Any& out)
+bool _genexpr_46_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1116,8 +1091,7 @@ void _genexpr_46_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_54_18_gen::_genexpr_54_18_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_i, snakehead::fn<snakehead::Any()> _gen_read_k)
+_genexpr_54_18_gen::_genexpr_54_18_gen(Any _gen_iter, fn<Any()> _gen_read_i, fn<Any()> _gen_read_k)
     : _gen_iter(_gen_iter),
       _gen_read_i(_gen_read_i),
       _gen_read_k(_gen_read_k)
@@ -1125,7 +1099,7 @@ _genexpr_54_18_gen::_genexpr_54_18_gen(snakehead::Any _gen_iter,
 }
 
 // L54: for: the body, to its next yield (false when it ends)
-bool _genexpr_54_18_gen::body_1(snakehead::Any& out)
+bool _genexpr_54_18_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_54_18_gen", 54);
 
@@ -1138,26 +1112,26 @@ bool _genexpr_54_18_gen::body_1(snakehead::Any& out)
             }
             // L54: (x + i + k for x in [1, 2]))
             result_1 = _gen_read_i();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 54);
+            if (py::raised()) {
+                py::tb_here(&fn_, 54);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 54);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 54);
                 tstate_1 = 0;
                 return false;
             }
             result_2 = _gen_read_k();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 54);
+            if (py::raised()) {
+                py::tb_here(&fn_, 54);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(tmp_2, result_2);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 54);
+            tmp_3 = py::dyn::add(tmp_2, result_2);
+            if (py::raised()) {
+                py::tb_here(&fn_, 54);
                 tstate_1 = 0;
                 return false;
             }
@@ -1165,14 +1139,14 @@ bool _genexpr_54_18_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 54);
+            if (py::raised()) {
+                py::tb_here(&fn_, 54);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);
             tstate_1 = 0;
             return false;
         }
@@ -1182,35 +1156,34 @@ bool _genexpr_54_18_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_54_18_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_54_18_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_54_18_gen", 54);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L54: (x + i + k for x in [1, 2]))
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1218,26 +1191,26 @@ bool _genexpr_54_18_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_54_18_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_54_18_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_54_18_gen::next(snakehead::Any& out)
+bool _genexpr_54_18_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1248,8 +1221,7 @@ void _genexpr_54_18_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_61_8_gen::_genexpr_61_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_lo, snakehead::fn<snakehead::Any()> _gen_read_m)
+_genexpr_61_8_gen::_genexpr_61_8_gen(Any _gen_iter, fn<Any()> _gen_read_lo, fn<Any()> _gen_read_m)
     : _gen_iter(_gen_iter),
       _gen_read_lo(_gen_read_lo),
       _gen_read_m(_gen_read_m)
@@ -1257,7 +1229,7 @@ _genexpr_61_8_gen::_genexpr_61_8_gen(snakehead::Any _gen_iter,
 }
 
 // L61: for: the body, to its next yield (false when it ends)
-bool _genexpr_61_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_61_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_61_8_gen", 61);
 
@@ -1270,68 +1242,66 @@ bool _genexpr_61_8_gen::body_1(snakehead::Any& out)
             }
             // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
             result_1 = _gen_read_lo();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 61);
+            if (py::raised()) {
+                py::tb_here(&fn_, 61);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::gt(i, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 61);
+            tmp_2 = py::dyn::gt(i, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 61);
                 tstate_1 = 0;
                 return false;
             }
             if (tmp_2) {
-                j_from_1 = snakehead::Int(0);
+                j_from_1 = Int(0);
                 result_3 = _gen_read_m();
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 61);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 61);
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_4 = snakehead::box(snakehead::dyn::index_value(result_3));
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 61);
+                tmp_4 = py::box(py::dyn::index_value(result_3));
+                if (py::raised()) {
+                    py::tb_here(&fn_, 61);
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_5 = snakehead::dyn::to_int(tmp_4);
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 61);
+                tmp_5 = py::dyn::to_int(tmp_4);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 61);
                     tstate_1 = 0;
                     return false;
                 }
                 j_to_1 = tmp_5;
-                j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
+                j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                 for (; j_range_1.next(j); ) {
                     if (!SNK_POLLED()) {
                         tstate_1 = 0;
                         return false;
                     }
                     // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-                    snk_u = snakehead::box(j);
+                    snk_u = py::box(j);
                     result_2 = _gen_read_lo();
-                    if (snakehead::raised()) {
-                        snakehead::tb_here(&fn_, 61);
+                    if (py::raised()) {
+                        py::tb_here(&fn_, 61);
                         tstate_1 = 0;
                         return false;
                     }
-                    tmp_3 = snakehead::dyn::ne(snk_u, result_2);
-                    if (snakehead::raised()) {
-                        snakehead::tb_here(&fn_, 61);
+                    tmp_3 = py::dyn::ne(snk_u, result_2);
+                    if (py::raised()) {
+                        py::tb_here(&fn_, 61);
                         tstate_1 = 0;
                         return false;
                     }
                     if (tmp_3) {
                         // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-                        out =
-                                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{i,
-                                snakehead::box(j)});
+                        out = py::box(std::pair<Any, Any>{i, py::box(j)});
                         tstate_1 = 1;
                         return true;
                     case 1:;
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 61);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 61);
                             tstate_1 = 0;
                             return false;
                         }
@@ -1339,8 +1309,8 @@ bool _genexpr_61_8_gen::body_1(snakehead::Any& out)
                 }
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 61);
+        if (py::raised()) {
+            py::tb_here(&fn_, 61);
             tstate_1 = 0;
             return false;
         }
@@ -1350,35 +1320,34 @@ bool _genexpr_61_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_61_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_61_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_61_8_gen", 61);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 61);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 61);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 61);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 61);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1386,26 +1355,26 @@ bool _genexpr_61_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_61_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_61_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_61_8_gen::next(snakehead::Any& out)
+bool _genexpr_61_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1416,15 +1385,14 @@ void _genexpr_61_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_69_8_gen::_genexpr_69_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_69_8_gen::_genexpr_69_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L69: for: the body, to its next yield (false when it ends)
-bool _genexpr_69_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_69_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_69_8_gen", 69);
 
@@ -1439,75 +1407,74 @@ bool _genexpr_69_8_gen::body_1(snakehead::Any& out)
             //      [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
             //      for k in [1, 2]
             //      )
-            snk_h_comp_70_8 = snakehead::list<snakehead::Any>();
-            snk_h_v_x_70_8_from_1 = snakehead::Int(0);
-            tmp_3 = snakehead::box(snakehead::dyn::index_value(k));
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 70);
+            snk_h_comp_70_8 = list<Any>();
+            snk_h_v_x_70_8_from_1 = Int(0);
+            tmp_3 = py::box(py::dyn::index_value(k));
+            if (py::raised()) {
+                py::tb_here(&fn_, 70);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = snakehead::dyn::to_int(tmp_3);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 70);
+            tmp_4 = py::dyn::to_int(tmp_3);
+            if (py::raised()) {
+                py::tb_here(&fn_, 70);
                 tstate_1 = 0;
                 return false;
             }
             snk_h_v_x_70_8_to_1 = tmp_4;
-            snk_h_v_x_70_8_range_1 = snakehead::RangeLoop<true>(snk_h_v_x_70_8_from_1,
-                    snk_h_v_x_70_8_to_1, 1);
+            snk_h_v_x_70_8_range_1 = py::RangeLoop<true>(snk_h_v_x_70_8_from_1, snk_h_v_x_70_8_to_1,
+                    1);
             for (; snk_h_v_x_70_8_range_1.next(snk_h_v_x_70_8); ) {
                 if (!SNK_POLLED()) {
                     tstate_1 = 0;
                     return false;
                 }
                 // L70: [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
-                snk_u = snakehead::box(snk_h_v_x_70_8);
+                snk_u = py::box(snk_h_v_x_70_8);
                 result_1 = _gen_read_n();
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 70);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 70);
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_2 = snakehead::dyn::add(snk_u, result_1);
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 70);
+                tmp_2 = py::dyn::add(snk_u, result_1);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 70);
                     tstate_1 = 0;
                     return false;
                 }
                 snk_h_comp_70_8.append(tmp_2);
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 70);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 70);
                     tstate_1 = 0;
                     return false;
                 }
             }
             tmp_5 = lambda_closure_19{};
-            result_2 = tmp_5(snakehead::box(snakehead::Int(5)));
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 69);
+            result_2 = tmp_5(py::box(Int(5)));
+            if (py::raised()) {
+                py::tb_here(&fn_, 69);
                 tstate_1 = 0;
                 return false;
             }
             result_3 = lambda_closure_20{_gen_read_n}(k);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 69);
+            if (py::raised()) {
+                py::tb_here(&fn_, 69);
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::box(snk_h_comp_70_8 +
-                    snakehead::list<snakehead::Any>{result_2, result_3});
+            out = py::box(snk_h_comp_70_8 + list<Any>{result_2, result_3});
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 69);
+            if (py::raised()) {
+                py::tb_here(&fn_, 69);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 69);
+        if (py::raised()) {
+            py::tb_here(&fn_, 69);
             tstate_1 = 0;
             return false;
         }
@@ -1517,35 +1484,34 @@ bool _genexpr_69_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_69_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_69_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_69_8_gen", 69);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L69: (
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 69);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 69);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 69);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 69);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1553,26 +1519,26 @@ bool _genexpr_69_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_69_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_69_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_69_8_gen::next(snakehead::Any& out)
+bool _genexpr_69_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1583,15 +1549,14 @@ void _genexpr_69_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_73_8_gen::_genexpr_73_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_73_8_gen::_genexpr_73_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L73: for: the body, to its next yield (false when it ends)
-bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_73_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_73_8_gen", 73);
 
@@ -1603,68 +1568,65 @@ bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L73: (sum(x * n for x in range(k)) for k in [3, 4])
-            snk_h_comp_73_12 = snakehead::list<snakehead::Any>();
+            snk_h_comp_73_12 = list<Any>();
             snk_h_part_running_73_12 = false;
             SNK_TRY {
-                snakehead::Int snk_h_v_x_73_12_from_1 = snakehead::Int(0);
-                snakehead::Any tmp_3 = snakehead::box(snakehead::dyn::index_value(k));
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 73);
+                Int x_from_1 = Int(0);
+                Any tmp_3 = py::box(py::dyn::index_value(k));
+                if (py::raised()) {
+                    py::tb_here(&fn_, 73);
                     return;
                 }
-                snakehead::Int tmp_4 = snakehead::dyn::to_int(tmp_3);
-                if (snakehead::raised()) {
-                    snakehead::tb_here(&fn_, 73);
+                Int tmp_4 = py::dyn::to_int(tmp_3);
+                if (py::raised()) {
+                    py::tb_here(&fn_, 73);
                     return;
                 }
-                snakehead::Int snk_h_v_x_73_12_to_1 = tmp_4;
-                snakehead::RangeLoop<true> snk_h_v_x_73_12_range_1 =
-                        snakehead::RangeLoop<true>(snk_h_v_x_73_12_from_1, snk_h_v_x_73_12_to_1, 1);
-                for (; snk_h_v_x_73_12_range_1.next(snk_h_v_x_73_12); ) {
+                Int x_to_1 = tmp_4;
+                py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
+                for (; x_range_1.next(snk_h_v_x_73_12); ) {
                     if (!SNK_POLLED())
                         return;
                     snk_h_part_running_73_12 = true;
                     {
                         // L73: (x * n for x in range(k)) for k in [3, 4])
-                        snakehead::Any snk_u = snakehead::box(snk_h_v_x_73_12);
-                        snakehead::Any result_1 = _gen_read_n();
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 73);
+                        Any snk_u = py::box(snk_h_v_x_73_12);
+                        Any result_1 = _gen_read_n();
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 73);
                             return;
                         }
-                        snakehead::Any tmp_2 = snakehead::dyn::mul(snk_u, result_1);
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 73);
+                        Any tmp_2 = py::dyn::mul(snk_u, result_1);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 73);
                             return;
                         }
                         snk_h_comp_73_12.append(tmp_2);
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 73);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 73);
                             return;
                         }
                     }
                 }
-            } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_73_12) {
+            } SNK_EXCEPT(StopIteration, part_stop) {
                 if (!snk_h_part_running_73_12) {
                     // L73: (x * n for x in range(k)) for k in [3, 4])
-                    snakehead::raise(snk_h_part_stop_73_12);
+                    py::raise(part_stop);
                     return;
                 }
                 // L73: (x * n for x in range(k)) for k in [3, 4])
-                snakehead::raise(snakehead::with_cause(
-                        snakehead::exception_with<snakehead::RuntimeError>(
-                        snakehead::box(snakehead::str("generator raised StopIteration"))),
-                        snk_h_part_stop_73_12));
-                snakehead::tb_here(&fn_, 73);
+                py::raise(
+                        py::with_cause(py::exception_with<RuntimeError>(
+                        py::box(str("generator raised StopIteration"))), part_stop));
+                py::tb_here(&fn_, 73);
             } SNK_END_GUARD
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-                    {snakehead::box(snk_h_comp_73_12)});
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 73);
+            tmp_5 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(snk_h_comp_73_12)});
+            if (py::raised()) {
+                py::tb_here(&fn_, 73);
                 tstate_1 = 0;
                 return false;
             }
@@ -1672,14 +1634,14 @@ bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 73);
+            if (py::raised()) {
+                py::tb_here(&fn_, 73);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 73);
+        if (py::raised()) {
+            py::tb_here(&fn_, 73);
             tstate_1 = 0;
             return false;
         }
@@ -1689,35 +1651,34 @@ bool _genexpr_73_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_73_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_73_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_73_8_gen", 73);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L73: (sum(x * n for x in range(k)) for k in [3, 4])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 73);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 73);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 73);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 73);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1725,26 +1686,26 @@ bool _genexpr_73_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_73_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_73_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_73_8_gen::next(snakehead::Any& out)
+bool _genexpr_73_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1755,15 +1716,14 @@ void _genexpr_73_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_74_8_gen::_genexpr_74_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_74_8_gen::_genexpr_74_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L74: for: the body, to its next yield (false when it ends)
-bool _genexpr_74_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_74_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_74_8_gen", 74);
 
@@ -1776,14 +1736,14 @@ bool _genexpr_74_8_gen::body_1(snakehead::Any& out)
             }
             // L74: (dict(n=n, m=k) for k in [1])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 74);
+            if (py::raised()) {
+                py::tb_here(&fn_, 74);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict/n,m", {result_1, k});
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 74);
+            tmp_2 = py::dyn::run(py::dyn::Op(49), "dict/n,m", {result_1, k});
+            if (py::raised()) {
+                py::tb_here(&fn_, 74);
                 tstate_1 = 0;
                 return false;
             }
@@ -1791,14 +1751,14 @@ bool _genexpr_74_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 74);
+            if (py::raised()) {
+                py::tb_here(&fn_, 74);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 74);
+        if (py::raised()) {
+            py::tb_here(&fn_, 74);
             tstate_1 = 0;
             return false;
         }
@@ -1808,35 +1768,34 @@ bool _genexpr_74_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_74_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_74_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_74_8_gen", 74);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L74: (dict(n=n, m=k) for k in [1])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 74);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 74);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 74);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 74);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -1844,26 +1803,26 @@ bool _genexpr_74_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_74_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_74_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_74_8_gen::next(snakehead::Any& out)
+bool _genexpr_74_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1874,15 +1833,14 @@ void _genexpr_74_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_81_8_gen::_genexpr_81_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_81_8_gen::_genexpr_81_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L81: for: the body, to its next yield (false when it ends)
-bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_81_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_81_8_gen", 81);
 
@@ -1894,58 +1852,54 @@ bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-            snk_h_comp_81_14 = snakehead::list<snakehead::Any>();
+            snk_h_comp_81_14 = list<Any>();
             SNK_TRY {
-                snakehead::list<snakehead::Int> snk_h_v_x_81_14_seq_1 =
-                        snakehead::list<snakehead::Int>{1, 2};
-                snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_x_81_14_it_1 =
-                        snk_h_v_x_81_14_seq_1.begin();
-                while (snk_h_v_x_81_14_it_1 != snk_h_v_x_81_14_seq_1.end()) {
-                    snk_h_v_x_81_14 = *snk_h_v_x_81_14_it_1;
-                    ++snk_h_v_x_81_14_it_1;
+                list<Int> x_seq_1 = list<Int>{1, 2};
+                py::iterator_of<list<Int>> x_it_1 = x_seq_1.begin();
+                while (x_it_1 != x_seq_1.end()) {
+                    snk_h_v_x_81_14 = *x_it_1;
+                    ++x_it_1;
                     if (!SNK_POLLED())
                         return;
                     {
                         // L81: (x + n + k for x in [1, 2]) for k in [10, 20])
-                        snakehead::Any snk_u = snakehead::box(snk_h_v_x_81_14);
-                        snakehead::Any result_1 = _gen_read_n();
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 81);
+                        Any snk_u = py::box(snk_h_v_x_81_14);
+                        Any result_1 = _gen_read_n();
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 81);
                             return;
                         }
-                        snakehead::Any tmp_2 = snakehead::dyn::add(snk_u, result_1);
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 81);
+                        Any tmp_2 = py::dyn::add(snk_u, result_1);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 81);
                             return;
                         }
-                        snakehead::Any tmp_3 = snakehead::dyn::add(tmp_2, k);
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 81);
+                        Any tmp_3 = py::dyn::add(tmp_2, k);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 81);
                             return;
                         }
                         snk_h_comp_81_14.append(tmp_3);
-                        if (snakehead::raised()) {
-                            snakehead::tb_here(&fn_, 81);
+                        if (py::raised()) {
+                            py::tb_here(&fn_, 81);
                             return;
                         }
                     }
                 }
-            } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_81_14) {
+            } SNK_EXCEPT(StopIteration, part_stop) {
                 // L81: (x + n + k for x in [1, 2]) for k in [10, 20])
-                snakehead::raise(snakehead::with_cause(
-                        snakehead::exception_with<snakehead::RuntimeError>(
-                        snakehead::box(snakehead::str("generator raised StopIteration"))),
-                        snk_h_part_stop_81_14));
-                snakehead::tb_here(&fn_, 81);
+                py::raise(
+                        py::with_cause(py::exception_with<RuntimeError>(
+                        py::box(str("generator raised StopIteration"))), part_stop));
+                py::tb_here(&fn_, 81);
             } SNK_END_GUARD
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
-                    {snakehead::box(snk_h_comp_81_14)});
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 81);
+            tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(snk_h_comp_81_14)});
+            if (py::raised()) {
+                py::tb_here(&fn_, 81);
                 tstate_1 = 0;
                 return false;
             }
@@ -1953,14 +1907,14 @@ bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 81);
+            if (py::raised()) {
+                py::tb_here(&fn_, 81);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 81);
+        if (py::raised()) {
+            py::tb_here(&fn_, 81);
             tstate_1 = 0;
             return false;
         }
@@ -1970,35 +1924,34 @@ bool _genexpr_81_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_81_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_81_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_81_8_gen", 81);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 81);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 81);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 81);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 81);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2006,26 +1959,26 @@ bool _genexpr_81_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_81_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_81_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_81_8_gen::next(snakehead::Any& out)
+bool _genexpr_81_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2036,15 +1989,14 @@ void _genexpr_81_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_87_8_gen::_genexpr_87_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_late)
+_genexpr_87_8_gen::_genexpr_87_8_gen(Any _gen_iter, fn<Any()> _gen_read_late)
     : _gen_iter(_gen_iter),
       _gen_read_late(_gen_read_late)
 {
 }
 
 // L87: for: the body, to its next yield (false when it ends)
-bool _genexpr_87_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_87_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_87_8_gen", 87);
 
@@ -2057,14 +2009,14 @@ bool _genexpr_87_8_gen::body_1(snakehead::Any& out)
             }
             // L87: (x + late for x in [1])
             result_1 = _gen_read_late();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 87);
+            if (py::raised()) {
+                py::tb_here(&fn_, 87);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 87);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 87);
                 tstate_1 = 0;
                 return false;
             }
@@ -2072,14 +2024,14 @@ bool _genexpr_87_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 87);
+            if (py::raised()) {
+                py::tb_here(&fn_, 87);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 87);
+        if (py::raised()) {
+            py::tb_here(&fn_, 87);
             tstate_1 = 0;
             return false;
         }
@@ -2089,35 +2041,34 @@ bool _genexpr_87_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_87_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_87_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_87_8_gen", 87);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L87: (x + late for x in [1])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 87);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 87);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 87);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 87);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2125,26 +2076,26 @@ bool _genexpr_87_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_87_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_87_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_87_8_gen::next(snakehead::Any& out)
+bool _genexpr_87_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2155,8 +2106,7 @@ void _genexpr_87_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_94_8_gen::_genexpr_94_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_a, snakehead::fn<snakehead::Any()> _gen_read_b)
+_genexpr_94_8_gen::_genexpr_94_8_gen(Any _gen_iter, fn<Any()> _gen_read_a, fn<Any()> _gen_read_b)
     : _gen_iter(_gen_iter),
       _gen_read_a(_gen_read_a),
       _gen_read_b(_gen_read_b)
@@ -2164,7 +2114,7 @@ _genexpr_94_8_gen::_genexpr_94_8_gen(snakehead::Any _gen_iter,
 }
 
 // L94: for: the body, to its next yield (false when it ends)
-bool _genexpr_94_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_94_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_94_8_gen", 94);
 
@@ -2177,26 +2127,26 @@ bool _genexpr_94_8_gen::body_1(snakehead::Any& out)
             }
             // L94: (x + a * b for x in [0])
             result_1 = _gen_read_a();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 94);
+            if (py::raised()) {
+                py::tb_here(&fn_, 94);
                 tstate_1 = 0;
                 return false;
             }
             result_2 = _gen_read_b();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 94);
+            if (py::raised()) {
+                py::tb_here(&fn_, 94);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::mul(result_1, result_2);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 94);
+            tmp_2 = py::dyn::mul(result_1, result_2);
+            if (py::raised()) {
+                py::tb_here(&fn_, 94);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(x, tmp_2);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 94);
+            tmp_3 = py::dyn::add(x, tmp_2);
+            if (py::raised()) {
+                py::tb_here(&fn_, 94);
                 tstate_1 = 0;
                 return false;
             }
@@ -2204,14 +2154,14 @@ bool _genexpr_94_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 94);
+            if (py::raised()) {
+                py::tb_here(&fn_, 94);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 94);
+        if (py::raised()) {
+            py::tb_here(&fn_, 94);
             tstate_1 = 0;
             return false;
         }
@@ -2221,35 +2171,34 @@ bool _genexpr_94_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_94_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_94_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_94_8_gen", 94);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L94: (x + a * b for x in [0])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 94);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 94);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 94);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 94);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2257,26 +2206,26 @@ bool _genexpr_94_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_94_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_94_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_94_8_gen::next(snakehead::Any& out)
+bool _genexpr_94_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2287,14 +2236,10 @@ void _genexpr_94_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_104_40_gen::_genexpr_104_40_gen(snakehead::Any _gen_iter, snakehead::Any i)
-    : _gen_iter(_gen_iter),
-      i(i)
-{
-}
+_genexpr_104_40_gen::_genexpr_104_40_gen(Any _gen_iter, Any i) : _gen_iter(_gen_iter), i(i) {}
 
 // L104: for: the body, to its next yield (false when it ends)
-bool _genexpr_104_40_gen::body_1(snakehead::Any& out)
+bool _genexpr_104_40_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_104_40_gen", 104);
 
@@ -2306,9 +2251,9 @@ bool _genexpr_104_40_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L104: (x + i for x in [1, 2])])
-            tmp_2 = snakehead::dyn::add(x, i);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 104);
+            tmp_2 = py::dyn::add(x, i);
+            if (py::raised()) {
+                py::tb_here(&fn_, 104);
                 tstate_1 = 0;
                 return false;
             }
@@ -2316,14 +2261,14 @@ bool _genexpr_104_40_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 104);
+            if (py::raised()) {
+                py::tb_here(&fn_, 104);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 104);
+        if (py::raised()) {
+            py::tb_here(&fn_, 104);
             tstate_1 = 0;
             return false;
         }
@@ -2333,35 +2278,34 @@ bool _genexpr_104_40_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_104_40_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_104_40_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_104_40_gen", 104);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L104: (x + i for x in [1, 2])])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 104);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 104);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 104);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 104);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2369,26 +2313,26 @@ bool _genexpr_104_40_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_104_40_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_104_40_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_104_40_gen::next(snakehead::Any& out)
+bool _genexpr_104_40_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2399,15 +2343,14 @@ void _genexpr_104_40_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_120_8_gen::_genexpr_120_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_120_8_gen::_genexpr_120_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L120: for: the body, to its next yield (false when it ends)
-bool _genexpr_120_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_120_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_120_8_gen", 120);
 
@@ -2420,14 +2363,14 @@ bool _genexpr_120_8_gen::body_1(snakehead::Any& out)
             }
             // L120: (x + n for x in [1])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 120);
+            if (py::raised()) {
+                py::tb_here(&fn_, 120);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 120);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 120);
                 tstate_1 = 0;
                 return false;
             }
@@ -2435,14 +2378,14 @@ bool _genexpr_120_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 120);
+            if (py::raised()) {
+                py::tb_here(&fn_, 120);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 120);
+        if (py::raised()) {
+            py::tb_here(&fn_, 120);
             tstate_1 = 0;
             return false;
         }
@@ -2452,35 +2395,34 @@ bool _genexpr_120_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_120_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_120_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_120_8_gen", 120);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L120: (x + n for x in [1])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 120);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 120);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 120);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 120);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2488,26 +2430,26 @@ bool _genexpr_120_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_120_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_120_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_120_8_gen::next(snakehead::Any& out)
+bool _genexpr_120_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2518,14 +2460,10 @@ void _genexpr_120_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_127_11_gen::_genexpr_127_11_gen(snakehead::Any _gen_iter, snakehead::Any n)
-    : _gen_iter(_gen_iter),
-      n(n)
-{
-}
+_genexpr_127_11_gen::_genexpr_127_11_gen(Any _gen_iter, Any n) : _gen_iter(_gen_iter), n(n) {}
 
 // L127: for: the body, to its next yield (false when it ends)
-bool _genexpr_127_11_gen::body_1(snakehead::Any& out)
+bool _genexpr_127_11_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_127_11_gen", 127);
 
@@ -2537,9 +2475,9 @@ bool _genexpr_127_11_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L127: (x + n for x in [1, 2])
-            tmp_2 = snakehead::dyn::add(x, n);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 127);
+            tmp_2 = py::dyn::add(x, n);
+            if (py::raised()) {
+                py::tb_here(&fn_, 127);
                 tstate_1 = 0;
                 return false;
             }
@@ -2547,14 +2485,14 @@ bool _genexpr_127_11_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 127);
+            if (py::raised()) {
+                py::tb_here(&fn_, 127);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 127);
+        if (py::raised()) {
+            py::tb_here(&fn_, 127);
             tstate_1 = 0;
             return false;
         }
@@ -2564,35 +2502,34 @@ bool _genexpr_127_11_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_127_11_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_127_11_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_127_11_gen", 127);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L127: (x + n for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 127);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 127);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 127);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 127);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2600,26 +2537,26 @@ bool _genexpr_127_11_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_127_11_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_127_11_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_127_11_gen::next(snakehead::Any& out)
+bool _genexpr_127_11_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2630,15 +2567,14 @@ void _genexpr_127_11_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_148_8_gen::_genexpr_148_8_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_148_8_gen::_genexpr_148_8_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L148: for: the body, to its next yield (false when it ends)
-bool _genexpr_148_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_148_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_148_8_gen", 148);
 
@@ -2651,14 +2587,14 @@ bool _genexpr_148_8_gen::body_1(snakehead::Any& out)
             }
             // L148: (x + n for x in [1, 2])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 148);
+            if (py::raised()) {
+                py::tb_here(&fn_, 148);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 148);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 148);
                 tstate_1 = 0;
                 return false;
             }
@@ -2666,14 +2602,14 @@ bool _genexpr_148_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 148);
+            if (py::raised()) {
+                py::tb_here(&fn_, 148);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 148);
+        if (py::raised()) {
+            py::tb_here(&fn_, 148);
             tstate_1 = 0;
             return false;
         }
@@ -2683,35 +2619,34 @@ bool _genexpr_148_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_148_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_148_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_148_8_gen", 148);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L148: (x + n for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 148);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 148);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 148);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 148);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2719,26 +2654,26 @@ bool _genexpr_148_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_148_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_148_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_148_8_gen::next(snakehead::Any& out)
+bool _genexpr_148_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2749,8 +2684,7 @@ void _genexpr_148_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_151_8_gen::_genexpr_151_8_gen(snakehead::Any _gen_iter, snakehead::Any k,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_151_8_gen::_genexpr_151_8_gen(Any _gen_iter, Any k, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       k(k),
       _gen_read_n(_gen_read_n)
@@ -2758,7 +2692,7 @@ _genexpr_151_8_gen::_genexpr_151_8_gen(snakehead::Any _gen_iter, snakehead::Any 
 }
 
 // L151: for: the body, to its next yield (false when it ends)
-bool _genexpr_151_8_gen::body_1(snakehead::Any& out)
+bool _genexpr_151_8_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_151_8_gen", 151);
 
@@ -2771,20 +2705,20 @@ bool _genexpr_151_8_gen::body_1(snakehead::Any& out)
             }
             // L151: (x + n + k for x in [1, 2])
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 151);
+            if (py::raised()) {
+                py::tb_here(&fn_, 151);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(x, result_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 151);
+            tmp_2 = py::dyn::add(x, result_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 151);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(tmp_2, k);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 151);
+            tmp_3 = py::dyn::add(tmp_2, k);
+            if (py::raised()) {
+                py::tb_here(&fn_, 151);
                 tstate_1 = 0;
                 return false;
             }
@@ -2792,14 +2726,14 @@ bool _genexpr_151_8_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 151);
+            if (py::raised()) {
+                py::tb_here(&fn_, 151);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);
             tstate_1 = 0;
             return false;
         }
@@ -2809,35 +2743,34 @@ bool _genexpr_151_8_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_151_8_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_151_8_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_151_8_gen", 151);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L151: (x + n + k for x in [1, 2])
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2845,26 +2778,26 @@ bool _genexpr_151_8_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_151_8_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_151_8_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_151_8_gen::next(snakehead::Any& out)
+bool _genexpr_151_8_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2875,14 +2808,10 @@ void _genexpr_151_8_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_160_12_gen::_genexpr_160_12_gen(snakehead::Any _gen_iter, snakehead::Any e)
-    : _gen_iter(_gen_iter),
-      e(e)
-{
-}
+_genexpr_160_12_gen::_genexpr_160_12_gen(Any _gen_iter, Any e) : _gen_iter(_gen_iter), e(e) {}
 
 // L160: for: the body, to its next yield (false when it ends)
-bool _genexpr_160_12_gen::body_1(snakehead::Any& out)
+bool _genexpr_160_12_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_160_12_gen", 160);
 
@@ -2894,15 +2823,15 @@ bool _genexpr_160_12_gen::body_1(snakehead::Any& out)
                 return false;
             }
             // L160: (str(e) + x for x in "bc")
-            tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "", {e}));
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 160);
+            tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
+            if (py::raised()) {
+                py::tb_here(&fn_, 160);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = snakehead::dyn::add(snakehead::box(tmp_2), x);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 160);
+            tmp_3 = py::dyn::add(py::box(tmp_2), x);
+            if (py::raised()) {
+                py::tb_here(&fn_, 160);
                 tstate_1 = 0;
                 return false;
             }
@@ -2910,14 +2839,14 @@ bool _genexpr_160_12_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 160);
+            if (py::raised()) {
+                py::tb_here(&fn_, 160);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 160);
+        if (py::raised()) {
+            py::tb_here(&fn_, 160);
             tstate_1 = 0;
             return false;
         }
@@ -2927,35 +2856,34 @@ bool _genexpr_160_12_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_160_12_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_160_12_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_160_12_gen", 160);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L160: (str(e) + x for x in "bc")
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 160);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 160);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 160);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 160);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -2963,26 +2891,26 @@ bool _genexpr_160_12_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_160_12_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_160_12_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_160_12_gen::next(snakehead::Any& out)
+bool _genexpr_160_12_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -2993,15 +2921,14 @@ void _genexpr_160_12_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
-_genexpr_163_13_gen::_genexpr_163_13_gen(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+_genexpr_163_13_gen::_genexpr_163_13_gen(Any _gen_iter, fn<Any()> _gen_read_n)
     : _gen_iter(_gen_iter),
       _gen_read_n(_gen_read_n)
 {
 }
 
 // L163: for: the body, to its next yield (false when it ends)
-bool _genexpr_163_13_gen::body_1(snakehead::Any& out)
+bool _genexpr_163_13_gen::body_1(Any& out)
 {
     SNK_PART_OF("_genexpr_163_13_gen", 163);
 
@@ -3014,14 +2941,14 @@ bool _genexpr_163_13_gen::body_1(snakehead::Any& out)
             }
             // L163: (n + x for x in [1, 2]):
             result_1 = _gen_read_n();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 163);
+            if (py::raised()) {
+                py::tb_here(&fn_, 163);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_2 = snakehead::dyn::add(result_1, x);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 163);
+            tmp_2 = py::dyn::add(result_1, x);
+            if (py::raised()) {
+                py::tb_here(&fn_, 163);
                 tstate_1 = 0;
                 return false;
             }
@@ -3029,14 +2956,14 @@ bool _genexpr_163_13_gen::body_1(snakehead::Any& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 163);
+            if (py::raised()) {
+                py::tb_here(&fn_, 163);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 163);
+        if (py::raised()) {
+            py::tb_here(&fn_, 163);
             tstate_1 = 0;
             return false;
         }
@@ -3046,35 +2973,34 @@ bool _genexpr_163_13_gen::body_1(snakehead::Any& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _genexpr_163_13_gen::snk_h_step(snakehead::Any& out)
+bool _genexpr_163_13_gen::snk_h_step(Any& out)
 {
     SNK_PART_OF("_genexpr_163_13_gen", 163);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L163: (n + x for x in [1, 2]):
-        tmp_1 = snakehead::dyn::iterate(
-                snakehead::dyn::run(snakehead::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 163);  SNK_GC();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 163);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         generator_1 = tmp_1;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 163);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 163);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -3082,26 +3008,26 @@ bool _genexpr_163_13_gen::snk_h_step(snakehead::Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _genexpr_163_13_gen::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool _genexpr_163_13_gen::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _genexpr_163_13_gen::next(snakehead::Any& out)
+bool _genexpr_163_13_gen::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -3116,19 +3042,18 @@ void _genexpr_163_13_gen::snk_h_release()
 
 namespace snk::dynamic_genexp_reads {
 
-snakehead::Iterator<snakehead::Any>* _genexpr_14_8_closure_2::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_14_8_closure_2::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_14_8", 14, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_14_8", 14, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_14_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_14_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_3::operator()()
+Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 14, snakehead::Any);
+    SNK_DEF("<lambda>", 14, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L11: def after():
@@ -3136,55 +3061,44 @@ void after()
 {
     SNK_DEF("after", 11, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Any xs = snakehead::dyn::unbound();  SNK_CHECK(12);
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
+    Any xs = py::dyn::unbound();  SNK_CHECK(12);
     n->value = 1;
-            SNK_ROOTS(n, xs,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_14_8, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_14_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_2);
-    xs =
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))});  SNK_KEEP(xs); SNK_GC();
+            SNK_ROOTS(n, xs, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_14_8, (Any) tmp_1,
+                    (Iterator<Any>*) result_1, (Any) genexpr_14_8, (Any) g, (Any) tmp_2);
+    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
     // L14: g = (x + n for x in xs)
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_2{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_2{};
             SNK_KEEP(_genexpr_14_8);
     // L14: (x + n for x in xs)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {xs});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_3{n});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Iterator<Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_3{n});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(14);
-    snakehead::Any genexpr_14_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_14_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_14_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_14_8;  SNK_KEEP(g);
+    Any g = genexpr_14_8;  SNK_KEEP(g);
     n->value = 100;
-    xs =
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(5)),
-            snakehead::box(snakehead::Int(6)), snakehead::box(snakehead::Int(7))});
+    xs = py::box(list<Any>{py::box(Int(5)), py::box(Int(6)), py::box(Int(7))});
             SNK_KEEP(xs); SNK_GC();
     // L17: print(list(g))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_2); SNK_DROP(_genexpr_14_8, g, genexpr_14_8, n, result_1, tmp_1, xs);
             SNK_CHECK_GC(17);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_22_8_closure_4::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_22_8_closure_4::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_22_8", 22, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_22_8", 22, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_22_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_22_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_5::operator()()
+Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 22, snakehead::Any);
+    SNK_DEF("<lambda>", 22, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L20: def step():
@@ -3192,131 +3106,114 @@ void step()
 {
     SNK_DEF("step", 20, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L22: g = (x * n for x in range(5))
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_22_8 = _genexpr_22_8_closure_4{};
-            SNK_ROOTS(n, _genexpr_22_8, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_22_8,
-                    (snakehead::Any) g, (snakehead::list<snakehead::Any>) out_, (snakehead::Any) v,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_22_8 = _genexpr_22_8_closure_4{};
+            SNK_ROOTS(n, _genexpr_22_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1,
+                    (Any) genexpr_22_8, (Any) g, (list<Any>) out_, (Any) v, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1);
     // L22: (x * n for x in range(5))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snakehead::box(snakehead::Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_22_8(tmp_2, lambda_closure_5{n});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
+    Iterator<Any>* result_1 = _genexpr_22_8(tmp_2, lambda_closure_5{n});
             SNK_KEEP(result_1, tmp_2); SNK_CHECK_GC(22);
-    snakehead::Any genexpr_22_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_22_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_22_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_22_8;  SNK_KEEP(g);
-    snakehead::list<snakehead::Any> out_;  SNK_KEEP(out_);
-    snakehead::Any v;  SNK_KEEP(v);
+    Any g = genexpr_22_8;  SNK_KEEP(g);
+    list<Any> out_;  SNK_KEEP(out_);
+    Any v;  SNK_KEEP(v);
     // L24: for v in g:
     //          out.append(v)
     //          n += 1
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));
             SNK_KEEP(tmp_3); SNK_DROP(_genexpr_22_8, g, genexpr_22_8, result_1, tmp_1, tmp_2);
             SNK_CHECK_GC(24);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(24);
         out_.append(v);  SNK_CHECK(25);
         n->value += 1;
     }
             SNK_KEEP(v); SNK_DROP(generator_1, v); SNK_CHECK(24);
-    snakehead::print(snakehead::box(out_), n->value);
-            SNK_KEEP(out_); SNK_DROP(n, out_); SNK_CHECK_GC(27);
+    py::print(py::box(out_), n->value);  SNK_KEEP(out_); SNK_DROP(n, out_); SNK_CHECK_GC(27);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_31_8_closure_6::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_a, snakehead::Any b)
+Iterator<Any>* _genexpr_31_8_closure_6::operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b)
 {
-    SNK_DEF("_genexpr_31_8", 31, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_31_8", 31, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_31_8_gen>(_gen_iter, _gen_read_a,
-            b);
+    return py::make<dynamic_genexp_reads::_genexpr_31_8_gen>(_gen_iter, _gen_read_a, b);
 }
 
-snakehead::Any lambda_closure_7::operator()()
+Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 31, snakehead::Any);
+    SNK_DEF("<lambda>", 31, Any);
 
-    return snakehead::box(a->value);
+    return py::box(a->value);
 }
 
 // L30: def parameter(a, b):
-void parameter(snakehead::Int a_arg, snakehead::Int b)
+void parameter(Int a_arg, Int b)
 {
     SNK_DEF("parameter", 30, void);
 
-    snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    a->value = snakehead::shaded(a_arg);
+    py::Cell<Int>* a = py::make<py::Cell<Int>>();
+    a->value = py::shaded(a_arg);
     // L31: g = (x + a + b for x in [1, 2])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>, snakehead::Any)> _genexpr_31_8 =
-            _genexpr_31_8_closure_6{};
-            SNK_ROOTS(b, a, _genexpr_31_8, (snakehead::Any) tmp_1,
-                    (snakehead::fn<snakehead::Any()>) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_31_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_3);
+    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_31_8 = _genexpr_31_8_closure_6{};
+            SNK_ROOTS(b, a, _genexpr_31_8, (Any) tmp_1, (fn<Any()>) tmp_2,
+                    (Iterator<Any>*) result_1, (Any) genexpr_31_8, (Any) g, (Any) tmp_3);
     // L31: (x + a + b for x in [1, 2])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    snakehead::fn<snakehead::Any()> tmp_2 = lambda_closure_7{a};  SNK_KEEP(tmp_2);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_31_8(tmp_1, tmp_2, snakehead::box(b));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    fn<Any()> tmp_2 = lambda_closure_7{a};  SNK_KEEP(tmp_2);
+    Iterator<Any>* result_1 = _genexpr_31_8(tmp_1, tmp_2, py::box(b));
             SNK_KEEP(result_1, tmp_1, tmp_2, b); SNK_CHECK_GC(31);
-    snakehead::Any genexpr_31_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_31_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_31_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_31_8;  SNK_KEEP(g);
+    Any g = genexpr_31_8;  SNK_KEEP(g);
     a->value = 10;
     // L33: print(list(g))
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_3); SNK_DROP(_genexpr_31_8, a, b, g, genexpr_31_8, result_1, tmp_1, tmp_2);
             SNK_CHECK_GC(33);
-    snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
 }
 
-snakehead::Int bump_closure_8::operator()()
+Int bump_closure_8::operator()()
 {
     n->value += 1;
     return n->value;
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_44_8_closure_9::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_44_8_closure_9::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_44_8", 44, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_44_8", 44, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_44_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_44_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_10::operator()()
+Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 44, snakehead::Any);
+    SNK_DEF("<lambda>", 44, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_46_8_closure_11::operator()(snakehead::Any _gen_iter,
-        snakehead::Any bump, snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_46_8_closure_11::operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_46_8", 46, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_46_8", 46, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_46_8_gen>(_gen_iter, bump,
-            _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_46_8_gen>(_gen_iter, bump, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_12::operator()()
+Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 46, snakehead::Any);
+    SNK_DEF("<lambda>", 46, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L36: def by_nonlocal():
@@ -3324,102 +3221,86 @@ void by_nonlocal()
 {
     SNK_DEF("by_nonlocal", 36, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
 
-    snakehead::fn<snakehead::Int()> bump = bump_closure_8{n};
+    fn<Int()> bump = bump_closure_8{n};
 
     // L44: g = (x + n for x in [10, 20, 30])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_44_8 = _genexpr_44_8_closure_9{};
-            SNK_ROOTS(n, bump, _genexpr_44_8, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_44_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_2, (snakehead::Int) snk_u,
-                    (snakehead::Any) tmp_3, (snakehead::Int) snk_u_1, (snakehead::Any) tmp_4,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::Any, snakehead::fn<snakehead::Any()>)>) _genexpr_46_8,
-                    (snakehead::Any) tmp_5, (snakehead::Any) tmp_6, (snakehead::Any) tmp_7,
-                    (snakehead::fn<snakehead::Any()>) tmp_8,
-                    (snakehead::Iterator<snakehead::Any>*) result_2, (snakehead::Any) genexpr_46_8,
-                    (snakehead::Any) h, (snakehead::Any) tmp_9);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_44_8 = _genexpr_44_8_closure_9{};
+            SNK_ROOTS(n, bump, _genexpr_44_8, (Any) tmp_1, (Iterator<Any>*) result_1,
+                    (Any) genexpr_44_8, (Any) g, (Any) tmp_2, (Int) snk_u, (Any) tmp_3,
+                    (Int) snk_u_1, (Any) tmp_4,
+                    (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_46_8, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (fn<Any()>) tmp_8, (Iterator<Any>*) result_2,
+                    (Any) genexpr_46_8, (Any) h, (Any) tmp_9);
 
     // L44: (x + n for x in [10, 20, 30])
 
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(10)),
-            snakehead::box(snakehead::Int(20)), snakehead::box(snakehead::Int(30))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(10)), py::box(Int(20)), py::box(Int(30))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_44_8(tmp_1, lambda_closure_10{n});
+    Iterator<Any>* result_1 = _genexpr_44_8(tmp_1, lambda_closure_10{n});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(44);
-    snakehead::Any genexpr_44_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_44_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_44_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_44_8;  SNK_KEEP(g);
+    Any g = genexpr_44_8;  SNK_KEEP(g);
     // L45: print(next(g), bump(), next(g), bump(), next(g))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {g});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    snakehead::Int snk_u = bump();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {g});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
-    snakehead::Int snk_u_1 = bump();  SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {g});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
-    snakehead::print(tmp_2, snk_u, tmp_3, snk_u_1, tmp_4);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+    Int snk_u = bump();  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
+    Int snk_u_1 = bump();  SNK_KEEP(snk_u_1); SNK_GC();
+    Any tmp_4 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
+    py::print(tmp_2, snk_u, tmp_3, snk_u_1, tmp_4);
             SNK_KEEP(snk_u, snk_u_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(45);
     // L46: h = (n * 100 + bump() + n for _ in range(3))
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_46_8 = _genexpr_46_8_closure_11{};
+    fn<Iterator<Any>*(Any, Any, fn<Any()>)> _genexpr_46_8 = _genexpr_46_8_closure_11{};
             SNK_KEEP(_genexpr_46_8);
     // L46: (n * 100 + bump() + n for _ in range(3))
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snakehead::box(snakehead::Int(3))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {tmp_5});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    snakehead::Any tmp_7 = snakehead::dyn::function(snakehead::fn<snakehead::Int()>(bump),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::FuncInfo info{"by_nonlocal.<locals>.bump", nullptr,
-            0}; return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Int(
-            )>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return snakehead::box(f()); });  SNK_KEEP(tmp_7); SNK_GC();
-    snakehead::fn<snakehead::Any()> tmp_8 = lambda_closure_12{n};  SNK_KEEP(tmp_8);
-    snakehead::Iterator<snakehead::Any>* result_2 = _genexpr_46_8(tmp_6, tmp_7, tmp_8);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+    Any tmp_7 = py::dyn::function(fn<Int()>(bump),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"by_nonlocal.<locals>.bump", nullptr, 0};
+            return &info; }(),
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            SNK_KEEP(tmp_7); SNK_GC();
+    fn<Any()> tmp_8 = lambda_closure_12{n};  SNK_KEEP(tmp_8);
+    Iterator<Any>* result_2 = _genexpr_46_8(tmp_6, tmp_7, tmp_8);
             SNK_KEEP(result_2, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(46);
-    snakehead::Any genexpr_46_8 = snakehead::dyn::from_iterator(result_2);
+    Any genexpr_46_8 = py::dyn::from_iterator(result_2);
             SNK_KEEP(genexpr_46_8, result_2); SNK_GC();
-    snakehead::Any h = genexpr_46_8;  SNK_KEEP(h);
+    Any h = genexpr_46_8;  SNK_KEEP(h);
     // L47: print(list(h), n)
-    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {h});
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {h});
             SNK_KEEP(tmp_9);
             SNK_DROP(_genexpr_44_8, _genexpr_46_8, bump, g, genexpr_44_8, genexpr_46_8, h);
             SNK_DROP(result_1, result_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(47);
-    snakehead::print(tmp_9, n->value);  SNK_KEEP(tmp_9); SNK_DROP(n, tmp_9); SNK_CHECK_GC(47);
+    py::print(tmp_9, n->value);  SNK_KEEP(tmp_9); SNK_DROP(n, tmp_9); SNK_CHECK_GC(47);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_54_18_closure_13::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_i, snakehead::fn<snakehead::Any()> _gen_read_k)
+Iterator<Any>* _genexpr_54_18_closure_13::operator()(Any _gen_iter, fn<Any()> _gen_read_i,
+        fn<Any()> _gen_read_k)
 {
-    SNK_DEF("_genexpr_54_18", 54, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_54_18", 54, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_54_18_gen>(_gen_iter, _gen_read_i,
-            _gen_read_k);
+    return py::make<dynamic_genexp_reads::_genexpr_54_18_gen>(_gen_iter, _gen_read_i, _gen_read_k);
 }
 
-snakehead::Any lambda_closure_14::operator()()
+Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 54, snakehead::Any);
+    SNK_DEF("<lambda>", 54, Any);
 
-    return snakehead::box(i->value);
+    return py::box(i->value);
 }
 
-snakehead::Any lambda_closure_15::operator()()
+Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 54, snakehead::Any);
+    SNK_DEF("<lambda>", 54, Any);
 
-    return snakehead::box(k->value);
+    return py::box(k->value);
 }
 
 // L50: def loop():
@@ -3427,74 +3308,61 @@ void loop()
 {
     SNK_DEF("loop", 50, void);
 
-    snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::list<snakehead::Any> gs;
-            SNK_ROOTS(i, k, gs,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_54_18,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_55_10,
-                    (snakehead::Any) snk_h_v_g_55_10);
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();
+    list<Any> gs;
+            SNK_ROOTS(i, k, gs, (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_54_18,
+                    (list<Any>) comp, (Any) g);
     for (std::int64_t i_value = 0; i_value < 3; ) {  SNK_GC_POLL(52);
-        const std::int64_t i_value_end_1 = snakehead::range_block_end(i_value, 3, 1);
+        const std::int64_t i_value_end_1 = py::range_block_end(i_value, 3, 1);
         for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
-            i->value = snakehead::stored<snakehead::Int>(i, i_value);
-            k->value = snakehead::stored<snakehead::Int>(k, i->value * 10);
+            i->value = py::stored<Int>(i, i_value);
+            k->value = py::stored<Int>(k, i->value * 10);
             // L54: gs.append((x + i + k for x in [1, 2]))
-            snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>,
-                    snakehead::fn<snakehead::Any()>)> _genexpr_54_18 = _genexpr_54_18_closure_13{};
-                    SNK_KEEP(_genexpr_54_18);
+            fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_54_18 =
+                    _genexpr_54_18_closure_13{};  SNK_KEEP(_genexpr_54_18);
             // L54: (x + i + k for x in [1, 2]))
-            snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-                    {
-                    snakehead::box(snakehead::list<snakehead::Any>{
-                    snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))})});
-                    SNK_CHECK(54);
-            snakehead::fn<snakehead::Any()> tmp_2 = lambda_closure_14{i};
-            snakehead::fn<snakehead::Any()> tmp_3 = lambda_closure_15{k};
-            snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_54_18(tmp_1, tmp_2, tmp_3);
+            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+                    {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_CHECK(54);
+            fn<Any()> tmp_2 = lambda_closure_14{i};
+            fn<Any()> tmp_3 = lambda_closure_15{k};
+            Iterator<Any>* result_1 = _genexpr_54_18(tmp_1, tmp_2, tmp_3);
                     SNK_DROP(_genexpr_54_18); SNK_CHECK(54);
-            snakehead::Any genexpr_54_18 = snakehead::dyn::from_iterator(result_1);
+            Any genexpr_54_18 = py::dyn::from_iterator(result_1);
             gs.append(genexpr_54_18);  SNK_CHECK(54);
         }
     }
     // L55: print([list(g) for g in gs])
-    snakehead::list<snakehead::Any> snk_h_comp_55_10;  SNK_KEEP(snk_h_comp_55_10);
-    for (snakehead::Any snk_h_v_g_55_10 : gs) {  SNK_KEEP(snk_h_v_g_55_10); SNK_GC_POLL(55);
+    list<Any> comp;  SNK_KEEP(comp);
+    for (Any g : gs) {  SNK_KEEP(g); SNK_GC_POLL(55);
         // L55: [list(g) for g in gs])
-        snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-                {snk_h_v_g_55_10});  SNK_CHECK(55);
-        snk_h_comp_55_10.append(tmp_4);  SNK_CHECK(55);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g});  SNK_CHECK(55);
+        comp.append(tmp_4);  SNK_CHECK(55);
     }
             SNK_DROP(gs, i, k);
-    snakehead::print(snakehead::box(snk_h_comp_55_10));
-            SNK_KEEP(snk_h_comp_55_10); SNK_DROP(snk_h_comp_55_10); SNK_CHECK_GC(55);
+    py::print(py::box(comp));  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(55);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_61_8_closure_16::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_lo, snakehead::fn<snakehead::Any()> _gen_read_m)
+Iterator<Any>* _genexpr_61_8_closure_16::operator()(Any _gen_iter, fn<Any()> _gen_read_lo,
+        fn<Any()> _gen_read_m)
 {
-    SNK_DEF("_genexpr_61_8", 61, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_61_8", 61, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_61_8_gen>(_gen_iter, _gen_read_lo,
-            _gen_read_m);
+    return py::make<dynamic_genexp_reads::_genexpr_61_8_gen>(_gen_iter, _gen_read_lo, _gen_read_m);
 }
 
-snakehead::Any lambda_closure_17::operator()()
+Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 61, snakehead::Any);
+    SNK_DEF("<lambda>", 61, Any);
 
-    return snakehead::box(lo->value);
+    return py::box(lo->value);
 }
 
-snakehead::Any lambda_closure_18::operator()()
+Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 61, snakehead::Any);
+    SNK_DEF("<lambda>", 61, Any);
 
-    return snakehead::box(m->value);
+    return py::box(m->value);
 }
 
 // L58: def clauses():
@@ -3502,99 +3370,91 @@ void clauses()
 {
     SNK_DEF("clauses", 58, void);
 
-    snakehead::Cell<snakehead::Int>* lo = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* lo = py::make<py::Cell<Int>>();
+    py::Cell<Int>* m = py::make<py::Cell<Int>>();
     lo->value = 0;
     m->value = 2;
     // L61: g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>, snakehead::fn<snakehead::Any()>)> _genexpr_61_8 =
-            _genexpr_61_8_closure_16{};
-            SNK_ROOTS(lo, m, _genexpr_61_8, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::fn<snakehead::Any()>) tmp_3,
-                    (snakehead::fn<snakehead::Any()>) tmp_4,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_61_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_5);
+    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_61_8 = _genexpr_61_8_closure_16{};
+            SNK_ROOTS(lo, m, _genexpr_61_8, (Any) tmp_1, (Any) tmp_2, (fn<Any()>) tmp_3,
+                    (fn<Any()>) tmp_4, (Iterator<Any>*) result_1, (Any) genexpr_61_8, (Any) g,
+                    (Any) tmp_5);
     // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snakehead::box(snakehead::Int(6))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
-    snakehead::fn<snakehead::Any()> tmp_3 = lambda_closure_17{lo};  SNK_KEEP(tmp_3);
-    snakehead::fn<snakehead::Any()> tmp_4 = lambda_closure_18{m};  SNK_KEEP(tmp_4);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_61_8(tmp_2, tmp_3, tmp_4);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(6))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
+    fn<Any()> tmp_3 = lambda_closure_17{lo};  SNK_KEEP(tmp_3);
+    fn<Any()> tmp_4 = lambda_closure_18{m};  SNK_KEEP(tmp_4);
+    Iterator<Any>* result_1 = _genexpr_61_8(tmp_2, tmp_3, tmp_4);
             SNK_KEEP(result_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(61);
-    snakehead::Any genexpr_61_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_61_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_61_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_61_8;  SNK_KEEP(g);
+    Any g = genexpr_61_8;  SNK_KEEP(g);
     lo->value = 3;
     m->value = 4;
     // L64: print(list(g))
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_5);
             SNK_DROP(_genexpr_61_8, g, genexpr_61_8, lo, m, result_1, tmp_1, tmp_2);
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(64);
-    snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(64);
+    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(64);
 }
 
-snakehead::Any lambda_closure_19::operator()(snakehead::Any n)
+Any lambda_closure_19::operator()(Any n)
 {
     return n;
 }
 
-snakehead::Any lambda_closure_20::operator()(snakehead::Any y)
+Any lambda_closure_20::operator()(Any y)
 {
-    SNK_DEF("<lambda>", 70, snakehead::Any);  SNK_ROOTS(y, (snakehead::Any) result_1);
+    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(y, (Any) result_1);
 
     // L70: y + n)(k)]
-    snakehead::Any result_1 = _gen_read_n();  SNK_KEEP(result_1); SNK_CHECK_GC(70);
-    snakehead::Any tmp_1 = snakehead::dyn::add(y, result_1);  SNK_CHECK(70);
+    Any result_1 = _gen_read_n();  SNK_KEEP(result_1); SNK_CHECK_GC(70);
+    Any tmp_1 = py::dyn::add(y, result_1);  SNK_CHECK(70);
     return tmp_1;
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_69_8_closure_21::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_69_8_closure_21::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_69_8", 69, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_69_8", 69, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_69_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_69_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_22::operator()()
+Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 69, snakehead::Any);
+    SNK_DEF("<lambda>", 69, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_73_8_closure_23::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_73_8_closure_23::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_73_8", 73, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_73_8", 73, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_73_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_73_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_24::operator()()
+Any lambda_closure_24::operator()()
 {
-    SNK_DEF("<lambda>", 73, snakehead::Any);
+    SNK_DEF("<lambda>", 73, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_74_8_closure_25::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_74_8_closure_25::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_74_8", 74, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_74_8", 74, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_74_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_74_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_26::operator()()
+Any lambda_closure_26::operator()()
 {
-    SNK_DEF("<lambda>", 74, snakehead::Any);
+    SNK_DEF("<lambda>", 74, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L67: def inside():
@@ -3602,96 +3462,79 @@ void inside()
 {
     SNK_DEF("inside", 67, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L69: g = (
     //          [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
     //          for k in [1, 2]
     //      )
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_69_8 = _genexpr_69_8_closure_21{};
-            SNK_ROOTS(n, _genexpr_69_8, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_69_8,
-                    (snakehead::Any) g,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_73_8, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) result_2, (snakehead::Any) genexpr_73_8,
-                    (snakehead::Any) h,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_74_8, (snakehead::Any) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) result_3, (snakehead::Any) genexpr_74_8,
-                    (snakehead::Any) p, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5,
-                    (snakehead::Any) tmp_6);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_69_8 = _genexpr_69_8_closure_21{};
+            SNK_ROOTS(n, _genexpr_69_8, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_69_8,
+                    (Any) g, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_73_8, (Any) tmp_2,
+                    (Iterator<Any>*) result_2, (Any) genexpr_73_8, (Any) h,
+                    (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_74_8, (Any) tmp_3,
+                    (Iterator<Any>*) result_3, (Any) genexpr_74_8, (Any) p, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6);
     // L69: (
     //      [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
     //      for k in [1, 2]
     //      )
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_69_8(tmp_1, lambda_closure_22{n});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
+    Iterator<Any>* result_1 = _genexpr_69_8(tmp_1, lambda_closure_22{n});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(69);
-    snakehead::Any genexpr_69_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_69_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_69_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_69_8;  SNK_KEEP(g);
+    Any g = genexpr_69_8;  SNK_KEEP(g);
     // L73: h = (sum(x * n for x in range(k)) for k in [3, 4])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_73_8 = _genexpr_73_8_closure_23{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_73_8 = _genexpr_73_8_closure_23{};
             SNK_KEEP(_genexpr_73_8);
     // L73: (sum(x * n for x in range(k)) for k in [3, 4])
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)),
-            snakehead::box(snakehead::Int(4))})});  SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
-    snakehead::Iterator<snakehead::Any>* result_2 = _genexpr_73_8(tmp_2, lambda_closure_24{n});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(3)), py::box(Int(4))})});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
+    Iterator<Any>* result_2 = _genexpr_73_8(tmp_2, lambda_closure_24{n});
             SNK_KEEP(result_2, tmp_2); SNK_CHECK_GC(73);
-    snakehead::Any genexpr_73_8 = snakehead::dyn::from_iterator(result_2);
+    Any genexpr_73_8 = py::dyn::from_iterator(result_2);
             SNK_KEEP(genexpr_73_8, result_2); SNK_GC();
-    snakehead::Any h = genexpr_73_8;  SNK_KEEP(h);
+    Any h = genexpr_73_8;  SNK_KEEP(h);
     // L74: p = (dict(n=n, m=k) for k in [1])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_74_8 = _genexpr_74_8_closure_25{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_74_8 = _genexpr_74_8_closure_25{};
             SNK_KEEP(_genexpr_74_8);
     // L74: (dict(n=n, m=k) for k in [1])
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
-    snakehead::Iterator<snakehead::Any>* result_3 = _genexpr_74_8(tmp_3, lambda_closure_26{n});
+    Iterator<Any>* result_3 = _genexpr_74_8(tmp_3, lambda_closure_26{n});
             SNK_KEEP(result_3, tmp_3); SNK_CHECK_GC(74);
-    snakehead::Any genexpr_74_8 = snakehead::dyn::from_iterator(result_3);
+    Any genexpr_74_8 = py::dyn::from_iterator(result_3);
             SNK_KEEP(genexpr_74_8, result_3); SNK_GC();
-    snakehead::Any p = genexpr_74_8;  SNK_KEEP(p);
+    Any p = genexpr_74_8;  SNK_KEEP(p);
     n->value = 7;
     // L76: print(list(g), list(h), list(p))
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {h});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {p});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {h});  SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list", {p});
             SNK_KEEP(tmp_6);
             SNK_DROP(_genexpr_69_8, _genexpr_73_8, _genexpr_74_8, g, genexpr_69_8, genexpr_73_8);
             SNK_DROP(genexpr_74_8, h, n, p, result_1, result_2, result_3, tmp_1);
             SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(76);
-    snakehead::print(tmp_4, tmp_5, tmp_6);
+    py::print(tmp_4, tmp_5, tmp_6);
             SNK_KEEP(tmp_4, tmp_5, tmp_6); SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(76);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_81_8_closure_27::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_81_8_closure_27::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_81_8", 81, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_81_8", 81, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_81_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_81_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_28::operator()()
+Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 81, snakehead::Any);
+    SNK_DEF("<lambda>", 81, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L79: def nested():
@@ -3699,47 +3542,42 @@ void nested()
 {
     SNK_DEF("nested", 79, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L81: g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_81_8 = _genexpr_81_8_closure_27{};
-            SNK_ROOTS(n, _genexpr_81_8, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_81_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_2);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_81_8 = _genexpr_81_8_closure_27{};
+            SNK_ROOTS(n, _genexpr_81_8, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_81_8,
+                    (Any) g, (Any) tmp_2);
     // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(10)),
-            snakehead::box(snakehead::Int(20))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_81_8(tmp_1, lambda_closure_28{n});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(10)), py::box(Int(20))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+    Iterator<Any>* result_1 = _genexpr_81_8(tmp_1, lambda_closure_28{n});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(81);
-    snakehead::Any genexpr_81_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_81_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_81_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_81_8;  SNK_KEEP(g);
+    Any g = genexpr_81_8;  SNK_KEEP(g);
     n->value = 3;
     // L83: print(list(g))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_2); SNK_DROP(_genexpr_81_8, g, genexpr_81_8, n, result_1, tmp_1);
             SNK_CHECK_GC(83);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(83);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(83);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_87_8_closure_29::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_late)
+Iterator<Any>* _genexpr_87_8_closure_29::operator()(Any _gen_iter, fn<Any()> _gen_read_late)
 {
-    SNK_DEF("_genexpr_87_8", 87, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_87_8", 87, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_87_8_gen>(_gen_iter,
-            _gen_read_late);
+    return py::make<dynamic_genexp_reads::_genexpr_87_8_gen>(_gen_iter, _gen_read_late);
 }
 
-snakehead::Any lambda_closure_30::operator()()
+Any lambda_closure_30::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 87, snakehead::Any);
+    SNK_DEF_LEAF("<lambda>", 87, Any);
 
     // L87: (x + late for x in [1])
-    snakehead::Any tmp_1 = snakehead::dyn::free(late->value, "late");  SNK_CHECK(87);
+    Any tmp_1 = py::dyn::free(late->value, "late");  SNK_CHECK(87);
     return tmp_1;
 }
 
@@ -3748,56 +3586,51 @@ void later()
 {
     SNK_DEF("later", 86, void);
 
-    snakehead::Cell<snakehead::Any>* late = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    snakehead::Any g = snakehead::dyn::unbound();  SNK_CHECK(87);
+    py::Cell<Any>* late = py::make<py::Cell<Any>>();
+    Any g = py::dyn::unbound();  SNK_CHECK(87);
     // L87: g = (x + late for x in [1])
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(87);
-    late->value = snakehead::stored<snakehead::Any>(late, tmp_1);  SNK_CHECK(87);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(87);
+    late->value = py::stored<Any>(late, tmp_1);  SNK_CHECK(87);
     // L87: g = (x + late for x in [1])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_29{};
-            SNK_ROOTS(late, g, tmp_1, _genexpr_87_8, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_87_8,
-                    (snakehead::Any) tmp_3);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_29{};
+            SNK_ROOTS(late, g, tmp_1, _genexpr_87_8, (Any) tmp_2, (Iterator<Any>*) result_1,
+                    (Any) genexpr_87_8, (Any) tmp_3);
     // L87: (x + late for x in [1])
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(87);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_87_8(tmp_2, lambda_closure_30{late});
+    Iterator<Any>* result_1 = _genexpr_87_8(tmp_2, lambda_closure_30{late});
             SNK_KEEP(result_1, tmp_2); SNK_CHECK_GC(87);
-    snakehead::Any genexpr_87_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_87_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_87_8, result_1); SNK_GC();
     g = genexpr_87_8;  SNK_KEEP(g);
-    late->value = snakehead::stored<snakehead::Any>(late, snakehead::box(snakehead::Int(5)));
-            SNK_GC();
+    late->value = py::stored<Any>(late, py::box(Int(5)));  SNK_GC();
     // L89: print(list(g))
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_3); SNK_DROP(_genexpr_87_8, g, genexpr_87_8, late, result_1, tmp_1, tmp_2);
             SNK_CHECK_GC(89);
-    snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(89);
+    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(89);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_94_8_closure_31::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_a, snakehead::fn<snakehead::Any()> _gen_read_b)
+Iterator<Any>* _genexpr_94_8_closure_31::operator()(Any _gen_iter, fn<Any()> _gen_read_a,
+        fn<Any()> _gen_read_b)
 {
-    SNK_DEF("_genexpr_94_8", 94, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_94_8", 94, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_94_8_gen>(_gen_iter, _gen_read_a,
-            _gen_read_b);
+    return py::make<dynamic_genexp_reads::_genexpr_94_8_gen>(_gen_iter, _gen_read_a, _gen_read_b);
 }
 
-snakehead::Any lambda_closure_32::operator()()
+Any lambda_closure_32::operator()()
 {
-    SNK_DEF("<lambda>", 94, snakehead::Any);
+    SNK_DEF("<lambda>", 94, Any);
 
-    return snakehead::box(a->value);
+    return py::box(a->value);
 }
 
-snakehead::Any lambda_closure_33::operator()()
+Any lambda_closure_33::operator()()
 {
-    SNK_DEF("<lambda>", 94, snakehead::Any);
+    SNK_DEF("<lambda>", 94, Any);
 
-    return snakehead::box(b->value);
+    return py::box(b->value);
 }
 
 // L92: def unpacked():
@@ -3805,58 +3638,47 @@ void unpacked()
 {
     SNK_DEF("unpacked", 92, void);
 
-    snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* b = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    auto& [a_value, b_value] = snk_held_1;
-    a->value = snakehead::stored<snakehead::Int>(a, a_value);
-    b->value = snakehead::stored<snakehead::Int>(b, b_value);
+    py::Cell<Int>* a = py::make<py::Cell<Int>>();
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
+    auto held = std::pair<Int, Int>{1, 2};
+    auto& [a_value, b_value] = held;
+    a->value = py::stored<Int>(a, a_value);
+    b->value = py::stored<Int>(b, b_value);
     // L94: g = (x + a * b for x in [0])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>, snakehead::fn<snakehead::Any()>)> _genexpr_94_8 =
-            _genexpr_94_8_closure_31{};
-            SNK_ROOTS(a, b, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_94_8, (snakehead::Any) tmp_1,
-                    (snakehead::fn<snakehead::Any()>) tmp_2,
-                    (snakehead::fn<snakehead::Any()>) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_94_8,
-                    (snakehead::Any) g, (std::pair<snakehead::Int, snakehead::Int>) values_1,
-                    (snakehead::Any) tmp_4);
-            SNK_KEEP(snk_held_1, _genexpr_94_8);
+    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_94_8 = _genexpr_94_8_closure_31{};
+            SNK_ROOTS(a, b, (py::shadow::ErasedWide) held,
+                    (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_94_8, (Any) tmp_1,
+                    (fn<Any()>) tmp_2, (fn<Any()>) tmp_3, (Iterator<Any>*) result_1,
+                    (Any) genexpr_94_8, (Any) g, (std::pair<Int, Int>) values_1, (Any) tmp_4);
+            SNK_KEEP(held, _genexpr_94_8);
     // L94: (x + a * b for x in [0])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(Int(0))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    snakehead::fn<snakehead::Any()> tmp_2 = lambda_closure_32{a};  SNK_KEEP(tmp_2);
-    snakehead::fn<snakehead::Any()> tmp_3 = lambda_closure_33{b};  SNK_KEEP(tmp_3);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_94_8(tmp_1, tmp_2, tmp_3);
+    fn<Any()> tmp_2 = lambda_closure_32{a};  SNK_KEEP(tmp_2);
+    fn<Any()> tmp_3 = lambda_closure_33{b};  SNK_KEEP(tmp_3);
+    Iterator<Any>* result_1 = _genexpr_94_8(tmp_1, tmp_2, tmp_3);
             SNK_KEEP(result_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(94);
-    snakehead::Any genexpr_94_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_94_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_94_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_94_8;  SNK_KEEP(g);
+    Any g = genexpr_94_8;  SNK_KEEP(g);
     // L95: a, b = 3, 4
-    std::pair<snakehead::Int, snakehead::Int> values_1 =
-            std::pair<snakehead::Int, snakehead::Int>{3, 4};  SNK_KEEP(values_1);
-    a_value = values_1.first;  SNK_KEEP(snk_held_1);
-    b_value = values_1.second;  SNK_KEEP(snk_held_1);
-    a->value = snakehead::stored<snakehead::Int>(a, a_value);
-    b->value = snakehead::stored<snakehead::Int>(b, b_value);
+    std::pair<Int, Int> values_1 = std::pair<Int, Int>{3, 4};  SNK_KEEP(values_1);
+    a_value = values_1.first;  SNK_KEEP(held);
+    b_value = values_1.second;  SNK_KEEP(held);
+    a->value = py::stored<Int>(a, a_value);
+    b->value = py::stored<Int>(b, b_value);
     // L96: print(list(g))
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g});
             SNK_KEEP(tmp_4); SNK_DROP(_genexpr_94_8, a, b, g, genexpr_94_8, result_1, tmp_1, tmp_2);
             SNK_DROP(tmp_3, values_1); SNK_CHECK_GC(96);
-    snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(96);
+    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(96);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_104_40_closure_34::operator()(
-        snakehead::Any _gen_iter, snakehead::Any i)
+Iterator<Any>* _genexpr_104_40_closure_34::operator()(Any _gen_iter, Any i)
 {
-    SNK_DEF("_genexpr_104_40", 104, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_104_40", 104, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_104_40_gen>(_gen_iter, i);
+    return py::make<dynamic_genexp_reads::_genexpr_104_40_gen>(_gen_iter, i);
 }
 
 // L99: def used_at_once():
@@ -3868,128 +3690,96 @@ void used_at_once()
     //           [tuple(x + i for x in [1, 2]) for i in range(3)],
     //           {i: sum(x * i for x in [1, 2]) for i in range(3)},
     //       )
-    snakehead::list<snakehead::Any> snk_h_comp_101_8;
-            SNK_ROOTS(snk_h_comp_101_8, (snakehead::list<snakehead::Any>) snk_h_comp_101_14,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) snk_h_v_x_101_14,
-                    (snakehead::Any) snk_u, (snakehead::list<snakehead::Any>) snk_h_comp_102_8,
-                    (snakehead::Any) tmp_2, (snakehead::list<snakehead::Any>) snk_h_comp_102_15,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) snk_h_v_x_102_15,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_4,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_104_10,
-                    (snakehead::Any) snk_h_v_y_104_10,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::Any)>) snk_h_v_Zugenexpr_104_40_104_10, (snakehead::Any) tmp_5,
-                    (snakehead::Iterator<snakehead::Any>*) result_1,
-                    (snakehead::Any) genexpr_104_40,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
-    for (std::int64_t snk_h_v_i_101_8 = 0; snk_h_v_i_101_8 < 3; ) {  SNK_GC_POLL(101);
-        const std::int64_t snk_h_v_i_101_8_end_1 =
-                snakehead::range_block_end(snk_h_v_i_101_8, 3, 1);
-        for (; snk_h_v_i_101_8 < snk_h_v_i_101_8_end_1; snk_h_v_i_101_8++) {  SNK_GC();
+    list<Any> comp;
+            SNK_ROOTS(comp, (list<Any>) comp_2, (py::shadow::ErasedWide) held, (Int) x, (Any) snk_u,
+                    (list<Any>) comp_3, (Any) tmp_2, (list<Any>) comp_4,
+                    (py::shadow::ErasedWide) held_2, (Int) x_2, (Any) tmp_3, (Any) tmp_4,
+                    (list<Any>) comp_5, (Any) y, (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_104_40,
+                    (Any) tmp_5, (Iterator<Any>*) result_1, (Any) genexpr_104_40,
+                    (Iterator<Any>*) generator_1);
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L101: [tuple(x + i for x in [1, 2]) for i in range(3)],
-            snakehead::list<snakehead::Any> snk_h_comp_101_14;  SNK_KEEP(snk_h_comp_101_14);
+            list<Any> comp_2;  SNK_KEEP(comp_2);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_2);
-                for (snakehead::Int snk_h_v_x_101_14 : snk_held_2) {
-                            SNK_KEEP(snk_h_v_x_101_14); SNK_GC_POLL(101);
-                    snk_h_comp_101_14.append(snakehead::box(snk_h_v_x_101_14 +
-                            snakehead::small(snk_h_v_i_101_8)));  SNK_CHECK(101);
+                auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
+                for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(101);
+                    comp_2.append(py::box(x + py::small(i)));  SNK_CHECK(101);
                 }
             }
-            snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
-                    {snakehead::box(snk_h_comp_101_14)});
-                    SNK_KEEP(snk_h_comp_101_14); SNK_DROP(snk_h_comp_101_14); SNK_CHECK(101);
-            snk_h_comp_101_8.append(tmp_1);  SNK_CHECK(101);
+            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp_2)});
+                    SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK(101);
+            comp.append(tmp_1);  SNK_CHECK(101);
         }
     }
-    snakehead::Any snk_u = snakehead::box(snk_h_comp_101_8);
-            SNK_KEEP(snk_u, snk_h_comp_101_8); SNK_GC();
-    snakehead::list<snakehead::Any> snk_h_comp_102_8;  SNK_KEEP(snk_h_comp_102_8);
-    for (std::int64_t snk_h_v_i_102_8 = 0; snk_h_v_i_102_8 < 3; ) {  SNK_GC_POLL(102);
-        const std::int64_t snk_h_v_i_102_8_end_1 =
-                snakehead::range_block_end(snk_h_v_i_102_8, 3, 1);
-        for (; snk_h_v_i_102_8 < snk_h_v_i_102_8_end_1; snk_h_v_i_102_8++) {  SNK_GC();
+    Any snk_u = py::box(comp);  SNK_KEEP(snk_u, comp); SNK_GC();
+    list<Any> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(102);
+        const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             // L102: {i: sum(x * i for x in [1, 2]) for i in range(3)},
-            snakehead::Any tmp_2 = snakehead::box(snakehead::Int(snk_h_v_i_102_8));
-                    SNK_KEEP(tmp_2);
-            snakehead::list<snakehead::Any> snk_h_comp_102_15;  SNK_KEEP(snk_h_comp_102_15);
+            Any tmp_2 = py::box(Int(i_2));  SNK_KEEP(tmp_2);
+            list<Any> comp_4;  SNK_KEEP(comp_4);
             {
-                auto&& snk_held_3 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_3);
-                for (snakehead::Int snk_h_v_x_102_15 : snk_held_3) {
-                            SNK_KEEP(snk_h_v_x_102_15); SNK_GC_POLL(102);
-                    snk_h_comp_102_15.append(snakehead::box(snk_h_v_x_102_15 *
-                            snakehead::small(snk_h_v_i_102_8)));  SNK_CHECK(102);
+                auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
+                for (Int x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(102);
+                    comp_4.append(py::box(x_2 * py::small(i_2)));  SNK_CHECK(102);
                 }
             }
-            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-                    {snakehead::box(snk_h_comp_102_15)});
-                    SNK_KEEP(tmp_3, snk_h_comp_102_15); SNK_DROP(snk_h_comp_102_15); SNK_CHECK(102);
-            snk_h_comp_102_8.append(snakehead::box(
-                    std::pair<snakehead::Any, snakehead::Any>{tmp_2, tmp_3}));
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_4)});
+                    SNK_KEEP(tmp_3, comp_4); SNK_DROP(comp_4); SNK_CHECK(102);
+            comp_3.append(py::box(std::pair<Any, Any>{tmp_2, tmp_3}));
                     SNK_DROP(tmp_2, tmp_3); SNK_CHECK(102);
         }
     }
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
-            {snakehead::box(snk_h_comp_102_8)});
-            SNK_KEEP(tmp_4, snk_h_comp_102_8); SNK_CHECK_GC(102);
-    snakehead::print(snk_u,
-            snakehead::line_arg(tmp_4));  SNK_KEEP(snk_u); SNK_CHECK_GC(102);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp_3)});
+            SNK_KEEP(tmp_4, comp_3); SNK_CHECK_GC(102);
+    py::print(snk_u,
+            py::line_arg(tmp_4));  SNK_KEEP(snk_u); SNK_CHECK_GC(102);
     // L104: print([y for i in range(2) for y in (x + i for x in [1, 2])])
-    snakehead::list<snakehead::Any> snk_h_comp_104_10;  SNK_KEEP(snk_h_comp_104_10);
-    for (std::int64_t snk_h_v_i_104_10 = 0; snk_h_v_i_104_10 < 2; ) {  SNK_GC_POLL(104);
-        const std::int64_t snk_h_v_i_104_10_end_1 =
-                snakehead::range_block_end(snk_h_v_i_104_10, 2, 1);
-        for (; snk_h_v_i_104_10 < snk_h_v_i_104_10_end_1; snk_h_v_i_104_10++) {  SNK_GC();
-            snakehead::Any snk_h_v_y_104_10;  SNK_KEEP(snk_h_v_y_104_10);
+    list<Any> comp_5;  SNK_KEEP(comp_5);
+    for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(104);
+        const std::int64_t i_end_1_3 = py::range_block_end(i_3, 2, 1);
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+            Any y;  SNK_KEEP(y);
             // L104: [y for i in range(2) for y in (x + i for x in [1, 2])])
-            snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::Any)> snk_h_v_Zugenexpr_104_40_104_10 = _genexpr_104_40_closure_34{};
-                    SNK_KEEP(snk_h_v_Zugenexpr_104_40_104_10);
+            fn<Iterator<Any>*(Any, Any)> Zugenexpr_104_40 = _genexpr_104_40_closure_34{};
+                    SNK_KEEP(Zugenexpr_104_40);
             // L104: (x + i for x in [1, 2])])
-            snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-                    {
-                    snakehead::box(snakehead::list<snakehead::Any>{
-                    snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))})});
+            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "iter",
+                    {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
                     SNK_KEEP(tmp_5); SNK_CHECK(104);
-            snakehead::Iterator<snakehead::Any>* result_1 =
-                    snk_h_v_Zugenexpr_104_40_104_10(tmp_5,
-                    snakehead::box(snakehead::Int(snk_h_v_i_104_10)));
+            Iterator<Any>* result_1 = Zugenexpr_104_40(tmp_5, py::box(Int(i_3)));
                     SNK_KEEP(result_1, tmp_5); SNK_CHECK(104);
-            snakehead::Any genexpr_104_40 = snakehead::dyn::from_iterator(result_1);
+            Any genexpr_104_40 = py::dyn::from_iterator(result_1);
                     SNK_KEEP(genexpr_104_40, result_1);
-            snakehead::Iterator<snakehead::Any>* tmp_6 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {genexpr_104_40}));
-                    SNK_DROP(genexpr_104_40, result_1, snk_h_v_Zugenexpr_104_40_104_10, tmp_5);
-                    SNK_CHECK(104);
-            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
-            while (generator_1->next(snk_h_v_y_104_10)) {
-                        SNK_KEEP(snk_h_v_y_104_10); SNK_GC_POLL(104);
-                snk_h_comp_104_10.append(snk_h_v_y_104_10);  SNK_CHECK(104);
+            Iterator<Any>* tmp_6 = py::dyn::iterate(
+                    py::dyn::run(py::dyn::Op(43), "", {genexpr_104_40}));
+                    SNK_DROP(genexpr_104_40, result_1, Zugenexpr_104_40, tmp_5); SNK_CHECK(104);
+            Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
+            while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(104);
+                comp_5.append(y);  SNK_CHECK(104);
             }
-                    SNK_KEEP(snk_h_v_y_104_10); SNK_DROP(generator_1, snk_h_v_y_104_10);
-                    SNK_CHECK(104);
+                    SNK_KEEP(y); SNK_DROP(generator_1, y); SNK_CHECK(104);
         }
     }
-            SNK_DROP(snk_h_comp_101_8, snk_h_comp_102_8, snk_u, tmp_4);
-    snakehead::print(snakehead::box(snk_h_comp_104_10));
-            SNK_KEEP(snk_h_comp_104_10); SNK_DROP(snk_h_comp_104_10); SNK_CHECK_GC(104);
+            SNK_DROP(comp, comp_3, snk_u, tmp_4);
+    py::print(py::box(comp_5));  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(104);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_120_8_closure_35::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_120_8_closure_35::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_120_8", 120, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_120_8", 120, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_120_8_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_120_8_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_36::operator()()
+Any lambda_closure_36::operator()()
 {
-    SNK_DEF("<lambda>", 120, snakehead::Any);
+    SNK_DEF("<lambda>", 120, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L118: def exhausted():
@@ -3997,93 +3787,80 @@ void exhausted()
 {
     SNK_DEF("exhausted", 118, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L120: g = (x + n for x in [1])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_120_8 = _genexpr_120_8_closure_35{};
-            SNK_ROOTS(n, _genexpr_120_8, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_120_8,
-                    (snakehead::Any) g, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3,
-                    (snakehead::Any) tmp_4);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_120_8 = _genexpr_120_8_closure_35{};
+            SNK_ROOTS(n, _genexpr_120_8, (Any) tmp_1, (Iterator<Any>*) result_1,
+                    (Any) genexpr_120_8, (Any) g, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L120: (x + n for x in [1])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_120_8(tmp_1, lambda_closure_36{n});
+    Iterator<Any>* result_1 = _genexpr_120_8(tmp_1, lambda_closure_36{n});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(120);
-    snakehead::Any genexpr_120_8 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_120_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_120_8, result_1); SNK_GC();
-    snakehead::Any g = genexpr_120_8;  SNK_KEEP(g);
+    Any g = genexpr_120_8;  SNK_KEEP(g);
     // L121: print(next(g), next(g, "end"))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {g});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(121);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
-            {g, snakehead::box(snakehead::str("end"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(121);
-    snakehead::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(121);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(121);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {g, py::box(str("end"))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(121);
+    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(121);
     n->value = 2;
     // L123: print(next(g, "end"))
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
-            {g, snakehead::box(snakehead::str("end"))});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(42), "", {g, py::box(str("end"))});
             SNK_KEEP(tmp_4);
             SNK_DROP(_genexpr_120_8, g, genexpr_120_8, n, result_1, tmp_1, tmp_2, tmp_3);
             SNK_CHECK_GC(123);
-    snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(123);
+    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(123);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_127_11_closure_37::operator()(
-        snakehead::Any _gen_iter, snakehead::Any n)
+Iterator<Any>* _genexpr_127_11_closure_37::operator()(Any _gen_iter, Any n)
 {
-    SNK_DEF("_genexpr_127_11", 127, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_127_11", 127, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_127_11_gen>(_gen_iter, n);
+    return py::make<dynamic_genexp_reads::_genexpr_127_11_gen>(_gen_iter, n);
 }
 
 // L126: def made(n):
-snakehead::Any made(snakehead::Int n)
+Any made(Int n)
 {
-    SNK_DEF("made", 126, snakehead::Any);
+    SNK_DEF("made", 126, Any);
 
     // L127: return (x + n for x in [1, 2])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::Any)> _genexpr_127_11 = _genexpr_127_11_closure_37{};
-            SNK_ROOTS(n, _genexpr_127_11, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1,
-                    (snakehead::Any) genexpr_127_11);
+    fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_37{};
+            SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1, (Iterator<Any>*) result_1,
+                    (Any) genexpr_127_11);
     // L127: (x + n for x in [1, 2])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(127);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_127_11(tmp_1, snakehead::box(n));
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(127);
+    Iterator<Any>* result_1 = _genexpr_127_11(tmp_1, py::box(n));
             SNK_KEEP(result_1, tmp_1, n); SNK_DROP(_genexpr_127_11, n, tmp_1); SNK_CHECK_GC(127);
-    snakehead::Any genexpr_127_11 = snakehead::dyn::from_iterator(result_1);
+    Any genexpr_127_11 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_127_11, result_1); SNK_DROP(result_1); SNK_GC();
     return genexpr_127_11;
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_160_12_closure_42::operator()(
-        snakehead::Any _gen_iter, snakehead::Any e)
+Iterator<Any>* _genexpr_160_12_closure_42::operator()(Any _gen_iter, Any e)
 {
-    SNK_DEF("_genexpr_160_12", 160, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_160_12", 160, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_160_12_gen>(_gen_iter, e);
+    return py::make<dynamic_genexp_reads::_genexpr_160_12_gen>(_gen_iter, e);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_163_13_closure_43::operator()(
-        snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_163_13_closure_43::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_163_13", 163, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_163_13", 163, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_163_13_gen>(_gen_iter,
-            _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_163_13_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_44::operator()()
+Any lambda_closure_44::operator()()
 {
-    SNK_DEF("<lambda>", 163, snakehead::Any);
+    SNK_DEF("<lambda>", 163, Any);
 
-    return snakehead::box(n->value);
+    return py::box(n->value);
 }
 
 // L156: def handler():
@@ -4091,87 +3868,71 @@ void handler()
 {
     SNK_DEF("handler", 156, void);
 
-    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
-            SNK_ROOTS(n,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::Any)>) _genexpr_160_12, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1,
-                    (snakehead::Any) genexpr_160_12, (snakehead::Any) g, (snakehead::Any) tmp_2,
-                    (snakehead::Any) q,
-                    (
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                    snakehead::fn<snakehead::Any()>)>) _genexpr_163_13, (snakehead::Any) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) result_2,
-                    (snakehead::Any) genexpr_163_13, (snakehead::Iterator<snakehead::Any>*) tmp_4,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
+            SNK_ROOTS(n, (fn<Iterator<Any>*(Any, Any)>) _genexpr_160_12, (Any) tmp_1,
+                    (Iterator<Any>*) result_1, (Any) genexpr_160_12, (Any) g, (Any) tmp_2, (Any) q,
+                    (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_163_13, (Any) tmp_3,
+                    (Iterator<Any>*) result_2, (Any) genexpr_163_13, (Iterator<Any>*) tmp_4,
+                    (Iterator<Any>*) generator_1);
     SNK_TRY {
         // L158: raise ValueError("a")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("a"))), 158);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 158);
+    } SNK_EXCEPT(ValueError, e) {
         // L160: g = (str(e) + x for x in "bc")
-        snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-                snakehead::Any)> _genexpr_160_12 = _genexpr_160_12_closure_42{};
+        fn<Iterator<Any>*(Any, Any)> _genexpr_160_12 = _genexpr_160_12_closure_42{};
                 SNK_KEEP(_genexpr_160_12);
         // L160: (str(e) + x for x in "bc")
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-                {snakehead::box(snakehead::str("bc"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
-        snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_160_12(tmp_1, snakehead::box(e));
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(str("bc"))});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
+        Iterator<Any>* result_1 = _genexpr_160_12(tmp_1, py::box(e));
                 SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(160);
-        snakehead::Any genexpr_160_12 = snakehead::dyn::from_iterator(result_1);
+        Any genexpr_160_12 = py::dyn::from_iterator(result_1);
                 SNK_KEEP(genexpr_160_12, result_1); SNK_GC();
-        snakehead::Any g = genexpr_160_12;  SNK_KEEP(g);
+        Any g = genexpr_160_12;  SNK_KEEP(g);
         // L161: print(list(g))
-        snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
                 SNK_KEEP(tmp_2); SNK_DROP(_genexpr_160_12, g, genexpr_160_12, result_1, tmp_1);
                 SNK_CHECK_GC(161);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(161);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(161);
     } SNK_END_TRY
     n->value = 3;
-    snakehead::Any q;  SNK_KEEP(q);
+    Any q;  SNK_KEEP(q);
     // L163: for q in (n + x for x in [1, 2]):
     //           n = 9
     //           print(q)
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_163_13 = _genexpr_163_13_closure_43{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_163_13 = _genexpr_163_13_closure_43{};
             SNK_KEEP(_genexpr_163_13);
     // L163: (n + x for x in [1, 2]):
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_3); SNK_CHECK_GC(163);
-    snakehead::Iterator<snakehead::Any>* result_2 = _genexpr_163_13(tmp_3, lambda_closure_44{n});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(163);
+    Iterator<Any>* result_2 = _genexpr_163_13(tmp_3, lambda_closure_44{n});
             SNK_KEEP(result_2, tmp_3); SNK_CHECK_GC(163);
-    snakehead::Any genexpr_163_13 = snakehead::dyn::from_iterator(result_2);
+    Any genexpr_163_13 = py::dyn::from_iterator(result_2);
             SNK_KEEP(genexpr_163_13, result_2); SNK_GC();
-    snakehead::Iterator<snakehead::Any>* tmp_4 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-            {genexpr_163_13}));
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {genexpr_163_13}));
             SNK_KEEP(tmp_4); SNK_DROP(_genexpr_163_13, genexpr_163_13, result_2, tmp_3);
             SNK_CHECK_GC(163);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_4);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
     while (generator_1->next(q)) {  SNK_KEEP(q); SNK_GC_POLL(163);
         n->value = 9;
-        snakehead::print(q);  SNK_KEEP(q); SNK_CHECK(165);
+        py::print(q);  SNK_KEEP(q); SNK_CHECK(165);
     }
             SNK_KEEP(q); SNK_CHECK(163);
 }
 
-snakehead::Iterator<snakehead::Any>* _genexpr_6_6_closure_0::operator()(snakehead::Any _gen_iter,
-        snakehead::fn<snakehead::Any()> _gen_read_n)
+Iterator<Any>* _genexpr_6_6_closure_0::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_6_6", 6, snakehead::Iterator<snakehead::Any>*);
+    SNK_DEF("_genexpr_6_6", 6, Iterator<Any>*);
 
-    return snakehead::make<::snk::dynamic_genexp_reads::_genexpr_6_6_gen>(_gen_iter, _gen_read_n);
+    return py::make<dynamic_genexp_reads::_genexpr_6_6_gen>(_gen_iter, _gen_read_n);
 }
 
-snakehead::Any lambda_closure_1::operator()()
+Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 6, snakehead::Any);
+    SNK_DEF("<lambda>", 6, Any);
 
-    return snakehead::box(::snk::dynamic_genexp_reads::n);
+    return py::box(dynamic_genexp_reads::n);
 }
 
 // dynamic_genexp_reads.py's top, which the initialisation runs.
@@ -4179,84 +3940,77 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_genexp_reads::n = 1;
+    dynamic_genexp_reads::n = 1;
     // L6: top = (x + n for x in [1, 2])
-    snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
-            snakehead::fn<snakehead::Any()>)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
-            SNK_ROOTS(_genexpr_6_6, (snakehead::Any) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) result_1, (snakehead::Any) genexpr_6_6,
-                    (snakehead::Any) tmp_2, (snakehead::Any) go_1, (snakehead::Any) made_1,
-                    (snakehead::Any) tmp_3, (snakehead::Any) made_2, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5);
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
+            SNK_ROOTS(_genexpr_6_6, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_6_6,
+                    (Any) tmp_2, (Any) go_1, (Any) made_1, (Any) tmp_3, (Any) made_2, (Any) tmp_4,
+                    (Any) tmp_5);
     // L6: (x + n for x in [1, 2])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_6_6(tmp_1, lambda_closure_1{});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Iterator<Any>* result_1 = _genexpr_6_6(tmp_1, lambda_closure_1{});
             SNK_KEEP(result_1, tmp_1); SNK_CHECK_GC(6);
-    snakehead::Any genexpr_6_6 = snakehead::dyn::from_iterator(result_1);
-            SNK_KEEP(genexpr_6_6, result_1); SNK_GC();
-    ::snk::dynamic_genexp_reads::top = snakehead::stored_global<snakehead::Any>(genexpr_6_6);
-    ::snk::dynamic_genexp_reads::n = 100;
+    Any genexpr_6_6 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_6_6, result_1); SNK_GC();
+    dynamic_genexp_reads::top = py::stored_global<Any>(genexpr_6_6);
+    dynamic_genexp_reads::n = 100;
     // L8: print(list(top))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {::snk::dynamic_genexp_reads::top});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_genexp_reads::top});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
 
-    ::snk::dynamic_genexp_reads::after();  SNK_CHECK(130);
-    ::snk::dynamic_genexp_reads::step();  SNK_CHECK(131);
-    ::snk::dynamic_genexp_reads::parameter(1, 2);  SNK_CHECK(132);
-    ::snk::dynamic_genexp_reads::by_nonlocal();  SNK_CHECK(133);
-    ::snk::dynamic_genexp_reads::loop();  SNK_CHECK(134);
-    ::snk::dynamic_genexp_reads::clauses();  SNK_CHECK(135);
-    ::snk::dynamic_genexp_reads::inside();  SNK_CHECK(136);
-    ::snk::dynamic_genexp_reads::nested();  SNK_CHECK(137);
-    ::snk::dynamic_genexp_reads::later();  SNK_CHECK(138);
-    ::snk::dynamic_genexp_reads::unpacked();  SNK_CHECK(139);
-    ::snk::dynamic_genexp_reads::used_at_once();  SNK_CHECK(140);
+    dynamic_genexp_reads::after();  SNK_CHECK(130);
+    dynamic_genexp_reads::step();  SNK_CHECK(131);
+    dynamic_genexp_reads::parameter(1, 2);  SNK_CHECK(132);
+    dynamic_genexp_reads::by_nonlocal();  SNK_CHECK(133);
+    dynamic_genexp_reads::loop();  SNK_CHECK(134);
+    dynamic_genexp_reads::clauses();  SNK_CHECK(135);
+    dynamic_genexp_reads::inside();  SNK_CHECK(136);
+    dynamic_genexp_reads::nested();  SNK_CHECK(137);
+    dynamic_genexp_reads::later();  SNK_CHECK(138);
+    dynamic_genexp_reads::unpacked();  SNK_CHECK(139);
+    dynamic_genexp_reads::used_at_once();  SNK_CHECK(140);
     // L141: print(C(1).go(2))
-    snakehead::Any go_1 = snakehead::init(snakehead::make<C>(), 1)->go(2);
-            SNK_KEEP(go_1); SNK_CHECK(141);
-    snakehead::print(go_1);  SNK_KEEP(go_1); SNK_CHECK_GC(141);
-    ::snk::dynamic_genexp_reads::exhausted();  SNK_CHECK(142);
+    Any go_1 = py::init(py::make<C>(), 1)->go(2);  SNK_KEEP(go_1); SNK_CHECK(141);
+    py::print(go_1);  SNK_KEEP(go_1); SNK_CHECK_GC(141);
+    dynamic_genexp_reads::exhausted();  SNK_CHECK(142);
     // L143: print(list(made(1)), list(made(2)))
-    snakehead::Any made_1 = ::snk::dynamic_genexp_reads::made(1);  SNK_KEEP(made_1); SNK_CHECK(143);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {made_1});
+    Any made_1 = dynamic_genexp_reads::made(1);  SNK_KEEP(made_1); SNK_CHECK(143);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {made_1});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(143);
-    snakehead::Any made_2 = ::snk::dynamic_genexp_reads::made(2);  SNK_KEEP(made_2); SNK_CHECK(143);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {made_2});
+    Any made_2 = dynamic_genexp_reads::made(2);  SNK_KEEP(made_2); SNK_CHECK(143);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {made_2});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(143);
-    snakehead::print(tmp_3, tmp_4);  SNK_KEEP(tmp_3, tmp_4); SNK_CHECK_GC(143);
+    py::print(tmp_3, tmp_4);  SNK_KEEP(tmp_3, tmp_4); SNK_CHECK_GC(143);
 
     // L168: print(list(generator(1)))
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {snakehead::dyn::from_iterator(
-            snakehead::make<::snk::dynamic_genexp_reads::generator>(1))});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list",
+            {py::dyn::from_iterator(py::make<dynamic_genexp_reads::generator>(1))});
             SNK_KEEP(tmp_5);
             SNK_DROP(_genexpr_6_6, genexpr_6_6, go_1, made_1, made_2, result_1, tmp_1, tmp_2);
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(168);
-    snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(168);
-    ::snk::dynamic_genexp_reads::handler();  SNK_CHECK(169);
+    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(168);
+    dynamic_genexp_reads::handler();  SNK_CHECK(169);
 }
 
 // The module's initialisation (dynamic_genexp_reads.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -4265,729 +4019,708 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_genexp_reads::snk_h_init();  SNK_CHECK(5);
+    dynamic_genexp_reads::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void _genexpr_112_12_closure_45::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_112_12_closure_45::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_46::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_46::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void _genexpr_148_8_closure_38::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_148_8_closure_38::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_39::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_39::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_151_8_closure_40::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_151_8_closure_40::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_41::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_41::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void generator::trace_fields(snakehead::Tracer& t) const
+void generator::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->_genexpr_148_8);
-    snakehead::trace(t, this->genexpr_148_8);
-    snakehead::trace(t, this->g);
-    snakehead::trace(t, this->_genexpr_151_8);
-    snakehead::trace(t, this->genexpr_151_8);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->tmp_6);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->k);
+    py::trace(t, this->n);
+    py::trace(t, this->_genexpr_148_8);
+    py::trace(t, this->genexpr_148_8);
+    py::trace(t, this->g);
+    py::trace(t, this->_genexpr_151_8);
+    py::trace(t, this->genexpr_151_8);
+    py::trace(t, this->h);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->result_2);
+    py::trace(t, this->tmp_6);
 }
 
 SNK_GENERATOR_TABLES(generator, "generator");
 
-void _genexpr_6_6_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_6_6_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_6_6_gen::gc_type{sizeof(_genexpr_6_6_gen),
-        &snakehead::trace_object<_genexpr_6_6_gen>, nullptr, true, 0, &_genexpr_6_6_gen::descriptor,
-        nullptr, false, nullptr, &snakehead::keep_suspended<_genexpr_6_6_gen>};
-const snakehead::Descriptor _genexpr_6_6_gen::descriptor{"_genexpr_6_6_gen", nullptr,
-        &_genexpr_6_6_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_6_6_gen>};
+const py::GcType _genexpr_6_6_gen::gc_type{sizeof(_genexpr_6_6_gen),
+        &py::trace_object<_genexpr_6_6_gen>, nullptr, true, 0, &_genexpr_6_6_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_6_6_gen>};
+const py::Descriptor _genexpr_6_6_gen::descriptor{"_genexpr_6_6_gen", nullptr,
+        &_genexpr_6_6_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_6_6_gen>};
 
-void _genexpr_112_12_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_112_12_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_k);
-    snakehead::trace(t, this->_gen_self);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_k);
+    py::trace(t, this->_gen_self);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_112_12_gen::gc_type{sizeof(_genexpr_112_12_gen),
-        &snakehead::trace_object<_genexpr_112_12_gen>, nullptr, true, 0,
-        &_genexpr_112_12_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_112_12_gen>};
-const snakehead::Descriptor _genexpr_112_12_gen::descriptor{"_genexpr_112_12_gen", nullptr,
-        &_genexpr_112_12_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_112_12_gen>};
+const py::GcType _genexpr_112_12_gen::gc_type{sizeof(_genexpr_112_12_gen),
+        &py::trace_object<_genexpr_112_12_gen>, nullptr, true, 0, &_genexpr_112_12_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_112_12_gen>};
+const py::Descriptor _genexpr_112_12_gen::descriptor{"_genexpr_112_12_gen", nullptr,
+        &_genexpr_112_12_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_112_12_gen>};
 
-void _genexpr_14_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_14_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_14_8_gen::gc_type{sizeof(_genexpr_14_8_gen),
-        &snakehead::trace_object<_genexpr_14_8_gen>, nullptr, true, 0,
-        &_genexpr_14_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_14_8_gen>};
-const snakehead::Descriptor _genexpr_14_8_gen::descriptor{"_genexpr_14_8_gen", nullptr,
-        &_genexpr_14_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_14_8_gen>};
+const py::GcType _genexpr_14_8_gen::gc_type{sizeof(_genexpr_14_8_gen),
+        &py::trace_object<_genexpr_14_8_gen>, nullptr, true, 0, &_genexpr_14_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_14_8_gen>};
+const py::Descriptor _genexpr_14_8_gen::descriptor{"_genexpr_14_8_gen", nullptr,
+        &_genexpr_14_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_14_8_gen>};
 
-void _genexpr_22_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_22_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_22_8_gen::gc_type{sizeof(_genexpr_22_8_gen),
-        &snakehead::trace_object<_genexpr_22_8_gen>, nullptr, true, 0,
-        &_genexpr_22_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_22_8_gen>};
-const snakehead::Descriptor _genexpr_22_8_gen::descriptor{"_genexpr_22_8_gen", nullptr,
-        &_genexpr_22_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_22_8_gen>};
+const py::GcType _genexpr_22_8_gen::gc_type{sizeof(_genexpr_22_8_gen),
+        &py::trace_object<_genexpr_22_8_gen>, nullptr, true, 0, &_genexpr_22_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_22_8_gen>};
+const py::Descriptor _genexpr_22_8_gen::descriptor{"_genexpr_22_8_gen", nullptr,
+        &_genexpr_22_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_22_8_gen>};
 
-void _genexpr_31_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_31_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_a);
+    py::trace(t, this->b);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_31_8_gen::gc_type{sizeof(_genexpr_31_8_gen),
-        &snakehead::trace_object<_genexpr_31_8_gen>, nullptr, true, 0,
-        &_genexpr_31_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_31_8_gen>};
-const snakehead::Descriptor _genexpr_31_8_gen::descriptor{"_genexpr_31_8_gen", nullptr,
-        &_genexpr_31_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_31_8_gen>};
+const py::GcType _genexpr_31_8_gen::gc_type{sizeof(_genexpr_31_8_gen),
+        &py::trace_object<_genexpr_31_8_gen>, nullptr, true, 0, &_genexpr_31_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_31_8_gen>};
+const py::Descriptor _genexpr_31_8_gen::descriptor{"_genexpr_31_8_gen", nullptr,
+        &_genexpr_31_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_31_8_gen>};
 
-void _genexpr_44_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_44_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_44_8_gen::gc_type{sizeof(_genexpr_44_8_gen),
-        &snakehead::trace_object<_genexpr_44_8_gen>, nullptr, true, 0,
-        &_genexpr_44_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_44_8_gen>};
-const snakehead::Descriptor _genexpr_44_8_gen::descriptor{"_genexpr_44_8_gen", nullptr,
-        &_genexpr_44_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_44_8_gen>};
+const py::GcType _genexpr_44_8_gen::gc_type{sizeof(_genexpr_44_8_gen),
+        &py::trace_object<_genexpr_44_8_gen>, nullptr, true, 0, &_genexpr_44_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_44_8_gen>};
+const py::Descriptor _genexpr_44_8_gen::descriptor{"_genexpr_44_8_gen", nullptr,
+        &_genexpr_44_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_44_8_gen>};
 
-void _genexpr_46_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_46_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->bump);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->_);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->bump);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->_);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->result_2);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_46_8_gen::gc_type{sizeof(_genexpr_46_8_gen),
-        &snakehead::trace_object<_genexpr_46_8_gen>, nullptr, true, 0,
-        &_genexpr_46_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_46_8_gen>};
-const snakehead::Descriptor _genexpr_46_8_gen::descriptor{"_genexpr_46_8_gen", nullptr,
-        &_genexpr_46_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_46_8_gen>};
+const py::GcType _genexpr_46_8_gen::gc_type{sizeof(_genexpr_46_8_gen),
+        &py::trace_object<_genexpr_46_8_gen>, nullptr, true, 0, &_genexpr_46_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_46_8_gen>};
+const py::Descriptor _genexpr_46_8_gen::descriptor{"_genexpr_46_8_gen", nullptr,
+        &_genexpr_46_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_46_8_gen>};
 
-void _genexpr_54_18_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_54_18_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_i);
-    snakehead::trace(t, this->_gen_read_k);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_i);
+    py::trace(t, this->_gen_read_k);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->result_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_54_18_gen::gc_type{sizeof(_genexpr_54_18_gen),
-        &snakehead::trace_object<_genexpr_54_18_gen>, nullptr, true, 0,
-        &_genexpr_54_18_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_54_18_gen>};
-const snakehead::Descriptor _genexpr_54_18_gen::descriptor{"_genexpr_54_18_gen", nullptr,
-        &_genexpr_54_18_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_54_18_gen>};
+const py::GcType _genexpr_54_18_gen::gc_type{sizeof(_genexpr_54_18_gen),
+        &py::trace_object<_genexpr_54_18_gen>, nullptr, true, 0, &_genexpr_54_18_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_54_18_gen>};
+const py::Descriptor _genexpr_54_18_gen::descriptor{"_genexpr_54_18_gen", nullptr,
+        &_genexpr_54_18_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_54_18_gen>};
 
-void _genexpr_61_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_61_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_lo);
-    snakehead::trace(t, this->_gen_read_m);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->j);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->j_from_1);
-    snakehead::trace(t, this->result_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->j_to_1);
-    snakehead::trace(t, this->j_range_1);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_lo);
+    py::trace(t, this->_gen_read_m);
+    py::trace(t, this->i);
+    py::trace(t, this->j);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->j_from_1);
+    py::trace(t, this->result_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->j_to_1);
+    py::trace(t, this->j_range_1);
+    py::trace(t, this->snk_u);
+    py::trace(t, this->result_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_61_8_gen::gc_type{sizeof(_genexpr_61_8_gen),
-        &snakehead::trace_object<_genexpr_61_8_gen>, nullptr, true, 0,
-        &_genexpr_61_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_61_8_gen>};
-const snakehead::Descriptor _genexpr_61_8_gen::descriptor{"_genexpr_61_8_gen", nullptr,
-        &_genexpr_61_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_61_8_gen>};
+const py::GcType _genexpr_61_8_gen::gc_type{sizeof(_genexpr_61_8_gen),
+        &py::trace_object<_genexpr_61_8_gen>, nullptr, true, 0, &_genexpr_61_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_61_8_gen>};
+const py::Descriptor _genexpr_61_8_gen::descriptor{"_genexpr_61_8_gen", nullptr,
+        &_genexpr_61_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_61_8_gen>};
 
-void _genexpr_69_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_69_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->snk_h_v_x_70_8);
-    snakehead::trace(t, this->snk_h_comp_70_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->snk_h_v_x_70_8_from_1);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->snk_h_v_x_70_8_to_1);
-    snakehead::trace(t, this->snk_h_v_x_70_8_range_1);
-    snakehead::trace(t, this->snk_u);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->result_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->k);
+    py::trace(t, this->snk_h_v_x_70_8);
+    py::trace(t, this->snk_h_comp_70_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->snk_h_v_x_70_8_from_1);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->snk_h_v_x_70_8_to_1);
+    py::trace(t, this->snk_h_v_x_70_8_range_1);
+    py::trace(t, this->snk_u);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->result_2);
+    py::trace(t, this->result_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_69_8_gen::gc_type{sizeof(_genexpr_69_8_gen),
-        &snakehead::trace_object<_genexpr_69_8_gen>, nullptr, true, 0,
-        &_genexpr_69_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_69_8_gen>};
-const snakehead::Descriptor _genexpr_69_8_gen::descriptor{"_genexpr_69_8_gen", nullptr,
-        &_genexpr_69_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_69_8_gen>};
+const py::GcType _genexpr_69_8_gen::gc_type{sizeof(_genexpr_69_8_gen),
+        &py::trace_object<_genexpr_69_8_gen>, nullptr, true, 0, &_genexpr_69_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_69_8_gen>};
+const py::Descriptor _genexpr_69_8_gen::descriptor{"_genexpr_69_8_gen", nullptr,
+        &_genexpr_69_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_69_8_gen>};
 
-void _genexpr_73_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_73_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->snk_h_v_x_73_12);
-    snakehead::trace(t, this->snk_h_comp_73_12);
-    snakehead::trace(t, this->snk_h_part_stop_73_12);
-    snakehead::trace(t, this->snk_h_part_running_73_12);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->k);
+    py::trace(t, this->snk_h_v_x_73_12);
+    py::trace(t, this->snk_h_comp_73_12);
+    py::trace(t, this->snk_h_part_stop_73_12);
+    py::trace(t, this->snk_h_part_running_73_12);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_73_8_gen::gc_type{sizeof(_genexpr_73_8_gen),
-        &snakehead::trace_object<_genexpr_73_8_gen>, nullptr, true, 0,
-        &_genexpr_73_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_73_8_gen>};
-const snakehead::Descriptor _genexpr_73_8_gen::descriptor{"_genexpr_73_8_gen", nullptr,
-        &_genexpr_73_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_73_8_gen>};
+const py::GcType _genexpr_73_8_gen::gc_type{sizeof(_genexpr_73_8_gen),
+        &py::trace_object<_genexpr_73_8_gen>, nullptr, true, 0, &_genexpr_73_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_73_8_gen>};
+const py::Descriptor _genexpr_73_8_gen::descriptor{"_genexpr_73_8_gen", nullptr,
+        &_genexpr_73_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_73_8_gen>};
 
-void _genexpr_74_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_74_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->k);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_74_8_gen::gc_type{sizeof(_genexpr_74_8_gen),
-        &snakehead::trace_object<_genexpr_74_8_gen>, nullptr, true, 0,
-        &_genexpr_74_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_74_8_gen>};
-const snakehead::Descriptor _genexpr_74_8_gen::descriptor{"_genexpr_74_8_gen", nullptr,
-        &_genexpr_74_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_74_8_gen>};
+const py::GcType _genexpr_74_8_gen::gc_type{sizeof(_genexpr_74_8_gen),
+        &py::trace_object<_genexpr_74_8_gen>, nullptr, true, 0, &_genexpr_74_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_74_8_gen>};
+const py::Descriptor _genexpr_74_8_gen::descriptor{"_genexpr_74_8_gen", nullptr,
+        &_genexpr_74_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_74_8_gen>};
 
-void _genexpr_81_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_81_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->snk_h_v_x_81_14);
-    snakehead::trace(t, this->snk_h_comp_81_14);
-    snakehead::trace(t, this->snk_h_part_stop_81_14);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->k);
+    py::trace(t, this->snk_h_v_x_81_14);
+    py::trace(t, this->snk_h_comp_81_14);
+    py::trace(t, this->snk_h_part_stop_81_14);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_81_8_gen::gc_type{sizeof(_genexpr_81_8_gen),
-        &snakehead::trace_object<_genexpr_81_8_gen>, nullptr, true, 0,
-        &_genexpr_81_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_81_8_gen>};
-const snakehead::Descriptor _genexpr_81_8_gen::descriptor{"_genexpr_81_8_gen", nullptr,
-        &_genexpr_81_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_81_8_gen>};
+const py::GcType _genexpr_81_8_gen::gc_type{sizeof(_genexpr_81_8_gen),
+        &py::trace_object<_genexpr_81_8_gen>, nullptr, true, 0, &_genexpr_81_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_81_8_gen>};
+const py::Descriptor _genexpr_81_8_gen::descriptor{"_genexpr_81_8_gen", nullptr,
+        &_genexpr_81_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_81_8_gen>};
 
-void _genexpr_87_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_87_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_late);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_late);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_87_8_gen::gc_type{sizeof(_genexpr_87_8_gen),
-        &snakehead::trace_object<_genexpr_87_8_gen>, nullptr, true, 0,
-        &_genexpr_87_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_87_8_gen>};
-const snakehead::Descriptor _genexpr_87_8_gen::descriptor{"_genexpr_87_8_gen", nullptr,
-        &_genexpr_87_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_87_8_gen>};
+const py::GcType _genexpr_87_8_gen::gc_type{sizeof(_genexpr_87_8_gen),
+        &py::trace_object<_genexpr_87_8_gen>, nullptr, true, 0, &_genexpr_87_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_87_8_gen>};
+const py::Descriptor _genexpr_87_8_gen::descriptor{"_genexpr_87_8_gen", nullptr,
+        &_genexpr_87_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_87_8_gen>};
 
-void _genexpr_94_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_94_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_a);
-    snakehead::trace(t, this->_gen_read_b);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->result_2);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_a);
+    py::trace(t, this->_gen_read_b);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->result_2);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_94_8_gen::gc_type{sizeof(_genexpr_94_8_gen),
-        &snakehead::trace_object<_genexpr_94_8_gen>, nullptr, true, 0,
-        &_genexpr_94_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_94_8_gen>};
-const snakehead::Descriptor _genexpr_94_8_gen::descriptor{"_genexpr_94_8_gen", nullptr,
-        &_genexpr_94_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_94_8_gen>};
+const py::GcType _genexpr_94_8_gen::gc_type{sizeof(_genexpr_94_8_gen),
+        &py::trace_object<_genexpr_94_8_gen>, nullptr, true, 0, &_genexpr_94_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_94_8_gen>};
+const py::Descriptor _genexpr_94_8_gen::descriptor{"_genexpr_94_8_gen", nullptr,
+        &_genexpr_94_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_94_8_gen>};
 
-void _genexpr_104_40_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_104_40_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->i);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_104_40_gen::gc_type{sizeof(_genexpr_104_40_gen),
-        &snakehead::trace_object<_genexpr_104_40_gen>, nullptr, true, 0,
-        &_genexpr_104_40_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_104_40_gen>};
-const snakehead::Descriptor _genexpr_104_40_gen::descriptor{"_genexpr_104_40_gen", nullptr,
-        &_genexpr_104_40_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_104_40_gen>};
+const py::GcType _genexpr_104_40_gen::gc_type{sizeof(_genexpr_104_40_gen),
+        &py::trace_object<_genexpr_104_40_gen>, nullptr, true, 0, &_genexpr_104_40_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_104_40_gen>};
+const py::Descriptor _genexpr_104_40_gen::descriptor{"_genexpr_104_40_gen", nullptr,
+        &_genexpr_104_40_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_104_40_gen>};
 
-void _genexpr_120_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_120_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_120_8_gen::gc_type{sizeof(_genexpr_120_8_gen),
-        &snakehead::trace_object<_genexpr_120_8_gen>, nullptr, true, 0,
-        &_genexpr_120_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_120_8_gen>};
-const snakehead::Descriptor _genexpr_120_8_gen::descriptor{"_genexpr_120_8_gen", nullptr,
-        &_genexpr_120_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_120_8_gen>};
+const py::GcType _genexpr_120_8_gen::gc_type{sizeof(_genexpr_120_8_gen),
+        &py::trace_object<_genexpr_120_8_gen>, nullptr, true, 0, &_genexpr_120_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_120_8_gen>};
+const py::Descriptor _genexpr_120_8_gen::descriptor{"_genexpr_120_8_gen", nullptr,
+        &_genexpr_120_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_120_8_gen>};
 
-void _genexpr_127_11_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_127_11_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_127_11_gen::gc_type{sizeof(_genexpr_127_11_gen),
-        &snakehead::trace_object<_genexpr_127_11_gen>, nullptr, true, 0,
-        &_genexpr_127_11_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_127_11_gen>};
-const snakehead::Descriptor _genexpr_127_11_gen::descriptor{"_genexpr_127_11_gen", nullptr,
-        &_genexpr_127_11_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_127_11_gen>};
+const py::GcType _genexpr_127_11_gen::gc_type{sizeof(_genexpr_127_11_gen),
+        &py::trace_object<_genexpr_127_11_gen>, nullptr, true, 0, &_genexpr_127_11_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_127_11_gen>};
+const py::Descriptor _genexpr_127_11_gen::descriptor{"_genexpr_127_11_gen", nullptr,
+        &_genexpr_127_11_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_127_11_gen>};
 
-void _genexpr_148_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_148_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_148_8_gen::gc_type{sizeof(_genexpr_148_8_gen),
-        &snakehead::trace_object<_genexpr_148_8_gen>, nullptr, true, 0,
-        &_genexpr_148_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_148_8_gen>};
-const snakehead::Descriptor _genexpr_148_8_gen::descriptor{"_genexpr_148_8_gen", nullptr,
-        &_genexpr_148_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_148_8_gen>};
+const py::GcType _genexpr_148_8_gen::gc_type{sizeof(_genexpr_148_8_gen),
+        &py::trace_object<_genexpr_148_8_gen>, nullptr, true, 0, &_genexpr_148_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_148_8_gen>};
+const py::Descriptor _genexpr_148_8_gen::descriptor{"_genexpr_148_8_gen", nullptr,
+        &_genexpr_148_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_148_8_gen>};
 
-void _genexpr_151_8_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_151_8_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->k);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_151_8_gen::gc_type{sizeof(_genexpr_151_8_gen),
-        &snakehead::trace_object<_genexpr_151_8_gen>, nullptr, true, 0,
-        &_genexpr_151_8_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_151_8_gen>};
-const snakehead::Descriptor _genexpr_151_8_gen::descriptor{"_genexpr_151_8_gen", nullptr,
-        &_genexpr_151_8_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_151_8_gen>};
+const py::GcType _genexpr_151_8_gen::gc_type{sizeof(_genexpr_151_8_gen),
+        &py::trace_object<_genexpr_151_8_gen>, nullptr, true, 0, &_genexpr_151_8_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_151_8_gen>};
+const py::Descriptor _genexpr_151_8_gen::descriptor{"_genexpr_151_8_gen", nullptr,
+        &_genexpr_151_8_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_151_8_gen>};
 
-void _genexpr_160_12_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_160_12_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->e);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_160_12_gen::gc_type{sizeof(_genexpr_160_12_gen),
-        &snakehead::trace_object<_genexpr_160_12_gen>, nullptr, true, 0,
-        &_genexpr_160_12_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_160_12_gen>};
-const snakehead::Descriptor _genexpr_160_12_gen::descriptor{"_genexpr_160_12_gen", nullptr,
-        &_genexpr_160_12_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_160_12_gen>};
+const py::GcType _genexpr_160_12_gen::gc_type{sizeof(_genexpr_160_12_gen),
+        &py::trace_object<_genexpr_160_12_gen>, nullptr, true, 0, &_genexpr_160_12_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_160_12_gen>};
+const py::Descriptor _genexpr_160_12_gen::descriptor{"_genexpr_160_12_gen", nullptr,
+        &_genexpr_160_12_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_160_12_gen>};
 
-void _genexpr_163_13_gen::trace_fields(snakehead::Tracer& t) const
+void _genexpr_163_13_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->_gen_iter);
-    snakehead::trace(t, this->_gen_read_n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->_gen_iter);
+    py::trace(t, this->_gen_read_n);
+    py::trace(t, this->x);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType _genexpr_163_13_gen::gc_type{sizeof(_genexpr_163_13_gen),
-        &snakehead::trace_object<_genexpr_163_13_gen>, nullptr, true, 0,
-        &_genexpr_163_13_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_genexpr_163_13_gen>};
-const snakehead::Descriptor _genexpr_163_13_gen::descriptor{"_genexpr_163_13_gen", nullptr,
-        &_genexpr_163_13_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_genexpr_163_13_gen>};
+const py::GcType _genexpr_163_13_gen::gc_type{sizeof(_genexpr_163_13_gen),
+        &py::trace_object<_genexpr_163_13_gen>, nullptr, true, 0, &_genexpr_163_13_gen::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_genexpr_163_13_gen>};
+const py::Descriptor _genexpr_163_13_gen::descriptor{"_genexpr_163_13_gen", nullptr,
+        &_genexpr_163_13_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_genexpr_163_13_gen>};
 
-void _genexpr_14_8_closure_2::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_14_8_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_22_8_closure_4::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_22_8_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_31_8_closure_6::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_31_8_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_7::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
-void bump_closure_8::trace_fields(snakehead::Tracer& t) const
+void bump_closure_8::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_44_8_closure_9::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_44_8_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_10::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_46_8_closure_11::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_46_8_closure_11::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_12::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_54_18_closure_13::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_54_18_closure_13::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_14::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_14::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->i);
+    py::trace(t, this->i);
 }
 
-void lambda_closure_15::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_15::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void _genexpr_61_8_closure_16::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_61_8_closure_16::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_17::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_17::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->lo);
+    py::trace(t, this->lo);
 }
 
-void lambda_closure_18::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_18::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->m);
+    py::trace(t, this->m);
 }
 
-void lambda_closure_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_19::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_20::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_20::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_gen_read_n);
+    py::trace(t, this->_gen_read_n);
 }
 
-void _genexpr_69_8_closure_21::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_69_8_closure_21::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_22::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_22::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_73_8_closure_23::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_73_8_closure_23::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_24::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_24::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_74_8_closure_25::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_74_8_closure_25::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_26::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_26::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_81_8_closure_27::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_81_8_closure_27::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_28::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_28::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_87_8_closure_29::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_87_8_closure_29::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_30::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_30::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->late);
+    py::trace(t, this->late);
 }
 
-void _genexpr_94_8_closure_31::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_94_8_closure_31::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_32::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_32::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
-void lambda_closure_33::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_33::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void _genexpr_104_40_closure_34::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_104_40_closure_34::trace_fields(py::Tracer&) const {}
 
-void _genexpr_120_8_closure_35::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_120_8_closure_35::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_36::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_36::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_127_11_closure_37::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_127_11_closure_37::trace_fields(py::Tracer&) const {}
 
-void _genexpr_160_12_closure_42::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_160_12_closure_42::trace_fields(py::Tracer&) const {}
 
-void _genexpr_163_13_closure_43::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_163_13_closure_43::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_44::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_44::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void _genexpr_6_6_closure_0::trace_fields(snakehead::Tracer&) const {}
+void _genexpr_6_6_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_genexp_reads

@@ -16,44 +16,45 @@ export module element_errors;
 
 import snakehead;
 
+namespace snk::element_errors {
+
+namespace py = snakehead;
+using py::Int, py::bytearray, py::dict, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::element_errors
+
 export namespace snk::element_errors {
 
-inline constexpr const char* snk_file_ = "element_errors.py";
-
 // L5: def get(xs: list[int], i: int) -> int:
-SNK_SMALL snakehead::Int get(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL Int get(list<Int> xs, Int i);
 
 // L9: def put(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void put(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehead::Int v);
+SNK_SMALL void put(list<Int> xs, Int i, Int v);
 
 // L13: def aug(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void aug(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehead::Int v);
+SNK_SMALL void aug(list<Int> xs, Int i, Int v);
 
 // L17: def daug(d: dict[str, int], k: str) -> None:
-SNK_SMALL void daug(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
+SNK_SMALL void daug(dict<str, Int> d, str k);
 
 // L21: def daug2(d: dict[str, list[int]], k: str) -> None:
-SNK_SMALL void daug2(snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d,
-        snakehead::str k);
+SNK_SMALL void daug2(dict<str, list<Int>> d, str k);
 
 // L25: def text(s: str, i: int) -> bool:
-SNK_SMALL bool text(snakehead::str s, snakehead::Int i);
+SNK_SMALL bool text(str s, Int i);
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-SNK_SMALL snakehead::str key(snakehead::dict<std::pair<snakehead::Int, double>, snakehead::str> d,
-        snakehead::Int k, double f);
+SNK_SMALL str key(dict<std::pair<Int, double>, str> d, Int k, double f);
 
 // L33: def tup(t: tuple[int, ...], i: int) -> int:
-SNK_SMALL snakehead::Int tup(snakehead::tuple_of<snakehead::Int> t, snakehead::Int i);
+SNK_SMALL Int tup(tuple_of<Int> t, Int i);
 
 // L37: def by(b: bytearray, i: int, v: int) -> int:
-SNK_SMALL snakehead::Int by(snakehead::bytearray b, snakehead::Int i, snakehead::Int v);
+SNK_SMALL Int by(bytearray b, Int i, Int v);
 
 // L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:
 //         bytearray,) -> None:
-void one(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::Int big,
-        snakehead::dict<snakehead::str, snakehead::Int> d,
-        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> e, snakehead::bytearray b);
+void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e, bytearray b);
 
 // L83: def main() -> None:
 void main();

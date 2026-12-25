@@ -13,24 +13,29 @@ export module state_;
 
 import snakehead;
 
+namespace snk::state_ {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list;
+
+}  // namespace snk::state_
+
 export namespace snk::state_ {
 
-inline constexpr const char* snk_file_ = "state.py";
-
 // L4: class Flaky(Exception):
-struct Flaky : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Flaky : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<snakehead::Int> TRIES = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> TRIES = list<Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TRIES);
+    py::trace(tracer, TRIES);
 }
 
 // state.py's top, which the initialisation runs.

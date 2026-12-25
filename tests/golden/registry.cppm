@@ -13,44 +13,48 @@ export module registry;
 
 import snakehead;
 
+namespace snk::registry {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::registry
+
 export namespace snk::registry {
 
-inline constexpr const char* snk_file_ = "registry.py";
-
 // L4: class Player:
-struct Player : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Player : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> EVENTS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<Player*> REGISTRY = snakehead::list<Player*>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::Int> LEVELS =
-        snakehead::tuple_of<snakehead::Int>(snakehead::list<snakehead::Int>::of_object(nullptr));
-inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<str> EVENTS = list<str>::of_object(nullptr);
+inline list<Player*> REGISTRY = list<Player*>::of_object(nullptr);
+inline tuple_of<Int> LEVELS = tuple_of<Int>(list<Int>::of_object(nullptr));
+inline list<Int> items = list<Int>::of_object(nullptr);
 inline Player* HERO{};
-inline snakehead::Int FIRST{};
+inline Int FIRST{};
 
 // L10: def log(what: str) -> int:
-SNK_SMALL snakehead::Int log(snakehead::str what);
+SNK_SMALL Int log(str what);
 
 // L23: def bump() -> None:
 SNK_SMALL void bump();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, EVENTS);
-    snakehead::trace(snk_h_tracer, REGISTRY);
-    snakehead::trace(snk_h_tracer, LEVELS);
-    snakehead::trace(snk_h_tracer, items);
-    snakehead::trace(snk_h_tracer, HERO);
-    snakehead::trace(snk_h_tracer, FIRST);
+    py::trace(tracer, EVENTS);
+    py::trace(tracer, REGISTRY);
+    py::trace(tracer, LEVELS);
+    py::trace(tracer, items);
+    py::trace(tracer, HERO);
+    py::trace(tracer, FIRST);
 }
 
 // registry.py's top, which the initialisation runs.

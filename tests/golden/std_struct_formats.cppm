@@ -17,20 +17,25 @@ export module std_struct_formats;
 import snakehead;
 import struct_;
 
+namespace snk::std_struct_formats {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::str;
+
+}  // namespace snk::std_struct_formats
+
 export namespace snk::std_struct_formats {
 
-inline constexpr const char* snk_file_ = "std_struct_formats.py";
-
 inline ::snk::struct_::Struct* HEADER{};
-inline snakehead::str FMT{};
+inline str FMT{};
 inline ::snk::struct_::Struct* PAIR{};
-inline snakehead::Int h{};
-inline snakehead::Int b{};
+inline Int h{};
+inline Int b{};
 inline bool snk_h_set_h{};
 inline bool snk_h_set_b{};
 
 // L12: def anys(x: Any) -> str:
-SNK_SMALL snakehead::str anys(snakehead::Any x);
+SNK_SMALL str anys(Any x);
 
 // L20: def main() -> None:
 void main();
@@ -39,13 +44,13 @@ void main();
 void at_top();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HEADER);
-    snakehead::trace(snk_h_tracer, FMT);
-    snakehead::trace(snk_h_tracer, PAIR);
-    snakehead::trace(snk_h_tracer, h);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, HEADER);
+    py::trace(tracer, FMT);
+    py::trace(tracer, PAIR);
+    py::trace(tracer, h);
+    py::trace(tracer, b);
 }
 
 // std_struct_formats.py's top, which the initialisation runs.

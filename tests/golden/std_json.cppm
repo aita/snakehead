@@ -15,12 +15,17 @@ export module std_json;
 
 import snakehead;
 
+namespace snk::std_json {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::std_json
+
 export namespace snk::std_json {
 
-inline constexpr const char* snk_file_ = "std_json.py";
-
 // L9: def total(x: Any) -> float:
-double total(snakehead::Any x);
+double total(Any x);
 
 // L23: def main() -> None:
 void main();

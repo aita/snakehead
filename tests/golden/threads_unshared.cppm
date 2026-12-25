@@ -19,291 +19,294 @@ export module threads_unshared;
 import snakehead;
 import threading;
 
-export namespace snk::threads_unshared {
+namespace snk::threads_unshared {
 
-inline constexpr const char* snk_file_ = "threads_unshared.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::threads_unshared
+
+export namespace snk::threads_unshared {
 
 struct InBelow;
 
 // L10: class Own:
 // No thread but the one that makes it has one.
-struct Own : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Own : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double x{};
     double y{};
-    snakehead::Int n{};
-    snakehead::str name{};
-    snakehead::member<Own> next{};
+    Int n{};
+    str name{};
+    py::member<Own> next{};
 
     // L13: def __init__(self, x: float, n: int) -> None:
-    SNK_SMALL void init_(double x, snakehead::Int n);
+    SNK_SMALL void init_(double x, Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class OwnBelow(Own):
 struct OwnBelow : Own {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> more{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> more{};
 
     // L22: def __init__(self, x: float, n: int, more: list[int]) -> None:
-    SNK_SMALL void init_(double x, snakehead::Int n, snakehead::list<snakehead::Int> more);
+    SNK_SMALL void init_(double x, Int n, list<Int> more);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: @dataclass
 // L28: class OwnData:
-struct OwnData : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::str b{};
+struct OwnData : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    str b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, snakehead::str b);
+    void init_(Int a, str b);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const OwnData* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Given:
-struct Given : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Given : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L34: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class InField:
-struct InField : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct InField : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L39: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class Holds:
-struct Holds : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<InField> field{};
+struct Holds : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<InField> field{};
 
     // L44: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: class InGlobal:
-struct InGlobal : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct InGlobal : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L49: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L53: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int b{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int b{};
 
     // L54: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: class Below(Base):
 // Given as a Base.
 struct Below : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<InBelow> inner{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<InBelow> inner{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L66: class InBelow:
-struct InBelow : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct InBelow : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L67: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L71: class Captured:
-struct Captured : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Captured : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L72: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: class Bound:
-struct Bound : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Bound : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     void go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L85: class InBox:
-struct InBox : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct InBox : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L86: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L90: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T item{};
 
     // L91: def __init__(self, item: T) -> None:
     void init_(T item);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L91: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    snakehead::store(this, this->item, snakehead::stored<T>(this, item));
+    py::store(this, this->item, py::stored<T>(this, item));
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 // L95: class CapturedLater:
 // In a function value that an object given to a thread keeps.
-struct CapturedLater : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct CapturedLater : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L98: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L102: class Later:
-struct Later : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int()> then{};
+struct Later : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<Int()> then{};
 
     // L103: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L107: class MadeThere:
 // Made by a thread, and left in a list that the main thread reads.
-struct MadeThere : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct MadeThere : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L110: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L114: class RunsArgument:
-struct RunsArgument : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct RunsArgument : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L115: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L119: class Runs(Thread):
 struct Runs : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<RunsArgument> arg{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<RunsArgument> arg{};
 
     SNK_SMALL void init_(RunsArgument* arg);
 
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* lock{};
-inline snakehead::dict<snakehead::str, snakehead::list<InGlobal*>> table =
-        snakehead::dict<snakehead::str, snakehead::list<InGlobal*>>::of_object(nullptr);
-inline snakehead::list<MadeThere*> made = snakehead::list<MadeThere*>::of_object(nullptr);
+inline dict<str, list<InGlobal*>> table = dict<str, list<InGlobal*>>::of_object(nullptr);
+inline list<MadeThere*> made = list<MadeThere*>::of_object(nullptr);
 
 // L134: def own_work(n: int) -> int:
-snakehead::Int own_work(snakehead::Int n);
+Int own_work(Int n);
 
 // L157: def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[int]) ->
 //         None:
-void work(Given* g, Holds* h, Base* b, Box<InBox*>* box, Later* later,
-        snakehead::list<snakehead::Int> out_);
+void work(Given* g, Holds* h, Base* b, Box<InBox*>* box, Later* later, list<Int> out_);
 
 // L184: lambda:
 struct lambda_closure_0 {
     CapturedLater* held;
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L190: def with_captured() -> None:
@@ -311,18 +314,18 @@ struct with_captured_closure_1 {
     Captured* c;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L175: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, lock);
-    snakehead::trace(snk_h_tracer, table);
-    snakehead::trace(snk_h_tracer, made);
+    py::trace(tracer, lock);
+    py::trace(tracer, table);
+    py::trace(tracer, made);
 }
 
 // threads_unshared.py's top, which the initialisation runs.

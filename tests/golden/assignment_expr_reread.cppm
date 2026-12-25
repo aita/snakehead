@@ -17,56 +17,61 @@ export module assignment_expr_reread;
 
 import snakehead;
 
+namespace snk::assignment_expr_reread {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::assignment_expr_reread
+
 export namespace snk::assignment_expr_reread {
 
-inline constexpr const char* snk_file_ = "assignment_expr_reread.py";
-
 // L35: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _v{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _v{};
 
     // L36: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     // L40: def v(self) -> int:
-    SNK_SMALL snakehead::Int v();
+    SNK_SMALL Int v();
 
     // L44: def v(self, z: int) -> None:
-    SNK_SMALL void snk_h_set_v(snakehead::Int z);
+    SNK_SMALL void snk_h_set_v(Int z);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L65: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::list<snakehead::Int> items{};
-    snakehead::member<P> box{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    list<Int> items{};
+    py::member<P> box{};
 
     // L68: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def g(x: int) -> str:
-snakehead::str g(snakehead::Int x);
+str g(Int x);
 
 // L18: def t(x: int) -> str:
-snakehead::str t(snakehead::Int x);
+str t(Int x);
 
 // L26: def comps(xs: list[int]) -> None:
-void comps(snakehead::list<snakehead::Int> xs);
+void comps(list<Int> xs);
 
 // L49: def make(k: int) -> P:
-SNK_SMALL P* make(snakehead::Int k);
+SNK_SMALL P* make(Int k);
 
 // L54: def num(k: int) -> int:
-SNK_SMALL snakehead::Int num(snakehead::Int k);
+SNK_SMALL Int num(Int k);
 
 // L74: def texts() -> None:
 void texts();

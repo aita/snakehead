@@ -18,23 +18,28 @@ export module slice_annotation;
 import snakehead;
 import snakehead_slice;
 
+namespace snk::slice_annotation {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::slice_annotation
+
 export namespace snk::slice_annotation {
 
-inline constexpr const char* snk_file_ = "slice_annotation.py";
-
 // L4: class Row:
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> d{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> d{};
 
     // L5: def __init__(self, d: list[int]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> d);
+    SNK_SMALL void init_(list<Int> d);
 
     // L8: def __getitem__(self, k: "slice") -> list[int]:
-    snakehead::list<snakehead::Int> snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* k);
+    list<Int> snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def main() -> None:

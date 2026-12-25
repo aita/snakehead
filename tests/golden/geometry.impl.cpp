@@ -18,7 +18,7 @@ import geometry.vec;
 namespace snk::geometry {
 
 // L7: def unit_x() -> Vec:
-SNK_SMALL ::snk::geometry::vec::Vec unit_x()
+SNK_SMALL geometry::vec::Vec unit_x()
 {
     return {1.0, 0.0};
 }

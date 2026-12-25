@@ -17,23 +17,28 @@ export module global_narrowed_silent;
 
 import snakehead;
 
+namespace snk::global_narrowed_silent {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::global_narrowed_silent
+
 export namespace snk::global_narrowed_silent {
 
-inline constexpr const char* snk_file_ = "global_narrowed_silent.py";
-
 // L7: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::Int hits{};
-    snakehead::str name{};
-    snakehead::list<snakehead::Int> xs{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Int hits{};
+    str name{};
+    list<Int> xs{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline N* cur{};
@@ -44,17 +49,17 @@ SNK_SMALL void set_cur();
 
 // L23: @noraise
 // L24: def f1(a: N) -> int:
-snakehead::Int f1(N* a);
+Int f1(N* a);
 
 // L43: @noraise
 // L44: def f2(a: N) -> int:
-snakehead::Int f2(N* a);
+Int f2(N* a);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, cur);
-    snakehead::trace(snk_h_tracer, a);
+    py::trace(tracer, cur);
+    py::trace(tracer, a);
 }
 
 // global_narrowed_silent.py's top, which the initialisation runs.

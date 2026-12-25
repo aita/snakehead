@@ -20,16 +20,19 @@ import shlex;
 
 namespace snk::std_shlex {
 
-// L7: def tokens(lexer: shlex.shlex) -> list[str]:
-snakehead::list<snakehead::str> tokens(::snk::shlex::shlex* lexer)
-{
-    SNK_DEF("tokens", 7, snakehead::list<snakehead::str>);
+using py::Any, py::Optional, py::ValueError, py::none;
+using py::operator*;
 
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(lexer, out_, (snakehead::Optional<snakehead::str>) token);
-    snakehead::Optional<snakehead::str> token = lexer->get_token();
-            SNK_KEEP(token); SNK_CHECK_GC(9);
-    while (token != snakehead::none && *token != "") {  SNK_KEEP(token); SNK_GC_POLL(10);
+constexpr const char* snk_file_ = "std_shlex.py";
+
+// L7: def tokens(lexer: shlex.shlex) -> list[str]:
+list<str> tokens(::snk::shlex::shlex* lexer)
+{
+    SNK_DEF("tokens", 7, list<str>);
+
+    list<str> out_;  SNK_ROOTS(lexer, out_, (Optional<str>) token);
+    Optional<str> token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK_GC(9);
+    while (token != none && *token != "") {  SNK_KEEP(token); SNK_GC_POLL(10);
         out_.append(*token);  SNK_KEEP(token);
         token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(12);
     }
@@ -42,70 +45,58 @@ void main()
 {
     SNK_DEF("main", 16, void);
 
-    snakehead::str line = "cp -r 'my file' \"it's here\" a\\ b --to=x # why";
-            SNK_ROOTS(line, (snakehead::list<snakehead::str>) words, (snakehead::str) joined,
-                    (snakehead::str) quote_1, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::str) bad, (::snk::shlex::shlex*) lexer,
-                    (snakehead::Optional<snakehead::str>) first);
-    snakehead::list<snakehead::str> words = ::snk::shlex::split(line, false, true);
-            SNK_KEEP(words); SNK_CHECK_GC(18);
-    snakehead::print(words);  SNK_KEEP(words); SNK_CHECK_GC(19);
+    str line = "cp -r 'my file' \"it's here\" a\\ b --to=x # why";
+            SNK_ROOTS(line, (list<str>) words, (str) joined, (str) quote_1,
+                    (py::shadow::ErasedWide) held, (str) bad, (::snk::shlex::shlex*) lexer,
+                    (Optional<str>) first);
+    list<str> words = ::snk::shlex::split(line, false, true);  SNK_KEEP(words); SNK_CHECK_GC(18);
+    py::print(words);  SNK_KEEP(words); SNK_CHECK_GC(19);
     // L20: print(shlex.split(line, comments=True))
-    snakehead::list<snakehead::str> split_1 = ::snk::shlex::split(line, true, true);
-            SNK_DROP(line); SNK_CHECK(20);
-    snakehead::print(split_1);  SNK_CHECK_GC(20);
+    list<str> split_1 = ::snk::shlex::split(line, true, true);  SNK_DROP(line); SNK_CHECK(20);
+    py::print(split_1);  SNK_CHECK_GC(20);
     // L21: print(shlex.split("a 'b' \"c\"", posix=False))
-    snakehead::list<snakehead::str> split_2 = ::snk::shlex::split("a 'b' \"c\"", false, false);
-            SNK_CHECK(21);
-    snakehead::print(split_2);  SNK_CHECK_GC(21);
-    snakehead::str joined = ::snk::shlex::join(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("echo")),
-            snakehead::box(snakehead::str("two words")), snakehead::box(snakehead::str("")),
-            snakehead::box(snakehead::str("it's")), snakehead::box(snakehead::str("x=1")),
-            snakehead::box(snakehead::str("é"))}));
+    list<str> split_2 = ::snk::shlex::split("a 'b' \"c\"", false, false);  SNK_CHECK(21);
+    py::print(split_2);  SNK_CHECK_GC(21);
+    str joined = ::snk::shlex::join(
+            py::box(list<Any>{py::box(str("echo")), py::box(str("two words")), py::box(str("")),
+            py::box(str("it's")), py::box(str("x=1")), py::box(str("é"))}));
             SNK_KEEP(joined); SNK_DROP(words); SNK_CHECK_GC(22);
     // L23: print(joined, shlex.split(joined))
-    snakehead::list<snakehead::str> split_3 = ::snk::shlex::split(joined, false, true);
-            SNK_CHECK(23);
-    snakehead::print(joined, split_3);  SNK_KEEP(joined); SNK_DROP(joined); SNK_CHECK_GC(23);
+    list<str> split_3 = ::snk::shlex::split(joined, false, true);  SNK_CHECK(23);
+    py::print(joined, split_3);  SNK_KEEP(joined); SNK_DROP(joined); SNK_CHECK_GC(23);
     // L24: print(shlex.quote("safe-name_1.0"), shlex.quote("a;b"))
-    snakehead::str quote_1 = ::snk::shlex::quote("safe-name_1.0");
-            SNK_KEEP(quote_1); SNK_CHECK(24);
-    snakehead::str quote_2 = ::snk::shlex::quote("a;b");  SNK_CHECK(24);
-    snakehead::print(quote_1, quote_2);  SNK_KEEP(quote_1); SNK_DROP(quote_1); SNK_CHECK_GC(24);
+    str quote_1 = ::snk::shlex::quote("safe-name_1.0");  SNK_KEEP(quote_1); SNK_CHECK(24);
+    str quote_2 = ::snk::shlex::quote("a;b");  SNK_CHECK(24);
+    py::print(quote_1, quote_2);  SNK_KEEP(quote_1); SNK_DROP(quote_1); SNK_CHECK_GC(24);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"open 'quote", "end \\"};
-                SNK_KEEP(snk_held_2);
-        for (snakehead::str bad : snk_held_2) {  SNK_KEEP(bad); SNK_GC_POLL(25);
+        auto&& held = list<str>{"open 'quote", "end \\"};  SNK_KEEP(held);
+        for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(25);
             SNK_TRY {
                 // L27: print(shlex.split(bad))
-                snakehead::list<snakehead::str> split_4 = ::snk::shlex::split(bad, false, true);
-                        SNK_CHECK(27);
-                snakehead::print(split_4);  SNK_CHECK(27);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                list<str> split_4 = ::snk::shlex::split(bad, false, true);  SNK_CHECK(27);
+                py::print(split_4);  SNK_CHECK(27);
+            } SNK_EXCEPT(ValueError, e) {
                 // L29: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(29);
-                snakehead::print(tmp_1);  SNK_CHECK(29);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(29);
+                py::print(tmp_1);  SNK_CHECK(29);
             } SNK_END_TRY
         }
     }
-    ::snk::shlex::shlex* lexer = snakehead::init_rooted(snakehead::make<::snk::shlex::shlex>(),
-            snakehead::box(snakehead::str("a && b; c | d > e")), snakehead::Any(), false,
-            snakehead::box(true));  SNK_KEEP(lexer); SNK_CHECK_GC(30);
+    ::snk::shlex::shlex* lexer = py::init_rooted(py::make<::snk::shlex::shlex>(),
+            py::box(str("a && b; c | d > e")), Any(), false, py::box(true));
+            SNK_KEEP(lexer); SNK_CHECK_GC(30);
     lexer->whitespace_split = true;
     // L32: print(tokens(lexer))
-    snakehead::list<snakehead::str> tokens_1 = ::snk::std_shlex::tokens(lexer);  SNK_CHECK(32);
-    snakehead::print(tokens_1);  SNK_CHECK_GC(32);
-    lexer = snakehead::init_rooted(snakehead::make<::snk::shlex::shlex>(),
-            snakehead::box(snakehead::str("one two\nthree")), snakehead::Any(), true,
-            snakehead::box(false));  SNK_KEEP(lexer); SNK_CHECK_GC(33);
-    snakehead::Optional<snakehead::str> first = lexer->get_token();  SNK_KEEP(first); SNK_CHECK(34);
-    snakehead::print(::snk::std_shlex::union_text_(first), lexer->lineno);
-            SNK_DROP(first); SNK_CHECK_GC(35);
+    list<str> tokens_1 = std_shlex::tokens(lexer);  SNK_CHECK(32);
+    py::print(tokens_1);  SNK_CHECK_GC(32);
+    lexer = py::init_rooted(py::make<::snk::shlex::shlex>(), py::box(str("one two\nthree")), Any(),
+            true, py::box(false));  SNK_KEEP(lexer); SNK_CHECK_GC(33);
+    Optional<str> first = lexer->get_token();  SNK_KEEP(first); SNK_CHECK(34);
+    py::print(std_shlex::union_text_(first), lexer->lineno);  SNK_DROP(first); SNK_CHECK_GC(35);
     lexer->push_token("back");  SNK_CHECK(36);
     // L37: print(tokens(lexer), lexer.lineno)
-    snakehead::list<snakehead::str> tokens_2 = ::snk::std_shlex::tokens(lexer);  SNK_CHECK(37);
-    snakehead::print(tokens_2, lexer->lineno);  SNK_DROP(lexer); SNK_CHECK_GC(37);
+    list<str> tokens_2 = std_shlex::tokens(lexer);  SNK_CHECK(37);
+    py::print(tokens_2, lexer->lineno);  SNK_DROP(lexer); SNK_CHECK_GC(37);
 }
 
 // std_shlex.py's top, which the initialisation runs.
@@ -120,14 +111,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -136,8 +127,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_shlex::snk_h_init();  SNK_CHECK(16);
-    ::snk::std_shlex::main();  SNK_CHECK(41);
+    std_shlex::snk_h_init();  SNK_CHECK(16);
+    std_shlex::main();  SNK_CHECK(41);
 }
 
 }  // namespace snk::std_shlex

@@ -12,4 +12,4 @@ class H: heap
 def main() -> None: may raise RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, KeyError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, KeyError; may allocate
-cpp-interface 0a7378f1241224ccf0f230f5f91b9037
+cpp-interface f4b95f2284afef0b49ab31a4628ac07f

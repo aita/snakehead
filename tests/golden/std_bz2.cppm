@@ -13,12 +13,17 @@ export module std_bz2;
 
 import snakehead;
 
+namespace snk::std_bz2 {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::std_bz2
+
 export namespace snk::std_bz2 {
 
-inline constexpr const char* snk_file_ = "std_bz2.py";
-
 // L7: def tried(data: bytes) -> str:
-snakehead::str tried(snakehead::bytes data);
+str tried(bytes data);
 
 // L14: def main() -> None:
 void main();

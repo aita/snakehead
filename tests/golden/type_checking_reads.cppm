@@ -20,15 +20,20 @@ export module type_checking_reads;
 import snakehead;
 import string;
 
-export namespace snk::type_checking_reads {
+namespace snk::type_checking_reads {
 
-inline constexpr const char* snk_file_ = "type_checking_reads.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::type_checking_reads
+
+export namespace snk::type_checking_reads {
 
 // L63: @dataclass
 // L64: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double pi{};
 
     // (the __init__ @dataclass generates)
@@ -37,20 +42,20 @@ struct Holder : snakehead::Object {
     // L67: def get(self) -> float:
     SNK_SMALL double get();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def root() -> float:
 double root();
 
 // L19: def is_template(o: int | Template) -> bool:
-bool is_template(std::variant<::snk::string::Template*, snakehead::Int> o);
+bool is_template(std::variant<::snk::string::Template*, Int> o);
 
 // L23: def half() -> float:
 double half();
 
 // L28: def make(s: str) -> "Template":
-::snk::string::Template* make(snakehead::str s);
+::snk::string::Template* make(str s);
 
 // L32: def cond(b: bool) -> float:
 double cond(bool b);
@@ -62,7 +67,7 @@ SNK_SMALL double scale(double pi);
 struct lambda_closure_0 {
     double operator()(double pi);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // type_checking_reads.py's top, which the initialisation runs.

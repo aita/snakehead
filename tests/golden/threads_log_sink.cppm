@@ -19,17 +19,15 @@ import _snakehead_log;
 
 namespace snk::threads_log_sink {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 }  // namespace snk::threads_log_sink
 
 export namespace snk::threads_log_sink {
 
-inline constexpr const char* snk_file_ = "threads_log_sink.py";
-
-inline snakehead::list<snakehead::str> seen = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> main_only =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<str> seen = list<str>::of_object(nullptr);
+inline list<Int> main_only = list<Int>::of_object(nullptr);
 
 // L11: def sink(r: log.Record) -> None:
 SNK_SMALL void sink(::snk::_snakehead_log::Record* r);
@@ -41,15 +39,15 @@ SNK_SMALL void work();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, seen);
+    py::trace(tracer, seen);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, main_only);
+    py::trace(tracer, main_only);
 }
 
 // threads_log_sink.py's top, which the initialisation runs.

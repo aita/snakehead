@@ -1,67 +1,71 @@
 snakehead-sourcemap 1
 file numeric_bound.cppm numeric_bound.py
-21 42 class Sums:
-36 46 def add[T: Numeric](self, a: T, b: T) -> T:
-38 47 self.calls += 1
-39 48 return a + b
-42 46 def add[T: Numeric](self, a: T, b: T) -> T:
-44 47 self.calls += 1
-45 48 return a + b
-48 46 def add[T: Numeric](self, a: T, b: T) -> T:
-50 47 self.calls += 1
-51 48 return a + b
-56 6 def poly[T: Numeric](x: T) -> T:
-60 7 return x * x + 2 * x + 1
-f 57 61 6 poly
+28 42 class Sums:
+43 46 def add[T: Numeric](self, a: T, b: T) -> T:
+45 47 self.calls += 1
+46 48 return a + b
+49 46 def add[T: Numeric](self, a: T, b: T) -> T:
+51 47 self.calls += 1
+52 48 return a + b
+55 46 def add[T: Numeric](self, a: T, b: T) -> T:
+57 47 self.calls += 1
+58 48 return a + b
 63 6 def poly[T: Numeric](x: T) -> T:
 67 7 return x * x + 2 * x + 1
 f 64 68 6 poly
 70 6 def poly[T: Numeric](x: T) -> T:
 74 7 return x * x + 2 * x + 1
-f 71 78 6 poly
-80 6 def poly[T: Numeric](x: T) -> T:
-84 7 return x * x + 2 * x + 1
-f 81 88 6 poly
-92 10 def total[T: Numeric](xs: list[T], start: T) -> T:
-97 11 n = start
-98 12 for x in xs:
-99 13 n += x
-101 14 return n
-f 94 102 10 total
-104 10 def total[T: Numeric](xs: list[T], start: T) -> T:
-108 11 n = start
-109 12 for x in xs:
-110 13 n += x
-112 14 return n
-f 105 113 10 total
-115 10 def total[T: Numeric](xs: list[T], start: T) -> T:
-120 11 n = start
-121 12 for x in xs:
-122 13 n += x
-124 14 return n
-f 117 125 10 total
-127 10 def total[T: Numeric](xs: list[T], start: T) -> T:
-132 11 n = start
-133 12 for x in xs:
-134 13 n += x
-136 14 return n
-f 129 137 10 total
-141 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
-147 18 return total([x * y for x, y in zip(a, b)], zero)
-f 143 167 17 dot
-169 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
-175 18 return total([x * y for x, y in zip(a, b)], zero)
-f 171 196 17 dot
-200 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
-203 22 return lo if x < lo else hi if x > hi else x
-206 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
-208 22 return lo if x < lo else hi if x > hi else x
-213 25 def sign[T: Numeric](x: T) -> int:
-215 26 return -1 if x < 0 else 1 if x > 0 else 0
-218 25 def sign[T: Numeric](x: T) -> int:
-220 26 return -1 if x < 0 else 1 if x > 0 else 0
-223 25 def sign[T: Numeric](x: T) -> int:
-225 26 return -1 if x < 0 else 1 if x > 0 else 0
+f 71 75 6 poly
+77 6 def poly[T: Numeric](x: T) -> T:
+81 7 return x * x + 2 * x + 1
+f 78 85 6 poly
+87 6 def poly[T: Numeric](x: T) -> T:
+91 7 return x * x + 2 * x + 1
+f 88 95 6 poly
+99 10 def total[T: Numeric](xs: list[T], start: T) -> T:
+103 11 n = start
+104 12 for x in xs:
+105 13 n += x
+107 14 return n
+f 100 108 10 total
+110 10 def total[T: Numeric](xs: list[T], start: T) -> T:
+114 11 n = start
+115 12 for x in xs:
+116 13 n += x
+118 14 return n
+f 111 119 10 total
+121 10 def total[T: Numeric](xs: list[T], start: T) -> T:
+125 11 n = start
+126 12 for x in xs:
+127 13 n += x
+129 14 return n
+f 122 130 10 total
+132 10 def total[T: Numeric](xs: list[T], start: T) -> T:
+136 11 n = start
+137 12 for x in xs:
+138 13 n += x
+140 14 return n
+f 133 141 10 total
+145 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
+150 18 return total([x * y for x, y in zip(a, b)], zero)
+f 146 165 17 dot
+167 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
+173 18 return total([x * y for x, y in zip(a, b)], zero)
+f 169 190 17 dot
+194 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
+196 22 return lo if x < lo else hi if x > hi else x
+199 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
+201 22 return lo if x < lo else hi if x > hi else x
+206 25 def sign[T: Numeric](x: T) -> int:
+208 26 return -1 if x < 0 else 1 if x > 0 else 0
+211 25 def sign[T: Numeric](x: T) -> int:
+213 26 return -1 if x < 0 else 1 if x > 0 else 0
+216 25 def sign[T: Numeric](x: T) -> int:
+218 26 return -1 if x < 0 else 1 if x > 0 else 0
+223 29 def flip[T: Numeric](x: T) -> T:
+227 30 y: T = -x
+228 31 return 10 - y
+f 224 229 29 flip
 231 29 def flip[T: Numeric](x: T) -> T:
 235 30 y: T = -x
 236 31 return 10 - y
@@ -70,48 +74,44 @@ f 232 237 29 flip
 243 30 y: T = -x
 244 31 return 10 - y
 f 240 245 29 flip
-247 29 def flip[T: Numeric](x: T) -> T:
-251 30 y: T = -x
-252 31 return 10 - y
-f 248 253 29 flip
-257 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
-262 35 return 2 * x, y * 3
-f 259 263 34 scaled
-265 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
-270 35 return 2 * x, y * 3
-f 267 271 34 scaled
-274 38 def largest[T: Ordered](a: T, b: T) -> T:
-278 39 return a if a > b else b
-f 275 279 38 largest
+249 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
+253 35 return 2 * x, y * 3
+f 250 254 34 scaled
+256 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
+261 35 return 2 * x, y * 3
+f 258 262 34 scaled
+265 38 def largest[T: Ordered](a: T, b: T) -> T:
+269 39 return a if a > b else b
+f 266 270 38 largest
 file numeric_bound.impl.cpp numeric_bound.py
 19 43 def __init__(self) -> None:
 21 44 self.calls = 0
 25 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))
-54 53 total([1, 2], 0),
-56 54 total([1.5, 2.5], 0.0),
-58 55 total([u8(200), u8(100)], u8(0)),
-61 56 dot([1, 2], [3, 4], 0),
-64 57 dot([i8(100)], [i8(2)], i8(0)),
-68 52 print(
-69 53 total([1, 2], 0),
-70 54 total([1.5, 2.5], 0.0),
-71 55 total([u8(200), u8(100)], u8(0)),
-72 56 dot([1, 2], [3, 4], 0),
-73 57 dot([i8(100)], [i8(2)], i8(0)),
-84 59 print(
+52 53 total([1, 2], 0),
+53 54 total([1.5, 2.5], 0.0),
+54 55 total([u8(200), u8(100)], u8(0)),
+57 56 dot([1, 2], [3, 4], 0),
+59 57 dot([i8(100)], [i8(2)], i8(0)),
+63 52 print(
+64 53 total([1, 2], 0),
+65 54 total([1.5, 2.5], 0.0),
+66 55 total([u8(200), u8(100)], u8(0)),
+67 56 dot([1, 2], [3, 4], 0),
+68 57 dot([i8(100)], [i8(2)], i8(0)),
+79 59 print(
+85 65 flip(3),
+86 66 flip(1.5),
+87 67 flip(i8(-120)),
+89 59 print(
 90 65 flip(3),
-92 66 flip(1.5),
-93 67 flip(i8(-120)),
-95 59 print(
-96 65 flip(3),
-97 66 flip(1.5),
-98 67 flip(i8(-120)),
-101 69 print(scaled(i8(100), 1.5), scaled(2, u8(100)))
-108 70 s = Sums()
+91 66 flip(1.5),
+92 67 flip(i8(-120)),
+94 69 print(scaled(i8(100), 1.5), scaled(2, u8(100)))
+101 70 s = Sums()
+109 71 print(
+114 75 s.calls,
+115 76 largest(i32(4), i32(7)),
 117 71 print(
-122 75 s.calls,
-123 76 largest(i32(4), i32(7)),
-125 71 print(
-127 76 largest(i32(4), i32(7)),
-f 26 128 1 <module>
-132 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))
+118 76 largest(i32(4), i32(7)),
+f 26 119 1 <module>
+123 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))

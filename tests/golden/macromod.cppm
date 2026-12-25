@@ -14,9 +14,13 @@ export module macromod;
 
 import snakehead;
 
-export namespace snk::macromod {
+namespace snk::macromod {
 
-inline constexpr const char* snk_file_ = "macromod.py";
+namespace py = snakehead;
+
+}  // namespace snk::macromod
+
+export namespace snk::macromod {
 
 // macromod.py's top, which the initialisation runs.
 void snk_h_top();

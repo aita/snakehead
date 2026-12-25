@@ -44,7 +44,10 @@ import snakehead;
 
 namespace snk::collections {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
+        py::Optional, py::dict, py::list, py::none, py::str, py::tuple_of;
+using py::operator*;
 
 }  // namespace snk::collections
 
@@ -56,8 +59,7 @@ template <class K, class V> struct ChainMap;
 
 namespace snk::collections {
 
-template <class K,
-        class V> snakehead::dict<K, V> _merged(snakehead::list<snakehead::dict<K, V>> maps);
+template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps);
 
 }  // namespace snk::collections
 
@@ -66,137 +68,137 @@ export namespace snk::collections {
 // L1010: class chainmap_keys[K, V]:
 // What ChainMap.keys() gives: a live view of its keys.
 template <class K, class V>
-struct chainmap_keys : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<ChainMap<K, V>> _cm{};
+struct chainmap_keys : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<ChainMap<K, V>> _cm{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     void init_(ChainMap<K, V>* cm);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<K>* snk_u_ZuZuiter_Zu();
+    Iterator<K>* snk_u_ZuZuiter_Zu();
 
     bool snk_u_ZuZucontains_Zu(K key);
 
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class K, class V> snakehead::str chainmap_keys<K, V>::str_()
+template <class K, class V> str chainmap_keys<K, V>::str_()
 {
     return repr_();
 }
 
-template <class K, class V> void chainmap_keys<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void chainmap_keys<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_cm);
+    py::trace(t, this->_cm);
 }
 
 template <class K,
-        class V> const snakehead::GcType chainmap_keys<K, V>::gc_type{sizeof(chainmap_keys<K, V>),
-        &snakehead::trace_object<chainmap_keys<K, V>>, nullptr, false, 0,
+        class V> const py::GcType chainmap_keys<K, V>::gc_type{sizeof(chainmap_keys<K, V>),
+        &py::trace_object<chainmap_keys<K, V>>, nullptr, false, 0,
         &chainmap_keys<K, V>::descriptor};
 template <class K,
-        class V> const snakehead::Descriptor chainmap_keys<K, V>::descriptor{
-        "collections.chainmap_keys", nullptr, &chainmap_keys<K, V>::gc_type, "collections",
-        snakehead::type_id("collections", "chainmap_keys"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<chainmap_keys<K, V>>};
+        class V> const py::Descriptor chainmap_keys<K, V>::descriptor{"collections.chainmap_keys",
+        nullptr, &chainmap_keys<K, V>::gc_type, "collections",
+        py::type_id("collections", "chainmap_keys"), py::Kind::Class, 0,
+        py::object_offset_of<chainmap_keys<K, V>>};
 
 // L1034: class chainmap_values[K, V]:
 // What ChainMap.values() gives: a live view of its values.
 template <class K, class V>
-struct chainmap_values : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<ChainMap<K, V>> _cm{};
+struct chainmap_values : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<ChainMap<K, V>> _cm{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     void init_(ChainMap<K, V>* cm);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<V>* snk_u_ZuZuiter_Zu();
+    Iterator<V>* snk_u_ZuZuiter_Zu();
 
     bool snk_u_ZuZucontains_Zu(V value);
 
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class K, class V> snakehead::str chainmap_values<K, V>::str_()
+template <class K, class V> str chainmap_values<K, V>::str_()
 {
     return repr_();
 }
 
-template <class K, class V> void chainmap_values<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void chainmap_values<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_cm);
+    py::trace(t, this->_cm);
 }
 
 template <class K,
-        class V> const snakehead::GcType chainmap_values<K, V>::gc_type{
-        sizeof(chainmap_values<K, V>), &snakehead::trace_object<chainmap_values<K, V>>, nullptr,
-        false, 0, &chainmap_values<K, V>::descriptor};
+        class V> const py::GcType chainmap_values<K, V>::gc_type{sizeof(chainmap_values<K, V>),
+        &py::trace_object<chainmap_values<K, V>>, nullptr, false, 0,
+        &chainmap_values<K, V>::descriptor};
 template <class K,
-        class V> const snakehead::Descriptor chainmap_values<K, V>::descriptor{
+        class V> const py::Descriptor chainmap_values<K, V>::descriptor{
         "collections.chainmap_values", nullptr, &chainmap_values<K, V>::gc_type, "collections",
-        snakehead::type_id("collections", "chainmap_values"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<chainmap_values<K, V>>};
+        py::type_id("collections", "chainmap_values"), py::Kind::Class, 0,
+        py::object_offset_of<chainmap_values<K, V>>};
 
 // L1058: class chainmap_items[K, V]:
 // What ChainMap.items() gives: a live view of its (key, value) pairs.
 template <class K, class V>
-struct chainmap_items : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<ChainMap<K, V>> _cm{};
+struct chainmap_items : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<ChainMap<K, V>> _cm{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     void init_(ChainMap<K, V>* cm);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<std::pair<K, V>>* snk_u_ZuZuiter_Zu();
+    Iterator<std::pair<K, V>>* snk_u_ZuZuiter_Zu();
 
     bool snk_u_ZuZucontains_Zu(std::pair<K, V> item);
 
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class K, class V> snakehead::str chainmap_items<K, V>::str_()
+template <class K, class V> str chainmap_items<K, V>::str_()
 {
     return repr_();
 }
 
-template <class K, class V> void chainmap_items<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void chainmap_items<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_cm);
+    py::trace(t, this->_cm);
 }
 
 template <class K,
-        class V> const snakehead::GcType chainmap_items<K, V>::gc_type{sizeof(chainmap_items<K, V>),
-        &snakehead::trace_object<chainmap_items<K, V>>, nullptr, false, 0,
+        class V> const py::GcType chainmap_items<K, V>::gc_type{sizeof(chainmap_items<K, V>),
+        &py::trace_object<chainmap_items<K, V>>, nullptr, false, 0,
         &chainmap_items<K, V>::descriptor};
 template <class K,
-        class V> const snakehead::Descriptor chainmap_items<K, V>::descriptor{
-        "collections.chainmap_items", nullptr, &chainmap_items<K, V>::gc_type, "collections",
-        snakehead::type_id("collections", "chainmap_items"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<chainmap_items<K, V>>};
+        class V> const py::Descriptor chainmap_items<K, V>::descriptor{"collections.chainmap_items",
+        nullptr, &chainmap_items<K, V>::gc_type, "collections",
+        py::type_id("collections", "chainmap_items"), py::Kind::Class, 0,
+        py::object_offset_of<chainmap_items<K, V>>};
 
 // L1083: class ChainMap[K, V]:
 // A ChainMap groups multiple dicts (or other mappings) together
@@ -210,37 +212,36 @@ template <class K,
 // In contrast, writes, updates, and deletions only operate on the first
 // mapping.
 template <class K, class V>
-struct ChainMap : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::dict<K, V>> maps{};
+struct ChainMap : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<dict<K, V>> maps{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L1096: def __init__(self, *maps: dict[K, V]) -> None:
     // Initialize a ChainMap by setting *maps* to the given mappings.
     // If no mappings are provided, a single empty dictionary is used.
-    void init_(snakehead::tuple_of<snakehead::dict<K, V>> maps);
+    void init_(tuple_of<dict<K, V>> maps);
 
     // L1105: def _dict(self) -> dict[K, V]:
-    snakehead::dict<K, V> _dict();
+    dict<K, V> _dict();
 
     // L1108: def _as_dict(self) -> dict[K, V]:
-    snakehead::dict<K, V> _as_dict();
+    dict<K, V> _as_dict();
 
     // L1111: def __getitem__(self, key: K, /) -> V:
     V snk_u_ZuZugetitem_Zu(K key);
 
     // L1117: def get(self, key: K, default: V | None = None) -> V | None:
-    snakehead::Optional<V> get(K key,
-            snakehead::Optional<V> default_ = snakehead::Optional<V>{snakehead::nothing});
+    Optional<V> get(K key, Optional<V> default_ = Optional<V>{py::nothing});
 
     // L1123: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
     // L1126: def __iter__(self) -> Iterator[K]:
-    snakehead::Iterator<K>* snk_u_ZuZuiter_Zu();
+    Iterator<K>* snk_u_ZuZuiter_Zu();
 
     // L1129: def __contains__(self, key: K, /) -> bool:
     bool snk_u_ZuZucontains_Zu(K key);
@@ -249,7 +250,7 @@ struct ChainMap : snakehead::Object {
     bool snk_u_ZuZubool_Zu();
 
     // L1141: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
     // L1149: def keys(self) -> chainmap_keys[K, V]:
     chainmap_keys<K, V>* keys();
@@ -262,7 +263,7 @@ struct ChainMap : snakehead::Object {
 
     // L1158: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
     // a ChainMap of the list's mappings, themselves
-    ChainMap<K, V>* _with(snakehead::list<snakehead::dict<K, V>> maps);
+    ChainMap<K, V>* _with(list<dict<K, V>> maps);
 
     // L1164: def copy(self) -> "ChainMap[K, V]":
     // New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]
@@ -274,8 +275,7 @@ struct ChainMap : snakehead::Object {
     // L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
     // New ChainMap with a new map followed by all previous maps.
     // If no map is provided, an empty dict is used.
-    ChainMap<K, V>* new_child(snakehead::Optional<snakehead::dict<K, V>> m =
-            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
+    ChainMap<K, V>* new_child(Optional<dict<K, V>> m = Optional<dict<K, V>>{py::nothing});
 
     // L1183: def parents(self) -> "ChainMap[K, V]":
     // New ChainMap from maps[1:].
@@ -299,7 +299,7 @@ struct ChainMap : snakehead::Object {
     V setdefault(K key, V default_);
 
     // L1217: def update(self, other: dict[K, V], /) -> None:
-    void update(snakehead::dict<K, V> other);
+    void update(dict<K, V> other);
 
     // L1220: def clear(self) -> None:
     // Clear maps[0], leaving maps[1:] intact.
@@ -309,16 +309,16 @@ struct ChainMap : snakehead::Object {
     bool eq_(ChainMap<K, V>* other);
 
     // L1229: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-    ChainMap<K, V>* snk_u_ZuZuor_Zu(snakehead::dict<K, V> value);
+    ChainMap<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
     // L1234: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-    ChainMap<K, V>* snk_u_ZuZuior_Zu(snakehead::dict<K, V> value);
+    ChainMap<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class K, class V> snakehead::str ChainMap<K, V>::str_()
+template <class K, class V> str ChainMap<K, V>::str_()
 {
     return repr_();
 }
@@ -326,38 +326,36 @@ template <class K, class V> snakehead::str ChainMap<K, V>::str_()
 // L1096: def __init__(self, *maps: dict[K, V]) -> None:
 // Initialize a ChainMap by setting *maps* to the given mappings.
 // If no mappings are provided, a single empty dictionary is used.
-template <class K,
-        class V> void ChainMap<K, V>::init_(snakehead::tuple_of<snakehead::dict<K, V>> maps)
+template <class K, class V> void ChainMap<K, V>::init_(tuple_of<dict<K, V>> maps)
 {
-    snakehead::list<snakehead::dict<K, V>> snk_h_comp_1100_38;
-    for (snakehead::dict<K, V> snk_h_v_m_1100_38 : maps) {
-        snk_h_comp_1100_38.append(snk_h_v_m_1100_38);
+    list<dict<K, V>> comp;
+    for (dict<K, V> m : maps) {
+        comp.append(m);
     }
-    this->maps = snakehead::stored<snakehead::list<snakehead::dict<K, V>>>(this,
-            snk_h_comp_1100_38);
-    if (snakehead::len(this->maps) == 0) {
-        snakehead::dict<K, V> empty;
+    this->maps = py::stored<list<dict<K, V>>>(this, comp);
+    if (py::len(this->maps) == 0) {
+        dict<K, V> empty;
         this->maps.append(empty);
     }
 }
 
 // L1105: def _dict(self) -> dict[K, V]:
-template <class K, class V> snakehead::dict<K, V> ChainMap<K, V>::_dict()
+template <class K, class V> dict<K, V> ChainMap<K, V>::_dict()
 {
-    SNK_LIB_FRAME(snakehead::dict<K, V>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(dict<K, V>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1106: return _merged(self.maps)
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);  SNK_CHECK(1106);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1106);
     return _merged_1;
 }
 
 // L1108: def _as_dict(self) -> dict[K, V]:
-template <class K, class V> snakehead::dict<K, V> ChainMap<K, V>::_as_dict()
+template <class K, class V> dict<K, V> ChainMap<K, V>::_as_dict()
 {
-    SNK_LIB_FRAME(snakehead::dict<K, V>);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(dict<K, V>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1109: return _merged(self.maps)
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);  SNK_CHECK(1109);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1109);
     return _merged_1;
 }
 
@@ -366,66 +364,64 @@ template <class K, class V> V ChainMap<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
 
-    for (snakehead::dict<K, V> mapping : maps) {
+    for (dict<K, V> mapping : this->maps) {
         // L1113: if key in mapping:
         //            return mapping[key]
         bool tmp_1 = mapping.contains(key);  SNK_CHECK(1113);
         if (tmp_1) {
             // L1114: return mapping[key]
-            V item_1 = snakehead::unfilled<V>();
+            V item_1 = py::unfilled<V>();
             SNK_REQUIRE(mapping.item(key, item_1), 1114);
             return item_1;
         }
     }
     // L1115: return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's
     //         __missing__ raises
-    snakehead::dict<K, V> item_2 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_2), 1115);
-    V item_3 = snakehead::unfilled<V>();
+    dict<K, V> item_2 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_2), 1115);
+    V item_3 = py::unfilled<V>();
     SNK_REQUIRE(item_2.item(key, item_3), 1115);
     return item_3;
 }
 
 // L1117: def get(self, key: K, default: V | None = None) -> V | None:
-template <class K, class V> snakehead::Optional<V> ChainMap<K, V>::get(K key,
-        snakehead::Optional<V> default_)
+template <class K, class V> Optional<V> ChainMap<K, V>::get(K key, Optional<V> default_)
 {
-    SNK_LIB_FRAME(snakehead::Optional<V>);
+    SNK_LIB_FRAME(Optional<V>);
 
-    for (snakehead::dict<K, V> mapping : maps) {
+    for (dict<K, V> mapping : this->maps) {
         // L1119: if key in mapping:
         //            return mapping[key]
         bool tmp_1 = mapping.contains(key);  SNK_CHECK(1119);
         if (tmp_1) {
             // L1120: return mapping[key]
-            V item_1 = snakehead::unfilled<V>();
+            V item_1 = py::unfilled<V>();
             SNK_REQUIRE(mapping.item(key, item_1), 1120);
-            return snakehead::Optional<V>{snakehead::some, item_1};
+            return Optional<V>{py::some, item_1};
         }
     }
     return default_;
 }
 
 // L1123: def __len__(self) -> int:
-template <class K, class V> snakehead::Int ChainMap<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> Int ChainMap<K, V>::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1124: return len(_merged(self.maps))
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);  SNK_CHECK(1124);
-    return snakehead::len(_merged_1);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1124);
+    return py::len(_merged_1);
 }
 
 // L1126: def __iter__(self) -> Iterator[K]:
-template <class K, class V> snakehead::Iterator<K>* ChainMap<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> Iterator<K>* ChainMap<K, V>::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Iterator<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::dict<K, V>) _merged_1);
+    SNK_LIB_FRAME(Iterator<K>*);  SNK_ROOTS_IN(py::ctx(), this, (dict<K, V>) _merged_1);
 
     // L1127: return iter(list(_merged(self.maps)))
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);
             SNK_KEEP(_merged_1); SNK_CHECK(1127);
-    return snakehead::iter_list(_merged_1.keys_view().list());
+    return py::iter_list(_merged_1.keys_view().list());
 }
 
 // L1129: def __contains__(self, key: K, /) -> bool:
@@ -433,7 +429,7 @@ template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     SNK_LIB_FRAME(bool);
 
-    for (snakehead::dict<K, V> mapping : maps) {
+    for (dict<K, V> mapping : this->maps) {
         // L1131: if key in mapping:
         //            return True
         bool tmp_1 = mapping.contains(key);  SNK_CHECK(1131);
@@ -447,8 +443,8 @@ template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZucontains_Zu(K key)
 // L1135: def __bool__(self) -> bool:
 template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZubool_Zu()
 {
-    for (snakehead::dict<K, V> mapping : maps) {
-        if (snakehead::len(mapping) != 0) {
+    for (dict<K, V> mapping : this->maps) {
+        if (py::len(mapping) != 0) {
             return true;
         }
     }
@@ -456,57 +452,55 @@ template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZubool_Zu()
 }
 
 // L1141: def __repr__(self) -> str:
-template <class K, class V> snakehead::str ChainMap<K, V>::repr_()
+template <class K, class V> str ChainMap<K, V>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     std::uint64_t text_room = 0;
     text_room = 0;
-    snakehead::str text = "";
-            SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::dict<K, V>) m);
-    for (snakehead::dict<K, V> m : maps) {  SNK_KEEP(m);
-        if (snakehead::len(text) != 0) {
-            text = snakehead::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+    str text = "";  SNK_ROOTS_IN(py::ctx(), this, text, (dict<K, V>) m);
+    for (dict<K, V> m : this->maps) {  SNK_KEEP(m);
+        if (py::len(text) != 0) {
+            text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
         }
         // L1146: text += repr(m)
-        snakehead::str tmp_1 = snakehead::str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1146);
-        text = snakehead::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+        str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1146);
+        text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
     }
-    return snakehead::format("ChainMap(", text, ")");
+    return py::format("ChainMap(", text, ")");
 }
 
 // L1149: def keys(self) -> chainmap_keys[K, V]:
 template <class K, class V> chainmap_keys<K, V>* ChainMap<K, V>::keys()
 {
-    return snakehead::init(snakehead::make<chainmap_keys<K, V>>(), this);
+    return py::init(py::make<chainmap_keys<K, V>>(), this);
 }
 
 // L1152: def values(self) -> chainmap_values[K, V]:
 template <class K, class V> chainmap_values<K, V>* ChainMap<K, V>::values()
 {
-    return snakehead::init(snakehead::make<chainmap_values<K, V>>(), this);
+    return py::init(py::make<chainmap_values<K, V>>(), this);
 }
 
 // L1155: def items(self) -> chainmap_items[K, V]:
 template <class K, class V> chainmap_items<K, V>* ChainMap<K, V>::items()
 {
-    return snakehead::init(snakehead::make<chainmap_items<K, V>>(), this);
+    return py::init(py::make<chainmap_items<K, V>>(), this);
 }
 
 // L1158: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
 // a ChainMap of the list's mappings, themselves
-template <class K,
-        class V> ChainMap<K, V>* ChainMap<K, V>::_with(snakehead::list<snakehead::dict<K, V>> maps)
+template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::_with(list<dict<K, V>> maps)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
     // L1160: made = ChainMap(maps[0])
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1160);  SNK_ROOTS_IN(snakehead::ctx(), this, maps, item_1);
-    ChainMap<K, V>* made = snakehead::init_rooted(snakehead::make<ChainMap<K, V>>(),
-            snakehead::tuple_of<snakehead::dict<K, V>>{item_1});
-    made->maps = snakehead::stored<snakehead::list<snakehead::dict<K, V>>>(made, maps);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(maps.item(0, item_1), 1160);  SNK_ROOTS_IN(py::ctx(), this, maps, item_1);
+    ChainMap<K, V>* made = py::init_rooted(py::make<ChainMap<K, V>>(),
+            tuple_of<dict<K, V>>{item_1});
+    made->maps = py::stored<list<dict<K, V>>>(made, maps);
     return made;
 }
 
@@ -515,14 +509,13 @@ template <class K,
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::copy()
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::list<snakehead::dict<K, V>>) maps,
-            (snakehead::dict<K, V>) item_1);
+    SNK_ROOTS_IN(py::ctx(), this, (list<dict<K, V>>) maps, (dict<K, V>) item_1);
 
-    snakehead::list<snakehead::dict<K, V>> maps = this->maps.copy();  SNK_KEEP(maps);
+    list<dict<K, V>> maps = this->maps.copy();  SNK_KEEP(maps);
     // L1167: maps[0] = dict(maps[0])
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
     SNK_REQUIRE(maps.item(0, item_1), 1167);  SNK_KEEP(item_1);
-    snakehead::dict<K, V> tmp_1 = item_1.copy();  SNK_DROP(item_1); SNK_CHECK(1167);
+    dict<K, V> tmp_1 = item_1.copy();  SNK_DROP(item_1); SNK_CHECK(1167);
     SNK_REQUIRE(maps.put(0, tmp_1), 1167);
     // L1168: return self._with(maps)
     ChainMap<K, V>* _with_1 = _with(maps);  SNK_CHECK(1168);
@@ -532,7 +525,7 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::copy()
 // L1170: def __copy__(self) -> "ChainMap[K, V]":
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1171: return self.copy()
     ChainMap<K, V>* copy_1 = copy();  SNK_CHECK(1171);
@@ -542,20 +535,17 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZucopy_Zu()
 // L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
 // New ChainMap with a new map followed by all previous maps.
 // If no map is provided, an empty dict is used.
-template <class K,
-        class V> ChainMap<K, V>* ChainMap<K, V>::new_child(
-        snakehead::Optional<snakehead::dict<K, V>> m)
+template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(Optional<dict<K, V>> m)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
-    snakehead::dict<K, V> first;  SNK_ROOTS_IN(snakehead::ctx(), this, m, first);
-    if (m != snakehead::none) {
+    dict<K, V> first;  SNK_ROOTS_IN(py::ctx(), this, m, first);
+    if (m != none) {
         first = *m;  SNK_KEEP(first, m);
     }
             SNK_DROP(m);
     // L1180: return self._with([first] + self.maps)
-    ChainMap<K, V>* _with_1 = _with(snakehead::list<snakehead::dict<K, V>>{first} + maps);
-            SNK_CHECK(1180);
+    ChainMap<K, V>* _with_1 = _with(list<dict<K, V>>{first} + this->maps);  SNK_CHECK(1180);
     return _with_1;
 }
 
@@ -563,12 +553,12 @@ template <class K,
 // New ChainMap from maps[1:].
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::parents()
 {
-    SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::list<snakehead::dict<K, V>> rest =
-            maps.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    if (snakehead::len(rest) == 0) {
-        snakehead::dict<K, V> empty;
+    list<dict<K, V>> rest = this->maps.slice(1,
+            py::int_constant<std::int64_t{9223372036854775807}>());
+    if (py::len(rest) == 0) {
+        dict<K, V> empty;
         rest.append(empty);
     }
     // L1189: return self._with(rest)
@@ -582,8 +572,8 @@ template <class K, class V> void ChainMap<K, V>::snk_u_ZuZusetitem_Zu(K key, V v
     SNK_LIB_FRAME(void);
 
     // L1192: self.maps[0][key] = value
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1192);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1192);
     item_1.set(key, value);  SNK_CHECK(1192);
 }
 
@@ -595,18 +585,18 @@ template <class K, class V> void ChainMap<K, V>::snk_u_ZuZudelitem_Zu(K key)
     // L1195: if key not in self.maps[0]:
     //            raise KeyError("Key not found in the first mapping")  # (without the key: a K has
     //         no repr here)
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1195);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1195);
     bool tmp_1 = !item_1.contains(key);  SNK_CHECK(1195);
     if (tmp_1) {
         // L1196: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
         //         no repr here)
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("Key not found in the first mapping"))), 1196);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("Key not found in the first mapping"))),
+                1196);
     }
     // L1197: del self.maps[0][key]
-    snakehead::dict<K, V> item_2 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_2), 1197);
+    dict<K, V> item_2 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_2), 1197);
     item_2.erase(key);  SNK_CHECK(1197);
 }
 
@@ -618,15 +608,15 @@ template <class K, class V> std::pair<K, V> ChainMap<K, V>::popitem()
 
     // L1201: if not self.maps[0]:
     //            raise KeyError("No keys found in the first mapping.")
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1201);
-    if (snakehead::len(item_1) == 0) {
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1201);
+    if (py::len(item_1) == 0) {
         // L1202: raise KeyError("No keys found in the first mapping.")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("No keys found in the first mapping."))), 1202);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("No keys found in the first mapping."))),
+                1202);
     }
     // L1203: return self.maps[0].popitem()
-    std::pair<K, V> tmp_1 = maps.unchecked(0).popitem();  SNK_CHECK(1203);
+    std::pair<K, V> tmp_1 = this->maps.unchecked(0).popitem();  SNK_CHECK(1203);
     return tmp_1;
 }
 
@@ -639,18 +629,18 @@ template <class K, class V> V ChainMap<K, V>::pop(K key)
     // L1207: if key not in self.maps[0]:
     //            raise KeyError("Key not found in the first mapping")  # (without the key: a K has
     //         no repr here)
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1207);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1207);
     bool tmp_1 = !item_1.contains(key);  SNK_CHECK(1207);
     if (tmp_1) {
         // L1208: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
         //         no repr here)
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("Key not found in the first mapping"))), 1208);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("Key not found in the first mapping"))),
+                1208);
     }
     // L1209: return self.maps[0].pop(key)
-    snakehead::dict<K, V> item_2 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_2), 1209);
+    dict<K, V> item_2 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_2), 1209);
     V tmp_2 = item_2.pop(key);  SNK_CHECK(1209);
     return tmp_2;
 }
@@ -669,20 +659,20 @@ template <class K, class V> V ChainMap<K, V>::setdefault(K key, V default_)
         return _getitem_1;
     }
     // L1214: self.maps[0][key] = default
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1214);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1214);
     item_1.set(key, default_);  SNK_CHECK(1214);
     return default_;
 }
 
 // L1217: def update(self, other: dict[K, V], /) -> None:
-template <class K, class V> void ChainMap<K, V>::update(snakehead::dict<K, V> other)
+template <class K, class V> void ChainMap<K, V>::update(dict<K, V> other)
 {
     SNK_LIB_FRAME(void);
 
     // L1218: self.maps[0].update(other)
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1218);  SNK_ROOTS_IN(snakehead::ctx(), item_1);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1218);  SNK_ROOTS_IN(py::ctx(), item_1);
     item_1.update(other);  SNK_CHECK(1218);
 }
 
@@ -693,8 +683,8 @@ template <class K, class V> void ChainMap<K, V>::clear()
     SNK_LIB_FRAME(void);
 
     // L1222: self.maps[0].clear()
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1222);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1222);
     item_1.clear();
 }
 
@@ -703,57 +693,51 @@ template <class K, class V> bool ChainMap<K, V>::eq_(ChainMap<K, V>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::dict<K, V>) _merged_1);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (dict<K, V>) _merged_1);
     // L1227: return _merged(self.maps) == _merged(other.maps)
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(maps);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);
             SNK_KEEP(_merged_1); SNK_CHECK(1227);
-    snakehead::dict<K, V> _merged_2 = ::snk::collections::_merged<K, V>(other->maps);
+    dict<K, V> _merged_2 = collections::_merged<K, V>(other->maps);
             SNK_DROP(other); SNK_CHECK(1227);
-    return snakehead::py_eq(_merged_1, _merged_2);
+    return py::py_eq(_merged_1, _merged_2);
 }
 
 // L1229: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-template <class K,
-        class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuor_Zu(snakehead::dict<K, V> value)
+template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, value, (ChainMap<K, V>*) m,
-            (snakehead::dict<K, V>) item_1);
+    SNK_ROOTS_IN(py::ctx(), this, value, (ChainMap<K, V>*) m, (dict<K, V>) item_1);
 
     ChainMap<K, V>* m = copy();  SNK_KEEP(m); SNK_CHECK(1230);
     // L1231: m.maps[0].update(value)
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
     SNK_REQUIRE(m->maps.item(0, item_1), 1231);  SNK_KEEP(item_1);
     item_1.update(value);  SNK_KEEP(value); SNK_CHECK(1231);
     return m;
 }
 
 // L1234: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-template <class K,
-        class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuior_Zu(snakehead::dict<K, V> value)
+template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
     // L1235: self.maps[0].update(value)
-    snakehead::dict<K, V> item_1 = snakehead::unfilled<snakehead::dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1235);  SNK_ROOTS_IN(snakehead::ctx(), this, item_1);
+    dict<K, V> item_1 = py::unfilled<dict<K, V>>();
+    SNK_REQUIRE(this->maps.item(0, item_1), 1235);  SNK_ROOTS_IN(py::ctx(), this, item_1);
     item_1.update(value);  SNK_CHECK(1235);
     return this;
 }
 
-template <class K, class V> void ChainMap<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void ChainMap<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->maps);
+    py::trace(t, this->maps);
 }
 
-template <class K, class V> const snakehead::GcType ChainMap<K, V>::gc_type{sizeof(ChainMap<K, V>),
-        &snakehead::trace_object<ChainMap<K, V>>, nullptr, false, 0, &ChainMap<K, V>::descriptor};
-template <class K,
-        class V> const snakehead::Descriptor ChainMap<K, V>::descriptor{"collections.ChainMap",
-        nullptr, &ChainMap<K, V>::gc_type, "collections",
-        snakehead::type_id("collections", "ChainMap"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<ChainMap<K, V>>};
+template <class K, class V> const py::GcType ChainMap<K, V>::gc_type{sizeof(ChainMap<K, V>),
+        &py::trace_object<ChainMap<K, V>>, nullptr, false, 0, &ChainMap<K, V>::descriptor};
+template <class K, class V> const py::Descriptor ChainMap<K, V>::descriptor{"collections.ChainMap",
+        nullptr, &ChainMap<K, V>::gc_type, "collections", py::type_id("collections", "ChainMap"),
+        py::Kind::Class, 0, py::object_offset_of<ChainMap<K, V>>};
 
 }  // namespace snk::collections
 
@@ -762,24 +746,24 @@ namespace snk::collections {
 // L1000: def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
-struct _chain_values final : snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _chain_values final : Generator<V, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<V, py::NoneType, py::NoneType>::state;
+    using py::Generator<V, py::NoneType, py::NoneType>::sent;
+    using py::Generator<V, py::NoneType, py::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
-    snakehead::Iterator<K>* keys = nullptr;
-    K key = snakehead::unset<K>();
-    V _getitem_1 = snakehead::unset<V>();
-    snakehead::Iterator<K>* generator_1 = nullptr;
+    Iterator<K>* keys = nullptr;
+    K key = py::unset<K>();
+    V _getitem_1 = py::unset<V>();
+    Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _chain_values(ChainMap<K, V>* cm, snakehead::Iterator<K>* keys);
+    _chain_values(ChainMap<K, V>* cm, Iterator<K>* keys);
 
     // L1001: for: the body, to its next yield (false when it ends)
     bool body_1(V& out);
@@ -797,11 +781,11 @@ struct _chain_values final : snakehead::Generator<V, snakehead::NoneType, snakeh
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class K, class V> _chain_values<K, V>::_chain_values(ChainMap<K, V>* cm,
-        snakehead::Iterator<K>* keys)
+        Iterator<K>* keys)
     : cm(cm),
       keys(keys)
 {
@@ -815,7 +799,7 @@ template <class K, class V> bool _chain_values<K, V>::body_1(V& out)
         while (generator_1->next(key)) {
             // L1002: yield cm[key]
             _getitem_1 = cm->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -823,12 +807,12 @@ template <class K, class V> bool _chain_values<K, V>::body_1(V& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -840,16 +824,16 @@ template <class K, class V> bool _chain_values<K, V>::body_1(V& out)
 // The machine: runs to the next yield (true) or to the end (false).
 template <class K, class V> bool _chain_values<K, V>::snk_h_step(V& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L1001: for key in keys:
         generator_1 = keys;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -862,18 +846,18 @@ template <class K, class V> bool _chain_values<K, V>::snk_h_step(V& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class K, class V> SNK_ALWAYS_INLINE bool _chain_values<K, V>::snk_h_next(V& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class K, class V> bool _chain_values<K, V>::next(V& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -884,50 +868,47 @@ template <class K, class V> void _chain_values<K, V>::snk_h_release()
     hexc_1 = nullptr;
 }
 
-template <class K, class V> void _chain_values<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void _chain_values<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->cm);
-    snakehead::trace(t, this->keys);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_getitem_1);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<V, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->cm);
+    py::trace(t, this->keys);
+    py::trace(t, this->key);
+    py::trace(t, this->_getitem_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
 template <class K,
-        class V> const snakehead::GcType _chain_values<K, V>::gc_type{sizeof(_chain_values<K, V>),
-        &snakehead::trace_object<_chain_values<K, V>>, nullptr, true, 0,
-        &_chain_values<K, V>::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_chain_values<K, V>>};
-template <class K,
-        class V> const snakehead::Descriptor _chain_values<K, V>::descriptor{"_chain_values",
-        nullptr, &_chain_values<K, V>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_chain_values<K, V>>};
+        class V> const py::GcType _chain_values<K, V>::gc_type{sizeof(_chain_values<K, V>),
+        &py::trace_object<_chain_values<K, V>>, nullptr, true, 0, &_chain_values<K, V>::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_chain_values<K, V>>};
+template <class K, class V> const py::Descriptor _chain_values<K, V>::descriptor{"_chain_values",
+        nullptr, &_chain_values<K, V>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_chain_values<K, V>>};
 
 // L1005: def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
-struct _chain_items final
-        : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _chain_items final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
-    snakehead::Iterator<K>* keys = nullptr;
-    K key = snakehead::unset<K>();
-    V _getitem_1 = snakehead::unset<V>();
-    snakehead::Iterator<K>* generator_1 = nullptr;
+    Iterator<K>* keys = nullptr;
+    K key = py::unset<K>();
+    V _getitem_1 = py::unset<V>();
+    Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _chain_items(ChainMap<K, V>* cm, snakehead::Iterator<K>* keys);
+    _chain_items(ChainMap<K, V>* cm, Iterator<K>* keys);
 
     // L1006: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<K, V>& out);
@@ -945,11 +926,10 @@ struct _chain_items final
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class K, class V> _chain_items<K, V>::_chain_items(ChainMap<K, V>* cm,
-        snakehead::Iterator<K>* keys)
+template <class K, class V> _chain_items<K, V>::_chain_items(ChainMap<K, V>* cm, Iterator<K>* keys)
     : cm(cm),
       keys(keys)
 {
@@ -963,7 +943,7 @@ template <class K, class V> bool _chain_items<K, V>::body_1(std::pair<K, V>& out
         while (generator_1->next(key)) {
             // L1007: yield (key, cm[key])
             _getitem_1 = cm->snk_u_ZuZugetitem_Zu(key);
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -971,12 +951,12 @@ template <class K, class V> bool _chain_items<K, V>::body_1(std::pair<K, V>& out
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
+        if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -988,16 +968,16 @@ template <class K, class V> bool _chain_items<K, V>::body_1(std::pair<K, V>& out
 // The machine: runs to the next yield (true) or to the end (false).
 template <class K, class V> bool _chain_items<K, V>::snk_h_step(std::pair<K, V>& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L1006: for key in keys:
         generator_1 = keys;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1011,18 +991,18 @@ template <class K, class V> bool _chain_items<K, V>::snk_h_step(std::pair<K, V>&
 template <class K,
         class V> SNK_ALWAYS_INLINE bool _chain_items<K, V>::snk_h_next(std::pair<K, V>& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class K, class V> bool _chain_items<K, V>::next(std::pair<K, V>& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1033,28 +1013,24 @@ template <class K, class V> void _chain_items<K, V>::snk_h_release()
     hexc_1 = nullptr;
 }
 
-template <class K, class V> void _chain_items<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void _chain_items<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::trace_fields(
-            t);
-    snakehead::trace(t, this->cm);
-    snakehead::trace(t, this->keys);
-    snakehead::trace(t, this->key);
-    snakehead::trace(t, this->_getitem_1);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<std::pair<K, V>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->cm);
+    py::trace(t, this->keys);
+    py::trace(t, this->key);
+    py::trace(t, this->_getitem_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-template <class K,
-        class V> const snakehead::GcType _chain_items<K, V>::gc_type{sizeof(_chain_items<K, V>),
-        &snakehead::trace_object<_chain_items<K, V>>, nullptr, true, 0,
-        &_chain_items<K, V>::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_chain_items<K, V>>};
-template <class K,
-        class V> const snakehead::Descriptor _chain_items<K, V>::descriptor{"_chain_items", nullptr,
-        &_chain_items<K, V>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_chain_items<K, V>>};
+template <class K, class V> const py::GcType _chain_items<K, V>::gc_type{sizeof(_chain_items<K, V>),
+        &py::trace_object<_chain_items<K, V>>, nullptr, true, 0, &_chain_items<K, V>::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<_chain_items<K, V>>};
+template <class K, class V> const py::Descriptor _chain_items<K, V>::descriptor{"_chain_items",
+        nullptr, &_chain_items<K, V>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_chain_items<K, V>>};
 
 }  // namespace snk::collections
 
@@ -1063,26 +1039,26 @@ export namespace snk::collections {
 // L1013: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_keys<K, V>::init_(ChainMap<K, V>* cm)
 {
-    _cm = cm;
+    this->_cm = cm;
 }
 
 // L1016: def __len__(self) -> int:
-template <class K, class V> snakehead::Int chainmap_keys<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> Int chainmap_keys<K, V>::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1017: return len(self._cm)
-    snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1017);
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1017);
     return _len_1;
 }
 
 // L1019: def __iter__(self) -> Iterator[K]:
-template <class K, class V> snakehead::Iterator<K>* chainmap_keys<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> Iterator<K>* chainmap_keys<K, V>::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Iterator<K>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Iterator<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1020: return iter(self._cm)
-    snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1020);
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1020);
     return _iter_1;
 }
 
@@ -1092,125 +1068,121 @@ template <class K, class V> bool chainmap_keys<K, V>::snk_u_ZuZucontains_Zu(K ke
     SNK_LIB_FRAME(bool);
 
     // L1023: return key in self._cm
-    bool _contains_1 = _cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1023);
+    bool _contains_1 = this->_cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1023);
     return _contains_1;
 }
 
 // L1025: def __repr__(self) -> str:
-template <class K, class V> snakehead::str chainmap_keys<K, V>::repr_()
+template <class K, class V> str chainmap_keys<K, V>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     std::uint64_t text_room = 0;
     text_room = 0;
-    snakehead::str text = "";
-            SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::dict<K, V>) m);
+    str text = "";
+            SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (dict<K, V>) m);
     {
-        auto&& snk_held_2 = _cm->maps;  SNK_KEEP(snk_held_2);
-        for (snakehead::dict<K, V> m : snk_held_2) {  SNK_KEEP(m);
-            if (snakehead::len(text) != 0) {
-                text = snakehead::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+        auto&& held = this->_cm->maps;  SNK_KEEP(held);
+        for (dict<K, V> m : held) {  SNK_KEEP(m);
+            if (py::len(text) != 0) {
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
             }
             // L1030: text += repr(m)
-            snakehead::str tmp_1 = snakehead::str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1030);
-            text = snakehead::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1030);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
         }
     }
-    return snakehead::format("KeysView(ChainMap(", text, "))");
+    return py::format("KeysView(ChainMap(", text, "))");
 }
 
 // L1037: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_values<K, V>::init_(ChainMap<K, V>* cm)
 {
-    _cm = cm;
+    this->_cm = cm;
 }
 
 // L1040: def __len__(self) -> int:
-template <class K, class V> snakehead::Int chainmap_values<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> Int chainmap_values<K, V>::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1041: return len(self._cm)
-    snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1041);
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1041);
     return _len_1;
 }
 
 // L1043: def __iter__(self) -> Iterator[V]:
-template <class K, class V> snakehead::Iterator<V>* chainmap_values<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> Iterator<V>* chainmap_values<K, V>::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Iterator<V>*);
+    SNK_LIB_FRAME(Iterator<V>*);
 
     // L1044: return _chain_values(self._cm, iter(self._cm))
-    ChainMap<K, V>* cm = _cm;  SNK_ROOTS_IN(snakehead::ctx(), this, cm);
-    snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1044);
-    return snakehead::make<::snk::collections::_chain_values<K, V>>(cm, _iter_1);
+    ChainMap<K, V>* cm = this->_cm;  SNK_ROOTS_IN(py::ctx(), this, cm);
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1044);
+    return py::make<collections::_chain_values<K, V>>(cm, _iter_1);
 }
 
 // L1046: def __contains__(self, value: V, /) -> bool:
 template <class K, class V> bool chainmap_values<K, V>::snk_u_ZuZucontains_Zu(V value)
 {
-    SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), this, value, (snakehead::dict<K, V>) _merged_1);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, value, (dict<K, V>) _merged_1);
 
     // L1047: return value in list(_merged(self._cm.maps).values())
-    snakehead::dict<K, V> _merged_1 = ::snk::collections::_merged<K, V>(_cm->maps);
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->_cm->maps);
             SNK_KEEP(_merged_1); SNK_CHECK(1047);
-    return snakehead::py_contains(_merged_1.values_view().list(), value);
+    return py::py_contains(_merged_1.values_view().list(), value);
 }
 
 // L1049: def __repr__(self) -> str:
-template <class K, class V> snakehead::str chainmap_values<K, V>::repr_()
+template <class K, class V> str chainmap_values<K, V>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     std::uint64_t text_room = 0;
     text_room = 0;
-    snakehead::str text = "";
-            SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::dict<K, V>) m);
+    str text = "";
+            SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (dict<K, V>) m);
     {
-        auto&& snk_held_4 = _cm->maps;  SNK_KEEP(snk_held_4);
-        for (snakehead::dict<K, V> m : snk_held_4) {  SNK_KEEP(m);
-            if (snakehead::len(text) != 0) {
-                text = snakehead::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+        auto&& held = this->_cm->maps;  SNK_KEEP(held);
+        for (dict<K, V> m : held) {  SNK_KEEP(m);
+            if (py::len(text) != 0) {
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
             }
             // L1054: text += repr(m)
-            snakehead::str tmp_1 = snakehead::str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1054);
-            text = snakehead::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1054);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
         }
     }
-    return snakehead::format("ValuesView(ChainMap(", text, "))");
+    return py::format("ValuesView(ChainMap(", text, "))");
 }
 
 // L1061: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_items<K, V>::init_(ChainMap<K, V>* cm)
 {
-    _cm = cm;
+    this->_cm = cm;
 }
 
 // L1064: def __len__(self) -> int:
-template <class K, class V> snakehead::Int chainmap_items<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> Int chainmap_items<K, V>::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1065: return len(self._cm)
-    snakehead::Int _len_1 = _cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1065);
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1065);
     return _len_1;
 }
 
 // L1067: def __iter__(self) -> Iterator[tuple[K, V]]:
-template <class K,
-        class V> snakehead::Iterator<std::pair<K, V>>* chainmap_items<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> Iterator<std::pair<K, V>>* chainmap_items<K, V>::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(snakehead::Iterator<std::pair<K, V>>*);
+    SNK_LIB_FRAME(Iterator<std::pair<K, V>>*);
 
     // L1068: return _chain_items(self._cm, iter(self._cm))
-    ChainMap<K, V>* cm = _cm;  SNK_ROOTS_IN(snakehead::ctx(), this, cm);
-    snakehead::Iterator<K>* _iter_1 = _cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1068);
-    return snakehead::make<::snk::collections::_chain_items<K, V>>(cm, _iter_1);
+    ChainMap<K, V>* cm = this->_cm;  SNK_ROOTS_IN(py::ctx(), this, cm);
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1068);
+    return py::make<collections::_chain_items<K, V>>(cm, _iter_1);
 }
 
 // L1070: def __contains__(self, item: tuple[K, V], /) -> bool:
@@ -1218,44 +1190,42 @@ template <class K, class V> bool chainmap_items<K, V>::snk_u_ZuZucontains_Zu(std
 {
     SNK_LIB_FRAME(bool);
 
-    auto snk_held_7 = item;
-    auto& [key, value] = snk_held_7;
+    auto held = item;
+    auto& [key, value] = held;
     // L1072: return key in self._cm and value in [self._cm[key]]
-    bool _contains_1 = _cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1072);
+    bool _contains_1 = this->_cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1072);
     bool and_1 = _contains_1;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_7,
-                    (V) _getitem_1);
-            SNK_KEEP(snk_held_7);
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (V) _getitem_1);
+            SNK_KEEP(held);
     if (and_1) {
-        V _getitem_1 = _cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1072);
-        and_1 = snakehead::py_contains(snakehead::list<V>{_getitem_1}, value);
+        V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1072);
+        and_1 = py::py_contains(list<V>{_getitem_1}, value);
     }
     return and_1;
 }
 
 // L1074: def __repr__(self) -> str:
-template <class K, class V> snakehead::str chainmap_items<K, V>::repr_()
+template <class K, class V> str chainmap_items<K, V>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     std::uint64_t text_room = 0;
     text_room = 0;
-    snakehead::str text = "";
-            SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::dict<K, V>) m);
+    str text = "";
+            SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (dict<K, V>) m);
     {
-        auto&& snk_held_8 = _cm->maps;  SNK_KEEP(snk_held_8);
-        for (snakehead::dict<K, V> m : snk_held_8) {  SNK_KEEP(m);
-            if (snakehead::len(text) != 0) {
-                text = snakehead::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+        auto&& held = this->_cm->maps;  SNK_KEEP(held);
+        for (dict<K, V> m : held) {  SNK_KEEP(m);
+            if (py::len(text) != 0) {
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
             }
             // L1079: text += repr(m)
-            snakehead::str tmp_1 = snakehead::str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1079);
-            text = snakehead::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1079);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
         }
     }
-    return snakehead::format("ItemsView(ChainMap(", text, "))");
+    return py::format("ItemsView(ChainMap(", text, "))");
 }
 
 }  // namespace snk::collections
@@ -1264,19 +1234,16 @@ namespace snk::collections {
 
 // L992: def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
 // the keys in CPython's order (the last mapping's first), each with the first mapping's value
-template <class K,
-        class V> snakehead::dict<K, V> _merged(snakehead::list<snakehead::dict<K, V>> maps)
+template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps)
 {
-    SNK_LIB_FRAME(snakehead::dict<K, V>);
+    SNK_LIB_FRAME(dict<K, V>);
 
-    snakehead::dict<K, V> d;
-    snakehead::dict<K, V> mapping = snakehead::unset<snakehead::dict<K, V>>();
-            SNK_ROOTS_IN(snakehead::ctx(), d, mapping,
-                    (snakehead::Iterator<snakehead::dict<K, V>>*) generator_1);
+    dict<K, V> d;
+    dict<K, V> mapping = py::unset<dict<K, V>>();
+            SNK_ROOTS_IN(py::ctx(), d, mapping, (Iterator<dict<K, V>>*) generator_1);
     // L995: for mapping in reversed(maps):
     //           d.update(mapping)
-    snakehead::Iterator<snakehead::dict<K, V>>* generator_1 = snakehead::reversed_list(maps);
-            SNK_KEEP(generator_1);
+    Iterator<dict<K, V>>* generator_1 = py::reversed_list(maps);  SNK_KEEP(generator_1);
     while (generator_1->next(mapping)) {  SNK_KEEP(mapping);
         d.update(mapping);  SNK_KEEP(mapping); SNK_CHECK(996);
     }

@@ -20,38 +20,37 @@ import _snakehead_log;
 
 namespace snk::log_file {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::str;
 
 }  // namespace snk::log_file
 
 export namespace snk::log_file {
 
-inline constexpr const char* snk_file_ = "log_file.py";
-
 // L10: def shown(path: str) -> None:
-void shown(snakehead::str path);
+void shown(str path);
 
 // L31: lambda r:
 struct lambda_closure_0 {
     ::snk::_snakehead_log::Record* operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: def kinds(d: str) -> None:
-void kinds(snakehead::str d);
+void kinds(str d);
 
 // L37: def sizes(d: str) -> None:
-void sizes(snakehead::str d);
+void sizes(str d);
 
 // L50: def moved(d: str) -> None:
-void moved(snakehead::str d);
+void moved(str d);
 
 // L62: def relative(d: str) -> None:
-void relative(snakehead::str d);
+void relative(str d);
 
 // L73: def fails(d: str) -> None:
-void fails(snakehead::str d);
+void fails(str d);
 
 // L93: def main() -> None:
 void main();

@@ -15,37 +15,42 @@ export module genexp_stop_iteration;
 
 import snakehead;
 
+namespace snk::genexp_stop_iteration {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::genexp_stop_iteration
+
 export namespace snk::genexp_stop_iteration {
 
-inline constexpr const char* snk_file_ = "genexp_stop_iteration.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def fail(x: int) -> int:
-snakehead::Int fail(snakehead::Int x);
+Int fail(Int x);
 
 // L12: def fail_list(n: int) -> list[int]:
-snakehead::list<snakehead::Int> fail_list(snakehead::Int n);
+list<Int> fail_list(Int n);
 
 // L18: def runs(k: int) -> str:
-snakehead::str runs(snakehead::Int k);
+str runs(Int k);
 
 // L54: @noraise
 // L55: def big(x: int) -> bool:
-SNK_SMALL bool big(snakehead::Int x);
+SNK_SMALL bool big(Int x);
 
 // L59: @noraise
 // L60: def none_raised(xs: list[int]) -> int:
-snakehead::Int none_raised(snakehead::list<snakehead::Int> xs);
+Int none_raised(list<Int> xs);
 
 // L64: def half(xs: list[float], n: int) -> float:
-double half(snakehead::list<double> xs, snakehead::Int n);
+double half(list<double> xs, Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // genexp_stop_iteration.py's top, which the initialisation runs.

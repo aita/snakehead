@@ -20,118 +20,104 @@ import threading;
 
 namespace snk::threads_recursion_limit {
 
+using py::Optional, py::RecursionError, py::fn;
+
+constexpr const char* snk_file_ = "threads_recursion_limit.py";
+
 // L8: def down(n: int) -> int:
-snakehead::Int down(snakehead::Int n)
+Int down(Int n)
 {
-    SNK_DEF_RECURSIVE("down", 8, snakehead::Int);
+    SNK_DEF_RECURSIVE("down", 8, Int);
 
     // L9: return 0 if n == 0 else 1 + down(n - 1)
-    snakehead::Int value_1;  SNK_ROOTS(n, value_1, (snakehead::Int) down_1);
+    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
     if (n == 0) {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
-        snakehead::Int down_1 = ::snk::threads_recursion_limit::down(n - 1);
-                SNK_KEEP(down_1); SNK_CHECK_GC(9);
+        Int down_1 = threads_recursion_limit::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(9);
         value_1 = 1 + down_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L12: def endless(n: int) -> int:
-snakehead::Int endless(snakehead::Int n)
+Int endless(Int n)
 {
-    SNK_DEF_RECURSIVE("endless", 12, snakehead::Int);  SNK_ROOTS(n, (snakehead::Int) endless_1);
+    SNK_DEF_RECURSIVE("endless", 12, Int);  SNK_ROOTS(n, (Int) endless_1);
 
     // L13: return endless(n + 1) + 1
-    snakehead::Int endless_1 = ::snk::threads_recursion_limit::endless(n + 1);
+    Int endless_1 = threads_recursion_limit::endless(n + 1);
             SNK_KEEP(endless_1); SNK_DROP(n); SNK_CHECK_GC(13);
     return endless_1 + 1;
 }
 
 // L16: def ask(n: int, out: list[str]) -> None:
-void ask(snakehead::Int n, snakehead::list<snakehead::str> out_)
+void ask(Int n, list<str> out_)
 {
     SNK_DEF("ask", 16, void);
-    SNK_ROOTS(n, out_, (snakehead::Int) down_1, (snakehead::str) tmp_1, (snakehead::Int) down_2,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS(n, out_, (Int) down_1, (str) tmp_1, (Int) down_2, (str) tmp_2);
 
     SNK_TRY {
         // L18: out.append(str(down(n)))
-        snakehead::Int down_1 = ::snk::threads_recursion_limit::down(n);
-                SNK_KEEP(down_1); SNK_CHECK_GC(18);
-        snakehead::str tmp_1 = snakehead::to_str(down_1);
-                SNK_KEEP(tmp_1, down_1); SNK_CHECK_GC(18);
+        Int down_1 = threads_recursion_limit::down(n);  SNK_KEEP(down_1); SNK_CHECK_GC(18);
+        str tmp_1 = py::to_str(down_1);  SNK_KEEP(tmp_1, down_1); SNK_CHECK_GC(18);
         out_.append(tmp_1);  SNK_DROP(tmp_1);
-    } SNK_EXCEPT(snakehead::RecursionError, e) {
-        out_.append(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_GC();
+    } SNK_EXCEPT(RecursionError, e) {
+        out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     // L21: out.append(str(down(100)))
-    snakehead::Int down_2 = ::snk::threads_recursion_limit::down(100);
-            SNK_KEEP(down_2); SNK_CHECK_GC(21);
-    snakehead::str tmp_2 = snakehead::to_str(down_2);  SNK_KEEP(tmp_2, down_2); SNK_CHECK_GC(21);
+    Int down_2 = threads_recursion_limit::down(100);  SNK_KEEP(down_2); SNK_CHECK_GC(21);
+    str tmp_2 = py::to_str(down_2);  SNK_KEEP(tmp_2, down_2); SNK_CHECK_GC(21);
     out_.append(tmp_2);
 }
 
 // L24: def run_off(out: list[str]) -> None:
-void run_off(snakehead::list<snakehead::str> out_)
+void run_off(list<str> out_)
 {
     SNK_DEF("run_off", 24, void);
-    SNK_ROOTS(out_, (snakehead::Int) endless_1, (snakehead::str) tmp_1, (snakehead::Int) down_1,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS(out_, (Int) endless_1, (str) tmp_1, (Int) down_1, (str) tmp_2);
 
     SNK_TRY {
         // L26: out.append(str(endless(0)))
-        snakehead::Int endless_1 = ::snk::threads_recursion_limit::endless(0);
-                SNK_KEEP(endless_1); SNK_CHECK_GC(26);
-        snakehead::str tmp_1 = snakehead::to_str(endless_1);
-                SNK_KEEP(tmp_1, endless_1); SNK_CHECK_GC(26);
+        Int endless_1 = threads_recursion_limit::endless(0);  SNK_KEEP(endless_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::to_str(endless_1);  SNK_KEEP(tmp_1, endless_1); SNK_CHECK_GC(26);
         out_.append(tmp_1);  SNK_DROP(tmp_1);
-    } SNK_EXCEPT(snakehead::RecursionError, e) {
-        out_.append(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_GC();
+    } SNK_EXCEPT(RecursionError, e) {
+        out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
     } SNK_END_TRY
     // L29: out.append(str(down(100)))
-    snakehead::Int down_1 = ::snk::threads_recursion_limit::down(100);
-            SNK_KEEP(down_1); SNK_CHECK_GC(29);
-    snakehead::str tmp_2 = snakehead::to_str(down_1);  SNK_KEEP(tmp_2, down_1); SNK_CHECK_GC(29);
+    Int down_1 = threads_recursion_limit::down(100);  SNK_KEEP(down_1); SNK_CHECK_GC(29);
+    str tmp_2 = py::to_str(down_1);  SNK_KEEP(tmp_2, down_1); SNK_CHECK_GC(29);
     out_.append(tmp_2);
 }
 
 // L32: def in_threads(n: int) -> None:
-void in_threads(snakehead::Int n)
+void in_threads(Int n)
 {
     SNK_DEF("in_threads", 32, void);
 
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_33_28;
-    const bool snk_h_comp_33_28_own_1 = snk_h_comp_33_28.unshared();
-            SNK_ROOTS(n, snk_h_comp_33_28, (snakehead::list<snakehead::list<snakehead::str>>) outs,
-                    (snakehead::list<::snk::threading::Thread*>) snk_h_comp_34_9,
-                    (snakehead::list<snakehead::str>) snk_h_v_out_Zu34_9,
-                    (snakehead::fn<void()>) _call2_1,
-                    (snakehead::list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+    list<list<str>> comp;
+    const bool comp_own_1 = comp.unshared();
+            SNK_ROOTS(n, comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
+                    (list<str>) out_Zu34_9, (fn<void()>) _call2_1,
+                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
-    for (std::int64_t snk_h_v_ZuZu33_28 = 0; snk_h_v_ZuZu33_28 < 3; snk_h_v_ZuZu33_28++) {
-                SNK_GC();
-        snk_h_comp_33_28.append(snakehead::list<snakehead::str>(),
-                snakehead::Asked{snk_h_comp_33_28_own_1});
+    for (std::int64_t ZuZu33_28 = 0; ZuZu33_28 < 3; ZuZu33_28++) {  SNK_GC();
+        comp.append(list<str>(), py::Asked{comp_own_1});
     }
-    snakehead::list<snakehead::list<snakehead::str>> outs = snk_h_comp_33_28;
-            SNK_KEEP(outs); SNK_DROP(snk_h_comp_33_28);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_34_9;  SNK_KEEP(snk_h_comp_34_9);
-    for (snakehead::list<snakehead::str> snk_h_v_out_Zu34_9 : outs) {
-                SNK_KEEP(snk_h_v_out_Zu34_9); SNK_GC_POLL(34);
+    list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    for (list<str> out_Zu34_9 : outs) {  SNK_KEEP(out_Zu34_9); SNK_GC_POLL(34);
         // L34: [Thread(target=ask, args=(n, out)) for out in outs]
-        snakehead::fn<void()> _call2_1 =
-                ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::str>>(
-                ::snk::threads_recursion_limit::ask, n, snk_h_v_out_Zu34_9);  SNK_KEEP(_call2_1);
+        fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_recursion_limit::ask,
+                n, out_Zu34_9);  SNK_KEEP(_call2_1);
         ::snk::threading::Thread* thread_1 =
-                snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                snakehead::Optional<snakehead::str>{snakehead::nothing}, "ask");
-                SNK_DROP(_call2_1); SNK_CHECK(34);
-        snk_h_comp_34_9.append(thread_1);
+                py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
+                Optional<str>{py::nothing}, "ask");  SNK_DROP(_call2_1); SNK_CHECK(34);
+        comp_2.append(thread_1);
     }
             SNK_DROP(n);
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_34_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_34_9);
+    list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(35);
@@ -139,10 +125,10 @@ void in_threads(snakehead::Int n)
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(37);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(38);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(38);
     }
             SNK_DROP(t, ts);
-    snakehead::print(snakehead::sys::getrecursionlimit(), outs);
+    py::print(py::sys::getrecursionlimit(), outs);
             SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(39);
 }
 
@@ -150,42 +136,33 @@ void in_threads(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_48_28,
-            (snakehead::list<snakehead::list<snakehead::str>>) outs,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_49_9,
-            (snakehead::list<snakehead::str>) snk_h_v_out_Zu49_9, (snakehead::fn<void()>) _call1_1,
-            (snakehead::list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+    SNK_ROOTS((list<list<str>>) comp, (list<list<str>>) outs,
+            (list<::snk::threading::Thread*>) comp_2, (list<str>) out_Zu49_9, (fn<void()>) _call1_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
 
-    ::snk::threads_recursion_limit::in_threads(3000);  SNK_CHECK_GC(43);
-    snakehead::sys::setrecursionlimit(5000);  SNK_CHECK_GC(44);
-    ::snk::threads_recursion_limit::in_threads(3000);  SNK_CHECK(45);
-    ::snk::threads_recursion_limit::in_threads(9000);  SNK_CHECK(46);
-    snakehead::sys::setrecursionlimit(100000);  SNK_CHECK_GC(47);
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_48_28;  SNK_KEEP(snk_h_comp_48_28);
-    const bool snk_h_comp_48_28_own_1 = snk_h_comp_48_28.unshared();
-    for (std::int64_t snk_h_v_ZuZu48_28 = 0; snk_h_v_ZuZu48_28 < 3; snk_h_v_ZuZu48_28++) {
-                SNK_GC();
-        snk_h_comp_48_28.append(snakehead::list<snakehead::str>(),
-                snakehead::Asked{snk_h_comp_48_28_own_1});
+    threads_recursion_limit::in_threads(3000);  SNK_CHECK_GC(43);
+    py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(44);
+    threads_recursion_limit::in_threads(3000);  SNK_CHECK(45);
+    threads_recursion_limit::in_threads(9000);  SNK_CHECK(46);
+    py::sys::setrecursionlimit(100000);  SNK_CHECK_GC(47);
+    list<list<str>> comp;  SNK_KEEP(comp);
+    const bool comp_own_1 = comp.unshared();
+    for (std::int64_t ZuZu48_28 = 0; ZuZu48_28 < 3; ZuZu48_28++) {  SNK_GC();
+        comp.append(list<str>(), py::Asked{comp_own_1});
     }
-    snakehead::list<snakehead::list<snakehead::str>> outs = snk_h_comp_48_28;
-            SNK_KEEP(outs); SNK_DROP(snk_h_comp_48_28);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_49_9;  SNK_KEEP(snk_h_comp_49_9);
-    for (snakehead::list<snakehead::str> snk_h_v_out_Zu49_9 : outs) {
-                SNK_KEEP(snk_h_v_out_Zu49_9); SNK_GC_POLL(49);
+    list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    for (list<str> out_Zu49_9 : outs) {  SNK_KEEP(out_Zu49_9); SNK_GC_POLL(49);
         // L49: [Thread(target=run_off, args=(out,)) for out in outs]
-        snakehead::fn<void()> _call1_1 =
-                ::snk::threading::_call1<snakehead::list<snakehead::str>>(
-                ::snk::threads_recursion_limit::run_off, snk_h_v_out_Zu49_9);  SNK_KEEP(_call1_1);
+        fn<void()> _call1_1 = ::snk::threading::_call1<list<str>>(threads_recursion_limit::run_off,
+                out_Zu49_9);  SNK_KEEP(_call1_1);
         ::snk::threading::Thread* thread_1 =
-                snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                snakehead::Optional<snakehead::str>{snakehead::nothing}, "run_off");
-                SNK_DROP(_call1_1); SNK_CHECK(49);
-        snk_h_comp_49_9.append(thread_1);
+                py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+                Optional<str>{py::nothing}, "run_off");  SNK_DROP(_call1_1); SNK_CHECK(49);
+        comp_2.append(thread_1);
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_49_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_49_9);
+    list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(50);
@@ -193,10 +170,10 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(52);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(53);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(53);
     }
             SNK_DROP(t, ts);
-    snakehead::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(54);
+    py::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(54);
 }
 
 // threads_recursion_limit.py's top, which the initialisation runs.
@@ -206,19 +183,19 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    ::snk::threads_recursion_limit::main();  SNK_CHECK(57);
+    threads_recursion_limit::main();  SNK_CHECK(57);
 }
 
 // The module's initialisation (threads_recursion_limit.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own
@@ -228,7 +205,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_recursion_limit::snk_h_init();  SNK_CHECK(1);
+    threads_recursion_limit::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::threads_recursion_limit

@@ -14,52 +14,48 @@ import snakehead;
 
 namespace snk::generic_optional_param {
 
+using py::str;
+
 // L35: def main() -> None:
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Box<snakehead::str>>) box_obj_1,
-            (snakehead::stack<Node<snakehead::Int>>) node_obj,
-            (snakehead::stack<Node<snakehead::str>>) node_obj_1,
-            (snakehead::stack<Holder<double>>) holder_obj, (Node<snakehead::Int>*) n,
-            (snakehead::Int) snk_u, (Node<snakehead::str>*) s, (Holder<double>*) h);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
+            (py::stack<Node<Int>>) node_obj, (py::stack<Node<str>>) node_obj_1,
+            (py::stack<Holder<double>>) holder_obj, (Node<Int>*) n, (Int) snk_u, (Node<str>*) s,
+            (Holder<double>*) h);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<snakehead::str>> box_obj_1;  SNK_KEEP(box_obj_1);
-    snakehead::stack<Node<snakehead::Int>> node_obj;  SNK_KEEP(node_obj);
-    snakehead::stack<Node<snakehead::str>> node_obj_1;  SNK_KEEP(node_obj_1);
-    snakehead::stack<Holder<double>> holder_obj;  SNK_KEEP(holder_obj);
-    snakehead::print(::snk::generic_optional_param::get<snakehead::Int>(
-            snakehead::init(box_obj.make(), 3), 0),
-            ::snk::generic_optional_param::get<snakehead::str>(nullptr, "d"),
-            ::snk::generic_optional_param::get<snakehead::str>(
-            snakehead::init(box_obj_1.make(), "x"), "y"));  SNK_CHECK_GC(36);
-    Node<snakehead::Int>* n = snakehead::init(node_obj.make(), 1,
-            snakehead::init(snakehead::make<Node<snakehead::Int>>(), 2,
-            snakehead::init(snakehead::make<Node<snakehead::Int>>(), 3, nullptr)));
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Node<Int>> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node<str>> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Holder<double>> holder_obj;  SNK_KEEP(holder_obj);
+    py::print(generic_optional_param::get<Int>(py::init(box_obj.make(), 3), 0),
+            generic_optional_param::get<str>(nullptr, "d"),
+            generic_optional_param::get<str>(py::init(box_obj_1.make(), "x"), "y"));
+            SNK_CHECK_GC(36);
+    Node<Int>* n = py::init(node_obj.make(), 1,
+            py::init(py::make<Node<Int>>(), 2, py::init(py::make<Node<Int>>(), 3, nullptr)));
             SNK_KEEP(n); SNK_GC();
     // L38: print(n.v, n.total(), n.nxt is None)
-    snakehead::Int snk_u = n->v;  SNK_KEEP(snk_u);
-    snakehead::Int total_1 = n->total();  SNK_CHECK(38);
-    snakehead::print(snk_u, total_1, n->nxt == snakehead::none);
-            SNK_KEEP(snk_u); SNK_DROP(n); SNK_CHECK_GC(38);
-    Node<snakehead::str>* s = snakehead::init(node_obj_1.make(), "a", nullptr);
-            SNK_KEEP(s); SNK_GC();
-    snakehead::print(s->v, s->nxt == snakehead::none);  SNK_DROP(s); SNK_CHECK_GC(40);
-    Holder<double>* h = snakehead::init(holder_obj.make(),
-            snakehead::init(snakehead::make<Box<double>>(), 2.5));  SNK_KEEP(h); SNK_GC();
+    Int snk_u = n->v;  SNK_KEEP(snk_u);
+    Int total_1 = n->total();  SNK_CHECK(38);
+    py::print(snk_u, total_1, n->nxt == none);  SNK_KEEP(snk_u); SNK_DROP(n); SNK_CHECK_GC(38);
+    Node<str>* s = py::init(node_obj_1.make(), "a", nullptr);  SNK_KEEP(s); SNK_GC();
+    py::print(s->v, s->nxt == none);  SNK_DROP(s); SNK_CHECK_GC(40);
+    Holder<double>* h = py::init(holder_obj.make(), py::init(py::make<Box<double>>(), 2.5));
+            SNK_KEEP(h); SNK_GC();
     // L42: print(h.b is None, h.b.v if h.b is not None else 0.0)
-    bool snk_u_1 = h->b == snakehead::none;
+    bool snk_u_1 = h->b == none;
     double value_1;
-    if (h->b != snakehead::none) {
-        SNK_REQUIRE(snakehead::not_none_attr_ok(h->b, "v"), 42);
-        value_1 = snakehead::not_none(h->b)->v;
+    if (h->b != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(h->b, "v"), 42);
+        value_1 = py::not_none(h->b)->v;
     } else {
         value_1 = 0.0;
     }
             SNK_DROP(h);
-    snakehead::print(snk_u_1, value_1);  SNK_GC();
+    py::print(snk_u_1, value_1);  SNK_GC();
 }
 
 }  // namespace snk::generic_optional_param

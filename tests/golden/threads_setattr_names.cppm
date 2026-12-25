@@ -15,29 +15,34 @@ export module threads_setattr_names;
 
 import snakehead;
 
+namespace snk::threads_setattr_names {
+
+namespace py = snakehead;
+using py::Any, py::Object;
+
+}  // namespace snk::threads_setattr_names
+
 export namespace snk::threads_setattr_names {
 
-inline constexpr const char* snk_file_ = "threads_setattr_names.py";
-
 // L8: class Cell:
-struct Cell : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any a{};
-    snakehead::Any b{};
-    snakehead::Any dyn_attrs_{};
+struct Cell : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any a{};
+    Any b{};
+    Any dyn_attrs_{};
 
     // L9: def __init__(self):
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def write(c, names, values, n):
-void write(snakehead::Any c, snakehead::Any names, snakehead::Any values, snakehead::Any n);
+void write(Any c, Any names, Any values, Any n);
 
 // L19: def read(c, names, n, out):
-void read(snakehead::Any c, snakehead::Any names, snakehead::Any n, snakehead::Any out_);
+void read(Any c, Any names, Any n, Any out_);
 
 // L30: def main():
 void main();
@@ -54,25 +59,21 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Cell_fields_[] = {
-    snakehead::dyn::any_field("a",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->a; }),
-    snakehead::dyn::any_field("b",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->b; }),
+inline const py::dyn::Field snk_dyn_Cell_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->a; }),
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->b; }),
 };
-inline const snakehead::dyn::Method snk_dyn_Cell_methods_[] = {
+inline const py::dyn::Method snk_dyn_Cell_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Cell*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cell*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
+inline const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
         snk_dyn_Cell_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Cell>()))); }, "Cell.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Cell>};
-inline const bool snk_dyn_Cell_registered_ = snakehead::dyn::register_class(&snk_dyn_Cell_);
+        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Cell>()))); }, "Cell.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Cell>};
+inline const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
 
 }  // namespace snk::threads_setattr_names

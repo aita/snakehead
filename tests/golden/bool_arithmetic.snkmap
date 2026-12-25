@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file bool_arithmetic.cppm bool_arithmetic.py
 file bool_arithmetic.impl.cpp bool_arithmetic.py
-21 5 def main() -> None:
-25 6 three: int = 3
-26 7 one: int = 1
-29 8 print(True + True, -True, abs(True), int(True), 5 > three == True, 5 > one == True)
+25 5 def main() -> None:
+29 6 three: int = 3
+30 7 one: int = 1
+31 8 print(True + True, -True, abs(True), int(True), 5 > three == True, 5 > one == True)
 33 9 t = True
 34 10 f = False
 35 11 print(t + 1, t * 2.5, t - f, t / 2, t // 1, t % 2, t ** 3, t << 3, t & 3, t | f, t ^ t, 7 - t)
-45 12 print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
-58 13 n = 3
-59 14 n += t
-60 15 n -= f
-61 16 print(n, sum([int(t), int(f), int(t)]), 2.0 == t + t)
-66 17 flags = [True, False, True]
-68 18 print(sum(int(x) for x in flags), [x * 10 for x in flags])
-f 22 79 5 main
-82 21 main()
-f 83 87 1 <module>
+41 12 print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
+54 13 n = 3
+55 14 n += t
+56 15 n -= f
+57 16 print(n, sum([int(t), int(f), int(t)]), 2.0 == t + t)
+59 17 flags = [True, False, True]
+61 18 print(sum(int(x) for x in flags), [x * 10 for x in flags])
+f 26 71 5 main
+74 21 main()
+f 75 79 1 <module>

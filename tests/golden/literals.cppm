@@ -18,14 +18,19 @@ export module literals;
 
 import snakehead;
 
-export namespace snk::literals {
+namespace snk::literals {
 
-inline constexpr const char* snk_file_ = "literals.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::literals
+
+export namespace snk::literals {
 
 // L11: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 3> enum_members_(Color)
 {
@@ -38,14 +43,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2, 3};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -55,15 +60,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -75,55 +80,54 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 constexpr std::int64_t LIMIT = 3;
 
 // L67: @dataclass
 // L68: class Job:
-struct Job : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::str mode{};
+struct Job : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    str mode{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::str mode = "slow");
+    void init_(str name, str mode = "slow");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
-SNK_SMALL snakehead::Int speed(snakehead::str m);
+SNK_SMALL Int speed(str m);
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-SNK_SMALL snakehead::str pick(snakehead::Int n);
+SNK_SMALL str pick(Int n);
 
 // L35: def shade(c: Color) -> str:
-SNK_SMALL snakehead::str shade(Color c);
+SNK_SMALL str shade(Color c);
 
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
-SNK_SMALL snakehead::str dice(snakehead::Int d);
+SNK_SMALL str dice(Int d);
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
 SNK_SMALL bool warm(Color c);
 
 // L56: def flag(on: Literal[True]) -> str:
-SNK_SMALL snakehead::str flag(bool on);
+SNK_SMALL str flag(bool on);
 
 // L60: def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-SNK_SMALL snakehead::str first_word(snakehead::str w);
+SNK_SMALL str first_word(str w);
 
 // L73: def main() -> None:
 void main();

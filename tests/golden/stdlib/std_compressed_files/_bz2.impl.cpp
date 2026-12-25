@@ -31,23 +31,24 @@ import snakehead;
 
 namespace snk::_bz2 {
 
+using py::EOFError, py::MemoryError, py::OSError, py::OverflowError, py::ValueError;
+
 // L86: def __init__(self, compresslevel: int = 9, /) -> None:
-void BZ2Compressor::init_(snakehead::Int compresslevel)
+void BZ2Compressor::init_(Int compresslevel)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, compresslevel, (snakehead::Any) reply);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, compresslevel, (Any) reply);
 
     if (!(1 <= compresslevel && compresslevel <= 9)) {
         // L88: raise ValueError("compresslevel must be between 1 and 9")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("compresslevel must be between 1 and 9"))), 88);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("compresslevel must be between 1 and 9"))), 88);
     }
-    snakehead::Any reply = snakehead::bz2::open_compress(compresslevel);
+    Any reply = py::bz2::open_compress(compresslevel);
             SNK_KEEP(reply, compresslevel); SNK_DROP(compresslevel);
-    ::snk::_bz2::_check(reply);  SNK_CHECK(90);
+    _bz2::_check(reply);  SNK_CHECK(90);
     // L91: self._stream: Any = _made(reply)
-    snakehead::Any tmp_1 = snakehead::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(91);
-    _stream = snakehead::stored<snakehead::Any>(this, tmp_1);
+    Any tmp_1 = py::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(91);
+    this->_stream = py::stored<Any>(this, tmp_1);
 }
 
 // L93: def compress(self, data: bytes, /) -> bytes:
@@ -57,16 +58,15 @@ void BZ2Compressor::init_(snakehead::Int compresslevel)
 //
 // When you have finished providing data to the compressor, call the
 // flush() method to finish the compression process.
-SNK_SMALL snakehead::bytes BZ2Compressor::compress(snakehead::bytes data)
+SNK_SMALL bytes BZ2Compressor::compress(bytes data)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), this, data, (snakehead::Any) reply);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data, (Any) reply);
 
-    snakehead::Any reply = snakehead::bz2::compress(_stream, data, false);
+    Any reply = py::bz2::compress(this->_stream, data, false);
             SNK_KEEP(reply, data); SNK_CHECK(101);
-    ::snk::_bz2::_check(reply);  SNK_CHECK(102);
+    _bz2::_check(reply);  SNK_CHECK(102);
     // L103: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(103);
+    bytes tmp_1 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(103);
     return tmp_1;
 }
 
@@ -76,32 +76,32 @@ SNK_SMALL snakehead::bytes BZ2Compressor::compress(snakehead::bytes data)
 // Returns the compressed data left in internal buffers.
 //
 // The compressor object may not be used after this method is called.
-SNK_SMALL snakehead::bytes BZ2Compressor::flush()
+SNK_SMALL bytes BZ2Compressor::flush()
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Any) reply);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, (Any) reply);
 
-    snakehead::Any reply = snakehead::bz2::compress(_stream, snakehead::bytes_literal<"">(), true);
+    Any reply = py::bz2::compress(this->_stream, py::bytes_literal<"">(), true);
             SNK_KEEP(reply); SNK_CHECK(112);
-    ::snk::_bz2::_check(reply);  SNK_CHECK(113);
+    _bz2::_check(reply);  SNK_CHECK(113);
     // L114: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(114);
+    bytes tmp_1 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(114);
     return tmp_1;
 }
 
 // L123: def __init__(self) -> None:
 SNK_SMALL void BZ2Decompressor::init_()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Any) reply);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Any) reply);
 
-    snakehead::Any reply = snakehead::bz2::open_decompress();  SNK_KEEP(reply);
-    ::snk::_bz2::_check(reply);  SNK_CHECK(125);
+    Any reply = py::bz2::open_decompress();  SNK_KEEP(reply);
+    _bz2::_check(reply);  SNK_CHECK(125);
     // L126: self._stream: Any = _made(reply)
-    snakehead::Any tmp_1 = snakehead::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(126);
-    _stream = snakehead::stored<snakehead::Any>(this, tmp_1);
-    _input = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
-    eof = false;
-    needs_input = true;
-    unused_data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
+    Any tmp_1 = py::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(126);
+    this->_stream = py::stored<Any>(this, tmp_1);
+    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->eof = false;
+    this->needs_input = true;
+    this->unused_data = py::stored<bytes>(this, py::bytes_literal<"">());
 }
 
 // L132: def decompress(self, data: bytes, max_length: int = -1) -> bytes:
@@ -120,46 +120,43 @@ SNK_SMALL void BZ2Decompressor::init_()
 // Attempting to decompress data after the end of stream is reached
 // raises an EOFError.  Any data found after the end of the stream is
 // ignored and saved in the unused_data attribute.
-snakehead::bytes BZ2Decompressor::decompress(snakehead::bytes data, snakehead::Int max_length)
+bytes BZ2Decompressor::decompress(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), this, data, max_length, (snakehead::bytes) given,
-            (snakehead::Any) reply, (snakehead::Int) left, (snakehead::bytes) rest);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), this, data, max_length, (bytes) given, (Any) reply, (Int) left,
+            (bytes) rest);
 
     if (max_length > std::int64_t{9223372036854775807} ||
             max_length < (-std::int64_t{9223372036854775807} - 1)) {
         // L150: raise OverflowError("Python int too large to convert to C ssize_t")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("Python int too large to convert to C ssize_t"))),
-                150);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C ssize_t"))), 150);
     }
-    if (eof) {
+    if (this->eof) {
         // L152: raise EOFError("End of stream already reached")
-        SNK_RAISE(snakehead::exception_with<snakehead::EOFError>(
-                snakehead::box(snakehead::str("End of stream already reached"))), 152);
+        SNK_RAISE(py::exception_with<EOFError>(py::box(str("End of stream already reached"))), 152);
     }
-    snakehead::bytes given = snakehead::len(_input) != 0 ? _input + data : data;  SNK_KEEP(given);
-    _input = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
+    bytes given = py::len(this->_input) != 0 ? this->_input + data : data;  SNK_KEEP(given);
+    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
     if (max_length == 0) {
-        _input = snakehead::stored<snakehead::bytes>(this, given);
-        needs_input = snakehead::len(given) == 0;
-        return snakehead::bytes_literal<"">();
+        this->_input = py::stored<bytes>(this, given);
+        this->needs_input = py::len(given) == 0;
+        return py::bytes_literal<"">();
     }
-    snakehead::Any reply = snakehead::bz2::decompress(_stream, given, max_length);
+    Any reply = py::bz2::decompress(this->_stream, given, max_length);
             SNK_KEEP(reply, given, max_length); SNK_DROP(max_length); SNK_CHECK(159);
     // L160: if _failure(reply) != 0:
     //           self.needs_input = False
     //           _check(reply)
-    snakehead::Int tmp_1 = snakehead::bz2::failure(reply);  SNK_KEEP(reply); SNK_CHECK(160);
+    Int tmp_1 = py::bz2::failure(reply);  SNK_KEEP(reply); SNK_CHECK(160);
     if (tmp_1 != 0) {
-        needs_input = false;
-        ::snk::_bz2::_check(reply);  SNK_CHECK(162);
+        this->needs_input = false;
+        _bz2::_check(reply);  SNK_CHECK(162);
     }
-    snakehead::Int left = snakehead::bz2::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(163);
-    snakehead::bytes rest = left != 0
-            ? given.slice(snakehead::len(given) - left,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>())
-            : snakehead::bytes_literal<"">();  SNK_KEEP(rest); SNK_DROP(given);
+    Int left = py::bz2::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(163);
+    bytes rest = left != 0 ? given.slice(py::len(given) - left,
+            py::int_constant<std::int64_t{9223372036854775807}>()) : py::bytes_literal<"">();
+            SNK_KEEP(rest); SNK_DROP(given);
     // L165: if _ended(reply):
     //           self.eof = True
     //           self.needs_input = False
@@ -167,18 +164,18 @@ snakehead::bytes BZ2Decompressor::decompress(snakehead::bytes data, snakehead::I
     //       else:
     //           self._input = rest
     //           self.needs_input = not rest
-    bool tmp_2 = snakehead::bz2::ended(reply);  SNK_KEEP(reply); SNK_CHECK(165);
+    bool tmp_2 = py::bz2::ended(reply);  SNK_KEEP(reply); SNK_CHECK(165);
     if (tmp_2) {
-        eof = true;
-        needs_input = false;
-        unused_data = snakehead::stored<snakehead::bytes>(this, rest);
+        this->eof = true;
+        this->needs_input = false;
+        this->unused_data = py::stored<bytes>(this, rest);
     } else {
-        _input = snakehead::stored<snakehead::bytes>(this, rest);
-        needs_input = snakehead::len(rest) == 0;
+        this->_input = py::stored<bytes>(this, rest);
+        this->needs_input = py::len(rest) == 0;
     }
             SNK_DROP(rest);
     // L172: return _data(reply)
-    snakehead::bytes tmp_3 = snakehead::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(172);
+    bytes tmp_3 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(172);
     return tmp_3;
 }
 
@@ -187,120 +184,117 @@ snakehead::bytes BZ2Decompressor::decompress(snakehead::bytes data, snakehead::I
 namespace snk::_bz2 {
 
 // L27: def _failure(reply: Any) -> int:
-SNK_SMALL snakehead::Int _failure(snakehead::Any reply)
+SNK_SMALL Int _failure(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L27: def _failure(reply: Any) -> int: ...
-    snakehead::Int tmp_1 = snakehead::bz2::failure(reply);  SNK_CHECK(27);
+    Int tmp_1 = py::bz2::failure(reply);  SNK_CHECK(27);
     return tmp_1;
 }
 
 // L31: def _message(reply: Any) -> str:
-SNK_SMALL snakehead::str _message(snakehead::Any reply)
+SNK_SMALL str _message(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L31: def _message(reply: Any) -> str: ...
-    snakehead::str tmp_1 = snakehead::bz2::message(reply);  SNK_CHECK(31);
+    str tmp_1 = py::bz2::message(reply);  SNK_CHECK(31);
     return tmp_1;
 }
 
 // L35: def _data(reply: Any) -> bytes:
-SNK_SMALL snakehead::bytes _data(snakehead::Any reply)
+SNK_SMALL bytes _data(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L35: def _data(reply: Any) -> bytes: ...
-    snakehead::bytes tmp_1 = snakehead::bz2::data(reply);  SNK_CHECK(35);
+    bytes tmp_1 = py::bz2::data(reply);  SNK_CHECK(35);
     return tmp_1;
 }
 
 // L39: def _ended(reply: Any) -> bool:
-SNK_SMALL bool _ended(snakehead::Any reply)
+SNK_SMALL bool _ended(Any reply)
 {
     SNK_LIB_FRAME(bool);
 
     // L39: def _ended(reply: Any) -> bool: ...
-    bool tmp_1 = snakehead::bz2::ended(reply);  SNK_CHECK(39);
+    bool tmp_1 = py::bz2::ended(reply);  SNK_CHECK(39);
     return tmp_1;
 }
 
 // L43: def _left(reply: Any) -> int:
-SNK_SMALL snakehead::Int _left(snakehead::Any reply)
+SNK_SMALL Int _left(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L43: def _left(reply: Any) -> int: ...
-    snakehead::Int tmp_1 = snakehead::bz2::left(reply);  SNK_CHECK(43);
+    Int tmp_1 = py::bz2::left(reply);  SNK_CHECK(43);
     return tmp_1;
 }
 
 // L47: def _made(reply: Any) -> Any:
-SNK_SMALL snakehead::Any _made(snakehead::Any reply)
+SNK_SMALL Any _made(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L47: def _made(reply: Any) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::bz2::made(reply);  SNK_CHECK(47);
+    Any tmp_1 = py::bz2::made(reply);  SNK_CHECK(47);
     return tmp_1;
 }
 
 // L51: def _open_compress(level: int) -> Any:
-SNK_SMALL snakehead::Any _open_compress(snakehead::Int level)
+SNK_SMALL Any _open_compress(Int level)
 {
-    return snakehead::bz2::open_compress(level);
+    return py::bz2::open_compress(level);
 }
 
 // L55: def _open_decompress() -> Any:
-SNK_SMALL snakehead::Any _open_decompress()
+SNK_SMALL Any _open_decompress()
 {
-    return snakehead::bz2::open_decompress();
+    return py::bz2::open_decompress();
 }
 
 // L59: def _compress(stream: Any, data: bytes, finish: bool) -> Any:
-SNK_SMALL snakehead::Any _compress(snakehead::Any stream, snakehead::bytes data, bool finish)
+SNK_SMALL Any _compress(Any stream, bytes data, bool finish)
 {
-    SNK_LIB_FRAME(snakehead::Any);  SNK_ROOTS_IN(snakehead::ctx(), stream);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), stream);
 
     // L59: def _compress(stream: Any, data: bytes, finish: bool) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::bz2::compress(stream, data, finish);
-            SNK_KEEP(stream); SNK_CHECK(59);
+    Any tmp_1 = py::bz2::compress(stream, data, finish);  SNK_KEEP(stream); SNK_CHECK(59);
     return tmp_1;
 }
 
 // L63: def _decompress(stream: Any, data: bytes, max_length: int) -> Any:
-SNK_SMALL snakehead::Any _decompress(snakehead::Any stream, snakehead::bytes data,
-        snakehead::Int max_length)
+SNK_SMALL Any _decompress(Any stream, bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::Any);  SNK_ROOTS_IN(snakehead::ctx(), stream);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), stream);
 
     // L63: def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::bz2::decompress(stream, data, max_length);
-            SNK_KEEP(stream); SNK_CHECK(63);
+    Any tmp_1 = py::bz2::decompress(stream, data, max_length);  SNK_KEEP(stream); SNK_CHECK(63);
     return tmp_1;
 }
 
 // L66: def _check(reply: Any) -> None:
 // raises what a call's reply says went wrong
-void _check(snakehead::Any reply)
+void _check(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::Int failure = snakehead::bz2::failure(reply);  SNK_CHECK(68);
+    Int failure = py::bz2::failure(reply);  SNK_CHECK(68);
     if (failure == 1) {
         // L70: raise OSError(_message(reply))
-        snakehead::str tmp_1 = snakehead::bz2::message(reply);  SNK_CHECK(70);
-        SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(tmp_1)), 70);
+        str tmp_1 = py::bz2::message(reply);  SNK_CHECK(70);
+        SNK_RAISE(py::exception_with<OSError>(py::box(tmp_1)), 70);
     }
     if (failure == 2) {
         // L72: raise ValueError(_message(reply))
-        snakehead::str tmp_2 = snakehead::bz2::message(reply);  SNK_CHECK(72);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(tmp_2)), 72);
+        str tmp_2 = py::bz2::message(reply);  SNK_CHECK(72);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_2)), 72);
     }
     if (failure == 3) {
         // L74: raise MemoryError()
-        SNK_RAISE(snakehead::exception_with<snakehead::MemoryError>(), 74);
+        SNK_RAISE(py::exception_with<MemoryError>(), 74);
     }
 }
 
@@ -314,49 +308,47 @@ namespace snk::_bz2 {
 // compresslevel, if given, must be a number between 1 and 9.
 //
 // For incremental compression, use a BZ2Compressor object instead.
-snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel)
+bytes compress(bytes data, Int compresslevel)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), data, compresslevel,
-            (snakehead::stack<BZ2Compressor>) bz2compressor_obj, (BZ2Compressor*) comp,
-            (snakehead::bytes) compress_1, (snakehead::bytes) flush_1);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), data, compresslevel, (py::stack<BZ2Compressor>) bz2compressor_obj,
+            (BZ2Compressor*) comp, (bytes) compress_1, (bytes) flush_1);
 
-    snakehead::stack<BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
-    BZ2Compressor* comp = snakehead::init_rooted(bz2compressor_obj.make(), compresslevel);
+    py::stack<BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
+    BZ2Compressor* comp = py::init_rooted(bz2compressor_obj.make(), compresslevel);
             SNK_KEEP(comp); SNK_DROP(compresslevel); SNK_CHECK(182);
     // L183: return comp.compress(data) + comp.flush()
-    snakehead::bytes compress_1 = comp->compress(data);
-            SNK_KEEP(compress_1); SNK_DROP(data); SNK_CHECK(183);
-    snakehead::bytes flush_1 = comp->flush();  SNK_KEEP(flush_1); SNK_CHECK(183);
+    bytes compress_1 = comp->compress(data);  SNK_KEEP(compress_1); SNK_DROP(data); SNK_CHECK(183);
+    bytes flush_1 = comp->flush();  SNK_KEEP(flush_1); SNK_CHECK(183);
     return compress_1 + flush_1;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void BZ2Compressor::trace_fields(snakehead::Tracer& t) const
+void BZ2Compressor::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_stream);
+    py::trace(t, this->_stream);
 }
 
-const snakehead::GcType BZ2Compressor::gc_type{sizeof(BZ2Compressor),
-        &snakehead::trace_object<BZ2Compressor>, nullptr, false, 0, &BZ2Compressor::descriptor};
-const snakehead::Descriptor BZ2Compressor::descriptor{"_bz2.BZ2Compressor", nullptr,
-        &BZ2Compressor::gc_type, "_bz2", snakehead::type_id("_bz2", "BZ2Compressor"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<BZ2Compressor>};
+const py::GcType BZ2Compressor::gc_type{sizeof(BZ2Compressor), &py::trace_object<BZ2Compressor>,
+        nullptr, false, 0, &BZ2Compressor::descriptor};
+const py::Descriptor BZ2Compressor::descriptor{"_bz2.BZ2Compressor", nullptr,
+        &BZ2Compressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Compressor"), py::Kind::Class, 0,
+        py::object_offset_of<BZ2Compressor>};
 
-void BZ2Decompressor::trace_fields(snakehead::Tracer& t) const
+void BZ2Decompressor::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_stream);
-    snakehead::trace(t, this->_input);
-    snakehead::trace(t, this->eof);
-    snakehead::trace(t, this->needs_input);
-    snakehead::trace(t, this->unused_data);
+    py::trace(t, this->_stream);
+    py::trace(t, this->_input);
+    py::trace(t, this->eof);
+    py::trace(t, this->needs_input);
+    py::trace(t, this->unused_data);
 }
 
-const snakehead::GcType BZ2Decompressor::gc_type{sizeof(BZ2Decompressor),
-        &snakehead::trace_object<BZ2Decompressor>, nullptr, false, 0, &BZ2Decompressor::descriptor};
-const snakehead::Descriptor BZ2Decompressor::descriptor{"_bz2.BZ2Decompressor", nullptr,
-        &BZ2Decompressor::gc_type, "_bz2", snakehead::type_id("_bz2", "BZ2Decompressor"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<BZ2Decompressor>};
+const py::GcType BZ2Decompressor::gc_type{sizeof(BZ2Decompressor),
+        &py::trace_object<BZ2Decompressor>, nullptr, false, 0, &BZ2Decompressor::descriptor};
+const py::Descriptor BZ2Decompressor::descriptor{"_bz2.BZ2Decompressor", nullptr,
+        &BZ2Decompressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Decompressor"), py::Kind::Class,
+        0, py::object_offset_of<BZ2Decompressor>};
 
 }  // namespace snk::_bz2

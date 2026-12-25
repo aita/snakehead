@@ -20,23 +20,14 @@ import snakehead;
 
 namespace snk::ifexp_none_union {
 
-using snakehead::operator*;
-
-}  // namespace snk::ifexp_none_union
-
-export namespace snk::ifexp_none_union {
-
-inline constexpr const char* snk_file_ = "ifexp_none_union.py";
-
-}  // namespace snk::ifexp_none_union
-
-namespace snk::ifexp_none_union {
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -61,19 +52,17 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::ifexp_none_union {
 
 inline bool c{};
-inline snakehead::Optional<snakehead::str> x =
-        snakehead::Optional<snakehead::str>{std::monostate{}};
-inline snakehead::Optional<snakehead::Int> y =
-        snakehead::Optional<snakehead::Int>{std::monostate{}};
+inline Optional<str> x = Optional<str>{std::monostate{}};
+inline Optional<Int> y = Optional<Int>{std::monostate{}};
 
 // L11: def f(flag: bool) -> str:
-SNK_SMALL snakehead::str f(bool flag);
+SNK_SMALL str f(bool flag);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, y);
+    py::trace(tracer, x);
+    py::trace(tracer, y);
 }
 
 // ifexp_none_union.py's top, which the initialisation runs.

@@ -33,7 +33,9 @@ import snakehead;
 
 namespace snk::bisect {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::bisect
 
@@ -52,30 +54,26 @@ export namespace snk::bisect {
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, (Int) end);
 
     if (lo < 0) {
         // L65: raise ValueError("lo must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("lo must be non-negative"))), 65);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
     }
-    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
-            SNK_KEEP(end, hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));
         // L69: if a[mid] < x:
         //          lo = mid + 1
         //      else:
         //          end = mid
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 69);
         if (item_1 < x) {
-            lo = snakehead::small(mid.value() + 1);  SNK_KEEP(lo);
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {
             end = mid;  SNK_KEEP(end);
         }

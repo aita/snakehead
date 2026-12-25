@@ -16,41 +16,46 @@ export module some_systems;
 
 import snakehead;
 
+namespace snk::some_systems {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::some_systems
+
 export namespace snk::some_systems {
 
-inline constexpr const char* snk_file_ = "some_systems.py";
-
 // L31: class Runner:
-struct Runner : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Runner : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L32: def start(self) -> int:
-    SNK_SMALL snakehead::Int start();
+    SNK_SMALL Int start();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::str missing{};
-inline snakehead::list<snakehead::str> KNOWN = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str missing{};
+inline list<str> KNOWN = list<str>::of_object(nullptr);
 
 // L16: def caught() -> str:
-snakehead::str caught();
+str caught();
 
 // L25: def lazy() -> int:
-snakehead::Int lazy();
+Int lazy();
 
 // L38: def told() -> str:
-snakehead::str told();
+str told();
 
 // L45: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, missing);
-    snakehead::trace(snk_h_tracer, KNOWN);
+    py::trace(tracer, missing);
+    py::trace(tracer, KNOWN);
 }
 
 // some_systems.py's top, which the initialisation runs.

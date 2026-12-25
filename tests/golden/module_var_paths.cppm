@@ -16,46 +16,51 @@ export module module_var_paths;
 
 import snakehead;
 
+namespace snk::module_var_paths {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::module_var_paths
+
 export namespace snk::module_var_paths {
 
-inline constexpr const char* snk_file_ = "module_var_paths.py";
-
 // L7: class Skip(Exception):
-struct Skip : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Skip : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::str MODE{};
+inline str MODE{};
 inline bool snk_h_set_MODE{};
-inline snakehead::str OTHER{};
+inline str OTHER{};
 inline bool snk_h_set_OTHER{};
-inline snakehead::Int ITEM{};
+inline Int ITEM{};
 inline bool snk_h_set_ITEM{};
-inline snakehead::Int VALUE{};
-inline snakehead::list<snakehead::Int> WHOLE = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int CFG{};
+inline Int VALUE{};
+inline list<Int> WHOLE = list<Int>::of_object(nullptr);
+inline Int CFG{};
 
 // L11: def parse(s: str) -> int:
-snakehead::Int parse(snakehead::str s);
+Int parse(str s);
 
 // L32: def report() -> str:
-SNK_SMALL snakehead::str report();
+SNK_SMALL str report();
 
 // L36: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MODE);
-    snakehead::trace(snk_h_tracer, OTHER);
-    snakehead::trace(snk_h_tracer, ITEM);
-    snakehead::trace(snk_h_tracer, VALUE);
-    snakehead::trace(snk_h_tracer, WHOLE);
-    snakehead::trace(snk_h_tracer, CFG);
+    py::trace(tracer, MODE);
+    py::trace(tracer, OTHER);
+    py::trace(tracer, ITEM);
+    py::trace(tracer, VALUE);
+    py::trace(tracer, WHOLE);
+    py::trace(tracer, CFG);
 }
 
 // module_var_paths.py's top, which the initialisation runs.

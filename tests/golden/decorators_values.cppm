@@ -16,72 +16,75 @@ export module decorators_values;
 
 import snakehead;
 
+namespace snk::decorators_values {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::str;
+
+}  // namespace snk::decorators_values
+
 export namespace snk::decorators_values {
 
 inline constexpr const char* snk_file_ = "decorators_values.py";
 
-inline snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> snk_u_Zudecorated_incZd_2{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_incZd_3{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> inc{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> fib{};
-inline snakehead::fn<snakehead::str(snakehead::Int)> s{};
+inline fn<fn<Int(Int)>(fn<Int(Int)>)> snk_u_Zudecorated_incZd_2{};
+inline fn<Int(Int)> snk_u_Zudecorated_incZd_3{};
+inline fn<Int(Int)> inc{};
+inline fn<Int(Int)> fib{};
+inline fn<str(Int)> s{};
 
 // L11: def wrapper(x: int) -> int:
 struct wrapper_closure_0 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> twice(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> twice(fn<Int(Int)> f);
 
 // L21: def wrapper(x: int) -> int:
 struct wrapper_closure_1 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    Int n;
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_2 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(
-            snakehead::fn<snakehead::Int(snakehead::Int)> f);
+    Int n;
+    fn<Int(Int)> operator()(fn<Int(Int)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> repeat(snakehead::Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(Int n);
 
 // L34: def wrapper(n: int) -> int:
 struct wrapper_closure_3 {
-    snakehead::dict<snakehead::Int, snakehead::Int> cache;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int n);
+    dict<Int, Int> cache;
+    fn<Int(Int)> f;
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def memo(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> memo(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> memo(fn<Int(Int)> f);
 
 }  // namespace snk::decorators_values
 
 namespace snk::decorators_values {
 
 // L42: @twice @repeat(3) def inc(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x);
+SNK_SMALL Int _decorated_inc(Int x);
 
 // L48: @memo def fib(n: int) -> int:
-snakehead::Int _decorated_fib(snakehead::Int n);
+Int _decorated_fib(Int n);
 
 }  // namespace snk::decorators_values
 
@@ -90,33 +93,33 @@ export namespace snk::decorators_values {
 // L54: def wrapper(x: int) -> R:
 template <class R>
 struct wrapper_closure_4 {
-    snakehead::fn<R(snakehead::Int)> f;
-    R operator()(snakehead::Int x);
+    fn<R(Int)> f;
+    R operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class R> R wrapper_closure_4<R>::operator()(snakehead::Int x)
+template <class R> R wrapper_closure_4<R>::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 54, R);  SNK_ROOTS(x, (R) result_1);
 
-    snakehead::print("call", x);  SNK_KEEP(x); SNK_CHECK_GC(55);
+    py::print("call", x);  SNK_KEEP(x); SNK_CHECK_GC(55);
     // L56: return f(x)
     R result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(56);
     return result_1;
 }
 
-template <class R> void wrapper_closure_4<R>::trace_fields(snakehead::Tracer& t) const
+template <class R> void wrapper_closure_4<R>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 // L53: def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
-template <class R> snakehead::fn<R(snakehead::Int)> log(snakehead::fn<R(snakehead::Int)> f)
+template <class R> fn<R(Int)> log(fn<R(Int)> f)
 {
-    SNK_DEF("log", 53, snakehead::fn<R(snakehead::Int)>);
+    SNK_DEF("log", 53, fn<R(Int)>);
 
-    snakehead::fn<R(snakehead::Int)> wrapper = wrapper_closure_4<R>{f};
+    fn<R(Int)> wrapper = wrapper_closure_4<R>{f};
 
     return wrapper;
 }
@@ -126,7 +129,7 @@ template <class R> snakehead::fn<R(snakehead::Int)> log(snakehead::fn<R(snakehea
 namespace snk::decorators_values {
 
 // L61: @log def s(x: int) -> str:
-SNK_SMALL snakehead::str _decorated_s(snakehead::Int x);
+SNK_SMALL str _decorated_s(Int x);
 
 }  // namespace snk::decorators_values
 
@@ -136,13 +139,13 @@ export namespace snk::decorators_values {
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_incZd_2);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_incZd_3);
-    snakehead::trace(snk_h_tracer, inc);
-    snakehead::trace(snk_h_tracer, fib);
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, snk_u_Zudecorated_incZd_2);
+    py::trace(tracer, snk_u_Zudecorated_incZd_3);
+    py::trace(tracer, inc);
+    py::trace(tracer, fib);
+    py::trace(tracer, s);
 }
 
 // decorators_values.py's top, which the initialisation runs.

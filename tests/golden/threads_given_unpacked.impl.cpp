@@ -19,26 +19,29 @@ import threading;
 
 namespace snk::threads_given_unpacked {
 
+using py::Optional;
+
+constexpr const char* snk_file_ = "threads_given_unpacked.py";
+
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_unpacked::SEEN).append("touched");
+    py::load_global(threads_given_unpacked::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_unpacked::SEEN).append("other");
+    py::load_global(threads_given_unpacked::SEEN).append("other");
 }
 
 // L19: def second(pair: tuple[int, Callable[[], None]]) -> None:
-void second(std::pair<snakehead::Int, snakehead::fn<void()>> pair)
+void second(std::pair<Int, fn<void()>> pair)
 {
     SNK_DEF_RECURSIVE("second", 19, void);
 
-    auto snk_held_2 = pair;
-    auto& [n, f] = snk_held_2;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_2); SNK_KEEP(snk_held_2);
+    auto held = pair;
+    auto& [n, f] = held;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
     if (n > 0) {
         f();  SNK_CHECK_GC(22);
     }
@@ -48,56 +51,52 @@ void second(std::pair<snakehead::Int, snakehead::fn<void()>> pair)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_unpacked::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_unpacked::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_unpacked::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_unpacked::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
-    snakehead::store_global(::snk::threads_given_unpacked::PAIR,
-            snakehead::stored_global<std::pair<snakehead::Int, snakehead::fn<void()>>>(
-            std::pair<snakehead::Int, snakehead::fn<void()>>{1,
-            ::snk::threads_given_unpacked::touch}));
+    py::store_global(threads_given_unpacked::PAIR,
+            py::stored_global<std::pair<Int, fn<void()>>>(
+            std::pair<Int, fn<void()>>{1, threads_given_unpacked::touch}));
     // L26: t = Thread(target=second, args=(PAIR,))
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<std::pair<snakehead::Int, snakehead::fn<void()>>>(
-            ::snk::threads_given_unpacked::second,
-            snakehead::load_global(::snk::threads_given_unpacked::PAIR));  SNK_KEEP(_call1_1);
+    fn<void()> _call1_1 = ::snk::threading::_call1<std::pair<Int, fn<void()>>>(
+            threads_given_unpacked::second, py::load_global(threads_given_unpacked::PAIR));
+            SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "second");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "second");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(26);
-    snakehead::store_global(::snk::threads_given_unpacked::t,
-            snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
+    py::store_global(threads_given_unpacked::t,
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(26);
-    snakehead::load_own_global(::snk::threads_given_unpacked::t)->start();  SNK_CHECK(27);
-    snakehead::load_own_global(::snk::threads_given_unpacked::t)->join(
-            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(28);
-    snakehead::print(snakehead::load_global(::snk::threads_given_unpacked::SEEN),
-            snakehead::load_own_global(::snk::threads_given_unpacked::MINE));  SNK_CHECK_GC(29);
+    py::load_own_global(threads_given_unpacked::t)->start();  SNK_CHECK(27);
+    py::load_own_global(threads_given_unpacked::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(28);
+    py::print(py::load_global(threads_given_unpacked::SEEN),
+            py::load_own_global(threads_given_unpacked::MINE));  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (threads_given_unpacked.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """A thread takes a function out of a tuple it is given.""" from collections.abc import
@@ -106,7 +105,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_unpacked::snk_h_init();  SNK_CHECK(2);
+    threads_given_unpacked::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::threads_given_unpacked

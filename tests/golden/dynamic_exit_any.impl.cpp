@@ -18,6 +18,10 @@ import snakehead;
 
 namespace snk::dynamic_exit_any {
 
+using py::Int, py::KeyError, py::OSError, py::ValueError;
+
+constexpr const char* snk_file_ = "dynamic_exit_any.py";
+
 // L6: def __enter__(self):
 SNK_SMALL V* V::enter_()
 {
@@ -25,37 +29,32 @@ SNK_SMALL V* V::enter_()
 }
 
 // L9: def __exit__(self, *a):
-snakehead::Any V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
+Any V::exit_(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("__exit__", 9, snakehead::Any);
+    SNK_DEF("__exit__", 9, Any);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS(this, _dyn_a, (snakehead::Any) a, (snakehead::Int) tmp_1,
-                    (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::str) tmp_4,
-                    (snakehead::Any) tmp_6);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, _dyn_a, (Any) a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4,
+                    (Any) tmp_6);
 
-    snakehead::Any a = snakehead::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
     // L10: print(len(a), a[0], repr(a[1]))
-    snakehead::Int tmp_1 = snakehead::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK(10);
-    snakehead::Any tmp_2 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(0)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    snakehead::Any tmp_3 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(1)));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    snakehead::str tmp_4 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(30), "", {tmp_3}));
+    Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK(10);
+    Any tmp_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    Any tmp_3 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_3}));
             SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, tmp_3); SNK_CHECK_GC(10);
-    snakehead::print(tmp_1, tmp_2, tmp_4);
+    py::print(tmp_1, tmp_2, tmp_4);
             SNK_KEEP(tmp_1, tmp_2, tmp_4); SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(10);
     // L11: return len(a) == 3 and a[1] is not None
-    snakehead::Int tmp_5 = snakehead::dyn::len(a);  SNK_CHECK(11);
+    Int tmp_5 = py::dyn::len(a);  SNK_CHECK(11);
     bool and_1 = tmp_5 == 3;
     if (and_1) {
-        snakehead::Any tmp_6 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(1)));
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
+        Any tmp_6 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
         and_1 = !tmp_6.is_none();  SNK_DROP(tmp_6); SNK_GC();
     }
             SNK_DROP(a);
-    return snakehead::box(and_1);
+    return py::box(and_1);
 }
 
 // L15: def __enter__(self):
@@ -65,16 +64,15 @@ SNK_SMALL M* M::enter_()
 }
 
 // L18: def __exit__(self, t, v: BaseException | None, tb):
-SNK_SMALL snakehead::str M::exit_(const snakehead::Descriptor* t_given, snakehead::BaseException* v,
-        snakehead::Traceback*)
+SNK_SMALL str M::exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback*)
 {
-    SNK_DEF("__exit__", 18, snakehead::str);
+    SNK_DEF("__exit__", 18, str);
 
-    snakehead::Unrooted unrooted_;
-    snakehead::Any t = snakehead::box(t_given);  SNK_ROOTS(t, (snakehead::str) tmp_1);
+    py::Unrooted unrooted_;
+    Any t = py::box(t_given);  SNK_ROOTS(t, (str) tmp_1);
     // L19: print(t, repr(v))
-    snakehead::str tmp_1 = snakehead::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    snakehead::print(t, tmp_1);  SNK_KEEP(t, tmp_1); SNK_DROP(t, tmp_1); SNK_CHECK_GC(19);
+    str tmp_1 = py::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    py::print(t, tmp_1);  SNK_KEEP(t, tmp_1); SNK_DROP(t, tmp_1); SNK_CHECK_GC(19);
     return "yes";
 }
 
@@ -85,113 +83,107 @@ SNK_SMALL T* T::enter_()
 }
 
 // L27: def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-SNK_SMALL bool T::exit_(snakehead::BaseException* v)
+SNK_SMALL bool T::exit_(BaseException* v)
 {
     SNK_DEF("__exit__", 27, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS((snakehead::str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
     // L28: print("T", repr(v))
-    snakehead::str tmp_1 = snakehead::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    snakehead::print("T", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_1 = py::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    py::print("T", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
     return false;
 }
 
 // L31: def go(m):
-void go(snakehead::Any m)
+void go(Any m)
 {
     SNK_DEF("go", 31, void);
 
-    static constinit const snakehead::dyn::Site site_enter_1{"__enter__"};
-    static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
-    static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
-    snakehead::Any x = snakehead::dyn::unbound();  SNK_CHECK(32);
-    snakehead::Any _dyn_with_mgr_32_9 = m;
-            SNK_ROOTS(m, x, _dyn_with_mgr_32_9, (snakehead::Any) _dyn_with_got_32_9,
-                    (snakehead::Any) tmp_2);
-    snakehead::Any _dyn_with_got_32_9 =
-            snakehead::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    Any x = py::dyn::unbound();  SNK_CHECK(32);
+    Any _dyn_with_mgr_32_9 = m;
+            SNK_ROOTS(m, x, _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) tmp_2);
+    Any _dyn_with_got_32_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});
             SNK_KEEP(_dyn_with_got_32_9); SNK_CHECK_GC(32);
     bool _dyn_with_left_32_9 = false;
     SNK_TRY {
         SNK_TRY {
             x = _dyn_with_got_32_9;  SNK_KEEP(x);
             // L33: print(x is m)
-            bool tmp_1 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(21), "", {x, m}));  SNK_CHECK_GC(33);
-            snakehead::print(tmp_1);  SNK_GC();
+            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, m}));
+                    SNK_CHECK_GC(33);
+            py::print(tmp_1);  SNK_GC();
             // L34: raise ValueError(1)
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::Int(1))), 34);
-        } SNK_EXCEPT(snakehead::BaseException, _dyn_with_e_32_9) {
+            SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);
+        } SNK_EXCEPT(BaseException, _dyn_with_e_32_9) {
             _dyn_with_left_32_9 = true;
             // L32: with m as x:
             //          print(x is m)
             //          raise ValueError(1)
-            snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_exit_1, _dyn_with_mgr_32_9,
-                    {snakehead::box(snakehead::type_of(_dyn_with_e_32_9)),
-                    snakehead::box(_dyn_with_e_32_9), snakehead::Any()});
+            Any tmp_2 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_32_9,
+                    {py::box(py::type_of(_dyn_with_e_32_9)), py::box(_dyn_with_e_32_9), Any()});
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-            bool tmp_3 = snakehead::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(32);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(32);
             if (!tmp_3) {
                 // L32: with m as x:
                 //          print(x is m)
                 //          raise ValueError(1)
-                snakehead::raise(_dyn_with_e_32_9);  SNK_PASS(); SNK_GC();
+                py::raise(_dyn_with_e_32_9);  SNK_PASS(); SNK_GC();
             }
         } SNK_END_TRY
     } SNK_FINALLY {
         if (!_dyn_with_left_32_9) {
-            snakehead::dyn::callmethod(site_exit_2, _dyn_with_mgr_32_9,
-                    {snakehead::Any(), snakehead::Any(), snakehead::Any()});  SNK_CHECK_GC(32);
+            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_32_9, {Any(), Any(), Any()});
+                    SNK_CHECK_GC(32);
         }
     } SNK_END_TRY
 }
 
 // L37: def quiet(m):
-snakehead::Any quiet(snakehead::Any m)
+Any quiet(Any m)
 {
-    SNK_DEF("quiet", 37, snakehead::Any);
+    SNK_DEF("quiet", 37, Any);
 
-    static constinit const snakehead::dyn::Site site_enter_1{"__enter__"};
-    static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
-    static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
-    snakehead::Any result = {};
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    Any result = {};
     bool returning = false;
-    snakehead::Any _dyn_with_mgr_38_9 = m;
-            SNK_ROOTS(result, _dyn_with_mgr_38_9, (snakehead::Any) tmp_1);
-    snakehead::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK_GC(38);
+    Any _dyn_with_mgr_38_9 = m;  SNK_ROOTS(result, _dyn_with_mgr_38_9, (Any) tmp_1);
+    py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK_GC(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
         SNK_TRY {
-            result = snakehead::box(snakehead::Int(5));  SNK_KEEP(result); SNK_GC();
+            result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
             returning = true;
-        } SNK_EXCEPT(snakehead::BaseException, _dyn_with_e_38_9) {
+        } SNK_EXCEPT(BaseException, _dyn_with_e_38_9) {
             returning = false;
             _dyn_with_left_38_9 = true;
             // L38: with m:
             //          return 5
-            snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_exit_1, _dyn_with_mgr_38_9,
-                    {snakehead::box(snakehead::type_of(_dyn_with_e_38_9)),
-                    snakehead::box(_dyn_with_e_38_9), snakehead::Any()});
+            Any tmp_1 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_38_9,
+                    {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9), Any()});
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-            bool tmp_2 = snakehead::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
+            bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
             if (!tmp_2) {
                 // L38: with m:
                 //          return 5
-                snakehead::raise(_dyn_with_e_38_9);  SNK_PASS(); SNK_GC();
+                py::raise(_dyn_with_e_38_9);  SNK_PASS(); SNK_GC();
             }
         } SNK_END_TRY
         if (returning)
             return;
     } SNK_FINALLY {
         if (!_dyn_with_left_38_9) {
-            snakehead::dyn::callmethod(site_exit_2, _dyn_with_mgr_38_9,
-                    {snakehead::Any(), snakehead::Any(), snakehead::Any()});  SNK_CHECK_GC(38);
+            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_38_9, {Any(), Any(), Any()});
+                    SNK_CHECK_GC(38);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_38_9); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
-    return snakehead::Any();
+    return Any();
 }
 
 // dynamic_exit_any.py's top, which the initialisation runs.
@@ -199,95 +191,86 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const snakehead::dyn::Site site_enter_1{"__enter__"};
-    static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
-    static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
-    static constinit const snakehead::dyn::Site site_exit_3{"__exit__"};
-            SNK_ROOTS((snakehead::Any) _dyn_with_mgr_43_5, (snakehead::Any) _dyn_with_got_43_5,
-                    (snakehead::Any) tmp_1, (snakehead::Any) quiet_1, (snakehead::Any) quiet_2,
-                    (snakehead::Any) quiet_3, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Any) m_item_1,
-                    (snakehead::Any) m_1, (snakehead::str) tmp_4);
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
+            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1,
+                    (Any) quiet_1, (Any) quiet_2, (Any) quiet_3, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1, (str) tmp_4);
 
-    ::snk::dynamic_exit_any::go(snakehead::box(snakehead::make<V>()));  SNK_CHECK_GC(42);
-    snakehead::Any _dyn_with_mgr_43_5 = snakehead::box(snakehead::make<V>());
-            SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
-    snakehead::Any _dyn_with_got_43_5 =
-            snakehead::dyn::callmethod(site_enter_1, _dyn_with_mgr_43_5, {});
+    dynamic_exit_any::go(py::box(py::make<V>()));  SNK_CHECK_GC(42);
+    Any _dyn_with_mgr_43_5 = py::box(py::make<V>());  SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
+    Any _dyn_with_got_43_5 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_43_5, {});
             SNK_KEEP(_dyn_with_got_43_5); SNK_CHECK(43);
     bool _dyn_with_left_43_5 = false;
     SNK_TRY {
         SNK_TRY {
-            ::snk::dynamic_exit_any::v = snakehead::stored_global<snakehead::Any>(
-                    _dyn_with_got_43_5);
-            ::snk::dynamic_exit_any::snk_h_set_v = true;
+            dynamic_exit_any::v = py::stored_global<Any>(_dyn_with_got_43_5);
+            dynamic_exit_any::snk_h_set_v = true;
             // L44: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 44);
-        } SNK_EXCEPT(snakehead::BaseException, _dyn_with_e_43_5) {
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 44);
+        } SNK_EXCEPT(BaseException, _dyn_with_e_43_5) {
             _dyn_with_left_43_5 = true;
             // L43: with V() as v:
             //          raise KeyError("k")
-            snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_exit_1, _dyn_with_mgr_43_5,
-                    {snakehead::box(snakehead::type_of(_dyn_with_e_43_5)),
-                    snakehead::box(_dyn_with_e_43_5), snakehead::Any()});
+            Any tmp_1 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_43_5,
+                    {py::box(py::type_of(_dyn_with_e_43_5)), py::box(_dyn_with_e_43_5), Any()});
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-            bool tmp_2 = snakehead::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(43);
+            bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(43);
             if (!tmp_2) {
                 // L43: with V() as v:
                 //          raise KeyError("k")
-                snakehead::raise(_dyn_with_e_43_5);  SNK_PASS(); SNK_GC();
+                py::raise(_dyn_with_e_43_5);  SNK_PASS(); SNK_GC();
             }
         } SNK_END_TRY
     } SNK_FINALLY {
         if (!_dyn_with_left_43_5) {
-            snakehead::dyn::callmethod(site_exit_2, _dyn_with_mgr_43_5,
-                    {snakehead::Any(), snakehead::Any(), snakehead::Any()});  SNK_CHECK_GC(43);
+            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_43_5, {Any(), Any(), Any()});
+                    SNK_CHECK_GC(43);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_got_43_5, _dyn_with_mgr_43_5); SNK_PASS();
     // L45: print(quiet(V()), quiet(M()), quiet(T()))
-    snakehead::Any quiet_1 = ::snk::dynamic_exit_any::quiet(snakehead::box(snakehead::make<V>()));
+    Any quiet_1 = dynamic_exit_any::quiet(py::box(py::make<V>()));
             SNK_KEEP(quiet_1); SNK_CHECK_GC(45);
-    snakehead::Any quiet_2 = ::snk::dynamic_exit_any::quiet(snakehead::box(snakehead::make<M>()));
+    Any quiet_2 = dynamic_exit_any::quiet(py::box(py::make<M>()));
             SNK_KEEP(quiet_2); SNK_CHECK_GC(45);
-    snakehead::Any quiet_3 = ::snk::dynamic_exit_any::quiet(snakehead::box(snakehead::make<T>()));
+    Any quiet_3 = dynamic_exit_any::quiet(py::box(py::make<T>()));
             SNK_KEEP(quiet_3); SNK_CHECK_GC(45);
-    snakehead::print(quiet_1, quiet_2, quiet_3);
+    py::print(quiet_1, quiet_2, quiet_3);
             SNK_KEEP(quiet_1, quiet_2, quiet_3); SNK_DROP(quiet_1, quiet_2, quiet_3);
             SNK_CHECK_GC(45);
-    ::snk::dynamic_exit_any::go(snakehead::box(snakehead::make<M>()));  SNK_CHECK_GC(46);
+    dynamic_exit_any::go(py::box(py::make<M>()));  SNK_CHECK_GC(46);
     {
-        auto&& snk_held_1 = snakehead::make<M>();  SNK_KEEP(snk_held_1);
-        SNK_WITH(snk_held_1, 47, M*) {
+        auto&& held = py::make<M>();  SNK_KEEP(held);
+        SNK_WITH(held, 47, M*) {
             // L48: raise OSError("o")
-            SNK_RAISE(snakehead::exception_with<snakehead::OSError>(
-                    snakehead::box(snakehead::str("o"))), 48);
+            SNK_RAISE(py::exception_with<OSError>(py::box(str("o"))), 48);
         } SNK_END_WITH
     }
             SNK_PASS();
 
-    ::snk::dynamic_exit_any::o = snakehead::stored_global<snakehead::list<snakehead::Any>>(
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::make<M>()),
-            snakehead::box(snakehead::make<T>()), snakehead::box(snakehead::make<V>())});  SNK_GC();
+    dynamic_exit_any::o = py::stored_global<list<Any>>(
+            list<Any>{py::box(py::make<M>()), py::box(py::make<T>()), py::box(py::make<V>())});
+            SNK_GC();
     {
-        auto&& snk_held_2 = ::snk::dynamic_exit_any::o;  SNK_KEEP(snk_held_2);
-        for (snakehead::Any m_item_1 : snk_held_2) {  SNK_KEEP(m_item_1); SNK_GC();
-            ::snk::dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
-            ::snk::dynamic_exit_any::snk_h_set_m = true;
+        auto&& held_2 = dynamic_exit_any::o;  SNK_KEEP(held_2);
+        for (Any m_item_1 : held_2) {  SNK_KEEP(m_item_1); SNK_GC();
+            dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
+            dynamic_exit_any::snk_h_set_m = true;
             // L52: print(m.__exit__(None, None, None))
-            snakehead::Any m_1 = ::snk::dynamic_exit_any::m;  SNK_KEEP(m_1);
-            snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_exit_3, m_1,
-                    {snakehead::Any(), snakehead::Any(), snakehead::Any()});
+            Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
+            Any tmp_3 = py::dyn::callmethod(site_exit_3, m_1, {Any(), Any(), Any()});
                     SNK_DROP(m_1); SNK_CHECK(52);
-            snakehead::print(tmp_3);  SNK_CHECK(52);
+            py::print(tmp_3);  SNK_CHECK(52);
         }
     }
     SNK_TRY {
-        ::snk::dynamic_exit_any::go(snakehead::box(snakehead::make<T>()));  SNK_CHECK_GC(54);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        dynamic_exit_any::go(py::box(py::make<T>()));  SNK_CHECK_GC(54);
+    } SNK_EXCEPT(ValueError, e) {
         // L56: print("out", repr(e))
-        snakehead::str tmp_4 = snakehead::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
-        snakehead::print("out", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(56);
+        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
+        py::print("out", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(56);
     } SNK_END_TRY
 }
 
@@ -295,19 +278,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -316,28 +299,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_exit_any::snk_h_init();  SNK_CHECK(42);
+    dynamic_exit_any::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void M::trace_fields(snakehead::Tracer& t) const
+void M::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(M, "M", "__main__");
 
-void T::trace_fields(snakehead::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");

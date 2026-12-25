@@ -13,58 +13,63 @@ export module dataclass_eq_false_below;
 
 import snakehead;
 
-export namespace snk::dataclass_eq_false_below {
+namespace snk::dataclass_eq_false_below {
 
-inline constexpr const char* snk_file_ = "dataclass_eq_false_below.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::dataclass_eq_false_below
+
+export namespace snk::dataclass_eq_false_below {
 
 // L4: @dataclass
 // L5: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: @dataclass(eq=False)
 // L10: class E(A):
 struct E : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int w{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int w{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int w = 1);
+    void init_(Int x, Int w = 1);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class F(E):
 struct F : E {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: @dataclass(eq=False)
 // L19: class I:
-struct I : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct I : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline E* e{};
@@ -74,10 +79,10 @@ inline E* o{};
 SNK_SMALL bool same(A* a, A* b);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, o);
+    py::trace(tracer, e);
+    py::trace(tracer, o);
 }
 
 // dataclass_eq_false_below.py's top, which the initialisation runs.

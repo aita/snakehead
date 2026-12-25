@@ -13,20 +13,25 @@ export module dynamic_exception_containers;
 
 import snakehead;
 
+namespace snk::dynamic_exception_containers {
+
+namespace py = snakehead;
+using py::Any, py::Exception, py::Object;
+
+}  // namespace snk::dynamic_exception_containers
+
 export namespace snk::dynamic_exception_containers {
 
-inline constexpr const char* snk_file_ = "dynamic_exception_containers.py";
-
 // L2: class X(Exception):
-struct X : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct X : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L6: def f(v):
-void f(snakehead::Any v);
+void f(Any v);
 
 // dynamic_exception_containers.py's top, which the initialisation runs.
 void snk_h_top();
@@ -39,11 +44,11 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class X for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<X>())); }, "X",
-        0, nullptr, 0, &snakehead::dyn::clone_object<X>};
-inline const bool snk_dyn_X_registered_ = snakehead::dyn::register_class(&snk_dyn_X_);
+inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
+        &py::dyn::clone_object<X>};
+inline const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynamic_exception_containers

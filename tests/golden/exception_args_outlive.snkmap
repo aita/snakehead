@@ -1,54 +1,54 @@
 snakehead-sourcemap 1
 file exception_args_outlive.cppm exception_args_outlive.py
-20 6 class K:
-32 11 class Own(Exception):
-44 16 class Sup(Exception):
-55 21 class Bare(Exception):
-63 25 class Sub(Own):
+25 6 class K:
+37 11 class Own(Exception):
+49 16 class Sup(Exception):
+60 21 class Bare(Exception):
+68 25 class Sub(Own):
 file exception_args_outlive.impl.cpp exception_args_outlive.py
-19 7 def __init__(self, n: int) -> None:
-21 8 self.n = n
-25 12 def __init__(self, k: K, m: int) -> None:
-27 13 self.m = k.n + m
-31 17 def __init__(self, k: K) -> None:
-35 18 super().__init__(k, 1)
-f 32 37 17 __init__
-40 29 def f(i: int, how: int) -> None:
-45 30 if how == 0: raise ValueError(K(i))
-50 31 if how == 1: raise ValueError("x", K(i))
-56 32 if how == 2: raise Own(K(i), 2)
-63 33 if how == 3: raise Sup(K(i))
-69 34 if how == 4: raise Bare(K(i))
+24 7 def __init__(self, n: int) -> None:
+26 8 self.n = n
+30 12 def __init__(self, k: K, m: int) -> None:
+32 13 self.m = k.n + m
+36 17 def __init__(self, k: K) -> None:
+40 18 super().__init__(k, 1)
+f 37 41 17 __init__
+44 29 def f(i: int, how: int) -> None:
+49 30 if how == 0: raise ValueError(K(i))
+53 31 if how == 1: raise ValueError("x", K(i))
+58 32 if how == 2: raise Own(K(i), 2)
+64 33 if how == 3: raise Sup(K(i))
+70 34 if how == 4: raise Bare(K(i))
 74 35 if how == 5: raise Sub(K(i), 3)
-81 36 if how == 6: raise KeyError([K(i)])
-87 37 if how == 7:
-88 38 k = K(i)
-90 39 raise RuntimeError(k)
-92 40 if how == 8: raise StopIteration(K(i))
-97 41 if how == 9: raise Bare(1, {"a": K(i)})
-103 42 if how == 10:
-104 43 e = IndexError(K(i))
-107 44 raise e
-f 41 109 29 f
-112 47 def g(i: int) -> int:
-118 48 k = K(i)
-120 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
-f 113 128 47 g
-131 52 def show(a: object) -> str:
-135 53 if isinstance(a, K): return f"K{a.n}"
-144 54 if isinstance(a, list): return "list"
-149 55 if isinstance(a, dict): return "dict"
-154 56 return "other"
-f 132 155 52 show
-158 59 def main() -> None:
-164 60 for how in range(11):
-167 61 for i in range(2):
-170 62 try:
-171 63 f(i, how)
-l 171 173
-175 65 s = g(30)
-178 66 print(how, s, [show(a) for a in e.args])
-l 175 194
-f 159 199 59 main
-202 69 main()
-f 203 207 1 <module>
+80 36 if how == 6: raise KeyError([K(i)])
+85 37 if how == 7:
+86 38 k = K(i)
+88 39 raise RuntimeError(k)
+90 40 if how == 8: raise StopIteration(K(i))
+94 41 if how == 9: raise Bare(1, {"a": K(i)})
+99 42 if how == 10:
+100 43 e = IndexError(K(i))
+103 44 raise e
+f 45 105 29 f
+108 47 def g(i: int) -> int:
+113 48 k = K(i)
+115 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
+f 109 123 47 g
+126 52 def show(a: object) -> str:
+130 53 if isinstance(a, K): return f"K{a.n}"
+139 54 if isinstance(a, list): return "list"
+144 55 if isinstance(a, dict): return "dict"
+149 56 return "other"
+f 127 150 52 show
+153 59 def main() -> None:
+158 60 for how in range(11):
+161 61 for i in range(2):
+164 62 try:
+165 63 f(i, how)
+l 165 166
+167 65 s = g(30)
+169 66 print(how, s, [show(a) for a in e.args])
+l 167 179
+f 154 184 59 main
+187 69 main()
+f 188 192 1 <module>

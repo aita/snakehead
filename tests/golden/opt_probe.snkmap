@@ -1,89 +1,89 @@
 snakehead-sourcemap 1
 file opt_probe.cppm opt_probe.py
 0 104 main()
-23 7 class Tally:
-53 62 def turn(k: int) -> int:
+28 7 class Tally:
+57 62 def turn(k: int) -> int:
 file opt_probe.impl.cpp opt_probe.py
 0 104 main()
-g 30
-g 36
-42 11 def add(self, w: str, x: float) -> None:
-46 12 self.counts[w] = self.counts.get(w, 0) + 1
-47 13 self.sums[(len(w), x > 0)] = self.sums.get((len(w), x > 0), -0.0) + x
-f 43 50 11 add
-53 16 def counted(ws: list[str]) -> None:
-57 17 a: dict[str, int] = {}
-58 18 b: dict[str, int] = {}
-59 19 c: dict[str, str] = {}
-60 20 e: dict[str, int] = {}
-61 21 f: dict[str, float] = {}
-65 22 for w in ws:
-67 23 a[w] = a.get(w, 10) + len(w)
-68 24 b[w] = 1 + b.get(w, 0)
-69 25 c[w] = c.get(w, "<") + w
-70 26 if w in e:
-71 30 if w not in f:
-72 31 f[w] = -0.0
-75 33 f[w] += -0.0
-80 34 for w in ws[:2]:
-84 35 a[w] = a.get("fig", 0) + 1
-85 36 b[w + "s"] = b.get(w, 0) + 1
-89 37 print(a, b, c, e, f)
-91 38 del a["fig"]
-92 39 a["fig"] = a.get("fig", 0) + (1 << 70)
+g 32
+g 38
+44 11 def add(self, w: str, x: float) -> None:
+48 12 self.counts[w] = self.counts.get(w, 0) + 1
+49 13 self.sums[(len(w), x > 0)] = self.sums.get((len(w), x > 0), -0.0) + x
+f 45 52 11 add
+55 16 def counted(ws: list[str]) -> None:
+59 17 a: dict[str, int] = {}
+60 18 b: dict[str, int] = {}
+61 19 c: dict[str, str] = {}
+62 20 e: dict[str, int] = {}
+63 21 f: dict[str, float] = {}
+67 22 for w in ws:
+69 23 a[w] = a.get(w, 10) + len(w)
+70 24 b[w] = 1 + b.get(w, 0)
+71 25 c[w] = c.get(w, "<") + w
+72 26 if w in e:
+73 30 if w not in f:
+74 31 f[w] = -0.0
+77 33 f[w] += -0.0
+82 34 for w in ws[:2]:
+86 35 a[w] = a.get("fig", 0) + 1
+87 36 b[w + "s"] = b.get(w, 0) + 1
+91 37 print(a, b, c, e, f)
+92 38 del a["fig"]
+93 39 a["fig"] = a.get("fig", 0) + (1 << 70)
 97 40 a["fig"] = a.get("fig", 0) + 1
 98 41 print(a, list(a))
-f 54 99 16 counted
+f 56 99 16 counted
 103 44 def paired(ws: list[str]) -> None:
 107 46 n: dict[tuple[int, str], int] = {}
 108 47 t: dict[tuple[str, tuple[int, bool]], str] = {}
 109 48 for i, w in enumerate(ws):
-118 49 key = (i % 2, w)
-121 50 n[key] = n.get(key, 5) + 1
-122 51 if key in n:
-123 55 t[(w, (i % 2, i > 2))] = t.get((w, (i % 2, i > 2)), "") + w
-129 56 print(n, t)
-f 104 130 44 paired
-132 62 def turn(k: int) -> int:
-136 63 d[k] = 100
-137 64 return k
-f 133 138 62 turn
-141 59 def stepped() -> None:
-145 60 d: dict[int, int] = {}
-147 62 def turn(k: int) -> int:
-152 66 for k in range(3):
-158 67 d[k] = d.get(k, 0) + turn(k)
-162 68 d[turn(k)] = d.get(k, 0) + 1
-168 69 print(d)
+116 49 key = (i % 2, w)
+117 50 n[key] = n.get(key, 5) + 1
+118 51 if key in n:
+119 55 t[(w, (i % 2, i > 2))] = t.get((w, (i % 2, i > 2)), "") + w
+125 56 print(n, t)
+f 104 126 44 paired
+128 62 def turn(k: int) -> int:
+132 63 d[k] = 100
+133 64 return k
+f 129 134 62 turn
+137 59 def stepped() -> None:
+141 60 d: dict[int, int] = {}
+143 62 def turn(k: int) -> int:
+148 66 for k in range(3):
+154 67 d[k] = d.get(k, 0) + turn(k)
+158 68 d[turn(k)] = d.get(k, 0) + 1
+164 69 print(d)
+165 70 for k in d:
+167 71 d[k] = d.get(k, 0) + 1
 169 70 for k in d:
-171 71 d[k] = d.get(k, 0) + 1
-173 70 for k in d:
-174 72 print(d)
-175 73 try:
+170 72 print(d)
+171 73 try:
+172 74 for k in d:
+174 75 d[k + 10] = d.get(k + 10, 0) + 1
 176 74 for k in d:
-178 75 d[k + 10] = d.get(k + 10, 0) + 1
-180 74 for k in d:
-l 176 181
-183 77 print(e)
-l 182 185
-f 142 186 59 stepped
-190 80 def named(k: int) -> dict[int, int]:
-194 82 d = {1: 10, 2: 20}
-197 83 d[k] = d.get(k, 0) + (k := 2)
-205 84 d[k] = (k := 1) + d.get(k, 0)
-210 85 d[(k := 2)] = d.get(k, 0) + 5
-216 86 n = 0
-218 87 d[k] = d.get(k, 0) + (n := 7)
-221 88 d[n] = d.get(n, 1) + n
-222 89 return d
-f 191 223 80 named
-226 92 def main() -> None:
-236 93 print(named(1), named(2), named(3))
-244 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
-246 95 tally = Tally()
-249 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
-257 97 tally.add(w, x)
-261 98 print(tally)
-263 99 paired(["a", "b", "a", "a", "b"])
-265 100 stepped()
-f 227 266 92 main
+l 172 177
+179 77 print(e)
+l 178 181
+f 138 182 59 stepped
+186 80 def named(k: int) -> dict[int, int]:
+190 82 d = {1: 10, 2: 20}
+192 83 d[k] = d.get(k, 0) + (k := 2)
+199 84 d[k] = (k := 1) + d.get(k, 0)
+203 85 d[(k := 2)] = d.get(k, 0) + 5
+208 86 n = 0
+210 87 d[k] = d.get(k, 0) + (n := 7)
+213 88 d[n] = d.get(n, 1) + n
+214 89 return d
+f 187 215 80 named
+218 92 def main() -> None:
+226 93 print(named(1), named(2), named(3))
+231 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+232 95 tally = Tally()
+234 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+240 97 tally.add(w, x)
+244 98 print(tally)
+246 99 paired(["a", "b", "a", "a", "b"])
+247 100 stepped()
+f 219 248 92 main

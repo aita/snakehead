@@ -21,22 +21,26 @@ import snakehead;
 
 namespace snk::for_tuple_items {
 
+using py::Optional, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "for_tuple_items.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void R::init_(snakehead::Int n)
+SNK_SMALL void R::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L14: def total(a: int, b: int, c: int) -> int:
-snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
+Int total(Int a, Int b, Int c)
 {
-    SNK_DEF("total", 14, snakehead::Int);
+    SNK_DEF("total", 14, Int);
 
-    snakehead::Int t = 0;
+    Int t = 0;
     {
-        auto snk_held_1 = snakehead::list<snakehead::Int>{a, b, c};
-        for (snakehead::Int x : snk_held_1) {  SNK_GC_WITH(a, b, c, t, snk_held_1, x); SNK_POLL(16);
-            t = snakehead::own::add<1>(t, x);
+        auto held = list<Int>{a, b, c};
+        for (Int x : held) {  SNK_GC_WITH(a, b, c, t, held, x); SNK_POLL(16);
+            t = py::own::add<1>(t, x);
         }
     }
     return t;
@@ -46,80 +50,74 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((snakehead::Int) total_1, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::str) s, (R*) r, (snakehead::shadow::ErasedWide) snk_held_3, (R*) o,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Optional<snakehead::Int>) i,
-            (snakehead::shadow::ErasedWide) snk_held_5, (R*) x,
-            (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::shadow::ErasedWide) snk_held_7);
+    SNK_ROOTS((Int) total_1, (py::shadow::ErasedWide) held, (str) s, (R*) r,
+            (py::shadow::ErasedWide) held_2, (R*) o, (py::shadow::ErasedWide) held_3,
+            (Optional<Int>) i, (py::shadow::ErasedWide) held_4, (R*) x,
+            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
 
     // L22: print(total(1, 2, 3))
-    snakehead::Int total_1 = ::snk::for_tuple_items::total(1, 2, 3);
-            SNK_KEEP(total_1); SNK_CHECK_GC(22);
-    snakehead::print(total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
+    Int total_1 = for_tuple_items::total(1, 2, 3);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
+    py::print(total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "b"};  SNK_KEEP(snk_held_2);
-        for (snakehead::str s : snk_held_2) {  SNK_KEEP(s); SNK_GC_POLL(23);
-            snakehead::print(s);  SNK_KEEP(s); SNK_CHECK(24);
+        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
+        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(23);
+            py::print(s);  SNK_KEEP(s); SNK_CHECK(24);
         }
     }
-    R* r = snakehead::init(snakehead::make<R>(), 1);  SNK_KEEP(r);
+    R* r = py::init(py::make<R>(), 1);  SNK_KEEP(r);
     {
-        auto&& snk_held_3 = snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 2),
-                nullptr};  SNK_KEEP(snk_held_3);
-        for (R* o : snk_held_3) {  SNK_KEEP(o); SNK_GC_POLL(26);
-            snakehead::print(o == snakehead::none);
-        }
-    }
-    {
-        auto&& snk_held_4 = snakehead::list<snakehead::Optional<snakehead::Int>>{
-                snakehead::Optional<snakehead::Int>{snakehead::some, 1},
-                snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                snakehead::Optional<snakehead::Int>{snakehead::some, 3}};  SNK_KEEP(snk_held_4);
-        for (snakehead::Optional<snakehead::Int> i : snk_held_4) {  SNK_KEEP(i); SNK_GC_POLL(28);
-            snakehead::print(::snk::for_tuple_items::union_text_(i));  SNK_CHECK(29);
+        auto&& held_2 = list<R*>{r, py::init(py::make<S>(), 2), nullptr};  SNK_KEEP(held_2);
+        for (R* o : held_2) {  SNK_KEEP(o); SNK_GC_POLL(26);
+            py::print(o == none);
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 5)};
-                SNK_KEEP(snk_held_5);
-        for (R* x : snk_held_5) {  SNK_KEEP(x); SNK_GC_POLL(30);
-            snakehead::print(x->n);  SNK_CHECK(31);
+        auto&& held_3 = list<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::nothing},
+                Optional<Int>{py::some, 3}};  SNK_KEEP(held_3);
+        for (Optional<Int> i : held_3) {  SNK_KEEP(i); SNK_GC_POLL(28);
+            py::print(for_tuple_items::union_text_(i));  SNK_CHECK(29);
         }
     }
     {
-        auto&& snk_held_6 = snakehead::list<double>{1.5, 2.5};  SNK_KEEP(snk_held_6);
-        for (double f : snk_held_6) {  SNK_GC_POLL(32);
-            snakehead::print(f);
+        auto&& held_4 = list<R*>{r, py::init(py::make<S>(), 5)};  SNK_KEEP(held_4);
+        for (R* x : held_4) {  SNK_KEEP(x); SNK_GC_POLL(30);
+            py::print(x->n);  SNK_CHECK(31);
+        }
+    }
+    {
+        auto&& held_5 = list<double>{1.5, 2.5};  SNK_KEEP(held_5);
+        for (double f : held_5) {  SNK_GC_POLL(32);
+            py::print(f);
         }
     }
     std::int64_t n = 0;
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Int>{n, n + 1};  SNK_KEEP(snk_held_7);
-        for (snakehead::Int _ : snk_held_7) {  SNK_GC_POLL(35);
+        auto&& held_6 = list<Int>{n, n + 1};  SNK_KEEP(held_6);
+        for (Int _ : held_6) {  SNK_GC_POLL(35);
             n += 1;
         }
     }
-    snakehead::print(n);  SNK_GC();
+    py::print(n);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void R::trace_fields(snakehead::Tracer& t) const
+void R::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(R, "R", "__main__");
 
-void S::trace_fields(snakehead::Tracer& t) const
+void S::trace_fields(py::Tracer& t) const
 {
     R::trace_fields(t);
 }
 
-const snakehead::GcType S::gc_type{sizeof(S), &snakehead::trace_object<S>, R::gc_type.finalize,
-        false, 0, &S::descriptor};
-const snakehead::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
-        snakehead::type_id("__main__", "S"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<S>, 1, snakehead::ancestors<R>};
+const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, R::gc_type.finalize, false, 0,
+        &S::descriptor};
+const py::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 1,
+        py::ancestors<R>};
 
 }  // namespace snk::for_tuple_items

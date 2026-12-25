@@ -18,26 +18,27 @@ import snakehead;
 
 namespace snk::isinstance_generic {
 
+using py::list, py::none;
+
 // L8: def name(self) -> str:
-snakehead::str A::name()
+str A::name()
 {
     return "A";
 }
 
 // L38: def kind(a: A) -> str:
-SNK_SMALL snakehead::str kind(A* a)
+SNK_SMALL str kind(A* a)
 {
-    SNK_DEF("kind", 38, snakehead::str);  SNK_ROOTS(a, (snakehead::str) name_1);
+    SNK_DEF("kind", 38, str);  SNK_ROOTS(a, (str) name_1);
 
-    if (snakehead::is_of_generic(a, snakehead::type_id("__main__", "Box"))) {  SNK_KEEP(a);
+    if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {  SNK_KEEP(a);
         // L40: return "box " + a.name()
-        snakehead::str name_1 = a->name();  SNK_KEEP(name_1);
+        str name_1 = a->name();  SNK_KEEP(name_1);
         return "box " + name_1;
     } else {  SNK_KEEP(a);
     }
             SNK_GC();
-    if (snakehead::is_of_generic(a, snakehead::type_id("__main__", "Num")) ||
-            snakehead::is<Other>(a)) {  SNK_KEEP(a);
+    if (py::is_of_generic(a, py::type_id("__main__", "Num")) || py::is<Other>(a)) {  SNK_KEEP(a);
         return "num or other";
     } else {  SNK_KEEP(a);
     }
@@ -46,22 +47,22 @@ SNK_SMALL snakehead::str kind(A* a)
 }
 
 // L46: def opt(b: Box[int] | None) -> int:
-SNK_SMALL snakehead::Int opt(Box<snakehead::Int>* b)
+SNK_SMALL Int opt(Box<Int>* b)
 {
-    if (b != snakehead::none) {
+    if (b != none) {
         return b->v;
     }
     return -1;
 }
 
 // L52: def member(x: Box[int] | str) -> str:
-SNK_SMALL snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::str> x)
+SNK_SMALL str member(std::variant<Box<Int>*, str> x)
 {
-    SNK_DEF("member", 52, snakehead::str);  SNK_ROOTS(x, (snakehead::str) value_1);
+    SNK_DEF("member", 52, str);  SNK_ROOTS(x, (str) value_1);
 
     if (x.index() == 0) {
         // L54: return f"box of {x.v + 1}"
-        snakehead::str value_1 = snakehead::format("box of ", (*std::get_if<0>(&x))->v + 1);
+        str value_1 = py::format("box of ", (*std::get_if<0>(&x))->v + 1);
                 SNK_KEEP(value_1, x); SNK_CHECK_GC(54);
         return value_1;
     }
@@ -69,9 +70,7 @@ SNK_SMALL snakehead::str member(std::variant<Box<snakehead::Int>*, snakehead::st
 }
 
 // L58: def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
-SNK_SMALL snakehead::str either(
-        std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str, snakehead::Int>*,
-        std::monostate> x)
+SNK_SMALL str either(std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate> x)
 {
     if (x.index() == 0 || x.index() == 1) {
         return "pair";
@@ -80,16 +79,13 @@ SNK_SMALL snakehead::str either(
 }
 
 // L64: def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
-SNK_SMALL snakehead::str three(
-        std::variant<Pair<snakehead::Int, snakehead::str>*, Pair<snakehead::str, snakehead::Int>*,
-        snakehead::Int> x)
+SNK_SMALL str three(std::variant<Pair<Int, str>*, Pair<str, Int>*, Int> x)
 {
-    SNK_DEF("three", 64, snakehead::str);  SNK_ROOTS(x, (snakehead::str) tmp_1);
+    SNK_DEF("three", 64, str);  SNK_ROOTS(x, (str) tmp_1);
 
     if (x.index() == 2) {
         // L66: return str(x + 1)
-        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<2>(&x) + 1);
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(66);
+        str tmp_1 = py::to_str(*std::get_if<2>(&x) + 1);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(66);
         return tmp_1;
     }
     if (x.index() == 0 || x.index() == 1) {
@@ -101,22 +97,21 @@ SNK_SMALL snakehead::str three(
 // L72: def not_box(a: A | None) -> bool:
 SNK_SMALL bool not_box(A* a)
 {
-    return !snakehead::is_of_generic(a, snakehead::type_id("__main__", "Box"));
+    return !py::is_of_generic(a, py::type_id("__main__", "Box"));
 }
 
 // L87: def total(t: Leaf[int] | Node[int]) -> int:
-snakehead::Int total(std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> t)
+Int total(std::variant<Leaf<Int>*, Node<Int>*> t)
 {
-    SNK_DEF_RECURSIVE("total", 87, snakehead::Int);
-    SNK_ROOTS(t, (snakehead::Int) total_1, (snakehead::Int) total_2);
+    SNK_DEF_RECURSIVE("total", 87, Int);  SNK_ROOTS(t, (Int) total_1, (Int) total_2);
 
     if (t.index() == 0) {
         return (*std::get_if<0>(&t))->v;
     }
     // L90: return total(t.left) + total(t.right)
-    snakehead::Int total_1 = ::snk::isinstance_generic::total((*std::get_if<1>(&t))->left);
+    Int total_1 = isinstance_generic::total((*std::get_if<1>(&t))->left);
             SNK_KEEP(total_1, t); SNK_CHECK_GC(90);
-    snakehead::Int total_2 = ::snk::isinstance_generic::total((*std::get_if<1>(&t))->right);
+    Int total_2 = isinstance_generic::total((*std::get_if<1>(&t))->right);
             SNK_KEEP(total_2, t); SNK_DROP(t); SNK_CHECK_GC(90);
     return total_1 + total_2;
 }
@@ -125,71 +120,56 @@ snakehead::Int total(std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> 
 void main()
 {
     SNK_DEF("main", 93, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Box<snakehead::Int>>) box_obj_1,
-            (snakehead::stack<Pair<snakehead::Int, snakehead::str>>) pair_obj,
-            (snakehead::stack<Pair<snakehead::str, snakehead::Int>>) pair_obj_1,
-            (snakehead::stack<Pair<snakehead::str, snakehead::Int>>) pair_obj_2,
-            (snakehead::stack<Box<double>>) box_obj_2, (snakehead::stack<Other>) other_obj,
-            (snakehead::stack<Box<snakehead::Int>>) box_obj_3,
-            (snakehead::stack<Num<snakehead::Int>>) num_obj,
-            (snakehead::stack<Num<snakehead::Int>>) num_obj_1,
-            (snakehead::stack<Num<double>>) num_obj_2, (snakehead::stack<Num<double>>) num_obj_3,
-            (snakehead::list<A*>) things, (snakehead::list<snakehead::str>) snk_h_comp_95_10,
-            (A*) snk_h_v_a_95_10, (snakehead::list<bool>) snk_h_comp_95_37, (A*) snk_h_v_a_95_37,
-            (snakehead::Int) snk_u, (snakehead::Int) snk_u_1, (snakehead::str) member_1,
-            (snakehead::str) snk_u_2, (snakehead::str) snk_u_3, (snakehead::str) snk_u_4,
-            (snakehead::str) three_1, (snakehead::str) three_2, (Box<snakehead::Int>*) b,
-            (std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>) l1,
-            (std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>) l2,
-            (std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>) n,
-            (snakehead::Int) total_1, (snakehead::Int) total_2, (snakehead::Int) total_3);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<Int>>) box_obj_1,
+            (py::stack<Pair<Int, str>>) pair_obj, (py::stack<Pair<str, Int>>) pair_obj_1,
+            (py::stack<Pair<str, Int>>) pair_obj_2, (py::stack<Box<double>>) box_obj_2,
+            (py::stack<Other>) other_obj, (py::stack<Box<Int>>) box_obj_3,
+            (py::stack<Num<Int>>) num_obj, (py::stack<Num<Int>>) num_obj_1,
+            (py::stack<Num<double>>) num_obj_2, (py::stack<Num<double>>) num_obj_3,
+            (list<A*>) things, (list<str>) comp, (A*) a, (list<bool>) comp_2, (A*) a_2, (Int) snk_u,
+            (Int) snk_u_1, (str) member_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4,
+            (str) three_1, (str) three_2, (Box<Int>*) b, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
+            (std::variant<Leaf<Int>*, Node<Int>*>) l2, (std::variant<Leaf<Int>*, Node<Int>*>) n,
+            (Int) total_1, (Int) total_2, (Int) total_3);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<snakehead::Int>> box_obj_1;  SNK_KEEP(box_obj_1);
-    snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj;  SNK_KEEP(pair_obj);
-    snakehead::stack<Pair<snakehead::str, snakehead::Int>> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    snakehead::stack<Pair<snakehead::str, snakehead::Int>> pair_obj_2;  SNK_KEEP(pair_obj_2);
-    snakehead::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
-    snakehead::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    snakehead::stack<Box<snakehead::Int>> box_obj_3;  SNK_KEEP(box_obj_3);
-    snakehead::stack<Num<snakehead::Int>> num_obj;  SNK_KEEP(num_obj);
-    snakehead::stack<Num<snakehead::Int>> num_obj_1;  SNK_KEEP(num_obj_1);
-    snakehead::stack<Num<double>> num_obj_2;  SNK_KEEP(num_obj_2);
-    snakehead::stack<Num<double>> num_obj_3;  SNK_KEEP(num_obj_3);
-    snakehead::list<A*> things{snakehead::make<A>(),
-            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
-            snakehead::init(snakehead::make<Box<snakehead::str>>(), "s"),
-            snakehead::init(snakehead::make<Num<snakehead::Int>>(), 1),
-            snakehead::init(snakehead::make<Num<double>>(), 2.5), snakehead::make<Other>()};
-            SNK_KEEP(things);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<Int>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Pair<Int, str>> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Pair<str, Int>> pair_obj_1;  SNK_KEEP(pair_obj_1);
+    py::stack<Pair<str, Int>> pair_obj_2;  SNK_KEEP(pair_obj_2);
+    py::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
+    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
+    py::stack<Box<Int>> box_obj_3;  SNK_KEEP(box_obj_3);
+    py::stack<Num<Int>> num_obj;  SNK_KEEP(num_obj);
+    py::stack<Num<Int>> num_obj_1;  SNK_KEEP(num_obj_1);
+    py::stack<Num<double>> num_obj_2;  SNK_KEEP(num_obj_2);
+    py::stack<Num<double>> num_obj_3;  SNK_KEEP(num_obj_3);
+    list<A*> things{py::make<A>(), py::init(py::make<Box<Int>>(), 1),
+            py::init(py::make<Box<str>>(), "s"), py::init(py::make<Num<Int>>(), 1),
+            py::init(py::make<Num<double>>(), 2.5), py::make<Other>()};  SNK_KEEP(things);
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
-    snakehead::list<snakehead::str> snk_h_comp_95_10;  SNK_KEEP(snk_h_comp_95_10);
-    for (A* snk_h_v_a_95_10 : things) {  SNK_KEEP(snk_h_v_a_95_10); SNK_GC_POLL(95);
+    list<str> comp;  SNK_KEEP(comp);
+    for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
         // L95: [kind(a) for a in things], [isinstance(a, Num) for a in things])
-        snakehead::str kind_1 = ::snk::isinstance_generic::kind(snk_h_v_a_95_10);  SNK_CHECK(95);
-        snk_h_comp_95_10.append(kind_1);
+        str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
+        comp.append(kind_1);
     }
-    snakehead::list<bool> snk_h_comp_95_37;  SNK_KEEP(snk_h_comp_95_37);
-    for (A* snk_h_v_a_95_37 : things) {  SNK_KEEP(snk_h_v_a_95_37); SNK_GC_POLL(95);
-        snk_h_comp_95_37.append(snakehead::is_of_generic(snk_h_v_a_95_37,
-                snakehead::type_id("__main__", "Num")));  SNK_KEEP(snk_h_v_a_95_37);
+    list<bool> comp_2;  SNK_KEEP(comp_2);
+    for (A* a_2 : things) {  SNK_KEEP(a_2); SNK_GC_POLL(95);
+        comp_2.append(py::is_of_generic(a_2, py::type_id("__main__", "Num")));  SNK_KEEP(a_2);
     }
             SNK_DROP(things);
-    snakehead::print(snk_h_comp_95_10, snk_h_comp_95_37);
-            SNK_KEEP(snk_h_comp_95_10, snk_h_comp_95_37);
-            SNK_DROP(snk_h_comp_95_10, snk_h_comp_95_37); SNK_CHECK_GC(95);
+    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(95);
     // L96: print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
-    snakehead::Int snk_u = ::snk::isinstance_generic::opt(nullptr);  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::isinstance_generic::opt(snakehead::init(box_obj.make(), 4));
+    Int snk_u = isinstance_generic::opt(nullptr);  SNK_KEEP(snk_u);
+    Int snk_u_1 = isinstance_generic::opt(py::init(box_obj.make(), 4));
             SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::str member_1 = ::snk::isinstance_generic::member(
-            std::variant<Box<snakehead::Int>*, snakehead::str>{std::in_place_index<0>,
-            snakehead::init(box_obj_1.make(), 5)});  SNK_KEEP(member_1); SNK_CHECK_GC(96);
-    snakehead::str member_2 = ::snk::isinstance_generic::member(
-            std::variant<Box<snakehead::Int>*, snakehead::str>{std::in_place_index<1>, "s"});
-            SNK_CHECK(96);
-    snakehead::print(snk_u, snk_u_1, member_1, member_2);
+    str member_1 = isinstance_generic::member(
+            std::variant<Box<Int>*, str>{std::in_place_index<0>, py::init(box_obj_1.make(), 5)});
+            SNK_KEEP(member_1); SNK_CHECK_GC(96);
+    str member_2 = isinstance_generic::member(
+            std::variant<Box<Int>*, str>{std::in_place_index<1>, "s"});  SNK_CHECK(96);
+    py::print(snk_u, snk_u_1, member_1, member_2);
             SNK_KEEP(member_1, snk_u, snk_u_1); SNK_DROP(member_1); SNK_CHECK_GC(96);
     // L97: print(
     //          either(Pair(1, "a")),
@@ -198,69 +178,54 @@ void main()
     //          three(3),
     //          three(Pair("a", 1)),
     //      )
-    snakehead::str snk_u_2 = ::snk::isinstance_generic::either(
-            std::variant<Pair<snakehead::Int, snakehead::str>*,
-            Pair<snakehead::str, snakehead::Int>*,
-            std::monostate>{std::in_place_index<0>, snakehead::init(pair_obj.make(), 1, "a")});
-            SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::str snk_u_3 = ::snk::isinstance_generic::either(
-            std::variant<Pair<snakehead::Int, snakehead::str>*,
-            Pair<snakehead::str, snakehead::Int>*,
-            std::monostate>{std::in_place_index<1>, snakehead::init(pair_obj_1.make(), "a", 1)});
-            SNK_KEEP(snk_u_3); SNK_GC();
-    snakehead::str snk_u_4 = ::snk::isinstance_generic::either(
-            std::variant<Pair<snakehead::Int, snakehead::str>*,
-            Pair<snakehead::str, snakehead::Int>*, std::monostate>{std::in_place_index<2>});
+    str snk_u_2 = isinstance_generic::either(
+            std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate>{std::in_place_index<0>,
+            py::init(pair_obj.make(), 1, "a")});  SNK_KEEP(snk_u_2); SNK_GC();
+    str snk_u_3 = isinstance_generic::either(
+            std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate>{std::in_place_index<1>,
+            py::init(pair_obj_1.make(), "a", 1)});  SNK_KEEP(snk_u_3); SNK_GC();
+    str snk_u_4 = isinstance_generic::either(
+            std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(snk_u_4);
-    snakehead::str three_1 = ::snk::isinstance_generic::three(
-            std::variant<Pair<snakehead::Int, snakehead::str>*,
-            Pair<snakehead::str, snakehead::Int>*, snakehead::Int>{std::in_place_index<2>, 3});
+    str three_1 = isinstance_generic::three(
+            std::variant<Pair<Int, str>*, Pair<str, Int>*, Int>{std::in_place_index<2>, 3});
             SNK_KEEP(three_1); SNK_CHECK(101);
-    snakehead::str three_2 = ::snk::isinstance_generic::three(
-            std::variant<Pair<snakehead::Int, snakehead::str>*,
-            Pair<snakehead::str, snakehead::Int>*,
-            snakehead::Int>{std::in_place_index<1>, snakehead::init(pair_obj_2.make(), "a", 1)});
-            SNK_KEEP(three_2); SNK_CHECK_GC(102);
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4,
-            snakehead::line_arg(three_1),
-            snakehead::line_arg(three_2));
+    str three_2 = isinstance_generic::three(
+            std::variant<Pair<Int, str>*, Pair<str, Int>*, Int>{std::in_place_index<1>,
+            py::init(pair_obj_2.make(), "a", 1)});  SNK_KEEP(three_2); SNK_CHECK_GC(102);
+    py::print(snk_u_2, snk_u_3, snk_u_4,
+            py::line_arg(three_1),
+            py::line_arg(three_2));
             SNK_KEEP(snk_u_2, snk_u_3, snk_u_4);
             SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(102);
-    snakehead::print(::snk::isinstance_generic::not_box(nullptr),
-            ::snk::isinstance_generic::not_box(snakehead::init(box_obj_2.make(), 2.5)),
-            ::snk::isinstance_generic::not_box(other_obj.make()));  SNK_GC();
-    Box<snakehead::Int>* b = snakehead::init(box_obj_3.make(), 1);  SNK_KEEP(b); SNK_GC();
+    py::print(isinstance_generic::not_box(nullptr),
+            isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
+            isinstance_generic::not_box(other_obj.make()));  SNK_GC();
+    Box<Int>* b = py::init(box_obj_3.make(), 1);  SNK_KEEP(b); SNK_GC();
     // L106: print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
-    bool eq_1 = snakehead::init(num_obj.make(), 1)->eq_(snakehead::init(num_obj_1.make(), 1));
+    bool eq_1 = py::init(num_obj.make(), 1)->eq_(py::init(num_obj_1.make(), 1));  SNK_CHECK_GC(106);
+    bool eq_2 = py::init(num_obj_2.make(), 1.5)->eq_(py::init(num_obj_3.make(), 2.5));
             SNK_CHECK_GC(106);
-    bool eq_2 = snakehead::init(num_obj_2.make(), 1.5)->eq_(snakehead::init(num_obj_3.make(), 2.5));
-            SNK_CHECK_GC(106);
-    snakehead::print(b != snakehead::none, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
-    std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> l1 =
-            std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Leaf<snakehead::Int>>(), 1)};
-            SNK_KEEP(l1); SNK_GC();
-    std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> l2 =
-            std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Leaf<snakehead::Int>>(), 2)};
-            SNK_KEEP(l2); SNK_GC();
-    std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> n =
-            std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Node<snakehead::Int>>(), l1, l2)};
-            SNK_KEEP(n); SNK_DROP(l2); SNK_GC();
+    py::print(b != none, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
+    std::variant<Leaf<Int>*, Node<Int>*> l1 =
+            std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<0>,
+            py::init_rooted(py::make<Leaf<Int>>(), 1)};  SNK_KEEP(l1); SNK_GC();
+    std::variant<Leaf<Int>*, Node<Int>*> l2 =
+            std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<0>,
+            py::init_rooted(py::make<Leaf<Int>>(), 2)};  SNK_KEEP(l2); SNK_GC();
+    std::variant<Leaf<Int>*, Node<Int>*> n =
+            std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
+            py::init_rooted(py::make<Node<Int>>(), l1, l2)};  SNK_KEEP(n); SNK_DROP(l2); SNK_GC();
     // L110: print(
     //           total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
     //       )
-    snakehead::Int total_1 = ::snk::isinstance_generic::total(n);
-            SNK_KEEP(total_1); SNK_CHECK(111);
-    snakehead::Int total_2 = ::snk::isinstance_generic::total(l1);
-            SNK_KEEP(total_2); SNK_DROP(l1); SNK_CHECK(111);
-    snakehead::Int total_3 = ::snk::isinstance_generic::total(
-            std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Node<snakehead::Int>>(), n, n)});
-            SNK_KEEP(total_3); SNK_CHECK_GC(111);
-    snakehead::print(
-            snakehead::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
+    Int total_1 = isinstance_generic::total(n);  SNK_KEEP(total_1); SNK_CHECK(111);
+    Int total_2 = isinstance_generic::total(l1);  SNK_KEEP(total_2); SNK_DROP(l1); SNK_CHECK(111);
+    Int total_3 = isinstance_generic::total(
+            std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
+            py::init_rooted(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK_GC(111);
+    py::print(
+            py::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
             SNK_KEEP(total_2, total_3); SNK_DROP(n); SNK_CHECK_GC(111);
 }
 
@@ -269,21 +234,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::isinstance_generic::main();  SNK_CHECK_GC(115);
+    isinstance_generic::main();  SNK_CHECK_GC(115);
 }
 
 // The module's initialisation (isinstance_generic.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -292,27 +257,26 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::isinstance_generic::snk_h_init();  SNK_CHECK(115);
+    isinstance_generic::snk_h_init();  SNK_CHECK(115);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void Other::trace_fields(snakehead::Tracer& t) const
+void Other::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType Other::gc_type{sizeof(Other), nullptr, A::gc_type.finalize, false, 0,
+const py::GcType Other::gc_type{sizeof(Other), nullptr, A::gc_type.finalize, false, 0,
         &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", &A::descriptor, &Other::gc_type, "__main__",
-        snakehead::type_id("__main__", "Other"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Other>, 1, snakehead::ancestors<A>};
+const py::Descriptor Other::descriptor{"Other", &A::descriptor, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::isinstance_generic

@@ -40,8 +40,11 @@ import snakehead;
 
 namespace snk::math {
 
-double _log_int(snakehead::Int x, snakehead::Int which);
-snakehead::Int _bit_length(snakehead::Int n);
+namespace py = snakehead;
+using py::Int;
+
+double _log_int(Int x, Int which);
+Int _bit_length(Int n);
 
 }  // namespace snk::math
 
@@ -71,7 +74,7 @@ SNK_SMALL double _log(double x);
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
 // (for an int) does not name the value, where a float's does.
-SNK_SMALL double _ln(std::variant<double, snakehead::Int> x);
+SNK_SMALL double _ln(std::variant<double, Int> x);
 
 // L99: def _log2(x: float, /) -> float:
 SNK_SMALL double _log2(double x);
@@ -81,12 +84,12 @@ SNK_SMALL double _log10(double x);
 
 // L106: def _log_by(x: float, which: int) -> float:
 // The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
-SNK_SMALL double _log_by(double x, snakehead::Int which);
+SNK_SMALL double _log_by(double x, Int which);
 
 // L111: def _log_int(x: int, which: int) -> float:
 // The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
 // of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2.
-double _log_int(snakehead::Int x, snakehead::Int which);
+double _log_int(Int x, Int which);
 
 }  // namespace snk::math
 
@@ -97,13 +100,13 @@ export namespace snk::math {
 // Return the logarithm of x to the given base.
 //
 // If the base is not specified, returns the natural logarithm (base e) of x.
-double log(std::variant<double, snakehead::Int> x,
-        std::variant<double, snakehead::Int, std::monostate> base =
-        std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>});
+double log(std::variant<double, Int> x,
+        std::variant<double, Int, std::monostate> base =
+        std::variant<double, Int, std::monostate>{std::in_place_index<2>});
 
 // L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-SNK_SMALL double log2(std::variant<double, snakehead::Int> x);
+SNK_SMALL double log2(std::variant<double, Int> x);
 
 // L190: def sin(x: float, /) -> float:
 // Return the sine of x (measured in radians).
@@ -128,10 +131,10 @@ SNK_SMALL double lgamma(double x);
 namespace snk::math {
 
 // L380: def _floor(x: float, /) -> int:
-SNK_SMALL snakehead::Int _floor(double x);
+SNK_SMALL Int _floor(double x);
 
 // L384: def _ceil(x: float, /) -> int:
-SNK_SMALL snakehead::Int _ceil(double x);
+SNK_SMALL Int _ceil(double x);
 
 }  // namespace snk::math
 
@@ -141,13 +144,13 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int floor(std::variant<double, Int> x);
 
 // L413: def ceil(x: int | float, /) -> int:
 // Return the ceiling of x as an Integral.
 //
 // This is the smallest integer >= x.
-SNK_SMALL snakehead::Int ceil(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int ceil(std::variant<double, Int> x);
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
@@ -163,7 +166,7 @@ namespace snk::math {
 
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL Int _bit_length(Int n);
 
 }  // namespace snk::math
 

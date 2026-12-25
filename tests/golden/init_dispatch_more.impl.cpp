@@ -21,40 +21,41 @@ import snakehead;
 
 namespace snk::init_dispatch_more {
 
+using py::fn;
+
 // L11: def __init__(self, n: int) -> None:
-void Lam::init_(snakehead::Int n)
+void Lam::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
 
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    out_ = 0;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{this};
-            SNK_ROOTS(this, f, (snakehead::Int) result_1);
+    this->n = py::stored<Int>(this, n);
+    this->out_ = 0;
+    fn<Int(Int)> f = lambda_closure_0{this};  SNK_ROOTS(this, f, (Int) result_1);
     // L15: self.out = f(n)
-    snakehead::Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
-    out_ = snakehead::stored<snakehead::Int>(this, result_1);
+    Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    this->out_ = py::stored<Int>(this, result_1);
 }
 
 // L17: def step(self) -> int:
-snakehead::Int Lam::step()
+Int Lam::step()
 {
     return 1;
 }
 
 // L22: def step(self) -> int:
-SNK_SMALL snakehead::Int BigLam::step()
+SNK_SMALL Int BigLam::step()
 {
     return 100;
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Shown::str_()
+str Shown::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Shown::format_(snakehead::str)
+str Shown::format_(str)
 {
     return str_();
 }
@@ -64,25 +65,25 @@ SNK_SMALL void Shown::init_()
 {
     SNK_DEF("__init__", 27, void);
 
-    r = snakehead::stored<snakehead::str>(this, "");
-    f = snakehead::stored<snakehead::str>(this, "");
-    s = snakehead::stored<snakehead::str>(this, "");  SNK_ROOTS(this, (snakehead::str) tmp_1);
-    r = snakehead::stored<snakehead::str>(this, snakehead::str(repr_text(this)));  SNK_GC();
+    this->r = py::stored<str>(this, "");
+    this->f = py::stored<str>(this, "");
+    this->s = py::stored<str>(this, "");  SNK_ROOTS(this, (str) tmp_1);
+    this->r = py::stored<str>(this, str(repr_text(this)));  SNK_GC();
     // L32: self.f = f"{self!r}|{self}"
-    snakehead::str tmp_1 = snakehead::str(repr_text(this));  SNK_KEEP(tmp_1); SNK_GC();
-    f = snakehead::stored<snakehead::str>(this, snakehead::format(tmp_1, "|", format_("")));
+    str tmp_1 = str(repr_text(this));  SNK_KEEP(tmp_1); SNK_GC();
+    this->f = py::stored<str>(this, py::format(tmp_1, "|", format_("")));
             SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    s = snakehead::stored<snakehead::str>(this, str_());
+    this->s = py::stored<str>(this, str_());
 }
 
 // L35: def __repr__(self) -> str:
-snakehead::str Shown::repr_()
+str Shown::repr_()
 {
     return "Shown()";
 }
 
 // L40: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Shown2::repr_()
+SNK_SMALL str Shown2::repr_()
 {
     return "Shown2()";
 }
@@ -92,14 +93,14 @@ SNK_SMALL void Labelled::init_()
 {
     SNK_DEF("__init__", 55, void);
 
-    label = snakehead::stored<snakehead::str>(this, "");  SNK_ROOTS(this, (snakehead::str) show_1);
+    this->label = py::stored<str>(this, "");  SNK_ROOTS(this, (str) show_1);
     // L57: self.label = self.show()
-    snakehead::str show_1 = show();  SNK_KEEP(show_1); SNK_CHECK_GC(57);
-    label = snakehead::stored<snakehead::str>(this, show_1);
+    str show_1 = show();  SNK_KEEP(show_1); SNK_CHECK_GC(57);
+    this->label = py::stored<str>(this, show_1);
 }
 
 // L59: def show(self) -> str:
-snakehead::str Labelled::show()
+str Labelled::show()
 {
     return "labelled";
 }
@@ -109,30 +110,30 @@ SNK_SMALL void Root::init_()
 {
     SNK_DEF("__init__", 73, void);
 
-    tag = snakehead::stored<snakehead::str>(this, "");
+    this->tag = py::stored<str>(this, "");
     // L75: self.tag = self.kind()
-    snakehead::str kind_1 = kind();
-    tag = snakehead::stored<snakehead::str>(this, kind_1);
+    str kind_1 = kind();
+    this->tag = py::stored<str>(this, kind_1);
 }
 
 // L77: def kind(self) -> str:
-snakehead::str Root::kind()
+str Root::kind()
 {
     return "root";
 }
 
 // L82: def kind(self) -> str:
-SNK_SMALL snakehead::str Mid::kind()
+SNK_SMALL str Mid::kind()
 {
     return "mid";
 }
 
 // L87: def __init__(self, k: str) -> None:
-SNK_SMALL void Tip::init_(snakehead::str k)
+SNK_SMALL void Tip::init_(str k)
 {
     SNK_DEF("__init__", 87, void);
 
-    this->k = snakehead::stored<snakehead::str>(this, k);
+    this->k = py::stored<str>(this, k);
     Root::init_();  SNK_CHECK(89);
 }
 
@@ -141,8 +142,8 @@ SNK_SMALL void EqA::init_()
 {
     SNK_DEF("__init__", 93, void);
 
-    same = false;
-    same = snakehead::reflected(this, this,
+    this->same = false;
+    this->same = py::reflected(this, this,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
 }
 
@@ -159,12 +160,12 @@ SNK_SMALL bool EqB::eq_(EqA* other)
 }
 
 // L14: lambda k:
-snakehead::Int lambda_closure_0::operator()(snakehead::Int k)
+Int lambda_closure_0::operator()(Int k)
 {
-    SNK_DEF("<lambda>", 14, snakehead::Int);
+    SNK_DEF("<lambda>", 14, Int);
 
     // L14: self.step() * k
-    snakehead::Int step_1 = self_->step();
+    Int step_1 = self_->step();
     return step_1 * k;
 }
 
@@ -172,214 +173,199 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int k)
 void main()
 {
     SNK_DEF("main", 106, void);
-    SNK_ROOTS((snakehead::stack<Shown>) shown_obj, (snakehead::stack<Shown>) shown_obj_1,
-            (snakehead::stack<Shown>) shown_obj_2, (snakehead::stack<Shown2>) shown2_obj,
-            (snakehead::stack<Shown2>) shown2_obj_1, (snakehead::stack<Shown2>) shown2_obj_2,
-            (snakehead::stack<Box<snakehead::str>>) box_obj,
-            (snakehead::stack<Box<snakehead::Int>>) box_obj_1,
-            (snakehead::stack<GBox<snakehead::Int>>) gbox_obj,
-            (snakehead::stack<GBox<snakehead::str>>) gbox_obj_1,
-            (snakehead::stack<Labelled>) labelled_obj, (snakehead::stack<Tip>) tip_obj,
-            (snakehead::stack<Mid>) mid_obj, (snakehead::stack<Root>) root_obj,
-            (snakehead::stack<EqA>) eqa_obj, (snakehead::stack<EqB>) eqb_obj, (BigLam*) biglam_1,
-            (snakehead::Int) snk_u, (Lam*) lam_1, (Shown*) shown_1, (snakehead::str) snk_u_2,
-            (Shown*) shown_2, (snakehead::str) snk_u_3, (Shown*) shown_3, (Shown2*) shown2_1,
-            (snakehead::str) snk_u_5, (Shown2*) shown2_2, (snakehead::str) snk_u_6,
-            (Shown2*) shown2_3, (Box<snakehead::str>*) box_1, (snakehead::str) snk_u_8,
-            (Box<snakehead::Int>*) box_2, (snakehead::str) snk_u_9, (GBox<snakehead::Int>*) gbox_1,
-            (snakehead::str) snk_u_10, (GBox<snakehead::str>*) gbox_2, (snakehead::str) snk_u_11,
-            (Labelled*) labelled_1, (Tip*) t, (snakehead::str) snk_u_13, (snakehead::str) snk_u_14,
-            (Mid*) mid_1, (snakehead::str) snk_u_15, (Root*) root_1, (EqA*) eqa_1, (EqB*) eqb_1);
+    SNK_ROOTS((py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1,
+            (py::stack<Shown>) shown_obj_2, (py::stack<Shown2>) shown2_obj,
+            (py::stack<Shown2>) shown2_obj_1, (py::stack<Shown2>) shown2_obj_2,
+            (py::stack<Box<str>>) box_obj, (py::stack<Box<Int>>) box_obj_1,
+            (py::stack<GBox<Int>>) gbox_obj, (py::stack<GBox<str>>) gbox_obj_1,
+            (py::stack<Labelled>) labelled_obj, (py::stack<Tip>) tip_obj, (py::stack<Mid>) mid_obj,
+            (py::stack<Root>) root_obj, (py::stack<EqA>) eqa_obj, (py::stack<EqB>) eqb_obj,
+            (BigLam*) biglam_1, (Int) snk_u, (Lam*) lam_1, (Shown*) shown_1, (str) snk_u_2,
+            (Shown*) shown_2, (str) snk_u_3, (Shown*) shown_3, (Shown2*) shown2_1, (str) snk_u_5,
+            (Shown2*) shown2_2, (str) snk_u_6, (Shown2*) shown2_3, (Box<str>*) box_1, (str) snk_u_8,
+            (Box<Int>*) box_2, (str) snk_u_9, (GBox<Int>*) gbox_1, (str) snk_u_10,
+            (GBox<str>*) gbox_2, (str) snk_u_11, (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13,
+            (str) snk_u_14, (Mid*) mid_1, (str) snk_u_15, (Root*) root_1, (EqA*) eqa_1,
+            (EqB*) eqb_1);
 
-    snakehead::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
-    snakehead::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
-    snakehead::stack<Shown> shown_obj_2;  SNK_KEEP(shown_obj_2);
-    snakehead::stack<Shown2> shown2_obj;  SNK_KEEP(shown2_obj);
-    snakehead::stack<Shown2> shown2_obj_1;  SNK_KEEP(shown2_obj_1);
-    snakehead::stack<Shown2> shown2_obj_2;  SNK_KEEP(shown2_obj_2);
-    snakehead::stack<Box<snakehead::str>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<snakehead::Int>> box_obj_1;  SNK_KEEP(box_obj_1);
-    snakehead::stack<GBox<snakehead::Int>> gbox_obj;  SNK_KEEP(gbox_obj);
-    snakehead::stack<GBox<snakehead::str>> gbox_obj_1;  SNK_KEEP(gbox_obj_1);
-    snakehead::stack<Labelled> labelled_obj;  SNK_KEEP(labelled_obj);
-    snakehead::stack<Tip> tip_obj;  SNK_KEEP(tip_obj);
-    snakehead::stack<Mid> mid_obj;  SNK_KEEP(mid_obj);
-    snakehead::stack<Root> root_obj;  SNK_KEEP(root_obj);
-    snakehead::stack<EqA> eqa_obj;  SNK_KEEP(eqa_obj);
-    snakehead::stack<EqB> eqb_obj;  SNK_KEEP(eqb_obj);
+    py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
+    py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
+    py::stack<Shown> shown_obj_2;  SNK_KEEP(shown_obj_2);
+    py::stack<Shown2> shown2_obj;  SNK_KEEP(shown2_obj);
+    py::stack<Shown2> shown2_obj_1;  SNK_KEEP(shown2_obj_1);
+    py::stack<Shown2> shown2_obj_2;  SNK_KEEP(shown2_obj_2);
+    py::stack<Box<str>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<Int>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<GBox<Int>> gbox_obj;  SNK_KEEP(gbox_obj);
+    py::stack<GBox<str>> gbox_obj_1;  SNK_KEEP(gbox_obj_1);
+    py::stack<Labelled> labelled_obj;  SNK_KEEP(labelled_obj);
+    py::stack<Tip> tip_obj;  SNK_KEEP(tip_obj);
+    py::stack<Mid> mid_obj;  SNK_KEEP(mid_obj);
+    py::stack<Root> root_obj;  SNK_KEEP(root_obj);
+    py::stack<EqA> eqa_obj;  SNK_KEEP(eqa_obj);
+    py::stack<EqB> eqb_obj;  SNK_KEEP(eqb_obj);
     // L107: print(BigLam(2).out, Lam(2).out)
-    BigLam* biglam_1 = snakehead::init_rooted(snakehead::make<BigLam>(), 2);
+    BigLam* biglam_1 = py::init_rooted(py::make<BigLam>(), 2);
             SNK_KEEP(biglam_1); SNK_CHECK_GC(107);
-    snakehead::Int snk_u = biglam_1->out_;  SNK_KEEP(snk_u); SNK_DROP(biglam_1);
-    Lam* lam_1 = snakehead::init_rooted(snakehead::make<Lam>(), 2);
-            SNK_KEEP(lam_1); SNK_CHECK_GC(107);
-    snakehead::Int snk_u_1 = lam_1->out_;  SNK_DROP(lam_1);
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(107);
+    Int snk_u = biglam_1->out_;  SNK_KEEP(snk_u); SNK_DROP(biglam_1);
+    Lam* lam_1 = py::init_rooted(py::make<Lam>(), 2);  SNK_KEEP(lam_1); SNK_CHECK_GC(107);
+    Int snk_u_1 = lam_1->out_;  SNK_DROP(lam_1);
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(107);
     // L108: print(Shown().r, Shown().f, Shown().s)
-    Shown* shown_1 = snakehead::init_rooted(shown_obj.make());
-            SNK_KEEP(shown_1); SNK_CHECK_GC(108);
-    snakehead::str snk_u_2 = shown_1->r;  SNK_KEEP(snk_u_2); SNK_DROP(shown_1);
-    Shown* shown_2 = snakehead::init_rooted(shown_obj_1.make());
-            SNK_KEEP(shown_2); SNK_CHECK_GC(108);
-    snakehead::str snk_u_3 = shown_2->f;  SNK_KEEP(snk_u_3); SNK_DROP(shown_2);
-    Shown* shown_3 = snakehead::init_rooted(shown_obj_2.make());
-            SNK_KEEP(shown_3); SNK_CHECK_GC(108);
-    snakehead::str snk_u_4 = shown_3->s;  SNK_DROP(shown_3);
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4);
+    Shown* shown_1 = py::init_rooted(shown_obj.make());  SNK_KEEP(shown_1); SNK_CHECK_GC(108);
+    str snk_u_2 = shown_1->r;  SNK_KEEP(snk_u_2); SNK_DROP(shown_1);
+    Shown* shown_2 = py::init_rooted(shown_obj_1.make());  SNK_KEEP(shown_2); SNK_CHECK_GC(108);
+    str snk_u_3 = shown_2->f;  SNK_KEEP(snk_u_3); SNK_DROP(shown_2);
+    Shown* shown_3 = py::init_rooted(shown_obj_2.make());  SNK_KEEP(shown_3); SNK_CHECK_GC(108);
+    str snk_u_4 = shown_3->s;  SNK_DROP(shown_3);
+    py::print(snk_u_2, snk_u_3, snk_u_4);
             SNK_KEEP(snk_u_2, snk_u_3); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(108);
     // L109: print(Shown2().r, Shown2().f, Shown2().s)
-    Shown2* shown2_1 = snakehead::init_rooted(shown2_obj.make());
-            SNK_KEEP(shown2_1); SNK_CHECK_GC(109);
-    snakehead::str snk_u_5 = shown2_1->r;  SNK_KEEP(snk_u_5); SNK_DROP(shown2_1);
-    Shown2* shown2_2 = snakehead::init_rooted(shown2_obj_1.make());
-            SNK_KEEP(shown2_2); SNK_CHECK_GC(109);
-    snakehead::str snk_u_6 = shown2_2->f;  SNK_KEEP(snk_u_6); SNK_DROP(shown2_2);
-    Shown2* shown2_3 = snakehead::init_rooted(shown2_obj_2.make());
-            SNK_KEEP(shown2_3); SNK_CHECK_GC(109);
-    snakehead::str snk_u_7 = shown2_3->s;  SNK_DROP(shown2_3);
-    snakehead::print(snk_u_5, snk_u_6, snk_u_7);
+    Shown2* shown2_1 = py::init_rooted(shown2_obj.make());  SNK_KEEP(shown2_1); SNK_CHECK_GC(109);
+    str snk_u_5 = shown2_1->r;  SNK_KEEP(snk_u_5); SNK_DROP(shown2_1);
+    Shown2* shown2_2 = py::init_rooted(shown2_obj_1.make());  SNK_KEEP(shown2_2); SNK_CHECK_GC(109);
+    str snk_u_6 = shown2_2->f;  SNK_KEEP(snk_u_6); SNK_DROP(shown2_2);
+    Shown2* shown2_3 = py::init_rooted(shown2_obj_2.make());  SNK_KEEP(shown2_3); SNK_CHECK_GC(109);
+    str snk_u_7 = shown2_3->s;  SNK_DROP(shown2_3);
+    py::print(snk_u_5, snk_u_6, snk_u_7);
             SNK_KEEP(snk_u_5, snk_u_6); SNK_DROP(snk_u_5, snk_u_6); SNK_CHECK_GC(109);
     // L110: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label,
     //         Labelled().label)
-    Box<snakehead::str>* box_1 = snakehead::init(box_obj.make(), "s");
-            SNK_KEEP(box_1); SNK_CHECK_GC(110);
-    snakehead::str snk_u_8 = box_1->text;  SNK_KEEP(snk_u_8); SNK_DROP(box_1);
-    Box<snakehead::Int>* box_2 = snakehead::init(box_obj_1.make(), 3);
-            SNK_KEEP(box_2); SNK_CHECK_GC(110);
-    snakehead::str snk_u_9 = box_2->text;  SNK_KEEP(snk_u_9); SNK_DROP(box_2);
-    GBox<snakehead::Int>* gbox_1 = snakehead::init_rooted(gbox_obj.make(), 4);
-            SNK_KEEP(gbox_1); SNK_CHECK_GC(110);
-    snakehead::str snk_u_10 = gbox_1->label;  SNK_KEEP(snk_u_10); SNK_DROP(gbox_1);
-    GBox<snakehead::str>* gbox_2 = snakehead::init_rooted(gbox_obj_1.make(), "x");
+    Box<str>* box_1 = py::init(box_obj.make(), "s");  SNK_KEEP(box_1); SNK_CHECK_GC(110);
+    str snk_u_8 = box_1->text;  SNK_KEEP(snk_u_8); SNK_DROP(box_1);
+    Box<Int>* box_2 = py::init(box_obj_1.make(), 3);  SNK_KEEP(box_2); SNK_CHECK_GC(110);
+    str snk_u_9 = box_2->text;  SNK_KEEP(snk_u_9); SNK_DROP(box_2);
+    GBox<Int>* gbox_1 = py::init_rooted(gbox_obj.make(), 4);  SNK_KEEP(gbox_1); SNK_CHECK_GC(110);
+    str snk_u_10 = gbox_1->label;  SNK_KEEP(snk_u_10); SNK_DROP(gbox_1);
+    GBox<str>* gbox_2 = py::init_rooted(gbox_obj_1.make(), "x");
             SNK_KEEP(gbox_2); SNK_CHECK_GC(110);
-    snakehead::str snk_u_11 = gbox_2->label;  SNK_KEEP(snk_u_11); SNK_DROP(gbox_2);
-    Labelled* labelled_1 = snakehead::init_rooted(labelled_obj.make());
+    str snk_u_11 = gbox_2->label;  SNK_KEEP(snk_u_11); SNK_DROP(gbox_2);
+    Labelled* labelled_1 = py::init_rooted(labelled_obj.make());
             SNK_KEEP(labelled_1); SNK_CHECK_GC(110);
-    snakehead::str snk_u_12 = labelled_1->label;  SNK_DROP(labelled_1);
-    snakehead::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, snk_u_12);
+    str snk_u_12 = labelled_1->label;  SNK_DROP(labelled_1);
+    py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, snk_u_12);
             SNK_KEEP(snk_u_10, snk_u_11, snk_u_8, snk_u_9);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_8, snk_u_9); SNK_CHECK_GC(110);
-    Tip* t = snakehead::init(tip_obj.make(), "t");  SNK_KEEP(t); SNK_CHECK_GC(111);
+    Tip* t = py::init(tip_obj.make(), "t");  SNK_KEEP(t); SNK_CHECK_GC(111);
     // L112: print(t.tag, t.k, Mid().tag, Root().tag)
-    snakehead::str snk_u_13 = t->tag;  SNK_KEEP(snk_u_13);
-    snakehead::str snk_u_14 = t->k;  SNK_KEEP(snk_u_14); SNK_DROP(t);
-    Mid* mid_1 = snakehead::init(mid_obj.make());  SNK_KEEP(mid_1); SNK_CHECK_GC(112);
-    snakehead::str snk_u_15 = mid_1->tag;  SNK_KEEP(snk_u_15); SNK_DROP(mid_1);
-    Root* root_1 = snakehead::init(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(112);
-    snakehead::str snk_u_16 = root_1->tag;  SNK_DROP(root_1);
-    snakehead::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
+    str snk_u_13 = t->tag;  SNK_KEEP(snk_u_13);
+    str snk_u_14 = t->k;  SNK_KEEP(snk_u_14); SNK_DROP(t);
+    Mid* mid_1 = py::init(mid_obj.make());  SNK_KEEP(mid_1); SNK_CHECK_GC(112);
+    str snk_u_15 = mid_1->tag;  SNK_KEEP(snk_u_15); SNK_DROP(mid_1);
+    Root* root_1 = py::init(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(112);
+    str snk_u_16 = root_1->tag;  SNK_DROP(root_1);
+    py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
             SNK_KEEP(snk_u_13, snk_u_14, snk_u_15); SNK_DROP(snk_u_13, snk_u_14, snk_u_15);
             SNK_CHECK_GC(112);
     // L113: print(EqA().same, EqB().same)
-    EqA* eqa_1 = snakehead::init(eqa_obj.make());  SNK_KEEP(eqa_1); SNK_CHECK_GC(113);
+    EqA* eqa_1 = py::init(eqa_obj.make());  SNK_KEEP(eqa_1); SNK_CHECK_GC(113);
     bool snk_u_17 = eqa_1->same;  SNK_DROP(eqa_1);
-    EqB* eqb_1 = snakehead::init(eqb_obj.make());  SNK_KEEP(eqb_1); SNK_CHECK_GC(113);
+    EqB* eqb_1 = py::init(eqb_obj.make());  SNK_KEEP(eqb_1); SNK_CHECK_GC(113);
     bool snk_u_18 = eqb_1->same;  SNK_DROP(eqb_1);
-    snakehead::print(snk_u_17, snk_u_18);  SNK_GC();
+    py::print(snk_u_17, snk_u_18);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void Lam::trace_fields(snakehead::Tracer& t) const
+void Lam::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->out_);
+    py::trace(t, this->n);
+    py::trace(t, this->out_);
 }
 
 SNK_CLASS_TABLES(Lam, "Lam", "__main__");
 
-void BigLam::trace_fields(snakehead::Tracer& t) const
+void BigLam::trace_fields(py::Tracer& t) const
 {
     Lam::trace_fields(t);
 }
 
-const snakehead::GcType BigLam::gc_type{sizeof(BigLam), &snakehead::trace_object<BigLam>,
-        Lam::gc_type.finalize, false, 0, &BigLam::descriptor};
-const snakehead::Descriptor BigLam::descriptor{"BigLam", &Lam::descriptor, &BigLam::gc_type,
-        "__main__", snakehead::type_id("__main__", "BigLam"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<BigLam>, 1, snakehead::ancestors<Lam>};
+const py::GcType BigLam::gc_type{sizeof(BigLam), &py::trace_object<BigLam>, Lam::gc_type.finalize,
+        false, 0, &BigLam::descriptor};
+const py::Descriptor BigLam::descriptor{"BigLam", &Lam::descriptor, &BigLam::gc_type, "__main__",
+        py::type_id("__main__", "BigLam"), py::Kind::Class, 0, py::object_offset_of<BigLam>, 1,
+        py::ancestors<Lam>};
 
-void Shown::trace_fields(snakehead::Tracer& t) const
+void Shown::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->r);
-    snakehead::trace(t, this->f);
-    snakehead::trace(t, this->s);
+    py::trace(t, this->r);
+    py::trace(t, this->f);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(Shown, "Shown", "__main__");
 
-void Shown2::trace_fields(snakehead::Tracer& t) const
+void Shown2::trace_fields(py::Tracer& t) const
 {
     Shown::trace_fields(t);
 }
 
-const snakehead::GcType Shown2::gc_type{sizeof(Shown2), &snakehead::trace_object<Shown2>,
-        Shown::gc_type.finalize, false, 0, &Shown2::descriptor};
-const snakehead::Descriptor Shown2::descriptor{"Shown2", &Shown::descriptor, &Shown2::gc_type,
-        "__main__", snakehead::type_id("__main__", "Shown2"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shown2>, 1, snakehead::ancestors<Shown>};
+const py::GcType Shown2::gc_type{sizeof(Shown2), &py::trace_object<Shown2>, Shown::gc_type.finalize,
+        false, 0, &Shown2::descriptor};
+const py::Descriptor Shown2::descriptor{"Shown2", &Shown::descriptor, &Shown2::gc_type, "__main__",
+        py::type_id("__main__", "Shown2"), py::Kind::Class, 0, py::object_offset_of<Shown2>, 1,
+        py::ancestors<Shown>};
 
-void Labelled::trace_fields(snakehead::Tracer& t) const
+void Labelled::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->label);
+    py::trace(t, this->label);
 }
 
 SNK_CLASS_TABLES(Labelled, "Labelled", "__main__");
 
-void Root::trace_fields(snakehead::Tracer& t) const
+void Root::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(Root, "Root", "__main__");
 
-void Mid::trace_fields(snakehead::Tracer& t) const
+void Mid::trace_fields(py::Tracer& t) const
 {
     Root::trace_fields(t);
 }
 
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>,
-        Root::gc_type.finalize, false, 0, &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-        snakehead::type_id("__main__", "Mid"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Mid>, 1, snakehead::ancestors<Root>};
+const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type.finalize, false, 0,
+        &Mid::descriptor};
+const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
+        py::type_id("__main__", "Mid"), py::Kind::Class, 0, py::object_offset_of<Mid>, 1,
+        py::ancestors<Root>};
 
-void Tip::trace_fields(snakehead::Tracer& t) const
+void Tip::trace_fields(py::Tracer& t) const
 {
     Mid::trace_fields(t);
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-const snakehead::GcType Tip::gc_type{sizeof(Tip), &snakehead::trace_object<Tip>,
-        Mid::gc_type.finalize, false, 0, &Tip::descriptor};
-const snakehead::Descriptor Tip::descriptor{"Tip", &Mid::descriptor, &Tip::gc_type, "__main__",
-        snakehead::type_id("__main__", "Tip"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Tip>, 2, snakehead::ancestors<Root, Mid>};
+const py::GcType Tip::gc_type{sizeof(Tip), &py::trace_object<Tip>, Mid::gc_type.finalize, false, 0,
+        &Tip::descriptor};
+const py::Descriptor Tip::descriptor{"Tip", &Mid::descriptor, &Tip::gc_type, "__main__",
+        py::type_id("__main__", "Tip"), py::Kind::Class, 0, py::object_offset_of<Tip>, 2,
+        py::ancestors<Root, Mid>};
 
-void EqA::trace_fields(snakehead::Tracer& t) const
+void EqA::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->same);
+    py::trace(t, this->same);
 }
 
-const snakehead::GcType EqA::gc_type{sizeof(EqA), nullptr, nullptr, false, 0, &EqA::descriptor};
-const snakehead::Descriptor EqA::descriptor{"EqA", nullptr, &EqA::gc_type, "__main__",
-        snakehead::type_id("__main__", "EqA"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<EqA>};
+const py::GcType EqA::gc_type{sizeof(EqA), nullptr, nullptr, false, 0, &EqA::descriptor};
+const py::Descriptor EqA::descriptor{"EqA", nullptr, &EqA::gc_type, "__main__",
+        py::type_id("__main__", "EqA"), py::Kind::Class, 0, py::object_offset_of<EqA>};
 
-void EqB::trace_fields(snakehead::Tracer& t) const
+void EqB::trace_fields(py::Tracer& t) const
 {
     EqA::trace_fields(t);
 }
 
-const snakehead::GcType EqB::gc_type{sizeof(EqB), nullptr, EqA::gc_type.finalize, false, 0,
+const py::GcType EqB::gc_type{sizeof(EqB), nullptr, EqA::gc_type.finalize, false, 0,
         &EqB::descriptor};
-const snakehead::Descriptor EqB::descriptor{"EqB", &EqA::descriptor, &EqB::gc_type, "__main__",
-        snakehead::type_id("__main__", "EqB"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<EqB>, 1, snakehead::ancestors<EqA>};
+const py::Descriptor EqB::descriptor{"EqB", &EqA::descriptor, &EqB::gc_type, "__main__",
+        py::type_id("__main__", "EqB"), py::Kind::Class, 0, py::object_offset_of<EqB>, 1,
+        py::ancestors<EqA>};
 
 }  // namespace snk::init_dispatch_more

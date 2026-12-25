@@ -33,38 +33,38 @@ namespace snk::operator_ {
 
 // L106: def invert(a: int, /) -> int:
 // Same as ~a.
-SNK_SMALL snakehead::Int invert(snakehead::Int a)
+SNK_SMALL Int invert(Int a)
 {
     return a ^ -1;
 }
 
 // L111: def lshift(a: int, b: int, /) -> int:
 // Same as a << b.
-SNK_SMALL snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
+SNK_SMALL Int lshift(Int a, Int b)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L113: return a << b
-    snakehead::Int lshift_1{};
-    SNK_REQUIRE(snakehead::lshift(a, b, lshift_1), 113);
+    Int lshift_1{};
+    SNK_REQUIRE(py::lshift(a, b, lshift_1), 113);
     return lshift_1;
 }
 
 // L116: def rshift(a: int, b: int, /) -> int:
 // Same as a >> b.
-SNK_SMALL snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
+SNK_SMALL Int rshift(Int a, Int b)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L118: return a >> b
-    snakehead::Int rshift_1{};
-    SNK_REQUIRE(snakehead::rshift(a, b, rshift_1), 118);
+    Int rshift_1{};
+    SNK_REQUIRE(py::rshift(a, b, rshift_1), 118);
     return rshift_1;
 }
 
 // L121: def index(a: int, /) -> int:
 // Same as a.__index__()
-SNK_SMALL snakehead::Int index(snakehead::Int a)
+SNK_SMALL Int index(Int a)
 {
     return a;
 }

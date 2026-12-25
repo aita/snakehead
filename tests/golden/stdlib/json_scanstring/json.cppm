@@ -119,25 +119,29 @@ export module json;
 
 import snakehead;
 
+namespace snk::json {
+
+namespace py = snakehead;
+using py::Any, py::dict, py::str;
+
+}  // namespace snk::json
+
 export namespace snk::json {
 
-snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object_hook,
-        snakehead::Any parse_float, snakehead::Any parse_int, snakehead::Any parse_constant,
-        snakehead::Any object_pairs_hook, snakehead::dict<snakehead::str, snakehead::Any> kw);
+Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
+        Any object_pairs_hook, dict<str, Any> kw);
 
-inline snakehead::Any snk_u_ZuZuversion_Zu{};
-inline snakehead::Any snk_u_ZuZuall_Zu{};
-inline snakehead::Any snk_u_ZuZuauthor_Zu{};
-inline snakehead::Any _default_encoder{};
-inline snakehead::Any _default_decoder{};
+inline Any snk_u_ZuZuversion_Zu{};
+inline Any snk_u_ZuZuall_Zu{};
+inline Any snk_u_ZuZuauthor_Zu{};
+inline Any _default_encoder{};
+inline Any _default_decoder{};
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,
 //         separators: Any = None, default: Any = None, sort_keys: bool = False, **kw: Any) -> None:
-void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_ascii,
-        bool check_circular, bool allow_nan, snakehead::Any cls, snakehead::Any indent,
-        snakehead::Any separators, snakehead::Any default_, bool sort_keys,
-        snakehead::dict<snakehead::str, snakehead::Any> kw);
+void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular, bool allow_nan,
+        Any cls, Any indent, Any separators, Any default_, bool sort_keys, dict<str, Any> kw);
 
 // L192: def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular:
 //         bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None, separators: Any
@@ -182,10 +186,8 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
 // To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
 // ``.default()`` method to serialize additional types), specify it with
 // the ``cls`` kwarg; otherwise ``JSONEncoder`` is used.
-snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool check_circular,
-        bool allow_nan, snakehead::Any cls, snakehead::Any indent, snakehead::Any separators,
-        snakehead::Any default_, bool sort_keys,
-        snakehead::dict<snakehead::str, snakehead::Any> kw);
+str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool allow_nan, Any cls,
+        Any indent, Any separators, Any default_, bool sort_keys, dict<str, Any> kw);
 
 // L253: def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 //         parse_int: Any = None, parse_constant: Any = None, object_pairs_hook: Any = None, **kw:
@@ -207,9 +209,8 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
 //
 // To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
 // kwarg; otherwise ``JSONDecoder`` is used.
-snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object_hook,
-        snakehead::Any parse_float, snakehead::Any parse_int, snakehead::Any parse_constant,
-        snakehead::Any object_pairs_hook, snakehead::dict<snakehead::str, snakehead::Any> kw);
+Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
+        Any object_pairs_hook, dict<str, Any> kw);
 
 // L279: def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 //         parse_int: Any = None, parse_constant: Any = None, object_pairs_hook: Any = None, **kw:
@@ -246,18 +247,17 @@ snakehead::Any load(snakehead::Any fp, snakehead::Any cls, snakehead::Any object
 //
 // To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
 // kwarg; otherwise ``JSONDecoder`` is used.
-snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object_hook,
-        snakehead::Any parse_float, snakehead::Any parse_int, snakehead::Any parse_constant,
-        snakehead::Any object_pairs_hook, snakehead::dict<snakehead::str, snakehead::Any> kw);
+Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
+        Any object_pairs_hook, dict<str, Any> kw);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuversion_Zu);
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuauthor_Zu);
-    snakehead::trace(snk_h_tracer, _default_encoder);
-    snakehead::trace(snk_h_tracer, _default_decoder);
+    py::trace(tracer, snk_u_ZuZuversion_Zu);
+    py::trace(tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, snk_u_ZuZuauthor_Zu);
+    py::trace(tracer, _default_encoder);
+    py::trace(tracer, _default_decoder);
 }
 
 // ../../stdlib/json/__init__.py's top, which the initialisation runs.

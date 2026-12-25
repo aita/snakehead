@@ -23,18 +23,17 @@ import snakehead;
 
 namespace snk::union_containers_typed {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::set, py::str;
 
 }  // namespace snk::union_containers_typed
 
 export namespace snk::union_containers_typed {
 
-inline constexpr const char* snk_file_ = "union_containers_typed.py";
-
 // L7: class E(Enum):
 enum class E { A, B };
-inline constexpr snakehead::Descriptor E_type_{"E", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "E"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor E_type_{"E", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Enum};
 
 inline constexpr std::array<E, 2> enum_members_(E)
 {
@@ -47,14 +46,14 @@ inline const char* enum_name_(E c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(E c)
+inline Int enum_value_(E c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // E(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(E, snakehead::Int value)
+inline int enum_index_(E, Int value)
 {
     for (E c : enum_members_(E{}))
         if (enum_value_(c) == value)
@@ -64,15 +63,15 @@ inline int enum_index_(E, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(E, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(E, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid E";
+    message = py::to_text(value) + " is not a valid E";
     return message.c_str();
 }
 
 // E[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(E, const snakehead::str& name)
+inline int enum_name_index_(E, const str& name)
 {
     for (E c : enum_members_(E{}))
         if (name == enum_name_(c))
@@ -84,17 +83,16 @@ inline std::string to_text(E c) { return std::string("E.") + enum_name_(c); }
 
 inline std::string repr_text(E c)
 {
-    return std::string("<E.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<E.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(E c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(E c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(E a, E b) { return a == b; }
 
 // L12: class I(IntEnum):
 enum class I { X, Y };
-inline constexpr snakehead::Descriptor I_type_{"I", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "I"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor I_type_{"I", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "I"), py::Kind::Enum};
 
 inline constexpr std::array<I, 2> enum_members_(I)
 {
@@ -107,14 +105,14 @@ inline const char* enum_name_(I c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(I c)
+inline Int enum_value_(I c)
 {
     constexpr std::int64_t values[] = {5, 6};
     return values[static_cast<int>(c)];
 }
 
 // I(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(I, snakehead::Int value)
+inline int enum_index_(I, Int value)
 {
     for (I c : enum_members_(I{}))
         if (enum_value_(c) == value)
@@ -124,15 +122,15 @@ inline int enum_index_(I, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(I, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(I, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid I";
+    message = py::to_text(value) + " is not a valid I";
     return message.c_str();
 }
 
 // I[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(I, const snakehead::str& name)
+inline int enum_name_index_(I, const str& name)
 {
     for (I c : enum_members_(I{}))
         if (name == enum_name_(c))
@@ -140,22 +138,21 @@ inline int enum_name_index_(I, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(I c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(I c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(I c)
 {
-    return std::string("<I.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<I.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(I c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(I c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(I a, I b) { return a == b; }
 
 // L17: class S(StrEnum):
 enum class S { P, Q };
-inline constexpr snakehead::Descriptor S_type_{"S", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "S"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor S_type_{"S", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Enum};
 
 inline constexpr std::array<S, 2> enum_members_(S)
 {
@@ -168,14 +165,14 @@ inline const char* enum_name_(S c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::str enum_value_(S c)
+inline str enum_value_(S c)
 {
     constexpr const char* values[] = {"p", "q"};
     return values[static_cast<int>(c)];
 }
 
 // S(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(S, const snakehead::str& value)
+inline int enum_index_(S, const str& value)
 {
     for (S c : enum_members_(S{}))
         if (enum_value_(c) == value)
@@ -185,15 +182,15 @@ inline int enum_index_(S, const snakehead::str& value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(S, const snakehead::str& value, int)
+[[gnu::noinline]] inline const char* enum_missing_(S, const str& value, int)
 {
     static std::string message;
-    message = snakehead::repr(value).text() + " is not a valid S";
+    message = py::repr(value).text() + " is not a valid S";
     return message.c_str();
 }
 
 // S[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(S, const snakehead::str& name)
+inline int enum_name_index_(S, const str& name)
 {
     for (S c : enum_members_(S{}))
         if (name == enum_name_(c))
@@ -201,16 +198,15 @@ inline int enum_name_index_(S, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(S c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(S c) { return py::to_text(enum_value_(c)); } 
         // str() of an StrEnum member: its value
 
 inline std::string repr_text(S c)
 {
-    return std::string("<S.") + enum_name_(c) + ": " + snakehead::repr(enum_value_(c)).text() + ">";
+    return std::string("<S.") + enum_name_(c) + ": " + py::repr(enum_value_(c)).text() + ">";
 }
 
-inline std::uint64_t hash_key(S c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(S c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(S a, S b) { return a == b; }
 
 }  // namespace snk::union_containers_typed
@@ -221,7 +217,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -233,7 +229,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -245,55 +241,51 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::union_containers_typed {
 
-inline std::pair<snakehead::Int, snakehead::str> x{};
+inline std::pair<Int, str> x{};
 inline bool snk_h_set_x{};
-inline snakehead::Optional<snakehead::list<E>> bb =
-        snakehead::Optional<snakehead::list<E>>{std::monostate{}};
+inline Optional<list<E>> bb = Optional<list<E>>{std::monostate{}};
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a(
-        snakehead::Int n);
+SNK_SMALL Optional<list<std::pair<Int, str>>> a(Int n);
 
 // L26: def b(n: int) -> list[E] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<E>> b(snakehead::Int n);
+SNK_SMALL Optional<list<E>> b(Int n);
 
 // L30: def c(n: int) -> dict[str, E] | None:
-SNK_SMALL snakehead::Optional<snakehead::dict<snakehead::str, E>> c(snakehead::Int n);
+SNK_SMALL Optional<dict<str, E>> c(Int n);
 
 // L34: def d(n: int) -> dict[E, int] | int:
-SNK_SMALL std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(snakehead::Int n);
+SNK_SMALL std::variant<dict<E, Int>, Int> d(Int n);
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-SNK_SMALL snakehead::Optional<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>> e(
-        snakehead::Int n);
+SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(Int n);
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
-SNK_SMALL std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
-        snakehead::str> g(snakehead::Int n);
+SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(Int n);
 
 // L46: def h(n: int) -> list[I] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<I>> h(snakehead::Int n);
+SNK_SMALL Optional<list<I>> h(Int n);
 
 // L50: def i(n: int) -> list[S] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<S>> i(snakehead::Int n);
+SNK_SMALL Optional<list<S>> i(Int n);
 
 // L54: def j(n: int) -> set[E] | None:
-SNK_SMALL snakehead::Optional<snakehead::set<E>> j(snakehead::Int n);
+SNK_SMALL Optional<set<E>> j(Int n);
 
 // L58: def k(n: int) -> list[E | None] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<snakehead::Optional<E>>> k(snakehead::Int n);
+SNK_SMALL Optional<list<Optional<E>>> k(Int n);
 
 // L62: def m(n: int) -> list[bool] | None:
-SNK_SMALL snakehead::Optional<snakehead::list<bool>> m(snakehead::Int n);
+SNK_SMALL Optional<list<bool>> m(Int n);
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-SNK_SMALL snakehead::Optional<std::pair<snakehead::list<E>, bool>> o(snakehead::Int n);
+SNK_SMALL Optional<std::pair<list<E>, bool>> o(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, bb);
+    py::trace(tracer, x);
+    py::trace(tracer, bb);
 }
 
 // union_containers_typed.py's top, which the initialisation runs.

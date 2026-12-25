@@ -15,38 +15,43 @@ import snakehead;
 import calendar;
 import datetime;
 
-export namespace snk::std_calendar_dates {
+namespace snk::std_calendar_dates {
 
-inline constexpr const char* snk_file_ = "std_calendar_dates.py";
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
+
+}  // namespace snk::std_calendar_dates
+
+export namespace snk::std_calendar_dates {
 
 inline ::snk::calendar::Calendar* c{};
 inline ::snk::datetime::snk_h_type_date* d{};
 inline bool snk_h_set_d{};
-inline snakehead::list<snakehead::Any> weeks = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::Any week{};
+inline list<Any> weeks = list<Any>::of_object(nullptr);
+inline Any week{};
 inline bool snk_h_set_week{};
-inline snakehead::Any one{};
+inline Any one{};
 inline bool snk_h_set_one{};
-inline snakehead::list<snakehead::Any> year = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::Int y{};
-inline snakehead::Int start{};
+inline list<Any> year = list<Any>::of_object(nullptr);
+inline Int y{};
+inline Int start{};
 inline bool snk_h_set_y{};
 inline bool snk_h_set_start{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_n{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, weeks);
-    snakehead::trace(snk_h_tracer, week);
-    snakehead::trace(snk_h_tracer, one);
-    snakehead::trace(snk_h_tracer, year);
-    snakehead::trace(snk_h_tracer, y);
-    snakehead::trace(snk_h_tracer, start);
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, c);
+    py::trace(tracer, d);
+    py::trace(tracer, weeks);
+    py::trace(tracer, week);
+    py::trace(tracer, one);
+    py::trace(tracer, year);
+    py::trace(tracer, y);
+    py::trace(tracer, start);
+    py::trace(tracer, n);
 }
 
 // std_calendar_dates.py's top, which the initialisation runs.

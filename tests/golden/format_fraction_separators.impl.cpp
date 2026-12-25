@@ -14,15 +14,19 @@ import snakehead;
 
 namespace snk::format_fraction_separators {
 
+using py::list;
+
+constexpr const char* snk_file_ = "format_fraction_separators.py";
+
 // L3: def show(x: float, spec: str) -> str:
-SNK_SMALL snakehead::str show(double x, snakehead::str spec)
+SNK_SMALL str show(double x, str spec)
 {
-    SNK_DEF("show", 3, snakehead::str);  SNK_ROOTS(spec, (snakehead::str) tmp_1);
+    SNK_DEF("show", 3, str);  SNK_ROOTS(spec, (str) tmp_1);
 
     // L4: return f"{x:{spec}}"
-    snakehead::str tmp_1 = snakehead::format_float(x, snakehead::format(spec));
+    str tmp_1 = py::format_float(x, py::format(spec));
             SNK_KEEP(tmp_1, spec); SNK_DROP(spec); SNK_CHECK_GC(4);
-    return snakehead::format(tmp_1);
+    return py::format(tmp_1);
 }
 
 // L7: def main() -> None:
@@ -31,19 +35,16 @@ void main()
     SNK_DEF("main", 7, void);
 
     double x = 1234567.891234567;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) spec,
-                    (snakehead::str) show_1, (snakehead::str) show_2);
-    snakehead::print(snakehead::format(snakehead::format_float(x, ",.6_f"), " ",
-            snakehead::format_float(x, ".4,e"), " ", snakehead::format_float(x, "._f"), " ",
-            snakehead::format_float(x, ".9_g"), " ", snakehead::format_float(x, "030_.7,f"), " ",
-            snakehead::format_float(x, ".3_%"), " ", snakehead::format_float(x, "._"), " ",
-            snakehead::format_float(x, ".12,")));  SNK_CHECK_GC(9);
-    snakehead::print(snakehead::format(snakehead::format_float(x, ".>20.1f"), " ",
-            snakehead::format_int(5, ".>6"), " ", snakehead::format_str("ab", ".<5")));
-            SNK_CHECK_GC(10);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) spec, (str) show_1, (str) show_2);
+    py::print(py::format(py::format_float(x, ",.6_f"), " ", py::format_float(x, ".4,e"), " ",
+            py::format_float(x, "._f"), " ", py::format_float(x, ".9_g"), " ",
+            py::format_float(x, "030_.7,f"), " ", py::format_float(x, ".3_%"), " ",
+            py::format_float(x, "._"), " ", py::format_float(x, ".12,")));  SNK_CHECK_GC(9);
+    py::print(py::format(py::format_float(x, ".>20.1f"), " ", py::format_int(5, ".>6"), " ",
+            py::format_str("ab", ".<5")));  SNK_CHECK_GC(10);
     {
-        auto&& snk_held_1 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 ",.6_f",
                 ".4,e",
                 "._f",
@@ -53,19 +54,18 @@ void main()
                 "#.0_f",
                 "+.,",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_1);
-        for (snakehead::str spec : snk_held_1) {  SNK_KEEP(spec); SNK_GC_POLL(11);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str spec : held) {  SNK_KEEP(spec); SNK_GC_POLL(11);
             // L12: print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"),
             //         spec))
-            snakehead::str show_1 = ::snk::format_fraction_separators::show(x, spec);
+            str show_1 = format_fraction_separators::show(x, spec);
                     SNK_KEEP(show_1); SNK_CHECK(12);
-            snakehead::str show_2 = ::snk::format_fraction_separators::show(-0.000123456789, spec);
+            str show_2 = format_fraction_separators::show(-0.000123456789, spec);
                     SNK_KEEP(show_2); SNK_CHECK(12);
-            double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK(12);
-            snakehead::str show_3 = ::snk::format_fraction_separators::show(tmp_1, spec);
-                    SNK_CHECK(12);
-            snakehead::print(spec, show_1, show_2, show_3);
+            double tmp_1 = py::parse_float("inf");  SNK_CHECK(12);
+            str show_3 = format_fraction_separators::show(tmp_1, spec);  SNK_CHECK(12);
+            py::print(spec, show_1, show_2, show_3);
                     SNK_KEEP(show_1, show_2, spec); SNK_DROP(show_1, show_2); SNK_CHECK(12);
         }
     }
@@ -76,21 +76,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::format_fraction_separators::main();  SNK_CHECK_GC(15);
+    format_fraction_separators::main();  SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (format_fraction_separators.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -99,7 +99,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::format_fraction_separators::snk_h_init();  SNK_CHECK(15);
+    format_fraction_separators::snk_h_init();  SNK_CHECK(15);
 }
 
 }  // namespace snk::format_fraction_separators

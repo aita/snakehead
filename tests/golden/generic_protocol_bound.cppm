@@ -17,6 +17,13 @@ export module generic_protocol_bound;
 
 import snakehead;
 
+namespace snk::generic_protocol_bound {
+
+namespace py = snakehead;
+using py::BaseException, py::Object, py::str;
+
+}  // namespace snk::generic_protocol_bound
+
 export namespace snk::generic_protocol_bound {
 
 inline constexpr const char* snk_file_ = "generic_protocol_bound.py";
@@ -26,29 +33,29 @@ inline constexpr const char* snk_file_ = "generic_protocol_bound.py";
 namespace snk::generic_protocol_bound {
 
 // L10: class _SupportsClose(Protocol):
-struct SupportsClose_ : snakehead::Object {
+struct SupportsClose_ : Object {
 
     // L11: def close(self) -> None:
     virtual void close() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to _SupportsClose, stored as a _SupportsClose (type erasure): its functions
 //         call the object's
 template <class T>
 struct SupportsClose_of_ final : SupportsClose_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit SupportsClose_of_(T obj);
 
     void close() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> SupportsClose_of_<T>::SupportsClose_of_(T obj) : obj(obj) {}
@@ -58,36 +65,36 @@ template <class T> void SupportsClose_of_<T>::close()
     obj->close();
 }
 
-template <class T> void SupportsClose_of_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void SupportsClose_of_<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType SupportsClose_of_<T>::gc_type{
-        sizeof(SupportsClose_of_<T>), &snakehead::trace_object<SupportsClose_of_<T>>, nullptr,
-        false, 0, &SupportsClose_of_<T>::descriptor};
-template <class T> const snakehead::Descriptor SupportsClose_of_<T>::descriptor{"_SupportsClose",
-        nullptr, &SupportsClose_of_<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<SupportsClose_of_<T>>};
+template <class T> const py::GcType SupportsClose_of_<T>::gc_type{sizeof(SupportsClose_of_<T>),
+        &py::trace_object<SupportsClose_of_<T>>, nullptr, false, 0,
+        &SupportsClose_of_<T>::descriptor};
+template <class T> const py::Descriptor SupportsClose_of_<T>::descriptor{"_SupportsClose", nullptr,
+        &SupportsClose_of_<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<SupportsClose_of_<T>>};
 
 // what _SupportsClose asks of a class (the checker has checked the types)
 template <class T>
 concept SupportsClose_Zuprotocol = requires(T x) { x->close(); };
 
 // L14: class _Resource:
-struct Resource_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Resource_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     bool closed{};
 
     // L15: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L19: def close(self) -> None:
     SNK_SMALL void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::generic_protocol_bound
@@ -96,9 +103,9 @@ export namespace snk::generic_protocol_bound {
 
 // L27: class closing[T: _SupportsClose]:
 template <class T>
-struct closing : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct closing : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T thing{};
 
     // L28: def __init__(self, thing: T) -> None:
@@ -109,43 +116,43 @@ struct closing : snakehead::Object {
 
     // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
     //         traceback: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def __init__(self, thing: T) -> None:
 template <class T> void closing<T>::init_(T thing)
 {
-    this->thing = snakehead::stored<T>(this, thing);
+    this->thing = py::stored<T>(this, thing);
 }
 
 // L31: def __enter__(self) -> T:
 template <class T> T closing<T>::enter_()
 {
-    return thing;
+    return this->thing;
 }
 
 // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> None:
-template <class T> bool closing<T>::exit_(snakehead::BaseException*)
+template <class T> bool closing<T>::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 34, bool);
 
-    thing->close();  SNK_CHECK(36);
+    this->thing->close();  SNK_CHECK(36);
     return false;
 }
 
-template <class T> void closing<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void closing<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->thing);
+    py::trace(t, this->thing);
 }
 
-template <class T> const snakehead::GcType closing<T>::gc_type{sizeof(closing<T>),
-        &snakehead::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
-template <class T> const snakehead::Descriptor closing<T>::descriptor{"closing", nullptr,
-        &closing<T>::gc_type, "__main__", snakehead::type_id("__main__", "closing"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<closing<T>>};
+template <class T> const py::GcType closing<T>::gc_type{sizeof(closing<T>),
+        &py::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
+template <class T> const py::Descriptor closing<T>::descriptor{"closing", nullptr,
+        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class, 0,
+        py::object_offset_of<closing<T>>};
 
 // L23: def keep[T: _SupportsClose](x: T) -> T:
 template <class T> T keep(T x)

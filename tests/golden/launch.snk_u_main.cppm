@@ -14,9 +14,13 @@ export module launch.snk_u_main;
 
 import snakehead;
 
-export namespace snk::launch::snk_u_main {
+namespace snk::launch::snk_u_main {
 
-inline constexpr const char* snk_file_ = "launch/__main__.py";
+namespace py = snakehead;
+
+}  // namespace snk::launch::snk_u_main
+
+export namespace snk::launch::snk_u_main {
 
 // L6: def main() -> None:
 SNK_SMALL void main();

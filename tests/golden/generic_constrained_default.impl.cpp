@@ -19,27 +19,24 @@ import snakehead;
 
 namespace snk::generic_constrained_default {
 
+using py::Int, py::str;
+
 // L11: def run() -> None:
 void run()
 {
     SNK_DEF("run", 11, void);
 
     // L12: print(dflt(1), dflt(1.5), dflt(2, 3), dflt(2.5, 0.5))
-    snakehead::Int dflt_1 = ::snk::generic_constrained_default::dflt<snakehead::Int>(1, 0);
-            SNK_CHECK(12);
-    double dflt_2 = ::snk::generic_constrained_default::dflt<double>(1.5, 0.0);  SNK_CHECK(12);
-    snakehead::Int dflt_3 = ::snk::generic_constrained_default::dflt<snakehead::Int>(2, 3);
-            SNK_CHECK(12);
-    double dflt_4 = ::snk::generic_constrained_default::dflt<double>(2.5, 0.5);  SNK_CHECK(12);
-    snakehead::print(dflt_1, dflt_2, dflt_3, dflt_4);  SNK_CHECK(12);
-    snakehead::print(::snk::generic_constrained_default::second<snakehead::Int>(1,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-            ::snk::generic_constrained_default::second<snakehead::str>("a",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}),
-            ::snk::generic_constrained_default::second<snakehead::Int>(1,
-            snakehead::Optional<snakehead::Int>{snakehead::some, 2}),
-            ::snk::generic_constrained_default::second<snakehead::str>("a",
-            snakehead::Optional<snakehead::str>{snakehead::some, "b"}));  SNK_CHECK(13);
+    Int dflt_1 = generic_constrained_default::dflt<Int>(1, 0);  SNK_CHECK(12);
+    double dflt_2 = generic_constrained_default::dflt<double>(1.5, 0.0);  SNK_CHECK(12);
+    Int dflt_3 = generic_constrained_default::dflt<Int>(2, 3);  SNK_CHECK(12);
+    double dflt_4 = generic_constrained_default::dflt<double>(2.5, 0.5);  SNK_CHECK(12);
+    py::print(dflt_1, dflt_2, dflt_3, dflt_4);  SNK_CHECK(12);
+    py::print(generic_constrained_default::second<Int>(1, Optional<Int>{py::nothing}),
+            generic_constrained_default::second<str>("a", Optional<str>{py::nothing}),
+            generic_constrained_default::second<Int>(1, Optional<Int>{py::some, 2}),
+            generic_constrained_default::second<str>("a", Optional<str>{py::some, "b"}));
+            SNK_CHECK(13);
 }
 
 // generic_constrained_default.py's top, which the initialisation runs.
@@ -47,21 +44,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::generic_constrained_default::run();  SNK_CHECK(16);
+    generic_constrained_default::run();  SNK_CHECK(16);
 }
 
 // The module's initialisation (generic_constrained_default.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -70,7 +67,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generic_constrained_default::snk_h_init();  SNK_CHECK(16);
+    generic_constrained_default::snk_h_init();  SNK_CHECK(16);
 }
 
 }  // namespace snk::generic_constrained_default

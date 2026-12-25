@@ -17,18 +17,22 @@ import snakehead;
 
 namespace snk::generator_range_edge {
 
-cut::cut(snakehead::Int n) : n(n) {}
+using py::OverflowError, py::list, py::str;
+
+constexpr const char* snk_file_ = "generator_range_edge.py";
+
+cut::cut(Int n) : n(n) {}
 
 // L8: try (except): the body, to its next yield (false when it ends)
-bool cut::body_1(snakehead::Int& out)
+bool cut::body_1(Int& out)
 {
     SNK_PART_OF("cut", 6);
 
     switch (tstate_1) {
     case 0:
-        i_from_1 = snakehead::Int(std::int64_t{9223372036854775805});
+        i_from_1 = Int(std::int64_t{9223372036854775805});
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         for (; i_range_1.next(i); ) {
             if (!SNK_POLLED()) {
                 tstate_1 = 0;
@@ -45,38 +49,38 @@ bool cut::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool cut::snk_h_step(snakehead::Int& out)
+bool cut::snk_h_step(Int& out)
 {
     SNK_PART_OF("cut", 6);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         total = 0;
         // L8: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::OverflowError>()) {
+        if (py::raised_is<OverflowError>()) {
             // L13: except OverflowError:
-            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);  SNK_GC();
+            py::generator_handle(this, py::take_raised(), hprev_1);  SNK_GC();
             // L14: yield -1
             out = -1;  SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 14);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 14);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
         // L15: yield total
@@ -84,10 +88,10 @@ bool cut::snk_h_step(snakehead::Int& out)
         state = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 15);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 15);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -95,26 +99,26 @@ bool cut::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool cut::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool cut::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool cut::next(snakehead::Int& out)
+bool cut::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -126,22 +130,22 @@ void cut::snk_h_release()
     hprev_1 = nullptr;
 }
 
-inside::inside(snakehead::Int n) : n(n) {}
+inside::inside(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inside::snk_h_step(snakehead::Int& out)
+bool inside::snk_h_step(Int& out)
 {
     SNK_PART_OF("inside", 18);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(std::int64_t{9223372036854775805});
+        i_from_1 = Int(std::int64_t{9223372036854775805});
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L20: yield i
             out = i;  SNK_KEEP(out);
@@ -150,33 +154,33 @@ bool inside::snk_h_step(snakehead::Int& out)
         case 1:;  SNK_LEAVE_CHECK(20);
         }
                 SNK_GC();
-        snakehead::print("end");  SNK_GC();
+        py::print("end");  SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inside::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool inside::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool inside::next(snakehead::Int& out)
+bool inside::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -186,70 +190,65 @@ void main()
     SNK_DEF("main", 24, void);
 
     // L25: print(list(cut(2**63 - 1)))
-    snakehead::list<snakehead::Int> snk_h_comp_25_15;
-    snakehead::Int snk_h_elt_25_15;
-    ::snk::generator_range_edge::cut* cut_1 =
-            snakehead::make<::snk::generator_range_edge::cut>(std::int64_t{9223372036854775807});
-            SNK_ROOTS(snk_h_comp_25_15, snk_h_elt_25_15, cut_1,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_26_15,
-                    (snakehead::Int) snk_h_elt_26_15, (::snk::generator_range_edge::cut*) cut_2,
-                    (snakehead::Int) x, (::snk::generator_range_edge::inside*) inside_1,
-                    (::snk::generator_range_edge::inside*) inside_2, (snakehead::str) tmp_1);
-    while (cut_1->snk_h_next(snk_h_elt_25_15)) {  SNK_KEEP(snk_h_elt_25_15); SNK_GC_POLL(25);
-        snk_h_comp_25_15.append(snk_h_elt_25_15);
+    list<Int> comp;
+    Int elt;
+    generator_range_edge::cut* cut_1 =
+            py::make<generator_range_edge::cut>(std::int64_t{9223372036854775807});
+            SNK_ROOTS(comp, elt, cut_1, (list<Int>) comp_2, (Int) elt_2,
+                    (generator_range_edge::cut*) cut_2, (Int) x,
+                    (generator_range_edge::inside*) inside_1,
+                    (generator_range_edge::inside*) inside_2, (str) tmp_1);
+    while (cut_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(25);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_25_15); SNK_DROP(cut_1); SNK_CHECK_GC(25);
-    snakehead::print(snk_h_comp_25_15);
-            SNK_KEEP(snk_h_comp_25_15); SNK_DROP(snk_h_comp_25_15); SNK_CHECK_GC(25);
+            SNK_KEEP(elt); SNK_DROP(cut_1); SNK_CHECK_GC(25);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(25);
     // L26: print(list(cut(2**70)))
-    snakehead::list<snakehead::Int> snk_h_comp_26_15;  SNK_KEEP(snk_h_comp_26_15);
-    snakehead::Int snk_h_elt_26_15;  SNK_KEEP(snk_h_elt_26_15);
-    ::snk::generator_range_edge::cut* cut_2 =
-            snakehead::make<::snk::generator_range_edge::cut>(
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Int elt_2;  SNK_KEEP(elt_2);
+    generator_range_edge::cut* cut_2 =
+            py::make<generator_range_edge::cut>(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(cut_2);
-    while (cut_2->snk_h_next(snk_h_elt_26_15)) {  SNK_KEEP(snk_h_elt_26_15); SNK_GC_POLL(26);
-        snk_h_comp_26_15.append(snk_h_elt_26_15);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_KEEP(cut_2);
+    while (cut_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(26);
+        comp_2.append(elt_2);
     }
-            SNK_KEEP(snk_h_elt_26_15); SNK_DROP(cut_2); SNK_CHECK(26);
-    snakehead::print(snk_h_comp_26_15);
-            SNK_KEEP(snk_h_comp_26_15); SNK_DROP(snk_h_comp_26_15); SNK_CHECK_GC(26);
+            SNK_KEEP(elt_2); SNK_DROP(cut_2); SNK_CHECK(26);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(26);
     SNK_TRY {
-        snakehead::Int x;  SNK_KEEP(x);
-        ::snk::generator_range_edge::inside* inside_1 =
-                snakehead::make<::snk::generator_range_edge::inside>(
+        Int x;  SNK_KEEP(x);
+        generator_range_edge::inside* inside_1 =
+                py::make<generator_range_edge::inside>(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-                return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(inside_1);
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }()));  SNK_KEEP(inside_1);
         while (inside_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(28);
-            snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(29);
+            py::print(x);  SNK_KEEP(x); SNK_CHECK(29);
         }
                 SNK_KEEP(x); SNK_DROP(inside_1); SNK_CHECK(28);
-        ::snk::generator_range_edge::inside* inside_2 =
-                snakehead::make<::snk::generator_range_edge::inside>(
+        generator_range_edge::inside* inside_2 =
+                py::make<generator_range_edge::inside>(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 64u}};
-                return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(inside_2);
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 64u}}; return py::bigint::constant_int(k);
+                }()));  SNK_KEEP(inside_2);
         while (inside_2->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
-            snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(31);
+            py::print(x);  SNK_KEEP(x); SNK_CHECK(31);
             if (x >
                     (
-                    []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                    &snakehead::bigint::Big::gc_type, 3, 3, {3u, 0u, 8u}};
-                    return snakehead::bigint::constant_int(k); }())) {
+                    []() noexcept { static constexpr py::bigint::Constant<3> k{
+                    &py::bigint::Big::gc_type, 3, 3, {3u, 0u, 8u}};
+                    return py::bigint::constant_int(k); }())) {
                 break;
             }
         }
                 SNK_KEEP(x); SNK_CHECK(30);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+    } SNK_EXCEPT(OverflowError, e) {
         // L35: print("OverflowError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        snakehead::print("OverflowError", tmp_1);
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        py::print("OverflowError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -258,21 +257,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::generator_range_edge::main();  SNK_CHECK_GC(38);
+    generator_range_edge::main();  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (generator_range_edge.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -281,35 +280,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generator_range_edge::snk_h_init();  SNK_CHECK(38);
+    generator_range_edge::snk_h_init();  SNK_CHECK(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void cut::trace_fields(snakehead::Tracer& t) const
+void cut::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->total);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->total);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(cut, "cut");
 
-void inside::trace_fields(snakehead::Tracer& t) const
+void inside::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
 }
 
 SNK_GENERATOR_TABLES(inside, "inside");

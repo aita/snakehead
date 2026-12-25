@@ -15,9 +15,13 @@ export module std_heapq_max;
 
 import snakehead;
 
-export namespace snk::std_heapq_max {
+namespace snk::std_heapq_max {
 
-inline constexpr const char* snk_file_ = "std_heapq_max.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_heapq_max
+
+export namespace snk::std_heapq_max {
 
 // L8: def main() -> None:
 void main();

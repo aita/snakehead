@@ -37,6 +37,12 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};

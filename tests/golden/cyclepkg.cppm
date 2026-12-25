@@ -9,3 +9,9 @@
 export module cyclepkg;
 
 import snakehead;
+
+namespace snk::cyclepkg {
+
+namespace py = snakehead;
+
+}  // namespace snk::cyclepkg

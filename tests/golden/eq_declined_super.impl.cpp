@@ -16,10 +16,15 @@ import snakehead;
 
 namespace snk::eq_declined_super {
 
+using py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "eq_declined_super.py";
+
 // L4: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Draft::init_(snakehead::Optional<snakehead::Int> n)
+SNK_SMALL void Draft::init_(Optional<Int> n)
 {
-    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
+    this->n = py::stored<Optional<Int>>(this, n);
 }
 
 // L7: def __eq__(self, other: object) -> bool:
@@ -27,12 +32,12 @@ bool Draft::eq_(Draft* other)
 {
     SNK_DEF("__eq__", 7, bool);
 
-    if (n == snakehead::none) {
-        return snakehead::decline();
+    if (this->n == none) {
+        return py::decline();
     }
     // L10: return self.n == other.n
-    SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'Draft'", "int", "int|NoneType"), 10);
-    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
+    SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'Draft'", "int", "int|NoneType"), 10);
+    return Optional<Int>{py::some, *this->n} == other->n;
 }
 
 // L14: def __eq__(self, other: object) -> bool:
@@ -50,27 +55,21 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    auto snk_held_1 = std::pair<Named*, Named*>{
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
-            snakehead::init(snakehead::make<Named>(),
-            snakehead::Optional<snakehead::Int>{snakehead::some, 1})};
-    auto& [a, b] = snk_held_1;
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) tmp_2);
-            SNK_KEEP(snk_held_1);
+    auto held = std::pair<Named*, Named*>{py::init(py::make<Named>(), Optional<Int>{py::nothing}),
+            py::init(py::make<Named>(), Optional<Int>{py::some, 1})};
+    auto& [a, b] = held;  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_2); SNK_KEEP(held);
     // L20: print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-    bool eq_1 = snakehead::asked<false>(a, a,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(20);
-    bool ne_1 = snakehead::asked<true>(a, a,
-            [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(20);
-    bool eq_2 = snakehead::asked<false>(a, b,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(20);
-    bool eq_3 = snakehead::asked<false>(b, a,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(20);
-    bool tmp_1 = snakehead::py_contains(snakehead::list<Named*>{a}, a);  SNK_CHECK_GC(20);
-    snakehead::Int tmp_2 = snakehead::py_index(snakehead::list<Named*>{a}, a);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    snakehead::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    bool eq_1 = py::asked<false>(a, a, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+            SNK_CHECK_GC(20);
+    bool ne_1 = py::asked<true>(a, a, [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+            SNK_CHECK_GC(20);
+    bool eq_2 = py::asked<false>(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+            SNK_CHECK_GC(20);
+    bool eq_3 = py::asked<false>(b, a, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+            SNK_CHECK_GC(20);
+    bool tmp_1 = py::py_contains(list<Named*>{a}, a);  SNK_CHECK_GC(20);
+    Int tmp_2 = py::py_index(list<Named*>{a}, a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    py::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
 }
 
 // eq_declined_super.py's top, which the initialisation runs.
@@ -78,21 +77,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::eq_declined_super::main();  SNK_CHECK_GC(23);
+    eq_declined_super::main();  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (eq_declined_super.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -101,27 +100,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_declined_super::snk_h_init();  SNK_CHECK(23);
+    eq_declined_super::snk_h_init();  SNK_CHECK(23);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Draft::trace_fields(snakehead::Tracer& t) const
+void Draft::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Draft, "Draft", "__main__");
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
     Draft::trace_fields(t);
 }
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-        Draft::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &Draft::descriptor, &Named::gc_type,
-        "__main__", snakehead::type_id("__main__", "Named"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named>, 1, snakehead::ancestors<Draft>};
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Draft::gc_type.finalize,
+        false, 0, &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", &Draft::descriptor, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
+        py::ancestors<Draft>};
 
 }  // namespace snk::eq_declined_super

@@ -23,8 +23,13 @@ import snakehead_files;
 
 namespace snk::std_configparser {
 
+using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::list,
+        py::tuple_of;
+
+constexpr const char* snk_file_ = "std_configparser.py";
+
 // L108: def optionxform(self, optionstr: str) -> str:
-SNK_SMALL snakehead::str KeepCase::optionxform(snakehead::str optionstr)
+SNK_SMALL str KeepCase::optionxform(str optionstr)
 {
     return optionstr;
 }
@@ -33,280 +38,209 @@ SNK_SMALL snakehead::str KeepCase::optionxform(snakehead::str optionstr)
 void basics()
 {
     SNK_DEF("basics", 34, void);
-    SNK_ROOTS((::snk::configparser::ConfigParser*) c, (snakehead::list<snakehead::str>) snk_u,
-            (snakehead::Int) snk_u_3, (snakehead::list<snakehead::str>) snk_h_comp_37_65,
-            (snakehead::str) snk_h_elt_37_65,
+    SNK_ROOTS((::snk::configparser::ConfigParser*) c, (list<str>) snk_u, (Int) snk_u_3,
+            (list<str>) comp, (str) elt,
             (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
-            (::snk::configparser::SectionProxy*) s, (snakehead::str) snk_h_print_arg1_39_4,
-            (snakehead::str) snk_h_print_arg2_39_4, (snakehead::str) snk_h_print_arg3_39_4,
-            (snakehead::str) snk_h_print_arg4_39_4, (snakehead::str) snk_h_print_arg5_39_4,
-            (snakehead::str) tmp_1, (snakehead::Int) tmp_2,
-            (snakehead::Optional<snakehead::Int>) getint_2, (snakehead::Int) tmp_3,
-            (snakehead::Optional<snakehead::str>) get_2, (snakehead::str) tmp_4,
-            (snakehead::str) tmp_5, (snakehead::str) tmp_6, (snakehead::Int) tmp_7,
-            (snakehead::str) tmp_8, (snakehead::str) tmp_9,
-            (snakehead::list<snakehead::str>) options_1,
-            (std::pair<snakehead::str, snakehead::str>) snk_h_item46_8,
+            (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
+            (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) tmp_1, (Int) tmp_2,
+            (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4, (str) tmp_5,
+            (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
+            (std::pair<str, str>) item46_8,
             (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
-            (snakehead::shadow::ErasedWide) snk_held_87,
-            (snakehead::list<snakehead::str>) snk_h_comp_48_10, (snakehead::str) snk_h_v_k_48_10,
-            (::snk::configparser::SectionProxy_ZuZuiter_Zu*) SectionProxy_iter_1,
-            (snakehead::Int) _len_1, (snakehead::list<snakehead::str>) snk_h_comp_48_52,
-            (snakehead::str) snk_h_elt_48_52,
-            (::snk::configparser::SectionProxy_keys*) SectionProxy_keys_1,
-            (snakehead::Optional<snakehead::str>) item_1, (snakehead::str) section,
+            (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
+            (::snk::configparser::SectionProxy_ZuZuiter_Zu*) SectionProxy_iter_1, (Int) _len_1,
+            (list<str>) comp_3, (str) elt_2,
+            (::snk::configparser::SectionProxy_keys*) SectionProxy_keys_1, (Optional<str>) item_1,
+            (str) section,
             (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_2,
             (::snk::configparser::SectionProxy*) _getitem_2);
 
     ::snk::configparser::ConfigParser* c =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(c); SNK_CHECK_GC(35);
-    c->read_string(::snk::std_configparser::TEXT_, "<string>");  SNK_CHECK(36);
+    c->read_string(std_configparser::TEXT_, "<string>");  SNK_CHECK(36);
     // L37: print(c.sections(), "server" in c, "nope" in c, len(c), list(c))
-    snakehead::list<snakehead::str> snk_u = c->sections();  SNK_KEEP(snk_u);
+    list<str> snk_u = c->sections();  SNK_KEEP(snk_u);
     bool snk_u_1 = c->snk_u_ZuZucontains_Zu("server");
     bool snk_u_2 = c->snk_u_ZuZucontains_Zu("nope");
-    snakehead::Int snk_u_3 = c->snk_u_ZuZulen_Zu();  SNK_KEEP(snk_u_3);
-    snakehead::list<snakehead::str> snk_h_comp_37_65;  SNK_KEEP(snk_h_comp_37_65);
-    snakehead::str snk_h_elt_37_65;  SNK_KEEP(snk_h_elt_37_65);
+    Int snk_u_3 = c->snk_u_ZuZulen_Zu();  SNK_KEEP(snk_u_3);
+    list<str> comp;  SNK_KEEP(comp);
+    str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
-            snakehead::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
+            py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
             SNK_KEEP(RawConfigParser_iter_1);
-    while (RawConfigParser_iter_1->snk_h_next(snk_h_elt_37_65)) {
-                SNK_KEEP(snk_h_elt_37_65); SNK_GC_POLL(37);
-        snk_h_comp_37_65.append(snk_h_elt_37_65);
+    while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_37_65); SNK_DROP(RawConfigParser_iter_1, snk_h_elt_37_65);
-            snakehead::expect_none_left(); SNK_GC();
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_h_comp_37_65);
-            SNK_KEEP(snk_h_comp_37_65, snk_u, snk_u_3); SNK_DROP(snk_h_comp_37_65, snk_u);
-            SNK_CHECK_GC(37);
+            SNK_KEEP(elt); SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, comp);
+            SNK_KEEP(comp, snk_u, snk_u_3); SNK_DROP(comp, snk_u); SNK_CHECK_GC(37);
     ::snk::configparser::SectionProxy* s = c->snk_u_ZuZugetitem_Zu("server");
             SNK_KEEP(s); SNK_CHECK(38);
     // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
-    snakehead::str snk_h_print_arg1_39_4 = s->snk_u_ZuZugetitem_Zu("host");
-            SNK_KEEP(snk_h_print_arg1_39_4); SNK_CHECK(39);
-    snakehead::str snk_h_print_arg2_39_4 = s->snk_u_ZuZugetitem_Zu("HOST");
-            SNK_KEEP(snk_h_print_arg2_39_4); SNK_CHECK(39);
-    snakehead::str snk_h_print_arg3_39_4 = s->snk_u_ZuZugetitem_Zu("url");
-            SNK_KEEP(snk_h_print_arg3_39_4); SNK_CHECK(39);
-    snakehead::str snk_h_print_arg4_39_4 = s->snk_u_ZuZugetitem_Zu("path");
-            SNK_KEEP(snk_h_print_arg4_39_4); SNK_CHECK(39);
+    str print_arg1 = s->snk_u_ZuZugetitem_Zu("host");  SNK_KEEP(print_arg1); SNK_CHECK(39);
+    str print_arg2 = s->snk_u_ZuZugetitem_Zu("HOST");  SNK_KEEP(print_arg2); SNK_CHECK(39);
+    str print_arg3 = s->snk_u_ZuZugetitem_Zu("url");  SNK_KEEP(print_arg3); SNK_CHECK(39);
+    str print_arg4 = s->snk_u_ZuZugetitem_Zu("path");  SNK_KEEP(print_arg4); SNK_CHECK(39);
     // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
-    snakehead::str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
-    snakehead::str snk_h_print_arg5_39_4 = snakehead::repr(_getitem_1);
-            SNK_KEEP(snk_h_print_arg5_39_4); SNK_GC();
-    snakehead::str snk_h_print_arg6_39_4 = s->name();
-    snakehead::str snk_h_print_text0_39_4 = s->str_();
-    snakehead::print(snk_h_print_text0_39_4, snk_h_print_arg1_39_4, snk_h_print_arg2_39_4,
-            snk_h_print_arg3_39_4, snk_h_print_arg4_39_4, snk_h_print_arg5_39_4,
-            snk_h_print_arg6_39_4);
-            SNK_KEEP(snk_h_print_arg1_39_4, snk_h_print_arg2_39_4, snk_h_print_arg3_39_4);
-            SNK_KEEP(snk_h_print_arg4_39_4, snk_h_print_arg5_39_4);
-            SNK_DROP(snk_h_print_arg1_39_4, snk_h_print_arg2_39_4, snk_h_print_arg3_39_4);
-            SNK_DROP(snk_h_print_arg4_39_4, snk_h_print_arg5_39_4); SNK_CHECK_GC(39);
+    str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
+    str print_arg5 = py::repr(_getitem_1);  SNK_KEEP(print_arg5); SNK_GC();
+    str print_arg6 = s->name();
+    str print_text0 = s->str_();
+    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
+            SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
     // L40: print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server",
     //         "debug"), s.getint("port"),
     //            s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"),
     //         c.getfloat("server", "port"))
-    snakehead::Optional<snakehead::str> get_1 =
-            c->get("server", "port", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing},
+    Optional<str> get_1 = c->get("server", "port", false, Optional<dict<str, str>>{py::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(40);
-    snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    snakehead::Optional<snakehead::Int> getint_1 =
-            c->getint("server", "port", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-            SNK_CHECK(40);
-    snakehead::Int tmp_2 = snakehead::overload_member<0>(getint_1, "RawConfigParser.getint", "int",
-            "int|NoneType");  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Optional<Int> getint_1 = c->getint("server", "port", false,
+            Optional<dict<str, str>>{py::nothing}, Optional<Int>{py::nothing});  SNK_CHECK(40);
+    Int tmp_2 = py::overload_member<0>(getint_1, "RawConfigParser.getint", "int", "int|NoneType");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
     bool getboolean_1 = c->getboolean("server", "debug", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing});  SNK_CHECK(40);
-    snakehead::Optional<snakehead::Int> getint_2 =
-            s->getint("port", snakehead::Optional<snakehead::Int>{snakehead::nothing}, false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_KEEP(getint_2); SNK_CHECK(40);
-    snakehead::Optional<snakehead::Int> getint_3 =
-            s->getint("nothing", snakehead::Optional<snakehead::Int>{snakehead::some, 5}, false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_CHECK(41);
-    snakehead::Int tmp_3 = snakehead::overload_member<0>(getint_3, "SectionProxy.getint", "int",
-            "int|NoneType");  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-    snakehead::Optional<snakehead::str> get_2 =
-            s->get("nothing", snakehead::Optional<snakehead::str>{snakehead::nothing}, false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_KEEP(get_2); SNK_CHECK(41);
-    snakehead::Optional<snakehead::str> get_3 =
-            s->get("nothing", snakehead::Optional<snakehead::str>{snakehead::some, "d"}, false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_CHECK(41);
-    snakehead::str tmp_4 = snakehead::overload_member<0>(get_3, "SectionProxy.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
-    double getfloat_1 = c->getfloat("server", "port", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(41);
-    snakehead::print(tmp_1, tmp_2 + 1, getboolean_1, ::snk::std_configparser::union_text_(getint_2),
-            snakehead::line_arg(tmp_3), ::snk::std_configparser::union_text_(get_2), tmp_4,
-                    getfloat_1);
+            Optional<dict<str, str>>{py::nothing}, Optional<bool>{py::nothing});  SNK_CHECK(40);
+    Optional<Int> getint_2 = s->getint("port", Optional<Int>{py::nothing}, false,
+            Optional<dict<str, str>>{py::nothing});  SNK_KEEP(getint_2); SNK_CHECK(40);
+    Optional<Int> getint_3 = s->getint("nothing", Optional<Int>{py::some, 5}, false,
+            Optional<dict<str, str>>{py::nothing});  SNK_CHECK(41);
+    Int tmp_3 = py::overload_member<0>(getint_3, "SectionProxy.getint", "int", "int|NoneType");
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
+    Optional<str> get_2 = s->get("nothing", Optional<str>{py::nothing}, false,
+            Optional<dict<str, str>>{py::nothing});  SNK_KEEP(get_2); SNK_CHECK(41);
+    Optional<str> get_3 = s->get("nothing", Optional<str>{py::some, "d"}, false,
+            Optional<dict<str, str>>{py::nothing});  SNK_CHECK(41);
+    str tmp_4 = py::overload_member<0>(get_3, "SectionProxy.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
+    double getfloat_1 = c->getfloat("server", "port", false, Optional<dict<str, str>>{py::nothing},
+            Optional<double>{py::nothing});  SNK_CHECK(41);
+    py::print(tmp_1, tmp_2 + 1, getboolean_1, std_configparser::union_text_(getint_2),
+            py::line_arg(tmp_3), std_configparser::union_text_(get_2), tmp_4, getfloat_1);
             SNK_KEEP(tmp_1, tmp_4); SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(41);
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"),
     //         c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
-    snakehead::Optional<snakehead::str> get_4 =
-            c->get("server", "x", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<snakehead::str>{snakehead::some, "f"});
-            SNK_CHECK(42);
-    snakehead::str tmp_5 = snakehead::overload_member<0>(get_4, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    snakehead::Optional<snakehead::str> get_5 =
-            c->get("zz", "x", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<snakehead::str>{snakehead::some, "g"});
-            SNK_CHECK(42);
-    snakehead::str tmp_6 = snakehead::overload_member<0>(get_5, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
-    snakehead::Optional<snakehead::Int> getint_4 =
-            c->getint("server", "x", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<snakehead::Int>{snakehead::some, 3});
-            SNK_CHECK(42);
-    snakehead::Int tmp_7 = snakehead::overload_member<0>(getint_4, "RawConfigParser.getint", "int",
-            "int|NoneType");  SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    snakehead::Optional<snakehead::str> get_6 =
-            c->get("server", "url", true,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing},
+    Optional<str> get_4 = c->get("server", "x", false, Optional<dict<str, str>>{py::nothing},
+            Optional<str>{py::some, "f"});  SNK_CHECK(42);
+    str tmp_5 = py::overload_member<0>(get_4, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+    Optional<str> get_5 = c->get("zz", "x", false, Optional<dict<str, str>>{py::nothing},
+            Optional<str>{py::some, "g"});  SNK_CHECK(42);
+    str tmp_6 = py::overload_member<0>(get_5, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
+    Optional<Int> getint_4 = c->getint("server", "x", false, Optional<dict<str, str>>{py::nothing},
+            Optional<Int>{py::some, 3});  SNK_CHECK(42);
+    Int tmp_7 = py::overload_member<0>(getint_4, "RawConfigParser.getint", "int", "int|NoneType");
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
+    Optional<str> get_6 = c->get("server", "url", true, Optional<dict<str, str>>{py::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
-    snakehead::str tmp_8 = snakehead::overload_member<0>(get_6, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
-    snakehead::Optional<snakehead::str> get_7 =
-            c->get("server", "url", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::str>{{"host", "other"}}},
+    str tmp_8 = py::overload_member<0>(get_6, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
+    Optional<str> get_7 = c->get("server", "url", false,
+            Optional<dict<str, str>>{py::some, dict<str, str>{{"host", "other"}}},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
-    snakehead::str tmp_9 = snakehead::overload_member<0>(get_7, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
-    snakehead::print(tmp_5, tmp_6, tmp_7,
-            snakehead::line_arg(tmp_8), tmp_9);
+    str tmp_9 = py::overload_member<0>(get_7, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
+    py::print(tmp_5, tmp_6, tmp_7,
+            py::line_arg(tmp_8), tmp_9);
             SNK_KEEP(tmp_5, tmp_6, tmp_7, tmp_9); SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9);
             SNK_CHECK_GC(43);
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"),
     //         c.has_section("paths"))
-    snakehead::list<snakehead::str> options_1 = c->options("server");
-            SNK_KEEP(options_1); SNK_CHECK(44);
-    bool has_option_1 = c->has_option(
-            snakehead::Optional<snakehead::str>{snakehead::some, "server"}, "base");  SNK_CHECK(44);
-    bool has_option_2 = c->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "zz"},
-            "base");  SNK_CHECK(44);
-    snakehead::print(options_1, has_option_1, has_option_2, c->has_section("paths"));
+    list<str> options_1 = c->options("server");  SNK_KEEP(options_1); SNK_CHECK(44);
+    bool has_option_1 = c->has_option(Optional<str>{py::some, "server"}, "base");  SNK_CHECK(44);
+    bool has_option_2 = c->has_option(Optional<str>{py::some, "zz"}, "base");  SNK_CHECK(44);
+    py::print(options_1, has_option_1, has_option_2, c->has_section("paths"));
             SNK_KEEP(options_1); SNK_DROP(options_1); SNK_CHECK_GC(44);
     // L45: print(c.items("paths"))
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
-            c->items("paths", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_CHECK(45);
-    snakehead::print(items_1);  SNK_CHECK_GC(45);
-    std::pair<snakehead::str, snakehead::str> snk_h_item46_8;  SNK_KEEP(snk_h_item46_8);
+    list<std::pair<str, str>> items_1 =
+            c->items("paths", false, Optional<dict<str, str>>{py::nothing});  SNK_CHECK(45);
+    py::print(items_1);  SNK_CHECK_GC(45);
+    std::pair<str, str> item46_8;  SNK_KEEP(item46_8);
     ::snk::configparser::SectionProxy_items* SectionProxy_items_1 =
-            snakehead::make<::snk::configparser::SectionProxy_items>(s);
-            SNK_KEEP(SectionProxy_items_1);
-    while (SectionProxy_items_1->snk_h_next(snk_h_item46_8)) {
-                SNK_KEEP(snk_h_item46_8); SNK_GC_POLL(46);
-        auto snk_held_87 = snk_h_item46_8;  SNK_KEEP(snk_held_87);
-        auto& [name, value] = snk_held_87;
-        snakehead::print(name, snakehead::repr(value));  SNK_CHECK(47);
+            py::make<::snk::configparser::SectionProxy_items>(s);  SNK_KEEP(SectionProxy_items_1);
+    while (SectionProxy_items_1->snk_h_next(item46_8)) {  SNK_KEEP(item46_8); SNK_GC_POLL(46);
+        auto held = item46_8;  SNK_KEEP(held);
+        auto& [name, value] = held;
+        py::print(name, py::repr(value));  SNK_CHECK(47);
     }
-            SNK_KEEP(snk_h_item46_8); SNK_DROP(SectionProxy_items_1, snk_h_item46_8); SNK_CHECK(46);
+            SNK_KEEP(item46_8); SNK_DROP(SectionProxy_items_1, item46_8); SNK_CHECK(46);
     // L48: print([k for k in s], "host" in s, len(s), list(s.keys()), c.defaults()["base"])
-    snakehead::list<snakehead::str> snk_h_comp_48_10;  SNK_KEEP(snk_h_comp_48_10);
-    snakehead::str snk_h_v_k_48_10;  SNK_KEEP(snk_h_v_k_48_10);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    str k_2;  SNK_KEEP(k_2);
     ::snk::configparser::SectionProxy_ZuZuiter_Zu* SectionProxy_iter_1 =
-            snakehead::make<::snk::configparser::SectionProxy_ZuZuiter_Zu>(s);
+            py::make<::snk::configparser::SectionProxy_ZuZuiter_Zu>(s);
             SNK_KEEP(SectionProxy_iter_1);
-    while (SectionProxy_iter_1->snk_h_next(snk_h_v_k_48_10)) {
-                SNK_KEEP(snk_h_v_k_48_10); SNK_GC_POLL(48);
-        snk_h_comp_48_10.append(snk_h_v_k_48_10);
+    while (SectionProxy_iter_1->snk_h_next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(48);
+        comp_2.append(k_2);
     }
-            SNK_KEEP(snk_h_v_k_48_10); SNK_DROP(SectionProxy_iter_1, snk_h_v_k_48_10);
-            SNK_CHECK(48);
+            SNK_KEEP(k_2); SNK_DROP(SectionProxy_iter_1, k_2); SNK_CHECK(48);
     bool _contains_1 = s->snk_u_ZuZucontains_Zu("host");  SNK_CHECK(48);
-    snakehead::Int _len_1 = s->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(48);
-    snakehead::list<snakehead::str> snk_h_comp_48_52;  SNK_KEEP(snk_h_comp_48_52);
-    snakehead::str snk_h_elt_48_52;  SNK_KEEP(snk_h_elt_48_52);
+    Int _len_1 = s->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(48);
+    list<str> comp_3;  SNK_KEEP(comp_3);
+    str elt_2;  SNK_KEEP(elt_2);
     ::snk::configparser::SectionProxy_keys* SectionProxy_keys_1 =
-            snakehead::make<::snk::configparser::SectionProxy_keys>(s);
-            SNK_KEEP(SectionProxy_keys_1);
-    while (SectionProxy_keys_1->snk_h_next(snk_h_elt_48_52)) {
-                SNK_KEEP(snk_h_elt_48_52); SNK_GC_POLL(48);
-        snk_h_comp_48_52.append(snk_h_elt_48_52);
+            py::make<::snk::configparser::SectionProxy_keys>(s);  SNK_KEEP(SectionProxy_keys_1);
+    while (SectionProxy_keys_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(48);
+        comp_3.append(elt_2);
     }
-            SNK_KEEP(snk_h_elt_48_52); SNK_DROP(SectionProxy_keys_1, snk_h_elt_48_52);
-            SNK_CHECK(48);
-    snakehead::Optional<snakehead::str> item_1{};
+            SNK_KEEP(elt_2); SNK_DROP(SectionProxy_keys_1, elt_2); SNK_CHECK(48);
+    Optional<str> item_1{};
     SNK_REQUIRE(c->defaults().item("base", item_1), 48);  SNK_KEEP(item_1);
-    snakehead::print(snk_h_comp_48_10, _contains_1, _len_1, snk_h_comp_48_52,
-            ::snk::std_configparser::union_text_(item_1));
-            SNK_KEEP(_len_1, snk_h_comp_48_10, snk_h_comp_48_52);
-            SNK_DROP(item_1, snk_h_comp_48_10, snk_h_comp_48_52); SNK_CHECK_GC(48);
-    snakehead::str section;  SNK_KEEP(section);
+    py::print(comp_2, _contains_1, _len_1, comp_3, std_configparser::union_text_(item_1));
+            SNK_KEEP(_len_1, comp_2, comp_3); SNK_DROP(item_1, comp_2, comp_3); SNK_CHECK_GC(48);
+    str section;  SNK_KEEP(section);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_2 =
-            snakehead::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
+            py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
             SNK_KEEP(RawConfigParser_iter_2);
     while (RawConfigParser_iter_2->snk_h_next(section)) {  SNK_KEEP(section); SNK_GC_POLL(49);
         // L50: print(section, c[section])
         ::snk::configparser::SectionProxy* _getitem_2 = c->snk_u_ZuZugetitem_Zu(section);
                 SNK_KEEP(_getitem_2); SNK_CHECK(50);
-        snakehead::print(section, _getitem_2->str_());
+        py::print(section, _getitem_2->str_());
                 SNK_KEEP(section); SNK_DROP(_getitem_2); SNK_CHECK(50);
     }
-            SNK_KEEP(section); SNK_DROP(RawConfigParser_iter_2, section);
-            snakehead::expect_none_left(); SNK_GC();
+            SNK_KEEP(section); SNK_DROP(RawConfigParser_iter_2, section); py::expect_none_left();
+            SNK_GC();
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(51);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 4, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
                     // L54: c.get("server", "nothing")
-                    snakehead::Optional<snakehead::str> get_8 =
-                            c->get("server", "nothing", false,
-                            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-                            snakehead::nothing},
+                    Optional<str> get_8 = c->get("server", "nothing", false,
+                            Optional<dict<str, str>>{py::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(54);
-                    snakehead::overload_member<0>(get_8, "RawConfigParser.get", "str",
-                            "str|NoneType");  SNK_CHECK(54);
+                    py::overload_member<0>(get_8, "RawConfigParser.get", "str", "str|NoneType");
+                            SNK_CHECK(54);
                 } else if (k == 1) {
                     // L56: c.get("zz", "a")
-                    snakehead::Optional<snakehead::str> get_9 =
-                            c->get("zz", "a", false,
-                            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-                            snakehead::nothing},
+                    Optional<str> get_9 = c->get("zz", "a", false,
+                            Optional<dict<str, str>>{py::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(56);
-                    snakehead::overload_member<0>(get_9, "RawConfigParser.get", "str",
-                            "str|NoneType");  SNK_CHECK(56);
+                    py::overload_member<0>(get_9, "RawConfigParser.get", "str", "str|NoneType");
+                            SNK_CHECK(56);
                 } else if (k == 2) {
                     c->snk_u_ZuZugetitem_Zu("zz");  SNK_CHECK(58);
                 } else {
                     s->snk_u_ZuZugetitem_Zu("nothing");  SNK_CHECK(60);
                 }
             } SNK_EXCEPT(::snk::configparser::Error, e) {
-                snakehead::print(e->str_());  SNK_CHECK(62);
-            } SNK_EXCEPT(snakehead::KeyError, e) {
+                py::print(e->str_());  SNK_CHECK(62);
+            } SNK_EXCEPT(KeyError, e) {
                 // L64: print("KeyError", e)
-                snakehead::str tmp_10 = snakehead::exception_str(e);  SNK_CHECK(64);
-                snakehead::print("KeyError", tmp_10);  SNK_CHECK(64);
+                str tmp_10 = py::exception_str(e);  SNK_CHECK(64);
+                py::print("KeyError", tmp_10);  SNK_CHECK(64);
             } SNK_END_TRY
         }
     }
@@ -317,46 +251,35 @@ void edit()
 {
     SNK_DEF("edit", 67, void);
     SNK_ROOTS((::snk::configparser::ConfigParser*) c,
-            (::snk::configparser::SectionProxy*) _getitem_1,
-            (snakehead::list<snakehead::str>) snk_u,
-            (snakehead::list<std::pair<snakehead::str, snakehead::str>>) items_1,
-            (::snk::configparser::SectionProxy*) _getitem_2,
-            (::snk::configparser::SectionProxy*) _getitem_4,
-            (snakehead::list<snakehead::str>) snk_u_1,
-            (std::pair<snakehead::str, ::snk::configparser::SectionProxy*>) popitem_1,
-            (snakehead::str) snk_u_2, (snakehead::str) value_1);
+            (::snk::configparser::SectionProxy*) _getitem_1, (list<str>) snk_u,
+            (list<std::pair<str, str>>) items_1, (::snk::configparser::SectionProxy*) _getitem_2,
+            (::snk::configparser::SectionProxy*) _getitem_4, (list<str>) snk_u_1,
+            (std::pair<str, ::snk::configparser::SectionProxy*>) popitem_1, (str) snk_u_2,
+            (str) value_1);
 
     ::snk::configparser::ConfigParser* c =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(c); SNK_CHECK_GC(68);
-    c->snk_u_ZuZusetitem_Zu("a", snakehead::dict<snakehead::str, snakehead::str>{{"x", "1"},
-            {"Y", "two"}});  SNK_CHECK(69);
-    c->snk_u_ZuZusetitem_Zu("DEFAULT", snakehead::dict<snakehead::str, snakehead::str>{{"d", "0"}});
-            SNK_CHECK(70);
+    c->snk_u_ZuZusetitem_Zu("a", dict<str, str>{{"x", "1"}, {"Y", "two"}});  SNK_CHECK(69);
+    c->snk_u_ZuZusetitem_Zu("DEFAULT", dict<str, str>{{"d", "0"}});  SNK_CHECK(70);
     c->add_section("b");  SNK_CHECK(71);
-    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "b"}, "k",
-            snakehead::Optional<snakehead::str>{snakehead::some, "v%%"});  SNK_CHECK(72);
+    c->set(Optional<str>{py::some, "b"}, "k", Optional<str>{py::some, "v%%"});  SNK_CHECK(72);
     // L73: c["b"]["z"] = "%(k)s!"
     ::snk::configparser::SectionProxy* _getitem_1 = c->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(_getitem_1); SNK_CHECK(73);
     _getitem_1->snk_u_ZuZusetitem_Zu("z", "%(k)s!");  SNK_DROP(_getitem_1); SNK_CHECK_GC(73);
     // L74: print(c.sections(), c.items("b"), c["b"]["z"])
-    snakehead::list<snakehead::str> snk_u = c->sections();  SNK_KEEP(snk_u);
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
-            c->items("b", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_KEEP(items_1); SNK_CHECK(74);
+    list<str> snk_u = c->sections();  SNK_KEEP(snk_u);
+    list<std::pair<str, str>> items_1 = c->items("b", false, Optional<dict<str, str>>{py::nothing});
+            SNK_KEEP(items_1); SNK_CHECK(74);
     ::snk::configparser::SectionProxy* _getitem_2 = c->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(_getitem_2); SNK_CHECK(74);
-    snakehead::str _getitem_3 = _getitem_2->snk_u_ZuZugetitem_Zu("z");
-            SNK_DROP(_getitem_2); SNK_CHECK(74);
-    snakehead::print(snk_u, items_1, _getitem_3);
+    str _getitem_3 = _getitem_2->snk_u_ZuZugetitem_Zu("z");  SNK_DROP(_getitem_2); SNK_CHECK(74);
+    py::print(snk_u, items_1, _getitem_3);
             SNK_KEEP(items_1, snk_u); SNK_DROP(items_1, snk_u); SNK_CHECK_GC(74);
     // L75: del c["b"]["z"]
     ::snk::configparser::SectionProxy* _getitem_4 = c->snk_u_ZuZugetitem_Zu("b");
@@ -367,9 +290,8 @@ void edit()
     bool remove_option_1 = c->remove_option("a", "x");  SNK_CHECK(76);
     bool remove_option_2 = c->remove_option("a", "x");  SNK_CHECK(76);
     bool remove_section_1 = c->remove_section("nope");  SNK_CHECK(76);
-    snakehead::list<snakehead::str> options_1 = c->options("a");  SNK_CHECK(76);
-    snakehead::print(remove_option_1, remove_option_2, remove_section_1, options_1);
-            SNK_CHECK_GC(76);
+    list<str> options_1 = c->options("a");  SNK_CHECK(76);
+    py::print(remove_option_1, remove_option_2, remove_section_1, options_1);  SNK_CHECK_GC(76);
     // L77: c.write(sys.stdout)
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();  SNK_CHECK(77);
     c->write(_sys_stdout_1, true);  SNK_CHECK(77);
@@ -378,13 +300,13 @@ void edit()
     c->write(_sys_stdout_2, false);  SNK_CHECK(78);
     c->snk_u_ZuZudelitem_Zu("b");  SNK_CHECK(79);
     // L80: print(c.sections(), c.popitem(), c.sections())
-    snakehead::list<snakehead::str> snk_u_1 = c->sections();  SNK_KEEP(snk_u_1);
-    std::pair<snakehead::str, ::snk::configparser::SectionProxy*> popitem_1 = c->popitem();
+    list<str> snk_u_1 = c->sections();  SNK_KEEP(snk_u_1);
+    std::pair<str, ::snk::configparser::SectionProxy*> popitem_1 = c->popitem();
             SNK_KEEP(popitem_1); SNK_CHECK(80);
-    snakehead::print(snk_u_1, popitem_1, c->sections());
+    py::print(snk_u_1, popitem_1, c->sections());
             SNK_KEEP(popitem_1, snk_u_1); SNK_DROP(popitem_1, snk_u_1); SNK_CHECK_GC(80);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(81);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 4, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
@@ -393,33 +315,27 @@ void edit()
                     c->add_section("q");  SNK_CHECK(86);
                     c->add_section("q");  SNK_CHECK(87);
                 } else if (k == 2) {
-                    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "q"}, "bad",
-                            snakehead::Optional<snakehead::str>{snakehead::some, "100%"});
+                    c->set(Optional<str>{py::some, "q"}, "bad", Optional<str>{py::some, "100%"});
                             SNK_CHECK(89);
                 } else {
-                    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "nosection"}, "a",
-                            snakehead::Optional<snakehead::str>{snakehead::some, "b"});
+                    c->set(Optional<str>{py::some, "nosection"}, "a", Optional<str>{py::some, "b"});
                             SNK_CHECK(91);
                 }
-            } SNK_EXCEPT_OF(snakehead::Exception,
-                    (::snk::configparser::Error, snakehead::ValueError), e) {
+            } SNK_EXCEPT_OF(Exception, (::snk::configparser::Error, ValueError), e) {
                 // L93: print(type(e).__name__, e)
-                snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u_2);
-                snakehead::str value_1;  SNK_KEEP(value_1);
-                if (snakehead::is<::snk::configparser::Error>(e)) {
+                str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2);
+                str value_1;  SNK_KEEP(value_1);
+                if (py::is<::snk::configparser::Error>(e)) {
                     SNK_REQUIRE(
-                            (
-                            snakehead::narrowed_ok<::snk::configparser::Error,
-                            snakehead::Exception>(e, nullptr)), 93);
-                    value_1 =
-                            snakehead::narrowed_cast<::snk::configparser::Error,
-                            snakehead::Exception>(e)->str_();  SNK_KEEP(value_1);
+                            (py::narrowed_ok<::snk::configparser::Error, Exception>(e, nullptr)),
+                            93);
+                    value_1 = py::narrowed_cast<::snk::configparser::Error, Exception>(e)->str_();
+                            SNK_KEEP(value_1);
                 } else {
-                    snakehead::str tmp_1 = snakehead::exception_own_str(e);  SNK_CHECK(93);
+                    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(93);
                     value_1 = tmp_1;  SNK_KEEP(value_1);
                 }
-                snakehead::print(snk_u_2, value_1);
+                py::print(snk_u_2, value_1);
                         SNK_KEEP(snk_u_2, value_1); SNK_DROP(snk_u_2, value_1); SNK_CHECK(93);
             } SNK_END_TRY
         }
@@ -430,13 +346,12 @@ void edit()
 void errors()
 {
     SNK_DEF("errors", 96, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_88, (snakehead::str) text,
-            (::snk::configparser::ConfigParser*) c,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) text, (::snk::configparser::ConfigParser*) c,
             (::snk::configparser::SectionProxy*) _getitem_1);
 
     {
-        auto&& snk_held_88 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "x = 1\n",
                 "[a]\nnovalue\nother\n",
                 "[a]\n[a]\n",
@@ -447,15 +362,13 @@ void errors()
                 "[a]\nx = %(x)s\n",
                 "[a]\nx = %(y\n",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_88);
-        for (snakehead::str text : snk_held_88) {  SNK_KEEP(text); SNK_GC_POLL(97);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str text : held) {  SNK_KEEP(text); SNK_GC_POLL(97);
             ::snk::configparser::ConfigParser* c =
-                    snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-                    snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-                    snakehead::tuple_of<snakehead::str>{"#", ";"},
-                    snakehead::tuple_of<snakehead::str>(), true, true,
+                    py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+                    Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+                    tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
                     ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
                     ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
                     SNK_KEEP(c); SNK_CHECK(99);
@@ -464,12 +377,11 @@ void errors()
                 // L102: print(c["a"]["x"])
                 ::snk::configparser::SectionProxy* _getitem_1 = c->snk_u_ZuZugetitem_Zu("a");
                         SNK_KEEP(_getitem_1); SNK_CHECK(102);
-                snakehead::str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("x");
+                str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("x");
                         SNK_DROP(_getitem_1); SNK_CHECK(102);
-                snakehead::print(_getitem_2);  SNK_CHECK(102);
+                py::print(_getitem_2);  SNK_CHECK(102);
             } SNK_EXCEPT(::snk::configparser::Error, e) {
-                snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)), e->str_());
-                        SNK_CHECK(104);
+                py::print(py::type_attr_name(py::type_of(e)), e->str_());  SNK_CHECK(104);
             } SNK_END_TRY
         }
     }
@@ -480,32 +392,27 @@ void options()
 {
     SNK_DEF("options", 112, void);
     SNK_ROOTS((::snk::configparser::ConfigParser*) e,
-            (::snk::configparser::SectionProxy*) _getitem_1, (snakehead::str) _getitem_2,
-            (::snk::configparser::SectionProxy*) _getitem_3, (snakehead::str) _getitem_4,
-            (::snk::configparser::SectionProxy*) _getitem_5, (snakehead::str) _getitem_6,
+            (::snk::configparser::SectionProxy*) _getitem_1, (str) _getitem_2,
+            (::snk::configparser::SectionProxy*) _getitem_3, (str) _getitem_4,
+            (::snk::configparser::SectionProxy*) _getitem_5, (str) _getitem_6,
             (::snk::configparser::SectionProxy*) _getitem_7,
-            (::snk::configparser::RawConfigParser*) r, (snakehead::list<snakehead::str>) options_1,
-            (::snk::configparser::SectionProxy*) _getitem_8, (snakehead::str) _getitem_9,
-            (snakehead::Optional<snakehead::str>) get_1, (snakehead::str) tmp_1,
-            (::snk::configparser::SectionProxy*) _getitem_10,
+            (::snk::configparser::RawConfigParser*) r, (list<str>) options_1,
+            (::snk::configparser::SectionProxy*) _getitem_8, (str) _getitem_9,
+            (Optional<str>) get_1, (str) tmp_1, (::snk::configparser::SectionProxy*) _getitem_10,
             (::snk::io::TextIOWrapper*) _sys_stdout_1, (::snk::configparser::ConfigParser*) n,
-            (::snk::configparser::SectionProxy*) _getitem_11, (snakehead::str) _getitem_12,
-            (::snk::configparser::SectionProxy*) _getitem_13, (snakehead::str) _getitem_14,
-            (snakehead::list<snakehead::str>) snk_h_comp_127_41, (snakehead::str) snk_h_elt_127_41,
-            (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
-            (KeepCase*) k, (snakehead::list<snakehead::str>) options_2,
-            (::snk::configparser::SectionProxy*) _getitem_15, (snakehead::str) _getitem_16,
-            (::snk::configparser::ConfigParser*) d,
-            (snakehead::list<std::pair<snakehead::str, snakehead::str>>) items_1);
+            (::snk::configparser::SectionProxy*) _getitem_11, (str) _getitem_12,
+            (::snk::configparser::SectionProxy*) _getitem_13, (str) _getitem_14, (list<str>) comp,
+            (str) elt, (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
+            (KeepCase*) k, (list<str>) options_2, (::snk::configparser::SectionProxy*) _getitem_15,
+            (str) _getitem_16, (::snk::configparser::ConfigParser*) d,
+            (list<std::pair<str, str>>) items_1);
 
     ::snk::configparser::ConfigParser* e =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
-            snakehead::make<::snk::configparser::ExtendedInterpolation>());
+            py::make<::snk::configparser::ExtendedInterpolation>());
             SNK_KEEP(e); SNK_CHECK_GC(113);
     e->read_string(
             "[a]\nx = 1\ny = ${x}2\nz = ${b:w}-$$-${y}\n[b]\nw = ${a:x}${v}\nv = 9\nbad = ${c:d}\n",
@@ -513,17 +420,14 @@ void options()
     // L115: print(e["a"]["y"], e["a"]["z"], e["b"]["w"])
     ::snk::configparser::SectionProxy* _getitem_1 = e->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_1); SNK_CHECK(115);
-    snakehead::str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("y");
-            SNK_KEEP(_getitem_2); SNK_CHECK(115);
+    str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("y");  SNK_KEEP(_getitem_2); SNK_CHECK(115);
     ::snk::configparser::SectionProxy* _getitem_3 = e->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_3); SNK_CHECK(115);
-    snakehead::str _getitem_4 = _getitem_3->snk_u_ZuZugetitem_Zu("z");
-            SNK_KEEP(_getitem_4); SNK_CHECK(115);
+    str _getitem_4 = _getitem_3->snk_u_ZuZugetitem_Zu("z");  SNK_KEEP(_getitem_4); SNK_CHECK(115);
     ::snk::configparser::SectionProxy* _getitem_5 = e->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(_getitem_5); SNK_CHECK(115);
-    snakehead::str _getitem_6 = _getitem_5->snk_u_ZuZugetitem_Zu("w");
-            SNK_KEEP(_getitem_6); SNK_CHECK(115);
-    snakehead::print(_getitem_2, _getitem_4, _getitem_6);
+    str _getitem_6 = _getitem_5->snk_u_ZuZugetitem_Zu("w");  SNK_KEEP(_getitem_6); SNK_CHECK(115);
+    py::print(_getitem_2, _getitem_4, _getitem_6);
             SNK_KEEP(_getitem_2, _getitem_4, _getitem_6); SNK_CHECK_GC(115);
     SNK_TRY {
         // L117: e["b"]["bad"]
@@ -531,14 +435,12 @@ void options()
                 SNK_KEEP(_getitem_7); SNK_CHECK(117);
         _getitem_7->snk_u_ZuZugetitem_Zu("bad");  SNK_DROP(_getitem_7); SNK_CHECK(117);
     } SNK_EXCEPT(::snk::configparser::Error, err) {
-        snakehead::print(err->str_());  SNK_CHECK_GC(119);
+        py::print(err->str_());  SNK_CHECK_GC(119);
     } SNK_END_TRY
     ::snk::configparser::RawConfigParser* r =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::RawConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, true, snakehead::tuple_of<snakehead::str>{"="},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>{"#"},
-            false, false,
+            py::init_rooted(py::make<::snk::configparser::RawConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, true, tuple_of<str>{"="},
+            tuple_of<str>{"#", ";"}, tuple_of<str>{"#"}, false, false,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(r); SNK_CHECK_GC(120);
@@ -546,37 +448,30 @@ void options()
             "<string>");  SNK_CHECK_GC(122);
     // L123: print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"),
     //         "flag" in r["a"])
-    snakehead::list<snakehead::str> options_1 = r->options("a");
-            SNK_KEEP(options_1); SNK_CHECK(123);
+    list<str> options_1 = r->options("a");  SNK_KEEP(options_1); SNK_CHECK(123);
     ::snk::configparser::SectionProxy* _getitem_8 = r->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_8); SNK_CHECK(123);
-    snakehead::str _getitem_9 = _getitem_8->snk_u_ZuZugetitem_Zu("x");
-            SNK_KEEP(_getitem_9); SNK_CHECK(123);
-    snakehead::Optional<snakehead::str> get_1 =
-            r->get("a", "k: v", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing},
+    str _getitem_9 = _getitem_8->snk_u_ZuZugetitem_Zu("x");  SNK_KEEP(_getitem_9); SNK_CHECK(123);
+    Optional<str> get_1 = r->get("a", "k: v", false, Optional<dict<str, str>>{py::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_KEEP(get_1); SNK_CHECK(123);
-    snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
-            "str|NoneType");  SNK_KEEP(tmp_1, get_1); SNK_CHECK_GC(123);
-    bool has_option_1 = r->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "a"},
-            "flag");  SNK_CHECK(123);
+    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
+            SNK_KEEP(tmp_1, get_1); SNK_CHECK_GC(123);
+    bool has_option_1 = r->has_option(Optional<str>{py::some, "a"}, "flag");  SNK_CHECK(123);
     ::snk::configparser::SectionProxy* _getitem_10 = r->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_10); SNK_CHECK(123);
     bool _contains_1 = _getitem_10->snk_u_ZuZucontains_Zu("flag");  SNK_CHECK(123);
-    snakehead::print(options_1, _getitem_9, tmp_1, has_option_1, _contains_1);
+    py::print(options_1, _getitem_9, tmp_1, has_option_1, _contains_1);
             SNK_KEEP(_getitem_9, options_1, tmp_1); SNK_CHECK_GC(123);
     // L124: r.write(sys.stdout)
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
             SNK_KEEP(_sys_stdout_1); SNK_CHECK(124);
     r->write(_sys_stdout_1, true);  SNK_CHECK(124);
     ::snk::configparser::ConfigParser* n =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true, "common", nullptr);  SNK_KEEP(n); SNK_CHECK_GC(125);
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true, "common", nullptr);
+            SNK_KEEP(n); SNK_CHECK_GC(125);
     n->read_string("[common]\nq = 1\n[s]\nr = %(q)s\n", "<string>");
             SNK_DROP(_getitem_1, _getitem_10, _getitem_2, _getitem_3, _getitem_4, _getitem_5);
             SNK_DROP(_getitem_6, _getitem_8, _getitem_9, _sys_stdout_1, get_1, options_1, tmp_1);
@@ -584,67 +479,53 @@ void options()
     // L127: print(n["s"]["r"], n["s"]["q"], list(n))
     ::snk::configparser::SectionProxy* _getitem_11 = n->snk_u_ZuZugetitem_Zu("s");
             SNK_KEEP(_getitem_11); SNK_CHECK(127);
-    snakehead::str _getitem_12 = _getitem_11->snk_u_ZuZugetitem_Zu("r");
+    str _getitem_12 = _getitem_11->snk_u_ZuZugetitem_Zu("r");
             SNK_KEEP(_getitem_12); SNK_DROP(_getitem_11); SNK_CHECK(127);
     ::snk::configparser::SectionProxy* _getitem_13 = n->snk_u_ZuZugetitem_Zu("s");
             SNK_KEEP(_getitem_13); SNK_CHECK(127);
-    snakehead::str _getitem_14 = _getitem_13->snk_u_ZuZugetitem_Zu("q");
+    str _getitem_14 = _getitem_13->snk_u_ZuZugetitem_Zu("q");
             SNK_KEEP(_getitem_14); SNK_DROP(_getitem_13); SNK_CHECK(127);
-    snakehead::list<snakehead::str> snk_h_comp_127_41;  SNK_KEEP(snk_h_comp_127_41);
-    snakehead::str snk_h_elt_127_41;  SNK_KEEP(snk_h_elt_127_41);
+    list<str> comp;  SNK_KEEP(comp);
+    str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
-            snakehead::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(n);
+            py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(n);
             SNK_KEEP(RawConfigParser_iter_1);
-    while (RawConfigParser_iter_1->snk_h_next(snk_h_elt_127_41)) {
-                SNK_KEEP(snk_h_elt_127_41); SNK_GC_POLL(127);
-        snk_h_comp_127_41.append(snk_h_elt_127_41);
+    while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(127);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_127_41); SNK_DROP(RawConfigParser_iter_1, snk_h_elt_127_41);
-            snakehead::expect_none_left(); SNK_GC();
-    snakehead::print(_getitem_12, _getitem_14, snk_h_comp_127_41);
-            SNK_KEEP(_getitem_12, _getitem_14, snk_h_comp_127_41);
-            SNK_DROP(_getitem_12, _getitem_14, snk_h_comp_127_41); SNK_CHECK_GC(127);
-    KeepCase* k = snakehead::init_rooted(snakehead::make<KeepCase>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            SNK_KEEP(elt); SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+    py::print(_getitem_12, _getitem_14, comp);
+            SNK_KEEP(_getitem_12, _getitem_14, comp); SNK_DROP(_getitem_12, _getitem_14, comp);
+            SNK_CHECK_GC(127);
+    KeepCase* k = py::init_rooted(py::make<KeepCase>(), Optional<dict<str, str>>{py::nothing},
+            false, tuple_of<str>{"=", ":"}, tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(k); SNK_CHECK_GC(128);
     k->read_string("[S]\nKey = V\n", "<string>");  SNK_CHECK(129);
     // L130: print(k.options("S"), k["S"]["Key"], k.has_option("S", "key"))
-    snakehead::list<snakehead::str> options_2 = k->options("S");
-            SNK_KEEP(options_2); SNK_CHECK(130);
+    list<str> options_2 = k->options("S");  SNK_KEEP(options_2); SNK_CHECK(130);
     ::snk::configparser::SectionProxy* _getitem_15 = k->snk_u_ZuZugetitem_Zu("S");
             SNK_KEEP(_getitem_15); SNK_CHECK(130);
-    snakehead::str _getitem_16 = _getitem_15->snk_u_ZuZugetitem_Zu("Key");
+    str _getitem_16 = _getitem_15->snk_u_ZuZugetitem_Zu("Key");
             SNK_KEEP(_getitem_16); SNK_DROP(_getitem_15); SNK_CHECK(130);
-    bool has_option_2 = k->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "S"},
-            "key");  SNK_CHECK(130);
-    snakehead::print(options_2, _getitem_16, has_option_2);
+    bool has_option_2 = k->has_option(Optional<str>{py::some, "S"}, "key");  SNK_CHECK(130);
+    py::print(options_2, _getitem_16, has_option_2);
             SNK_KEEP(_getitem_16, options_2); SNK_DROP(_getitem_16, options_2); SNK_CHECK_GC(130);
     ::snk::configparser::ConfigParser* d =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::some,
-            snakehead::dict<snakehead::str, snakehead::str>{{"A", "1"}}}, false,
-            snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"//"}, snakehead::tuple_of<snakehead::str>(), true,
-            true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::some, dict<str, str>{{"A", "1"}}}, false,
+            tuple_of<str>{"=", ":"}, tuple_of<str>{"//"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(d); SNK_CHECK_GC(131);
     d->read_string("// c\n[s]\n# not = comment\n", "<string>");  SNK_CHECK(132);
     // L133: print(d.items("s"), d.items("DEFAULT"))
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
-            d->items("s", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_KEEP(items_1); SNK_CHECK(133);
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items_2 =
-            d->items("DEFAULT", false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});  SNK_CHECK(133);
-    snakehead::print(items_1, items_2);  SNK_KEEP(items_1); SNK_DROP(items_1); SNK_CHECK_GC(133);
+    list<std::pair<str, str>> items_1 = d->items("s", false, Optional<dict<str, str>>{py::nothing});
+            SNK_KEEP(items_1); SNK_CHECK(133);
+    list<std::pair<str, str>> items_2 =
+            d->items("DEFAULT", false, Optional<dict<str, str>>{py::nothing});  SNK_CHECK(133);
+    py::print(items_1, items_2);  SNK_KEEP(items_1); SNK_DROP(items_1); SNK_CHECK_GC(133);
 }
 
 // L136: def files() -> None:
@@ -656,27 +537,23 @@ void files()
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
-            (::snk::configparser::ConfigParser*) c, (snakehead::list<snakehead::str>) read_1,
+            (::snk::configparser::ConfigParser*) c, (list<str>) read_1,
             (::snk::configparser::SectionProxy*) _getitem_1, (::snk::configparser::ConfigParser*) d,
             (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f_2,
             (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_3,
-            (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4,
-            (snakehead::str) read_2);
+            (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4, (str) read_2);
 
     ::snk::io::TextIOWrapper* f;
     // L137: with open(INI, "w") as f:
     //           f.write("[f]\nk = v\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::std_configparser::INI}, "w", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, std_configparser::INI}, "w", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
             SNK_KEEP(open_1); SNK_CHECK_GC(137);
     ::snk::io::TextIOWrapper* tmp_1 =
-            snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(137);
     SNK_WITH(tmp_1, 137, ::snk::io::TextIOWrapper* f_1) {
@@ -685,32 +562,25 @@ void files()
         f->write("[f]\nk = v\n");  SNK_CHECK(138);
     } SNK_END_WITH  SNK_PASS();
     ::snk::configparser::ConfigParser* c =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(c); SNK_CHECK_GC(139);
     // L140: print(c.read(["std_configparser.missing", INI]), c["f"]["k"])
-    snakehead::list<snakehead::str> read_1 =
-            c->read(std::variant<snakehead::list<snakehead::str>, snakehead::str>{
-            std::in_place_index<0>, snakehead::list<snakehead::str>{"std_configparser.missing",
-            ::snk::std_configparser::INI}},
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
-            SNK_KEEP(read_1); SNK_CHECK(140);
+    list<str> read_1 =
+            c->read(std::variant<list<str>, str>{std::in_place_index<0>,
+            list<str>{"std_configparser.missing", std_configparser::INI}},
+            Optional<str>{py::nothing});  SNK_KEEP(read_1); SNK_CHECK(140);
     ::snk::configparser::SectionProxy* _getitem_1 = c->snk_u_ZuZugetitem_Zu("f");
             SNK_KEEP(_getitem_1); SNK_CHECK(140);
-    snakehead::str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("k");
-            SNK_DROP(_getitem_1); SNK_CHECK(140);
-    snakehead::print(read_1, _getitem_2);  SNK_KEEP(read_1); SNK_DROP(read_1); SNK_CHECK_GC(140);
+    str _getitem_2 = _getitem_1->snk_u_ZuZugetitem_Zu("k");  SNK_DROP(_getitem_1); SNK_CHECK(140);
+    py::print(read_1, _getitem_2);  SNK_KEEP(read_1); SNK_DROP(read_1); SNK_CHECK_GC(140);
     ::snk::configparser::ConfigParser* d =
-            snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
-            snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
-            true, true,
+            py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
+            Optional<dict<str, str>>{py::nothing}, false, tuple_of<str>{"=", ":"},
+            tuple_of<str>{"#", ";"}, tuple_of<str>(), true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
             SNK_KEEP(d); SNK_CHECK_GC(141);
@@ -718,36 +588,29 @@ void files()
     //           d.read_file(f)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::std_configparser::INI}, "r", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(142);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, std_configparser::INI}, "r", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(142);
     ::snk::io::TextIOWrapper* tmp_2 =
-            snakehead::overload_member<4>(open_2, "open", "TextIOWrapper",
+            py::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(142);
     SNK_WITH(tmp_2, 142, ::snk::io::TextIOWrapper* f_2) {
                 SNK_KEEP(f_2);
         f = f_2;  SNK_KEEP(f);
-        d->read_file(std::variant<::snk::io::TextIOBase*, snakehead::list<snakehead::str>>{
-                std::in_place_index<0>, f},
-                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(143);
+        d->read_file(std::variant<::snk::io::TextIOBase*, list<str>>{std::in_place_index<0>, f},
+                Optional<str>{py::nothing});  SNK_CHECK(143);
     } SNK_END_WITH  SNK_PASS();
-    snakehead::print(d->sections());  SNK_CHECK_GC(144);
+    py::print(d->sections());  SNK_CHECK_GC(144);
     // L145: with open(OUT, "w") as f:
     //           d.write(f)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::std_configparser::OUT_}, "w", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(145);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, std_configparser::OUT_}, "w", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(145);
     ::snk::io::TextIOWrapper* tmp_3 =
-            snakehead::overload_member<4>(open_3, "open", "TextIOWrapper",
+            py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_3); SNK_CHECK_GC(145);
     SNK_WITH(tmp_3, 145, ::snk::io::TextIOWrapper* f_3) {
@@ -759,24 +622,19 @@ void files()
     //           print(repr(f.read()))
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::std_configparser::OUT_}, "r", -1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(147);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, std_configparser::OUT_}, "r", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(147);
     ::snk::io::TextIOWrapper* tmp_4 =
-            snakehead::overload_member<4>(open_4, "open", "TextIOWrapper",
+            py::overload_member<4>(open_4, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(147);
     SNK_WITH(tmp_4, 147, ::snk::io::TextIOWrapper* f_4) {
                 SNK_KEEP(f_4);
         f = f_4;  SNK_KEEP(f);
         // L148: print(repr(f.read()))
-        snakehead::str read_2 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
-                SNK_KEEP(read_2); SNK_CHECK(148);
-        snakehead::print(snakehead::repr(read_2));
-                SNK_KEEP(read_2); SNK_DROP(read_2); SNK_CHECK_GC(148);
+        str read_2 = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_2); SNK_CHECK(148);
+        py::print(py::repr(read_2));  SNK_KEEP(read_2); SNK_DROP(read_2); SNK_CHECK_GC(148);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -789,44 +647,41 @@ void snk_h_top()
     ::snk::configparser::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::os::snk_h_init();  SNK_CHECK(3);
 
-    ::snk::std_configparser::TEXT_ =
-            snakehead::stored_global<snakehead::str>(
+    std_configparser::TEXT_ = py::stored_global<str>(
             "\n# comment\n[DEFAULT]\nbase = /srv\ndebug = no\n\n[server]\nHost = example.com\nport: 8080\nurl = %(host)s:%(port)s%%\npath = %(base)s/data\nmulti = one\n    two\n\n    three\n; another\n\n[paths]\nhome: /home/x\n");
             SNK_GC();
 
-    ::snk::std_configparser::INI = snakehead::stored_global<snakehead::str>(
-            "build/std_configparser.ini");
-    ::snk::std_configparser::OUT_ = snakehead::stored_global<snakehead::str>(
-            "build/std_configparser.out.ini");
+    std_configparser::INI = py::stored_global<str>("build/std_configparser.ini");
+    std_configparser::OUT_ = py::stored_global<str>("build/std_configparser.out.ini");
 
-    ::snk::std_configparser::basics();  SNK_CHECK(151);
-    ::snk::std_configparser::edit();  SNK_CHECK(152);
-    ::snk::std_configparser::errors();  SNK_CHECK(153);
-    ::snk::std_configparser::options();  SNK_CHECK(154);
-    ::snk::std_configparser::files();  SNK_CHECK(155);
-    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, ::snk::std_configparser::INI});  SNK_CHECK(156);
-    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, ::snk::std_configparser::OUT_});  SNK_CHECK(157);
+    std_configparser::basics();  SNK_CHECK(151);
+    std_configparser::edit();  SNK_CHECK(152);
+    std_configparser::errors();  SNK_CHECK(153);
+    std_configparser::options();  SNK_CHECK(154);
+    std_configparser::files();  SNK_CHECK(155);
+    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            std_configparser::INI});  SNK_CHECK(156);
+    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            std_configparser::OUT_});  SNK_CHECK(157);
 }
 
 // The module's initialisation (std_configparser.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -840,23 +695,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_configparser::snk_h_init();  SNK_CHECK(2);
+    std_configparser::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void KeepCase::trace_fields(snakehead::Tracer& t) const
+void KeepCase::trace_fields(py::Tracer& t) const
 {
     ::snk::configparser::ConfigParser::trace_fields(t);
 }
 
-const snakehead::GcType KeepCase::gc_type{sizeof(KeepCase), &snakehead::trace_object<KeepCase>,
+const py::GcType KeepCase::gc_type{sizeof(KeepCase), &py::trace_object<KeepCase>,
         ::snk::configparser::ConfigParser::gc_type.finalize, false, 0, &KeepCase::descriptor};
-const snakehead::Descriptor KeepCase::descriptor{"KeepCase",
+const py::Descriptor KeepCase::descriptor{"KeepCase",
         &::snk::configparser::ConfigParser::descriptor, &KeepCase::gc_type, "__main__",
-        snakehead::type_id("__main__", "KeepCase"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<KeepCase>, 2,
-        snakehead::ancestors<::snk::configparser::RawConfigParser,
-        ::snk::configparser::ConfigParser>};
+        py::type_id("__main__", "KeepCase"), py::Kind::Class, 0, py::object_offset_of<KeepCase>, 2,
+        py::ancestors<::snk::configparser::RawConfigParser, ::snk::configparser::ConfigParser>};
 
 }  // namespace snk::std_configparser

@@ -39,7 +39,9 @@ import re;
 
 namespace snk::configparser {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::dict,
+        py::list, py::str, py::tuple_of;
 
 }  // namespace snk::configparser
 
@@ -52,7 +54,7 @@ struct SectionProxy;
 
 namespace snk::configparser {
 
-snakehead::str _option_pattern(snakehead::str delim, bool no_value);
+str _option_pattern(str delim, bool no_value);
 
 }  // namespace snk::configparser
 
@@ -60,280 +62,256 @@ export namespace snk::configparser {
 
 // L39: class Error(Exception):
 // Base class for ConfigParser exceptions.
-struct Error : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str message{};
+struct Error : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str message{};
 
     // L42: def __init__(self, msg: str = "") -> None:
-    SNK_SMALL void init_(snakehead::str msg = "");
+    SNK_SMALL void init_(str msg = "");
 
     // L46: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L49: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L53: class NoSectionError(Error):
 // Raised when no section matches a requested option.
 struct NoSectionError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str section{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str section{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L56: def __init__(self, section: str) -> None:
-    SNK_SMALL void init_(snakehead::str section);
+    SNK_SMALL void init_(str section);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: class DuplicateSectionError(Error):
 // Raised when a section is repeated in an input source.
 struct DuplicateSectionError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str section{};
-    snakehead::Optional<snakehead::str> source{};
-    snakehead::Optional<snakehead::Int> lineno{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str section{};
+    Optional<str> source{};
+    Optional<Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L64: def __init__(self, section: str, source: str | None = None, lineno: int | None = None)
     //         -> None:
-    void init_(snakehead::str section,
-            snakehead::Optional<snakehead::str> source =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int> lineno =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    void init_(str section, Optional<str> source = Optional<str>{py::nothing},
+            Optional<Int> lineno = Optional<Int>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: class DuplicateOptionError(Error):
 // Raised by strict parsers when an option is repeated in an input source.
 struct DuplicateOptionError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str section{};
-    snakehead::str option{};
-    snakehead::Optional<snakehead::str> source{};
-    snakehead::Optional<snakehead::Int> lineno{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str section{};
+    str option{};
+    Optional<str> source{};
+    Optional<Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L79: def __init__(self, section: str, option: str, source: str | None = None, lineno: int |
     //         None = None) -> None:
-    void init_(snakehead::str section, snakehead::str option,
-            snakehead::Optional<snakehead::str> source =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int> lineno =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    void init_(str section, str option, Optional<str> source = Optional<str>{py::nothing},
+            Optional<Int> lineno = Optional<Int>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L92: class NoOptionError(Error):
 // A requested option was not found.
 struct NoOptionError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str option{};
-    snakehead::str section{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str option{};
+    str section{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L95: def __init__(self, option: str, section: str) -> None:
-    SNK_SMALL void init_(snakehead::str option, snakehead::str section);
+    SNK_SMALL void init_(str option, str section);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L101: class InterpolationError(Error):
 // Base class for interpolation-related exceptions.
 struct InterpolationError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str option{};
-    snakehead::str section{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str option{};
+    str section{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L104: def __init__(self, option: str, section: str, msg: str) -> None:
-    SNK_SMALL void init_(snakehead::str option, snakehead::str section, snakehead::str msg);
+    SNK_SMALL void init_(str option, str section, str msg);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L110: class InterpolationMissingOptionError(InterpolationError):
 // A string substitution required a setting which was not available.
 struct InterpolationMissingOptionError : InterpolationError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str reference{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str reference{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L113: def __init__(self, option: str, section: str, rawval: str, reference: str) -> None:
-    SNK_SMALL void init_(snakehead::str option, snakehead::str section, snakehead::str rawval,
-            snakehead::str reference);
+    SNK_SMALL void init_(str option, str section, str rawval, str reference);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L120: class InterpolationSyntaxError(InterpolationError):
 // Raised when the source text contains invalid syntax.
 struct InterpolationSyntaxError : InterpolationError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L124: class InterpolationDepthError(InterpolationError):
 // Raised when substitutions are nested too deeply.
 struct InterpolationDepthError : InterpolationError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL void init_(snakehead::str option, snakehead::str section, snakehead::str rawval);
+    SNK_SMALL void init_(str option, str section, str rawval);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L134: class ParsingError(Error):
 // Raised when a configuration file does not follow legal syntax.
 struct ParsingError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str source{};
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> errors{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str source{};
+    list<std::pair<Int, str>> errors{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L137: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
-    void init_(snakehead::str source,
-            snakehead::Optional<snakehead::Int> lineno =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::str line = "");
+    void init_(str source, Optional<Int> lineno = Optional<Int>{py::nothing}, str line = "");
 
     // L144: def append(self, lineno: int, line: str) -> None:
-    SNK_SMALL void append(snakehead::Int lineno, snakehead::str line);
+    SNK_SMALL void append(Int lineno, str line);
 
     // L148: def combine(self, others: "list[ParsingError]") -> "ParsingError":
-    ParsingError* combine(snakehead::list<ParsingError*> others);
+    ParsingError* combine(list<ParsingError*> others);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L155: class MissingSectionHeaderError(ParsingError):
 // Raised when a key-value pair is found before any section header.
 struct MissingSectionHeaderError : ParsingError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int lineno{};
-    snakehead::str line{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int lineno{};
+    str line{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L158: def __init__(self, filename: str, lineno: int, line: str) -> None:
-    SNK_SMALL void init_(snakehead::str filename, snakehead::Int lineno, snakehead::str line);
+    SNK_SMALL void init_(str filename, Int lineno, str line);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L165: class MultilineContinuationError(ParsingError):
 // Raised when a key without value is followed by continuation line
 struct MultilineContinuationError : ParsingError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int lineno{};
-    snakehead::str line{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int lineno{};
+    str line{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L168: def __init__(self, filename: str, lineno: int, line: str) -> None:
-    SNK_SMALL void init_(snakehead::str filename, snakehead::Int lineno, snakehead::str line);
+    SNK_SMALL void init_(str filename, Int lineno, str line);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L175: class InvalidWriteError(Error):
 // Raised when attempting to write data that the parser would read back differently.
 struct InvalidWriteError : Error {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L181: class Interpolation:
 // Dummy interpolation that passes the value through with no changes.
-struct Interpolation : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Interpolation : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L184: def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
     //         defaults: "list[dict[str, str | None]]") -> str:
-    virtual snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value,
-            snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Optional<snakehead::str>>> defaults);
+    virtual str before_get(RawConfigParser* parser, str section, str option, str value,
+            list<dict<str, Optional<str>>> defaults);
 
     // L188: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str)
     //         -> str:
-    virtual snakehead::str before_set(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value);
+    virtual str before_set(RawConfigParser* parser, str section, str option, str value);
 
     // L191: def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str)
     //         -> str:
-    SNK_SMALL snakehead::str before_read(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value);
+    SNK_SMALL str before_read(RawConfigParser* parser, str section, str option, str value);
 
     // L194: def before_write(self, parser: "RawConfigParser", section: str, option: str, value:
     //         str) -> str:
-    SNK_SMALL snakehead::str before_write(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value);
+    SNK_SMALL str before_write(RawConfigParser* parser, str section, str option, str value);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L202: class BasicInterpolation(Interpolation):
 // Interpolation as implemented in the classic ConfigParser: "%(name)s".
 struct BasicInterpolation : Interpolation {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value,
-            snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Optional<snakehead::str>>> defaults) override;
+    SNK_SMALL str before_get(RawConfigParser* parser, str section, str option, str value,
+            list<dict<str, Optional<str>>> defaults) override;
 
-    snakehead::str before_set(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value) override;
+    str before_set(RawConfigParser* parser, str section, str option, str value) override;
 
-    void _interpolate_some(RawConfigParser* parser, snakehead::str option,
-            snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
-            snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Optional<snakehead::str>>> maps, snakehead::Int depth);
+    void _interpolate_some(RawConfigParser* parser, str option, list<str> accum, str rest,
+            str section, list<dict<str, Optional<str>>> maps, Int depth);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L260: class ExtendedInterpolation(Interpolation):
 // Advanced variant of interpolation, "${section:name}", as `zc.buildout` has it.
 struct ExtendedInterpolation : Interpolation {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value,
-            snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Optional<snakehead::str>>> defaults) override;
+    SNK_SMALL str before_get(RawConfigParser* parser, str section, str option, str value,
+            list<dict<str, Optional<str>>> defaults) override;
 
-    snakehead::str before_set(RawConfigParser* parser, snakehead::str section,
-            snakehead::str option, snakehead::str value) override;
+    str before_set(RawConfigParser* parser, str section, str option, str value) override;
 
-    void _interpolate_some(RawConfigParser* parser, snakehead::str option,
-            snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
-            snakehead::list<snakehead::dict<snakehead::str,
-            snakehead::Optional<snakehead::str>>> maps, snakehead::Int depth);
+    void _interpolate_some(RawConfigParser* parser, str option, list<str> accum, str rest,
+            str section, list<dict<str, Optional<str>>> maps, Int depth);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::configparser
@@ -343,10 +321,10 @@ namespace snk::configparser {
 // L333: class _Unset(Interpolation):
 // the interpolation= of a parser that was not given one
 struct Unset_ : Interpolation {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::configparser
@@ -355,445 +333,390 @@ export namespace snk::configparser {
 
 // L359: class SectionProxy:
 // A proxy for a single section from a parser.
-struct SectionProxy : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<RawConfigParser> _parser{};
-    snakehead::str _name{};
+struct SectionProxy : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<RawConfigParser> _parser{};
+    str _name{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    SNK_SMALL void init_(RawConfigParser* parser, snakehead::str name);
+    SNK_SMALL void init_(RawConfigParser* parser, str name);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    snakehead::str snk_u_ZuZugetitem_Zu(snakehead::str key);
+    str snk_u_ZuZugetitem_Zu(str key);
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(str key, str value);
 
-    void snk_u_ZuZudelitem_Zu(snakehead::str key);
+    void snk_u_ZuZudelitem_Zu(str key);
 
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::str key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(str key);
 
-    SNK_SMALL snakehead::list<snakehead::str> _options();
+    SNK_SMALL list<str> _options();
 
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* keys();
+    SNK_SMALL Iterator<str>* keys();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* values();
+    SNK_SMALL Iterator<str>* values();
 
-    SNK_SMALL snakehead::Iterator<std::pair<snakehead::str, snakehead::str>>* items();
+    SNK_SMALL Iterator<std::pair<str, str>>* items();
 
     SNK_SMALL RawConfigParser* parser();
 
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
-    SNK_SMALL snakehead::Optional<snakehead::str> get(snakehead::str option,
-            snakehead::Optional<snakehead::str> fallback =
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL Optional<str> get(str option, Optional<str> fallback = Optional<str>{py::nothing},
+            bool raw = false, Optional<dict<str, str>> vars =
+            Optional<dict<str, str>>{py::nothing});
 
-    SNK_SMALL snakehead::Optional<snakehead::Int> getint(snakehead::str option,
-            snakehead::Optional<snakehead::Int> fallback =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL Optional<Int> getint(str option, Optional<Int> fallback = Optional<Int>{py::nothing},
+            bool raw = false, Optional<dict<str, str>> vars =
+            Optional<dict<str, str>>{py::nothing});
 
-    SNK_SMALL snakehead::Optional<double> getfloat(snakehead::str option,
-            snakehead::Optional<double> fallback = snakehead::Optional<double>{snakehead::nothing},
-            bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL Optional<double> getfloat(str option,
+            Optional<double> fallback = Optional<double>{py::nothing}, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
 
-    SNK_SMALL snakehead::Optional<bool> getboolean(snakehead::str option,
-            snakehead::Optional<bool> fallback = snakehead::Optional<bool>{snakehead::nothing},
-            bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    SNK_SMALL Optional<bool> getboolean(str option,
+            Optional<bool> fallback = Optional<bool>{py::nothing}, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L464: class RawConfigParser:
 // ConfigParser that does not do interpolation.
-struct RawConfigParser : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, bool> BOOLEAN_STATES{};
-    snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _sections{};
-    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> _defaults{};
-    snakehead::list<snakehead::str> _delimiters{};
-    snakehead::member<::snk::re::Pattern<snakehead::str>> _optcre{};
-    snakehead::member<::snk::re::Pattern<snakehead::str>> SECTCRE{};
-    snakehead::member<::snk::re::Pattern<snakehead::str>> _comments{};
+struct RawConfigParser : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<str, bool> BOOLEAN_STATES{};
+    dict<str, dict<str, Optional<str>>> _sections{};
+    dict<str, Optional<str>> _defaults{};
+    list<str> _delimiters{};
+    py::member<::snk::re::Pattern<str>> _optcre{};
+    py::member<::snk::re::Pattern<str>> SECTCRE{};
+    py::member<::snk::re::Pattern<str>> _comments{};
     bool _strict{};
     bool _allow_no_value{};
     bool _empty_lines_in_values{};
-    snakehead::str default_section{};
-    snakehead::dict<snakehead::str, SectionProxy*> _proxies{};
-    snakehead::member<Interpolation> _interpolation{};
+    str default_section{};
+    dict<str, SectionProxy*> _proxies{};
+    py::member<Interpolation> _interpolation{};
 
-    void init_(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> defaults,
-            bool allow_no_value, snakehead::tuple_of<snakehead::str> delimiters,
-            snakehead::tuple_of<snakehead::str> comment_prefixes,
-            snakehead::tuple_of<snakehead::str> inline_comment_prefixes, bool strict,
-            bool empty_lines_in_values, snakehead::str default_section,
-            Interpolation* interpolation);
+    void init_(Optional<dict<str, str>> defaults, bool allow_no_value, tuple_of<str> delimiters,
+            tuple_of<str> comment_prefixes, tuple_of<str> inline_comment_prefixes, bool strict,
+            bool empty_lines_in_values, str default_section, Interpolation* interpolation);
 
-    virtual snakehead::str optionxform(snakehead::str optionstr);
+    virtual str optionxform(str optionstr);
 
     virtual Interpolation* _default_interpolation();
 
     SNK_SMALL Interpolation* _chosen(Interpolation* given);
 
-    virtual void _read_defaults(snakehead::dict<snakehead::str, snakehead::str> defaults);
+    virtual void _read_defaults(dict<str, str> defaults);
 
-    SNK_SMALL snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> defaults();
+    SNK_SMALL dict<str, Optional<str>> defaults();
 
-    SNK_SMALL snakehead::list<snakehead::str> sections();
+    SNK_SMALL list<str> sections();
 
-    void add_section(snakehead::str section);
+    void add_section(str section);
 
-    SNK_SMALL bool has_section(snakehead::str section);
+    SNK_SMALL bool has_section(str section);
 
-    snakehead::list<snakehead::str> options(snakehead::str section);
+    list<str> options(str section);
 
-    snakehead::list<snakehead::str> read(
-            std::variant<snakehead::list<snakehead::str>, snakehead::str> filenames,
-            snakehead::Optional<snakehead::str> encoding =
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
+    list<str> read(std::variant<list<str>, str> filenames,
+            Optional<str> encoding = Optional<str>{py::nothing});
 
-    void read_file(std::variant<::snk::io::TextIOBase*, snakehead::list<snakehead::str>> f,
-            snakehead::Optional<snakehead::str> source =
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
+    void read_file(std::variant<::snk::io::TextIOBase*, list<str>> f,
+            Optional<str> source = Optional<str>{py::nothing});
 
-    void read_string(snakehead::str string, snakehead::str source = "<string>");
+    void read_string(str string, str source = "<string>");
 
-    void read_dict(
-            snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::str>> dictionary,
-            snakehead::str source = "<dict>");
+    void read_dict(dict<str, dict<str, str>> dictionary, str source = "<dict>");
 
-    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _maps(
-            snakehead::str section,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars);
+    list<dict<str, Optional<str>>> _maps(str section, Optional<dict<str, str>> vars);
 
-    SNK_SMALL snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> _merged(
-            snakehead::str section);
+    SNK_SMALL dict<str, Optional<str>> _merged(str section);
 
-    snakehead::str _raw(snakehead::str section, snakehead::str option, snakehead::str fallback);
+    str _raw(str section, str option, str fallback);
 
-    snakehead::Optional<snakehead::str> get(snakehead::str section, snakehead::str option, bool raw,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
-            snakehead::Optional<snakehead::str> fallback);
+    Optional<str> get(str section, str option, bool raw, Optional<dict<str, str>> vars,
+            Optional<str> fallback);
 
-    SNK_SMALL snakehead::Optional<snakehead::Int> getint(snakehead::str section,
-            snakehead::str option, bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<snakehead::Int> fallback =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    SNK_SMALL Optional<Int> getint(str section, str option, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
+            Optional<Int> fallback = Optional<Int>{py::nothing});
 
-    bool _missing(snakehead::str section, snakehead::str option,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars);
+    bool _missing(str section, str option, Optional<dict<str, str>> vars);
 
-    SNK_SMALL double getfloat(snakehead::str section, snakehead::str option, bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<double> fallback =
-            snakehead::Optional<double>{snakehead::nothing});
+    SNK_SMALL double getfloat(str section, str option, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
+            Optional<double> fallback = Optional<double>{py::nothing});
 
-    SNK_SMALL bool getboolean(snakehead::str section, snakehead::str option, bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<bool> fallback =
-            snakehead::Optional<bool>{snakehead::nothing});
+    SNK_SMALL bool getboolean(str section, str option, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
+            Optional<bool> fallback = Optional<bool>{py::nothing});
 
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items(snakehead::str section,
-            bool raw = false,
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing});
+    list<std::pair<str, str>> items(str section, bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
 
-    std::pair<snakehead::str, SectionProxy*> popitem();
+    std::pair<str, SectionProxy*> popitem();
 
-    bool has_option(snakehead::Optional<snakehead::str> section, snakehead::str option);
+    bool has_option(Optional<str> section, str option);
 
-    void set(snakehead::Optional<snakehead::str> section, snakehead::str option,
-            snakehead::Optional<snakehead::str> value =
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
+    void set(Optional<str> section, str option, Optional<str> value = Optional<str>{py::nothing});
 
     void write(::snk::io::TextIOBase* fp, bool space_around_delimiters = true);
 
-    void _write_section(::snk::io::TextIOBase* fp, snakehead::str section_name,
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> options,
-            snakehead::str delimiter);
+    void _write_section(::snk::io::TextIOBase* fp, str section_name,
+            dict<str, Optional<str>> options, str delimiter);
 
-    bool remove_option(snakehead::str section, snakehead::str option);
+    bool remove_option(str section, str option);
 
-    SNK_SMALL bool remove_section(snakehead::str section);
+    SNK_SMALL bool remove_section(str section);
 
-    SectionProxy* snk_u_ZuZugetitem_Zu(snakehead::str key);
+    SectionProxy* snk_u_ZuZugetitem_Zu(str key);
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::str key,
-            snakehead::dict<snakehead::str, snakehead::str> value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(str key, dict<str, str> value);
 
-    void snk_u_ZuZudelitem_Zu(snakehead::str key);
+    void snk_u_ZuZudelitem_Zu(str key);
 
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::str key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(str key);
 
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu();
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* keys();
+    SNK_SMALL Iterator<str>* keys();
 
-    SNK_SMALL snakehead::Iterator<SectionProxy*>* values();
+    SNK_SMALL Iterator<SectionProxy*>* values();
 
-    void _read(snakehead::list<snakehead::str> lines, snakehead::str fpname);
+    void _read(list<str> lines, str fpname);
 
-    snakehead::list<ParsingError*> _read_inner(snakehead::list<snakehead::str> lines,
-            snakehead::str fpname,
-            snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>> parsed);
+    list<ParsingError*> _read_inner(list<str> lines, str fpname,
+            dict<str, dict<str, list<str>>> parsed);
 
-    void _join_multiline_values(
-            snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>> parsed);
+    void _join_multiline_values(dict<str, dict<str, list<str>>> parsed);
 
-    bool _convert_to_boolean(snakehead::str value);
+    bool _convert_to_boolean(str value);
 
-    void _validate_key_contents(snakehead::str key);
+    void _validate_key_contents(str key);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L937: class ConfigParser(RawConfigParser):
 // ConfigParser implementing interpolation.
 struct ConfigParser : RawConfigParser {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L940: def _default_interpolation(self) -> Interpolation:
     SNK_SMALL Interpolation* _default_interpolation() override;
 
     // L943: def _read_defaults(self, defaults: dict[str, str]) -> None:
-    void _read_defaults(snakehead::dict<snakehead::str, snakehead::str> defaults) override;
+    void _read_defaults(dict<str, str> defaults) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str DEFAULTSECT{};
-inline snakehead::Int MAX_INTERPOLATION_DEPTH{};
-inline snakehead::str UNSET_{};
-inline snakehead::Int MAXSIZE_{};
-inline ::snk::re::Pattern<snakehead::str>* PERCENT_KEY_{};
-inline ::snk::re::Pattern<snakehead::str>* DOLLAR_KEY_{};
+inline str DEFAULTSECT{};
+inline Int MAX_INTERPOLATION_DEPTH{};
+inline str UNSET_{};
+inline Int MAXSIZE_{};
+inline ::snk::re::Pattern<str>* PERCENT_KEY_{};
+inline ::snk::re::Pattern<str>* DOLLAR_KEY_{};
 inline Unset_* GIVEN_NONE_{};
-inline snakehead::str SECT_{};
-inline ::snk::re::Pattern<snakehead::str>* NONSPACE_{};
-inline snakehead::str snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section{};
+inline str SECT_{};
+inline ::snk::re::Pattern<str>* NONSPACE_{};
+inline str snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section{};
 inline Interpolation* snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation{};
-inline snakehead::Optional<snakehead::str> snk_h_default_RawConfigParserZd_getZd_fallback =
-        snakehead::Optional<snakehead::str>{std::monostate{}};
+inline Optional<str> snk_h_default_RawConfigParserZd_getZd_fallback =
+        Optional<str>{std::monostate{}};
 
 // L392: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct SectionProxy_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct SectionProxy_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     SectionProxy* self = nullptr;
-    snakehead::str option;
-    snakehead::list<snakehead::str> _options_1;
-    snakehead::list<snakehead::str> option_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> option_it_1;
+    str option;
+    list<str> _options_1;
+    list<str> option_seq_1;
+    py::iterator_of<list<str>> option_it_1;
 
     explicit SectionProxy_ZuZuiter_Zu(SectionProxy* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L396: def keys(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct SectionProxy_keys final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct SectionProxy_keys final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     SectionProxy* self = nullptr;
-    snakehead::str option;
-    snakehead::list<snakehead::str> _options_1;
-    snakehead::list<snakehead::str> option_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> option_it_1;
+    str option;
+    list<str> _options_1;
+    list<str> option_seq_1;
+    py::iterator_of<list<str>> option_it_1;
 
     explicit SectionProxy_keys(SectionProxy* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L400: def values(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct SectionProxy_values final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct SectionProxy_values final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     SectionProxy* self = nullptr;
-    snakehead::str option;
-    snakehead::list<snakehead::str> _options_1;
-    snakehead::list<snakehead::str> option_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> option_it_1;
-    snakehead::str _getitem_1;
+    str option;
+    list<str> _options_1;
+    list<str> option_seq_1;
+    py::iterator_of<list<str>> option_it_1;
+    str _getitem_1;
 
     explicit SectionProxy_values(SectionProxy* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L404: def items(self) -> Iterator[tuple[str, str]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct SectionProxy_items final
-        : snakehead::Generator<std::pair<snakehead::str, snakehead::str>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct SectionProxy_items final : Generator<std::pair<str, str>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     SectionProxy* self = nullptr;
-    snakehead::str option;
-    snakehead::list<snakehead::str> _options_1;
-    snakehead::list<snakehead::str> option_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> option_it_1;
-    snakehead::str _getitem_1;
+    str option;
+    list<str> _options_1;
+    list<str> option_seq_1;
+    py::iterator_of<list<str>> option_it_1;
+    str _getitem_1;
 
     explicit SectionProxy_items(SectionProxy* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<snakehead::str, snakehead::str>& out);
+    bool snk_h_step(std::pair<str, str>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::str, snakehead::str>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<str, str>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<snakehead::str, snakehead::str>& out) override;
+    bool next(std::pair<str, str>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L820: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct RawConfigParser_ZuZuiter_Zu final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct RawConfigParser_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     RawConfigParser* self = nullptr;
-    snakehead::str name;
-    snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> name_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>> name_it_1;
+    str name;
+    dict<str, dict<str, Optional<str>>> name_seq_1;
+    py::iterator_of<dict<str, dict<str, Optional<str>>>> name_it_1;
 
     explicit RawConfigParser_ZuZuiter_Zu(RawConfigParser* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L825: def keys(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct RawConfigParser_keys final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct RawConfigParser_keys final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     RawConfigParser* self = nullptr;
-    snakehead::str name;
-    ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 = nullptr;
+    str name;
+    configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 = nullptr;
 
     explicit RawConfigParser_keys(RawConfigParser* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L829: def values(self) -> Iterator[SectionProxy]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct RawConfigParser_values final
-        : snakehead::Generator<SectionProxy*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct RawConfigParser_values final : Generator<SectionProxy*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     RawConfigParser* self = nullptr;
-    snakehead::str name;
-    ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 = nullptr;
+    str name;
+    configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 = nullptr;
     SectionProxy* _getitem_1 = nullptr;
 
     explicit RawConfigParser_values(RawConfigParser* self);
@@ -808,7 +731,7 @@ struct RawConfigParser_values final
     // The next value into `out`, or false when the generator is finished.
     bool next(SectionProxy*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::configparser
@@ -816,27 +739,27 @@ struct RawConfigParser_values final
 namespace snk::configparser {
 
 // L349: def _option_pattern(delim: str, no_value: bool) -> str:
-SNK_SMALL snakehead::str _option_pattern(snakehead::str delim, bool no_value);
+SNK_SMALL str _option_pattern(str delim, bool no_value);
 
 }  // namespace snk::configparser
 
 export namespace snk::configparser {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DEFAULTSECT);
-    snakehead::trace(snk_h_tracer, MAX_INTERPOLATION_DEPTH);
-    snakehead::trace(snk_h_tracer, UNSET_);
-    snakehead::trace(snk_h_tracer, MAXSIZE_);
-    snakehead::trace(snk_h_tracer, PERCENT_KEY_);
-    snakehead::trace(snk_h_tracer, DOLLAR_KEY_);
-    snakehead::trace(snk_h_tracer, GIVEN_NONE_);
-    snakehead::trace(snk_h_tracer, SECT_);
-    snakehead::trace(snk_h_tracer, NONSPACE_);
-    snakehead::trace(snk_h_tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section);
-    snakehead::trace(snk_h_tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
-    snakehead::trace(snk_h_tracer, snk_h_default_RawConfigParserZd_getZd_fallback);
+    py::trace(tracer, DEFAULTSECT);
+    py::trace(tracer, MAX_INTERPOLATION_DEPTH);
+    py::trace(tracer, UNSET_);
+    py::trace(tracer, MAXSIZE_);
+    py::trace(tracer, PERCENT_KEY_);
+    py::trace(tracer, DOLLAR_KEY_);
+    py::trace(tracer, GIVEN_NONE_);
+    py::trace(tracer, SECT_);
+    py::trace(tracer, NONSPACE_);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_getZd_fallback);
 }
 
 // ../../stdlib/configparser.py's top, which the initialisation runs.

@@ -18,20 +18,24 @@ import threading;
 
 namespace snk::threads_given_with_as {
 
+using py::Optional;
+
+constexpr const char* snk_file_ = "threads_given_with_as.py";
+
 // L20: def __init__(self, f: Callable[[], None]) -> None:
-SNK_SMALL void Gives::init_(snakehead::fn<void()> f)
+SNK_SMALL void Gives::init_(fn<void()> f)
 {
-    snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
+    py::store(this, this->f, py::stored<fn<void()>>(this, f));
 }
 
 // L23: def __enter__(self) -> Callable[[], None]:
-SNK_SMALL snakehead::fn<void()> Gives::enter_()
+SNK_SMALL fn<void()> Gives::enter_()
 {
-    return snakehead::load(f);
+    return py::load(this->f);
 }
 
 // L26: def __exit__(self, kind: object, value: object, trace: object) -> None:
-SNK_SMALL bool Gives::exit_(snakehead::BaseException*)
+SNK_SMALL bool Gives::exit_(BaseException*)
 {
     return false;
 }
@@ -39,21 +43,21 @@ SNK_SMALL bool Gives::exit_(snakehead::BaseException*)
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_with_as::SEEN).append("touched");
+    py::load_global(threads_given_with_as::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_with_as::SEEN).append("other");
+    py::load_global(threads_given_with_as::SEEN).append("other");
 }
 
 // L30: def enters(g: Gives) -> None:
 void enters(Gives* g)
 {
-    SNK_DEF_RECURSIVE("enters", 30, void);  SNK_ROOTS(g, (snakehead::fn<void()>) f);
+    SNK_DEF_RECURSIVE("enters", 30, void);  SNK_ROOTS(g, (fn<void()>) f);
 
-    SNK_WITH(g, 31, snakehead::fn<void()> f) {
+    SNK_WITH(g, 31, fn<void()> f) {
                 SNK_KEEP(f);
         f();  SNK_CHECK_GC(32);
     } SNK_END_WITH  SNK_PASS();
@@ -63,54 +67,50 @@ void enters(Gives* g)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_with_as::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_with_as::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_with_as::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_with_as::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
-    snakehead::store_global(::snk::threads_given_with_as::GIVES,
-            snakehead::stored_global<Gives*>(
-            snakehead::init(snakehead::make<Gives>(), ::snk::threads_given_with_as::touch)));
+    py::store_global(threads_given_with_as::GIVES,
+            py::stored_global<Gives*>(py::init(py::make<Gives>(), threads_given_with_as::touch)));
     // L36: t = Thread(target=enters, args=(GIVES,))
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<Gives*>(::snk::threads_given_with_as::enters,
-            snakehead::load_global(::snk::threads_given_with_as::GIVES));  SNK_KEEP(_call1_1);
+    fn<void()> _call1_1 = ::snk::threading::_call1<Gives*>(threads_given_with_as::enters,
+            py::load_global(threads_given_with_as::GIVES));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "enters");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "enters");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(36);
-    snakehead::store_global(::snk::threads_given_with_as::t,
-            snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
+    py::store_global(threads_given_with_as::t,
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(36);
-    snakehead::load_own_global(::snk::threads_given_with_as::t)->start();  SNK_CHECK(37);
-    snakehead::load_own_global(::snk::threads_given_with_as::t)->join(
-            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(38);
-    snakehead::print(snakehead::load_global(::snk::threads_given_with_as::SEEN),
-            snakehead::load_own_global(::snk::threads_given_with_as::MINE));  SNK_CHECK_GC(39);
+    py::load_own_global(threads_given_with_as::t)->start();  SNK_CHECK(37);
+    py::load_own_global(threads_given_with_as::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(38);
+    py::print(py::load_global(threads_given_with_as::SEEN),
+            py::load_own_global(threads_given_with_as::MINE));  SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (threads_given_with_as.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """A thread's with gives it a function.""" from collections.abc import Callable from
@@ -119,14 +119,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_with_as::snk_h_init();  SNK_CHECK(2);
+    threads_given_with_as::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Gives::trace_fields(snakehead::Tracer& t) const
+void Gives::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 SNK_CLASS_TABLES(Gives, "Gives", "__main__");

@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file generic_param_unions.cppm generic_param_unions.py
-22 5 class Pattern[S: (str, bytes)]:
-37 6 def __init__(self, text: S) -> None:
-39 7 self.text: S = text
-60 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
-64 16 if isinstance(p, Pattern):
-65 17 return p
-67 18 return Pattern(p)
-f 61 68 15 compiled
-72 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-78 22 return len(compiled(p).text) * 100 + len(s)
-f 74 82 21 size
-84 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-90 22 return len(compiled(p).text) * 100 + len(s)
-f 86 95 21 size
+29 5 class Pattern[S: (str, bytes)]:
+44 6 def __init__(self, text: S) -> None:
+46 7 self.text: S = text
+65 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
+69 16 if isinstance(p, Pattern):
+70 17 return p
+72 18 return Pattern(p)
+f 66 73 15 compiled
+77 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+82 22 return len(compiled(p).text) * 100 + len(s)
+f 78 85 21 size
+87 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+92 22 return len(compiled(p).text) * 100 + len(s)
+f 88 95 21 size
 99 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-105 26 if p is None:
-106 27 return other
-109 28 if isinstance(p, Pattern):
-110 29 return p.text[:1]
-112 30 return p[:1]
-f 102 113 25 first
-115 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-121 26 if p is None:
-122 27 return other
-125 28 if isinstance(p, Pattern):
-126 29 return p.text[:1]
-128 30 return p[:1]
-f 118 129 25 first
+103 26 if p is None:
+104 27 return other
+107 28 if isinstance(p, Pattern):
+108 29 return p.text[:1]
+110 30 return p[:1]
+f 100 111 25 first
+113 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+118 26 if p is None:
+119 27 return other
+122 28 if isinstance(p, Pattern):
+123 29 return p.text[:1]
+125 30 return p[:1]
+f 115 126 25 first
 file generic_param_unions.impl.cpp generic_param_unions.py
 20 9 def same(self, other: "S | Pattern[S]") -> bool:
-23 10 if isinstance(other, Pattern):
-24 11 return self.text == other.text
-26 12 return self.text == other
-30 9 def same(self, other: "S | Pattern[S]") -> bool:
-33 10 if isinstance(other, Pattern):
-34 11 return self.text == other.text
-36 12 return self.text == other
-40 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-44 34 if isinstance(x, str):
-45 35 return 1
-47 36 if isinstance(x, bytes):
-48 37 return 2
-50 38 return 3
-54 41 def main() -> None:
-65 42 a = compiled("xy")
-68 43 b = compiled(b"xyz")
-72 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-86 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-101 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-111 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-128 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-140 49 u: str | Pattern[str] = a
-143 50 print(compiled(u) is a)
-f 55 146 41 main
-149 53 main()
-f 150 154 1 <module>
+22 10 if isinstance(other, Pattern):
+23 11 return self.text == other.text
+25 12 return self.text == other
+29 9 def same(self, other: "S | Pattern[S]") -> bool:
+31 10 if isinstance(other, Pattern):
+32 11 return self.text == other.text
+34 12 return self.text == other
+38 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
+40 34 if isinstance(x, str):
+41 35 return 1
+43 36 if isinstance(x, bytes):
+44 37 return 2
+46 38 return 3
+50 41 def main() -> None:
+59 42 a = compiled("xy")
+62 43 b = compiled(b"xyz")
+66 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
+77 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+92 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+99 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+115 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+123 49 u: str | Pattern[str] = a
+126 50 print(compiled(u) is a)
+f 51 129 41 main
+132 53 main()
+f 133 137 1 <module>

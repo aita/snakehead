@@ -14,36 +14,36 @@ import snakehead;
 
 namespace snk::number_text {
 
+using py::Int, py::ValueError, py::list, py::str;
+
+constexpr const char* snk_file_ = "number_text.py";
+
 // L5: def show(x: float) -> None:
 void show(double x)
 {
     SNK_DEF("show", 5, void);
 
-    snakehead::print(snakehead::to_str(x), snakehead::format(snakehead::fixed(x, 2)),
-            snakehead::format(snakehead::fixed(x, 0)),
-            snakehead::format(snakehead::format_float(x, ".3e")),
-            snakehead::format(snakehead::format_float(x, "g")),
-            snakehead::format(snakehead::format_float(x, ".17g")),
-            snakehead::format(snakehead::format_float(x, ".4")),
-            snakehead::format(snakehead::format_float(x, ",.1f")),
-            snakehead::format(snakehead::format_float(x, "#.0f")),
-            snakehead::format(snakehead::format_float(x, ".1%")));  SNK_CHECK_GC(6);
+    py::print(py::to_str(x), py::format(py::fixed(x, 2)), py::format(py::fixed(x, 0)),
+            py::format(py::format_float(x, ".3e")), py::format(py::format_float(x, "g")),
+            py::format(py::format_float(x, ".17g")), py::format(py::format_float(x, ".4")),
+            py::format(py::format_float(x, ",.1f")), py::format(py::format_float(x, "#.0f")),
+            py::format(py::format_float(x, ".1%")));  SNK_CHECK_GC(6);
 }
 
 // L9: def edges() -> None:
 void edges()
 {
-    SNK_DEF("edges", 9, void);  SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_DEF("edges", 9, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     {
-        auto&& snk_held_1 = snakehead::list<double>{0.0, 0.1, 0.5, 1.5, 2.5, 0.125, 0.375, 9.995,
-                99.5, 999.5, 0.05, 1e15, 1e16, 1e17, 123456789012345680.0, 1e22, 1e23, 0.0001,
-                0.00001, 5e-324, 1e-323, 2.2250738585072014e-308, 2.225073858507201e-308,
-                1.7976931348623157e308, 9007199254740991.0, 9007199254740992.0, 9007199254740994.0,
-                4503599627370497.5, 0.3, 2.0 / 3.0};  SNK_KEEP(snk_held_1);
-        for (double x : snk_held_1) {  SNK_GC_POLL(10);
-            ::snk::number_text::show(x);  SNK_CHECK(13);
-            ::snk::number_text::show(-x);  SNK_CHECK(14);
+        auto&& held = list<double>{0.0, 0.1, 0.5, 1.5, 2.5, 0.125, 0.375, 9.995, 99.5, 999.5, 0.05,
+                1e15, 1e16, 1e17, 123456789012345680.0, 1e22, 1e23, 0.0001, 0.00001, 5e-324, 1e-323,
+                2.2250738585072014e-308, 2.225073858507201e-308, 1.7976931348623157e308,
+                9007199254740991.0, 9007199254740992.0, 9007199254740994.0, 4503599627370497.5, 0.3,
+                2.0 / 3.0};  SNK_KEEP(held);
+        for (double x : held) {  SNK_GC_POLL(10);
+            number_text::show(x);  SNK_CHECK(13);
+            number_text::show(-x);  SNK_CHECK(14);
         }
     }
 }
@@ -57,18 +57,17 @@ void powers()
     double y = 1.0;
     std::int64_t i;
     for (std::int64_t i = 0; i < 330; i++) {  SNK_GC();
-        snakehead::print(snakehead::to_str(x), snakehead::to_str(y),
-                snakehead::format(snakehead::format_float(x, ".12e")),
-                snakehead::format(snakehead::format_float(y, ".5g")),
-                snakehead::format(snakehead::fixed(y, 3)));  SNK_CHECK(21);
+        py::print(py::to_str(x), py::to_str(y), py::format(py::format_float(x, ".12e")),
+                py::format(py::format_float(y, ".5g")), py::format(py::fixed(y, 3)));
+                SNK_CHECK(21);
         x *= 10.0;
         y /= 10.0;
     }
     x = 1.0;
     y = 1.0;
     for (std::int64_t i = 0; i < 1080; i++) {  SNK_GC();
-        snakehead::print(snakehead::to_str(x), snakehead::to_str(y),
-                snakehead::format(snakehead::format_float(y, ".0e")));  SNK_CHECK(27);
+        py::print(py::to_str(x), py::to_str(y), py::format(py::format_float(y, ".0e")));
+                SNK_CHECK(27);
         x *= 2.0;
         y /= 2.0;
     }
@@ -80,48 +79,43 @@ void some()
     SNK_DEF("some", 32, void);
 
     std::int64_t state_ = 20261223;
-            SNK_ROOTS((snakehead::str) snk_u, (snakehead::str) snk_u_1, (snakehead::str) snk_u_2,
-                    (snakehead::str) snk_u_3, (snakehead::str) snk_u_4, (snakehead::str) snk_u_5,
-                    (snakehead::str) snk_u_6);
+            SNK_ROOTS((str) snk_u, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4,
+                    (str) snk_u_5, (str) snk_u_6);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
-        std::int64_t snk_h_chained35_8 =
-                snakehead::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
-        std::int64_t high = snk_h_chained35_8;
-        state_ = snk_h_chained35_8;
-        state_ = snakehead::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
-        double m = static_cast<double>(high * 4194304 + snakehead::floordiv64(state_, 512));
-        state_ = snakehead::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
+        std::int64_t chained35_8 = py::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
+        std::int64_t high = chained35_8;
+        state_ = chained35_8;
+        state_ = py::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
+        double m = static_cast<double>(high * 4194304 + py::floordiv64(state_, 512));
+        state_ = py::mod64(state_ * 1103515245 + 12345, std::int64_t{2147483648});
         // L39: x = m * 2.0 ** (state // 1024 % 1900 - 1000)
         double fpow_1{};
-        SNK_REQUIRE(snakehead::fpow(2.0,
-                static_cast<double>(snakehead::mod64(snakehead::floordiv64(state_, 1024), 1900) -
-                1000), fpow_1), 39);
+        SNK_REQUIRE(
+                py::fpow(2.0,
+                static_cast<double>(py::mod64(py::floordiv64(state_, 1024), 1900) - 1000), fpow_1),
+                39);
         double x = m * fpow_1;
-        std::int64_t places = snakehead::mod64(i, 23);
+        std::int64_t places = py::mod64(i, 23);
         // L41: print(repr(x), f"{x:.{places}e}", f"{x:.{places}g}", float(repr(x)) == x)
-        snakehead::str snk_u = snakehead::to_str(x);  SNK_KEEP(snk_u);
-        snakehead::str tmp_1 = snakehead::format_float(x, snakehead::format(".", places, "e"));
-                SNK_CHECK(41);
-        snakehead::str snk_u_1 = snakehead::format(tmp_1);  SNK_KEEP(snk_u_1);
-        snakehead::str tmp_2 = snakehead::format_float(x, snakehead::format(".", places, "g"));
-                SNK_CHECK(41);
-        snakehead::str snk_u_2 = snakehead::format(tmp_2);  SNK_KEEP(snk_u_2);
-        double tmp_3 = snakehead::parse_float(snakehead::to_str(x));  SNK_CHECK(41);
-        snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_3 == x);
+        str snk_u = py::to_str(x);  SNK_KEEP(snk_u);
+        str tmp_1 = py::format_float(x, py::format(".", places, "e"));  SNK_CHECK(41);
+        str snk_u_1 = py::format(tmp_1);  SNK_KEEP(snk_u_1);
+        str tmp_2 = py::format_float(x, py::format(".", places, "g"));  SNK_CHECK(41);
+        str snk_u_2 = py::format(tmp_2);  SNK_KEEP(snk_u_2);
+        double tmp_3 = py::parse_float(py::to_str(x));  SNK_CHECK(41);
+        py::print(snk_u, snk_u_1, snk_u_2, tmp_3 == x);
                 SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK(41);
-        double c = static_cast<double>(snakehead::mod64(high, 100000000)) / 1000.0;
+        double c = static_cast<double>(py::mod64(high, 100000000)) / 1000.0;
         // L43: print(repr(c), f"{c:.{places}f}", f"{c:>+24,.2f}|", repr(round(c, 2)), repr(round(c,
         //         places - 6)))
-        snakehead::str snk_u_3 = snakehead::to_str(c);  SNK_KEEP(snk_u_3);
-        snakehead::str tmp_4 = snakehead::format_float(c, snakehead::format(".", places, "f"));
-                SNK_CHECK(43);
-        snakehead::str snk_u_4 = snakehead::format(tmp_4);  SNK_KEEP(snk_u_4);
-        snakehead::str snk_u_5 = snakehead::format(snakehead::format_float(c, ">+24,.2f"), "|");
-                SNK_KEEP(snk_u_5);
-        double tmp_5 = snakehead::round_float_digits(c, 2);  SNK_CHECK(43);
-        snakehead::str snk_u_6 = snakehead::to_str(tmp_5);  SNK_KEEP(snk_u_6);
-        double tmp_6 = snakehead::round_float_digits(c, places - 6);  SNK_CHECK(43);
-        snakehead::print(snk_u_3, snk_u_4, snk_u_5, snk_u_6, snakehead::to_str(tmp_6));
+        str snk_u_3 = py::to_str(c);  SNK_KEEP(snk_u_3);
+        str tmp_4 = py::format_float(c, py::format(".", places, "f"));  SNK_CHECK(43);
+        str snk_u_4 = py::format(tmp_4);  SNK_KEEP(snk_u_4);
+        str snk_u_5 = py::format(py::format_float(c, ">+24,.2f"), "|");  SNK_KEEP(snk_u_5);
+        double tmp_5 = py::round_float_digits(c, 2);  SNK_CHECK(43);
+        str snk_u_6 = py::to_str(tmp_5);  SNK_KEEP(snk_u_6);
+        double tmp_6 = py::round_float_digits(c, places - 6);  SNK_CHECK(43);
+        py::print(snk_u_3, snk_u_4, snk_u_5, snk_u_6, py::to_str(tmp_6));
                 SNK_KEEP(snk_u_3, snk_u_4, snk_u_5, snk_u_6);
                 SNK_DROP(snk_u_3, snk_u_4, snk_u_5, snk_u_6); SNK_CHECK(43);
     }
@@ -132,21 +126,17 @@ void long_ones()
 {
     SNK_DEF("long_ones", 46, void);
 
-    snakehead::print(snakehead::format(snakehead::fixed(0.1, 60)));  SNK_GC();
-    snakehead::print(snakehead::format(snakehead::format_float(5e-324, ".1080f")));
-            SNK_CHECK_GC(48);
-    snakehead::print(snakehead::format(snakehead::format_float(5e-324, ".800e")));
-            SNK_CHECK_GC(49);
-    snakehead::print(snakehead::format(snakehead::fixed(1.7976931348623157e308, 3)));  SNK_GC();
-    snakehead::print(snakehead::format(snakehead::format_float(1.7976931348623157e308, ",.0f")));
-            SNK_CHECK_GC(51);
-    snakehead::print(snakehead::format(snakehead::format_float(1e300, ".400g")));  SNK_CHECK_GC(52);
-    snakehead::print(snakehead::format(snakehead::format_float(0.5, "020_.3f")),
-            snakehead::format(snakehead::format_float(1234.5, "012,.2f")),
-            snakehead::format(snakehead::format_float(1234.5, "*^20.1f")),
-            snakehead::format(snakehead::format_float(-0.0001, "z.2f")),
-            snakehead::format(snakehead::format_float(12345.678, "<15.1e"), "|"));
-            SNK_CHECK_GC(53);
+    py::print(py::format(py::fixed(0.1, 60)));  SNK_GC();
+    py::print(py::format(py::format_float(5e-324, ".1080f")));  SNK_CHECK_GC(48);
+    py::print(py::format(py::format_float(5e-324, ".800e")));  SNK_CHECK_GC(49);
+    py::print(py::format(py::fixed(1.7976931348623157e308, 3)));  SNK_GC();
+    py::print(py::format(py::format_float(1.7976931348623157e308, ",.0f")));  SNK_CHECK_GC(51);
+    py::print(py::format(py::format_float(1e300, ".400g")));  SNK_CHECK_GC(52);
+    py::print(py::format(py::format_float(0.5, "020_.3f")),
+            py::format(py::format_float(1234.5, "012,.2f")),
+            py::format(py::format_float(1234.5, "*^20.1f")),
+            py::format(py::format_float(-0.0001, "z.2f")),
+            py::format(py::format_float(12345.678, "<15.1e"), "|"));  SNK_CHECK_GC(53);
 }
 
 // L56: def texts() -> None:
@@ -154,32 +144,29 @@ void texts()
 {
     SNK_DEF("texts", 56, void);
 
-    snakehead::str middle = "9007199254740993";
-    snakehead::str t;
-            SNK_ROOTS(middle, t, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::str) t_item_1, (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::str) t_item_2);
+    str middle = "9007199254740993";
+    str t;
+            SNK_ROOTS(middle, t, (py::shadow::ErasedWide) held, (str) t_item_1,
+                    (py::shadow::ErasedWide) held_2, (str) t_item_2);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{middle, middle + ".0",
-                snakehead::format(middle, ".", snakehead::str("0") * 400, "1"),
-                "9007199254740992." + snakehead::str("9") * 800, "9007199254740995",
-                "2.4703282292062327e-324", "2.4703282292062328e-324", "1.7976931348623158e308",
-                "1.7976931348623159e308", "1e400", "1e-400", snakehead::str("0") * 500 + "1.5",
-                snakehead::format("1", snakehead::str("0") * 400, "e-400"),
-                snakehead::format("0.", snakehead::str("0") * 400, "1e401"), "1_000.5e1_0",
-                " -Infinity ", "+nan", "1e99999999999999999999", "0e99999999999999999999",
+        auto&& held = list<str>{middle, middle + ".0", py::format(middle, ".", str("0") * 400, "1"),
+                "9007199254740992." + str("9") * 800, "9007199254740995", "2.4703282292062327e-324",
+                "2.4703282292062328e-324", "1.7976931348623158e308", "1.7976931348623159e308",
+                "1e400", "1e-400", str("0") * 500 + "1.5", py::format("1", str("0") * 400, "e-400"),
+                py::format("0.", str("0") * 400, "1e401"), "1_000.5e1_0", " -Infinity ", "+nan",
+                "1e99999999999999999999", "0e99999999999999999999",
                 "123456789012345678901234567890", ".5", "5.", "1.e3"};
-                SNK_KEEP(snk_held_2, middle); SNK_GC();
-        for (snakehead::str t_item_1 : snk_held_2) {  SNK_KEEP(t_item_1); SNK_GC();
+                SNK_KEEP(held, middle); SNK_GC();
+        for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
             t = t_item_1;  SNK_KEEP(t); SNK_POLL(58);
             // L62: print(repr(float(t)))
-            double tmp_1 = snakehead::parse_float(t);  SNK_KEEP(t); SNK_CHECK(62);
-            snakehead::print(snakehead::to_str(tmp_1));
+            double tmp_1 = py::parse_float(t);  SNK_KEEP(t); SNK_CHECK(62);
+            py::print(py::to_str(tmp_1));
         }
     }
     {
-        auto&& snk_held_3 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_2 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "",
                 ".",
                 "e5",
@@ -197,18 +184,18 @@ void texts()
                 "infinit",
                 "0x10",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_3);
-        for (snakehead::str t_item_2 : snk_held_3) {  SNK_KEEP(t_item_2); SNK_GC();
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_2);
+        for (str t_item_2 : held_2) {  SNK_KEEP(t_item_2); SNK_GC();
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
             SNK_TRY {
                 // L65: print(float(t))
-                double tmp_2 = snakehead::parse_float(t);  SNK_KEEP(t); SNK_CHECK(65);
-                snakehead::print(tmp_2);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                double tmp_2 = py::parse_float(t);  SNK_KEEP(t); SNK_CHECK(65);
+                py::print(tmp_2);
+            } SNK_EXCEPT(ValueError, e) {
                 // L67: print(e)
-                snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_CHECK(67);
-                snakehead::print(tmp_3);  SNK_CHECK(67);
+                str tmp_3 = py::exception_str(e);  SNK_CHECK(67);
+                py::print(tmp_3);  SNK_CHECK(67);
             } SNK_END_TRY
         }
     }
@@ -218,19 +205,17 @@ void texts()
 void rounds()
 {
     SNK_DEF("rounds", 70, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_4,
-            (snakehead::list<snakehead::str>) snk_h_comp_72_14,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) snk_h_v_n_72_14);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp, (py::shadow::ErasedWide) held_2,
+            (Int) n);
 
     {
-        auto&& snk_held_4 = snakehead::list<double>{2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125,
-                1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0};
-                SNK_KEEP(snk_held_4);
-        for (double x : snk_held_4) {  SNK_GC_POLL(71);
+        auto&& held = list<double>{2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0,
+                5e-324, 1.7976931348623157e308, 1e16 + 2.0};  SNK_KEEP(held);
+        for (double x : held) {  SNK_GC_POLL(71);
             // L72: print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-            snakehead::list<snakehead::str> snk_h_comp_72_14;  SNK_KEEP(snk_h_comp_72_14);
+            list<str> comp;  SNK_KEEP(comp);
             {
-                auto&& snk_held_5 = [] {
+                auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {
                         -309,
                         -2,
@@ -244,23 +229,20 @@ void rounds()
                         323,
                         324,
                     };
-                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-                }();  SNK_KEEP(snk_held_5);
-                for (snakehead::Int snk_h_v_n_72_14 : snk_held_5) {
-                            SNK_KEEP(snk_h_v_n_72_14); SNK_GC_POLL(72);
+                    return py::of_rows<list<Int>>(snk_rows_);
+                }();  SNK_KEEP(held_2);
+                for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(72);
                     // L72: [repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323,
                     //         324]])
-                    double tmp_1 = snakehead::round_float_digits(x, snk_h_v_n_72_14);
-                            SNK_KEEP(snk_h_v_n_72_14); SNK_CHECK(72);
-                    snk_h_comp_72_14.append(snakehead::to_str(tmp_1));
+                    double tmp_1 = py::round_float_digits(x, n);  SNK_KEEP(n); SNK_CHECK(72);
+                    comp.append(py::to_str(tmp_1));
                 }
             }
-            snakehead::print(snk_h_comp_72_14);
-                    SNK_KEEP(snk_h_comp_72_14); SNK_DROP(snk_h_comp_72_14); SNK_CHECK(72);
+            py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(72);
             // L73: print(round(-x, 1), round(x, -1))
-            double tmp_2 = snakehead::round_float_digits(-x, 1);  SNK_CHECK(73);
-            double tmp_3 = snakehead::round_float_digits(x, -1);  SNK_CHECK(73);
-            snakehead::print(tmp_2, tmp_3);
+            double tmp_2 = py::round_float_digits(-x, 1);  SNK_CHECK(73);
+            double tmp_3 = py::round_float_digits(x, -1);  SNK_CHECK(73);
+            py::print(tmp_2, tmp_3);
         }
     }
 }
@@ -270,26 +252,26 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::number_text::edges();  SNK_CHECK_GC(76);
-    ::snk::number_text::powers();  SNK_CHECK(77);
-    ::snk::number_text::some();  SNK_CHECK(78);
-    ::snk::number_text::long_ones();  SNK_CHECK(79);
-    ::snk::number_text::texts();  SNK_CHECK(80);
-    ::snk::number_text::rounds();  SNK_CHECK(81);
+    number_text::edges();  SNK_CHECK_GC(76);
+    number_text::powers();  SNK_CHECK(77);
+    number_text::some();  SNK_CHECK(78);
+    number_text::long_ones();  SNK_CHECK(79);
+    number_text::texts();  SNK_CHECK(80);
+    number_text::rounds();  SNK_CHECK(81);
 }
 
 // The module's initialisation (number_text.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -298,7 +280,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::number_text::snk_h_init();  SNK_CHECK(76);
+    number_text::snk_h_init();  SNK_CHECK(76);
 }
 
 }  // namespace snk::number_text

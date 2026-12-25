@@ -19,24 +19,28 @@ import snakehead;
 
 namespace snk::union_family_equal {
 
+using py::Optional, py::dict, py::list, py::none, py::set, py::str;
+
+constexpr const char* snk_file_ = "union_family_equal.py";
+
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Address::init_(snakehead::Int n)
+SNK_SMALL void Address::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
 bool Address::eq_(Address* other)
 {
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L15: def __hash__(self) -> int:
-snakehead::Int Address::hash_()
+Int Address::hash_()
 {
-    SNK_DEF("__hash__", 15, snakehead::Int);
+    SNK_DEF("__hash__", 15, Int);
 
-    return snakehead::hash_int(n);
+    return py::hash_int(this->n);
 }
 
 // L24: def __eq__(self, other: object) -> bool:
@@ -44,38 +48,36 @@ SNK_SMALL bool V6::eq_(Address* other)
 {
     SNK_DEF("__eq__", 24, bool);
 
-    if (!snakehead::is<V6>(other)) {
+    if (!py::is<V6>(other)) {
         return false;
     }
-    snakehead::print_with(" ", " ", "V6 asked");
-    return n == static_cast<V6*>(other)->n;
+    py::print_with(" ", " ", "V6 asked");
+    return this->n == static_cast<V6*>(other)->n;
 }
 
 // L30: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int V6::hash_()
+SNK_SMALL Int V6::hash_()
 {
-    SNK_DEF("__hash__", 30, snakehead::Int);
+    SNK_DEF("__hash__", 30, Int);
 
-    return snakehead::hash_int(n);
+    return py::hash_int(this->n);
 }
 
 // L38: def make(kind: int, n: int) -> V4 | V6 | Named:
-SNK_SMALL std::variant<Named*, V4*, V6*> make(snakehead::Int kind, snakehead::Int n)
+SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, Int n)
 {
     SNK_DEF("make", 38, std::variant<Named*, V4*, V6*>);
 
     if (kind == 4) {
-        return std::variant<Named*, V4*, V6*>{std::in_place_index<1>,
-                snakehead::init(snakehead::make<V4>(), n)};
+        return std::variant<Named*, V4*, V6*>{std::in_place_index<1>, py::init(py::make<V4>(), n)};
     }
     return kind == 6 ? std::variant<Named*, V4*, V6*>{std::in_place_index<2>,
-            snakehead::init(snakehead::make<V6>(), n)}
-            : std::variant<Named*, V4*, V6*>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Named>(), n)};
+            py::init(py::make<V6>(), n)} : std::variant<Named*, V4*, V6*>{std::in_place_index<0>,
+            py::init(py::make<Named>(), n)};
 }
 
 // L44: def maybe(kind: int, n: int) -> V4 | Named | None:
-SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(snakehead::Int kind, snakehead::Int n)
+SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(Int kind, Int n)
 {
     SNK_DEF("maybe", 44, std::variant<Named*, V4*, std::monostate>);
 
@@ -83,420 +85,347 @@ SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(snakehead::Int kind, s
         return std::variant<Named*, V4*, std::monostate>{std::in_place_index<2>};
     }
     return kind == 4 ? std::variant<Named*, V4*, std::monostate>{std::in_place_index<1>,
-            snakehead::init(snakehead::make<V4>(), n)}
+            py::init(py::make<V4>(), n)}
             : std::variant<Named*, V4*, std::monostate>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Named>(), n)};
+            py::init(py::make<Named>(), n)};
 }
 
 // L50: def main() -> None:
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS_GROUPS(((snakehead::stack<V4>) v4_obj, (snakehead::stack<Named>) named_obj,
-            (snakehead::stack<Address>) address_obj, (snakehead::Int) a, (snakehead::Int) b,
-            (snakehead::shadow::ErasedWide) snk_held_1,
-            (std::pair<snakehead::Int, snakehead::Int>) snk_h_item51_8,
-            (std::pair<snakehead::Int, snakehead::Int>) values_1,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand_52_20,
-            (Address*) snk_h_part_operand_result_52_20, (Address*) snk_h_part_left_52_20,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand2_52_20,
-            (Address*) snk_h_part_operand2_result_52_20, (Address*) snk_h_part_right_52_20,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand_52_46,
-            (Address*) snk_h_part_operand_result_52_46, (Address*) snk_h_part_left_52_46,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand2_52_46,
-            (Address*) snk_h_part_operand2_result_52_46, (Address*) snk_h_part_right_52_46,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand_52_72,
-            (Address*) snk_h_part_operand_result_52_72, (Address*) snk_h_part_left_52_72,
-            (std::variant<Named*, V4*, V6*>) snk_h_part_operand2_52_72,
-            (Address*) snk_h_part_operand2_result_52_72, (Address*) snk_h_part_right_52_72,
-            (std::variant<Named*, V4*, V6*>) x, (Address*) snk_h_part_left_54_10,
-            (Address*) snk_h_part_right_54_10, (Address*) snk_h_part_left_54_22,
-            (Address*) snk_h_part_right_54_22, (Address*) snk_h_part_left_54_37,
-            (Address*) snk_h_part_right_54_37, (Address*) snk_h_part_left_54_45,
-            (Address*) snk_h_part_right_54_45, (snakehead::shadow::ErasedWide) snk_held_2,
-            (std::pair<snakehead::Int, snakehead::Int>) snk_h_item55_8,
-            (std::pair<snakehead::Int, snakehead::Int>) values_2,
-            (std::variant<Named*, V4*, std::monostate>) snk_h_part_operand_56_14,
-            (Address*) snk_h_part_operand_result_56_14, (Address*) snk_h_part_left_56_14,
-            (std::variant<Named*, V4*, std::monostate>) snk_h_part_operand2_56_14,
-            (Address*) snk_h_part_operand2_result_56_14, (Address*) snk_h_part_right_56_14,
-            (Address*) snk_h_part_compared_0_56_14, (Address*) snk_h_part_compared_1_56_14,
-            (std::variant<Named*, V4*, std::monostate>) snk_h_part_operand_56_42,
-            (Address*) snk_h_part_operand_result_56_42, (Address*) snk_h_part_left_56_42,
-            (std::variant<Named*, V4*, std::monostate>) snk_h_part_operand2_56_42,
-            (Address*) snk_h_part_operand2_result_56_42, (Address*) snk_h_part_right_56_42,
-            (Address*) snk_h_part_compared_0_56_42, (Address*) snk_h_part_compared_1_56_42,
-            (snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str>) seen,
-            (snakehead::Int) tmp_1, (snakehead::str) item_1,
-            (snakehead::Optional<snakehead::str>) tmp_2, (std::variant<Named*, V4*, V6*>) make_7,
+    SNK_ROOTS_GROUPS(((py::stack<V4>) v4_obj, (py::stack<Named>) named_obj,
+            (py::stack<Address>) address_obj, (Int) a, (Int) b, (py::shadow::ErasedWide) held,
+            (std::pair<Int, Int>) item51_8, (std::pair<Int, Int>) values_1,
+            (std::variant<Named*, V4*, V6*>) part_operand, (Address*) part_operand_result,
+            (Address*) part_left, (std::variant<Named*, V4*, V6*>) part_operand2,
+            (Address*) part_operand2_result, (Address*) part_right,
+            (std::variant<Named*, V4*, V6*>) part_operand_2, (Address*) part_operand_result_2,
+            (Address*) part_left_2, (std::variant<Named*, V4*, V6*>) part_operand2_2,
+            (Address*) part_operand2_result_2, (Address*) part_right_2,
+            (std::variant<Named*, V4*, V6*>) part_operand_3, (Address*) part_operand_result_3,
+            (Address*) part_left_3, (std::variant<Named*, V4*, V6*>) part_operand2_3,
+            (Address*) part_operand2_result_3, (Address*) part_right_3,
+            (std::variant<Named*, V4*, V6*>) x, (Address*) part_left_4, (Address*) part_right_4,
+            (Address*) part_left_5, (Address*) part_right_5, (Address*) part_left_6,
+            (Address*) part_right_6, (Address*) part_left_7, (Address*) part_right_7,
+            (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) item55_8,
+            (std::pair<Int, Int>) values_2,
+            (std::variant<Named*, V4*, std::monostate>) part_operand_4,
+            (Address*) part_operand_result_4, (Address*) part_left_8,
+            (std::variant<Named*, V4*, std::monostate>) part_operand2_4,
+            (Address*) part_operand2_result_4, (Address*) part_right_8, (Address*) part_compared_0,
+            (Address*) part_compared_1, (std::variant<Named*, V4*, std::monostate>) part_operand_5,
+            (Address*) part_operand_result_5, (Address*) part_left_9,
+            (std::variant<Named*, V4*, std::monostate>) part_operand2_5,
+            (Address*) part_operand2_result_5, (Address*) part_right_9,
+            (Address*) part_compared_0_2, (Address*) part_compared_1_2,
+            (dict<std::variant<Named*, V4*, V6*>, str>) seen, (Int) tmp_1, (str) item_1,
+            (Optional<str>) tmp_2, (std::variant<Named*, V4*, V6*>) make_7,
             (std::variant<Named*, V4*, V6*>) make_8, (std::variant<Named*, V4*, V6*>) make_10,
-            (snakehead::list<std::variant<Named*, V4*, V6*>>) xs,
-            (std::variant<Named*, V4*, V6*>) make_12, (snakehead::Int) tmp_7),
-            ((snakehead::Int) tmp_8));
+            (list<std::variant<Named*, V4*, V6*>>) xs, (std::variant<Named*, V4*, V6*>) make_12,
+            (Int) tmp_7), ((Int) tmp_8));
 
-    snakehead::stack<V4> v4_obj;  SNK_KEEP(v4_obj);
-    snakehead::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    snakehead::stack<Address> address_obj;  SNK_KEEP(address_obj);
-    snakehead::Int a;  SNK_KEEP(a);
-    snakehead::Int b;  SNK_KEEP(b);
+    py::stack<V4> v4_obj;  SNK_KEEP(v4_obj);
+    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
+    py::stack<Address> address_obj;  SNK_KEEP(address_obj);
+    Int a;  SNK_KEEP(a);
+    Int b;  SNK_KEEP(b);
     {
-        auto&& snk_held_1 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                std::pair<snakehead::Int, snakehead::Int>{4, 4},
-                std::pair<snakehead::Int, snakehead::Int>{4, 5},
-                std::pair<snakehead::Int, snakehead::Int>{5, 4},
-                std::pair<snakehead::Int, snakehead::Int>{4, 6},
-                std::pair<snakehead::Int, snakehead::Int>{6, 4},
-                std::pair<snakehead::Int, snakehead::Int>{6, 6}};  SNK_KEEP(snk_held_1);
-        for (std::pair<snakehead::Int, snakehead::Int> snk_h_item51_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item51_8); SNK_GC_POLL(51);
+        auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{4, 4},
+                std::pair<Int, Int>{4, 5}, std::pair<Int, Int>{5, 4}, std::pair<Int, Int>{4, 6},
+                std::pair<Int, Int>{6, 4}, std::pair<Int, Int>{6, 6}};  SNK_KEEP(held);
+        for (std::pair<Int, Int> item51_8 : held) {  SNK_KEEP(item51_8); SNK_GC_POLL(51);
             // L51: for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
-            std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_item51_8;
-                    SNK_KEEP(values_1);
+            std::pair<Int, Int> values_1 = item51_8;  SNK_KEEP(values_1);
             a = values_1.first;  SNK_KEEP(a);
             b = values_1.second;  SNK_KEEP(b);
             // L52: print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) ==
             //         make(b, 2))
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand_52_20 =
-                    ::snk::union_family_equal::make(a, 1);
-                    SNK_KEEP(snk_h_part_operand_52_20); SNK_CHECK(52);
-            Address* snk_h_part_operand_result_52_20 = snk_h_part_operand_52_20.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand_52_20))
-                    : snk_h_part_operand_52_20.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand_52_20))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand_52_20));
-                    SNK_KEEP(snk_h_part_operand_result_52_20, snk_h_part_operand_52_20);
-            Address* snk_h_part_left_52_20 = snk_h_part_operand_result_52_20;
-                    SNK_KEEP(snk_h_part_left_52_20);
+            std::variant<Named*, V4*, V6*> part_operand = union_family_equal::make(a, 1);
+                    SNK_KEEP(part_operand); SNK_CHECK(52);
+            Address* part_operand_result = part_operand.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand))
+                    : part_operand.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand));
+                    SNK_KEEP(part_operand_result, part_operand);
+            Address* part_left = part_operand_result;  SNK_KEEP(part_left);
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand2_52_20 =
-                    ::snk::union_family_equal::make(b, 1);
-                    SNK_KEEP(snk_h_part_operand2_52_20); SNK_CHECK(52);
-            Address* snk_h_part_operand2_result_52_20 = snk_h_part_operand2_52_20.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand2_52_20))
-                    : snk_h_part_operand2_52_20.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand2_52_20))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand2_52_20));
-                    SNK_KEEP(snk_h_part_operand2_result_52_20, snk_h_part_operand2_52_20);
-            Address* snk_h_part_right_52_20 = snk_h_part_operand2_result_52_20;
-                    SNK_KEEP(snk_h_part_right_52_20);
+            std::variant<Named*, V4*, V6*> part_operand2 = union_family_equal::make(b, 1);
+                    SNK_KEEP(part_operand2); SNK_CHECK(52);
+            Address* part_operand2_result = part_operand2.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand2))
+                    : part_operand2.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand2))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand2));
+                    SNK_KEEP(part_operand2_result, part_operand2);
+            Address* part_right = part_operand2_result;  SNK_KEEP(part_right);
             // L52: make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            bool eq_1 = snakehead::reflected(snk_h_part_left_52_20, snk_h_part_right_52_20,
+            bool eq_1 = py::reflected(part_left, part_right,
                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(snk_h_part_left_52_20, snk_h_part_right_52_20); SNK_CHECK(52);
-            bool snk_h_part_right_result_52_20 = eq_1;
-            bool snk_h_part_left_result_52_20 = snk_h_part_right_result_52_20;
+                    SNK_KEEP(part_left, part_right); SNK_CHECK(52);
+            bool part_right_result = eq_1;
+            bool part_left_result = part_right_result;
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand_52_46 =
-                    ::snk::union_family_equal::make(a, 1);
-                    SNK_KEEP(snk_h_part_operand_52_46); SNK_CHECK(52);
-            Address* snk_h_part_operand_result_52_46 = snk_h_part_operand_52_46.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand_52_46))
-                    : snk_h_part_operand_52_46.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand_52_46))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand_52_46));
-                    SNK_KEEP(snk_h_part_operand_result_52_46, snk_h_part_operand_52_46);
-            Address* snk_h_part_left_52_46 = snk_h_part_operand_result_52_46;
-                    SNK_KEEP(snk_h_part_left_52_46);
+            std::variant<Named*, V4*, V6*> part_operand_2 = union_family_equal::make(a, 1);
+                    SNK_KEEP(part_operand_2); SNK_CHECK(52);
+            Address* part_operand_result_2 = part_operand_2.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand_2))
+                    : part_operand_2.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand_2))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand_2));
+                    SNK_KEEP(part_operand_result_2, part_operand_2);
+            Address* part_left_2 = part_operand_result_2;  SNK_KEEP(part_left_2);
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand2_52_46 =
-                    ::snk::union_family_equal::make(b, 1);
-                    SNK_KEEP(snk_h_part_operand2_52_46); SNK_CHECK(52);
-            Address* snk_h_part_operand2_result_52_46 = snk_h_part_operand2_52_46.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand2_52_46))
-                    : snk_h_part_operand2_52_46.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand2_52_46))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand2_52_46));
-                    SNK_KEEP(snk_h_part_operand2_result_52_46, snk_h_part_operand2_52_46);
-            Address* snk_h_part_right_52_46 = snk_h_part_operand2_result_52_46;
-                    SNK_KEEP(snk_h_part_right_52_46);
+            std::variant<Named*, V4*, V6*> part_operand2_2 = union_family_equal::make(b, 1);
+                    SNK_KEEP(part_operand2_2); SNK_CHECK(52);
+            Address* part_operand2_result_2 = part_operand2_2.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand2_2))
+                    : part_operand2_2.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand2_2))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand2_2));
+                    SNK_KEEP(part_operand2_result_2, part_operand2_2);
+            Address* part_right_2 = part_operand2_result_2;  SNK_KEEP(part_right_2);
             // L52: make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-            bool ne_1 = snakehead::reflected(snk_h_part_left_52_46, snk_h_part_right_52_46,
+            bool ne_1 = py::reflected(part_left_2, part_right_2,
                     [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-                    SNK_KEEP(snk_h_part_left_52_46, snk_h_part_right_52_46); SNK_CHECK(52);
-            bool snk_h_part_right_result_52_46 = ne_1;
-            bool snk_h_part_left_result_52_46 = snk_h_part_right_result_52_46;
+                    SNK_KEEP(part_left_2, part_right_2); SNK_CHECK(52);
+            bool part_right_result_2 = ne_1;
+            bool part_left_result_2 = part_right_result_2;
             // L52: make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand_52_72 =
-                    ::snk::union_family_equal::make(a, 1);
-                    SNK_KEEP(snk_h_part_operand_52_72); SNK_CHECK(52);
-            Address* snk_h_part_operand_result_52_72 = snk_h_part_operand_52_72.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand_52_72))
-                    : snk_h_part_operand_52_72.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand_52_72))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand_52_72));
-                    SNK_KEEP(snk_h_part_operand_result_52_72, snk_h_part_operand_52_72);
-            Address* snk_h_part_left_52_72 = snk_h_part_operand_result_52_72;
-                    SNK_KEEP(snk_h_part_left_52_72);
+            std::variant<Named*, V4*, V6*> part_operand_3 = union_family_equal::make(a, 1);
+                    SNK_KEEP(part_operand_3); SNK_CHECK(52);
+            Address* part_operand_result_3 = part_operand_3.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand_3))
+                    : part_operand_3.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand_3))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand_3));
+                    SNK_KEEP(part_operand_result_3, part_operand_3);
+            Address* part_left_3 = part_operand_result_3;  SNK_KEEP(part_left_3);
             // L52: make(a, 1) == make(b, 2))
             // L52: make(a, 1) == make(b, 2))
-            std::variant<Named*, V4*, V6*> snk_h_part_operand2_52_72 =
-                    ::snk::union_family_equal::make(b, 2);
-                    SNK_KEEP(snk_h_part_operand2_52_72); SNK_CHECK(52);
-            Address* snk_h_part_operand2_result_52_72 = snk_h_part_operand2_52_72.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand2_52_72))
-                    : snk_h_part_operand2_52_72.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand2_52_72))
-                    : static_cast<Address*>(*std::get_if<2>(&snk_h_part_operand2_52_72));
-                    SNK_KEEP(snk_h_part_operand2_result_52_72, snk_h_part_operand2_52_72);
-            Address* snk_h_part_right_52_72 = snk_h_part_operand2_result_52_72;
-                    SNK_KEEP(snk_h_part_right_52_72);
+            std::variant<Named*, V4*, V6*> part_operand2_3 = union_family_equal::make(b, 2);
+                    SNK_KEEP(part_operand2_3); SNK_CHECK(52);
+            Address* part_operand2_result_3 = part_operand2_3.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand2_3))
+                    : part_operand2_3.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand2_3))
+                    : static_cast<Address*>(*std::get_if<2>(&part_operand2_3));
+                    SNK_KEEP(part_operand2_result_3, part_operand2_3);
+            Address* part_right_3 = part_operand2_result_3;  SNK_KEEP(part_right_3);
             // L52: make(a, 1) == make(b, 2))
-            bool eq_2 = snakehead::reflected(snk_h_part_left_52_72, snk_h_part_right_52_72,
+            bool eq_2 = py::reflected(part_left_3, part_right_3,
                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(snk_h_part_left_52_72, snk_h_part_right_52_72);
-                    SNK_DROP(snk_h_part_left_52_20, snk_h_part_left_52_46, snk_h_part_left_52_72);
-                    SNK_DROP(snk_h_part_operand2_52_20, snk_h_part_operand2_52_46);
-                    SNK_DROP(snk_h_part_operand2_52_72, snk_h_part_operand2_result_52_20);
-                    SNK_DROP(snk_h_part_operand2_result_52_46, snk_h_part_operand2_result_52_72);
-                    SNK_DROP(snk_h_part_operand_52_20, snk_h_part_operand_52_46);
-                    SNK_DROP(snk_h_part_operand_52_72, snk_h_part_operand_result_52_20);
-                    SNK_DROP(snk_h_part_operand_result_52_46, snk_h_part_operand_result_52_72);
-                    SNK_DROP(snk_h_part_right_52_20, snk_h_part_right_52_46);
-                    SNK_DROP(snk_h_part_right_52_72, values_1); SNK_CHECK(52);
-            bool snk_h_part_right_result_52_72 = eq_2;
-            bool snk_h_part_left_result_52_72 = snk_h_part_right_result_52_72;
-            snakehead::print(a, b, snk_h_part_left_result_52_20, snk_h_part_left_result_52_46,
-                    snk_h_part_left_result_52_72);  SNK_KEEP(a, b); SNK_CHECK(52);
+                    SNK_KEEP(part_left_3, part_right_3);
+                    SNK_DROP(part_left, part_left_2, part_left_3, part_operand2, part_operand2_2);
+                    SNK_DROP(part_operand2_3, part_operand2_result, part_operand2_result_2);
+                    SNK_DROP(part_operand2_result_3, part_operand, part_operand_2, part_operand_3);
+                    SNK_DROP(part_operand_result, part_operand_result_2, part_operand_result_3);
+                    SNK_DROP(part_right, part_right_2, part_right_3, values_1); SNK_CHECK(52);
+            bool part_right_result_3 = eq_2;
+            bool part_left_result_3 = part_right_result_3;
+            py::print(a, b, part_left_result, part_left_result_2, part_left_result_3);
+                    SNK_KEEP(a, b); SNK_CHECK(52);
         }
     }
-    std::variant<Named*, V4*, V6*> x = ::snk::union_family_equal::make(4, 3);
+    std::variant<Named*, V4*, V6*> x = union_family_equal::make(4, 3);
             SNK_KEEP(x); SNK_CHECK_GC(53);
     // L54: print(x == V4(3), Named(3) == x, x == x, x == Address(3))
-    Address* snk_h_part_left_54_10 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
+    Address* part_left_4 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));
-            SNK_KEEP(snk_h_part_left_54_10, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_4, x); SNK_GC();
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
-    Address* snk_h_part_right_54_10 = snakehead::init(v4_obj.make(), 3);
-            SNK_KEEP(snk_h_part_right_54_10); SNK_GC();
+    Address* part_right_4 = py::init(v4_obj.make(), 3);  SNK_KEEP(part_right_4); SNK_GC();
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
-    bool eq_3 = snakehead::reflected(snk_h_part_left_54_10, snk_h_part_right_54_10,
+    bool eq_3 = py::reflected(part_left_4, part_right_4,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(snk_h_part_left_54_10, snk_h_part_right_54_10); SNK_CHECK_GC(54);
-    bool snk_h_part_right_result_54_10 = eq_3;
-    bool snk_h_part_left_result_54_10 = snk_h_part_right_result_54_10;
-    Address* snk_h_part_left_54_22 = snakehead::init(named_obj.make(), 3);
-            SNK_KEEP(snk_h_part_left_54_22); SNK_GC();
+            SNK_KEEP(part_left_4, part_right_4); SNK_CHECK_GC(54);
+    bool part_right_result_4 = eq_3;
+    bool part_left_result_4 = part_right_result_4;
+    Address* part_left_5 = py::init(named_obj.make(), 3);  SNK_KEEP(part_left_5); SNK_GC();
     // L54: Named(3) == x, x == x, x == Address(3))
-    Address* snk_h_part_right_54_22 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
+    Address* part_right_5 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));
-            SNK_KEEP(snk_h_part_right_54_22, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_5, x); SNK_GC();
     // L54: Named(3) == x, x == x, x == Address(3))
-    bool eq_4 = snakehead::reflected(snk_h_part_left_54_22, snk_h_part_right_54_22,
+    bool eq_4 = py::reflected(part_left_5, part_right_5,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(snk_h_part_left_54_22, snk_h_part_right_54_22); SNK_CHECK_GC(54);
-    bool snk_h_part_right_result_54_22 = eq_4;
-    bool snk_h_part_left_result_54_22 = snk_h_part_right_result_54_22;
-    Address* snk_h_part_left_54_37 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
+            SNK_KEEP(part_left_5, part_right_5); SNK_CHECK_GC(54);
+    bool part_right_result_5 = eq_4;
+    bool part_left_result_5 = part_right_result_5;
+    Address* part_left_6 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));
-            SNK_KEEP(snk_h_part_left_54_37, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_6, x); SNK_GC();
     // L54: x == x, x == Address(3))
-    Address* snk_h_part_right_54_37 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
+    Address* part_right_6 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));
-            SNK_KEEP(snk_h_part_right_54_37, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_right_6, x); SNK_GC();
     // L54: x == x, x == Address(3))
-    bool eq_5 = snakehead::reflected(snk_h_part_left_54_37, snk_h_part_right_54_37,
+    bool eq_5 = py::reflected(part_left_6, part_right_6,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(snk_h_part_left_54_37, snk_h_part_right_54_37); SNK_CHECK_GC(54);
-    bool snk_h_part_right_result_54_37 = eq_5;
-    bool snk_h_part_left_result_54_37 = snk_h_part_right_result_54_37;
-    Address* snk_h_part_left_54_45 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
+            SNK_KEEP(part_left_6, part_right_6); SNK_CHECK_GC(54);
+    bool part_right_result_6 = eq_5;
+    bool part_left_result_6 = part_right_result_6;
+    Address* part_left_7 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x))
             : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x))
-            : static_cast<Address*>(*std::get_if<2>(&x));
-            SNK_KEEP(snk_h_part_left_54_45, x); SNK_GC();
+            : static_cast<Address*>(*std::get_if<2>(&x));  SNK_KEEP(part_left_7, x); SNK_GC();
     // L54: x == Address(3))
-    Address* snk_h_part_right_54_45 = snakehead::init(address_obj.make(), 3);
-            SNK_KEEP(snk_h_part_right_54_45); SNK_GC();
+    Address* part_right_7 = py::init(address_obj.make(), 3);  SNK_KEEP(part_right_7); SNK_GC();
     // L54: x == Address(3))
-    bool eq_6 = snakehead::reflected(snk_h_part_left_54_45, snk_h_part_right_54_45,
+    bool eq_6 = py::reflected(part_left_7, part_right_7,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(snk_h_part_left_54_45, snk_h_part_right_54_45); SNK_CHECK_GC(54);
-    bool snk_h_part_right_result_54_45 = eq_6;
-    bool snk_h_part_left_result_54_45 = snk_h_part_right_result_54_45;
-    snakehead::print(snk_h_part_left_result_54_10, snk_h_part_left_result_54_22,
-            snk_h_part_left_result_54_37, snk_h_part_left_result_54_45);  SNK_GC();
+            SNK_KEEP(part_left_7, part_right_7); SNK_CHECK_GC(54);
+    bool part_right_result_7 = eq_6;
+    bool part_left_result_7 = part_right_result_7;
+    py::print(part_left_result_4, part_left_result_5, part_left_result_6, part_left_result_7);
+            SNK_GC();
     {
-        auto&& snk_held_2 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{
-                std::pair<snakehead::Int, snakehead::Int>{0, 0},
-                std::pair<snakehead::Int, snakehead::Int>{0, 4},
-                std::pair<snakehead::Int, snakehead::Int>{4, 0},
-                std::pair<snakehead::Int, snakehead::Int>{4, 5},
-                std::pair<snakehead::Int, snakehead::Int>{5, 5}};  SNK_KEEP(snk_held_2);
-        for (std::pair<snakehead::Int, snakehead::Int> snk_h_item55_8 : snk_held_2) {
-                    SNK_KEEP(snk_h_item55_8); SNK_GC_POLL(55);
+        auto&& held_2 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0},
+                std::pair<Int, Int>{0, 4}, std::pair<Int, Int>{4, 0}, std::pair<Int, Int>{4, 5},
+                std::pair<Int, Int>{5, 5}};  SNK_KEEP(held_2);
+        for (std::pair<Int, Int> item55_8 : held_2) {  SNK_KEEP(item55_8); SNK_GC_POLL(55);
             // L55: for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
-            std::pair<snakehead::Int, snakehead::Int> values_2 = snk_h_item55_8;
-                    SNK_KEEP(values_2);
+            std::pair<Int, Int> values_2 = item55_8;  SNK_KEEP(values_2);
             a = values_2.first;  SNK_KEEP(a);
             b = values_2.second;  SNK_KEEP(b);
             // L56: print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
-            std::variant<Named*, V4*, std::monostate> snk_h_part_operand_56_14 =
-                    ::snk::union_family_equal::maybe(a, 1);
-                    SNK_KEEP(snk_h_part_operand_56_14); SNK_CHECK(56);
-            Address* snk_h_part_operand_result_56_14 = snk_h_part_operand_56_14.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand_56_14))
-                    : snk_h_part_operand_56_14.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand_56_14)) : nullptr;
-                    SNK_KEEP(snk_h_part_operand_result_56_14, snk_h_part_operand_56_14);
-            Address* snk_h_part_left_56_14 = snk_h_part_operand_result_56_14;
-                    SNK_KEEP(snk_h_part_left_56_14);
+            std::variant<Named*, V4*, std::monostate> part_operand_4 =
+                    union_family_equal::maybe(a, 1);  SNK_KEEP(part_operand_4); SNK_CHECK(56);
+            Address* part_operand_result_4 = part_operand_4.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand_4))
+                    : part_operand_4.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand_4)) : nullptr;
+                    SNK_KEEP(part_operand_result_4, part_operand_4);
+            Address* part_left_8 = part_operand_result_4;  SNK_KEEP(part_left_8);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
-            std::variant<Named*, V4*, std::monostate> snk_h_part_operand2_56_14 =
-                    ::snk::union_family_equal::maybe(b, 1);
-                    SNK_KEEP(snk_h_part_operand2_56_14); SNK_CHECK(56);
-            Address* snk_h_part_operand2_result_56_14 = snk_h_part_operand2_56_14.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand2_56_14))
-                    : snk_h_part_operand2_56_14.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand2_56_14)) : nullptr;
-                    SNK_KEEP(snk_h_part_operand2_result_56_14, snk_h_part_operand2_56_14);
-            Address* snk_h_part_right_56_14 = snk_h_part_operand2_result_56_14;
-                    SNK_KEEP(snk_h_part_right_56_14);
+            std::variant<Named*, V4*, std::monostate> part_operand2_4 =
+                    union_family_equal::maybe(b, 1);  SNK_KEEP(part_operand2_4); SNK_CHECK(56);
+            Address* part_operand2_result_4 = part_operand2_4.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand2_4))
+                    : part_operand2_4.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand2_4)) : nullptr;
+                    SNK_KEEP(part_operand2_result_4, part_operand2_4);
+            Address* part_right_8 = part_operand2_result_4;  SNK_KEEP(part_right_8);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
-            Address* snk_h_part_compared_0_56_14 = snk_h_part_left_56_14;
-                    SNK_KEEP(snk_h_part_compared_0_56_14);
-            Address* snk_h_part_compared_1_56_14 = snk_h_part_right_56_14;
-                    SNK_KEEP(snk_h_part_compared_1_56_14);
+            Address* part_compared_0 = part_left_8;  SNK_KEEP(part_compared_0);
+            Address* part_compared_1 = part_right_8;  SNK_KEEP(part_compared_1);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             bool value_1;
-            if (snk_h_part_compared_0_56_14 == snakehead::none ||
-                    snk_h_part_compared_1_56_14 == snakehead::none) {
-                value_1 = snk_h_part_compared_0_56_14 == snakehead::none ==
-                        (snk_h_part_compared_1_56_14 == snakehead::none);
+            if (part_compared_0 == none || part_compared_1 == none) {
+                value_1 = part_compared_0 == none == (part_compared_1 == none);
             } else {
-                bool eq_7 = snakehead::reflected(snk_h_part_compared_0_56_14,
-                        snk_h_part_compared_1_56_14,
+                bool eq_7 = py::reflected(part_compared_0, part_compared_1,
                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                        SNK_KEEP(snk_h_part_compared_0_56_14, snk_h_part_compared_1_56_14);
-                        SNK_CHECK(56);
+                        SNK_KEEP(part_compared_0, part_compared_1); SNK_CHECK(56);
                 value_1 = eq_7;
             }
-            bool snk_h_part_compared_2_56_14 = value_1;
-            bool snk_h_part_right_result_56_14 = snk_h_part_compared_2_56_14;
-            bool snk_h_part_left_result_56_14 = snk_h_part_right_result_56_14;
+            bool part_compared_2 = value_1;
+            bool part_right_result_8 = part_compared_2;
+            bool part_left_result_8 = part_right_result_8;
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
-            std::variant<Named*, V4*, std::monostate> snk_h_part_operand_56_42 =
-                    ::snk::union_family_equal::maybe(a, 1);
-                    SNK_KEEP(snk_h_part_operand_56_42); SNK_CHECK(56);
-            Address* snk_h_part_operand_result_56_42 = snk_h_part_operand_56_42.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand_56_42))
-                    : snk_h_part_operand_56_42.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand_56_42)) : nullptr;
-                    SNK_KEEP(snk_h_part_operand_result_56_42, snk_h_part_operand_56_42);
-            Address* snk_h_part_left_56_42 = snk_h_part_operand_result_56_42;
-                    SNK_KEEP(snk_h_part_left_56_42);
+            std::variant<Named*, V4*, std::monostate> part_operand_5 =
+                    union_family_equal::maybe(a, 1);  SNK_KEEP(part_operand_5); SNK_CHECK(56);
+            Address* part_operand_result_5 = part_operand_5.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand_5))
+                    : part_operand_5.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand_5)) : nullptr;
+                    SNK_KEEP(part_operand_result_5, part_operand_5);
+            Address* part_left_9 = part_operand_result_5;  SNK_KEEP(part_left_9);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
-            std::variant<Named*, V4*, std::monostate> snk_h_part_operand2_56_42 =
-                    ::snk::union_family_equal::maybe(b, 1);
-                    SNK_KEEP(snk_h_part_operand2_56_42); SNK_CHECK(56);
-            Address* snk_h_part_operand2_result_56_42 = snk_h_part_operand2_56_42.index() == 0
-                    ? static_cast<Address*>(*std::get_if<0>(&snk_h_part_operand2_56_42))
-                    : snk_h_part_operand2_56_42.index() == 1
-                    ? static_cast<Address*>(*std::get_if<1>(&snk_h_part_operand2_56_42)) : nullptr;
-                    SNK_KEEP(snk_h_part_operand2_result_56_42, snk_h_part_operand2_56_42);
-            Address* snk_h_part_right_56_42 = snk_h_part_operand2_result_56_42;
-                    SNK_KEEP(snk_h_part_right_56_42);
+            std::variant<Named*, V4*, std::monostate> part_operand2_5 =
+                    union_family_equal::maybe(b, 1);  SNK_KEEP(part_operand2_5); SNK_CHECK(56);
+            Address* part_operand2_result_5 = part_operand2_5.index() == 0
+                    ? static_cast<Address*>(*std::get_if<0>(&part_operand2_5))
+                    : part_operand2_5.index() == 1
+                    ? static_cast<Address*>(*std::get_if<1>(&part_operand2_5)) : nullptr;
+                    SNK_KEEP(part_operand2_result_5, part_operand2_5);
+            Address* part_right_9 = part_operand2_result_5;  SNK_KEEP(part_right_9);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
-            Address* snk_h_part_compared_0_56_42 = snk_h_part_left_56_42;
-                    SNK_KEEP(snk_h_part_compared_0_56_42);
-            Address* snk_h_part_compared_1_56_42 = snk_h_part_right_56_42;
-                    SNK_KEEP(snk_h_part_compared_1_56_42);
+            Address* part_compared_0_2 = part_left_9;  SNK_KEEP(part_compared_0_2);
+            Address* part_compared_1_2 = part_right_9;  SNK_KEEP(part_compared_1_2);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
             bool value_2;
-            if (snk_h_part_compared_0_56_42 == snakehead::none ||
-                    snk_h_part_compared_1_56_42 == snakehead::none) {
-                value_2 = snk_h_part_compared_0_56_42 == snakehead::none !=
-                        (snk_h_part_compared_1_56_42 == snakehead::none);
+            if (part_compared_0_2 == none || part_compared_1_2 == none) {
+                value_2 = part_compared_0_2 == none != (part_compared_1_2 == none);
             } else {
-                bool ne_2 = snakehead::reflected(snk_h_part_compared_0_56_42,
-                        snk_h_part_compared_1_56_42,
+                bool ne_2 = py::reflected(part_compared_0_2, part_compared_1_2,
                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-                        SNK_KEEP(snk_h_part_compared_0_56_42, snk_h_part_compared_1_56_42);
-                        SNK_CHECK(56);
+                        SNK_KEEP(part_compared_0_2, part_compared_1_2); SNK_CHECK(56);
                 value_2 = ne_2;
             }
-                    SNK_DROP(snk_h_part_compared_0_56_14, snk_h_part_compared_0_56_42);
-                    SNK_DROP(snk_h_part_compared_1_56_14, snk_h_part_compared_1_56_42);
-                    SNK_DROP(snk_h_part_left_56_14, snk_h_part_left_56_42);
-                    SNK_DROP(snk_h_part_operand2_56_14, snk_h_part_operand2_56_42);
-                    SNK_DROP(snk_h_part_operand2_result_56_14, snk_h_part_operand2_result_56_42);
-                    SNK_DROP(snk_h_part_operand_56_14, snk_h_part_operand_56_42);
-                    SNK_DROP(snk_h_part_operand_result_56_14, snk_h_part_operand_result_56_42);
-                    SNK_DROP(snk_h_part_right_56_14, snk_h_part_right_56_42, values_2);
-            bool snk_h_part_compared_2_56_42 = value_2;
-            bool snk_h_part_right_result_56_42 = snk_h_part_compared_2_56_42;
-            bool snk_h_part_left_result_56_42 = snk_h_part_right_result_56_42;
-            snakehead::print_with(" ", "; ", snk_h_part_left_result_56_14,
-                    snk_h_part_left_result_56_42);
+                    SNK_DROP(part_compared_0, part_compared_0_2, part_compared_1);
+                    SNK_DROP(part_compared_1_2, part_left_8, part_left_9, part_operand2_4);
+                    SNK_DROP(part_operand2_5, part_operand2_result_4, part_operand2_result_5);
+                    SNK_DROP(part_operand_4, part_operand_5, part_operand_result_4);
+                    SNK_DROP(part_operand_result_5, part_right_8, part_right_9, values_2);
+            bool part_compared_2_2 = value_2;
+            bool part_right_result_9 = part_compared_2_2;
+            bool part_left_result_9 = part_right_result_9;
+            py::print_with(" ", "; ", part_left_result_8, part_left_result_9);
         }
     }
-            SNK_DROP(snk_h_part_left_54_10, snk_h_part_left_54_22, snk_h_part_left_54_37);
-            SNK_DROP(snk_h_part_left_54_45, snk_h_part_right_54_10, snk_h_part_right_54_22);
-            SNK_DROP(snk_h_part_right_54_37, snk_h_part_right_54_45, x);
-    snakehead::print();  SNK_GC();
+            SNK_DROP(part_left_4, part_left_5, part_left_6, part_left_7, part_right_4);
+            SNK_DROP(part_right_5, part_right_6, part_right_7, x);
+    py::print();  SNK_GC();
     // L58: seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
-    std::variant<Named*, V4*, V6*> make_1 = ::snk::union_family_equal::make(4, 1);  SNK_CHECK(58);
-    snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str> seen =
-            snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str>{{make_1, "four"}};
+    std::variant<Named*, V4*, V6*> make_1 = union_family_equal::make(4, 1);  SNK_CHECK(58);
+    dict<std::variant<Named*, V4*, V6*>, str> seen =
+            dict<std::variant<Named*, V4*, V6*>, str>{{make_1, "four"}};
             SNK_KEEP(seen); SNK_CHECK(58);
     // L59: seen[make(5, 1)] = "same"
-    std::variant<Named*, V4*, V6*> make_2 = ::snk::union_family_equal::make(5, 1);  SNK_CHECK(59);
+    std::variant<Named*, V4*, V6*> make_2 = union_family_equal::make(5, 1);  SNK_CHECK(59);
     seen.set(make_2, "same");  SNK_CHECK(59);
     // L60: seen[make(5, 2)] = "other"
-    std::variant<Named*, V4*, V6*> make_3 = ::snk::union_family_equal::make(5, 2);  SNK_CHECK(60);
+    std::variant<Named*, V4*, V6*> make_3 = union_family_equal::make(5, 2);  SNK_CHECK(60);
     seen.set(make_3, "other");  SNK_CHECK(60);
     // L61: print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
-    snakehead::Int tmp_1 = snakehead::len(seen);  SNK_KEEP(tmp_1); SNK_CHECK(61);
-    std::variant<Named*, V4*, V6*> make_4 = ::snk::union_family_equal::make(4, 1);  SNK_CHECK(61);
-    snakehead::str item_1{};
+    Int tmp_1 = py::len(seen);  SNK_KEEP(tmp_1); SNK_CHECK(61);
+    std::variant<Named*, V4*, V6*> make_4 = union_family_equal::make(4, 1);  SNK_CHECK(61);
+    str item_1{};
     SNK_REQUIRE(seen.item(make_4, item_1), 61);  SNK_KEEP(item_1); SNK_GC();
-    std::variant<Named*, V4*, V6*> make_5 = ::snk::union_family_equal::make(4, 2);  SNK_CHECK(61);
-    snakehead::Optional<snakehead::str> tmp_2 = seen.get_or_none(make_5);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
-    std::variant<Named*, V4*, V6*> make_6 = ::snk::union_family_equal::make(4, 7);  SNK_CHECK(61);
+    std::variant<Named*, V4*, V6*> make_5 = union_family_equal::make(4, 2);  SNK_CHECK(61);
+    Optional<str> tmp_2 = seen.get_or_none(make_5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
+    std::variant<Named*, V4*, V6*> make_6 = union_family_equal::make(4, 7);  SNK_CHECK(61);
     bool tmp_3 = seen.contains(make_6);  SNK_DROP(seen); SNK_CHECK_GC(61);
-    snakehead::print(tmp_1, item_1, ::snk::union_family_equal::union_text_(tmp_2), tmp_3);
+    py::print(tmp_1, item_1, union_family_equal::union_text_(tmp_2), tmp_3);
             SNK_KEEP(item_1, tmp_1); SNK_DROP(item_1, tmp_2); SNK_CHECK_GC(61);
     // L62: print(len({make(4, 1), make(5, 1), make(5, 9)}))
-    std::variant<Named*, V4*, V6*> make_7 = ::snk::union_family_equal::make(4, 1);
+    std::variant<Named*, V4*, V6*> make_7 = union_family_equal::make(4, 1);
             SNK_KEEP(make_7); SNK_CHECK(62);
-    std::variant<Named*, V4*, V6*> make_8 = ::snk::union_family_equal::make(5, 1);
+    std::variant<Named*, V4*, V6*> make_8 = union_family_equal::make(5, 1);
             SNK_KEEP(make_8); SNK_CHECK(62);
-    std::variant<Named*, V4*, V6*> make_9 = ::snk::union_family_equal::make(5, 9);  SNK_CHECK(62);
-    snakehead::set<std::variant<Named*, V4*, V6*>> tmp_4 =
-            snakehead::set<std::variant<Named*, V4*, V6*>>{make_7, make_8, make_9};
+    std::variant<Named*, V4*, V6*> make_9 = union_family_equal::make(5, 9);  SNK_CHECK(62);
+    set<std::variant<Named*, V4*, V6*>> tmp_4 =
+            set<std::variant<Named*, V4*, V6*>>{make_7, make_8, make_9};
             SNK_DROP(make_7, make_8); SNK_CHECK(62);
-    snakehead::Int tmp_5 = snakehead::len(tmp_4);  SNK_CHECK(62);
-    snakehead::print(tmp_5);  SNK_GC();
+    Int tmp_5 = py::len(tmp_4);  SNK_CHECK(62);
+    py::print(tmp_5);  SNK_GC();
     // L63: xs = [make(4, 1), make(5, 2)]
-    std::variant<Named*, V4*, V6*> make_10 = ::snk::union_family_equal::make(4, 1);
+    std::variant<Named*, V4*, V6*> make_10 = union_family_equal::make(4, 1);
             SNK_KEEP(make_10); SNK_CHECK(63);
-    std::variant<Named*, V4*, V6*> make_11 = ::snk::union_family_equal::make(5, 2);  SNK_CHECK(63);
-    snakehead::list<std::variant<Named*, V4*, V6*>> xs{make_10, make_11};
-            SNK_KEEP(xs); SNK_DROP(make_10);
+    std::variant<Named*, V4*, V6*> make_11 = union_family_equal::make(5, 2);  SNK_CHECK(63);
+    list<std::variant<Named*, V4*, V6*>> xs{make_10, make_11};  SNK_KEEP(xs); SNK_DROP(make_10);
     // L64: ys = [make(5, 1), make(4, 2)]
-    std::variant<Named*, V4*, V6*> make_12 = ::snk::union_family_equal::make(5, 1);
+    std::variant<Named*, V4*, V6*> make_12 = union_family_equal::make(5, 1);
             SNK_KEEP(make_12); SNK_CHECK(64);
-    std::variant<Named*, V4*, V6*> make_13 = ::snk::union_family_equal::make(4, 2);  SNK_CHECK(64);
-    snakehead::list<std::variant<Named*, V4*, V6*>> ys{make_12, make_13};  SNK_DROP(make_12);
+    std::variant<Named*, V4*, V6*> make_13 = union_family_equal::make(4, 2);  SNK_CHECK(64);
+    list<std::variant<Named*, V4*, V6*>> ys{make_12, make_13};  SNK_DROP(make_12);
     // L65: print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-    bool value_3 = snakehead::py_eq(xs, ys);  SNK_KEEP(xs); SNK_CHECK_GC(65);
-    std::variant<Named*, V4*, V6*> make_14 = ::snk::union_family_equal::make(5, 1);  SNK_CHECK(65);
-    bool tmp_6 = snakehead::py_contains(xs, make_14);  SNK_KEEP(xs); SNK_CHECK_GC(65);
-    std::variant<Named*, V4*, V6*> make_15 = ::snk::union_family_equal::make(4, 2);  SNK_CHECK(65);
-    snakehead::Int tmp_7 = snakehead::py_index(xs, make_15);  SNK_KEEP(tmp_7, xs); SNK_CHECK_GC(65);
-    std::variant<Named*, V4*, V6*> make_16 = ::snk::union_family_equal::make(4, 1);  SNK_CHECK(65);
-    snakehead::Int tmp_8 = snakehead::py_count(xs, make_16);
-            SNK_KEEP(tmp_8, xs); SNK_DROP(xs); SNK_CHECK_GC(65);
-    snakehead::print(value_3, tmp_6, tmp_7, tmp_8);  SNK_KEEP(tmp_7, tmp_8); SNK_CHECK_GC(65);
+    bool value_3 = py::py_eq(xs, ys);  SNK_KEEP(xs); SNK_CHECK_GC(65);
+    std::variant<Named*, V4*, V6*> make_14 = union_family_equal::make(5, 1);  SNK_CHECK(65);
+    bool tmp_6 = py::py_contains(xs, make_14);  SNK_KEEP(xs); SNK_CHECK_GC(65);
+    std::variant<Named*, V4*, V6*> make_15 = union_family_equal::make(4, 2);  SNK_CHECK(65);
+    Int tmp_7 = py::py_index(xs, make_15);  SNK_KEEP(tmp_7, xs); SNK_CHECK_GC(65);
+    std::variant<Named*, V4*, V6*> make_16 = union_family_equal::make(4, 1);  SNK_CHECK(65);
+    Int tmp_8 = py::py_count(xs, make_16);  SNK_KEEP(tmp_8, xs); SNK_DROP(xs); SNK_CHECK_GC(65);
+    py::print(value_3, tmp_6, tmp_7, tmp_8);  SNK_KEEP(tmp_7, tmp_8); SNK_CHECK_GC(65);
 }
 
 // union_family_equal.py's top, which the initialisation runs.
@@ -504,21 +433,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::union_family_equal::main();  SNK_CHECK_GC(68);
+    union_family_equal::main();  SNK_CHECK_GC(68);
 }
 
 // The module's initialisation (union_family_equal.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -527,49 +456,49 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::union_family_equal::snk_h_init();  SNK_CHECK(68);
+    union_family_equal::snk_h_init();  SNK_CHECK(68);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Address::trace_fields(snakehead::Tracer& t) const
+void Address::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Address, "Address", "__main__");
 
-void V4::trace_fields(snakehead::Tracer& t) const
+void V4::trace_fields(py::Tracer& t) const
 {
     Address::trace_fields(t);
 }
 
-const snakehead::GcType V4::gc_type{sizeof(V4), &snakehead::trace_object<V4>,
-        Address::gc_type.finalize, false, 0, &V4::descriptor};
-const snakehead::Descriptor V4::descriptor{"V4", &Address::descriptor, &V4::gc_type, "__main__",
-        snakehead::type_id("__main__", "V4"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<V4>, 1, snakehead::ancestors<Address>};
+const py::GcType V4::gc_type{sizeof(V4), &py::trace_object<V4>, Address::gc_type.finalize, false, 0,
+        &V4::descriptor};
+const py::Descriptor V4::descriptor{"V4", &Address::descriptor, &V4::gc_type, "__main__",
+        py::type_id("__main__", "V4"), py::Kind::Class, 0, py::object_offset_of<V4>, 1,
+        py::ancestors<Address>};
 
-void V6::trace_fields(snakehead::Tracer& t) const
+void V6::trace_fields(py::Tracer& t) const
 {
     Address::trace_fields(t);
 }
 
-const snakehead::GcType V6::gc_type{sizeof(V6), &snakehead::trace_object<V6>,
-        Address::gc_type.finalize, false, 0, &V6::descriptor};
-const snakehead::Descriptor V6::descriptor{"V6", &Address::descriptor, &V6::gc_type, "__main__",
-        snakehead::type_id("__main__", "V6"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<V6>, 1, snakehead::ancestors<Address>};
+const py::GcType V6::gc_type{sizeof(V6), &py::trace_object<V6>, Address::gc_type.finalize, false, 0,
+        &V6::descriptor};
+const py::Descriptor V6::descriptor{"V6", &Address::descriptor, &V6::gc_type, "__main__",
+        py::type_id("__main__", "V6"), py::Kind::Class, 0, py::object_offset_of<V6>, 1,
+        py::ancestors<Address>};
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
     Address::trace_fields(t);
 }
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-        Address::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &Address::descriptor, &Named::gc_type,
-        "__main__", snakehead::type_id("__main__", "Named"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named>, 1, snakehead::ancestors<Address>};
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Address::gc_type.finalize,
+        false, 0, &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", &Address::descriptor, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
+        py::ancestors<Address>};
 
 }  // namespace snk::union_family_equal

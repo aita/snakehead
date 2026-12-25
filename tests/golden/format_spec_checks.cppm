@@ -13,15 +13,20 @@ export module format_spec_checks;
 
 import snakehead;
 
+namespace snk::format_spec_checks {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::format_spec_checks
+
 export namespace snk::format_spec_checks {
 
-inline constexpr const char* snk_file_ = "format_spec_checks.py";
-
 // L4: def one(k: int, spec: str) -> str:
-snakehead::str one(snakehead::Int k, snakehead::str spec);
+str one(Int k, str spec);
 
 // L19: def mix(h: int, r: str) -> int:
-snakehead::Int mix(snakehead::Int h, snakehead::str r);
+Int mix(Int h, str r);
 
 // L23: def main() -> None:
 void main();

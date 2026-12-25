@@ -16,13 +16,18 @@ export module threads_given_optional;
 import snakehead;
 import threading;
 
+namespace snk::threads_given_optional {
+
+namespace py = snakehead;
+using py::fn, py::list, py::str;
+
+}  // namespace snk::threads_given_optional
+
 export namespace snk::threads_given_optional {
 
-inline constexpr const char* snk_file_ = "threads_given_optional.py";
-
-inline snakehead::list<snakehead::str> SEEN = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> MINE = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::fn<void()> CALLBACK_{};
+inline list<str> SEEN = list<str>::of_object(nullptr);
+inline list<str> MINE = list<str>::of_object(nullptr);
+inline fn<void()> CALLBACK_{};
 inline ::snk::threading::Thread* t{};
 
 // L11: def touch() -> None:
@@ -35,17 +40,17 @@ SNK_SMALL void other();
 SNK_SMALL ::snk::threading::Thread* make();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SEEN);
-    snakehead::trace(snk_h_tracer, CALLBACK_);
+    py::trace(tracer, SEEN);
+    py::trace(tracer, CALLBACK_);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MINE);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, MINE);
+    py::trace(tracer, t);
 }
 
 // threads_given_optional.py's top, which the initialisation runs.

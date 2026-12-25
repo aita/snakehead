@@ -15,72 +15,76 @@ export module factory_inherited;
 
 import snakehead;
 
-export namespace snk::factory_inherited {
+namespace snk::factory_inherited {
 
-inline constexpr const char* snk_file_ = "factory_inherited.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::factory_inherited
+
+export namespace snk::factory_inherited {
 
 // L7: @dataclass
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::list<snakehead::Int> s{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    list<Int> s{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::list<snakehead::Int> s);
+    void init_(Int x, list<Int> s);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class S(A):
 struct S : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class T(S):
 struct T : S {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L18: def total(self) -> int:
-    SNK_SMALL snakehead::Int total();
+    SNK_SMALL Int total();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: @dataclass
 // L23: class U(T):
 struct U : T {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, snakehead::Int> d{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<str, Int> d{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::list<snakehead::Int> s,
-            snakehead::dict<snakehead::str, snakehead::Int> d);
+    void init_(Int x, list<Int> s, dict<str, Int> d);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline S* s{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, s);
 }
 
 // factory_inherited.py's top, which the initialisation runs.

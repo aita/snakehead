@@ -20,12 +20,15 @@ import time;
 
 namespace snk::decorators_paramspec_threads {
 
+using py::Optional, py::fn;
+
+constexpr const char* snk_file_ = "decorators_paramspec_threads.py";
+
 // L40: @locked def work(k: int) -> None:
-SNK_SMALL void _decorated_work(snakehead::Int k)
+SNK_SMALL void _decorated_work(Int k)
 {
-    snakehead::store_global(::snk::decorators_paramspec_threads::done,
-            snakehead::stored_global<snakehead::Int>(
-            snakehead::load_global(::snk::decorators_paramspec_threads::done) + k));
+    py::store_global(decorators_paramspec_threads::done,
+            py::stored_global<Int>(py::load_global(decorators_paramspec_threads::done) + k));
 }
 
 }  // namespace snk::decorators_paramspec_threads
@@ -33,62 +36,54 @@ SNK_SMALL void _decorated_work(snakehead::Int k)
 namespace snk::decorators_paramspec_threads {
 
 // L40: locked def work(k: int) -> None:
-void work(snakehead::Int k)
+void work(Int k)
 {
-    SNK_DEF("wrapper", 40, void);  SNK_ROOTS(k, (snakehead::shadow::ErasedWide) snk_held_2);
+    SNK_DEF("wrapper", 40, void);  SNK_ROOTS(k, (py::shadow::ErasedWide) held);
 
-    double start = snakehead::time::perf_counter();  SNK_GC();
+    double start = py::time::perf_counter();  SNK_GC();
     {
-        auto snk_held_2 = snakehead::load_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_lock);
-                SNK_KEEP(snk_held_2);
-        SNK_WITH(snk_held_2, 19, bool) {
-            if (snakehead::load_global(::snk::decorators_paramspec_threads::STEP) > 0) {
-                snakehead::store_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls,
-                        snakehead::stored_global<snakehead::Int>(
-                        snakehead::load_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) +
-                        snakehead::load_global(::snk::decorators_paramspec_threads::STEP)));
+        auto held = py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_lock);
+                SNK_KEEP(held);
+        SNK_WITH(held, 19, bool) {
+            if (py::load_global(decorators_paramspec_threads::STEP) > 0) {
+                py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls,
+                        py::stored_global<Int>(py::load_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) +
+                        py::load_global(decorators_paramspec_threads::STEP)));
             }
-            snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen).set("work",
-                    snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls));
+            py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen).set("work",
+                    py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls));
             // L25: pair[0] += 1
-            snakehead::Int item_1{};
-            SNK_REQUIRE(snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).item(0,
-                    item_1), 25);
-            SNK_REQUIRE(snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).put(0,
-                    item_1 + 1), 25);
+            Int item_1{};
+            SNK_REQUIRE(
+                    py::load_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).item(0, item_1),
+                    25);
+            SNK_REQUIRE(
+                    py::load_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).put(0, item_1 + 1),
+                    25);
             if (
-                    snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) % 50 ==
-                    0) {
-                snakehead::print("work",
-                        snakehead::load_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen),
-                        snakehead::load_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair));
+                    py::load_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) % 50 == 0) {
+                py::print("work",
+                        py::load_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen),
+                        py::load_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair));
                         SNK_CHECK_GC(27);
             }
         } SNK_END_WITH
     }
             SNK_PASS();
     SNK_TRY {
-        ::snk::decorators_paramspec_threads::_decorated_work(k);
+        decorators_paramspec_threads::_decorated_work(k);
     } SNK_FINALLY {
-        snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_total,
-                snakehead::load_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_total) +
-                (snakehead::time::perf_counter() - start));  SNK_GC();
-        if (
-                !(
-                snakehead::load_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_total) >= 0)) {
-            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(32);
+        py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_total,
+                py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_total) +
+                (py::time::perf_counter() - start));  SNK_GC();
+        if (!(py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_total) >= 0)) {
+            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(32);
         }
     } SNK_END_TRY
 }
@@ -98,13 +93,12 @@ void work(snakehead::Int k)
 namespace snk::decorators_paramspec_threads {
 
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
-SNK_SMALL snakehead::str _decorated_other(snakehead::Int k, snakehead::Int pair,
-        snakehead::str total)
+SNK_SMALL str _decorated_other(Int k, Int pair, str total)
 {
-    SNK_DEF_LEAF("other", 46, snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), k, pair, total);
+    SNK_DEF_LEAF("other", 46, str);  SNK_ROOTS_IN(py::ctx(), k, pair, total);
 
     // L48: return total * (k + pair)
-    snakehead::str value_1 = total * (k + pair);  SNK_CHECK(48);
+    str value_1 = total * (k + pair);  SNK_CHECK(48);
     return value_1;
 }
 
@@ -113,47 +107,43 @@ SNK_SMALL snakehead::str _decorated_other(snakehead::Int k, snakehead::Int pair,
 namespace snk::decorators_paramspec_threads {
 
 // L46: locked def other(k: int, pair: int, total: str) -> str:
-snakehead::str other(snakehead::Int k, snakehead::Int pair, snakehead::str total)
+str other(Int k, Int pair, str total)
 {
-    SNK_DEF("wrapper", 46, snakehead::str);
+    SNK_DEF("wrapper", 46, str);
 
-    snakehead::str result = {};
-            SNK_ROOTS(k, pair, total, result, (snakehead::shadow::ErasedWide) snk_held_3);
-    double start = snakehead::time::perf_counter();  SNK_GC();
+    str result = {};  SNK_ROOTS(k, pair, total, result, (py::shadow::ErasedWide) held);
+    double start = py::time::perf_counter();  SNK_GC();
     {
-        auto snk_held_3 = snakehead::load_own_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_lock);
-                SNK_KEEP(snk_held_3);
-        SNK_WITH(snk_held_3, 19, bool) {
-            if (snakehead::load_global(::snk::decorators_paramspec_threads::STEP) > 0) {
-                snakehead::store_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls,
-                        snakehead::stored_own_global<snakehead::Int>(
-                        snakehead::load_own_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) +
-                        snakehead::load_global(::snk::decorators_paramspec_threads::STEP)));
+        auto held = py::load_own_global(
+                decorators_paramspec_threads::snk_u_Zudecorated_otherZd_lock);  SNK_KEEP(held);
+        SNK_WITH(held, 19, bool) {
+            if (py::load_global(decorators_paramspec_threads::STEP) > 0) {
+                py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls,
+                        py::stored_own_global<Int>(
+                        py::load_own_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) +
+                        py::load_global(decorators_paramspec_threads::STEP)));
             }
-            snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen).set(
+            py::load_own_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen).set(
                     "other",
-                    snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls));
+                    py::load_own_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls));
             // L25: pair[0] += 1
-            snakehead::Int item_1{};
-            SNK_REQUIRE(snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).item(0,
-                    item_1), 25);
-            SNK_REQUIRE(snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).put(0,
+            Int item_1{};
+            SNK_REQUIRE(py::load_own_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).item(0, item_1),
+                    25);
+            SNK_REQUIRE(py::load_own_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).put(0,
                     item_1 + 1), 25);
-            if (snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) % 50 ==
-                    0) {
-                snakehead::print("other",
-                        snakehead::load_own_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen),
-                        snakehead::load_own_global(
-                        ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair));
+            if (
+                    py::load_own_global(
+                    decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) % 50 == 0) {
+                py::print("other",
+                        py::load_own_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen),
+                        py::load_own_global(
+                        decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair));
                         SNK_CHECK_GC(27);
             }
         } SNK_END_WITH
@@ -161,20 +151,16 @@ snakehead::str other(snakehead::Int k, snakehead::Int pair, snakehead::str total
             SNK_PASS();
     SNK_TRY {
         // L29: return f(*args, **kwargs)
-        snakehead::str _decorated_other_1 =
-                ::snk::decorators_paramspec_threads::_decorated_other(k, pair, total);
+        str _decorated_other_1 = decorators_paramspec_threads::_decorated_other(k, pair, total);
                 SNK_CHECK(29);
         result = _decorated_other_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        snakehead::store_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total,
-                snakehead::load_own_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total) +
-                (snakehead::time::perf_counter() - start));  SNK_GC();
-        if (
-                !(snakehead::load_own_global(
-                ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total) >= 0)) {
-            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(32);
+        py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total,
+                py::load_own_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total) +
+                (py::time::perf_counter() - start));  SNK_GC();
+        if (!(py::load_own_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total) >=
+                0)) {
+            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(32);
         }
     } SNK_END_TRY
     return result;
@@ -186,9 +172,9 @@ void run()
     SNK_DEF("run", 54, void);
 
     for (std::int64_t _ = 0; _ < 25; ) {  SNK_GC_POLL(55);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 25, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 25, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            ::snk::decorators_paramspec_threads::work(0);  SNK_CHECK(56);
+            decorators_paramspec_threads::work(0);  SNK_CHECK(56);
         }
     }
 }
@@ -198,27 +184,23 @@ void main()
 {
     SNK_DEF("main", 59, void);
 
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_60_9;
-            SNK_ROOTS(snk_h_comp_60_9, (snakehead::fn<void()>) _call0_1,
-                    (snakehead::list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
-    for (std::int64_t snk_h_v_ZuZu60_9 = 0; snk_h_v_ZuZu60_9 < 4; ) {  SNK_GC_POLL(60);
-        const std::int64_t snk_h_v_ZuZu60_9_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu60_9, 4, 1);
-        for (; snk_h_v_ZuZu60_9 < snk_h_v_ZuZu60_9_end_1; snk_h_v_ZuZu60_9++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2);
+    for (std::int64_t ZuZu60_9 = 0; ZuZu60_9 < 4; ) {  SNK_GC_POLL(60);
+        const std::int64_t ZuZu60_9_end_1 = py::range_block_end(ZuZu60_9, 4, 1);
+        for (; ZuZu60_9 < ZuZu60_9_end_1; ZuZu60_9++) {  SNK_GC();
             // L60: [Thread(target=run) for _ in range(4)]
-            snakehead::fn<void()> _call0_1 =
-                    ::snk::threading::_call0<bool>(::snk::decorators_paramspec_threads::run, false);
-                    SNK_KEEP(_call0_1);
+            fn<void()> _call0_1 = ::snk::threading::_call0<bool>(decorators_paramspec_threads::run,
+                    false);  SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "run");
-                    SNK_DROP(_call0_1); SNK_CHECK(60);
-            snk_h_comp_60_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+                    Optional<str>{py::nothing}, "run");  SNK_DROP(_call0_1); SNK_CHECK(60);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_60_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_60_9);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(61);
@@ -226,14 +208,13 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(64);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(64);
     }
             SNK_DROP(t, ts);
-    ::snk::decorators_paramspec_threads::work(5);  SNK_CHECK_GC(65);
+    decorators_paramspec_threads::work(5);  SNK_CHECK_GC(65);
     // L66: print(other(1, pair=1, total="x"), done)
-    snakehead::str other_1 = ::snk::decorators_paramspec_threads::other(1, 1, "x");  SNK_CHECK(66);
-    snakehead::print(other_1, snakehead::load_global(::snk::decorators_paramspec_threads::done));
-            SNK_CHECK_GC(66);
+    str other_1 = decorators_paramspec_threads::other(1, 1, "x");  SNK_CHECK(66);
+    py::print(other_1, py::load_global(decorators_paramspec_threads::done));  SNK_CHECK_GC(66);
 }
 
 // decorators_paramspec_threads.py's top, which the initialisation runs.
@@ -243,80 +224,70 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::STEP, 1);
+    py::store_global(decorators_paramspec_threads::STEP, 1);
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_lock,
-            snakehead::stored_global<::snk::threading::Lock*>(
-            snakehead::init(snakehead::make<::snk::threading::Lock>())));
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_lock,
+            py::stored_global<::snk::threading::Lock*>(
+            py::init(py::make<::snk::threading::Lock>())));
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls, 0);
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls, 0);
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_total,
-            0.0);
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_total, 0.0);
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen,
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>()));  SNK_GC();
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen,
+            py::stored_global<dict<str, Int>>(dict<str, Int>()));  SNK_GC();
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{
-            snakehead::load_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls),
-            snakehead::len(snakehead::load_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen))}));
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair,
+            py::stored_global<list<Int>>(list<Int>{
+            py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls),
+            py::len(
+            py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen))}));
 
-    snakehead::load_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).append(
-            snakehead::load_global(::snk::decorators_paramspec_threads::STEP));
+    py::load_global(decorators_paramspec_threads::snk_u_Zudecorated_workZd_pair).append(
+            py::load_global(decorators_paramspec_threads::STEP));
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_lock,
-            snakehead::stored_own_global<::snk::threading::Lock*>(
-            snakehead::init(snakehead::make<::snk::threading::Lock>())));
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_lock,
+            py::stored_own_global<::snk::threading::Lock*>(
+            py::init(py::make<::snk::threading::Lock>())));
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls,
-            0);
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls, 0);
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total,
-            0.0);
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_total, 0.0);
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen,
-            snakehead::stored_own_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>()));  SNK_GC();
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen,
+            py::stored_own_global<dict<str, Int>>(dict<str, Int>()));  SNK_GC();
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair,
-            snakehead::stored_own_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{
-            snakehead::load_own_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls),
-            snakehead::len(snakehead::load_own_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen))}));
+    py::store_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair,
+            py::stored_own_global<list<Int>>(
+            list<Int>{py::load_own_global(
+            decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls),
+            py::len(
+            py::load_own_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen))}));
 
-    snakehead::load_own_global(
-            ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).append(
-            snakehead::load_global(::snk::decorators_paramspec_threads::STEP));
+    py::load_own_global(decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).append(
+            py::load_global(decorators_paramspec_threads::STEP));
 
-    snakehead::store_global(::snk::decorators_paramspec_threads::done, 0);
+    py::store_global(decorators_paramspec_threads::done, 0);
 
-    ::snk::decorators_paramspec_threads::main();  SNK_CHECK(69);
+    decorators_paramspec_threads::main();  SNK_CHECK(69);
 }
 
 // The module's initialisation (decorators_paramspec_threads.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """ParamSpec decorators whose variables several threads use, one assigned in a block.""" from
@@ -325,7 +296,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_paramspec_threads::snk_h_init();  SNK_CHECK(1);
+    decorators_paramspec_threads::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::decorators_paramspec_threads

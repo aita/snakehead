@@ -34,171 +34,164 @@ import re._constants;
 
 namespace snk::re::_parser {
 
+using py::IndexError, py::OverflowError, py::ValueError, py::bytes, py::none;
+using py::operator*;
+
 // L247: def __init__(self, state: State, data: list[Item]) -> None:
-SNK_SMALL void SubPattern::init_(State* state_, snakehead::list<Item*> data)
+SNK_SMALL void SubPattern::init_(State* state_, list<Item*> data)
 {
     this->state_ = state_;
-    this->data = snakehead::stored<snakehead::list<Item*>>(this, data);
-    lo = snakehead::stored<snakehead::Int>(this, -1);
-    hi = snakehead::stored<snakehead::Int>(this, -1);
+    this->data = py::stored<list<Item*>>(this, data);
+    this->lo = py::stored<Int>(this, -1);
+    this->hi = py::stored<Int>(this, -1);
 }
 
 // L253: def dump(self, level: int = 0) -> None:
-void SubPattern::dump(snakehead::Int level)
+void SubPattern::dump(Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, level, (snakehead::list<snakehead::str>) names, (Item*) item,
-            (snakehead::Int) op, (snakehead::str) value_1, (snakehead::str) item_1,
-            (snakehead::list<Item*>) get_items_1, (Item*) a, (snakehead::str) value_2,
-            (snakehead::str) item_2, (snakehead::list<SubPattern*>) get_branches_1, (SubPattern*) p,
-            (snakehead::str) value_3, (SubPattern*) get_sub_1, (SubPattern*) item_no,
-            (snakehead::str) value_4, (SubPattern*) get_sub_2, (snakehead::Int) snk_u,
-            (snakehead::str) value_5, (snakehead::str) value_6, (SubPattern*) get_sub_3);
+    SNK_ROOTS(this, level, (list<str>) names, (Item*) item, (Int) op, (str) value_1, (str) item_1,
+            (list<Item*>) get_items_1, (Item*) a, (str) value_2, (str) item_2,
+            (list<SubPattern*>) get_branches_1, (SubPattern*) p, (str) value_3,
+            (SubPattern*) get_sub_1, (SubPattern*) item_no, (str) value_4, (SubPattern*) get_sub_2,
+            (Int) snk_u, (str) value_5, (str) value_6, (SubPattern*) get_sub_3);
 
-    snakehead::list<snakehead::str> names = ::snk::re::_constants::opnames();
-            SNK_KEEP(names); SNK_GC();
-    for (Item* item : data) {  SNK_KEEP(item); SNK_GC_POLL(255);
-        snakehead::Int op = item->op;  SNK_KEEP(op);
+    list<str> names = ::snk::re::_constants::opnames();  SNK_KEEP(names); SNK_GC();
+    for (Item* item : this->data) {  SNK_KEEP(item); SNK_GC_POLL(255);
+        Int op = item->op;  SNK_KEEP(op);
         // L257: print(level * "  " + names[op], end="")
-        snakehead::str value_1 = level * snakehead::str("  ");  SNK_KEEP(value_1); SNK_CHECK(257);
-        snakehead::str item_1{};
+        str value_1 = level * str("  ");  SNK_KEEP(value_1); SNK_CHECK(257);
+        str item_1{};
         SNK_REQUIRE(names.item(op, item_1), 257);  SNK_KEEP(item_1);
-        snakehead::print_with(" ", "", value_1 + item_1);
-                SNK_DROP(item_1, value_1); SNK_CHECK(257);
+        py::print_with(" ", "", value_1 + item_1);  SNK_DROP(item_1, value_1); SNK_CHECK(257);
         if (op == ::snk::re::_constants::IN_) {
-            snakehead::print();
+            py::print();
             // L261: for a in item.get_items():
             //           print((level + 1) * "  " + names[a.op], _shown(a))
-            snakehead::list<Item*> get_items_1 = item->get_items();
-                    SNK_KEEP(get_items_1); SNK_CHECK(261);
+            list<Item*> get_items_1 = item->get_items();  SNK_KEEP(get_items_1); SNK_CHECK(261);
             for (Item* a : get_items_1) {  SNK_KEEP(a); SNK_GC_POLL(261);
                 // L262: print((level + 1) * "  " + names[a.op], _shown(a))
-                snakehead::str value_2 = (level + 1) * snakehead::str("  ");
-                        SNK_KEEP(value_2); SNK_CHECK(262);
-                snakehead::str item_2{};
+                str value_2 = (level + 1) * str("  ");  SNK_KEEP(value_2); SNK_CHECK(262);
+                str item_2{};
                 SNK_REQUIRE(names.item(a->op, item_2), 262);  SNK_KEEP(item_2);
-                snakehead::str _shown_1 = ::snk::re::_parser::_shown(a);  SNK_CHECK(262);
-                snakehead::print(value_2 + item_2, _shown_1);
-                        SNK_DROP(item_2, value_2); SNK_CHECK(262);
+                str _shown_1 = _parser::_shown(a);  SNK_CHECK(262);
+                py::print(value_2 + item_2, _shown_1);  SNK_DROP(item_2, value_2); SNK_CHECK(262);
             }
                     SNK_DROP(get_items_1);
         } else if (op == ::snk::re::_constants::BRANCH) {
-            snakehead::print();
+            py::print();
             bool first = true;
             // L266: for p in item.get_branches():
             //           if not first:
             //               print(level * "  " + "OR")
             //           first = False
             //           p.dump(level + 1)
-            snakehead::list<SubPattern*> get_branches_1 = item->get_branches();
+            list<SubPattern*> get_branches_1 = item->get_branches();
                     SNK_KEEP(get_branches_1); SNK_CHECK(266);
             for (SubPattern* p : get_branches_1) {  SNK_KEEP(p); SNK_GC_POLL(266);
                 if (!first) {
                     // L268: print(level * "  " + "OR")
-                    snakehead::str value_3 = level * snakehead::str("  ");
-                            SNK_KEEP(value_3); SNK_CHECK(268);
-                    snakehead::print(value_3 + "OR");  SNK_DROP(value_3); SNK_CHECK(268);
+                    str value_3 = level * str("  ");  SNK_KEEP(value_3); SNK_CHECK(268);
+                    py::print(value_3 + "OR");  SNK_DROP(value_3); SNK_CHECK(268);
                 }
                 first = false;
                 p->dump(level + 1);  SNK_CHECK(270);
             }
                     SNK_DROP(get_branches_1);
         } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
-            snakehead::print("", item->arg);  SNK_CHECK(272);
+            py::print("", item->arg);  SNK_CHECK(272);
             // L273: item.get_sub().dump(level + 1)
             SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(273);
             get_sub_1->dump(level + 1);  SNK_DROP(get_sub_1); SNK_CHECK(273);
             SubPattern* item_no = item->other;  SNK_KEEP(item_no);
-            if (item_no != snakehead::none && snakehead::len(item_no->data) > 0) {
+            if (item_no != none && py::len(item_no->data) > 0) {
                 // L276: print(level * "  " + "ELSE")
-                snakehead::str value_4 = level * snakehead::str("  ");
-                        SNK_KEEP(value_4); SNK_CHECK(276);
-                snakehead::print(value_4 + "ELSE");  SNK_DROP(value_4); SNK_CHECK(276);
+                str value_4 = level * str("  ");  SNK_KEEP(value_4); SNK_CHECK(276);
+                py::print(value_4 + "ELSE");  SNK_DROP(value_4); SNK_CHECK(276);
                 item_no->dump(level + 1);  SNK_CHECK(277);
             }
                     SNK_DROP(item_no);
         } else if (op == ::snk::re::_constants::ATOMIC_GROUP) {
-            snakehead::print();
+            py::print();
             // L280: item.get_sub().dump(level + 1)
             SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(280);
             get_sub_2->dump(level + 1);  SNK_DROP(get_sub_2); SNK_CHECK(280);
-        } else if (::snk::re::_parser::_is_repeat(op) || op == ::snk::re::_constants::SUBPATTERN ||
+        } else if (_parser::_is_repeat(op) || op == ::snk::re::_constants::SUBPATTERN ||
                 op == ::snk::re::_constants::ASSERT || op == ::snk::re::_constants::ASSERT_NOT) {
-            if (::snk::re::_parser::_is_repeat(op)) {
+            if (_parser::_is_repeat(op)) {
                 // L283: print("", item.lo, "MAXREPEAT" if item.hi == MAXREPEAT else str(item.hi))
-                snakehead::Int snk_u = item->lo;  SNK_KEEP(snk_u);
-                snakehead::str value_5;  SNK_KEEP(value_5);
+                Int snk_u = item->lo;  SNK_KEEP(snk_u);
+                str value_5;  SNK_KEEP(value_5);
                 if (item->hi == ::snk::re::_constants::MAXREPEAT) {
                     value_5 = "MAXREPEAT";  SNK_KEEP(value_5);
                 } else {
-                    snakehead::str tmp_1 = snakehead::to_str(item->hi);  SNK_CHECK(283);
+                    str tmp_1 = py::to_str(item->hi);  SNK_CHECK(283);
                     value_5 = tmp_1;  SNK_KEEP(value_5);
                 }
-                snakehead::print("", snk_u, value_5);
+                py::print("", snk_u, value_5);
                         SNK_KEEP(snk_u, value_5); SNK_DROP(value_5); SNK_CHECK(283);
             } else if (op == ::snk::re::_constants::SUBPATTERN) {
                 // L285: print("", "None" if item.arg == 0 else str(item.arg), item.lo, item.hi)
-                snakehead::str value_6;  SNK_KEEP(value_6);
+                str value_6;  SNK_KEEP(value_6);
                 if (item->arg == 0) {
                     value_6 = "None";  SNK_KEEP(value_6);
                 } else {
-                    snakehead::str tmp_2 = snakehead::to_str(item->arg);  SNK_CHECK(285);
+                    str tmp_2 = py::to_str(item->arg);  SNK_CHECK(285);
                     value_6 = tmp_2;  SNK_KEEP(value_6);
                 }
-                snakehead::print("", value_6, item->lo, item->hi);
+                py::print("", value_6, item->lo, item->hi);
                         SNK_KEEP(value_6); SNK_DROP(value_6); SNK_CHECK(285);
             } else {
-                snakehead::print("", item->arg);  SNK_CHECK(287);
+                py::print("", item->arg);  SNK_CHECK(287);
             }
             // L288: item.get_sub().dump(level + 1)
             SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(288);
             get_sub_3->dump(level + 1);  SNK_DROP(get_sub_3); SNK_CHECK(288);
         } else if (op == ::snk::re::_constants::FAILURE) {
-            snakehead::print();
+            py::print();
         } else {
             // L292: print("", _shown(item))
-            snakehead::str _shown_2 = ::snk::re::_parser::_shown(item);  SNK_CHECK(292);
-            snakehead::print("", _shown_2);  SNK_CHECK(292);
+            str _shown_2 = _parser::_shown(item);  SNK_CHECK(292);
+            py::print("", _shown_2);  SNK_CHECK(292);
         }
     }
 }
 
 // L294: def getwidth(self) -> tuple[int, int]:
 // Determine the width (min, max) for this subpattern.
-std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
+std::pair<Int, Int> SubPattern::getwidth()
 {
-    SNK_LIB_DEF_RECURSIVE(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_LIB_DEF_RECURSIVE(std::pair<Int, Int>);
 
     if (this->lo >= 0) {
         return {this->lo, this->hi};
     }
-    snakehead::Int lo = 0;
-    snakehead::Int hi = 0;
-            SNK_ROOTS(this, lo, hi, (Item*) item, (snakehead::Int) op, (snakehead::Int) l,
-                    (snakehead::Int) h, (snakehead::Int) i, (snakehead::Int) j,
-                    (snakehead::list<SubPattern*>) get_branches_1, (SubPattern*) p,
-                    (SubPattern*) get_sub_1, (SubPattern*) get_sub_2, (SubPattern*) get_sub_3,
-                    (SubPattern*) item_no, (snakehead::shadow::ErasedWide) snk_held_3);
-    for (Item* item : data) {  SNK_KEEP(item); SNK_POLL(300);
-        snakehead::Int op = item->op;  SNK_KEEP(op);
-        snakehead::Int l;  SNK_KEEP(l);
-        snakehead::Int h;  SNK_KEEP(h);
+    Int lo = 0;
+    Int hi = 0;
+            SNK_ROOTS(this, lo, hi, (Item*) item, (Int) op, (Int) l, (Int) h, (Int) i, (Int) j,
+                    (list<SubPattern*>) get_branches_1, (SubPattern*) p, (SubPattern*) get_sub_1,
+                    (SubPattern*) get_sub_2, (SubPattern*) get_sub_3, (SubPattern*) item_no,
+                    (py::shadow::ErasedWide) held);
+    for (Item* item : this->data) {  SNK_KEEP(item); SNK_POLL(300);
+        Int op = item->op;  SNK_KEEP(op);
+        Int l;  SNK_KEEP(l);
+        Int h;  SNK_KEEP(h);
         if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
-            snakehead::Int i = MAXWIDTH;  SNK_KEEP(i);
-            snakehead::Int j = 0;  SNK_KEEP(j);
+            Int i = MAXWIDTH;  SNK_KEEP(i);
+            Int j = 0;  SNK_KEEP(j);
             // L305: for p in item.get_branches():
             //           l, h = p.getwidth()
             //           i = min(i, l)
             //           j = max(j, h)
-            snakehead::list<SubPattern*> get_branches_1 = item->get_branches();
+            list<SubPattern*> get_branches_1 = item->get_branches();
                     SNK_KEEP(get_branches_1); SNK_CHECK(305);
             for (SubPattern* p : get_branches_1) {  SNK_KEEP(p); SNK_GC_POLL(305);
                 // L306: l, h = p.getwidth()
-                std::pair<snakehead::Int, snakehead::Int> values_1 = p->getwidth();  SNK_CHECK(306);
+                std::pair<Int, Int> values_1 = p->getwidth();  SNK_CHECK(306);
                 l = values_1.first;  SNK_KEEP(l);
                 h = values_1.second;  SNK_KEEP(h);
-                i = snakehead::min_of<snakehead::Int>(i, l);  SNK_KEEP(i);
-                j = snakehead::max_of<snakehead::Int>(j, h);  SNK_KEEP(j);
+                i = py::min_of<Int>(i, l);  SNK_KEEP(i);
+                j = py::max_of<Int>(j, h);  SNK_KEEP(j);
             }
                     SNK_DROP(get_branches_1);
             lo = lo + i;  SNK_KEEP(lo);
@@ -207,27 +200,27 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                 op == ::snk::re::_constants::SUBPATTERN) {  SNK_GC();
             // L312: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(312);
-            std::pair<snakehead::Int, snakehead::Int> values_2 = get_sub_1->getwidth();
+            std::pair<Int, Int> values_2 = get_sub_1->getwidth();
                     SNK_DROP(get_sub_1); SNK_CHECK(312);
             l = values_2.first;  SNK_KEEP(l);
             h = values_2.second;  SNK_KEEP(h);
             lo = lo + l;  SNK_KEEP(lo);
             hi = hi + h;  SNK_KEEP(hi);
-        } else if (::snk::re::_parser::_is_repeat(op)) {  SNK_GC();
+        } else if (_parser::_is_repeat(op)) {  SNK_GC();
             // L316: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(316);
-            std::pair<snakehead::Int, snakehead::Int> values_3 = get_sub_2->getwidth();
+            std::pair<Int, Int> values_3 = get_sub_2->getwidth();
                     SNK_DROP(get_sub_2); SNK_CHECK(316);
             l = values_3.first;  SNK_KEEP(l);
             h = values_3.second;  SNK_KEEP(h);
             // L317: lo = lo + _times(l, item.lo)
-            snakehead::Int _times_1 = ::snk::re::_parser::_times(l, item->lo);  SNK_CHECK(317);
+            Int _times_1 = _parser::_times(l, item->lo);  SNK_CHECK(317);
             lo = lo + _times_1;  SNK_KEEP(lo);
             if (item->hi == ::snk::re::_constants::MAXREPEAT && h != 0) {
                 hi = MAXWIDTH;  SNK_KEEP(hi);
             } else {
                 // L321: hi = hi + _times(h, item.hi)
-                snakehead::Int _times_2 = ::snk::re::_parser::_times(h, item->hi);  SNK_CHECK(321);
+                Int _times_2 = _parser::_times(h, item->hi);  SNK_CHECK(321);
                 hi = hi + _times_2;  SNK_KEEP(hi);
             }
         } else if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::RANGE ||
@@ -237,26 +230,26 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
             hi = hi + 1;  SNK_KEEP(hi); SNK_GC_BIG(hi); SNK_KEEP(hi);
         } else if (op == ::snk::re::_constants::GROUPREF) {
             // L327: lo = lo + self.state.groupwidths_lo[item.arg]
-            snakehead::Int item_1{};
-            SNK_REQUIRE(state_->groupwidths_lo.item(item->arg, item_1), 327);
+            Int item_1{};
+            SNK_REQUIRE(this->state_->groupwidths_lo.item(item->arg, item_1), 327);
             lo = lo + item_1;  SNK_KEEP(lo); SNK_GC_BIG(lo); SNK_KEEP(lo);
             // L328: hi = hi + self.state.groupwidths_hi[item.arg]
-            snakehead::Int item_2{};
-            SNK_REQUIRE(state_->groupwidths_hi.item(item->arg, item_2), 328);
+            Int item_2{};
+            SNK_REQUIRE(this->state_->groupwidths_hi.item(item->arg, item_2), 328);
             hi = hi + item_2;  SNK_KEEP(hi); SNK_GC_BIG(hi); SNK_KEEP(hi);
         } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {  SNK_GC();
             // L330: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(330);
-            std::pair<snakehead::Int, snakehead::Int> values_4 = get_sub_3->getwidth();
+            std::pair<Int, Int> values_4 = get_sub_3->getwidth();
                     SNK_DROP(get_sub_3); SNK_CHECK(330);
             l = values_4.first;  SNK_KEEP(l);
             h = values_4.second;  SNK_KEEP(h);
             SubPattern* item_no = item->other;  SNK_KEEP(item_no);
-            if (item_no != snakehead::none) {
-                auto snk_held_3 = item_no->getwidth();  SNK_KEEP(snk_held_3);
-                auto& [l2, h2] = snk_held_3;  SNK_CHECK(333);
-                l = snakehead::min_of<snakehead::Int>(l, l2);  SNK_KEEP(l);
-                h = snakehead::max_of<snakehead::Int>(h, h2);  SNK_KEEP(h);
+            if (item_no != none) {
+                auto held = item_no->getwidth();  SNK_KEEP(held);
+                auto& [l2, h2] = held;  SNK_CHECK(333);
+                l = py::min_of<Int>(l, l2);  SNK_KEEP(l);
+                h = py::max_of<Int>(h, h2);  SNK_KEEP(h);
             } else {
                 l = 0;  SNK_KEEP(l);
             }
@@ -266,25 +259,24 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
         } else if (op == ::snk::re::_constants::SUCCESS) {
             break;
         }
-        lo = snakehead::min_of<snakehead::Int>(lo, MAXWIDTH);  SNK_KEEP(lo);
-        hi = snakehead::min_of<snakehead::Int>(hi, MAXWIDTH);  SNK_KEEP(hi);
+        lo = py::min_of<Int>(lo, MAXWIDTH);  SNK_KEEP(lo);
+        hi = py::min_of<Int>(hi, MAXWIDTH);  SNK_KEEP(hi);
     }
-    this->lo = snakehead::stored<snakehead::Int>(this, lo);
-    this->hi = snakehead::stored<snakehead::Int>(this, hi);
+    this->lo = py::stored<Int>(this, lo);
+    this->hi = py::stored<Int>(this, hi);
     return {lo, hi};
 }
 
 // L366: def __init__(self, string: str, istext: bool) -> None:
-SNK_SMALL void Tokenizer::init_(snakehead::str string, bool istext)
+SNK_SMALL void Tokenizer::init_(str string, bool istext)
 {
     SNK_LIB_FRAME(void);
 
     this->istext = istext;
-    this->string = snakehead::stored<snakehead::str>(this, string);
-    index = 0;
-    next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
-            SNK_ROOTS_IN(snakehead::ctx(), this);
+    this->string = py::stored<str>(this, string);
+    this->index = 0;
+    this->next = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+            SNK_ROOTS_IN(py::ctx(), this);
     _advance();  SNK_CHECK(371);
 }
 
@@ -294,62 +286,58 @@ void Tokenizer::_advance()
     SNK_LIB_FRAME(void);
 
     std::uint64_t char_room = 0;
-    snakehead::Int index = this->index;
-    if (index >= snakehead::len(string)) {
-        next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
-                snakehead::Optional<snakehead::str>{snakehead::nothing});
+    Int index = this->index;
+    if (index >= py::len(this->string)) {
+        this->next = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
         return;
     }
     char_room = 0;
     // L378: char = self.string[index]
-    snakehead::str item_1{};
-    SNK_REQUIRE(string.item(index, item_1), 378);
-    snakehead::str char_ = item_1;
-            SNK_ROOTS_IN(snakehead::ctx(), this, index, item_1, char_,
-                    (std::variant<snakehead::bytes, snakehead::str>) value_1,
-                    (std::variant<snakehead::bytes, snakehead::str>) pattern);
+    str item_1{};
+    SNK_REQUIRE(this->string.item(index, item_1), 378);
+    str char_ = item_1;
+            SNK_ROOTS_IN(py::ctx(), this, index, item_1, char_, (std::variant<bytes, str>) value_1,
+                    (std::variant<bytes, str>) pattern);
     if (char_ == "\\") {
         index += 1;  SNK_KEEP(index);
-        if (index >= snakehead::len(string)) {
+        if (index >= py::len(this->string)) {
             // L382: pattern: str | bytes = self.string if self.istext else
             //         self.string.encode("latin-1")
-            std::variant<snakehead::bytes, snakehead::str> value_1;  SNK_KEEP(value_1);
-            if (istext) {
-                value_1 = std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                        string};  SNK_KEEP(value_1);
+            std::variant<bytes, str> value_1;  SNK_KEEP(value_1);
+            if (this->istext) {
+                value_1 = std::variant<bytes, str>{std::in_place_index<1>, this->string};
+                        SNK_KEEP(value_1);
             } else {
-                snakehead::bytes tmp_1 = snakehead::encode_latin1(string);  SNK_CHECK(382);
-                value_1 = std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-                        tmp_1};  SNK_KEEP(value_1);
+                bytes tmp_1 = py::encode_latin1(this->string);  SNK_CHECK(382);
+                value_1 = std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
+                        SNK_KEEP(value_1);
             }
-            std::variant<snakehead::bytes, snakehead::str> pattern = value_1;  SNK_KEEP(pattern);
+            std::variant<bytes, str> pattern = value_1;  SNK_KEEP(pattern);
             // L383: raise PatternError("bad escape (end of pattern)", pattern, len(self.string) -
             //         1)
             ::snk::re::_constants::PatternError* patternerror_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
+                    py::init_rooted(py::make<::snk::re::_constants::PatternError>(),
                     "bad escape (end of pattern)",
                     std::visit([](const auto& x) {
-                     return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                     return std::variant<bytes, str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                    snakehead::Optional<snakehead::Int>{snakehead::some,
-                    snakehead::len(string).value() - 1});
+                    Optional<Int>{py::some, py::len(this->string).value() - 1});
                     SNK_KEEP(pattern); SNK_DROP(pattern, value_1); SNK_CHECK(383);
             SNK_RAISE(patternerror_1, 383);
         }
-        char_ = snakehead::own::append(char_, char_room, string[index]);  SNK_KEEP(char_, char_);
+        char_ = py::own::append(char_, char_room, this->string[index]);  SNK_KEEP(char_, char_);
     }
-    this->index = snakehead::small(index.value() + 1);
-    next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
-            snakehead::Optional<snakehead::str>{snakehead::some,
-            snakehead::own::share(char_, char_room)});
+    this->index = py::small(index.value() + 1);
+    this->next = py::stored<Optional<str>>(this,
+            Optional<str>{py::some, py::own::share(char_, char_room)});
 }
 
 // L388: def match(self, char: str) -> bool:
-SNK_SMALL bool Tokenizer::match(snakehead::str char_)
+SNK_SMALL bool Tokenizer::match(str char_)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, char_);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, char_);
 
-    if (next == snakehead::Optional<snakehead::str>{snakehead::some, char_}) {
+    if (this->next == Optional<str>{py::some, char_}) {
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -358,67 +346,67 @@ SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 
 // L394: def next_in(self, charset: str) -> bool:
 // Whether there is a next token and it is one of these characters.
-SNK_SMALL bool Tokenizer::next_in(snakehead::str charset)
+SNK_SMALL bool Tokenizer::next_in(str charset)
 {
-    snakehead::Optional<snakehead::str> c = next;
-    return c != snakehead::none && snakehead::len(*c) == 1 && charset.contains(*c);
+    Optional<str> c = this->next;
+    return c != none && py::len(*c) == 1 && charset.contains(*c);
 }
 
 // L399: def get(self) -> str | None:
-SNK_SMALL snakehead::Optional<snakehead::str> Tokenizer::get()
+SNK_SMALL Optional<str> Tokenizer::get()
 {
-    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
+    SNK_LIB_FRAME(Optional<str>);
 
-    snakehead::Optional<snakehead::str> this_ = next;  SNK_ROOTS_IN(snakehead::ctx(), this, this_);
+    Optional<str> this_ = this->next;  SNK_ROOTS_IN(py::ctx(), this, this_);
     _advance();  SNK_CHECK(401);
     return this_;
 }
 
 // L404: def take(self) -> str:
 // The next token, which there is.
-SNK_SMALL snakehead::str Tokenizer::take()
+SNK_SMALL str Tokenizer::take()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Optional<snakehead::str> this_ = next;  SNK_ROOTS_IN(snakehead::ctx(), this, this_);
-    if (this_ == snakehead::none) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(407);
+    Optional<str> this_ = this->next;  SNK_ROOTS_IN(py::ctx(), this, this_);
+    if (this_ == none) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(407);
     }
     _advance();  SNK_CHECK(408);
     return *this_;
 }
 
 // L411: def getwhile(self, n: int, charset: str) -> str:
-snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
+str Tokenizer::getwhile(Int n, str charset)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     std::uint64_t result_room = 0;
     result_room = 0;
-    snakehead::str result = "";
+    str result = "";
     // L413: for _ in range(n):
     //           if not self.next_in(charset):
     //               break
     //           result += self.take()
-    snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::Int _to_1 = n;
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS_IN(snakehead::ctx(), this, charset, result, _from_1, _to_1,
-                    (snakehead::RangeLoop<true>) _range_1, (snakehead::Int) _big_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS_IN(py::ctx(), this, charset, result, _from_1, _to_1,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
-        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1, _from_1, _to_1);
-        snakehead::Int _big_1;  SNK_KEEP(_big_1);
+        Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
             if (!next_in(charset)) {
                 break;
             }
             // L416: result += self.take()
-            snakehead::str take_1 = take();  SNK_CHECK(416);
-            result = snakehead::own::append(result, result_room, take_1);  SNK_KEEP(result, result);
+            str take_1 = take();  SNK_CHECK(416);
+            result = py::own::append(result, result_room, take_1);  SNK_KEEP(result, result);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
@@ -426,28 +414,26 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
                 break;
             }
             // L416: result += self.take()
-            snakehead::str take_2 = take();  SNK_CHECK(416);
-            result = snakehead::own::append(result, result_room, take_2);  SNK_KEEP(result, result);
+            str take_2 = take();  SNK_CHECK(416);
+            result = py::own::append(result, result_room, take_2);  SNK_KEEP(result, result);
         }
     }
-    return snakehead::own::share(result, result_room);
+    return py::own::share(result, result_room);
 }
 
 // L419: def getuntil(self, terminator: str, name: str) -> str:
-snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str name)
+str Tokenizer::getuntil(str terminator, str name)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     std::uint64_t result_room = 0;
     result_room = 0;
-    snakehead::str result = "";
-            SNK_ROOTS_IN(snakehead::ctx(), this, terminator, name, result,
-                    (snakehead::Optional<snakehead::str>) c);
+    str result = "";  SNK_ROOTS_IN(py::ctx(), this, terminator, name, result, (Optional<str>) c);
     while (true) {
-        snakehead::Optional<snakehead::str> c = next;  SNK_KEEP(c);
+        Optional<str> c = this->next;  SNK_KEEP(c);
         _advance();  SNK_CHECK(423);
-        if (c == snakehead::none) {
-            if (snakehead::len(result) == 0) {
+        if (c == none) {
+            if (py::len(result) == 0) {
                 // L426: raise self.error("missing " + name)
                 ::snk::re::_constants::PatternError* error_1 = error("missing " + name, 0);
                         SNK_CHECK(426);
@@ -455,12 +441,12 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             }
             // L427: raise self.error(f"missing {terminator}, unterminated name", len(result))
             ::snk::re::_constants::PatternError* error_2 =
-                    error(snakehead::format("missing ", terminator, ", unterminated name"),
-                    snakehead::len(result));  SNK_KEEP(terminator); SNK_CHECK(427);
+                    error(py::format("missing ", terminator, ", unterminated name"),
+                    py::len(result));  SNK_KEEP(terminator); SNK_CHECK(427);
             SNK_RAISE(error_2, 427);
         }
         if (*c == terminator) {  SNK_KEEP(c);
-            if (snakehead::len(result) == 0) {
+            if (py::len(result) == 0) {
                 // L430: raise self.error("missing " + name, 1)
                 ::snk::re::_constants::PatternError* error_3 = error("missing " + name, 1);
                         SNK_CHECK(430);
@@ -469,81 +455,73 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             break;
         } else {  SNK_KEEP(c);
         }
-        result = snakehead::own::append(result, result_room, *c);
+        result = py::own::append(result, result_room, *c);
                 SNK_KEEP(result, c, result); SNK_DROP(c);
     }
-    return snakehead::own::share(result, result_room);
+    return py::own::share(result, result_room);
 }
 
 // L435: def tell(self) -> int:
-SNK_SMALL snakehead::Int Tokenizer::tell()
+SNK_SMALL Int Tokenizer::tell()
 {
-    snakehead::Optional<snakehead::str> c = next;
-    return index - (c == snakehead::none ? snakehead::Int(0) : snakehead::len(*c));
+    Optional<str> c = this->next;
+    return this->index - (c == none ? Int(0) : py::len(*c));
 }
 
 // L439: def seek(self, index: int) -> None:
-SNK_SMALL void Tokenizer::seek(snakehead::Int index)
+SNK_SMALL void Tokenizer::seek(Int index)
 {
     SNK_LIB_FRAME(void);
 
-    this->index = snakehead::stored<snakehead::Int>(this, index);
-            SNK_ROOTS_IN(snakehead::ctx(), this);
+    this->index = py::stored<Int>(this, index);  SNK_ROOTS_IN(py::ctx(), this);
     _advance();  SNK_CHECK(441);
 }
 
 // L443: def error(self, msg: str, offset: int = 0) -> PatternError:
-::snk::re::_constants::PatternError* Tokenizer::error(snakehead::str msg, snakehead::Int offset)
+::snk::re::_constants::PatternError* Tokenizer::error(str msg, Int offset)
 {
     SNK_LIB_FRAME(::snk::re::_constants::PatternError*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, msg, offset, (snakehead::str) _ascii_1,
-            (snakehead::bytes) tmp_1);
+    SNK_ROOTS_IN(py::ctx(), this, msg, offset, (str) _ascii_1, (bytes) tmp_1);
 
-    if (!istext) {
+    if (!this->istext) {
         // L445: return PatternError(_ascii(msg), self.string.encode("latin-1"), self.tell() -
         //         offset)
-        snakehead::str _ascii_1 = ::snk::re::_parser::_ascii(msg);
-                SNK_KEEP(_ascii_1); SNK_CHECK(445);
-        snakehead::bytes tmp_1 = snakehead::encode_latin1(string);  SNK_KEEP(tmp_1); SNK_CHECK(445);
+        str _ascii_1 = _parser::_ascii(msg);  SNK_KEEP(_ascii_1); SNK_CHECK(445);
+        bytes tmp_1 = py::encode_latin1(this->string);  SNK_KEEP(tmp_1); SNK_CHECK(445);
         ::snk::re::_constants::PatternError* patternerror_1 =
-                snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
-                _ascii_1,
-                std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                std::in_place_index<0>, tmp_1},
-                snakehead::Optional<snakehead::Int>{snakehead::some, tell() - offset});
+                py::init_rooted(py::make<::snk::re::_constants::PatternError>(), _ascii_1,
+                std::variant<bytes, str, std::monostate>{std::in_place_index<0>, tmp_1},
+                Optional<Int>{py::some, tell() - offset});
                 SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
         return patternerror_1;
     }
     // L446: return PatternError(msg, self.string, self.tell() - offset)
     ::snk::re::_constants::PatternError* patternerror_2 =
-            snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), msg,
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<1>,
-            string}, snakehead::Optional<snakehead::Int>{snakehead::some, tell() - offset});
-            SNK_CHECK(446);
+            py::init_rooted(py::make<::snk::re::_constants::PatternError>(), msg,
+            std::variant<bytes, str, std::monostate>{std::in_place_index<1>, this->string},
+            Optional<Int>{py::some, tell() - offset});  SNK_CHECK(446);
     return patternerror_2;
 }
 
 // L448: def checkgroupname(self, name: str, offset: int) -> None:
-void Tokenizer::checkgroupname(snakehead::str name, snakehead::Int offset)
+void Tokenizer::checkgroupname(str name, Int offset)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, name, offset, (snakehead::str) _ascii_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, name, offset, (str) _ascii_1);
 
-    if (!(istext || name.isascii_())) {
+    if (!(this->istext || name.isascii_())) {
         // L450: raise self.error("bad character in group name " + _ascii(repr(name)), len(name) +
         //         offset)
-        snakehead::str _ascii_1 = ::snk::re::_parser::_ascii(snakehead::repr(name));
-                SNK_KEEP(_ascii_1, name); SNK_CHECK(450);
+        str _ascii_1 = _parser::_ascii(py::repr(name));  SNK_KEEP(_ascii_1, name); SNK_CHECK(450);
         ::snk::re::_constants::PatternError* error_1 =
-                error("bad character in group name " + _ascii_1, snakehead::len(name) + offset);
+                error("bad character in group name " + _ascii_1, py::len(name) + offset);
                 SNK_DROP(_ascii_1); SNK_CHECK(450);
         SNK_RAISE(error_1, 450);
     }
     if (!name.isidentifier_()) {
         // L452: raise self.error(f"bad character in group name {name!r}", len(name) + offset)
         ::snk::re::_constants::PatternError* error_2 =
-                error(snakehead::format("bad character in group name ", snakehead::repr(name)),
-                snakehead::len(name) + offset);  SNK_KEEP(name); SNK_CHECK(452);
+                error(py::format("bad character in group name ", py::repr(name)),
+                py::len(name) + offset);  SNK_KEEP(name); SNK_CHECK(452);
         SNK_RAISE(error_2, 452);
     }
 }
@@ -551,22 +529,18 @@ void Tokenizer::checkgroupname(snakehead::str name, snakehead::Int offset)
 // L128: def __init__(self, op: int, arg: int = 0, lo: int = 0, hi: int = 0, items: "list[Item] |
 //         None" = None, sub: "SubPattern | None" = None, other: "SubPattern | None" = None,
 //         branches: "list[SubPattern] | None" = None, data: list[int] | None = None) -> None:
-void Item::init_(snakehead::Int op, snakehead::Int arg, snakehead::Int lo, snakehead::Int hi,
-        snakehead::Optional<snakehead::list<Item*>> items, SubPattern* sub, SubPattern* other,
-        snakehead::Optional<snakehead::list<SubPattern*>> branches,
-        snakehead::Optional<snakehead::list<snakehead::Int>> data)
+void Item::init_(Int op, Int arg, Int lo, Int hi, Optional<list<Item*>> items, SubPattern* sub,
+        SubPattern* other, Optional<list<SubPattern*>> branches, Optional<list<Int>> data)
 {
-    this->op = snakehead::stored<snakehead::Int>(this, op);
-    this->arg = snakehead::stored<snakehead::Int>(this, arg);
-    this->lo = snakehead::stored<snakehead::Int>(this, lo);
-    this->hi = snakehead::stored<snakehead::Int>(this, hi);
-    this->items = snakehead::stored<snakehead::Optional<snakehead::list<Item*>>>(this, items);
+    this->op = py::stored<Int>(this, op);
+    this->arg = py::stored<Int>(this, arg);
+    this->lo = py::stored<Int>(this, lo);
+    this->hi = py::stored<Int>(this, hi);
+    this->items = py::stored<Optional<list<Item*>>>(this, items);
     this->sub = sub;
     this->other = other;
-    this->branches = snakehead::stored<snakehead::Optional<snakehead::list<SubPattern*>>>(this,
-            branches);
-    this->data = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
-            data);
+    this->branches = py::stored<Optional<list<SubPattern*>>>(this, branches);
+    this->data = py::stored<Optional<list<Int>>>(this, data);
 }
 
 // L142: def same(self, o: "Item") -> bool:
@@ -575,30 +549,30 @@ bool Item::same(Item* o)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    if (op != o->op || arg != o->arg || lo != o->lo || hi != o->hi) {
+    if (this->op != o->op || this->arg != o->arg || this->lo != o->lo || this->hi != o->hi) {
         return false;
     }
-    if (!snakehead::same_object(sub, o->sub) || !snakehead::same_object(other, o->other)) {
+    if (!py::same_object(this->sub, o->sub) || !py::same_object(this->other, o->other)) {
         return false;
     }
-    if (op == ::snk::re::_constants::BRANCH) {
-        snakehead::list<SubPattern*> mine = get_branches();  SNK_CHECK(149);
-        snakehead::list<SubPattern*> theirs = o->get_branches();  SNK_CHECK(150);
-        if (snakehead::len(mine) != snakehead::len(theirs)) {
+    if (this->op == ::snk::re::_constants::BRANCH) {
+        list<SubPattern*> mine = get_branches();  SNK_CHECK(149);
+        list<SubPattern*> theirs = o->get_branches();  SNK_CHECK(150);
+        if (py::len(mine) != py::len(theirs)) {
             return false;
         }
         // L153: for i in range(len(mine)):
         //           if mine[i] is not theirs[i]:
         //               return False
-        snakehead::Int i_from_1 = snakehead::Int(0);
-        snakehead::Int i_to_1 = snakehead::len(mine);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = py::len(mine);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         if (i_cut_1) {
-            snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-            snakehead::Int i_big_1;
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+            Int i_big_1;
             for (; i_range_1.next(i_big_1); ) {  SNK_POLL(153);
                 // L154: if mine[i] is not theirs[i]:
                 //           return False
@@ -606,13 +580,13 @@ bool Item::same(Item* o)
                 SNK_REQUIRE(mine.item(i_big_1, item_1), 154);
                 SubPattern* item_2 = nullptr;
                 SNK_REQUIRE(theirs.item(i_big_1, item_2), 154);
-                if (!snakehead::same_object(item_1, item_2)) {
+                if (!py::same_object(item_1, item_2)) {
                     return false;
                 }
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(153);
-                const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                 for (; i < i_end_1; i++) {
                     // L154: if mine[i] is not theirs[i]:
                     //           return False
@@ -620,7 +594,7 @@ bool Item::same(Item* o)
                     SNK_REQUIRE(mine.item(i, item_3), 154);
                     SubPattern* item_4 = nullptr;
                     SNK_REQUIRE(theirs.item(i, item_4), 154);
-                    if (!snakehead::same_object(item_3, item_4)) {
+                    if (!py::same_object(item_3, item_4)) {
                         return false;
                     }
                 }
@@ -628,37 +602,36 @@ bool Item::same(Item* o)
         }
         return true;
     }
-    if (op == ::snk::re::_constants::IN_) {
+    if (this->op == ::snk::re::_constants::IN_) {
         // L158: return same_items(self.get_items(), o.get_items())
-        snakehead::list<Item*> get_items_1 = get_items();  SNK_CHECK(158);
-        snakehead::list<Item*> get_items_2 = o->get_items();  SNK_CHECK(158);
-        bool same_items_1 = ::snk::re::_parser::same_items(get_items_1, get_items_2);
-                SNK_CHECK(158);
+        list<Item*> get_items_1 = get_items();  SNK_CHECK(158);
+        list<Item*> get_items_2 = o->get_items();  SNK_CHECK(158);
+        bool same_items_1 = _parser::same_items(get_items_1, get_items_2);  SNK_CHECK(158);
         return same_items_1;
     }
     return true;
 }
 
 // L161: def get_items(self) -> "list[Item]":
-snakehead::list<Item*> Item::get_items()
+list<Item*> Item::get_items()
 {
-    SNK_LIB_FRAME(snakehead::list<Item*>);
+    SNK_LIB_FRAME(list<Item*>);
 
-    snakehead::Optional<snakehead::list<Item*>> items = this->items;
-    if (items == snakehead::none) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(163);
+    Optional<list<Item*>> items = this->items;
+    if (items == none) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(163);
     }
     return *items;
 }
 
 // L166: def get_branches(self) -> "list[SubPattern]":
-snakehead::list<SubPattern*> Item::get_branches()
+list<SubPattern*> Item::get_branches()
 {
-    SNK_LIB_FRAME(snakehead::list<SubPattern*>);
+    SNK_LIB_FRAME(list<SubPattern*>);
 
-    snakehead::Optional<snakehead::list<SubPattern*>> branches = this->branches;
-    if (branches == snakehead::none) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(168);
+    Optional<list<SubPattern*>> branches = this->branches;
+    if (branches == none) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(168);
     }
     return *branches;
 }
@@ -669,20 +642,20 @@ SubPattern* Item::get_sub()
     SNK_LIB_FRAME(SubPattern*);
 
     SubPattern* sub = this->sub;
-    if (!(sub != snakehead::none)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(173);
+    if (!(sub != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(173);
     }
     return sub;
 }
 
 // L176: def get_data(self) -> list[int]:
-snakehead::list<snakehead::Int> Item::get_data()
+list<Int> Item::get_data()
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
+    SNK_LIB_FRAME(list<Int>);
 
-    snakehead::Optional<snakehead::list<snakehead::Int>> data = this->data;
-    if (data == snakehead::none) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(178);
+    Optional<list<Int>> data = this->data;
+    if (data == none) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(178);
     }
     return *data;
 }
@@ -690,99 +663,87 @@ snakehead::list<snakehead::Int> Item::get_data()
 // L194: def __init__(self) -> None:
 void State::init_()
 {
-    flags = 0;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    groupdict = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this,
-            snakehead::dict<snakehead::str, snakehead::Int>());
-    groupwidths_lo = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{-1});
-    groupwidths_hi = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{-1});
-    lookbehindgroups = snakehead::stored<snakehead::Int>(this, -1);
-    grouprefpos = snakehead::stored<snakehead::dict<snakehead::Int, snakehead::Int>>(this,
-            snakehead::dict<snakehead::Int, snakehead::Int>());
+    this->flags = 0;  SNK_ROOTS_IN(py::ctx(), this);
+    this->groupdict = py::stored<dict<str, Int>>(this, dict<str, Int>());
+    this->groupwidths_lo = py::stored<list<Int>>(this, list<Int>{-1});
+    this->groupwidths_hi = py::stored<list<Int>>(this, list<Int>{-1});
+    this->lookbehindgroups = py::stored<Int>(this, -1);
+    this->grouprefpos = py::stored<dict<Int, Int>>(this, dict<Int, Int>());
 }
 
 // L203: def groups(self) -> int:
-snakehead::Int State::groups()
+Int State::groups()
 {
-    return snakehead::len(groupwidths_lo);
+    return py::len(this->groupwidths_lo);
 }
 
 // L206: def opengroup(self, name: str | None) -> int:
-snakehead::Int State::opengroup(snakehead::Optional<snakehead::str> name)
+Int State::opengroup(Optional<str> name)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int gid = groups();
-    groupwidths_lo.append(-1);
-    groupwidths_hi.append(-1);
-            SNK_ROOTS_IN(snakehead::ctx(), this, name, gid, (snakehead::Int) ogid,
-                    (snakehead::str) value_1);
+    Int gid = groups();
+    this->groupwidths_lo.append(-1);
+    this->groupwidths_hi.append(-1);
+            SNK_ROOTS_IN(py::ctx(), this, name, gid, (Int) ogid, (str) value_1);
     if (groups() > ::snk::re::_constants::MAXGROUPS) {
         // L211: raise PatternError("too many groups")
         ::snk::re::_constants::PatternError* patternerror_1 =
-                snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
-                "too many groups",
-                std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                std::in_place_index<2>}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
-                SNK_CHECK(211);
+                py::init_rooted(py::make<::snk::re::_constants::PatternError>(), "too many groups",
+                std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing});  SNK_CHECK(211);
         SNK_RAISE(patternerror_1, 211);
     }
-    if (name != snakehead::none) {
-        snakehead::Int ogid = groupdict.get(*name, 0);  SNK_KEEP(ogid, name);
+    if (name != none) {
+        Int ogid = this->groupdict.get(*name, 0);  SNK_KEEP(ogid, name);
         if (ogid != 0) {
             // L215: raise PatternError(f"redefinition of group name {name!r} as group {gid}; "
             //                          f"was group {ogid}")
-            snakehead::str value_1 = snakehead::format("redefinition of group name ",
-                    snakehead::repr(*name), " as group ", gid, "; was group ", ogid);
-                    SNK_KEEP(value_1, name, gid, ogid); SNK_CHECK(215);
+            str value_1 = py::format("redefinition of group name ", py::repr(*name), " as group ",
+                    gid, "; was group ", ogid);  SNK_KEEP(value_1, name, gid, ogid); SNK_CHECK(215);
             ::snk::re::_constants::PatternError* patternerror_2 =
-                    snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
-                    value_1,
-                    std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                    std::in_place_index<2>},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
-                    SNK_DROP(value_1); SNK_CHECK(215);
+                    py::init_rooted(py::make<::snk::re::_constants::PatternError>(), value_1,
+                    std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+                    Optional<Int>{py::nothing});  SNK_DROP(value_1); SNK_CHECK(215);
             SNK_RAISE(patternerror_2, 215);
         }
-        groupdict.set(*name, gid);  SNK_KEEP(name);
+        this->groupdict.set(*name, gid);  SNK_KEEP(name);
     }
     return gid;
 }
 
 // L220: def closegroup(self, gid: int, p: "SubPattern") -> None:
-void State::closegroup(snakehead::Int gid, SubPattern* p)
+void State::closegroup(Int gid, SubPattern* p)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, gid, p, (snakehead::shadow::ErasedWide) snk_held_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid, p, (py::shadow::ErasedWide) held);
 
-    auto snk_held_2 = p->getwidth();  SNK_KEEP(snk_held_2);
-    auto& [lo, hi] = snk_held_2;  SNK_CHECK(221);
-    SNK_REQUIRE(groupwidths_lo.put(gid, lo), 222);
-    SNK_REQUIRE(groupwidths_hi.put(gid, hi), 223);
+    auto held = p->getwidth();  SNK_KEEP(held);
+    auto& [lo, hi] = held;  SNK_CHECK(221);
+    SNK_REQUIRE(this->groupwidths_lo.put(gid, lo), 222);
+    SNK_REQUIRE(this->groupwidths_hi.put(gid, hi), 223);
 }
 
 // L225: def checkgroup(self, gid: int) -> bool:
-bool State::checkgroup(snakehead::Int gid)
+bool State::checkgroup(Int gid)
 {
     SNK_LIB_FRAME(bool);
 
     // L226: return gid < self.groups() and self.groupwidths_lo[gid] >= 0
     bool and_1 = gid < groups();
     if (and_1) {
-        snakehead::Int item_1{};
-        SNK_REQUIRE(groupwidths_lo.item(gid, item_1), 226);
+        Int item_1{};
+        SNK_REQUIRE(this->groupwidths_lo.item(gid, item_1), 226);
         and_1 = item_1 >= 0;
     }
     return and_1;
 }
 
 // L228: def checklookbehindgroup(self, gid: int, source: "Tokenizer") -> None:
-void State::checklookbehindgroup(snakehead::Int gid, Tokenizer* source)
+void State::checklookbehindgroup(Int gid, Tokenizer* source)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, gid, source);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid, source);
 
-    if (lookbehindgroups >= 0) {
+    if (this->lookbehindgroups >= 0) {
         // L230: if not self.checkgroup(gid):
         //           raise source.error("cannot refer to an open group")
         bool checkgroup_1 = checkgroup(gid);  SNK_CHECK(230);
@@ -792,7 +753,7 @@ void State::checklookbehindgroup(snakehead::Int gid, Tokenizer* source)
                     source->error("cannot refer to an open group", 0);  SNK_CHECK(231);
             SNK_RAISE(error_1, 231);
         }
-        if (gid >= lookbehindgroups) {
+        if (gid >= this->lookbehindgroups) {
             // L233: raise source.error("cannot refer to group defined in the same "
             //                          "lookbehind subpattern")
             ::snk::re::_constants::PatternError* error_2 =
@@ -808,7 +769,7 @@ void State::checklookbehindgroup(snakehead::Int gid, Tokenizer* source)
 namespace snk::re::_parser {
 
 // L42: def _is_repeat(op: int) -> bool:
-SNK_SMALL bool _is_repeat(snakehead::Int op)
+SNK_SMALL bool _is_repeat(Int op)
 {
     return op == ::snk::re::_constants::MIN_REPEAT || op == ::snk::re::_constants::MAX_REPEAT ||
             op == ::snk::re::_constants::POSSESSIVE_REPEAT;
@@ -816,7 +777,7 @@ SNK_SMALL bool _is_repeat(snakehead::Int op)
 
 // L46: def _escape_char(c: str) -> int:
 // The character \c stands for, -1 where it stands for none (CPython's ESCAPES).
-snakehead::Int _escape_char(snakehead::str c)
+Int _escape_char(str c)
 {
     if (c == "a") {
         return 7;
@@ -847,35 +808,31 @@ snakehead::Int _escape_char(snakehead::str c)
 
 // L67: def _category(c: str) -> "Item | None":
 // What \c stands for, a position or a set (CPython's CATEGORIES).
-Item* _category(snakehead::str c)
+Item* _category(str c)
 {
     if (c == "A") {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
+        return py::init(py::make<Item>(), ::snk::re::_constants::AT,
                 ::snk::re::_constants::AT_BEGINNING_STRING, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
     if (c == "b") {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
-                ::snk::re::_constants::AT_BOUNDARY, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                ::snk::re::_constants::AT_BOUNDARY, 0, 0, Optional<list<Item*>>{py::nothing},
+                nullptr, nullptr, Optional<list<SubPattern*>>{py::nothing},
+                Optional<list<Int>>{py::nothing});
     }
     if (c == "B") {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
-                ::snk::re::_constants::AT_NON_BOUNDARY, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                ::snk::re::_constants::AT_NON_BOUNDARY, 0, 0, Optional<list<Item*>>{py::nothing},
+                nullptr, nullptr, Optional<list<SubPattern*>>{py::nothing},
+                Optional<list<Int>>{py::nothing});
     }
     if (c == "z" || c == "Z") {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
-                ::snk::re::_constants::AT_END_STRING, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                ::snk::re::_constants::AT_END_STRING, 0, 0, Optional<list<Item*>>{py::nothing},
+                nullptr, nullptr, Optional<list<SubPattern*>>{py::nothing},
+                Optional<list<Int>>{py::nothing});
     }
     std::int64_t ch;
     if (c == "d") {
@@ -893,20 +850,17 @@ Item* _category(snakehead::str c)
     } else {
         return nullptr;
     }
-    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::some,
-            snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(),
-            ::snk::re::_constants::CATEGORY, snakehead::small(ch), 0, 0,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})}}, nullptr,
-            nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+    return py::init(py::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
+            Optional<list<Item*>>{py::some,
+            list<Item*>{py::init(py::make<Item>(), ::snk::re::_constants::CATEGORY, py::small(ch),
+            0, 0, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+            Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing})}}, nullptr,
+            nullptr, Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
 }
 
 // L94: def _flag(c: str) -> int:
 // The flag an inline flag's letter sets (CPython's FLAGS).
-SNK_SMALL snakehead::Int _flag(snakehead::str c)
+SNK_SMALL Int _flag(str c)
 {
     if (c == "i") {
         return ::snk::re::_constants::SRE_FLAG_IGNORECASE;
@@ -934,25 +888,25 @@ SNK_SMALL snakehead::Int _flag(snakehead::str c)
 namespace snk::re::_parser {
 
 // L182: def same_items(a: list[Item], b: list[Item]) -> bool:
-bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
+bool same_items(list<Item*> a, list<Item*> b)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    if (snakehead::len(a) != snakehead::len(b)) {
+    if (py::len(a) != py::len(b)) {
         return false;
     }
     // L185: for i in range(len(a)):
     //           if not a[i].same(b[i]):
     //               return False
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(a);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(a);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::Int i_big_1;
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_POLL(185);
             // L186: if not a[i].same(b[i]):
             //           return False
@@ -968,7 +922,7 @@ bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(185);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 // L186: if not a[i].same(b[i]):
                 //           return False
@@ -993,15 +947,15 @@ namespace snk::re::_parser {
 
 // L237: def _times(width: int, count: int) -> int:
 // width * count, at most MAXWIDTH, with no product larger than 64 bits.
-SNK_SMALL snakehead::Int _times(snakehead::Int width, snakehead::Int count)
+SNK_SMALL Int _times(Int width, Int count)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L239: if count != 0 and width > MAXWIDTH // count:
     //           return MAXWIDTH
     if (count != 0) {
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(MAXWIDTH), count, floordiv_1), 239);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(Int(MAXWIDTH), count, floordiv_1), 239);
         if (width > floordiv_1) {
             return MAXWIDTH;
         }
@@ -1011,123 +965,112 @@ SNK_SMALL snakehead::Int _times(snakehead::Int width, snakehead::Int count)
 
 // L349: def _shown(item: Item) -> str:
 // str() of the av of a pair without a subpattern.
-snakehead::str _shown(Item* item)
+str _shown(Item* item)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Int op = item->op;
+    Int op = item->op;
     if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::NEGATE) {
         return "None";
     }
-            SNK_ROOTS_IN(snakehead::ctx(), item, op, (snakehead::str) item_1,
-                    (snakehead::str) item_2);
+            SNK_ROOTS_IN(py::ctx(), item, op, (str) item_1, (str) item_2);
     if (op == ::snk::re::_constants::RANGE) {
         // L355: return f"({item.lo}, {item.hi})"
-        snakehead::str value_1 = snakehead::format("(", item->lo, ", ", item->hi, ")");
-                SNK_CHECK(355);
+        str value_1 = py::format("(", item->lo, ", ", item->hi, ")");  SNK_CHECK(355);
         return value_1;
     }
     if (op == ::snk::re::_constants::AT) {
         // L357: return atnames()[item.arg]
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE(::snk::re::_constants::atnames().item(item->arg, item_1), 357);
                 SNK_KEEP(item_1);
         return item_1;
     }
     if (op == ::snk::re::_constants::CATEGORY) {
         // L359: return chnames()[item.arg]
-        snakehead::str item_2{};
+        str item_2{};
         SNK_REQUIRE(::snk::re::_constants::chnames().item(item->arg, item_2), 359);
                 SNK_KEEP(item_2);
         return item_2;
     }
     // L360: return str(item.arg)
-    snakehead::str tmp_1 = snakehead::to_str(item->arg);  SNK_CHECK(360);
+    str tmp_1 = py::to_str(item->arg);  SNK_CHECK(360);
     return tmp_1;
 }
 
 // L455: def _ascii(text: str) -> str:
-SNK_SMALL snakehead::str _ascii(snakehead::str text)
+SNK_SMALL str _ascii(str text)
 {
-    SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), (snakehead::bytes) tmp_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (bytes) tmp_1);
 
     // L456: return text.encode("ascii", "backslashreplace").decode("ascii")
-    snakehead::bytes tmp_1 = snakehead::encode_named(text, "ascii", "backslashreplace");
+    bytes tmp_1 = py::encode_named(text, "ascii", "backslashreplace");
             SNK_KEEP(tmp_1); SNK_CHECK(456);
-    snakehead::str tmp_2 = tmp_1.decode_ascii();  SNK_CHECK(456);
+    str tmp_2 = tmp_1.decode_ascii();  SNK_CHECK(456);
     return tmp_2;
 }
 
 // L459: def _hex_escape(source: Tokenizer, escape: str, digits: int) -> tuple[str, int]:
-std::pair<snakehead::str, snakehead::Int> _hex_escape(Tokenizer* source, snakehead::str escape,
-        snakehead::Int digits)
+std::pair<str, Int> _hex_escape(Tokenizer* source, str escape, Int digits)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<str, Int>);
 
-    std::uint64_t escape_room = 0;  SNK_ROOTS_IN(snakehead::ctx(), source, escape, digits);
+    std::uint64_t escape_room = 0;  SNK_ROOTS_IN(py::ctx(), source, escape, digits);
     // L461: escape += source.getwhile(digits, HEXDIGITS)
-    snakehead::str getwhile_1 = source->getwhile(digits, "0123456789abcdefABCDEF");  SNK_CHECK(461);
-    escape = snakehead::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
-    if (snakehead::len(escape) != digits + 2) {
+    str getwhile_1 = source->getwhile(digits, "0123456789abcdefABCDEF");  SNK_CHECK(461);
+    escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+    if (py::len(escape) != digits + 2) {
         // L463: raise source.error("incomplete escape " + escape, len(escape))
         ::snk::re::_constants::PatternError* error_1 =
-                source->error("incomplete escape " + escape, snakehead::len(escape));
-                SNK_CHECK(463);
+                source->error("incomplete escape " + escape, py::len(escape));  SNK_CHECK(463);
         SNK_RAISE(error_1, 463);
     }
             SNK_DROP(digits, source);
     // L464: return escape, int(escape[2:], 16)
-    snakehead::Int tmp_1 = snakehead::parse_int_base(escape.slice(2, snakehead::len(escape)), 16);
-            SNK_CHECK(464);
-    return {snakehead::own::share(escape, escape_room), tmp_1};
+    Int tmp_1 = py::parse_int_base(escape.slice(2, py::len(escape)), 16);  SNK_CHECK(464);
+    return {py::own::share(escape, escape_room), tmp_1};
 }
 
 // L467: def _octal_error(source: Tokenizer, escape: str) -> PatternError:
-SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source,
-        snakehead::str escape)
+SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source, str escape)
 {
-    SNK_LIB_FRAME(::snk::re::_constants::PatternError*);
-    SNK_ROOTS_IN(snakehead::ctx(), source, escape);
+    SNK_LIB_FRAME(::snk::re::_constants::PatternError*);  SNK_ROOTS_IN(py::ctx(), source, escape);
 
     // L468: return source.error(f"octal escape value {escape} outside of range 0-0o377",
     //         len(escape))
     ::snk::re::_constants::PatternError* error_1 =
-            source->error(snakehead::format("octal escape value ", escape,
-            " outside of range 0-0o377"), snakehead::len(escape));
-            SNK_KEEP(escape); SNK_CHECK(468);
+            source->error(py::format("octal escape value ", escape, " outside of range 0-0o377"),
+            py::len(escape));  SNK_KEEP(escape); SNK_CHECK(468);
     return error_1;
 }
 
 // L471: def _coded_escape(source: Tokenizer, escape: str, c: str) -> int:
 // The character of \x, \u, \U or \N, -1 for another escape.
-snakehead::Int _coded_escape(Tokenizer* source, snakehead::str escape, snakehead::str c)
+Int _coded_escape(Tokenizer* source, str escape, str c)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), source, escape, c, (snakehead::Int) value,
-            (snakehead::str) charname);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), source, escape, c, (Int) value, (str) charname);
 
     if (c == "x") {
         // L475: return _hex_escape(source, escape, 2)[1]
-        std::pair<snakehead::str, snakehead::Int> _hex_escape_1 =
-                ::snk::re::_parser::_hex_escape(source, escape, 2);  SNK_CHECK(475);
+        std::pair<str, Int> _hex_escape_1 = _parser::_hex_escape(source, escape, 2);
+                SNK_CHECK(475);
         return std::get<1>(_hex_escape_1);
     }
     if (c == "u" && source->istext) {
         // L478: return _hex_escape(source, escape, 4)[1]
-        std::pair<snakehead::str, snakehead::Int> _hex_escape_2 =
-                ::snk::re::_parser::_hex_escape(source, escape, 4);  SNK_CHECK(478);
+        std::pair<str, Int> _hex_escape_2 = _parser::_hex_escape(source, escape, 4);
+                SNK_CHECK(478);
         return std::get<1>(_hex_escape_2);
     }
     if (c == "U" && source->istext) {
         // L481: escape, value = _hex_escape(source, escape, 8)
-        std::pair<snakehead::str, snakehead::Int> values_1 =
-                ::snk::re::_parser::_hex_escape(source, escape, 8);  SNK_CHECK(481);
+        std::pair<str, Int> values_1 = _parser::_hex_escape(source, escape, 8);  SNK_CHECK(481);
         escape = values_1.first;  SNK_KEEP(escape);
-        snakehead::Int value = values_1.second;  SNK_KEEP(value);
+        Int value = values_1.second;  SNK_KEEP(value);
         if (value > 1114111) {
             // L483: raise source.error("bad escape " + escape, len(escape))
             ::snk::re::_constants::PatternError* error_1 =
-                    source->error("bad escape " + escape, snakehead::len(escape));  SNK_CHECK(483);
+                    source->error("bad escape " + escape, py::len(escape));  SNK_CHECK(483);
             SNK_RAISE(error_1, 483);
         }
         return value;
@@ -1142,131 +1085,121 @@ snakehead::Int _coded_escape(Tokenizer* source, snakehead::str escape, snakehead
                     SNK_CHECK(488);
             SNK_RAISE(error_2, 488);
         }
-        snakehead::str charname = source->getuntil("}", "character name");
-                SNK_KEEP(charname); SNK_CHECK(489);
+        str charname = source->getuntil("}", "character name");  SNK_KEEP(charname); SNK_CHECK(489);
         // L490: raise source.error("\\N{...} is not supported by Snakehead yet (it needs
         //         unicodedata)",
         //                          len(charname) + 4)
         ::snk::re::_constants::PatternError* error_3 =
                 source->error("\\N{...} is not supported by Snakehead yet (it needs unicodedata)",
-                snakehead::small(snakehead::len(charname).value() + 4));  SNK_CHECK(490);
+                py::small(py::len(charname).value() + 4));  SNK_CHECK(490);
         SNK_RAISE(error_3, 490);
     }
     return -1;
 }
 
 // L495: def _class_escape(source: Tokenizer, escape: str) -> Item:
-Item* _class_escape(Tokenizer* source, snakehead::str escape)
+Item* _class_escape(Tokenizer* source, str escape)
 {
     SNK_LIB_FRAME(Item*);
 
     std::uint64_t escape_room = 0;
     // L497: c = escape[1]
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(escape.item(1, item_1), 497);
-    snakehead::str c = item_1;
-    snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);
+    str c = item_1;
+    Int char_ = _parser::_escape_char(c);
     if (char_ >= 0) {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-            SNK_ROOTS_IN(snakehead::ctx(), source, escape, c, char_, (snakehead::Int) value);
-    Item* code = ::snk::re::_parser::_category(c);
-    if (code != snakehead::none && code->op == ::snk::re::_constants::IN_) {
+            SNK_ROOTS_IN(py::ctx(), source, escape, c, char_, (Int) value);
+    Item* code = _parser::_category(c);
+    if (code != none && code->op == ::snk::re::_constants::IN_) {
         return code;
     }
-    char_ = ::snk::re::_parser::_coded_escape(source, snakehead::own::share(escape, escape_room),
-            c);  SNK_KEEP(char_); SNK_CHECK(504);
+    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);
+            SNK_KEEP(char_); SNK_CHECK(504);
     if (char_ >= 0) {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-    if (snakehead::text_has("01234567", c)) {
+    if (py::text_has("01234567", c)) {
         // L509: escape += source.getwhile(2, OCTDIGITS)
-        snakehead::str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(509);
-        escape = snakehead::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
-        snakehead::Int value = snakehead::parse_int_base(escape.slice(1, snakehead::len(escape)),
-                8);  SNK_KEEP(value); SNK_CHECK(510);
+        str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(509);
+        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+        Int value = py::parse_int_base(escape.slice(1, py::len(escape)), 8);
+                SNK_KEEP(value); SNK_CHECK(510);
         if (value > 255) {
             // L512: raise _octal_error(source, escape)
             ::snk::re::_constants::PatternError* _octal_error_1 =
-                    ::snk::re::_parser::_octal_error(source,
-                    snakehead::own::share(escape, escape_room));  SNK_CHECK(512);
+                    _parser::_octal_error(source, py::own::share(escape, escape_room));
+                    SNK_CHECK(512);
             SNK_RAISE(_octal_error_1, 512);
         }
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, value, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, value, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-    if (snakehead::text_has("0123456789", c) ||
-            snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
+    if (py::text_has("0123456789", c) ||
+            py::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
         // L515: raise source.error("bad escape " + escape, len(escape))
         ::snk::re::_constants::PatternError* error_1 =
-                source->error("bad escape " + escape, snakehead::len(escape));  SNK_CHECK(515);
+                source->error("bad escape " + escape, py::len(escape));  SNK_CHECK(515);
         SNK_RAISE(error_1, 515);
     }
     // L516: return Item(LITERAL, ord(c))
-    snakehead::Int tmp_1 = snakehead::ord(c);  SNK_CHECK(516);
-    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+    Int tmp_1 = py::ord(c);  SNK_CHECK(516);
+    return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
+            Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+            Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
 }
 
 // L519: def _escape(source: Tokenizer, escape: str, state: State) -> Item:
-Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
+Item* _escape(Tokenizer* source, str escape, State* state_)
 {
     SNK_LIB_FRAME(Item*);
 
     std::uint64_t escape_room = 0;
     // L521: c = escape[1]
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(escape.item(1, item_1), 521);
-    snakehead::str c = item_1;
-            SNK_ROOTS_IN(snakehead::ctx(), source, escape, state_, c, (snakehead::Int) char_,
-                    (char32_t) code_1, (snakehead::Int) value, (snakehead::Int) group,
-                    (snakehead::str) value_1);
-    Item* code = ::snk::re::_parser::_category(c);
-    if (code != snakehead::none) {
+    str c = item_1;
+            SNK_ROOTS_IN(py::ctx(), source, escape, state_, c, (Int) char_, (char32_t) code_1,
+                    (Int) value, (Int) group, (str) value_1);
+    Item* code = _parser::_category(c);
+    if (code != none) {
         return code;
     }
-    snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);  SNK_KEEP(char_);
+    Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
     if (char_ >= 0) {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-    char_ = ::snk::re::_parser::_coded_escape(source, snakehead::own::share(escape, escape_room),
-            c);  SNK_KEEP(char_); SNK_CHECK(528);
+    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);
+            SNK_KEEP(char_); SNK_CHECK(528);
     if (char_ >= 0) {
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
     if (c == "0") {
         // L533: escape += source.getwhile(2, OCTDIGITS)
-        snakehead::str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(533);
-        escape = snakehead::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+        str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(533);
+        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
         // L534: return Item(LITERAL, int(escape[1:], 8))
-        snakehead::Int tmp_1 = snakehead::parse_int_base(escape.slice(1, snakehead::len(escape)),
-                8);  SNK_CHECK(534);
-        return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
-                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        Int tmp_1 = py::parse_int_base(escape.slice(1, py::len(escape)), 8);  SNK_CHECK(534);
+        return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-    if (snakehead::text_has("0123456789", c)) {
+    if (py::text_has("0123456789", c)) {
         if (source->next_in("0123456789")) {
             // L538: escape += source.take()
-            snakehead::str take_1 = source->take();  SNK_CHECK(538);
-            escape = snakehead::own::append(escape, escape_room, take_1);  SNK_KEEP(escape, escape);
+            str take_1 = source->take();  SNK_CHECK(538);
+            escape = py::own::append(escape, escape_room, take_1);  SNK_KEEP(escape, escape);
             // L539: if escape[1] in OCTDIGITS and escape[2] in OCTDIGITS and
             //         source.next_in(OCTDIGITS):
             //           # got three octal digits; this is an octal escape
@@ -1275,36 +1208,32 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
             //           if value > 0o377:
             //               raise _octal_error(source, escape)
             //           return Item(LITERAL, value)
-            if (snakehead::text_has("01234567", escape.code_unchecked(1))) {
+            if (py::text_has("01234567", escape.code_unchecked(1))) {
                 char32_t code_1{};  SNK_KEEP(code_1);
                 SNK_REQUIRE(escape.code(2, code_1), 539);
-                if (snakehead::text_has("01234567", code_1) && source->next_in("01234567")) {
+                if (py::text_has("01234567", code_1) && source->next_in("01234567")) {
                     // L541: escape += source.take()
-                    snakehead::str take_2 = source->take();  SNK_CHECK(541);
-                    escape = snakehead::own::append(escape, escape_room, take_2);
+                    str take_2 = source->take();  SNK_CHECK(541);
+                    escape = py::own::append(escape, escape_room, take_2);
                             SNK_KEEP(escape, escape);
-                    snakehead::Int value = snakehead::parse_int_base(
-                            escape.slice(1, snakehead::len(escape)), 8);
+                    Int value = py::parse_int_base(escape.slice(1, py::len(escape)), 8);
                             SNK_KEEP(value); SNK_CHECK(542);
                     if (value > 255) {
                         // L544: raise _octal_error(source, escape)
                         ::snk::re::_constants::PatternError* _octal_error_1 =
-                                ::snk::re::_parser::_octal_error(source,
-                                snakehead::own::share(escape, escape_room));  SNK_CHECK(544);
+                                _parser::_octal_error(source, py::own::share(escape, escape_room));
+                                SNK_CHECK(544);
                         SNK_RAISE(_octal_error_1, 544);
                     }
-                    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
-                            value, 0, 0,
-                            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
-                            nullptr, nullptr,
-                            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                            snakehead::Optional<snakehead::list<snakehead::Int>>{
-                            snakehead::nothing});
+                    return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, value, 0, 0,
+                            Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                            Optional<list<SubPattern*>>{py::nothing},
+                            Optional<list<Int>>{py::nothing});
                 }
                         SNK_DROP(code_1);
             }
         }
-        snakehead::Int group = snakehead::parse_int(escape.slice(1, snakehead::len(escape)));
+        Int group = py::parse_int(escape.slice(1, py::len(escape)));
                 SNK_KEEP(group); SNK_CHECK(547);
         if (group < state_->groups()) {
             // L549: if not state.checkgroup(group):
@@ -1313,52 +1242,48 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
             if (!checkgroup_1) {
                 // L550: raise source.error("cannot refer to an open group", len(escape))
                 ::snk::re::_constants::PatternError* error_1 =
-                        source->error("cannot refer to an open group", snakehead::len(escape));
+                        source->error("cannot refer to an open group", py::len(escape));
                         SNK_CHECK(550);
                 SNK_RAISE(error_1, 550);
             }
             state_->checklookbehindgroup(group, source);  SNK_CHECK(551);
-            return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::GROUPREF, group,
-                    0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+            return py::init(py::make<Item>(), ::snk::re::_constants::GROUPREF, group, 0, 0,
+                    Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
         }
         // L553: raise source.error(f"invalid group reference {group}", len(escape) - 1)
-        snakehead::str value_1 = snakehead::format("invalid group reference ", group);
+        str value_1 = py::format("invalid group reference ", group);
                 SNK_KEEP(value_1, group); SNK_CHECK(553);
         ::snk::re::_constants::PatternError* error_2 =
-                source->error(value_1, snakehead::small(snakehead::len(escape).value() - 1));
+                source->error(value_1, py::small(py::len(escape).value() - 1));
                 SNK_DROP(value_1); SNK_CHECK(553);
         SNK_RAISE(error_2, 553);
     }
             SNK_DROP(state_);
-    if (snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
+    if (py::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
         // L555: raise source.error("bad escape " + escape, len(escape))
         ::snk::re::_constants::PatternError* error_3 =
-                source->error("bad escape " + escape, snakehead::len(escape));  SNK_CHECK(555);
+                source->error("bad escape " + escape, py::len(escape));  SNK_CHECK(555);
         SNK_RAISE(error_3, 555);
     }
     // L556: return Item(LITERAL, ord(c))
-    snakehead::Int tmp_2 = snakehead::ord(c);  SNK_CHECK(556);
-    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+    Int tmp_2 = py::ord(c);  SNK_CHECK(556);
+    return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0,
+            Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+            Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
 }
 
 // L559: def _uniq(items: list[Item]) -> list[Item]:
-snakehead::list<Item*> _uniq(snakehead::list<Item*> items)
+list<Item*> _uniq(list<Item*> items)
 {
-    snakehead::set<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> seen;
-    snakehead::list<Item*> result;
-            SNK_ROOTS_IN(snakehead::ctx(), items, seen, result, (Item*) item,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int,
-                    snakehead::Int>) key);
+    py::set<std::tuple<Int, Int, Int, Int>> seen;
+    list<Item*> result;
+            SNK_ROOTS_IN(py::ctx(), items, seen, result, (Item*) item,
+                    (std::tuple<Int, Int, Int, Int>) key);
     for (Item* item : items) {  SNK_KEEP(item);
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> key =
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>{item->op,
-                item->arg, item->lo, item->hi};  SNK_KEEP(key);
+        std::tuple<Int, Int, Int, Int> key =
+                std::tuple<Int, Int, Int, Int>{item->op, item->arg, item->lo, item->hi};
+                SNK_KEEP(key);
         if (!seen.contains(key)) {  SNK_KEEP(key);
             seen.add(key);  SNK_KEEP(key);
             result.append(item);
@@ -1370,18 +1295,18 @@ snakehead::list<Item*> _uniq(snakehead::list<Item*> items)
 }
 
 // L571: def _parse_sub(source: Tokenizer, state: State, verbose: bool, nested: int) -> SubPattern:
-SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead::Int nested)
+SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int nested)
 {
     SNK_LIB_DEF_RECURSIVE(SubPattern*);
 
-    snakehead::list<SubPattern*> items;
+    list<SubPattern*> items;
             SNK_ROOTS(source, state_, nested, items, (SubPattern*) subpattern, (SubPattern*) p,
-                    (SubPattern*) p_item_1, (snakehead::list<Item*>) charset,
-                    (SubPattern*) p_item_2, (Item*) item, (snakehead::list<Item*>) snk_u_1);
+                    (SubPattern*) p_item_1, (list<Item*>) charset, (SubPattern*) p_item_2,
+                    (Item*) item, (list<Item*>) snk_u_1);
     while (true) {  SNK_GC_POLL(575);
         // L576: items.append(_parse(source, state, verbose, nested + 1, nested == 0 and not items))
-        SubPattern* _parse_1 = ::snk::re::_parser::_parse(source, state_, verbose, nested + 1,
-                nested == 0 && snakehead::len(items) == 0);  SNK_CHECK(576);
+        SubPattern* _parse_1 = _parser::_parse(source, state_, verbose, nested + 1,
+                nested == 0 && py::len(items) == 0);  SNK_CHECK(576);
         items.append(_parse_1);
         // L577: if not source.match("|"):
         //           break
@@ -1395,12 +1320,12 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     }
             SNK_DROP(nested, source);
 
-    if (snakehead::len(items) == 1) {
+    if (py::len(items) == 1) {
         return items.unchecked(0);
     }
 
-    SubPattern* subpattern = snakehead::init(snakehead::make<SubPattern>(), state_,
-            snakehead::list<Item*>());  SNK_KEEP(subpattern); SNK_DROP(state_); SNK_GC();
+    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>());
+            SNK_KEEP(subpattern); SNK_DROP(state_); SNK_GC();
     SubPattern* p;
 
     // L588: while _common_prefix(items):
@@ -1410,12 +1335,12 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     //           for p in items:
     //               del p.data[0]
     while (true) {  SNK_GC();
-        bool _common_prefix_1 = ::snk::re::_parser::_common_prefix(items);  SNK_CHECK(588);
+        bool _common_prefix_1 = _parser::_common_prefix(items);  SNK_CHECK(588);
         if (!_common_prefix_1)
             break;  SNK_POLL(588);
 
         // L591: subpattern.data.append(items[0].data[0])
-        snakehead::list<Item*> snk_u = subpattern->data;
+        list<Item*> snk_u = subpattern->data;
         SubPattern* item_1 = nullptr;
         SNK_REQUIRE(items.item(0, item_1), 591);
         Item* item_2 = nullptr;
@@ -1427,12 +1352,12 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         }
     }
 
-    snakehead::list<Item*> charset;  SNK_KEEP(charset);
-    bool snk_h_broke597_4 = false;
+    list<Item*> charset;  SNK_KEEP(charset);
+    bool broke597_4 = false;
     for (SubPattern* p_item_2 : items) {  SNK_KEEP(p_item_2);
         p = p_item_2;  SNK_KEEP(p); SNK_POLL(597);
-        if (snakehead::len(p->data) != 1) {
-            snk_h_broke597_4 = true;
+        if (py::len(p->data) != 1) {
+            broke597_4 = true;
             break;
         }
         Item* item = p->data.unchecked(0);  SNK_KEEP(item);
@@ -1445,44 +1370,42 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
             //           break
             bool and_1 = item->op == ::snk::re::_constants::IN_;
             if (and_1) {
-                snakehead::list<Item*> get_items_1 = item->get_items();  SNK_CHECK(603);
+                list<Item*> get_items_1 = item->get_items();  SNK_CHECK(603);
                 Item* item_3 = nullptr;
                 SNK_REQUIRE(get_items_1.item(0, item_3), 603);
                 and_1 = item_3->op != ::snk::re::_constants::NEGATE;
             }
             if (and_1) {  SNK_GC();
                 // L604: charset.extend(item.get_items())
-                snakehead::list<Item*> get_items_2 = item->get_items();  SNK_CHECK(604);
+                list<Item*> get_items_2 = item->get_items();  SNK_CHECK(604);
                 charset.extend(get_items_2);
             } else {
-                snk_h_broke597_4 = true;
+                broke597_4 = true;
                 break;
             }
         }
                 SNK_DROP(item);
     }
             SNK_DROP(p);
-    if (!snk_h_broke597_4) {
+    if (!broke597_4) {
         // L610: subpattern.data.append(Item(IN, items=_uniq(charset)))
-        snakehead::list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
-        snakehead::list<Item*> _uniq_1 = ::snk::re::_parser::_uniq(charset);
-        Item* snk_u_2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
-                0, snakehead::Optional<snakehead::list<Item*>>{snakehead::some, _uniq_1}, nullptr,
-                nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+        list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
+        list<Item*> _uniq_1 = _parser::_uniq(charset);
+        Item* snk_u_2 = py::init(py::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
+                Optional<list<Item*>>{py::some, _uniq_1}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
         snk_u_1.append(snk_u_2);
         return subpattern;
     }
 
-    subpattern->data.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::BRANCH,
-            0, 0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-            nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::some, items},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+    subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::BRANCH, 0, 0, 0,
+            Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+            Optional<list<SubPattern*>>{py::some, items}, Optional<list<Int>>{py::nothing}));
     return subpattern;
 }
 
 // L617: def _common_prefix(items: list[SubPattern]) -> bool:
-bool _common_prefix(snakehead::list<SubPattern*> items)
+bool _common_prefix(list<SubPattern*> items)
 {
     SNK_LIB_FRAME(bool);
 
@@ -1490,14 +1413,14 @@ bool _common_prefix(snakehead::list<SubPattern*> items)
     //           return False
     SubPattern* item_1 = nullptr;
     SNK_REQUIRE(items.item(0, item_1), 618);
-    if (snakehead::len(item_1->data) == 0) {
+    if (py::len(item_1->data) == 0) {
         return false;
     }
     Item* prefix = items.unchecked(0)->data.unchecked(0);
     for (SubPattern* p : items) {
         // L622: if not p.data or not p.data[0].same(prefix):
         //           return False
-        bool or_1 = snakehead::len(p->data) == 0;
+        bool or_1 = py::len(p->data) == 0;
         if (!or_1) {
             bool same_1 = p->data.unchecked(0)->same(prefix);  SNK_CHECK(622);
             or_1 = !same_1;
@@ -1510,18 +1433,17 @@ bool _common_prefix(snakehead::list<SubPattern*> items)
 }
 
 // L627: def _parse_set(source: Tokenizer, here: int) -> Item:
-Item* _parse_set(Tokenizer* source, snakehead::Int here)
+Item* _parse_set(Tokenizer* source, Int here)
 {
     SNK_LIB_FRAME(Item*);
 
-    snakehead::list<Item*> members;
-            SNK_ROOTS_IN(snakehead::ctx(), source, here, members,
-                    (snakehead::Optional<snakehead::str>) this_, (Item*) code1, (char32_t) code_1,
-                    (snakehead::Optional<snakehead::str>) that, (Item*) code2, (char32_t) code_2);
+    list<Item*> members;
+            SNK_ROOTS_IN(py::ctx(), source, here, members, (Optional<str>) this_, (Item*) code1,
+                    (char32_t) code_1, (Optional<str>) that, (Item*) code2, (char32_t) code_2);
     bool negate = source->match("^");  SNK_CHECK(630);
     while (true) {
-        snakehead::Optional<snakehead::str> this_ = source->get();  SNK_KEEP(this_); SNK_CHECK(633);
-        if (this_ == snakehead::none) {
+        Optional<str> this_ = source->get();  SNK_KEEP(this_); SNK_CHECK(633);
+        if (this_ == none) {
             // L635: raise source.error("unterminated character set", source.tell() - here)
             ::snk::re::_constants::PatternError* error_1 =
                     source->error("unterminated character set", source->tell() - here);
@@ -1529,7 +1451,7 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             SNK_RAISE(error_1, 635);
         }
         Item* code1;
-        if (*this_ == "]" && snakehead::len(members) != 0) {  SNK_KEEP(this_);
+        if (*this_ == "]" && py::len(members) != 0) {  SNK_KEEP(this_);
             break;
         } else {  SNK_KEEP(this_);
             // L638: elif this[0] == "\\":
@@ -1539,17 +1461,14 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             char32_t code_1{};  SNK_KEEP(code_1);
             SNK_REQUIRE((*this_).code(0, code_1), 638);  SNK_KEEP(this_);
             if (code_1 == U'\\') {
-                code1 = ::snk::re::_parser::_class_escape(source, *this_);
+                code1 = _parser::_class_escape(source, *this_);
                         SNK_KEEP(code1, this_); SNK_CHECK(639);
             } else {
                 // L641: code1 = Item(LITERAL, ord(this))
-                snakehead::Int tmp_1 = snakehead::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(641);
-                code1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
-                        tmp_1, 0, 0,
-                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                        nullptr,
-                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+                Int tmp_1 = py::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(641);
+                code1 = py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
+                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                        Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
                         SNK_KEEP(code1);
             }
                     SNK_DROP(code_1);
@@ -1579,9 +1498,8 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
         //           members.append(code1)
         bool match_1 = source->match("-");  SNK_CHECK(642);
         if (match_1) {
-            snakehead::Optional<snakehead::str> that = source->get();
-                    SNK_KEEP(that); SNK_CHECK(644);
-            if (that == snakehead::none) {
+            Optional<str> that = source->get();  SNK_KEEP(that); SNK_CHECK(644);
+            if (that == none) {
                 // L646: raise source.error("unterminated character set", source.tell() - here)
                 ::snk::re::_constants::PatternError* error_2 =
                         source->error("unterminated character set", source->tell() - here);
@@ -1591,18 +1509,16 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             if (*that == "]") {  SNK_KEEP(that);
                 if (code1->op == ::snk::re::_constants::IN_) {
                     // L649: code1 = code1.get_items()[0]
-                    snakehead::list<Item*> get_items_1 = code1->get_items();  SNK_CHECK(649);
+                    list<Item*> get_items_1 = code1->get_items();  SNK_CHECK(649);
                     Item* item_1 = nullptr;
                     SNK_REQUIRE(get_items_1.item(0, item_1), 649);
                     code1 = item_1;  SNK_KEEP(code1);
                 }
                 members.append(code1);
-                members.append(snakehead::init(snakehead::make<Item>(),
-                        ::snk::re::_constants::LITERAL, 45, 0, 0,
-                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                        nullptr,
-                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+                members.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, 45, 0, 0,
+                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                        Optional<list<SubPattern*>>{py::nothing},
+                        Optional<list<Int>>{py::nothing}));
                 break;
             } else {  SNK_KEEP(that);
             }
@@ -1614,17 +1530,14 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             char32_t code_2{};  SNK_KEEP(code_2);
             SNK_REQUIRE((*that).code(0, code_2), 653);  SNK_KEEP(that);
             if (code_2 == U'\\') {
-                code2 = ::snk::re::_parser::_class_escape(source, *that);
+                code2 = _parser::_class_escape(source, *that);
                         SNK_KEEP(code2, that); SNK_CHECK(654);
             } else {
                 // L656: code2 = Item(LITERAL, ord(that))
-                snakehead::Int tmp_2 = snakehead::ord(*that);  SNK_KEEP(that); SNK_CHECK(656);
-                code2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
-                        tmp_2, 0, 0,
-                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                        nullptr,
-                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+                Int tmp_2 = py::ord(*that);  SNK_KEEP(that); SNK_CHECK(656);
+                code2 = py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0,
+                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                        Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
                         SNK_KEEP(code2);
             }
                     SNK_DROP(code_2);
@@ -1633,22 +1546,20 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 // L658: raise source.error(f"bad character range {this}-{that}",
                 //                          len(this) + 1 + len(that))
                 ::snk::re::_constants::PatternError* error_3 =
-                        source->error(snakehead::format("bad character range ", *this_, "-", *that),
-                        snakehead::small(snakehead::len(*this_).value() + 1 +
-                        snakehead::len(*that).value()));  SNK_KEEP(this_, that); SNK_CHECK(658);
+                        source->error(py::format("bad character range ", *this_, "-", *that),
+                        py::small(py::len(*this_).value() + 1 + py::len(*that).value()));
+                        SNK_KEEP(this_, that); SNK_CHECK(658);
                 SNK_RAISE(error_3, 658);
             }
                     SNK_DROP(that);
-            members.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::RANGE, 0,
-                    code1->arg, code2->arg,
-                    snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+            members.append(py::init(py::make<Item>(), ::snk::re::_constants::RANGE, 0, code1->arg,
+                    code2->arg, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
                     SNK_DROP(code2);
         } else {
             if (code1->op == ::snk::re::_constants::IN_) {
                 // L663: code1 = code1.get_items()[0]
-                snakehead::list<Item*> get_items_2 = code1->get_items();  SNK_CHECK(663);
+                list<Item*> get_items_2 = code1->get_items();  SNK_CHECK(663);
                 Item* item_2 = nullptr;
                 SNK_REQUIRE(get_items_2.item(0, item_2), 663);
                 code1 = item_2;  SNK_KEEP(code1);
@@ -1659,65 +1570,58 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
     }
             SNK_DROP(here, source);
 
-    members = ::snk::re::_parser::_uniq(members);  SNK_KEEP(members);
-    if (snakehead::len(members) == 1 &&
-            members.unchecked(0)->op == ::snk::re::_constants::LITERAL) {
+    members = _parser::_uniq(members);  SNK_KEEP(members);
+    if (py::len(members) == 1 && members.unchecked(0)->op == ::snk::re::_constants::LITERAL) {
         if (negate) {
-            return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::NOT_LITERAL,
-                    members.unchecked(0)->arg, 0, 0,
-                    snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+            return py::init(py::make<Item>(), ::snk::re::_constants::NOT_LITERAL,
+                    members.unchecked(0)->arg, 0, 0, Optional<list<Item*>>{py::nothing}, nullptr,
+                    nullptr, Optional<list<SubPattern*>>{py::nothing},
+                    Optional<list<Int>>{py::nothing});
         }
         return members.unchecked(0);
     }
     if (negate) {
-        members.insert(0, snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::NEGATE, 0,
-                0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+        members.insert(0, py::init(py::make<Item>(), ::snk::re::_constants::NEGATE, 0, 0, 0,
+                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
     }
-    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::some, members}, nullptr, nullptr,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+    return py::init(py::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
+            Optional<list<Item*>>{py::some, members}, nullptr, nullptr,
+            Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
 }
 
 // L680: def _parse_repeat(source: Tokenizer, state: State, subpattern: SubPattern, this: str) ->
 //         None:
-void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, snakehead::str this_)
+void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str this_)
 {
     SNK_LIB_FRAME(void);
 
     std::uint64_t hi_digits_room = 0;
     std::uint64_t lo_digits_room = 0;
-    snakehead::Int here = source->tell();
-    snakehead::Int lo = 0;
-    snakehead::Int hi = ::snk::re::_constants::MAXREPEAT;
-            SNK_ROOTS_IN(snakehead::ctx(), source, state_, subpattern, this_, here, lo, hi,
-                    (snakehead::str) lo_digits, (snakehead::str) hi_digits, (Item*) last,
-                    (SubPattern*) item);
+    Int here = source->tell();
+    Int lo = 0;
+    Int hi = ::snk::re::_constants::MAXREPEAT;
+            SNK_ROOTS_IN(py::ctx(), source, state_, subpattern, this_, here, lo, hi,
+                    (str) lo_digits, (str) hi_digits, (Item*) last, (SubPattern*) item);
     if (this_ == "?") {
         hi = 1;  SNK_KEEP(hi);
     } else if (this_ == "+") {
         lo = 1;  SNK_KEEP(lo);
     } else if (this_ == "{") {
-        if (source->next == snakehead::Optional<snakehead::str>{snakehead::some, "}"}) {
-            subpattern->data.append(snakehead::init(snakehead::make<Item>(),
-                    ::snk::re::_constants::LITERAL, 123, 0, 0,
-                    snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+        if (source->next == Optional<str>{py::some, "}"}) {
+            subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, 123,
+                    0, 0, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
             return;
         }
         lo_digits_room = 0;
-        snakehead::str lo_digits = "";  SNK_KEEP(lo_digits);
+        str lo_digits = "";  SNK_KEEP(lo_digits);
         hi_digits_room = 0;
-        snakehead::str hi_digits = "";  SNK_KEEP(hi_digits);
+        str hi_digits = "";  SNK_KEEP(hi_digits);
         while (source->next_in("0123456789")) {
             // L696: lo_digits += source.take()
-            snakehead::str take_1 = source->take();  SNK_CHECK(696);
-            lo_digits = snakehead::own::append(lo_digits, lo_digits_room, take_1);
+            str take_1 = source->take();  SNK_CHECK(696);
+            lo_digits = py::own::append(lo_digits, lo_digits_room, take_1);
                     SNK_KEEP(lo_digits, lo_digits);
         }
         // L697: if source.match(","):
@@ -1729,13 +1633,13 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         if (match_1) {
             while (source->next_in("0123456789")) {
                 // L699: hi_digits += source.take()
-                snakehead::str take_2 = source->take();  SNK_CHECK(699);
-                hi_digits = snakehead::own::append(hi_digits, hi_digits_room, take_2);
+                str take_2 = source->take();  SNK_CHECK(699);
+                hi_digits = py::own::append(hi_digits, hi_digits_room, take_2);
                         SNK_KEEP(hi_digits, hi_digits);
             }
         } else {
             hi_digits_room = 0;
-            hi_digits = snakehead::own::share(lo_digits, lo_digits_room);  SNK_KEEP(hi_digits);
+            hi_digits = py::own::share(lo_digits, lo_digits_room);  SNK_KEEP(hi_digits);
         }
         // L702: if not source.match("}"):
         //           subpattern.data.append(Item(LITERAL, 123))
@@ -1743,22 +1647,20 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         //           return
         bool match_2 = source->match("}");  SNK_CHECK(702);
         if (!match_2) {
-            subpattern->data.append(snakehead::init(snakehead::make<Item>(),
-                    ::snk::re::_constants::LITERAL, 123, 0, 0,
-                    snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
-                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+            subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, 123,
+                    0, 0, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
             source->seek(here);  SNK_CHECK(704);
             return;
         }
 
-        if (snakehead::len(lo_digits) != 0) {
-            lo = ::snk::re::_parser::_repetition(snakehead::own::share(lo_digits, lo_digits_room));
+        if (py::len(lo_digits) != 0) {
+            lo = _parser::_repetition(py::own::share(lo_digits, lo_digits_room));
                     SNK_KEEP(lo); SNK_CHECK(708);
         }
                 SNK_DROP(lo_digits);
-        if (snakehead::len(hi_digits) != 0) {
-            hi = ::snk::re::_parser::_repetition(snakehead::own::share(hi_digits, hi_digits_room));
+        if (py::len(hi_digits) != 0) {
+            hi = _parser::_repetition(py::own::share(hi_digits, hi_digits_room));
                     SNK_KEEP(hi); SNK_CHECK(710);
             if (hi < lo) {
                 // L712: raise source.error("min repeat greater than max repeat", source.tell() -
@@ -1771,22 +1673,19 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         }
                 SNK_DROP(hi_digits);
     }
-    if (snakehead::len(subpattern->data) == 0 ||
-            subpattern->data[-1]->op == ::snk::re::_constants::AT) {
+    if (py::len(subpattern->data) == 0 || subpattern->data[-1]->op == ::snk::re::_constants::AT) {
         // L715: raise source.error("nothing to repeat", source.tell() - here + len(this))
         ::snk::re::_constants::PatternError* error_2 =
                 source->error("nothing to repeat",
-                snakehead::own::add<1>(source->tell() - here, snakehead::len(this_)));
-                SNK_CHECK(715);
+                py::own::add<1>(source->tell() - here, py::len(this_)));  SNK_CHECK(715);
         SNK_RAISE(error_2, 715);
     }
     Item* last = subpattern->data[-1];  SNK_KEEP(last);
-    if (::snk::re::_parser::_is_repeat(last->op)) {
+    if (_parser::_is_repeat(last->op)) {
         // L718: raise source.error("multiple repeat", source.tell() - here + len(this))
         ::snk::re::_constants::PatternError* error_3 =
                 source->error("multiple repeat",
-                snakehead::own::add<1>(source->tell() - here, snakehead::len(this_)));
-                SNK_CHECK(718);
+                py::own::add<1>(source->tell() - here, py::len(this_)));  SNK_CHECK(718);
         SNK_RAISE(error_3, 718);
     }
             SNK_DROP(this_);
@@ -1795,8 +1694,7 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
             last->hi == 0) {
         item = last->get_sub();  SNK_KEEP(item); SNK_CHECK(720);
     } else {
-        item = snakehead::init(snakehead::make<SubPattern>(), state_, snakehead::list<Item*>{last});
-                SNK_KEEP(item);
+        item = py::init(py::make<SubPattern>(), state_, list<Item*>{last});  SNK_KEEP(item);
     }
             SNK_DROP(last, state_);
     std::int64_t op;
@@ -1827,63 +1725,55 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         }
     }
     SNK_REQUIRE(subpattern->data.put(-1,
-            snakehead::init(snakehead::make<Item>(), snakehead::small(op), 0, lo, hi,
-            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, item, nullptr,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})), 732);
+            py::init(py::make<Item>(), py::small(op), 0, lo, hi, Optional<list<Item*>>{py::nothing},
+            item, nullptr, Optional<list<SubPattern*>>{py::nothing},
+            Optional<list<Int>>{py::nothing})), 732);
 }
 
 // L735: def _repetition(digits: str) -> int:
-snakehead::Int _repetition(snakehead::str digits)
+Int _repetition(str digits)
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), digits);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), digits);
 
     digits = digits.lstrip("0");  SNK_KEEP(digits);
     // L738: if len(digits) > 18 or int("0" + digits) >= MAXREPEAT:
     //           raise OverflowError("the repetition number is too large")
-    bool or_1 = snakehead::len(digits) > 18;
+    bool or_1 = py::len(digits) > 18;
     if (!or_1) {
-        snakehead::Int tmp_1 = snakehead::parse_int("0" + digits);  SNK_CHECK(738);
+        Int tmp_1 = py::parse_int("0" + digits);  SNK_CHECK(738);
         or_1 = tmp_1 >= ::snk::re::_constants::MAXREPEAT;
     }
     if (or_1) {
         // L739: raise OverflowError("the repetition number is too large")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("the repetition number is too large"))), 739);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("the repetition number is too large"))), 739);
     }
     // L740: return int("0" + digits)
-    snakehead::Int tmp_2 = snakehead::parse_int("0" + digits);  SNK_CHECK(740);
+    Int tmp_2 = py::parse_int("0" + digits);  SNK_CHECK(740);
     return tmp_2;
 }
 
 // L743: def _parse(source: Tokenizer, state: State, verbose: bool, nested: int, first: bool =
 //         False) -> SubPattern:
-SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::Int nested,
-        bool first)
+SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, bool first)
 {
     SNK_LIB_DEF_RECURSIVE(SubPattern*);
-    SNK_ROOTS(source, state_, nested, (SubPattern*) subpattern,
-            (snakehead::Optional<snakehead::str>) this_,
-            (snakehead::Optional<snakehead::str>) skipped, (char32_t) code_1,
-            (snakehead::list<Item*>) snk_u, (snakehead::list<Item*>) snk_u_1,
-            (snakehead::list<Item*>) snk_u_2, (snakehead::Int) start,
-            (snakehead::Optional<snakehead::str>) name, (snakehead::Int) add_flags,
-            (snakehead::Int) del_flags, (SubPattern*) p,
-            (snakehead::Optional<snakehead::str>) char_, (snakehead::str) groupname,
-            (snakehead::str) refname, (snakehead::Int) gid, (snakehead::Int) lookbehindgroups,
-            (snakehead::list<Item*>) snk_u_3,
-            (snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>) flags,
-            (snakehead::Int) group, (snakehead::list<Item*>) data,
-            (snakehead::shadow::ErasedWide) snk_held_4, (Item*) item, (SubPattern*) get_sub_1);
+    SNK_ROOTS(source, state_, nested, (SubPattern*) subpattern, (Optional<str>) this_,
+            (Optional<str>) skipped, (char32_t) code_1, (list<Item*>) snk_u, (list<Item*>) snk_u_1,
+            (list<Item*>) snk_u_2, (Int) start, (Optional<str>) name, (Int) add_flags,
+            (Int) del_flags, (SubPattern*) p, (Optional<str>) char_, (str) groupname, (str) refname,
+            (Int) gid, (Int) lookbehindgroups, (list<Item*>) snk_u_3,
+            (Optional<std::pair<Int, Int>>) flags, (Int) group, (list<Item*>) data,
+            (py::shadow::ErasedWide) held, (Item*) item, (SubPattern*) get_sub_1);
 
-    SubPattern* subpattern = snakehead::init(snakehead::make<SubPattern>(), state_,
-            snakehead::list<Item*>());  SNK_KEEP(subpattern); SNK_GC();
+    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>());
+            SNK_KEEP(subpattern); SNK_GC();
 
     while (true) {  SNK_GC_POLL(748);
 
 
-        snakehead::Optional<snakehead::str> this_ = source->next;  SNK_KEEP(this_);
-        if (this_ == snakehead::none) {
+        Optional<str> this_ = source->next;  SNK_KEEP(this_);
+        if (this_ == none) {
             break;
         }
         if (*this_ == "|" || *this_ == ")") {  SNK_KEEP(this_);
@@ -1893,15 +1783,14 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
         source->get();  SNK_CHECK(755);
 
         if (verbose) {
-            if (snakehead::text_has(" \t\n\r\013\014", *this_)) {  SNK_KEEP(this_);
+            if (py::text_has(" \t\n\r\013\014", *this_)) {  SNK_KEEP(this_);
                 continue;
             } else {  SNK_KEEP(this_);
             }
             if (*this_ == "#") {  SNK_KEEP(this_);
                 while (true) {  SNK_GC_POLL(762);
-                    snakehead::Optional<snakehead::str> skipped = source->get();
-                            SNK_KEEP(skipped); SNK_CHECK(763);
-                    if (skipped == snakehead::none || *skipped == "\n") {  SNK_KEEP(skipped);
+                    Optional<str> skipped = source->get();  SNK_KEEP(skipped); SNK_CHECK(763);
+                    if (skipped == none || *skipped == "\n") {  SNK_KEEP(skipped);
                         break;
                     } else {  SNK_KEEP(skipped);
                     }
@@ -2066,55 +1955,48 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
         SNK_REQUIRE((*this_).code(0, code_1), 768);  SNK_KEEP(this_);
         if (code_1 == U'\\') {
             // L769: subpattern.data.append(_escape(source, this, state))
-            snakehead::list<Item*> snk_u = subpattern->data;  SNK_KEEP(snk_u);
-            Item* _escape_1 = ::snk::re::_parser::_escape(source, *this_, state_);
+            list<Item*> snk_u = subpattern->data;  SNK_KEEP(snk_u);
+            Item* _escape_1 = _parser::_escape(source, *this_, state_);
                     SNK_KEEP(this_); SNK_CHECK(769);
             snk_u.append(_escape_1);  SNK_DROP(snk_u);
-        } else if (!snakehead::text_has(".\\[{()*+?^$|", *this_)) {  SNK_KEEP(this_);
+        } else if (!py::text_has(".\\[{()*+?^$|", *this_)) {  SNK_KEEP(this_);
             // L772: subpattern.data.append(Item(LITERAL, ord(this)))
-            snakehead::list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
-            snakehead::Int tmp_1 = snakehead::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(772);
-            snk_u_1.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
-                    tmp_1, 0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
-                    nullptr, nullptr,
-                    snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+            list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
+            Int tmp_1 = py::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(772);
+            snk_u_1.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
+                    Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
                     SNK_DROP(snk_u_1);
         } else {  SNK_KEEP(this_);
 
             if (*this_ == "[") {  SNK_KEEP(this_);
                 // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
-                snakehead::list<Item*> snk_u_2 = subpattern->data;  SNK_KEEP(snk_u_2);
-                Item* _parse_set_1 = ::snk::re::_parser::_parse_set(source, source->tell() - 1);
+                list<Item*> snk_u_2 = subpattern->data;  SNK_KEEP(snk_u_2);
+                Item* _parse_set_1 = _parser::_parse_set(source, source->tell() - 1);
                         SNK_CHECK(775);
                 snk_u_2.append(_parse_set_1);  SNK_DROP(snk_u_2);
             } else {  SNK_KEEP(this_);
 
-                if (snakehead::text_has("*+?{", *this_)) {  SNK_KEEP(this_);
-                    ::snk::re::_parser::_parse_repeat(source, state_, subpattern, *this_);
+                if (py::text_has("*+?{", *this_)) {  SNK_KEEP(this_);
+                    _parser::_parse_repeat(source, state_, subpattern, *this_);
                             SNK_KEEP(this_); SNK_CHECK(778);
                 } else {  SNK_KEEP(this_);
 
                     if (*this_ == ".") {  SNK_KEEP(this_);
-                        subpattern->data.append(snakehead::init(snakehead::make<Item>(),
+                        subpattern->data.append(py::init(py::make<Item>(),
                                 ::snk::re::_constants::ANY, 0, 0, 0,
-                                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
-                                nullptr, nullptr,
-                                snakehead::Optional<snakehead::list<SubPattern*>>{
-                                snakehead::nothing},
-                                snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                snakehead::nothing}));
+                                Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                                Optional<list<SubPattern*>>{py::nothing},
+                                Optional<list<Int>>{py::nothing}));
                     } else {  SNK_KEEP(this_);
 
                         if (*this_ == "(") {  SNK_KEEP(this_);
-                            snakehead::Int start = source->tell() - 1;  SNK_KEEP(start);
+                            Int start = source->tell() - 1;  SNK_KEEP(start);
                             bool capture = true;
                             bool atomic = false;
-                            snakehead::Optional<snakehead::str> name =
-                                    snakehead::Optional<snakehead::str>{snakehead::nothing};
-                                    SNK_KEEP(name);
-                            snakehead::Int add_flags = 0;  SNK_KEEP(add_flags);
-                            snakehead::Int del_flags = 0;  SNK_KEEP(del_flags);
+                            Optional<str> name = Optional<str>{py::nothing};  SNK_KEEP(name);
+                            Int add_flags = 0;  SNK_KEEP(add_flags);
+                            Int del_flags = 0;  SNK_KEEP(del_flags);
                             SubPattern* p;
                             // L790: if source.match("?"):
                             //           # options
@@ -2225,9 +2107,9 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                             //         len(char) + 1)
                             bool match_1 = source->match("?");  SNK_CHECK(790);
                             if (match_1) {
-                                snakehead::Optional<snakehead::str> char_ = source->get();
+                                Optional<str> char_ = source->get();
                                         SNK_KEEP(char_); SNK_CHECK(792);
-                                if (char_ == snakehead::none) {
+                                if (char_ == none) {
                                     // L794: raise source.error("unexpected end of pattern")
                                     ::snk::re::_constants::PatternError* error_1 =
                                             source->error("unexpected end of pattern", 0);
@@ -2263,12 +2145,11 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                     //         len(char) + 2)
                                     bool match_2 = source->match("<");  SNK_CHECK(797);
                                     if (match_2) {
-                                        snakehead::str groupname =
-                                                source->getuntil(">", "group name");
+                                        str groupname = source->getuntil(">", "group name");
                                                 SNK_KEEP(groupname); SNK_CHECK(799);
                                         source->checkgroupname(groupname, 1);  SNK_CHECK(800);
-                                        name = snakehead::Optional<snakehead::str>{snakehead::some,
-                                                groupname};  SNK_KEEP(name); SNK_DROP(groupname);
+                                        name = Optional<str>{py::some, groupname};
+                                                SNK_KEEP(name); SNK_DROP(groupname);
                                     } else {
                                         // L802: elif source.match("="):
                                         //           # named backreference
@@ -2294,21 +2175,18 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                         //         char, len(char) + 2)
                                         bool match_3 = source->match("=");  SNK_CHECK(802);
                                         if (match_3) {
-                                            snakehead::str refname =
-                                                    source->getuntil(")", "group name");
+                                            str refname = source->getuntil(")", "group name");
                                                     SNK_KEEP(refname); SNK_CHECK(804);
                                             source->checkgroupname(refname, 1);  SNK_CHECK(805);
-                                            snakehead::Int gid = state_->groupdict.get(refname, 0);
+                                            Int gid = state_->groupdict.get(refname, 0);
                                                     SNK_KEEP(gid, refname);
                                             if (gid == 0) {
                                                 // L808: raise source.error(f"unknown group name
                                                 //         {refname!r}", len(refname) + 1)
                                                 ::snk::re::_constants::PatternError* error_2 =
-                                                        source->error(snakehead::format(
-                                                        "unknown group name ",
-                                                        snakehead::repr(refname)),
-                                                        snakehead::small(
-                                                        snakehead::len(refname).value() + 1));
+                                                        source->error(py::format(
+                                                        "unknown group name ", py::repr(refname)),
+                                                        py::small(py::len(refname).value() + 1));
                                                         SNK_KEEP(refname); SNK_CHECK(808);
                                                 SNK_RAISE(error_2, 808);
                                             }
@@ -2323,8 +2201,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                 ::snk::re::_constants::PatternError* error_3 =
                                                         source->error(
                                                         "cannot refer to an open group",
-                                                        snakehead::small(
-                                                        snakehead::len(refname).value() + 1));
+                                                        py::small(py::len(refname).value() + 1));
                                                         SNK_CHECK(810);
                                                 SNK_RAISE(error_3, 810);
                                             }
@@ -2332,18 +2209,16 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                             state_->checklookbehindgroup(gid, source);
                                                     SNK_CHECK(811);
                                             subpattern->data.append(
-                                                    snakehead::init(snakehead::make<Item>(),
+                                                    py::init(py::make<Item>(),
                                                     ::snk::re::_constants::GROUPREF, gid, 0, 0,
-                                                    snakehead::Optional<snakehead::list<Item*>>{
-                                                    snakehead::nothing}, nullptr, nullptr,
-                                                    snakehead::Optional<snakehead::list<SubPattern*>>{
-                                                    snakehead::nothing},
-                                                    snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                                    snakehead::nothing}));
+                                                    Optional<list<Item*>>{py::nothing}, nullptr,
+                                                    nullptr,
+                                                    Optional<list<SubPattern*>>{py::nothing},
+                                                    Optional<list<Int>>{py::nothing}));
                                             continue;
                                         } else {
                                             char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(816);
-                                            if (char_ == snakehead::none) {
+                                            if (char_ == none) {
                                                 // L818: raise source.error("unexpected end of
                                                 //         pattern")
                                                 ::snk::re::_constants::PatternError* error_4 =
@@ -2355,8 +2230,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                             //         char, len(char) + 2)
                                             ::snk::re::_constants::PatternError* error_5 =
                                                     source->error("unknown extension ?P" + *char_,
-                                                    snakehead::small(
-                                                    snakehead::len(*char_).value() + 2));
+                                                    py::small(py::len(*char_).value() + 2));
                                                     SNK_KEEP(char_); SNK_CHECK(819);
                                             SNK_RAISE(error_5, 819);
                                         }
@@ -2367,7 +2241,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                     } else {  SNK_KEEP(char_);
                                         if (*char_ == "#") {  SNK_KEEP(char_);
                                             while (true) {  SNK_GC_POLL(825);
-                                                if (source->next == snakehead::none) {
+                                                if (source->next == none) {
                                                     // L827: raise source.error("missing ),
                                                     //         unterminated comment",
                                                     //                          source.tell() -
@@ -2381,10 +2255,9 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                 }
                                                 // L829: if source.get() == ")":
                                                 //           break
-                                                snakehead::Optional<snakehead::str> get_1 =
-                                                        source->get();  SNK_CHECK(829);
-                                                if (get_1 == snakehead::Optional<snakehead::str>{
-                                                        snakehead::some, ")"}) {
+                                                Optional<str> get_1 = source->get();
+                                                        SNK_CHECK(829);
+                                                if (get_1 == Optional<str>{py::some, ")"}) {
                                                     break;
                                                 }
                                             }
@@ -2394,12 +2267,12 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                             if (*char_ == "=" || *char_ == "!" || *char_ == "<") {
                                                         SNK_KEEP(char_);
                                                 std::int64_t direction = 1;
-                                                snakehead::Int lookbehindgroups = -1;
+                                                Int lookbehindgroups = -1;
                                                         SNK_KEEP(lookbehindgroups);
                                                 if (*char_ == "<") {  SNK_KEEP(char_);
                                                     char_ = source->get();
                                                             SNK_KEEP(char_); SNK_CHECK(838);
-                                                    if (char_ == snakehead::none) {
+                                                    if (char_ == none) {
                                                         // L840: raise source.error("unexpected end
                                                         //         of pattern")
                                                         ::snk::re::_constants::PatternError* error_7 =
@@ -2416,8 +2289,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                         ::snk::re::_constants::PatternError* error_8 =
                                                                 source->error(
                                                                 "unknown extension ?<" + *char_,
-                                                                snakehead::small(
-                                                                snakehead::len(*char_).value() +
+                                                                py::small(py::len(*char_).value() +
                                                                 2));
                                                                 SNK_KEEP(char_); SNK_CHECK(842);
                                                         SNK_RAISE(error_8, 842);
@@ -2428,19 +2300,17 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             SNK_KEEP(lookbehindgroups);
                                                     if (lookbehindgroups < 0) {
                                                         state_->lookbehindgroups =
-                                                                snakehead::stored<snakehead::Int>(
-                                                                state_, state_->groups());
+                                                                py::stored<Int>(state_,
+                                                                state_->groups());
                                                     }
                                                 } else {  SNK_KEEP(char_);
                                                 }
-                                                p = ::snk::re::_parser::_parse_sub(source, state_,
-                                                        verbose, nested + 1);
-                                                        SNK_KEEP(p); SNK_CHECK(847);
+                                                p = _parser::_parse_sub(source, state_, verbose,
+                                                        nested + 1);  SNK_KEEP(p); SNK_CHECK(847);
                                                 if (direction < 0) {
                                                     if (lookbehindgroups < 0) {
                                                         state_->lookbehindgroups =
-                                                                snakehead::stored<snakehead::Int>(
-                                                                state_, -1);
+                                                                py::stored<Int>(state_, -1);
                                                     }
                                                 }
                                                 // L851: if not source.match(")"):
@@ -2463,41 +2333,35 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                 }
                                                 if (*char_ == "=") {  SNK_KEEP(char_);
                                                     subpattern->data.append(
-                                                            snakehead::init(snakehead::make<Item>(),
+                                                            py::init(py::make<Item>(),
                                                             ::snk::re::_constants::ASSERT,
-                                                            snakehead::small(direction), 0, 0,
-                                                            snakehead::Optional<snakehead::list<Item*>>{
-                                                            snakehead::nothing}, p, nullptr,
-                                                            snakehead::Optional<snakehead::list<SubPattern*>>{
-                                                            snakehead::nothing},
-                                                            snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                                            snakehead::nothing}));
+                                                            py::small(direction), 0, 0,
+                                                            Optional<list<Item*>>{py::nothing}, p,
+                                                            nullptr,
+                                                            Optional<list<SubPattern*>>{
+                                                            py::nothing},
+                                                            Optional<list<Int>>{py::nothing}));
                                                 } else {  SNK_KEEP(char_);
-                                                    if (snakehead::len(p->data) != 0) {
+                                                    if (py::len(p->data) != 0) {
                                                         subpattern->data.append(
-                                                                snakehead::init(
-                                                                snakehead::make<Item>(),
+                                                                py::init(py::make<Item>(),
                                                                 ::snk::re::_constants::ASSERT_NOT,
-                                                                snakehead::small(direction), 0, 0,
-                                                                snakehead::Optional<snakehead::list<Item*>>{
-                                                                snakehead::nothing}, p, nullptr,
-                                                                snakehead::Optional<snakehead::list<SubPattern*>>{
-                                                                snakehead::nothing},
-                                                                snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                                                snakehead::nothing}));
+                                                                py::small(direction), 0, 0,
+                                                                Optional<list<Item*>>{py::nothing},
+                                                                p, nullptr,
+                                                                Optional<list<SubPattern*>>{
+                                                                py::nothing},
+                                                                Optional<list<Int>>{py::nothing}));
                                                     } else {
                                                         subpattern->data.append(
-                                                                snakehead::init(
-                                                                snakehead::make<Item>(),
+                                                                py::init(py::make<Item>(),
                                                                 ::snk::re::_constants::FAILURE, 0,
                                                                 0, 0,
-                                                                snakehead::Optional<snakehead::list<Item*>>{
-                                                                snakehead::nothing}, nullptr,
-                                                                nullptr,
-                                                                snakehead::Optional<snakehead::list<SubPattern*>>{
-                                                                snakehead::nothing},
-                                                                snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                                                snakehead::nothing}));
+                                                                Optional<list<Item*>>{py::nothing},
+                                                                nullptr, nullptr,
+                                                                Optional<list<SubPattern*>>{
+                                                                py::nothing},
+                                                                Optional<list<Int>>{py::nothing}));
                                                     }
                                                 }
                                                 continue;
@@ -2505,11 +2369,11 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
 
                                                 if (*char_ == "(") {  SNK_KEEP(char_);
                                                     // L864: subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
-                                                    snakehead::list<Item*> snk_u_3 =
-                                                            subpattern->data;  SNK_KEEP(snk_u_3);
+                                                    list<Item*> snk_u_3 = subpattern->data;
+                                                            SNK_KEEP(snk_u_3);
                                                     Item* _parse_conditional_1 =
-                                                            ::snk::re::_parser::_parse_conditional(
-                                                            source, state_, verbose, nested, start);
+                                                            _parser::_parse_conditional(source,
+                                                            state_, verbose, nested, start);
                                                             SNK_CHECK(864);
                                                     snk_u_3.append(_parse_conditional_1);
                                                             SNK_DROP(snk_u_3);
@@ -2520,19 +2384,17 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                         capture = false;
                                                         atomic = true;
                                                     } else {  SNK_KEEP(char_);
-                                                        if (snakehead::text_has("iLmsxau",
-                                                                *char_) || *char_ == "-") {
-                                                                    SNK_KEEP(char_);
-                                                            snakehead::Optional<std::pair<snakehead::Int,
-                                                                    snakehead::Int>> flags =
-                                                                    ::snk::re::_parser::_parse_flags(
-                                                                    source, state_, *char_);
+                                                        if (py::text_has("iLmsxau", *char_) ||
+                                                                *char_ == "-") {  SNK_KEEP(char_);
+                                                            Optional<std::pair<Int, Int>> flags =
+                                                                    _parser::_parse_flags(source,
+                                                                    state_, *char_);
                                                                     SNK_KEEP(flags, char_);
                                                                     SNK_CHECK(873);
-                                                            if (flags == snakehead::none) {
+                                                            if (flags == none) {
                                                                 if (!first ||
-                                                                        snakehead::len(
-                                                                        subpattern->data) != 0) {
+                                                                        py::len(subpattern->data) !=
+                                                                        0) {
                                                                     // L876: raise
                                                                     //         source.error("global
                                                                     //         flags not at the
@@ -2554,9 +2416,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             }
 
                                                             // L882: add_flags, del_flags = flags
-                                                            std::pair<snakehead::Int,
-                                                                    snakehead::Int> values_1 =
-                                                                    *flags;
+                                                            std::pair<Int, Int> values_1 = *flags;
                                                                     SNK_KEEP(flags);
                                                                     SNK_DROP(flags);
                                                             add_flags = values_1.first;
@@ -2571,9 +2431,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             ::snk::re::_constants::PatternError* error_11 =
                                                                     source->error(
                                                                     "unknown extension ?" + *char_,
-                                                                    snakehead::small(
-                                                                    snakehead::len(*char_).value() +
-                                                                    1));
+                                                                    py::small(py::len(*char_).value(
+                                                                    ) + 1));
                                                                     SNK_KEEP(char_); SNK_CHECK(885);
                                                             SNK_RAISE(error_11, 885);
                                                         }
@@ -2586,30 +2445,29 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                         SNK_DROP(char_);
                             }
 
-                            snakehead::Int group = 0;  SNK_KEEP(group);
+                            Int group = 0;  SNK_KEEP(group);
                             if (capture) {
                                 SNK_TRY {
                                     // L891: group = state.opengroup(name)
-                                    snakehead::Int opengroup_1 = state_->opengroup(name);
-                                            SNK_CHECK(891);
+                                    Int opengroup_1 = state_->opengroup(name);  SNK_CHECK(891);
                                     group = opengroup_1;  SNK_KEEP(group);
                                 } SNK_EXCEPT(::snk::re::_constants::PatternError, err) {
                                     // L893: raise source.error(err.msg, (0 if name is None else
                                     //         len(name)) + 1) from None
                                     ::snk::re::_constants::PatternError* error_12 =
                                             source->error(err->msg,
-                                            snakehead::small((name == snakehead::none
-                                            ? snakehead::Int(0) : snakehead::len(*name)).value() +
-                                            1));  SNK_KEEP(name); SNK_CHECK(893);
-                                    SNK_RAISE(snakehead::with_cause(error_12, nullptr), 893);
+                                            py::small((name == none ? Int(0)
+                                            : py::len(*name)).value() + 1));
+                                            SNK_KEEP(name); SNK_CHECK(893);
+                                    SNK_RAISE(py::with_cause(error_12, nullptr), 893);
                                 } SNK_END_TRY
                             }
                                     SNK_DROP(name);
                             bool sub_verbose = (verbose ||
                                     static_cast<std::int64_t>(add_flags.low_bits() & 64ULL) != 0) &&
                                     static_cast<std::int64_t>(del_flags.low_bits() & 64ULL) == 0;
-                            p = ::snk::re::_parser::_parse_sub(source, state_, sub_verbose,
-                                    nested + 1);  SNK_KEEP(p); SNK_CHECK(896);
+                            p = _parser::_parse_sub(source, state_, sub_verbose, nested + 1);
+                                    SNK_KEEP(p); SNK_CHECK(896);
                             // L897: if not source.match(")"):
                             //           raise source.error("missing ), unterminated subpattern",
                             //         source.tell() - start)
@@ -2627,51 +2485,36 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                             }
                             if (atomic) {
                                 subpattern->data.append(
-                                        snakehead::init(snakehead::make<Item>(),
+                                        py::init(py::make<Item>(),
                                         ::snk::re::_constants::ATOMIC_GROUP, 0, 0, 0,
-                                        snakehead::Optional<snakehead::list<Item*>>{
-                                        snakehead::nothing}, p, nullptr,
-                                        snakehead::Optional<snakehead::list<SubPattern*>>{
-                                        snakehead::nothing},
-                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                        snakehead::nothing}));
+                                        Optional<list<Item*>>{py::nothing}, p, nullptr,
+                                        Optional<list<SubPattern*>>{py::nothing},
+                                        Optional<list<Int>>{py::nothing}));
                             } else {
                                 subpattern->data.append(
-                                        snakehead::init(snakehead::make<Item>(),
+                                        py::init(py::make<Item>(),
                                         ::snk::re::_constants::SUBPATTERN, group, add_flags,
-                                        del_flags,
-                                        snakehead::Optional<snakehead::list<Item*>>{
-                                        snakehead::nothing}, p, nullptr,
-                                        snakehead::Optional<snakehead::list<SubPattern*>>{
-                                        snakehead::nothing},
-                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                        snakehead::nothing}));
+                                        del_flags, Optional<list<Item*>>{py::nothing}, p, nullptr,
+                                        Optional<list<SubPattern*>>{py::nothing},
+                                        Optional<list<Int>>{py::nothing}));
                             }
                                     SNK_DROP(p);
                         } else {  SNK_KEEP(this_);
 
                             if (*this_ == "^") {  SNK_KEEP(this_);
                                 subpattern->data.append(
-                                        snakehead::init(snakehead::make<Item>(),
-                                        ::snk::re::_constants::AT,
+                                        py::init(py::make<Item>(), ::snk::re::_constants::AT,
                                         ::snk::re::_constants::AT_BEGINNING, 0, 0,
-                                        snakehead::Optional<snakehead::list<Item*>>{
-                                        snakehead::nothing}, nullptr, nullptr,
-                                        snakehead::Optional<snakehead::list<SubPattern*>>{
-                                        snakehead::nothing},
-                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                        snakehead::nothing}));
+                                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                                        Optional<list<SubPattern*>>{py::nothing},
+                                        Optional<list<Int>>{py::nothing}));
                             } else {  SNK_KEEP(this_);
                                 subpattern->data.append(
-                                        snakehead::init(snakehead::make<Item>(),
-                                        ::snk::re::_constants::AT, ::snk::re::_constants::AT_END, 0,
-                                        0,
-                                        snakehead::Optional<snakehead::list<Item*>>{
-                                        snakehead::nothing}, nullptr, nullptr,
-                                        snakehead::Optional<snakehead::list<SubPattern*>>{
-                                        snakehead::nothing},
-                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
-                                        snakehead::nothing}));
+                                        py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                                        ::snk::re::_constants::AT_END, 0, 0,
+                                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                                        Optional<list<SubPattern*>>{py::nothing},
+                                        Optional<list<Int>>{py::nothing}));
                             }
                         }
                     }
@@ -2682,10 +2525,10 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
     }
             SNK_DROP(nested, source, state_);
 
-    snakehead::list<Item*> data;  SNK_KEEP(data);
+    list<Item*> data;  SNK_KEEP(data);
     {
-        auto&& snk_held_4 = subpattern->data;  SNK_KEEP(snk_held_4);
-        for (Item* item : snk_held_4) {  SNK_KEEP(item); SNK_POLL(914);
+        auto&& held = subpattern->data;  SNK_KEEP(held);
+        for (Item* item : held) {  SNK_KEEP(item); SNK_POLL(914);
             if (item->op == ::snk::re::_constants::SUBPATTERN && item->arg == 0 && item->lo == 0 &&
                     item->hi == 0) {  SNK_GC();
                 // L916: data.extend(item.get_sub().data)
@@ -2696,57 +2539,52 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
             }
         }
     }
-    subpattern->data = snakehead::stored<snakehead::list<Item*>>(subpattern, data);
+    subpattern->data = py::stored<list<Item*>>(subpattern, data);
 
     return subpattern;
 }
 
 // L924: def _parse_conditional(source: Tokenizer, state: State, verbose: bool, nested: int, start:
 //         int) -> Item:
-Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehead::Int nested,
-        snakehead::Int start)
+Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, Int nested, Int start)
 {
     SNK_LIB_DEF_RECURSIVE(Item*);
-    SNK_ROOTS(source, state_, nested, start, (snakehead::str) condname, (snakehead::Int) condgroup,
+    SNK_ROOTS(source, state_, nested, start, (str) condname, (Int) condgroup,
             (::snk::re::_constants::PatternError*) error_1, (SubPattern*) item_yes,
             (SubPattern*) item_no);
 
-    snakehead::str condname = source->getuntil(")", "group name");
-            SNK_KEEP(condname); SNK_CHECK_GC(927);
-    snakehead::Int condgroup;  SNK_KEEP(condgroup);
+    str condname = source->getuntil(")", "group name");  SNK_KEEP(condname); SNK_CHECK_GC(927);
+    Int condgroup;  SNK_KEEP(condgroup);
     if (!(condname.isdecimal_() && condname.isascii_())) {
         source->checkgroupname(condname, 1);  SNK_CHECK(929);
         condgroup = state_->groupdict.get(condname, 0);  SNK_KEEP(condgroup, condname); SNK_GC();
         if (condgroup == 0) {
             // L932: raise source.error(f"unknown group name {condname!r}", len(condname) + 1)
             ::snk::re::_constants::PatternError* error_1 =
-                    source->error(snakehead::format("unknown group name ",
-                    snakehead::repr(condname)),
-                    snakehead::small(snakehead::len(condname).value() + 1));
+                    source->error(py::format("unknown group name ", py::repr(condname)),
+                    py::small(py::len(condname).value() + 1));
                     SNK_KEEP(error_1, condname); SNK_CHECK_GC(932);
             SNK_RAISE(error_1, 932);
         }
     } else {
-        condgroup = ::snk::re::_parser::_group_number(source, condname);
-                SNK_KEEP(condgroup); SNK_CHECK(934);
+        condgroup = _parser::_group_number(source, condname);  SNK_KEEP(condgroup); SNK_CHECK(934);
         if (condgroup == 0) {
             // L936: raise source.error("bad group number", len(condname) + 1)
             ::snk::re::_constants::PatternError* error_2 =
-                    source->error("bad group number",
-                    snakehead::small(snakehead::len(condname).value() + 1));  SNK_CHECK(936);
+                    source->error("bad group number", py::small(py::len(condname).value() + 1));
+                    SNK_CHECK(936);
             SNK_RAISE(error_2, 936);
         }
         if (!state_->grouprefpos.contains(condgroup)) {  SNK_KEEP(condgroup);
             state_->grouprefpos.set(condgroup,
-                    snakehead::own::sub<1>(source->tell() - snakehead::len(condname),
-                    snakehead::Int(1)));
+                    py::own::sub<1>(source->tell() - py::len(condname), Int(1)));
         } else {  SNK_KEEP(condgroup);
         }
                 SNK_GC();
     }
             SNK_DROP(condname); SNK_GC();
     state_->checklookbehindgroup(condgroup, source);  SNK_CHECK(939);
-    SubPattern* item_yes = ::snk::re::_parser::_parse(source, state_, verbose, nested + 1, false);
+    SubPattern* item_yes = _parser::_parse(source, state_, verbose, nested + 1, false);
             SNK_KEEP(item_yes); SNK_CHECK(940);
     SubPattern* item_no = nullptr;  SNK_KEEP(item_no);
     // L942: if source.match("|"):
@@ -2755,9 +2593,9 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
     //               raise source.error("conditional backref with more than two branches")
     bool match_1 = source->match("|");  SNK_CHECK(942);
     if (match_1) {
-        item_no = ::snk::re::_parser::_parse(source, state_, verbose, nested + 1, false);
+        item_no = _parser::_parse(source, state_, verbose, nested + 1, false);
                 SNK_KEEP(item_no); SNK_CHECK(943);
-        if (source->next == snakehead::Optional<snakehead::str>{snakehead::some, "|"}) {
+        if (source->next == Optional<str>{py::some, "|"}) {
             // L945: raise source.error("conditional backref with more than two branches")
             ::snk::re::_constants::PatternError* error_3 =
                     source->error("conditional backref with more than two branches", 0);
@@ -2776,56 +2614,52 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
                 SNK_CHECK(947);
         SNK_RAISE(error_4, 947);
     }
-    return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::GROUPREF_EXISTS,
-            condgroup, 0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
-            item_yes, item_no,
-            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+    return py::init(py::make<Item>(), ::snk::re::_constants::GROUPREF_EXISTS, condgroup, 0, 0,
+            Optional<list<Item*>>{py::nothing}, item_yes, item_no,
+            Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
 }
 
 // L951: def _group_number(source: Tokenizer, digits: str) -> int:
-snakehead::Int _group_number(Tokenizer* source, snakehead::str digits)
+Int _group_number(Tokenizer* source, str digits)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), source, digits, (snakehead::str) short_);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), source, digits, (str) short_);
 
-    snakehead::str short_ = digits.lstrip("0");  SNK_KEEP(short_);
+    str short_ = digits.lstrip("0");  SNK_KEEP(short_);
     // L954: if len(short) > 18 or int("0" + short) >= MAXGROUPS:
     //           raise source.error("invalid group reference " + short, len(digits) + 1)
-    bool or_1 = snakehead::len(short_) > 18;
+    bool or_1 = py::len(short_) > 18;
     if (!or_1) {
-        snakehead::Int tmp_1 = snakehead::parse_int("0" + short_);  SNK_CHECK(954);
+        Int tmp_1 = py::parse_int("0" + short_);  SNK_CHECK(954);
         or_1 = tmp_1 >= ::snk::re::_constants::MAXGROUPS;
     }
     if (or_1) {
         // L955: raise source.error("invalid group reference " + short, len(digits) + 1)
         ::snk::re::_constants::PatternError* error_1 =
                 source->error("invalid group reference " + short_,
-                snakehead::small(snakehead::len(digits).value() + 1));  SNK_CHECK(955);
+                py::small(py::len(digits).value() + 1));  SNK_CHECK(955);
         SNK_RAISE(error_1, 955);
     }
             SNK_DROP(digits, source);
     // L956: return int("0" + short)
-    snakehead::Int tmp_2 = snakehead::parse_int("0" + short_);  SNK_CHECK(956);
+    Int tmp_2 = py::parse_int("0" + short_);  SNK_CHECK(956);
     return tmp_2;
 }
 
 // L959: def _parse_flags(source: Tokenizer, state: State, char: str) -> tuple[int, int] | None:
-snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
-        State* state_, snakehead::str char_)
+Optional<std::pair<Int, Int>> _parse_flags(Tokenizer* source, State* state_, str char_)
 {
-    SNK_LIB_FRAME(snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>);
+    SNK_LIB_FRAME(Optional<std::pair<Int, Int>>);
 
-    snakehead::Int add_flags = 0;
-    snakehead::Int del_flags = 0;
-    snakehead::Int flag;
-    snakehead::Optional<snakehead::str> following;
-    snakehead::str msg;
-            SNK_ROOTS_IN(snakehead::ctx(), source, state_, char_, add_flags, del_flags, flag,
-                    following, msg);
+    Int add_flags = 0;
+    Int del_flags = 0;
+    Int flag;
+    Optional<str> following;
+    str msg;
+            SNK_ROOTS_IN(py::ctx(), source, state_, char_, add_flags, del_flags, flag, following,
+                    msg);
     if (char_ != "-") {
         while (true) {
-            flag = ::snk::re::_parser::_flag(char_);  SNK_KEEP(flag);
+            flag = _parser::_flag(char_);  SNK_KEEP(flag);
             if (source->istext) {
                 if (char_ == "L") {
                     // L967: raise source.error("bad inline flags: cannot use 'L' flag with a str
@@ -2844,10 +2678,9 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
                         0);  SNK_CHECK(970);
                 SNK_RAISE(error_2, 970);
             }
-            add_flags = add_flags | snakehead::Int(flag);  SNK_KEEP(add_flags);
+            add_flags = add_flags | Int(flag);  SNK_KEEP(add_flags);
             if (static_cast<std::int64_t>(flag.low_bits() & 292ULL) != 0 &&
-                    snakehead::small(static_cast<std::int64_t>(add_flags.low_bits() & 292ULL)) !=
-                    flag) {
+                    py::small(static_cast<std::int64_t>(add_flags.low_bits() & 292ULL)) != flag) {
                 // L973: raise source.error("bad inline flags: flags 'a', 'u' and 'L' are
                 //         incompatible")
                 ::snk::re::_constants::PatternError* error_3 =
@@ -2856,7 +2689,7 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
                 SNK_RAISE(error_3, 973);
             }
             following = source->get();  SNK_KEEP(following); SNK_CHECK(974);
-            if (following == snakehead::none) {
+            if (following == none) {
                 // L976: raise source.error("missing -, : or )")
                 ::snk::re::_constants::PatternError* error_4 =
                         source->error("missing -, : or )", 0);  SNK_CHECK(976);
@@ -2866,19 +2699,19 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
             if (char_ == ")" || char_ == "-" || char_ == ":") {
                 break;
             }
-            if (!snakehead::text_has("iLmsxau", char_)) {
-                msg = char_.isalpha_() ? snakehead::str("unknown flag")
-                        : snakehead::str("missing -, : or )");  SNK_KEEP(msg);
+            if (!py::text_has("iLmsxau", char_)) {
+                msg = char_.isalpha_() ? str("unknown flag") : str("missing -, : or )");
+                        SNK_KEEP(msg);
                 // L982: raise source.error(msg, len(char))
-                ::snk::re::_constants::PatternError* error_5 =
-                        source->error(msg, snakehead::len(char_));  SNK_CHECK(982);
+                ::snk::re::_constants::PatternError* error_5 = source->error(msg, py::len(char_));
+                        SNK_CHECK(982);
                 SNK_RAISE(error_5, 982);
             }
         }
     }
     if (char_ == ")") {
-        state_->flags = state_->flags | snakehead::Int(add_flags);
-        return snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing};
+        state_->flags = state_->flags | Int(add_flags);
+        return Optional<std::pair<Int, Int>>{py::nothing};
     }
             SNK_DROP(state_);
     if (static_cast<std::int64_t>(add_flags.low_bits() & 128ULL) != 0) {
@@ -2889,23 +2722,22 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
     }
     if (char_ == "-") {
         following = source->get();  SNK_KEEP(following); SNK_CHECK(989);
-        if (following == snakehead::none) {
+        if (following == none) {
             // L991: raise source.error("missing flag")
             ::snk::re::_constants::PatternError* error_7 = source->error("missing flag", 0);
                     SNK_CHECK(991);
             SNK_RAISE(error_7, 991);
         }
         char_ = *following;  SNK_KEEP(char_, following);
-        if (!snakehead::text_has("iLmsxau", char_)) {
-            msg = char_.isalpha_() ? snakehead::str("unknown flag")
-                    : snakehead::str("missing flag");  SNK_KEEP(msg);
+        if (!py::text_has("iLmsxau", char_)) {
+            msg = char_.isalpha_() ? str("unknown flag") : str("missing flag");  SNK_KEEP(msg);
             // L995: raise source.error(msg, len(char))
-            ::snk::re::_constants::PatternError* error_8 =
-                    source->error(msg, snakehead::len(char_));  SNK_CHECK(995);
+            ::snk::re::_constants::PatternError* error_8 = source->error(msg, py::len(char_));
+                    SNK_CHECK(995);
             SNK_RAISE(error_8, 995);
         }
         while (true) {
-            flag = ::snk::re::_parser::_flag(char_);  SNK_KEEP(flag);
+            flag = _parser::_flag(char_);  SNK_KEEP(flag);
             if (static_cast<std::int64_t>(flag.low_bits() & 292ULL) != 0) {
                 // L999: raise source.error("bad inline flags: cannot turn off flags 'a', 'u' and
                 //         'L'")
@@ -2914,9 +2746,9 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
                         0);  SNK_CHECK(999);
                 SNK_RAISE(error_9, 999);
             }
-            del_flags = del_flags | snakehead::Int(flag);  SNK_KEEP(del_flags);
+            del_flags = del_flags | Int(flag);  SNK_KEEP(del_flags);
             following = source->get();  SNK_KEEP(following); SNK_CHECK(1001);
-            if (following == snakehead::none) {
+            if (following == none) {
                 // L1003: raise source.error("missing :")
                 ::snk::re::_constants::PatternError* error_10 = source->error("missing :", 0);
                         SNK_CHECK(1003);
@@ -2926,12 +2758,11 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
             if (char_ == ":") {
                 break;
             }
-            if (!snakehead::text_has("iLmsxau", char_)) {
-                msg = char_.isalpha_() ? snakehead::str("unknown flag")
-                        : snakehead::str("missing :");  SNK_KEEP(msg);
+            if (!py::text_has("iLmsxau", char_)) {
+                msg = char_.isalpha_() ? str("unknown flag") : str("missing :");  SNK_KEEP(msg);
                 // L1009: raise source.error(msg, len(char))
-                ::snk::re::_constants::PatternError* error_11 =
-                        source->error(msg, snakehead::len(char_));  SNK_CHECK(1009);
+                ::snk::re::_constants::PatternError* error_11 = source->error(msg, py::len(char_));
+                        SNK_CHECK(1009);
                 SNK_RAISE(error_11, 1009);
             }
         }
@@ -2949,8 +2780,7 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
                 source->error("bad inline flags: flag turned on and off", 1);  SNK_CHECK(1013);
         SNK_RAISE(error_13, 1013);
     }
-    return snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::some,
-            std::pair<snakehead::Int, snakehead::Int>{add_flags, del_flags}};
+    return Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{add_flags, del_flags}};
 }
 
 }  // namespace snk::re::_parser
@@ -2958,38 +2788,34 @@ snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Toke
 namespace snk::re::_parser {
 
 // L1017: def fix_flags(istext: bool, flags: int) -> int:
-snakehead::Int fix_flags(bool istext, snakehead::Int flags)
+Int fix_flags(bool istext, Int flags)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (istext) {
         if (static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0) {
             // L1021: raise ValueError("cannot use LOCALE flag with a str pattern")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("cannot use LOCALE flag with a str pattern"))),
-                    1021);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("cannot use LOCALE flag with a str pattern"))), 1021);
         }
         if (static_cast<std::int64_t>(flags.low_bits() & 256ULL) == 0) {
-            flags = flags | snakehead::Int(::snk::re::_constants::SRE_FLAG_UNICODE);
+            flags = flags | Int(::snk::re::_constants::SRE_FLAG_UNICODE);
         } else if (static_cast<std::int64_t>(flags.low_bits() & 32ULL) != 0) {
             // L1025: raise ValueError("ASCII and UNICODE flags are incompatible")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("ASCII and UNICODE flags are incompatible"))),
-                    1025);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("ASCII and UNICODE flags are incompatible"))), 1025);
         }
     } else {
         if (static_cast<std::int64_t>(flags.low_bits() & 32ULL) != 0) {
             // L1028: raise ValueError("cannot use UNICODE flag with a bytes pattern")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("cannot use UNICODE flag with a bytes pattern"))),
-                    1028);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("cannot use UNICODE flag with a bytes pattern"))), 1028);
         }
         if (static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0 &&
                 static_cast<std::int64_t>(flags.low_bits() & 256ULL) != 0) {
             // L1030: raise ValueError("ASCII and LOCALE flags are incompatible")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("ASCII and LOCALE flags are incompatible"))),
-                    1030);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("ASCII and LOCALE flags are incompatible"))), 1030);
         }
     }
     return flags;
@@ -2997,36 +2823,34 @@ snakehead::Int fix_flags(bool istext, snakehead::Int flags)
 
 // L1034: def parse(string: str, istext: bool, flags: int = 0) -> SubPattern:
 // Parse a pattern into a list of items: string is its text, a bytes pattern's in latin-1.
-SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
+SubPattern* parse(str string, bool istext, Int flags)
 {
     SNK_LIB_FRAME(SubPattern*);
-    SNK_ROOTS_IN(snakehead::ctx(), string, flags, (Tokenizer*) source, (State*) state_,
-            (SubPattern*) p, (snakehead::Int) fix_flags_1,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) g,
-            (std::variant<snakehead::bytes, snakehead::str>) value_1,
-            (std::variant<snakehead::bytes, snakehead::str>) pattern, (snakehead::str) value_2,
-            (snakehead::Int) item_1);
+    SNK_ROOTS_IN(py::ctx(), string, flags, (Tokenizer*) source, (State*) state_, (SubPattern*) p,
+            (Int) fix_flags_1, (py::shadow::ErasedWide) held, (Int) g,
+            (std::variant<bytes, str>) value_1, (std::variant<bytes, str>) pattern, (str) value_2,
+            (Int) item_1);
 
-    Tokenizer* source = snakehead::init_rooted(snakehead::make<Tokenizer>(), string, istext);
+    Tokenizer* source = py::init_rooted(py::make<Tokenizer>(), string, istext);
             SNK_KEEP(source); SNK_CHECK(1037);
 
-    State* state_ = snakehead::init_rooted(snakehead::make<State>());  SNK_KEEP(state_);
-    state_->flags = snakehead::stored<snakehead::Int>(state_, flags);
+    State* state_ = py::init_rooted(py::make<State>());  SNK_KEEP(state_);
+    state_->flags = py::stored<Int>(state_, flags);
 
-    SubPattern* p = ::snk::re::_parser::_parse_sub(source, state_,
+    SubPattern* p = _parser::_parse_sub(source, state_,
             static_cast<std::int64_t>(flags.low_bits() & 64ULL) != 0, 0);
             SNK_KEEP(p); SNK_CHECK(1042);
     // L1043: state.flags = fix_flags(istext, state.flags)
-    snakehead::Int fix_flags_1 = ::snk::re::_parser::fix_flags(istext, state_->flags);
+    Int fix_flags_1 = _parser::fix_flags(istext, state_->flags);
             SNK_KEEP(fix_flags_1); SNK_CHECK(1043);
-    state_->flags = snakehead::stored<snakehead::Int>(state_, fix_flags_1);
+    state_->flags = py::stored<Int>(state_, fix_flags_1);
 
-    if (source->next != snakehead::none) {
+    if (source->next != none) {
         // L1046: assert source.next == ")"
-        SNK_REQUIRE(snakehead::holds_member<0>(source->next, "field 'next' of 'Tokenizer'", "str",
+        SNK_REQUIRE(py::holds_member<0>(source->next, "field 'next' of 'Tokenizer'", "str",
                 "str|NoneType"), 1046);
         if (!(*source->next == ")")) {
-            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(1046);
+            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(1046);
         }
         // L1047: raise source.error("unbalanced parenthesis")
         ::snk::re::_constants::PatternError* error_1 = source->error("unbalanced parenthesis", 0);
@@ -3035,36 +2859,33 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     }
 
     {
-        auto&& snk_held_5 = state_->grouprefpos;  SNK_KEEP(snk_held_5);
+        auto&& held = state_->grouprefpos;  SNK_KEEP(held);
 
-        for (snakehead::Int g : snk_held_5) {  SNK_KEEP(g);
+        for (Int g : held) {  SNK_KEEP(g);
             if (g >= state_->groups()) {
                 // L1051: pattern: str | bytes = string if istext else string.encode("latin-1")
-                std::variant<snakehead::bytes, snakehead::str> value_1;  SNK_KEEP(value_1);
+                std::variant<bytes, str> value_1;  SNK_KEEP(value_1);
                 if (istext) {
-                    value_1 = std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                            string};  SNK_KEEP(value_1);
+                    value_1 = std::variant<bytes, str>{std::in_place_index<1>, string};
+                            SNK_KEEP(value_1);
                 } else {
-                    snakehead::bytes tmp_1 = snakehead::encode_latin1(string);
-                            SNK_KEEP(string); SNK_CHECK(1051);
-                    value_1 = std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>,
-                            tmp_1};  SNK_KEEP(value_1);
+                    bytes tmp_1 = py::encode_latin1(string);  SNK_KEEP(string); SNK_CHECK(1051);
+                    value_1 = std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
+                            SNK_KEEP(value_1);
                 }
-                std::variant<snakehead::bytes, snakehead::str> pattern = value_1;
-                        SNK_KEEP(pattern);
+                std::variant<bytes, str> pattern = value_1;  SNK_KEEP(pattern);
                 // L1052: raise PatternError(f"invalid group reference {g}", pattern,
                 //         state.grouprefpos[g])
-                snakehead::str value_2 = snakehead::format("invalid group reference ", g);
+                str value_2 = py::format("invalid group reference ", g);
                         SNK_KEEP(value_2, g); SNK_CHECK(1052);
-                snakehead::Int item_1{};
+                Int item_1{};
                 SNK_REQUIRE(state_->grouprefpos.item(g, item_1), 1052);  SNK_KEEP(item_1);
                 ::snk::re::_constants::PatternError* patternerror_1 =
-                        snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(
-                        ), value_2,
+                        py::init_rooted(py::make<::snk::re::_constants::PatternError>(), value_2,
                         std::visit([](const auto& x) {
-                         return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                         return std::variant<bytes, str, std::monostate>{
                         std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                        snakehead::Optional<snakehead::Int>{snakehead::some, item_1});
+                        Optional<Int>{py::some, item_1});
                         SNK_KEEP(pattern); SNK_DROP(pattern, value_1, value_2); SNK_CHECK(1052);
                 SNK_RAISE(patternerror_1, 1052);
             }
@@ -3084,28 +2905,23 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
 // Parse a replacement string into its literals and the groups between them.
 //
 // There is one literal more than there are groups: literals[0], groups[0], literals[1]...
-std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> parse_template(
-        snakehead::str source, bool istext, snakehead::Int groups,
-        snakehead::dict<snakehead::str, snakehead::Int> groupindex)
+std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int groups,
+        dict<str, Int> groupindex)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>>);
-    SNK_ROOTS_IN(snakehead::ctx(), source, groups, groupindex, (Tokenizer*) s,
-            (snakehead::list<snakehead::str>) literals, (snakehead::list<snakehead::Int>) indices,
-            (snakehead::list<snakehead::str>) literal, (snakehead::Optional<snakehead::str>) this_,
-            (char32_t) code_1, (snakehead::str) item_1, (snakehead::str) c, (snakehead::Int) index,
-            (snakehead::str) name, (snakehead::str) take_1, (snakehead::str) take_2,
-            (snakehead::Int) tmp_1, (snakehead::str) take_3, (char32_t) code_2,
-            (snakehead::str) take_4, (snakehead::Int) value, (snakehead::Int) char_,
-            (snakehead::str) value_1);
+    SNK_LIB_FRAME(std::pair<list<str>, list<Int>>);
+    SNK_ROOTS_IN(py::ctx(), source, groups, groupindex, (Tokenizer*) s, (list<str>) literals,
+            (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (char32_t) code_1,
+            (str) item_1, (str) c, (Int) index, (str) name, (str) take_1, (str) take_2, (Int) tmp_1,
+            (str) take_3, (char32_t) code_2, (str) take_4, (Int) value, (Int) char_, (str) value_1);
 
-    Tokenizer* s = snakehead::init_rooted(snakehead::make<Tokenizer>(), source, istext);
+    Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
-    snakehead::list<snakehead::str> literals;  SNK_KEEP(literals);
-    snakehead::list<snakehead::Int> indices;  SNK_KEEP(indices);
-    snakehead::list<snakehead::str> literal;  SNK_KEEP(literal);
+    list<str> literals;  SNK_KEEP(literals);
+    list<Int> indices;  SNK_KEEP(indices);
+    list<str> literal;  SNK_KEEP(literal);
     while (true) {
-        snakehead::Optional<snakehead::str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
-        if (this_ == snakehead::none) {
+        Optional<str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
+        if (this_ == none) {
             break;
         }
         // L1074: if this[0] != "\\":
@@ -3119,10 +2935,10 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
         }
                 SNK_DROP(code_1);
         // L1077: c = this[1]
-        snakehead::str item_1{};
+        str item_1{};
         SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
-        snakehead::str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
-        snakehead::Int index = -1;  SNK_KEEP(index);
+        str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
+        Int index = -1;  SNK_KEEP(index);
         std::int64_t pos = 0;
         if (c == "g") {
             // L1081: if not s.match("<"):
@@ -3134,48 +2950,46 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                         SNK_CHECK(1082);
                 SNK_RAISE(error_1, 1082);
             }
-            snakehead::str name = s->getuntil(">", "group name");  SNK_KEEP(name); SNK_CHECK(1083);
-            pos = snakehead::len(name).value() + 1;
+            str name = s->getuntil(">", "group name");  SNK_KEEP(name); SNK_CHECK(1083);
+            pos = py::len(name).value() + 1;
             if (!(name.isdecimal_() && name.isascii_())) {
                 s->checkgroupname(name, 1);  SNK_CHECK(1086);
                 index = groupindex.get(name, -1);  SNK_KEEP(index, name);
                 if (index < 0) {
                     // L1089: raise IndexError(f"unknown group name {name!r}")
-                    SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                            snakehead::box(snakehead::format("unknown group name ",
-                            snakehead::repr(name)))), 1089);
+                    SNK_RAISE(py::exception_with<IndexError>(
+                            py::box(py::format("unknown group name ", py::repr(name)))), 1089);
                 }
             } else {
-                index = ::snk::re::_parser::_group_number(s, name);
-                        SNK_KEEP(index); SNK_CHECK(1091);
+                index = _parser::_group_number(s, name);  SNK_KEEP(index); SNK_CHECK(1091);
             }
                     SNK_DROP(name);
         } else if (c == "0") {
             if (s->next_in("01234567")) {
                 // L1094: this += s.take()
-                snakehead::str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
-                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_1};
+                str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
+                this_ = Optional<str>{py::some, *this_ + take_1};
                         SNK_KEEP(this_, this_); SNK_DROP(take_1);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
-                    snakehead::str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
-                    this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_2};
+                    str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
+                    this_ = Optional<str>{py::some, *this_ + take_2};
                             SNK_KEEP(this_, this_); SNK_DROP(take_2);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
-            snakehead::Int tmp_1 = snakehead::parse_int_base(
-                    (*this_).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                    8);  SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
-            snakehead::str tmp_2 = snakehead::chr(
-                    static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));  SNK_CHECK(1097);
+            Int tmp_1 = py::parse_int_base(
+                    (*this_).slice(1, py::int_constant<std::int64_t{9223372036854775807}>()), 8);
+                    SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
+            str tmp_2 = py::chr(static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));
+                    SNK_CHECK(1097);
             literal.append(tmp_2);
-        } else if (snakehead::text_has("0123456789", c)) {
+        } else if (py::text_has("0123456789", c)) {
             bool isoctal = false;
             if (s->next_in("0123456789")) {
                 // L1101: this += s.take()
-                snakehead::str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
-                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_3};
+                str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
+                this_ = Optional<str>{py::some, *this_ + take_3};
                         SNK_KEEP(this_, this_); SNK_DROP(take_3);
                 // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
                 //            this += s.take()
@@ -3184,53 +2998,50 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 //            if value > 0o377:
                 //                raise _octal_error(s, this)
                 //            literal.append(chr(value))
-                if (snakehead::text_has("01234567", c)) {
+                if (py::text_has("01234567", c)) {
                     char32_t code_2{};  SNK_KEEP(code_2);
                     SNK_REQUIRE((*this_).code(2, code_2), 1102);  SNK_KEEP(this_);
-                    if (snakehead::text_has("01234567", code_2) && s->next_in("01234567")) {
+                    if (py::text_has("01234567", code_2) && s->next_in("01234567")) {
                         // L1103: this += s.take()
-                        snakehead::str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
-                        this_ = snakehead::Optional<snakehead::str>{snakehead::some,
-                                *this_ + take_4};  SNK_KEEP(this_, this_); SNK_DROP(take_4);
+                        str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
+                        this_ = Optional<str>{py::some, *this_ + take_4};
+                                SNK_KEEP(this_, this_); SNK_DROP(take_4);
                         isoctal = true;
-                        snakehead::Int value = snakehead::parse_int_base(
+                        Int value = py::parse_int_base(
                                 (*this_).slice(1,
-                                snakehead::int_constant<std::int64_t{9223372036854775807}>()), 8);
+                                py::int_constant<std::int64_t{9223372036854775807}>()), 8);
                                 SNK_KEEP(value, this_); SNK_CHECK(1105);
                         if (value > 255) {
                             // L1107: raise _octal_error(s, this)
                             ::snk::re::_constants::PatternError* _octal_error_1 =
-                                    ::snk::re::_parser::_octal_error(s, *this_);
+                                    _parser::_octal_error(s, *this_);
                                     SNK_KEEP(this_); SNK_CHECK(1107);
                             SNK_RAISE(_octal_error_1, 1107);
                         }
                         // L1108: literal.append(chr(value))
-                        snakehead::str tmp_3 = snakehead::chr(value);
-                                SNK_KEEP(value); SNK_CHECK(1108);
+                        str tmp_3 = py::chr(value);  SNK_KEEP(value); SNK_CHECK(1108);
                         literal.append(tmp_3);
                     }
                             SNK_DROP(code_2);
                 }
             }
             if (!isoctal) {
-                index = snakehead::parse_int(
-                        (*this_).slice(1,
-                        snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                index =
+                        py::parse_int((*this_).slice(1,
+                        py::int_constant<std::int64_t{9223372036854775807}>()));
                         SNK_KEEP(index, this_); SNK_CHECK(1110);
-                pos = snakehead::len(*this_).value() - 1;  SNK_KEEP(this_);
+                pos = py::len(*this_).value() - 1;  SNK_KEEP(this_);
             }
         } else {
-            snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);  SNK_KEEP(char_);
+            Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
-                snakehead::str tmp_4 = snakehead::chr(char_);  SNK_KEEP(char_); SNK_CHECK(1115);
-                this_ = snakehead::Optional<snakehead::str>{snakehead::some, tmp_4};
-                        SNK_KEEP(this_);
-            } else if (snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
-                    c)) {
+                str tmp_4 = py::chr(char_);  SNK_KEEP(char_); SNK_CHECK(1115);
+                this_ = Optional<str>{py::some, tmp_4};  SNK_KEEP(this_);
+            } else if (py::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
                 // L1117: raise s.error("bad escape " + this, len(this))
                 ::snk::re::_constants::PatternError* error_2 =
-                        s->error("bad escape " + *this_, snakehead::len(*this_));
+                        s->error("bad escape " + *this_, py::len(*this_));
                         SNK_KEEP(this_); SNK_CHECK(1117);
                 SNK_RAISE(error_2, 1117);
             }
@@ -3240,86 +3051,83 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
         if (index >= 0) {
             if (index > groups) {
                 // L1121: raise s.error(f"invalid group reference {index}", pos)
-                snakehead::str value_1 = snakehead::format("invalid group reference ", index);
+                str value_1 = py::format("invalid group reference ", index);
                         SNK_KEEP(value_1, index); SNK_CHECK(1121);
-                ::snk::re::_constants::PatternError* error_3 =
-                        s->error(value_1, snakehead::small(pos));
+                ::snk::re::_constants::PatternError* error_3 = s->error(value_1, py::small(pos));
                         SNK_DROP(value_1); SNK_CHECK(1121);
                 SNK_RAISE(error_3, 1121);
             }
-            literals.append(snakehead::str("").join(literal));  SNK_KEEP(literal);
+            literals.append(str("").join(literal));  SNK_KEEP(literal);
             literal.clear();
             indices.append(index);
         }
     }
             SNK_DROP(groupindex, groups, s);
-    literals.append(snakehead::str("").join(literal));  SNK_KEEP(literal);
+    literals.append(str("").join(literal));  SNK_KEEP(literal);
     return {literals, indices};
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->op);
-    snakehead::trace(t, this->arg);
-    snakehead::trace(t, this->lo);
-    snakehead::trace(t, this->hi);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->sub);
-    snakehead::trace(t, this->other);
-    snakehead::trace(t, this->branches);
-    snakehead::trace(t, this->data);
+    py::trace(t, this->op);
+    py::trace(t, this->arg);
+    py::trace(t, this->lo);
+    py::trace(t, this->hi);
+    py::trace(t, this->items);
+    py::trace(t, this->sub);
+    py::trace(t, this->other);
+    py::trace(t, this->branches);
+    py::trace(t, this->data);
 }
 
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-        0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"re._parser.Item", nullptr, &Item::gc_type,
-        "re._parser", snakehead::type_id("re._parser", "Item"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Item>};
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"re._parser.Item", nullptr, &Item::gc_type, "re._parser",
+        py::type_id("re._parser", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
-void State::trace_fields(snakehead::Tracer& t) const
+void State::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->flags);
-    snakehead::trace(t, this->groupdict);
-    snakehead::trace(t, this->groupwidths_lo);
-    snakehead::trace(t, this->groupwidths_hi);
-    snakehead::trace(t, this->lookbehindgroups);
-    snakehead::trace(t, this->grouprefpos);
+    py::trace(t, this->flags);
+    py::trace(t, this->groupdict);
+    py::trace(t, this->groupwidths_lo);
+    py::trace(t, this->groupwidths_hi);
+    py::trace(t, this->lookbehindgroups);
+    py::trace(t, this->grouprefpos);
 }
 
-const snakehead::GcType State::gc_type{sizeof(State), &snakehead::trace_object<State>, nullptr,
-        false, 0, &State::descriptor};
-const snakehead::Descriptor State::descriptor{"re._parser.State", nullptr, &State::gc_type,
-        "re._parser", snakehead::type_id("re._parser", "State"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<State>};
+const py::GcType State::gc_type{sizeof(State), &py::trace_object<State>, nullptr, false, 0,
+        &State::descriptor};
+const py::Descriptor State::descriptor{"re._parser.State", nullptr, &State::gc_type, "re._parser",
+        py::type_id("re._parser", "State"), py::Kind::Class, 0, py::object_offset_of<State>};
 
-void SubPattern::trace_fields(snakehead::Tracer& t) const
+void SubPattern::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->state_);
-    snakehead::trace(t, this->data);
-    snakehead::trace(t, this->lo);
-    snakehead::trace(t, this->hi);
+    py::trace(t, this->state_);
+    py::trace(t, this->data);
+    py::trace(t, this->lo);
+    py::trace(t, this->hi);
 }
 
-const snakehead::GcType SubPattern::gc_type{sizeof(SubPattern),
-        &snakehead::trace_object<SubPattern>, nullptr, false, 0, &SubPattern::descriptor};
-const snakehead::Descriptor SubPattern::descriptor{"re._parser.SubPattern", nullptr,
-        &SubPattern::gc_type, "re._parser", snakehead::type_id("re._parser", "SubPattern"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<SubPattern>};
+const py::GcType SubPattern::gc_type{sizeof(SubPattern), &py::trace_object<SubPattern>, nullptr,
+        false, 0, &SubPattern::descriptor};
+const py::Descriptor SubPattern::descriptor{"re._parser.SubPattern", nullptr, &SubPattern::gc_type,
+        "re._parser", py::type_id("re._parser", "SubPattern"), py::Kind::Class, 0,
+        py::object_offset_of<SubPattern>};
 
-void Tokenizer::trace_fields(snakehead::Tracer& t) const
+void Tokenizer::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->istext);
-    snakehead::trace(t, this->string);
-    snakehead::trace(t, this->index);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->istext);
+    py::trace(t, this->string);
+    py::trace(t, this->index);
+    py::trace(t, this->next);
 }
 
-const snakehead::GcType Tokenizer::gc_type{sizeof(Tokenizer), &snakehead::trace_object<Tokenizer>,
-        nullptr, false, 0, &Tokenizer::descriptor};
-const snakehead::Descriptor Tokenizer::descriptor{"re._parser.Tokenizer", nullptr,
-        &Tokenizer::gc_type, "re._parser", snakehead::type_id("re._parser", "Tokenizer"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Tokenizer>};
+const py::GcType Tokenizer::gc_type{sizeof(Tokenizer), &py::trace_object<Tokenizer>, nullptr, false,
+        0, &Tokenizer::descriptor};
+const py::Descriptor Tokenizer::descriptor{"re._parser.Tokenizer", nullptr, &Tokenizer::gc_type,
+        "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class, 0,
+        py::object_offset_of<Tokenizer>};
 
 }  // namespace snk::re::_parser

@@ -12,4 +12,4 @@ class Wrap(Exception): heap
 def show(e: Exception) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, RecursionError, KeyError; may allocate
 def $init() -> None: may raise RecursionError, NameError, UnicodeEncodeError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
 def $start() -> None: may raise RecursionError, NameError, UnicodeEncodeError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface c2df0365ac4a43a6c430c23a9ceaba4a
+cpp-interface 3c066a40c5ad3a9e55c36e74dfd93191

@@ -19,23 +19,14 @@ import snakehead;
 
 namespace snk::number_methods {
 
-using snakehead::operator*;
-
-}  // namespace snk::number_methods
-
-export namespace snk::number_methods {
-
-inline constexpr const char* snk_file_ = "number_methods.py";
-
-}  // namespace snk::number_methods
-
-namespace snk::number_methods {
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,69 +51,66 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::number_methods {
 
 // L7: class Span:
-struct Span : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int days{};
-    snakehead::str name{};
+struct Span : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int days{};
+    str name{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L8: def __init__(self, days: int, name: str = "s") -> None:
-    SNK_SMALL void init_(snakehead::Int days, snakehead::str name = "s");
+    SNK_SMALL void init_(Int days, str name = "s");
 
     // L12: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L15: def __abs__(self) -> "Span":
     SNK_SMALL Span* snk_u_ZuZuabs_Zu();
 
     // L19: def __int__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZuint_Zu();
+    SNK_SMALL Int snk_u_ZuZuint_Zu();
 
     // L22: def __float__(self) -> float:
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
     // L25: def __round__(self, ndigits: int | None = None) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZuround_Zu(
-            snakehead::Optional<snakehead::Int> ndigits =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    SNK_SMALL str snk_u_ZuZuround_Zu(Optional<Int> ndigits = Optional<Int>{py::nothing});
 
     // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
-    SNK_SMALL std::pair<snakehead::Int, Span*> snk_u_ZuZudivmod_Zu(Span* other);
+    SNK_SMALL std::pair<Int, Span*> snk_u_ZuZudivmod_Zu(Span* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Index:
-struct Index : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Index : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L34: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L37: def __index__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
+    SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: class Money:
-struct Money : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int cents{};
+struct Money : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int cents{};
 
     // L42: def __init__(self, cents: int) -> None:
-    SNK_SMALL void init_(snakehead::Int cents);
+    SNK_SMALL void init_(Int cents);
 
     // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
-    SNK_SMALL std::variant<Money*, snakehead::Int> snk_u_ZuZuround_Zu(
-            snakehead::Optional<snakehead::Int> ndigits =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    SNK_SMALL std::variant<Money*, Int> snk_u_ZuZuround_Zu(
+            Optional<Int> ndigits = Optional<Int>{py::nothing});
 
     // L54: def __neg__(self) -> "Money":
     SNK_SMALL Money* snk_u_ZuZuneg_Zu();
@@ -130,35 +118,35 @@ struct Money : snakehead::Object {
     // L57: def __abs__(self) -> "Money":
     virtual Money* snk_u_ZuZuabs_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: class Debt(Money):
 struct Debt : Money {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L62: def __abs__(self) -> Money:
     SNK_SMALL Money* snk_u_ZuZuabs_Zu() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Span* s{};
-inline snakehead::Int q{};
+inline Int q{};
 inline Span* r{};
 inline Money* m{};
 
 // L66: def total(m: Money) -> int:
-SNK_SMALL snakehead::Int total(Money* m);
+SNK_SMALL Int total(Money* m);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, r);
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, s);
+    py::trace(tracer, q);
+    py::trace(tracer, r);
+    py::trace(tracer, m);
 }
 
 // number_methods.py's top, which the initialisation runs.

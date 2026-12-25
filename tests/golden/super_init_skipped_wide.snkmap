@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file super_init_skipped_wide.cppm super_init_skipped_wide.py
 0 283 main()
-103 16 class Wide:
-938 150 class Lazy(Wide):
-984 157 class Base:
-1018 166 class Late(Base):
+110 16 class Wide:
+943 150 class Lazy(Wide):
+987 157 class Base:
+1019 166 class Late(Base):
 1481 244 def f100_of(x: HasF100) -> int:
 1486 245 return x.f100
 f 1482 1488 244 f100_of
@@ -233,29 +233,29 @@ f 405 410 240 hook
 425 251 return "zero"
 426 252 case Wide(f129=n):
 431 253 return f"f129={n}"
-435 255 return "no f129"
-f 414 437 248 describe
-440 258 def main() -> None:
-444 259 a = Lazy(True)
-445 260 b = Lazy(False)
-447 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-468 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
-480 263 b.f064 = 7
-481 264 setattr(b, ["f128"][0], 8)
-491 265 print(
-494 269 hasattr(b, ["f128"][0]),
-496 270 b.f064,
+434 255 return "no f129"
+f 414 436 248 describe
+439 258 def main() -> None:
+443 259 a = Lazy(True)
+444 260 b = Lazy(False)
+446 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
+465 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+477 263 b.f064 = 7
+478 264 setattr(b, ["f128"][0], 8)
+488 265 print(
+491 269 hasattr(b, ["f128"][0]),
+493 270 b.f064,
+494 265 print(
+495 270 b.f064,
+496 271 b.f128,
 497 265 print(
-498 270 b.f064,
-500 271 b.f128,
-501 265 print(
-502 269 hasattr(b, ["f128"][0]),
-503 271 b.f128,
-506 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-517 274 b.f129 = 0
-519 275 print(describe(b))
-521 276 c = Late()
-523 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-541 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-553 279 print(f100_of(b))
-f 441 556 258 main
+498 269 hasattr(b, ["f128"][0]),
+499 271 b.f128,
+502 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+512 274 b.f129 = 0
+514 275 print(describe(b))
+516 276 c = Late()
+518 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+531 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+543 279 print(f100_of(b))
+f 440 545 258 main

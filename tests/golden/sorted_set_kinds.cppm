@@ -13,9 +13,13 @@ export module sorted_set_kinds;
 
 import snakehead;
 
-export namespace snk::sorted_set_kinds {
+namespace snk::sorted_set_kinds {
 
-inline constexpr const char* snk_file_ = "sorted_set_kinds.py";
+namespace py = snakehead;
+
+}  // namespace snk::sorted_set_kinds
+
+export namespace snk::sorted_set_kinds {
 
 // L7: def main() -> None:
 void main();

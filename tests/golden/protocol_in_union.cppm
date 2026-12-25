@@ -16,114 +16,120 @@ export module protocol_in_union;
 
 import snakehead;
 
+namespace snk::protocol_in_union {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::protocol_in_union
+
 export namespace snk::protocol_in_union {
 
 inline constexpr const char* snk_file_ = "protocol_in_union.py";
 
 // L6: class Named(Protocol):
-struct Named : snakehead::Object {
+struct Named : Object {
 
     // L7: def name(self) -> str:
-    virtual snakehead::str name() = 0;
+    virtual str name() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    snakehead::str name() override;
+    str name() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str Named_of<T>::name()
+template <class T> str Named_of<T>::name()
 {
     return obj->name();
 }
 
-template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named_of<T>>};
+template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
+template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->name(); };
 
 // L10: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L11: def name(self) -> str:
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L16: def name(self) -> str:
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<Named*> held = snakehead::list<Named*>::of_object(nullptr);
+inline list<Named*> held = list<Named*>::of_object(nullptr);
 inline Named* p{};
 inline bool snk_h_set_p{};
 
 // L24: def f(x: Named | Plain | int | None) -> str:
-SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::monostate> x);
+SNK_SMALL str f(std::variant<Named*, Plain*, Int, std::monostate> x);
 
 // L34: def g(p: Named) -> str:
-template <Named_protocol Named_p> snakehead::str g(Named_p p)
+template <Named_protocol Named_p> str g(Named_p p)
 {
-    SNK_DEF("g", 34, snakehead::str);
+    SNK_DEF("g", 34, str);
 
     // L35: return f(p)
-    snakehead::str f_1 = ::snk::protocol_in_union::f(
-            std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_index<0>,
-            snakehead::make<Named_of<Named_p>>(p)});  SNK_CHECK(35);
+    str f_1 =
+            protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
+            std::in_place_index<0>, py::make<Named_of<Named_p>>(p)});  SNK_CHECK(35);
     return f_1;
 }
 
 // L38: def h(x: Named | int) -> str:
-SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x);
+SNK_SMALL str h(std::variant<Named*, Int> x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, held);
-    snakehead::trace(snk_h_tracer, p);
+    py::trace(tracer, held);
+    py::trace(tracer, p);
 }
 
 // protocol_in_union.py's top, which the initialisation runs.

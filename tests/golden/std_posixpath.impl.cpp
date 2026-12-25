@@ -18,34 +18,29 @@ import snakehead_files;
 
 namespace snk::std_posixpath {
 
+using py::ValueError, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_posixpath.py";
+
 // std_posixpath.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_14, (snakehead::str) p_item_1,
-            (snakehead::str) snk_u, (snakehead::str) p_2,
-            (std::pair<snakehead::str, snakehead::str>) split_1, (snakehead::str) p_3,
-            (std::pair<snakehead::str, snakehead::str>) splitext_1, (snakehead::str) p_4,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) snk_u_1,
-            (snakehead::str) p_5, (snakehead::str) p_6, (snakehead::str) snk_u_2,
-            (snakehead::str) p_7, (snakehead::str) snk_u_3, (snakehead::str) p_8,
-            (snakehead::str) snk_u_4, (snakehead::str) p_10,
-            (snakehead::shadow::ErasedWide) snk_held_15, (snakehead::str) p_item_2,
-            (snakehead::shadow::ErasedWide) snk_held_16, (snakehead::str) q_item_1,
-            (snakehead::str) p_11, (snakehead::str) q_1, (snakehead::str) snk_u_7,
-            (snakehead::str) p_12, (snakehead::str) q_2, (snakehead::str) snk_u_8,
-            (snakehead::str) q_3, (snakehead::str) p_13, (snakehead::str) snk_u_9,
-            (snakehead::str) p_14, (snakehead::shadow::ErasedWide) snk_held_17,
-            (snakehead::list<snakehead::str>) paths_item_1,
-            (snakehead::list<snakehead::str>) paths_1, (snakehead::str) snk_u_10,
-            (snakehead::list<snakehead::str>) paths_2, (snakehead::shadow::ErasedWide) snk_held_18,
-            (snakehead::list<snakehead::str>) bad_item_1, (snakehead::list<snakehead::str>) bad_1,
-            (snakehead::str) commonprefix_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) p_item_1, (str) snk_u, (str) p_2,
+            (std::pair<str, str>) split_1, (str) p_3, (std::pair<str, str>) splitext_1, (str) p_4,
+            (std::tuple<str, str, str>) snk_u_1, (str) p_5, (str) p_6, (str) snk_u_2, (str) p_7,
+            (str) snk_u_3, (str) p_8, (str) snk_u_4, (str) p_10, (py::shadow::ErasedWide) held_2,
+            (str) p_item_2, (py::shadow::ErasedWide) held_3, (str) q_item_1, (str) p_11, (str) q_1,
+            (str) snk_u_7, (str) p_12, (str) q_2, (str) snk_u_8, (str) q_3, (str) p_13,
+            (str) snk_u_9, (str) p_14, (py::shadow::ErasedWide) held_4, (list<str>) paths_item_1,
+            (list<str>) paths_1, (str) snk_u_10, (list<str>) paths_2,
+            (py::shadow::ErasedWide) held_5, (list<str>) bad_item_1, (list<str>) bad_1,
+            (str) commonprefix_2);
 
     ::snk::posixpath::snk_h_init();  SNK_CHECK_GC(2);
 
-    ::snk::std_posixpath::PATHS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    std_posixpath::PATHS = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "/",
             "//",
@@ -78,128 +73,120 @@ void snk_h_top()
             "é/ü.π",
             "a b/c d.e f",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
     {
-        auto&& snk_held_14 = ::snk::std_posixpath::PATHS;  SNK_KEEP(snk_held_14);
-        for (snakehead::str p_item_1 : snk_held_14) {  SNK_KEEP(p_item_1); SNK_GC();
-            ::snk::std_posixpath::p = p_item_1;  SNK_POLL(8);
-            ::snk::std_posixpath::snk_h_set_p = true;
+        auto&& held = std_posixpath::PATHS;  SNK_KEEP(held);
+        for (str p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+            std_posixpath::p = p_item_1;  SNK_POLL(8);
+            std_posixpath::snk_h_set_p = true;
             // L9: print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p),
             //         posixpath.splitdrive(p))
-            snakehead::str p_1 = ::snk::std_posixpath::p;
-            snakehead::str snk_u = snakehead::repr(p_1);  SNK_KEEP(snk_u);
-            snakehead::str p_2 = ::snk::std_posixpath::p;  SNK_KEEP(p_2);
-            std::pair<snakehead::str, snakehead::str> split_1 =
-                    ::snk::posixpath::split(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_2});  SNK_KEEP(split_1); SNK_DROP(p_2); SNK_CHECK(9);
-            snakehead::str p_3 = ::snk::std_posixpath::p;  SNK_KEEP(p_3);
-            std::pair<snakehead::str, snakehead::str> splitext_1 =
+            str p_1 = std_posixpath::p;
+            str snk_u = py::repr(p_1);  SNK_KEEP(snk_u);
+            str p_2 = std_posixpath::p;  SNK_KEEP(p_2);
+            std::pair<str, str> split_1 = ::snk::posixpath::split(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_2});  SNK_KEEP(split_1); SNK_DROP(p_2); SNK_CHECK(9);
+            str p_3 = std_posixpath::p;  SNK_KEEP(p_3);
+            std::pair<str, str> splitext_1 =
                     ::snk::posixpath::splitext(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_3});
-                    SNK_KEEP(splitext_1); SNK_DROP(p_3); SNK_CHECK(9);
-            snakehead::str p_4 = ::snk::std_posixpath::p;  SNK_KEEP(p_4);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str> snk_u_1 =
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_3});  SNK_KEEP(splitext_1); SNK_DROP(p_3); SNK_CHECK(9);
+            str p_4 = std_posixpath::p;  SNK_KEEP(p_4);
+            std::tuple<str, str, str> snk_u_1 =
                     ::snk::posixpath::splitroot(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_4});  SNK_KEEP(snk_u_1); SNK_DROP(p_4);
-            snakehead::str p_5 = ::snk::std_posixpath::p;  SNK_KEEP(p_5);
-            snakehead::print(snk_u, split_1, splitext_1, snk_u_1,
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_4});  SNK_KEEP(snk_u_1); SNK_DROP(p_4);
+            str p_5 = std_posixpath::p;  SNK_KEEP(p_5);
+            py::print(snk_u, split_1, splitext_1, snk_u_1,
                     ::snk::posixpath::splitdrive(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_5}));
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_5}));
                     SNK_KEEP(snk_u, snk_u_1, split_1, splitext_1);
                     SNK_DROP(p_5, snk_u, snk_u_1, split_1, splitext_1); SNK_CHECK(9);
             // L10: print(repr(basename(p)), repr(posixpath.dirname(p)),
             //         repr(posixpath.normpath(p)), posixpath.isabs(p),
             //            repr(posixpath.normcase(p)))
-            snakehead::str p_6 = ::snk::std_posixpath::p;  SNK_KEEP(p_6);
-            snakehead::str snk_u_2 = snakehead::repr(
-                    ::snk::posixpath::basename(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_6}));  SNK_KEEP(snk_u_2); SNK_DROP(p_6);
-            snakehead::str p_7 = ::snk::std_posixpath::p;  SNK_KEEP(p_7);
-            snakehead::str dirname_1 = ::snk::posixpath::dirname(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_7});  SNK_DROP(p_7); SNK_CHECK(10);
-            snakehead::str snk_u_3 = snakehead::repr(dirname_1);  SNK_KEEP(snk_u_3);
-            snakehead::str p_8 = ::snk::std_posixpath::p;  SNK_KEEP(p_8);
-            snakehead::str normpath_1 = ::snk::posixpath::normpath(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_8});  SNK_DROP(p_8); SNK_CHECK(10);
-            snakehead::str snk_u_4 = snakehead::repr(normpath_1);  SNK_KEEP(snk_u_4);
-            snakehead::str p_9 = ::snk::std_posixpath::p;
+            str p_6 = std_posixpath::p;  SNK_KEEP(p_6);
+            str snk_u_2 =
+                    py::repr(::snk::posixpath::basename(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_6}));  SNK_KEEP(snk_u_2); SNK_DROP(p_6);
+            str p_7 = std_posixpath::p;  SNK_KEEP(p_7);
+            str dirname_1 = ::snk::posixpath::dirname(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_7});  SNK_DROP(p_7); SNK_CHECK(10);
+            str snk_u_3 = py::repr(dirname_1);  SNK_KEEP(snk_u_3);
+            str p_8 = std_posixpath::p;  SNK_KEEP(p_8);
+            str normpath_1 = ::snk::posixpath::normpath(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_8});  SNK_DROP(p_8); SNK_CHECK(10);
+            str snk_u_4 = py::repr(normpath_1);  SNK_KEEP(snk_u_4);
+            str p_9 = std_posixpath::p;
             bool snk_u_5 = ::snk::posixpath::isabs(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_9});
-            snakehead::str p_10 = ::snk::std_posixpath::p;  SNK_KEEP(p_10);
-            snakehead::str snk_u_6 = snakehead::repr(
-                    ::snk::posixpath::normcase(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p_10}));  SNK_DROP(p_10);
-            snakehead::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_9});
+            str p_10 = std_posixpath::p;  SNK_KEEP(p_10);
+            str snk_u_6 =
+                    py::repr(::snk::posixpath::normcase(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_10}));  SNK_DROP(p_10);
+            py::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
                     SNK_KEEP(snk_u_2, snk_u_3, snk_u_4); SNK_DROP(snk_u_2, snk_u_3, snk_u_4);
                     SNK_CHECK(10);
         }
     }
     {
-        auto&& snk_held_15 = ::snk::std_posixpath::PATHS.slice(0, 12);
-                SNK_KEEP(snk_held_15); SNK_GC();
-        for (snakehead::str p_item_2 : snk_held_15) {  SNK_KEEP(p_item_2); SNK_GC();
-            ::snk::std_posixpath::p = p_item_2;  SNK_POLL(12);
-            ::snk::std_posixpath::snk_h_set_p = true;
+        auto&& held_2 = std_posixpath::PATHS.slice(0, 12);  SNK_KEEP(held_2); SNK_GC();
+        for (str p_item_2 : held_2) {  SNK_KEEP(p_item_2); SNK_GC();
+            std_posixpath::p = p_item_2;  SNK_POLL(12);
+            std_posixpath::snk_h_set_p = true;
             {
-                auto&& snk_held_16 = snakehead::list<snakehead::str>{"", "x", "/x", "x/"};
-                        SNK_KEEP(snk_held_16);
-                for (snakehead::str q_item_1 : snk_held_16) {  SNK_KEEP(q_item_1); SNK_GC();
-                    ::snk::std_posixpath::q = q_item_1;  SNK_POLL(13);
-                    ::snk::std_posixpath::snk_h_set_q = true;
+                auto&& held_3 = list<str>{"", "x", "/x", "x/"};  SNK_KEEP(held_3);
+                for (str q_item_1 : held_3) {  SNK_KEEP(q_item_1); SNK_GC();
+                    std_posixpath::q = q_item_1;  SNK_POLL(13);
+                    std_posixpath::snk_h_set_q = true;
                     // L14: print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q,
                     //         p)), repr(join(p)))
-                    snakehead::str p_11 = ::snk::std_posixpath::p;  SNK_KEEP(p_11);
-                    snakehead::str q_1 = ::snk::std_posixpath::q;  SNK_KEEP(q_1);
-                    snakehead::str snk_u_7 = snakehead::repr(
-                            ::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    str p_11 = std_posixpath::p;  SNK_KEEP(p_11);
+                    str q_1 = std_posixpath::q;  SNK_KEEP(q_1);
+                    str snk_u_7 =
+                            py::repr(::snk::posixpath::join(
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p_11},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, q_1}}));
                             SNK_KEEP(snk_u_7); SNK_DROP(p_11, q_1);
-                    snakehead::str p_12 = ::snk::std_posixpath::p;  SNK_KEEP(p_12);
-                    snakehead::str q_2 = ::snk::std_posixpath::q;  SNK_KEEP(q_2);
-                    snakehead::str snk_u_8 = snakehead::repr(
-                            ::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    str p_12 = std_posixpath::p;  SNK_KEEP(p_12);
+                    str q_2 = std_posixpath::q;  SNK_KEEP(q_2);
+                    str snk_u_8 =
+                            py::repr(::snk::posixpath::join(
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p_12},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, q_2},
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "y"}}));
                             SNK_KEEP(snk_u_8); SNK_DROP(p_12, q_2);
-                    snakehead::str q_3 = ::snk::std_posixpath::q;  SNK_KEEP(q_3);
-                    snakehead::str p_13 = ::snk::std_posixpath::p;  SNK_KEEP(p_13);
-                    snakehead::str snk_u_9 = snakehead::repr(
-                            ::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    str q_3 = std_posixpath::q;  SNK_KEEP(q_3);
+                    str p_13 = std_posixpath::p;  SNK_KEEP(p_13);
+                    str snk_u_9 =
+                            py::repr(::snk::posixpath::join(
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, q_3},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p_13}}));
                             SNK_KEEP(snk_u_9); SNK_DROP(p_13, q_3);
-                    snakehead::str p_14 = ::snk::std_posixpath::p;  SNK_KEEP(p_14);
-                    snakehead::print(snk_u_7, snk_u_8, snk_u_9,
-                            snakehead::repr(::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    str p_14 = std_posixpath::p;  SNK_KEEP(p_14);
+                    py::print(snk_u_7, snk_u_8, snk_u_9,
+                            py::repr(::snk::posixpath::join(
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p_14},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>())));
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>())));
                             SNK_KEEP(snk_u_7, snk_u_8, snk_u_9);
                             SNK_DROP(p_14, snk_u_7, snk_u_8, snk_u_9); SNK_CHECK(14);
                 }
@@ -207,65 +194,50 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_17 = snakehead::list<snakehead::list<snakehead::str>>{
-                snakehead::list<snakehead::str>{"/usr/lib", "/usr/local/lib"},
-                snakehead::list<snakehead::str>{"a/b", "a/b/c"},
-                snakehead::list<snakehead::str>{"a", "b"},
-                snakehead::list<snakehead::str>{"/a", "/a/"},
-                snakehead::list<snakehead::str>{"./a/b", "a/c"},
-                snakehead::list<snakehead::str>{"//a/b", "/a"},
-                snakehead::list<snakehead::str>{"abc", "abd"},
-                snakehead::list<snakehead::str>{"", ""}};  SNK_KEEP(snk_held_17);
-        for (snakehead::list<snakehead::str> paths_item_1 : snk_held_17) {
-                    SNK_KEEP(paths_item_1); SNK_GC();
-            ::snk::std_posixpath::paths = paths_item_1;  SNK_POLL(15);
-            ::snk::std_posixpath::snk_h_set_paths = true;
+        auto&& held_4 = list<list<str>>{list<str>{"/usr/lib", "/usr/local/lib"},
+                list<str>{"a/b", "a/b/c"}, list<str>{"a", "b"}, list<str>{"/a", "/a/"},
+                list<str>{"./a/b", "a/c"}, list<str>{"//a/b", "/a"}, list<str>{"abc", "abd"},
+                list<str>{"", ""}};  SNK_KEEP(held_4);
+        for (list<str> paths_item_1 : held_4) {  SNK_KEEP(paths_item_1); SNK_GC();
+            std_posixpath::paths = paths_item_1;  SNK_POLL(15);
+            std_posixpath::snk_h_set_paths = true;
             // L17: print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
-            snakehead::list<snakehead::str> paths_1 = ::snk::std_posixpath::paths;
-                    SNK_KEEP(paths_1);
-            snakehead::str commonpath_1 = ::snk::posixpath::commonpath(
-                    snakehead::iter_list(paths_1));
+            list<str> paths_1 = std_posixpath::paths;  SNK_KEEP(paths_1);
+            str commonpath_1 = ::snk::posixpath::commonpath(py::iter_list(paths_1));
                     SNK_KEEP(paths_1); SNK_DROP(paths_1); SNK_CHECK(17);
-            snakehead::str snk_u_10 = snakehead::repr(commonpath_1);  SNK_KEEP(snk_u_10);
-            snakehead::list<snakehead::str> paths_2 = ::snk::std_posixpath::paths;
-                    SNK_KEEP(paths_2);
-            snakehead::str commonprefix_1 =
-                    ::snk::posixpath::commonprefix(snakehead::iter_list(paths_2));
+            str snk_u_10 = py::repr(commonpath_1);  SNK_KEEP(snk_u_10);
+            list<str> paths_2 = std_posixpath::paths;  SNK_KEEP(paths_2);
+            str commonprefix_1 = ::snk::posixpath::commonprefix(py::iter_list(paths_2));
                     SNK_KEEP(paths_2); SNK_DROP(paths_2); SNK_CHECK(17);
-            snakehead::str snk_u_11 = snakehead::repr(commonprefix_1);
-            snakehead::print(snk_u_10, snk_u_11);
-                    SNK_KEEP(snk_u_10); SNK_DROP(snk_u_10); SNK_CHECK(17);
+            str snk_u_11 = py::repr(commonprefix_1);
+            py::print(snk_u_10, snk_u_11);  SNK_KEEP(snk_u_10); SNK_DROP(snk_u_10); SNK_CHECK(17);
         }
     }
     {
-        auto&& snk_held_18 = snakehead::list<snakehead::list<snakehead::str>>{
-                snakehead::list<snakehead::str>{"/a", "a"}, snakehead::list<snakehead::str>()};
-                SNK_KEEP(snk_held_18); SNK_GC();
-        for (snakehead::list<snakehead::str> bad_item_1 : snk_held_18) {
-                    SNK_KEEP(bad_item_1); SNK_GC();
-            ::snk::std_posixpath::bad = bad_item_1;  SNK_POLL(18);
-            ::snk::std_posixpath::snk_h_set_bad = true;
+        auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>()};
+                SNK_KEEP(held_5); SNK_GC();
+        for (list<str> bad_item_1 : held_5) {  SNK_KEEP(bad_item_1); SNK_GC();
+            std_posixpath::bad = bad_item_1;  SNK_POLL(18);
+            std_posixpath::snk_h_set_bad = true;
             SNK_TRY {
                 // L20: print(posixpath.commonpath(bad))
-                snakehead::list<snakehead::str> bad_1 = ::snk::std_posixpath::bad;  SNK_KEEP(bad_1);
-                snakehead::str commonpath_2 =
-                        ::snk::posixpath::commonpath(snakehead::iter_list(bad_1));
+                list<str> bad_1 = std_posixpath::bad;  SNK_KEEP(bad_1);
+                str commonpath_2 = ::snk::posixpath::commonpath(py::iter_list(bad_1));
                         SNK_KEEP(bad_1); SNK_DROP(bad_1); SNK_CHECK(20);
-                snakehead::print(commonpath_2);  SNK_CHECK(20);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                py::print(commonpath_2);  SNK_CHECK(20);
+            } SNK_EXCEPT(ValueError, e) {
                 // L22: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(22);
-                snakehead::print(tmp_1);  SNK_CHECK(22);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(22);
+                py::print(tmp_1);  SNK_CHECK(22);
             } SNK_END_TRY
         }
     }
     // L23: print(repr(posixpath.commonprefix([])))
-    snakehead::str commonprefix_2 = ::snk::posixpath::commonprefix(
-            snakehead::iter_list(snakehead::list<snakehead::str>()));
+    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>()));
             SNK_KEEP(commonprefix_2); SNK_CHECK_GC(23);
-    snakehead::print(snakehead::repr(commonprefix_2));
+    py::print(py::repr(commonprefix_2));
             SNK_KEEP(commonprefix_2); SNK_DROP(commonprefix_2); SNK_CHECK_GC(23);
-    snakehead::print(::snk::posixpath::sep, ::snk::posixpath::curdir, ::snk::posixpath::pardir,
+    py::print(::snk::posixpath::sep, ::snk::posixpath::curdir, ::snk::posixpath::pardir,
             ::snk::posixpath::extsep, ::snk::posixpath::pathsep, ::snk::posixpath::defpath,
             ::snk::posixpath::devnull);  SNK_CHECK_GC(24);
 }
@@ -274,19 +246,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -295,7 +267,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_posixpath::snk_h_init();  SNK_CHECK(2);
+    std_posixpath::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_posixpath

@@ -16,18 +16,23 @@ export module exception_text_raises;
 
 import snakehead;
 
+namespace snk::exception_text_raises {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::str;
+
+}  // namespace snk::exception_text_raises
+
 export namespace snk::exception_text_raises {
 
-inline constexpr const char* snk_file_ = "exception_text_raises.py";
-
 // L5: def after(s: str) -> int:
-SNK_SMALL snakehead::Int after(snakehead::str s);
+SNK_SMALL Int after(str s);
 
 // L10: def quiet(e: Exception) -> str:
-SNK_SMALL snakehead::str quiet(snakehead::Exception* e);
+SNK_SMALL str quiet(Exception* e);
 
 // L14: def show(e: Exception) -> None:
-void show(snakehead::Exception* e);
+void show(Exception* e);
 
 // exception_text_raises.py's top, which the initialisation runs.
 void snk_h_top();

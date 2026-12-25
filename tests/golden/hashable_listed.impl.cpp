@@ -18,35 +18,35 @@ import snakehead;
 namespace snk::hashable_listed {
 
 // L17: def __hash__(self) -> int:
-template <> snakehead::Int Two<snakehead::str>::hash_()
+template <> Int Two<str>::hash_()
 {
-    SNK_DEF("__hash__", 17, snakehead::Int);
+    SNK_DEF("__hash__", 17, Int);
 
-    return snakehead::hash_str(x) ^ 1;
+    return py::hash_str(this->x) ^ 1;
 }
 
 // L17: def __hash__(self) -> int:
-template <> snakehead::Int Two<snakehead::bytes>::hash_()
+template <> Int Two<bytes>::hash_()
 {
-    SNK_DEF("__hash__", 17, snakehead::Int);
+    SNK_DEF("__hash__", 17, Int);
 
-    return snakehead::hash_bytes(x) ^ 1;
+    return py::hash_bytes(this->x) ^ 1;
 }
 
 // L20: def code(self) -> int:
-template <> snakehead::Int Two<snakehead::str>::code()
+template <> Int Two<str>::code()
 {
-    SNK_DEF("code", 20, snakehead::Int);
+    SNK_DEF("code", 20, Int);
 
-    return snakehead::hash_str(x);
+    return py::hash_str(this->x);
 }
 
 // L20: def code(self) -> int:
-template <> snakehead::Int Two<snakehead::bytes>::code()
+template <> Int Two<bytes>::code()
 {
-    SNK_DEF("code", 20, snakehead::Int);
+    SNK_DEF("code", 20, Int);
 
-    return snakehead::hash_bytes(x);
+    return py::hash_bytes(this->x);
 }
 
 // hashable_listed.py's top, which the initialisation runs.
@@ -54,49 +54,46 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;
-    snakehead::stack<Box<snakehead::Int>> box_obj_1;
-    snakehead::stack<Box<snakehead::str>> box_obj_2;
-    snakehead::stack<Box<snakehead::str>> box_obj_3;
-    snakehead::stack<Two<snakehead::str>> two_obj;
-    snakehead::stack<Two<snakehead::bytes>> two_obj_1;
-    snakehead::stack<Two<snakehead::bytes>> two_obj_2;
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<Int>> box_obj_1;
+    py::stack<Box<str>> box_obj_2;
+    py::stack<Box<str>> box_obj_3;
+    py::stack<Two<str>> two_obj;
+    py::stack<Two<bytes>> two_obj_1;
+    py::stack<Two<bytes>> two_obj_2;
 
     // L24: print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) ==
     //         hash("a"))
-    snakehead::Int _hash_1 = snakehead::init(box_obj.make(), 1)->hash_();  SNK_CHECK(24);
-    snakehead::Int snk_u = snakehead::hash_result(_hash_1);
-    snakehead::Int code_1 = snakehead::init(box_obj_1.make(), 2)->code();  SNK_CHECK(24);
-    snakehead::Int code_2 = snakehead::init(box_obj_2.make(), "a")->code();  SNK_CHECK(24);
-    bool snk_u_1 = code_2 == snakehead::hash_str("a");
-    snakehead::Int _hash_2 = snakehead::init(box_obj_3.make(), "a")->hash_();  SNK_CHECK(24);
-    snakehead::print(snk_u, code_1, snk_u_1,
-            snakehead::hash_result(_hash_2) == snakehead::hash_str("a"));  SNK_CHECK(24);
+    Int _hash_1 = py::init(box_obj.make(), 1)->hash_();  SNK_CHECK(24);
+    Int snk_u = py::hash_result(_hash_1);
+    Int code_1 = py::init(box_obj_1.make(), 2)->code();  SNK_CHECK(24);
+    Int code_2 = py::init(box_obj_2.make(), "a")->code();  SNK_CHECK(24);
+    bool snk_u_1 = code_2 == py::hash_str("a");
+    Int _hash_2 = py::init(box_obj_3.make(), "a")->hash_();  SNK_CHECK(24);
+    py::print(snk_u, code_1, snk_u_1, py::hash_result(_hash_2) == py::hash_str("a"));
+            SNK_CHECK(24);
     // L25: print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
-    snakehead::Int _hash_3 = snakehead::init(two_obj.make(), "a")->hash_();  SNK_CHECK(25);
-    bool snk_u_2 = snakehead::hash_result(_hash_3) == (snakehead::hash_str("a") ^ 1);
-    snakehead::Int code_3 = snakehead::init(two_obj_1.make(),
-            snakehead::bytes_literal<"a">())->code();  SNK_CHECK(25);
-    snakehead::print(snk_u_2, code_3 == snakehead::hash_bytes(snakehead::bytes_literal<"a">()));
+    Int _hash_3 = py::init(two_obj.make(), "a")->hash_();  SNK_CHECK(25);
+    bool snk_u_2 = py::hash_result(_hash_3) == (py::hash_str("a") ^ 1);
+    Int code_3 = py::init(two_obj_1.make(), py::bytes_literal<"a">())->code();  SNK_CHECK(25);
+    py::print(snk_u_2, code_3 == py::hash_bytes(py::bytes_literal<"a">()));
     // L26: print(hash(Two(b"a")) == hash(b"a") ^ 1)
-    snakehead::Int _hash_4 = snakehead::init(two_obj_2.make(),
-            snakehead::bytes_literal<"a">())->hash_();  SNK_CHECK(26);
-    snakehead::print(snakehead::hash_result(_hash_4) ==
-            (snakehead::hash_bytes(snakehead::bytes_literal<"a">()) ^ 1));
+    Int _hash_4 = py::init(two_obj_2.make(), py::bytes_literal<"a">())->hash_();  SNK_CHECK(26);
+    py::print(py::hash_result(_hash_4) == (py::hash_bytes(py::bytes_literal<"a">()) ^ 1));
 }
 
 // The module's initialisation (hashable_listed.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -107,7 +104,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::hashable_listed::snk_h_init();  SNK_CHECK(24);
+    hashable_listed::snk_h_init();  SNK_CHECK(24);
 }
 
 }  // namespace snk::hashable_listed

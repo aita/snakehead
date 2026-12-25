@@ -14,42 +14,47 @@ export module reflected_operators;
 
 import snakehead;
 
+namespace snk::reflected_operators {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::reflected_operators
+
 export namespace snk::reflected_operators {
 
-inline constexpr const char* snk_file_ = "reflected_operators.py";
-
 // L4: class Money:
-struct Money : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int cents{};
+struct Money : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int cents{};
 
     // L5: def __init__(self, cents: int) -> None:
-    SNK_SMALL void init_(snakehead::Int cents);
+    SNK_SMALL void init_(Int cents);
 
     // L8: def __add__(self, other: int) -> "Money":
-    SNK_SMALL Money* operator+(snakehead::Int other);
+    SNK_SMALL Money* operator+(Int other);
 
     // L11: def __radd__(self, other: int) -> "Money":
-    SNK_SMALL Money* snk_u_ZuZuradd_Zu(snakehead::Int other);
+    SNK_SMALL Money* snk_u_ZuZuradd_Zu(Int other);
 
     // L15: def __rsub__(self, other: int) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZursub_Zu(snakehead::Int other);
+    SNK_SMALL Int snk_u_ZuZursub_Zu(Int other);
 
     // L18: def __rtruediv__(self, other: str) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZurtruediv_Zu(snakehead::str other);
+    SNK_SMALL str snk_u_ZuZurtruediv_Zu(str other);
 
     // L21: def __rmul__(self, other: float) -> float:
     SNK_SMALL double snk_u_ZuZurmul_Zu(double other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def said(n: int) -> int:
-SNK_SMALL snakehead::Int said(snakehead::Int n);
+SNK_SMALL Int said(Int n);
 
 // L30: def made(n: int) -> Money:
-SNK_SMALL Money* made(snakehead::Int n);
+SNK_SMALL Money* made(Int n);
 
 // L35: def main() -> None:
 void main();

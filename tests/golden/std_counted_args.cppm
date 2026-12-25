@@ -18,12 +18,17 @@ export module std_counted_args;
 
 import snakehead;
 
+namespace snk::std_counted_args {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::std_counted_args
+
 export namespace snk::std_counted_args {
 
-inline constexpr const char* snk_file_ = "std_counted_args.py";
-
 // L11: def add(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int add(Int a, Int b);
 
 // L15: def main() -> None:
 void main();

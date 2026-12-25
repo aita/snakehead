@@ -31,6 +31,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
+using py::list, py::none;
+
 // L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // Adds 'prefix' to the beginning of selected lines in 'text'.
 //
@@ -38,17 +40,15 @@ namespace snk::textwrap {
 // where 'predicate(line)' is True. If 'predicate' is not provided,
 // it will default to adding 'prefix' to all non-empty lines that do not
 // consist solely of whitespace characters.
-snakehead::str indent(snakehead::str text, snakehead::str prefix,
-        snakehead::fn<bool(snakehead::str)> predicate)
+str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    snakehead::list<snakehead::str> prefixed_lines;
-            SNK_ROOTS_IN(snakehead::ctx(), text, prefix, predicate, prefixed_lines,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) line);
+    list<str> prefixed_lines;
+            SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
+                    (py::shadow::ErasedWide) held, (str) line);
     {
-        auto&& snk_held_1 = text.splitlines(true);  SNK_KEEP(snk_held_1);
-        for (snakehead::str line : snk_held_1) {  SNK_KEEP(line);
-            if (predicate == snakehead::none ? !line.isspace_() : predicate(line)) {
-                        SNK_KEEP(line);
+        auto&& held = text.splitlines(true);  SNK_KEEP(held);
+        for (str line : held) {  SNK_KEEP(line);
+            if (predicate == none ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
                 prefixed_lines.append(prefix);
             } else {  SNK_KEEP(line);
             }
@@ -56,7 +56,7 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         }
     }
             SNK_DROP(predicate, prefix);
-    return snakehead::str("").join(prefixed_lines);
+    return str("").join(prefixed_lines);
 }
 
 }  // namespace snk::textwrap

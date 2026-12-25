@@ -16,15 +16,14 @@ import contextlib;
 
 namespace snk::with_reraising_manager {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Optional, py::ValueError, py::fn, py::str;
 
 }  // namespace snk::with_reraising_manager
 
 export namespace snk::with_reraising_manager {
 
-inline constexpr const char* snk_file_ = "with_reraising_manager.py";
-
-inline snakehead::fn<snakehead::Int(snakehead::Int)> f{};
+inline fn<Int(Int)> f{};
 inline bool snk_h_set_f{};
 
 }  // namespace snk::with_reraising_manager
@@ -33,46 +32,45 @@ namespace snk::with_reraising_manager {
 
 // L32: contextmanager def logged(name: str) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _contextmanager_logged final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _contextmanager_logged final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::str name;
-    snakehead::ValueError* e = nullptr;
-    snakehead::str tmp_1;
+    void close_dropped() override { py::close_generator(this); }
+    str name;
+    ValueError* e = nullptr;
+    str tmp_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
     int tstate_2 = 0;
-    snakehead::BaseException* hexc_2 = nullptr;
-    snakehead::BaseException* hprev_2 = nullptr;
+    BaseException* hexc_2 = nullptr;
+    BaseException* hprev_2 = nullptr;
 
-    explicit _contextmanager_logged(snakehead::str name);
+    explicit _contextmanager_logged(str name);
 
     // L34: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out);
+    bool body_1(str& out);
 
     // L34: try (except): the body, to its next yield (false when it ends)
-    bool body_2(snakehead::str& out);
+    bool body_2(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::with_reraising_manager
@@ -80,27 +78,27 @@ struct _contextmanager_logged final
 export namespace snk::with_reraising_manager {
 
 // L5: def boom(n: int) -> int:
-snakehead::Int boom(snakehead::Int n);
+Int boom(Int n);
 
 // L11: def a(x: int | str, n: int) -> str:
-snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int n);
+str a(std::variant<Int, str> x, Int n);
 
 // L21: def b(x: int | None, n: int) -> int:
-snakehead::Int b(snakehead::Optional<snakehead::Int> x, snakehead::Int n);
+Int b(Optional<Int> x, Int n);
 
 // L33: def logged(name: str) -> Iterator[str]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* logged(str name);
 
 // L45: def c(n: int) -> int:
-snakehead::Int c(snakehead::Int n);
+Int c(Int n);
 
 // L50: def d(n: int) -> int:
-snakehead::Int d(snakehead::Int n);
+Int d(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, f);
 }
 
 // with_reraising_manager.py's top, which the initialisation runs.

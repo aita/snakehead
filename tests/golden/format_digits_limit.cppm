@@ -16,12 +16,17 @@ export module format_digits_limit;
 
 import snakehead;
 
+namespace snk::format_digits_limit {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::format_digits_limit
+
 export namespace snk::format_digits_limit {
 
-inline constexpr const char* snk_file_ = "format_digits_limit.py";
-
 // L6: def show(v: float, spec: str) -> None:
-void show(double v, snakehead::str spec);
+void show(double v, str spec);
 
 // L13: def main() -> None:
 void main();

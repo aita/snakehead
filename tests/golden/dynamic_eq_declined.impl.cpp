@@ -14,102 +14,99 @@ import snakehead;
 
 namespace snk::dynamic_eq_declined {
 
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_eq_declined.py";
+
 // L4: def __eq__(self, other):
-bool A::eq_(snakehead::Any other)
+bool A::eq_(Any other)
 {
     SNK_DEF("__eq__", 4, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    snakehead::print_with(" ", " ", "A.eq");  SNK_GC();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::print_with(" ", " ", "A.eq");  SNK_GC();
     // L6: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "declined", {}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
             SNK_DROP(other); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L10: def __eq__(self, other):
-SNK_SMALL bool B::eq_(snakehead::Any other)
+SNK_SMALL bool B::eq_(Any other)
 {
     SNK_DEF("__eq__", 10, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    snakehead::print_with(" ", " ", "B.eq");  SNK_GC();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::print_with(" ", " ", "B.eq");  SNK_GC();
     // L12: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "declined", {}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
             SNK_DROP(other); SNK_CHECK_GC(12);
     return tmp_1;
 }
 
 // L16: def __eq__(self, other):
-SNK_SMALL bool C::eq_(snakehead::Any other)
+SNK_SMALL bool C::eq_(Any other)
 {
     SNK_DEF("__eq__", 16, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    snakehead::print_with(" ", " ", "C.eq");  SNK_GC();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::print_with(" ", " ", "C.eq");  SNK_GC();
     // L18: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "declined", {}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
             SNK_DROP(other); SNK_CHECK_GC(18);
     return tmp_1;
 }
 
 // L20: def __ne__(self, other):
-SNK_SMALL bool C::ne_(snakehead::Any other)
+SNK_SMALL bool C::ne_(Any other)
 {
     SNK_DEF("__ne__", 20, bool);  SNK_ROOTS(this, other);
 
-    snakehead::print_with(" ", " ", "C.ne");  SNK_GC();
+    py::print_with(" ", " ", "C.ne");  SNK_GC();
     // L22: return NotImplemented
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(49), "declined", {}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
             SNK_DROP(other); SNK_CHECK_GC(22);
     return tmp_1;
 }
 
 // L33: def f(a, b):
-void f(snakehead::Any a, snakehead::Any b)
+void f(Any a, Any b)
 {
     SNK_DEF("f", 33, void);  SNK_ROOTS(a, b);
 
     // L34: print(a == b, end=" | ")
-    bool tmp_1 = snakehead::dyn::eq(a, b);  SNK_CHECK_GC(34);
-    snakehead::print_with(" ", " | ", tmp_1);  SNK_GC();
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(34);
+    py::print_with(" ", " | ", tmp_1);  SNK_GC();
     // L35: print(b == a, end=" | ")
-    bool tmp_2 = snakehead::dyn::eq(b, a);  SNK_CHECK(35);
-    snakehead::print_with(" ", " | ", tmp_2);  SNK_GC();
+    bool tmp_2 = py::dyn::eq(b, a);  SNK_CHECK(35);
+    py::print_with(" ", " | ", tmp_2);  SNK_GC();
     // L36: print(a != b, end=" | ")
-    bool tmp_3 = snakehead::dyn::ne(a, b);  SNK_CHECK(36);
-    snakehead::print_with(" ", " | ", tmp_3);  SNK_GC();
+    bool tmp_3 = py::dyn::ne(a, b);  SNK_CHECK(36);
+    py::print_with(" ", " | ", tmp_3);  SNK_GC();
     // L37: print(b != a, end=" | ")
-    bool tmp_4 = snakehead::dyn::ne(b, a);  SNK_CHECK(37);
-    snakehead::print_with(" ", " | ", tmp_4);  SNK_GC();
-    snakehead::print(snakehead::dyn::eq(snakehead::box(snakehead::list<snakehead::Any>{a}),
-            snakehead::box(snakehead::list<snakehead::Any>{b})));  SNK_DROP(a, b); SNK_GC();
+    bool tmp_4 = py::dyn::ne(b, a);  SNK_CHECK(37);
+    py::print_with(" ", " | ", tmp_4);  SNK_GC();
+    py::print(py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b})));  SNK_DROP(a, b); SNK_GC();
 }
 
 // L41: def main():
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3,
-            (snakehead::Any) tmp_4, (snakehead::Any) tmp_5, (snakehead::list<snakehead::Any>) xs,
-            (snakehead::Any) a, (snakehead::Any) b);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<Any>) xs,
+            (Any) a, (Any) b);
 
     // L42: xs = [A(), B(), C(), D(), E(), 1, "s", None]
-    snakehead::Any tmp_1 = snakehead::box(snakehead::make<A>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    snakehead::Any tmp_2 = snakehead::box(snakehead::make<B>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    snakehead::Any tmp_3 = snakehead::box(snakehead::make<C>());  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    snakehead::Any tmp_4 = snakehead::box(snakehead::make<D>());  SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
-    snakehead::Any tmp_5 = snakehead::box(snakehead::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    snakehead::list<snakehead::Any> xs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("s")),
-            snakehead::Any()};  SNK_KEEP(xs); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_GC();
-    for (snakehead::Any a : xs) {  SNK_KEEP(a); SNK_GC_POLL(43);
-        for (snakehead::Any b : xs) {  SNK_KEEP(b); SNK_GC_POLL(44);
-            ::snk::dynamic_eq_declined::f(a, b);  SNK_CHECK(45);
+    Any tmp_1 = py::box(py::make<A>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    Any tmp_2 = py::box(py::make<B>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+    Any tmp_3 = py::box(py::make<C>());  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    Any tmp_4 = py::box(py::make<D>());  SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
+    Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+    list<Any> xs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, py::box(Int(1)), py::box(str("s")), Any()};
+            SNK_KEEP(xs); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_GC();
+    for (Any a : xs) {  SNK_KEEP(a); SNK_GC_POLL(43);
+        for (Any b : xs) {  SNK_KEEP(b); SNK_GC_POLL(44);
+            dynamic_eq_declined::f(a, b);  SNK_CHECK(45);
         }
     }
 }
@@ -119,21 +116,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_eq_declined::main();  SNK_CHECK_GC(48);
+    dynamic_eq_declined::main();  SNK_CHECK_GC(48);
 }
 
 // The module's initialisation (dynamic_eq_declined.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -142,56 +139,56 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_eq_declined::snk_h_init();  SNK_CHECK(48);
+    dynamic_eq_declined::snk_h_init();  SNK_CHECK(48);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
     C::trace_fields(t);
 }
 
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, C::gc_type.finalize,
-        false, 0, &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        snakehead::type_id("__main__", "D"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<D>, 1, snakehead::ancestors<C>};
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
+        &D::descriptor};
+const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 1,
+        py::ancestors<C>};
 
-void E::trace_fields(snakehead::Tracer& t) const
+void E::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType E::gc_type{sizeof(E), &snakehead::trace_object<E>, A::gc_type.finalize,
-        false, 0, &E::descriptor};
-const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
-        snakehead::type_id("__main__", "E"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<E>, 1, snakehead::ancestors<A>};
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, A::gc_type.finalize, false, 0,
+        &E::descriptor};
+const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::dynamic_eq_declined

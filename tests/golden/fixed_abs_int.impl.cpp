@@ -18,32 +18,35 @@ import snakehead;
 
 namespace snk::fixed_abs_int {
 
+using py::Int, py::OverflowError, py::str;
+
+constexpr const char* snk_file_ = "fixed_abs_int.py";
+
 // fixed_abs_int.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
 
-    snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
-            snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
-            snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
+    py::print(py::abs_int(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
+            py::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
+            py::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
             SNK_CHECK_GC(7);
-    snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(INT64_MIN)));  SNK_CHECK_GC(8);
-    ::snk::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
+    py::print(py::abs_int(static_cast<std::int64_t>(INT64_MIN)));  SNK_CHECK_GC(8);
+    fixed_abs_int::big = py::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
             static_cast<std::uint64_t>(1));
     SNK_TRY {
-        snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));  SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::print(Int::from_u64(fixed_abs_int::big));  SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
         // L13: print("int", str(e))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        snakehead::print("int", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        py::print("int", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::print(snakehead::abs_int(snakehead::Int::from_u64(::snk::fixed_abs_int::big)));
-                SNK_CHECK_GC(15);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::print(py::abs_int(Int::from_u64(fixed_abs_int::big)));  SNK_CHECK_GC(15);
+    } SNK_EXCEPT(OverflowError, e) {
         // L17: print("abs", str(e))
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        snakehead::print("abs", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
+        py::print("abs", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -51,14 +54,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -68,7 +71,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::fixed_abs_int::snk_h_init();  SNK_CHECK(7);
+    fixed_abs_int::snk_h_init();  SNK_CHECK(7);
 }
 
 }  // namespace snk::fixed_abs_int

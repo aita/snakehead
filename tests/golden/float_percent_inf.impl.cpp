@@ -14,25 +14,27 @@ import snakehead;
 
 namespace snk::float_percent_inf {
 
+using py::list;
+
+constexpr const char* snk_file_ = "float_percent_inf.py";
+
 // L4: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 4, void);  SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_DEF("main", 4, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     // L5: for x in [float("inf"), float("-inf"), float("nan"), 1e307, -1e307, 0.5]:
     //         print(f"{x:#%} {x:%} {x:#.0%} {x:#012%} {x:#f} {x:#g} {x:#e}")
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK_GC(5);
-    double tmp_2 = snakehead::parse_float("-inf");  SNK_CHECK_GC(5);
-    double tmp_3 = snakehead::parse_float("nan");  SNK_CHECK_GC(5);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(5);
+    double tmp_2 = py::parse_float("-inf");  SNK_CHECK_GC(5);
+    double tmp_3 = py::parse_float("nan");  SNK_CHECK_GC(5);
     {
-        auto&& snk_held_1 = snakehead::list<double>{tmp_1, tmp_2, tmp_3, 1e307, -1e307, 0.5};
-                SNK_KEEP(snk_held_1);
-        for (double x : snk_held_1) {  SNK_GC_POLL(5);
-            snakehead::print(snakehead::format(snakehead::format_float(x, "#%"), " ",
-                    snakehead::format_float(x, "%"), " ", snakehead::format_float(x, "#.0%"), " ",
-                    snakehead::format_float(x, "#012%"), " ", snakehead::format_float(x, "#f"), " ",
-                    snakehead::format_float(x, "#g"), " ", snakehead::format_float(x, "#e")));
-                    SNK_CHECK(6);
+        auto&& held = list<double>{tmp_1, tmp_2, tmp_3, 1e307, -1e307, 0.5};  SNK_KEEP(held);
+        for (double x : held) {  SNK_GC_POLL(5);
+            py::print(py::format(py::format_float(x, "#%"), " ", py::format_float(x, "%"), " ",
+                    py::format_float(x, "#.0%"), " ", py::format_float(x, "#012%"), " ",
+                    py::format_float(x, "#f"), " ", py::format_float(x, "#g"), " ",
+                    py::format_float(x, "#e")));  SNK_CHECK(6);
         }
     }
 }
@@ -42,21 +44,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::float_percent_inf::main();  SNK_CHECK_GC(9);
+    float_percent_inf::main();  SNK_CHECK_GC(9);
 }
 
 // The module's initialisation (float_percent_inf.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -65,7 +67,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::float_percent_inf::snk_h_init();  SNK_CHECK(9);
+    float_percent_inf::snk_h_init();  SNK_CHECK(9);
 }
 
 }  // namespace snk::float_percent_inf

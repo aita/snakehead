@@ -23,109 +23,109 @@ export module threads_asked;
 import snakehead;
 import threading;
 
+namespace snk::threads_asked {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_asked
+
 export namespace snk::threads_asked {
 
-inline constexpr const char* snk_file_ = "threads_asked.py";
-
-void clear_slowly(snakehead::list<snakehead::Int> xs);
+void clear_slowly(list<Int> xs);
 
 // L10: class Cell:
-struct Cell : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Cell : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L11: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::dict<snakehead::Int, snakehead::Int> table{};
-    snakehead::dict<snakehead::Int, Cell*> cells{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+    dict<Int, Int> table{};
+    dict<Int, Cell*> cells{};
     bool stop{};
-    snakehead::Int count{};
-    snakehead::member<::snk::threading::Event> began{};
+    Int count{};
+    py::member<::snk::threading::Event> began{};
 
     // L16: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Box* SHARED{};
-inline snakehead::list<Cell*> CELLS = snakehead::list<Cell*>::of_object(nullptr);
+inline list<Cell*> CELLS = list<Cell*>::of_object(nullptr);
 
 // L29: def total(xs: list[int]) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs);
+Int total(list<Int> xs);
 
 // L46: def nested(cells: list[Cell]) -> int:
-snakehead::Int nested(snakehead::list<Cell*> cells);
+Int nested(list<Cell*> cells);
 
 // L58: def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
 // Reads under a bound that the other thread breaks: a value it put there, or IndexError.
-std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::Int> xs,
-        snakehead::Int rounds);
+std::pair<Int, Int> tolerant(list<Int> xs, Int rounds);
 
 // L82: def shorten(box: Box) -> None:
 void shorten(Box* box);
 
 // L93: def give(xs: list[int]) -> None:
-SNK_SMALL void give(snakehead::list<snakehead::Int> xs);
+SNK_SMALL void give(list<Int> xs);
 
 // L97: def give_deeper(xs: list[int], really: bool) -> None:
-SNK_SMALL void give_deeper(snakehead::list<snakehead::Int> xs, bool really);
+SNK_SMALL void give_deeper(list<Int> xs, bool really);
 
 // L102: def shares_by_field(own: list[int], go: Event) -> int:
 // The list is the thread's own as the loop starts, and shared by its first step.
-snakehead::Int shares_by_field(snakehead::list<snakehead::Int> own, ::snk::threading::Event* go);
+Int shares_by_field(list<Int> own, ::snk::threading::Event* go);
 
 // L117: def shares_by_call(own: list[int], go: Event) -> int:
-snakehead::Int shares_by_call(snakehead::list<snakehead::Int> own, ::snk::threading::Event* go);
+Int shares_by_call(list<Int> own, ::snk::threading::Event* go);
 
 // L131: def shares_by_start(own: list[int]) -> int:
-snakehead::Int shares_by_start(snakehead::list<snakehead::Int> own);
+Int shares_by_start(list<Int> own);
 
 // L149: def clear_slowly(xs: list[int]) -> None:
-void clear_slowly(snakehead::list<snakehead::Int> xs);
+void clear_slowly(list<Int> xs);
 
 // L155: def drain() -> None:
 struct drain_closure_0 {
-    snakehead::list<snakehead::Int> own;
+    list<Int> own;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L154: def shares_by_closure(own: list[int]) -> int:
-snakehead::Int shares_by_closure(snakehead::list<snakehead::Int> own);
+Int shares_by_closure(list<Int> own);
 
 // L173: def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out:
 //         list[int], n: int) -> int:
 // Each operation that takes the answer, on dicts of the thread's own or shared ones.
-snakehead::Int tables(snakehead::dict<snakehead::Int, snakehead::Int> d,
-        snakehead::dict<snakehead::str, snakehead::Int> names,
-        snakehead::dict<snakehead::Int, Cell*> cells, snakehead::list<snakehead::Int> out_,
-        snakehead::Int n);
+Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<Int> out_, Int n);
 
 // L195: def fill(box: Box, n: int) -> None:
-void fill(Box* box, snakehead::Int n);
+void fill(Box* box, Int n);
 
 // L200: def shares_a_dict(own: dict[int, int], go: Event) -> int:
 // The dict is shared by the loop's first step, and another thread takes its keys out.
-snakehead::Int shares_a_dict(snakehead::dict<snakehead::Int, snakehead::Int> own,
-        ::snk::threading::Event* go);
+Int shares_a_dict(dict<Int, Int> own, ::snk::threading::Event* go);
 
 // L215: def take_out(go: Event) -> None:
 void take_out(::snk::threading::Event* go);
 
 // L223: def shares_and_grows(own: list[int], go: Event) -> int:
-snakehead::Int shares_and_grows(snakehead::list<snakehead::Int> own, ::snk::threading::Event* go);
+Int shares_and_grows(list<Int> own, ::snk::threading::Event* go);
 
 // L232: def grow(go: Event) -> None:
 void grow(::snk::threading::Event* go);
@@ -134,21 +134,21 @@ void grow(::snk::threading::Event* go);
 void drain_when(::snk::threading::Event* go);
 
 // L246: def with_drain(which: int) -> int:
-snakehead::Int with_drain(snakehead::Int which);
+Int with_drain(Int which);
 
 // L256: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SHARED);
+    py::trace(tracer, SHARED);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, CELLS);
+    py::trace(tracer, CELLS);
 }
 
 // threads_asked.py's top, which the initialisation runs.

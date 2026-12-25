@@ -20,40 +20,45 @@ export module locals;
 
 import snakehead;
 
+namespace snk::locals {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::locals
+
 export namespace snk::locals {
 
-inline constexpr const char* snk_file_ = "locals.py";
-
 // L11: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<Node> next{};
 
     // L12: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(snakehead::Int value);
+    SNK_SMALL void init_(Int value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def sign(x: int) -> str:
-SNK_SMALL snakehead::str sign(snakehead::Int x);
+SNK_SMALL str sign(Int x);
 
 // L27: def bounds(xs: list[int]) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int> xs);
+std::pair<Int, Int> bounds(list<Int> xs);
 
 // L38: def last_even(xs: list[int]) -> int:
-snakehead::Int last_even(snakehead::list<snakehead::Int> xs);
+Int last_even(list<Int> xs);
 
 // L46: def chain(n: int) -> Node:
-Node* chain(snakehead::Int n);
+Node* chain(Int n);
 
 // L56: def total(node: Node | None) -> int:
-snakehead::Int total(Node* node);
+Int total(Node* node);
 
 // L64: def first_value(node: Node | None) -> int:
-SNK_SMALL snakehead::Int first_value(Node* node);
+SNK_SMALL Int first_value(Node* node);
 
 // L70: def main() -> None:
 void main();

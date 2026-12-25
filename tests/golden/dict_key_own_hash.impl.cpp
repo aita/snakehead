@@ -22,137 +22,132 @@ import snakehead;
 
 namespace snk::dict_key_own_hash {
 
+using py::KeyError, py::set;
+
+constexpr const char* snk_file_ = "dict_key_own_hash.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int n, snakehead::str s)
+void P::init_(Int n, str s)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->s = snakehead::stored<snakehead::str>(this, s);
+    this->n = py::stored<Int>(this, n);
+    this->s = py::stored<str>(this, s);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(n=", n, ", s=", snakehead::repr(s), ")");
+    return py::format("P(n=", n, ", s=", py::repr(s), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || n == snk_h_other->n && s == snk_h_other->s;
+    return this == other || n == other->n && s == other->s;
 }
 
 // L11: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int P::hash_()
+SNK_SMALL Int P::hash_()
 {
-    return snakehead::small(static_cast<std::int64_t>(n.low_bits() & 1ULL));
+    return py::small(static_cast<std::int64_t>(this->n.low_bits() & 1ULL));
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str V::repr_() const
+str V::repr_() const
 {
-    return snakehead::format("V(a=", a, ", b=", b, ")");
+    return py::format("V(a=", a, ", b=", b, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool V::eq_(const V& snk_h_other) const
+bool V::eq_(const V& other) const
 {
-    return a == snk_h_other.a && b == snk_h_other.b;
+    return a == other.a && b == other.b;
 }
 
 // L20: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int V::hash_() const
+SNK_SMALL Int V::hash_() const
 {
-    return a;
+    return this->a;
 }
 
 // (the __init__ @dataclass generates)
-void M::init_(snakehead::list<snakehead::Int> xs)
+void M::init_(list<Int> xs)
 {
-    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
+    this->xs = py::stored<list<Int>>(this, xs);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str M::repr_() const
+str M::repr_() const
 {
-    return snakehead::format("M(xs=", xs, ")");
+    return py::format("M(xs=", xs, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool M::eq_(const M* snk_h_other) const
+bool M::eq_(const M* other) const
 {
-    return this == snk_h_other || snakehead::py_eq(xs, snk_h_other->xs);
+    return this == other || py::py_eq(xs, other->xs);
 }
 
 // L28: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int M::hash_()
+SNK_SMALL Int M::hash_()
 {
-    return snakehead::len(xs);
+    return py::len(this->xs);
 }
 
 // dict_key_own_hash.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1,
-            (snakehead::stack<P>) p_obj_2, (snakehead::stack<M>) m_obj, (snakehead::Int) item_1,
-            (snakehead::str) item_2, (snakehead::Int) item_3, (snakehead::Int) item_4,
-            (snakehead::str) tmp_1);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+            (py::stack<M>) m_obj, (Int) item_1, (str) item_2, (Int) item_3, (Int) item_4,
+            (str) tmp_1);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    snakehead::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    snakehead::stack<M> m_obj;  SNK_KEEP(m_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
+    py::stack<M> m_obj;  SNK_KEEP(m_obj);
 
-    ::snk::dict_key_own_hash::d = snakehead::stored_global<snakehead::dict<P*, snakehead::Int>>(
-            snakehead::dict<P*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<P>(), 1, "a"), 1},
-            {snakehead::init_rooted(snakehead::make<P>(), 3, "a"), 2}});  SNK_GC();
+    dict_key_own_hash::d = py::stored_global<dict<P*, Int>>(
+            dict<P*, Int>{{py::init_rooted(py::make<P>(), 1, "a"), 1},
+            {py::init_rooted(py::make<P>(), 3, "a"), 2}});  SNK_GC();
     // L33: print(d[P(1, "a")], P(3, "a") in d, P(5, "a") in d, len({P(1, "x"), P(1, "x")}),
     //         hash(P(4, "")))
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::dict_key_own_hash::d.item(
-            snakehead::init_rooted(snakehead::make<P>(), 1, "a"), item_1), 33);
+    Int item_1{};
+    SNK_REQUIRE(dict_key_own_hash::d.item(py::init_rooted(py::make<P>(), 1, "a"), item_1), 33);
             SNK_KEEP(item_1); SNK_GC();
-    snakehead::print(item_1,
-            ::snk::dict_key_own_hash::d.contains(snakehead::init_rooted(p_obj.make(), 3, "a")),
-            ::snk::dict_key_own_hash::d.contains(snakehead::init_rooted(p_obj_1.make(), 5, "a")),
-            snakehead::len(snakehead::set<P*>{snakehead::init_rooted(snakehead::make<P>(), 1, "x"),
-            snakehead::init_rooted(snakehead::make<P>(), 1, "x")}),
-            snakehead::hash_result(snakehead::init_rooted(p_obj_2.make(), 4, "")->hash_()));
+    py::print(item_1, dict_key_own_hash::d.contains(py::init_rooted(p_obj.make(), 3, "a")),
+            dict_key_own_hash::d.contains(py::init_rooted(p_obj_1.make(), 5, "a")),
+            py::len(set<P*>{py::init_rooted(py::make<P>(), 1, "x"),
+            py::init_rooted(py::make<P>(), 1, "x")}),
+            py::hash_result(py::init_rooted(p_obj_2.make(), 4, "")->hash_()));
             SNK_KEEP(item_1); SNK_CHECK_GC(33);
-    ::snk::dict_key_own_hash::v = snakehead::stored_global<snakehead::dict<V, snakehead::str>>(
-            snakehead::dict<V, snakehead::str>{{V{1, 2}, "x"}, {V{1, 3}, "y"}});
+    dict_key_own_hash::v = py::stored_global<dict<V, str>>(
+            dict<V, str>{{V{1, 2}, "x"}, {V{1, 3}, "y"}});
     // L35: print(v[V(1, 3)], V(2, 2) in v, v.get(V(1, 2)), len({V(1, 1), V(1, 1), V(1, 2)}))
-    snakehead::str item_2{};
-    SNK_REQUIRE(::snk::dict_key_own_hash::v.item(V{1, 3}, item_2), 35);  SNK_KEEP(item_2); SNK_GC();
-    snakehead::print(item_2, ::snk::dict_key_own_hash::v.contains(V{2, 2}),
-            ::snk::dict_key_own_hash::union_text_(::snk::dict_key_own_hash::v.get_or_none(V{1, 2})),
-            snakehead::len(snakehead::set<V>{V{1, 1}, V{1, 1}, V{1, 2}}));
+    str item_2{};
+    SNK_REQUIRE(dict_key_own_hash::v.item(V{1, 3}, item_2), 35);  SNK_KEEP(item_2); SNK_GC();
+    py::print(item_2, dict_key_own_hash::v.contains(V{2, 2}),
+            dict_key_own_hash::union_text_(dict_key_own_hash::v.get_or_none(V{1, 2})),
+            py::len(set<V>{V{1, 1}, V{1, 1}, V{1, 2}}));
             SNK_KEEP(item_2); SNK_DROP(item_2); SNK_CHECK_GC(35);
-    ::snk::dict_key_own_hash::m = snakehead::stored_global<snakehead::dict<M*, snakehead::Int>>(
-            snakehead::dict<M*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<M>(), snakehead::list<snakehead::Int>{1, 2}),
-            5}});  SNK_GC();
+    dict_key_own_hash::m = py::stored_global<dict<M*, Int>>(
+            dict<M*, Int>{{py::init_rooted(py::make<M>(), list<Int>{1, 2}), 5}});  SNK_GC();
     // L37: print(m[M([1, 2])], M([2, 1]) in m)
-    snakehead::Int item_3{};
-    SNK_REQUIRE(::snk::dict_key_own_hash::m.item(
-            snakehead::init_rooted(snakehead::make<M>(), snakehead::list<snakehead::Int>{1, 2}),
-            item_3), 37);  SNK_KEEP(item_3); SNK_GC();
-    snakehead::print(item_3,
-            ::snk::dict_key_own_hash::m.contains(
-            snakehead::init_rooted(m_obj.make(), snakehead::list<snakehead::Int>{2, 1})));
+    Int item_3{};
+    SNK_REQUIRE(dict_key_own_hash::m.item(py::init_rooted(py::make<M>(), list<Int>{1, 2}), item_3),
+            37);  SNK_KEEP(item_3); SNK_GC();
+    py::print(item_3,
+            dict_key_own_hash::m.contains(py::init_rooted(m_obj.make(), list<Int>{2, 1})));
             SNK_KEEP(item_3); SNK_CHECK_GC(37);
     SNK_TRY {
         // L39: print(d[P(7, "z")])
-        snakehead::Int item_4{};
-        SNK_REQUIRE(::snk::dict_key_own_hash::d.item(
-                snakehead::init_rooted(snakehead::make<P>(), 7, "z"), item_4), 39);
+        Int item_4{};
+        SNK_REQUIRE(dict_key_own_hash::d.item(py::init_rooted(py::make<P>(), 7, "z"), item_4), 39);
                 SNK_KEEP(item_4); SNK_GC();
-        snakehead::print(item_4);  SNK_KEEP(item_4); SNK_CHECK_GC(39);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        py::print(item_4);  SNK_KEEP(item_4); SNK_CHECK_GC(39);
+    } SNK_EXCEPT(KeyError, e) {
         // L41: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 
@@ -160,19 +155,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -184,31 +179,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_key_own_hash::snk_h_init();  SNK_CHECK(32);
+    dict_key_own_hash::snk_h_init();  SNK_CHECK(32);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->s);
+    py::trace(t, this->n);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "V"), snakehead::Kind::Value};
+const py::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__", py::type_id("__main__", "V"),
+        py::Kind::Value};
 
-void M::trace_fields(snakehead::Tracer& t) const
+void M::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
 SNK_CLASS_TABLES(M, "M", "__main__");

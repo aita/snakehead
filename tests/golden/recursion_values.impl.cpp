@@ -18,93 +18,93 @@ import snakehead;
 
 namespace snk::recursion_values {
 
+constexpr const char* snk_file_ = "recursion_values.py";
+
 // L29: def area(self) -> int:
-snakehead::Int Shape::area()
+Int Shape::area()
 {
     return 0;
 }
 
 // L34: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(snakehead::Int side)
+SNK_SMALL void Square::init_(Int side)
 {
-    this->side = snakehead::stored<snakehead::Int>(this, side);
+    this->side = py::stored<Int>(this, side);
 }
 
 // L37: def area(self) -> int:
-SNK_SMALL snakehead::Int Square::area()
+SNK_SMALL Int Square::area()
 {
-    SNK_DEF("area", 37, snakehead::Int);  SNK_ROOTS(this, (snakehead::Int) apply_int_1);
+    SNK_DEF("area", 37, Int);  SNK_ROOTS(this, (Int) apply_int_1);
 
     // L38: return apply_int(inc, self.side) * self.side
-    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(::snk::recursion_values::inc,
-            side);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(38);
-    return apply_int_1 * side;
+    Int apply_int_1 = recursion_values::apply_int(recursion_values::inc, this->side);
+            SNK_KEEP(apply_int_1); SNK_CHECK_GC(38);
+    return apply_int_1 * this->side;
 }
 
 // L42: def area(self) -> int:
-SNK_SMALL snakehead::Int Circle::area()
+SNK_SMALL Int Circle::area()
 {
-    SNK_DEF("area", 42, snakehead::Int);  SNK_ROOTS((snakehead::Int) apply_int_1);
+    SNK_DEF("area", 42, Int);  SNK_ROOTS((Int) apply_int_1);
 
     // L43: return apply_int(callback, 3)
-    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(
-            ::snk::recursion_values::callback, 3);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(43);
+    Int apply_int_1 = recursion_values::apply_int(recursion_values::callback, 3);
+            SNK_KEEP(apply_int_1); SNK_CHECK_GC(43);
     return apply_int_1;
 }
 
 // L7: def inc(n: int) -> int:
-SNK_SMALL snakehead::Int inc(snakehead::Int n)
+SNK_SMALL Int inc(Int n)
 {
     return n + 1;
 }
 
 // L11: def shout(s: str) -> str:
-SNK_SMALL snakehead::str shout(snakehead::str s)
+SNK_SMALL str shout(str s)
 {
     return s + "!";
 }
 
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::Int x)
+SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("apply_int", 15, snakehead::Int);  SNK_ROOTS(f, (snakehead::Int) result_1);
+    SNK_DEF("apply_int", 15, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L16: return f(x)
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(16);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(16);
     return result_1;
 }
 
 // L19: def apply_str(f: Callable[[str], str], x: str) -> str:
-SNK_SMALL snakehead::str apply_str(snakehead::fn<snakehead::str(snakehead::str)> f,
-        snakehead::str x)
+SNK_SMALL str apply_str(fn<str(str)> f, str x)
 {
-    SNK_DEF("apply_str", 19, snakehead::str);  SNK_ROOTS(f);
+    SNK_DEF("apply_str", 19, str);  SNK_ROOTS(f);
 
     return f(x);
 }
 
 // L23: def callback(n: int) -> int:
-SNK_SMALL snakehead::Int callback(snakehead::Int n)
+SNK_SMALL Int callback(Int n)
 {
-    SNK_DEF("callback", 23, snakehead::Int);  SNK_ROOTS(n, (snakehead::str) apply_str_1);
+    SNK_DEF("callback", 23, Int);  SNK_ROOTS(n, (str) apply_str_1);
 
     // L25: return len(apply_str(shout, "x")) + n
-    snakehead::str apply_str_1 = ::snk::recursion_values::apply_str(::snk::recursion_values::shout,
-            "x");  SNK_KEEP(apply_str_1); SNK_CHECK_GC(25);
-    return snakehead::len(apply_str_1) + n;
+    str apply_str_1 = recursion_values::apply_str(recursion_values::shout, "x");
+            SNK_KEEP(apply_str_1); SNK_CHECK_GC(25);
+    return py::len(apply_str_1) + n;
 }
 
 // L46: def total(shapes: list[Shape]) -> int:
-snakehead::Int total(snakehead::list<Shape*> shapes)
+Int total(list<Shape*> shapes)
 {
-    SNK_DEF("total", 46, snakehead::Int);
+    SNK_DEF("total", 46, Int);
 
-    snakehead::Int n = 0;  SNK_ROOTS(shapes, n, (Shape*) s);
+    Int n = 0;  SNK_ROOTS(shapes, n, (Shape*) s);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(48);
         // L49: n += s.area()
-        snakehead::Int area_1 = s->area();  SNK_CHECK(49);
-        n = snakehead::own::add<1>(n, area_1);  SNK_KEEP(n);
+        Int area_1 = s->area();  SNK_CHECK(49);
+        n = py::own::add<1>(n, area_1);  SNK_KEEP(n);
     }
     return n;
 }
@@ -112,52 +112,48 @@ snakehead::Int total(snakehead::list<Shape*> shapes)
 // L53: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 53, void);  SNK_ROOTS((snakehead::Int) apply_int_1);
+    SNK_DEF("main", 53, void);  SNK_ROOTS((Int) apply_int_1);
 
     // L54: print(apply_int(callback, 1), apply_str(shout, "a"))
-    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(
-            ::snk::recursion_values::callback, 1);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
-    snakehead::str apply_str_1 = ::snk::recursion_values::apply_str(::snk::recursion_values::shout,
-            "a");  SNK_CHECK(54);
-    snakehead::print(apply_int_1, apply_str_1);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2),
-            snakehead::make<Circle>(), snakehead::make<Shape>()};
+    Int apply_int_1 = recursion_values::apply_int(recursion_values::callback, 1);
+            SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
+    str apply_str_1 = recursion_values::apply_str(recursion_values::shout, "a");  SNK_CHECK(54);
+    py::print(apply_int_1, apply_str_1);  SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
+    list<Shape*> shapes{py::init(py::make<Square>(), 2), py::make<Circle>(), py::make<Shape>()};
     // L56: print(total(shapes))
-    snakehead::Int total_1 = ::snk::recursion_values::total(shapes);  SNK_CHECK(56);
-    snakehead::print(total_1);  SNK_CHECK_GC(56);
+    Int total_1 = recursion_values::total(shapes);  SNK_CHECK(56);
+    py::print(total_1);  SNK_CHECK_GC(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer&) const {}
+void Shape::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
-        &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape>};
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
+    py::trace(t, this->side);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
         &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-        "__main__", snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Circle>, 1, snakehead::ancestors<Shape>};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::recursion_values

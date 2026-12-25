@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file generic_base_match.cppm generic_base_match.py
-23 6 class Box[T]:
-53 10 class IntBox(Box[int]):
-64 15 class Big(IntBox):
+28 6 class Box[T]:
+58 10 class IntBox(Box[int]):
+69 15 class Big(IntBox):
 file generic_base_match.impl.cpp generic_base_match.py
-20 11 def twice(self) -> int:
-22 12 return self.x * 2
-26 19 def f(b: Box[int] | None) -> str:
-31 21 case Big():
-32 22 return "big"
-33 23 case IntBox(x=3):
-34 24 return "three"
-35 25 case IntBox() as i:
-38 26 return "int " + str(i.twice())
-41 27 case Box(x):
-44 28 return "box " + str(x)
-47 30 return "none"
-f 27 49 19 f
-52 33 def g(i: IntBox) -> int:
-54 35 case Box(x=v):
-55 36 return v
-59 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+24 11 def twice(self) -> int:
+26 12 return self.x * 2
+30 19 def f(b: Box[int] | None) -> str:
+34 21 case Big():
+35 22 return "big"
+36 23 case IntBox(x=3):
+37 24 return "three"
+38 25 case IntBox() as i:
+41 26 return "int " + str(i.twice())
+44 27 case Box(x):
+47 28 return "box " + str(x)
+50 30 return "none"
+f 31 52 19 f
+55 33 def g(i: IntBox) -> int:
+57 35 case Box(x=v):
+58 36 return v
+62 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
 90 40 b: Box[int] = IntBox(8)
 92 41 b.x += 1
 93 42 b.x //= 2
-95 43 half = Box(7.5)
-98 44 half.x //= 2
-100 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
-106 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
-f 60 122 1 <module>
-126 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
+94 43 half = Box(7.5)
+96 44 half.x //= 2
+97 45 print(half.x, isinstance(b, IntBox), isinstance(b, Big), type(b) is IntBox)
+102 46 print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1), Big(2)]])
+f 63 115 1 <module>
+119 39 print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))

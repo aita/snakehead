@@ -9,4 +9,4 @@ def late(n: int) -> str: may raise ValueError, IndexError, RecursionError; may a
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 82721eb0b434d0c0b5aab09806d25286
+cpp-interface 7114c9e0e42969911c4658ed276870af

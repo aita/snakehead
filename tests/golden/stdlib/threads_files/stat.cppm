@@ -16,3 +16,9 @@
 export module stat;
 
 import snakehead;
+
+namespace snk::stat {
+
+namespace py = snakehead;
+
+}  // namespace snk::stat

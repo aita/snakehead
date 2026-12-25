@@ -16,32 +16,37 @@ export module narrowed_by_assignment;
 
 import snakehead;
 
+namespace snk::narrowed_by_assignment {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::narrowed_by_assignment
+
 export namespace snk::narrowed_by_assignment {
 
-inline constexpr const char* snk_file_ = "narrowed_by_assignment.py";
-
 // L6: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
-    snakehead::list<snakehead::str> names{};
-    snakehead::member<Node> nxt{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
+    list<str> names{};
+    py::member<Node> nxt{};
 
     // L7: def __init__(self, k: int, nxt: "Node | None") -> None:
-    SNK_SMALL void init_(snakehead::Int k, Node* nxt);
+    SNK_SMALL void init_(Int k, Node* nxt);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def f() -> int:
-snakehead::Int f();
+Int f();
 
 // L22: def g(v: int | str, c: bool) -> int:
-SNK_SMALL snakehead::Int g(std::variant<snakehead::Int, snakehead::str> v, bool c);
+SNK_SMALL Int g(std::variant<Int, str> v, bool c);
 
 // L31: def h(n: Node | None) -> int:
-snakehead::Int h(Node* n);
+Int h(Node* n);
 
 // narrowed_by_assignment.py's top, which the initialisation runs.
 void snk_h_top();

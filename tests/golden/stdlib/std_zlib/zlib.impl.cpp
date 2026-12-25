@@ -42,10 +42,12 @@ import snakehead;
 
 namespace snk::zlib {
 
+using py::BaseException, py::MemoryError, py::OverflowError, py::ValueError;
+
 // L168: def __init__(self, stream: Any) -> None:
-SNK_SMALL void Compress_::init_(snakehead::Any stream)
+SNK_SMALL void Compress_::init_(Any stream)
 {
-    _stream = snakehead::stored<snakehead::Any>(this, stream);
+    this->_stream = py::stored<Any>(this, stream);
 }
 
 // L171: def compress(self, data: bytes, /) -> bytes:
@@ -57,15 +59,14 @@ SNK_SMALL void Compress_::init_(snakehead::Any stream)
 // After calling this function, some of the input data may still
 // be stored in internal buffers for later processing.
 // Call the flush() method to clear these buffers.
-SNK_SMALL snakehead::bytes Compress_::compress(snakehead::bytes data)
+SNK_SMALL bytes Compress_::compress(bytes data)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, data);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data);
 
-    snakehead::Any reply = snakehead::zlib::deflate(_stream, data, Z_NO_FLUSH);
-            SNK_KEEP(data); SNK_CHECK(181);
-    ::snk::zlib::_check(reply);  SNK_CHECK(182);
+    Any reply = py::zlib::deflate(this->_stream, data, Z_NO_FLUSH);  SNK_KEEP(data); SNK_CHECK(181);
+    zlib::_check(reply);  SNK_CHECK(182);
     // L183: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::zlib::data(reply);  SNK_CHECK(183);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(183);
     return tmp_1;
 }
 
@@ -77,22 +78,22 @@ SNK_SMALL snakehead::bytes Compress_::compress(snakehead::bytes data)
 // If mode == Z_FINISH, the compressor object can no longer be
 // used after calling the flush() method.  Otherwise, more data
 // can still be compressed.
-SNK_SMALL snakehead::bytes Compress_::flush(snakehead::Int mode)
+SNK_SMALL bytes Compress_::flush(Int mode)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
-    snakehead::Int _c_int_1 = ::snk::zlib::_c_int(mode);  SNK_CHECK(196);
-            SNK_ROOTS_IN(snakehead::ctx(), this, mode, _c_int_1);
+    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
+            SNK_ROOTS_IN(py::ctx(), this, mode, _c_int_1);
     if (_c_int_1 == Z_NO_FLUSH) {
-        return snakehead::bytes_literal<"">();
+        return py::bytes_literal<"">();
     }
-    snakehead::Any reply = snakehead::zlib::deflate(_stream, snakehead::bytes_literal<"">(), mode);
+    Any reply = py::zlib::deflate(this->_stream, py::bytes_literal<"">(), mode);
             SNK_KEEP(mode); SNK_DROP(mode); SNK_CHECK(198);
-    ::snk::zlib::_check(reply);  SNK_CHECK(199);
+    zlib::_check(reply);  SNK_CHECK(199);
     // L200: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::zlib::data(reply);  SNK_CHECK(200);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(200);
     return tmp_1;
 }
 
@@ -100,19 +101,19 @@ SNK_SMALL snakehead::bytes Compress_::flush(snakehead::Int mode)
 // Return a copy of the compression object.
 SNK_SMALL Compress_* Compress_::copy()
 {
-    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::Any reply = snakehead::zlib::copy(_stream);  SNK_CHECK(204);
-    ::snk::zlib::_check(reply);  SNK_CHECK(205);
+    Any reply = py::zlib::copy(this->_stream);  SNK_CHECK(204);
+    zlib::_check(reply);  SNK_CHECK(205);
     // L206: return _Compress(_made(reply))
-    snakehead::Any tmp_1 = snakehead::zlib::made(reply);  SNK_CHECK(206);
-    return snakehead::init(snakehead::make<Compress_>(), tmp_1);
+    Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(206);
+    return py::init(py::make<Compress_>(), tmp_1);
 }
 
 // L208: def __copy__(self) -> _Compress:
 SNK_SMALL Compress_* Compress_::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L209: return self.copy()
     Compress_* copy_1 = copy();  SNK_CHECK(209);
@@ -120,9 +121,9 @@ SNK_SMALL Compress_* Compress_::snk_u_ZuZucopy_Zu()
 }
 
 // L211: def __deepcopy__(self, memo: Any, /) -> _Compress:
-SNK_SMALL Compress_* Compress_::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
+SNK_SMALL Compress_* Compress_::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
-    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L212: return self.copy()
     Compress_* copy_1 = copy();  SNK_CHECK(212);
@@ -130,45 +131,42 @@ SNK_SMALL Compress_* Compress_::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
 }
 
 // L216: def __init__(self, stream: Any, zdict: bytes) -> None:
-SNK_SMALL void Decompress_::init_(snakehead::Any stream, snakehead::bytes zdict)
+SNK_SMALL void Decompress_::init_(Any stream, bytes zdict)
 {
-    _stream = snakehead::stored<snakehead::Any>(this, stream);
-    _zdict = snakehead::stored<snakehead::bytes>(this, zdict);
-    unused_data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
-    unconsumed_tail = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
-    eof = false;
+    this->_stream = py::stored<Any>(this, stream);
+    this->_zdict = py::stored<bytes>(this, zdict);
+    this->unused_data = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->unconsumed_tail = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->eof = false;
 }
 
 // L223: def _save(self, data: bytes, reply: Any) -> None:
 // keeps the input a call did not use, in unused_data or unconsumed_tail
-void Decompress_::_save(snakehead::bytes data, snakehead::Any reply)
+void Decompress_::_save(bytes data, Any reply)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, data, reply, (snakehead::Int) left,
-            (snakehead::bytes) rest);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data, reply, (Int) left, (bytes) rest);
 
-    snakehead::Int left = snakehead::zlib::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(225);
+    Int left = py::zlib::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(225);
     if (left < 0) {
         return;
     }
-    snakehead::bytes rest = data.slice(snakehead::len(data) - left,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(rest); SNK_DROP(data);
+    bytes rest = data.slice(py::len(data) - left,
+            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(rest); SNK_DROP(data);
     // L229: if _ended(reply):
     //           # The end of the compressed data has been reached. Store the leftover
     //           # input data in self.unused_data.
     //           if left:
     //               self.unused_data += rest
     //           left = 0
-    bool tmp_1 = snakehead::zlib::ended(reply);  SNK_KEEP(reply); SNK_DROP(reply); SNK_CHECK(229);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_DROP(reply); SNK_CHECK(229);
     if (tmp_1) {
         if (left != 0) {
-            unused_data = snakehead::stored<snakehead::bytes>(this, unused_data + rest);
+            this->unused_data = py::stored<bytes>(this, this->unused_data + rest);
         }
         left = 0;  SNK_KEEP(left);
     }
-    if (left != 0 || snakehead::len(unconsumed_tail) != 0) {
-        unconsumed_tail = snakehead::stored<snakehead::bytes>(this, rest);
+    if (left != 0 || py::len(this->unconsumed_tail) != 0) {
+        this->unconsumed_tail = py::stored<bytes>(this, rest);
     }
 }
 
@@ -185,32 +183,31 @@ void Decompress_::_save(snakehead::bytes data, snakehead::Any reply)
 // After calling this function, some of the input data may still be
 // stored in internal buffers for later processing.
 // Call the flush() method to clear these buffers.
-snakehead::bytes Decompress_::decompress(snakehead::bytes data, snakehead::Int max_length)
+bytes Decompress_::decompress(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L255: if _c_ssize_t(max_length) < 0:
     //           raise ValueError("max_length must be non-negative")
-    snakehead::Int _c_ssize_t_1 = ::snk::zlib::_c_ssize_t(max_length);  SNK_CHECK(255);
-            SNK_ROOTS_IN(snakehead::ctx(), this, data, max_length, _c_ssize_t_1,
-                    (snakehead::Any) reply);
+    Int _c_ssize_t_1 = zlib::_c_ssize_t(max_length);  SNK_CHECK(255);
+            SNK_ROOTS_IN(py::ctx(), this, data, max_length, _c_ssize_t_1, (Any) reply);
     if (_c_ssize_t_1 < 0) {
         // L256: raise ValueError("max_length must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("max_length must be non-negative"))), 256);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("max_length must be non-negative"))),
+                256);
     }
-    snakehead::Any reply = snakehead::zlib::inflate(_stream, data, _zdict, max_length, false);
+    Any reply = py::zlib::inflate(this->_stream, data, this->_zdict, max_length, false);
             SNK_KEEP(reply, data, max_length); SNK_DROP(max_length); SNK_CHECK(257);
     _save(data, reply);  SNK_CHECK(258);
     // L259: if _ended(reply):
     //           self.eof = True
-    bool tmp_1 = snakehead::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(259);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(259);
     if (tmp_1) {
-        eof = true;
+        this->eof = true;
     }
-    ::snk::zlib::_check(reply);  SNK_CHECK(261);
+    zlib::_check(reply);  SNK_CHECK(261);
     // L262: return _data(reply)
-    snakehead::bytes tmp_2 = snakehead::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(262);
+    bytes tmp_2 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(262);
     return tmp_2;
 }
 
@@ -219,34 +216,33 @@ snakehead::bytes Decompress_::decompress(snakehead::bytes data, snakehead::Int m
 //
 // length
 // the initial size of the output buffer.
-snakehead::bytes Decompress_::flush(snakehead::Int length)
+bytes Decompress_::flush(Int length)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L270: if _c_ssize_t(length) <= 0:
     //           raise ValueError("length must be greater than zero")
-    snakehead::Int _c_ssize_t_1 = ::snk::zlib::_c_ssize_t(length);  SNK_CHECK(270);
-            SNK_ROOTS_IN(snakehead::ctx(), this, length, _c_ssize_t_1, (snakehead::bytes) data,
-                    (snakehead::Any) reply);
+    Int _c_ssize_t_1 = zlib::_c_ssize_t(length);  SNK_CHECK(270);
+            SNK_ROOTS_IN(py::ctx(), this, length, _c_ssize_t_1, (bytes) data, (Any) reply);
     if (_c_ssize_t_1 <= 0) {
         // L271: raise ValueError("length must be greater than zero")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("length must be greater than zero"))), 271);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("length must be greater than zero"))),
+                271);
     }
             SNK_DROP(length);
-    snakehead::bytes data = unconsumed_tail;  SNK_KEEP(data);
-    snakehead::Any reply = snakehead::zlib::inflate(_stream, data, snakehead::bytes_literal<"">(),
-            0, true);  SNK_KEEP(reply, data); SNK_CHECK(273);
+    bytes data = this->unconsumed_tail;  SNK_KEEP(data);
+    Any reply = py::zlib::inflate(this->_stream, data, py::bytes_literal<"">(), 0, true);
+            SNK_KEEP(reply, data); SNK_CHECK(273);
     _save(data, reply);  SNK_CHECK(274);
     // L275: if _ended(reply):
     //           self.eof = True
-    bool tmp_1 = snakehead::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(275);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_KEEP(reply); SNK_CHECK(275);
     if (tmp_1) {
-        eof = true;
+        this->eof = true;
     }
-    ::snk::zlib::_check(reply);  SNK_CHECK(277);
+    zlib::_check(reply);  SNK_CHECK(277);
     // L278: return _data(reply)
-    snakehead::bytes tmp_2 = snakehead::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(278);
+    bytes tmp_2 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(278);
     return tmp_2;
 }
 
@@ -254,23 +250,23 @@ snakehead::bytes Decompress_::flush(snakehead::Int length)
 // Return a copy of the decompression object.
 SNK_SMALL Decompress_* Decompress_::copy()
 {
-    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::Any reply = snakehead::zlib::copy(_stream);  SNK_CHECK(282);
-    ::snk::zlib::_check(reply);  SNK_CHECK(283);
+    Any reply = py::zlib::copy(this->_stream);  SNK_CHECK(282);
+    zlib::_check(reply);  SNK_CHECK(283);
     // L284: other = _Decompress(_made(reply), self._zdict)
-    snakehead::Any tmp_1 = snakehead::zlib::made(reply);  SNK_CHECK(284);
-    Decompress_* other = snakehead::init(snakehead::make<Decompress_>(), tmp_1, _zdict);
-    other->unused_data = snakehead::stored<snakehead::bytes>(other, unused_data);
-    other->unconsumed_tail = snakehead::stored<snakehead::bytes>(other, unconsumed_tail);
-    other->eof = eof;
+    Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(284);
+    Decompress_* other = py::init(py::make<Decompress_>(), tmp_1, this->_zdict);
+    other->unused_data = py::stored<bytes>(other, this->unused_data);
+    other->unconsumed_tail = py::stored<bytes>(other, this->unconsumed_tail);
+    other->eof = this->eof;
     return other;
 }
 
 // L290: def __copy__(self) -> _Decompress:
 SNK_SMALL Decompress_* Decompress_::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L291: return self.copy()
     Decompress_* copy_1 = copy();  SNK_CHECK(291);
@@ -278,9 +274,9 @@ SNK_SMALL Decompress_* Decompress_::snk_u_ZuZucopy_Zu()
 }
 
 // L293: def __deepcopy__(self, memo: Any, /) -> _Decompress:
-SNK_SMALL Decompress_* Decompress_::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
+SNK_SMALL Decompress_* Decompress_::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
-    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L294: return self.copy()
     Decompress_* copy_1 = copy();  SNK_CHECK(294);
@@ -292,208 +288,200 @@ SNK_SMALL Decompress_* Decompress_::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
 namespace snk::zlib {
 
 // L44: def _failure(reply: Any) -> int:
-SNK_SMALL snakehead::Int _failure(snakehead::Any reply)
+SNK_SMALL Int _failure(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L44: def _failure(reply: Any) -> int: ...
-    snakehead::Int tmp_1 = snakehead::zlib::failure(reply);  SNK_CHECK(44);
+    Int tmp_1 = py::zlib::failure(reply);  SNK_CHECK(44);
     return tmp_1;
 }
 
 // L48: def _message(reply: Any) -> str:
-SNK_SMALL snakehead::str _message(snakehead::Any reply)
+SNK_SMALL str _message(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L48: def _message(reply: Any) -> str: ...
-    snakehead::str tmp_1 = snakehead::zlib::message(reply);  SNK_CHECK(48);
+    str tmp_1 = py::zlib::message(reply);  SNK_CHECK(48);
     return tmp_1;
 }
 
 // L52: def _data(reply: Any) -> bytes:
-SNK_SMALL snakehead::bytes _data(snakehead::Any reply)
+SNK_SMALL bytes _data(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L52: def _data(reply: Any) -> bytes: ...
-    snakehead::bytes tmp_1 = snakehead::zlib::data(reply);  SNK_CHECK(52);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(52);
     return tmp_1;
 }
 
 // L56: def _ended(reply: Any) -> bool:
-SNK_SMALL bool _ended(snakehead::Any reply)
+SNK_SMALL bool _ended(Any reply)
 {
     SNK_LIB_FRAME(bool);
 
     // L56: def _ended(reply: Any) -> bool: ...
-    bool tmp_1 = snakehead::zlib::ended(reply);  SNK_CHECK(56);
+    bool tmp_1 = py::zlib::ended(reply);  SNK_CHECK(56);
     return tmp_1;
 }
 
 // L60: def _left(reply: Any) -> int:
-SNK_SMALL snakehead::Int _left(snakehead::Any reply)
+SNK_SMALL Int _left(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L60: def _left(reply: Any) -> int: ...
-    snakehead::Int tmp_1 = snakehead::zlib::left(reply);  SNK_CHECK(60);
+    Int tmp_1 = py::zlib::left(reply);  SNK_CHECK(60);
     return tmp_1;
 }
 
 // L64: def _made(reply: Any) -> Any:
-SNK_SMALL snakehead::Any _made(snakehead::Any reply)
+SNK_SMALL Any _made(Any reply)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L64: def _made(reply: Any) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::zlib::made(reply);  SNK_CHECK(64);
+    Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(64);
     return tmp_1;
 }
 
 // L68: def _compress(data: bytes, level: int, wbits: int) -> Any:
-SNK_SMALL snakehead::Any _compress(snakehead::bytes data, snakehead::Int level,
-        snakehead::Int wbits)
+SNK_SMALL Any _compress(bytes data, Int level, Int wbits)
 {
-    return snakehead::zlib::compress(data, level, wbits);
+    return py::zlib::compress(data, level, wbits);
 }
 
 // L72: def _decompress(data: bytes, wbits: int, bufsize: int) -> Any:
-SNK_SMALL snakehead::Any _decompress(snakehead::bytes data, snakehead::Int wbits,
-        snakehead::Int bufsize)
+SNK_SMALL Any _decompress(bytes data, Int wbits, Int bufsize)
 {
-    return snakehead::zlib::decompress(data, wbits, bufsize);
+    return py::zlib::decompress(data, wbits, bufsize);
 }
 
 // L76: def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict:
 //         bytes) -> Any:
-SNK_SMALL snakehead::Any _open_deflate(snakehead::Int level, snakehead::Int method,
-        snakehead::Int wbits, snakehead::Int mem_level, snakehead::Int strategy,
-        snakehead::bytes zdict)
+SNK_SMALL Any _open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy,
+        bytes zdict)
 {
-    return snakehead::zlib::open_deflate(level, method, wbits, mem_level, strategy, zdict);
+    return py::zlib::open_deflate(level, method, wbits, mem_level, strategy, zdict);
 }
 
 // L80: def _open_inflate(wbits: int, zdict: bytes) -> Any:
-SNK_SMALL snakehead::Any _open_inflate(snakehead::Int wbits, snakehead::bytes zdict)
+SNK_SMALL Any _open_inflate(Int wbits, bytes zdict)
 {
-    return snakehead::zlib::open_inflate(wbits, zdict);
+    return py::zlib::open_inflate(wbits, zdict);
 }
 
 // L84: def _deflate(stream: Any, data: bytes, flush: int) -> Any:
-SNK_SMALL snakehead::Any _deflate(snakehead::Any stream, snakehead::bytes data,
-        snakehead::Int flush)
+SNK_SMALL Any _deflate(Any stream, bytes data, Int flush)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L84: def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::zlib::deflate(stream, data, flush);  SNK_CHECK(84);
+    Any tmp_1 = py::zlib::deflate(stream, data, flush);  SNK_CHECK(84);
     return tmp_1;
 }
 
 // L88: def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any:
-SNK_SMALL snakehead::Any _inflate(snakehead::Any stream, snakehead::bytes data,
-        snakehead::bytes zdict, snakehead::Int max_length, bool finish)
+SNK_SMALL Any _inflate(Any stream, bytes data, bytes zdict, Int max_length, bool finish)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L88: def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) ->
     //         Any: ...
-    snakehead::Any tmp_1 = snakehead::zlib::inflate(stream, data, zdict, max_length, finish);
-            SNK_CHECK(88);
+    Any tmp_1 = py::zlib::inflate(stream, data, zdict, max_length, finish);  SNK_CHECK(88);
     return tmp_1;
 }
 
 // L92: def _copy(stream: Any) -> Any:
-SNK_SMALL snakehead::Any _copy(snakehead::Any stream)
+SNK_SMALL Any _copy(Any stream)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L92: def _copy(stream: Any) -> Any: ...
-    snakehead::Any tmp_1 = snakehead::zlib::copy(stream);  SNK_CHECK(92);
+    Any tmp_1 = py::zlib::copy(stream);  SNK_CHECK(92);
     return tmp_1;
 }
 
 // L96: def _crc32(data: bytes, value: int) -> int:
-SNK_SMALL snakehead::Int _crc32(snakehead::bytes data, snakehead::Int value)
+SNK_SMALL Int _crc32(bytes data, Int value)
 {
-    return snakehead::zlib::crc32(data, value);
+    return py::zlib::crc32(data, value);
 }
 
 // L100: def _adler32(data: bytes, value: int) -> int:
-SNK_SMALL snakehead::Int _adler32(snakehead::bytes data, snakehead::Int value)
+SNK_SMALL Int _adler32(bytes data, Int value)
 {
-    return snakehead::zlib::adler32(data, value);
+    return py::zlib::adler32(data, value);
 }
 
 // L104: def _version(runtime: bool) -> str:
-SNK_SMALL snakehead::str _version(bool runtime)
+SNK_SMALL str _version(bool runtime)
 {
-    return snakehead::zlib::version(runtime);
+    return py::zlib::version(runtime);
 }
 
 // L139: def _check(reply: Any) -> None:
 // raises what a call's reply says went wrong
-void _check(snakehead::Any reply)
+void _check(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::Int failure = snakehead::zlib::failure(reply);  SNK_CHECK(141);
+    Int failure = py::zlib::failure(reply);  SNK_CHECK(141);
     if (failure == 1) {
         // L143: raise error(_message(reply))
-        snakehead::str tmp_1 = snakehead::zlib::message(reply);  SNK_CHECK(143);
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(tmp_1)), 143);
+        str tmp_1 = py::zlib::message(reply);  SNK_CHECK(143);
+        SNK_RAISE(py::exception_with<error>(py::box(tmp_1)), 143);
     }
     if (failure == 2) {
         // L145: raise ValueError(_message(reply))
-        snakehead::str tmp_2 = snakehead::zlib::message(reply);  SNK_CHECK(145);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(tmp_2)), 145);
+        str tmp_2 = py::zlib::message(reply);  SNK_CHECK(145);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_2)), 145);
     }
     if (failure == 3) {
         // L147: raise MemoryError(_message(reply))
-        snakehead::str tmp_3 = snakehead::zlib::message(reply);  SNK_CHECK(147);
-        SNK_RAISE(snakehead::exception_with<snakehead::MemoryError>(snakehead::box(tmp_3)), 147);
+        str tmp_3 = py::zlib::message(reply);  SNK_CHECK(147);
+        SNK_RAISE(py::exception_with<MemoryError>(py::box(tmp_3)), 147);
     }
 }
 
 // L150: def _c_int(value: int) -> int:
-snakehead::Int _c_int(snakehead::Int value)
+Int _c_int(Int value)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (value > 2147483647 || value < -std::int64_t{2147483648}) {
         // L152: raise OverflowError("Python int too large to convert to C int")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("Python int too large to convert to C int"))), 152);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C int"))), 152);
     }
     return value;
 }
 
 // L156: def _c_ssize_t(value: int) -> int:
-snakehead::Int _c_ssize_t(snakehead::Int value)
+Int _c_ssize_t(Int value)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (value > std::int64_t{9223372036854775807} ||
             value < (-std::int64_t{9223372036854775807} - 1)) {
         // L158: raise OverflowError("Python int too large to convert to C ssize_t")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("Python int too large to convert to C ssize_t"))),
-                158);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C ssize_t"))), 158);
     }
     return value;
 }
 
 // L162: def _check_zdict(zdict: bytes) -> None:
-void _check_zdict(snakehead::bytes zdict)
+void _check_zdict(bytes zdict)
 {
     SNK_LIB_FRAME(void);
 
-    if (snakehead::len(zdict) > std::int64_t{4294967295}) {
+    if (py::len(zdict) > std::int64_t{4294967295}) {
         // L164: raise OverflowError("zdict length does not fit in an unsigned int")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("zdict length does not fit in an unsigned int"))),
-                164);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("zdict length does not fit in an unsigned int"))), 164);
     }
 }
 
@@ -510,19 +498,17 @@ namespace snk::zlib {
 // Compression level, in 0-9 or -1.
 // wbits
 // The window buffer size and container format.
-SNK_SMALL snakehead::bytes compress(snakehead::bytes data, snakehead::Int level,
-        snakehead::Int wbits)
+SNK_SMALL bytes compress(bytes data, Int level, Int wbits)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L362: reply = _compress(data, _c_int(level), _c_int(wbits))
-    snakehead::Int _c_int_1 = ::snk::zlib::_c_int(level);  SNK_CHECK(362);
-    snakehead::Int _c_int_2 = ::snk::zlib::_c_int(wbits);  SNK_CHECK(362);
-            SNK_ROOTS_IN(snakehead::ctx(), data);
-    snakehead::Any reply = snakehead::zlib::compress(data, _c_int_1, _c_int_2);  SNK_KEEP(data);
-    ::snk::zlib::_check(reply);  SNK_CHECK(363);
+    Int _c_int_1 = zlib::_c_int(level);  SNK_CHECK(362);
+    Int _c_int_2 = zlib::_c_int(wbits);  SNK_CHECK(362);  SNK_ROOTS_IN(py::ctx(), data);
+    Any reply = py::zlib::compress(data, _c_int_1, _c_int_2);  SNK_KEEP(data);
+    zlib::_check(reply);  SNK_CHECK(363);
     // L364: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::zlib::data(reply);  SNK_CHECK(364);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(364);
     return tmp_1;
 }
 
@@ -535,25 +521,25 @@ SNK_SMALL snakehead::bytes compress(snakehead::bytes data, snakehead::Int level,
 // The window buffer size and container format.
 // bufsize
 // The initial output buffer size.
-snakehead::bytes decompress(snakehead::bytes data, snakehead::Int wbits, snakehead::Int bufsize)
+bytes decompress(bytes data, Int wbits, Int bufsize)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
-    ::snk::zlib::_c_int(wbits);  SNK_CHECK(377);
+    zlib::_c_int(wbits);  SNK_CHECK(377);
     // L378: if _c_ssize_t(bufsize) < 0:
     //           raise ValueError("bufsize must be non-negative")
-    snakehead::Int _c_ssize_t_1 = ::snk::zlib::_c_ssize_t(bufsize);  SNK_CHECK(378);
-            SNK_ROOTS_IN(snakehead::ctx(), data, wbits, bufsize, _c_ssize_t_1);
+    Int _c_ssize_t_1 = zlib::_c_ssize_t(bufsize);  SNK_CHECK(378);
+            SNK_ROOTS_IN(py::ctx(), data, wbits, bufsize, _c_ssize_t_1);
     if (_c_ssize_t_1 < 0) {
         // L379: raise ValueError("bufsize must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("bufsize must be non-negative"))), 379);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bufsize must be non-negative"))),
+                379);
     }
-    snakehead::Any reply = snakehead::zlib::decompress(data, wbits, bufsize);
+    Any reply = py::zlib::decompress(data, wbits, bufsize);
             SNK_KEEP(data, wbits, bufsize); SNK_DROP(bufsize, wbits);
-    ::snk::zlib::_check(reply);  SNK_CHECK(381);
+    zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
-    snakehead::bytes tmp_1 = snakehead::zlib::data(reply);  SNK_CHECK(382);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);
     return tmp_1;
 }
 
@@ -582,25 +568,23 @@ snakehead::bytes decompress(snakehead::bytes data, snakehead::Int wbits, snakehe
 // zdict
 // The predefined compression dictionary - a sequence of bytes
 // containing subsequences that are likely to occur in the input data.
-Compress_* compressobj(snakehead::Int level, snakehead::Int method, snakehead::Int wbits,
-        snakehead::Int memLevel, snakehead::Int strategy, snakehead::bytes zdict)
+Compress_* compressobj(Int level, Int method, Int wbits, Int memLevel, Int strategy, bytes zdict)
 {
     SNK_LIB_FRAME(Compress_*);
 
-    ::snk::zlib::_check_zdict(zdict);  SNK_CHECK(411);
+    zlib::_check_zdict(zdict);  SNK_CHECK(411);
     // L412: reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel),
     //         _c_int(strategy), zdict)
-    snakehead::Int _c_int_1 = ::snk::zlib::_c_int(level);  SNK_CHECK(412);
-    snakehead::Int _c_int_2 = ::snk::zlib::_c_int(method);  SNK_CHECK(412);
-    snakehead::Int _c_int_3 = ::snk::zlib::_c_int(wbits);  SNK_CHECK(412);
-    snakehead::Int _c_int_4 = ::snk::zlib::_c_int(memLevel);  SNK_CHECK(412);
-    snakehead::Int _c_int_5 = ::snk::zlib::_c_int(strategy);  SNK_CHECK(412);
-    snakehead::Any reply = snakehead::zlib::open_deflate(_c_int_1, _c_int_2, _c_int_3, _c_int_4,
-            _c_int_5, zdict);
-    ::snk::zlib::_check(reply);  SNK_CHECK(413);
+    Int _c_int_1 = zlib::_c_int(level);  SNK_CHECK(412);
+    Int _c_int_2 = zlib::_c_int(method);  SNK_CHECK(412);
+    Int _c_int_3 = zlib::_c_int(wbits);  SNK_CHECK(412);
+    Int _c_int_4 = zlib::_c_int(memLevel);  SNK_CHECK(412);
+    Int _c_int_5 = zlib::_c_int(strategy);  SNK_CHECK(412);
+    Any reply = py::zlib::open_deflate(_c_int_1, _c_int_2, _c_int_3, _c_int_4, _c_int_5, zdict);
+    zlib::_check(reply);  SNK_CHECK(413);
     // L414: return _Compress(_made(reply))
-    snakehead::Any tmp_1 = snakehead::zlib::made(reply);  SNK_CHECK(414);
-    return snakehead::init(snakehead::make<Compress_>(), tmp_1);
+    Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(414);
+    return py::init(py::make<Compress_>(), tmp_1);
 }
 
 // L417: def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
@@ -611,19 +595,18 @@ Compress_* compressobj(snakehead::Int level, snakehead::Int method, snakehead::I
 // zdict
 // The predefined compression dictionary.  This must be the same
 // dictionary as used by the compressor that produced the input data.
-SNK_SMALL Decompress_* decompressobj(snakehead::Int wbits, snakehead::bytes zdict)
+SNK_SMALL Decompress_* decompressobj(Int wbits, bytes zdict)
 {
     SNK_LIB_FRAME(Decompress_*);
 
-    ::snk::zlib::_check_zdict(zdict);  SNK_CHECK(426);
+    zlib::_check_zdict(zdict);  SNK_CHECK(426);
     // L427: reply = _open_inflate(_c_int(wbits), zdict)
-    snakehead::Int _c_int_1 = ::snk::zlib::_c_int(wbits);  SNK_CHECK(427);
-            SNK_ROOTS_IN(snakehead::ctx(), zdict);
-    snakehead::Any reply = snakehead::zlib::open_inflate(_c_int_1, zdict);  SNK_KEEP(zdict);
-    ::snk::zlib::_check(reply);  SNK_CHECK(428);
+    Int _c_int_1 = zlib::_c_int(wbits);  SNK_CHECK(427);  SNK_ROOTS_IN(py::ctx(), zdict);
+    Any reply = py::zlib::open_inflate(_c_int_1, zdict);  SNK_KEEP(zdict);
+    zlib::_check(reply);  SNK_CHECK(428);
     // L429: return _Decompress(_made(reply), zdict)
-    snakehead::Any tmp_1 = snakehead::zlib::made(reply);  SNK_CHECK(429);
-    return snakehead::init(snakehead::make<Decompress_>(), tmp_1, zdict);
+    Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(429);
+    return py::init(py::make<Decompress_>(), tmp_1, zdict);
 }
 
 // L432: def crc32(data: bytes, value: int = 0, /) -> int:
@@ -633,10 +616,9 @@ SNK_SMALL Decompress_* decompressobj(snakehead::Int wbits, snakehead::bytes zdic
 // Starting value of the checksum.
 //
 // The returned checksum is an integer.
-SNK_SMALL snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
+SNK_SMALL Int crc32(bytes data, Int value)
 {
-    return snakehead::zlib::crc32(data,
-            static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
+    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
 }
 
 // L443: def adler32(data: bytes, value: int = 1, /) -> int:
@@ -646,76 +628,71 @@ SNK_SMALL snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 // Starting value of the checksum.
 //
 // The returned checksum is an integer.
-SNK_SMALL snakehead::Int adler32(snakehead::bytes data, snakehead::Int value)
+SNK_SMALL Int adler32(bytes data, Int value)
 {
-    return snakehead::zlib::adler32(data,
-            static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
+    return py::zlib::adler32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
 }
 
 // ../../stdlib/zlib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::zlib::ZLIB_VERSION = snakehead::stored_global<snakehead::str>(
-            snakehead::zlib::version(false));
-    ::snk::zlib::ZLIB_RUNTIME_VERSION =
-            snakehead::stored_global<snakehead::str>(snakehead::zlib::version(true));
+    zlib::ZLIB_VERSION = py::stored_global<str>(py::zlib::version(false));
+    zlib::ZLIB_RUNTIME_VERSION = py::stored_global<str>(py::zlib::version(true));
 }
 
 // The module's initialisation (../../stdlib/zlib.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void error::trace_fields(snakehead::Tracer&) const {}
+void error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType error::gc_type{sizeof(error), &snakehead::trace_object<error>, nullptr,
-        false, 0, &error::descriptor};
-const snakehead::Descriptor error::descriptor{"zlib.error", &snakehead::Exception::descriptor,
-        &error::gc_type, "zlib", snakehead::type_id("zlib", "error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
+        &error::descriptor};
+const py::Descriptor error::descriptor{"zlib.error", &Exception::descriptor, &error::gc_type,
+        "zlib", py::type_id("zlib", "error"), py::Kind::Class, 0, py::object_offset_of<error>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Compress_::trace_fields(snakehead::Tracer& t) const
+void Compress_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_stream);
+    py::trace(t, this->_stream);
 }
 
-const snakehead::GcType Compress_::gc_type{sizeof(Compress_), &snakehead::trace_object<Compress_>,
-        nullptr, false, 0, &Compress_::descriptor};
-const snakehead::Descriptor Compress_::descriptor{"zlib._Compress", nullptr, &Compress_::gc_type,
-        "zlib", snakehead::type_id("zlib", "_Compress"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Compress_>};
+const py::GcType Compress_::gc_type{sizeof(Compress_), &py::trace_object<Compress_>, nullptr, false,
+        0, &Compress_::descriptor};
+const py::Descriptor Compress_::descriptor{"zlib._Compress", nullptr, &Compress_::gc_type, "zlib",
+        py::type_id("zlib", "_Compress"), py::Kind::Class, 0, py::object_offset_of<Compress_>};
 
-void Decompress_::trace_fields(snakehead::Tracer& t) const
+void Decompress_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_stream);
-    snakehead::trace(t, this->_zdict);
-    snakehead::trace(t, this->unused_data);
-    snakehead::trace(t, this->unconsumed_tail);
-    snakehead::trace(t, this->eof);
+    py::trace(t, this->_stream);
+    py::trace(t, this->_zdict);
+    py::trace(t, this->unused_data);
+    py::trace(t, this->unconsumed_tail);
+    py::trace(t, this->eof);
 }
 
-const snakehead::GcType Decompress_::gc_type{sizeof(Decompress_),
-        &snakehead::trace_object<Decompress_>, nullptr, false, 0, &Decompress_::descriptor};
-const snakehead::Descriptor Decompress_::descriptor{"zlib._Decompress", nullptr,
-        &Decompress_::gc_type, "zlib", snakehead::type_id("zlib", "_Decompress"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Decompress_>};
+const py::GcType Decompress_::gc_type{sizeof(Decompress_), &py::trace_object<Decompress_>, nullptr,
+        false, 0, &Decompress_::descriptor};
+const py::Descriptor Decompress_::descriptor{"zlib._Decompress", nullptr, &Decompress_::gc_type,
+        "zlib", py::type_id("zlib", "_Decompress"), py::Kind::Class, 0,
+        py::object_offset_of<Decompress_>};
 
 }  // namespace snk::zlib

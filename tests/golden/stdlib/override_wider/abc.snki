@@ -3,4 +3,4 @@ module abc (../../stdlib/abc.py)
 imports 
 class ABC: heap
 def abstractmethod[F](funcobj: F) -> F: noalloc; escapes funcobj
-cpp-interface 010e4deded8f1b8ac10f02e47d00e9f5
+cpp-interface 8fab3c19b360734786f992ba0dd1c4e1

@@ -19,19 +19,16 @@ export module std_shutil;
 
 import snakehead;
 
-export namespace snk::std_shutil {
-
-inline constexpr const char* snk_file_ = "std_shutil.py";
-
-}  // namespace snk::std_shutil
-
 namespace snk::std_shutil {
+
+namespace py = snakehead;
+using py::BaseException, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,118 +52,116 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_shutil {
 
-inline snakehead::str ROOT{};
+inline str ROOT{};
 
 // L12: def write(path: str, text: str) -> None:
-void write(snakehead::str path, snakehead::str text);
+void write(str path, str text);
 
 // L18: def tree(path: str) -> list[str]:
-snakehead::list<snakehead::str> tree(snakehead::str path);
+list<str> tree(str path);
 
 // L31: def attempt(what: str, f: Callable[[], str]) -> None:
-void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f);
+void attempt(str what, fn<str()> f);
 
 // L38: def copy_there(a: str, b: str) -> str:
-SNK_SMALL snakehead::str copy_there(snakehead::str a, snakehead::str b);
+SNK_SMALL str copy_there(str a, str b);
 
 // L43: def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-SNK_SMALL void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
-        snakehead::BaseException* exc);
+SNK_SMALL void failed(fn<void(str)> func, str path, BaseException* exc);
 
 // L47: def removed(path: str) -> str:
-SNK_SMALL snakehead::str removed(snakehead::str path);
+SNK_SMALL str removed(str path);
 
 // L66: lambda:
 struct lambda_closure_0 {
-    snakehead::str a;
-    snakehead::str operator()();
+    str a;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: lambda:
 struct lambda_closure_1 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L68: lambda:
 struct lambda_closure_2 {
-    snakehead::str a;
-    snakehead::str operator()();
+    str a;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L85: lambda:
 struct lambda_closure_3 {
-    snakehead::str src;
-    snakehead::str operator()();
+    str src;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L96: lambda:
 struct lambda_closure_4 {
-    snakehead::str src;
-    snakehead::str operator()();
+    str src;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L103: lambda:
 struct lambda_closure_5 {
-    snakehead::str a;
-    snakehead::str operator()();
+    str a;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L111: lambda:
 struct lambda_closure_6 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L113: lambda:
 struct lambda_closure_7 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L123: lambda:
 struct lambda_closure_8 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L127: lambda function, path, e:
 struct lambda_closure_9 {
-    snakehead::list<snakehead::str> told;
-    void operator()(snakehead::fn<void(snakehead::str)> function, snakehead::str path,
-            snakehead::BaseException* e);
+    list<str> told;
+    void operator()(fn<void(str)> function, str path, BaseException* e);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L134: lambda:
 struct lambda_closure_10 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L52: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
+    py::trace(tracer, ROOT);
 }
 
 // std_shutil.py's top, which the initialisation runs.

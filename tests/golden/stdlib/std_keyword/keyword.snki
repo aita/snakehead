@@ -4,4 +4,4 @@ imports
 def iskeyword(s: str) -> bool: noalloc
 def issoftkeyword(s: str) -> bool: noalloc
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface d595b89130cda68e25ea55567c8329a2
+cpp-interface 4f5c2e4a2b21f4959792e8864bf5912a

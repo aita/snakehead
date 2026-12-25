@@ -40,48 +40,46 @@ import snakehead;
 
 namespace snk::math {
 
+using py::OverflowError, py::ValueError, py::list, py::str;
+
 // L671: def factorial(n: int, /) -> int:
 // Find n!.
-snakehead::Int factorial(snakehead::Int n)
+Int factorial(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), n, (snakehead::Int) r, (snakehead::Int) i_from_1,
-            (snakehead::Int) i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-            (snakehead::Int) i_big_1);
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), n, (Int) r, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (n < 0) {
         // L674: raise ValueError("factorial() not defined for negative values")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("factorial() not defined for negative values"))),
-                674);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("factorial() not defined for negative values"))), 674);
     }
     if (n > std::int64_t{9223372036854775807}) {
         // L676: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str(
-                "factorial() argument should not exceed 9223372036854775807"))), 676);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 676);
     }
-    snakehead::Int r = 1;  SNK_KEEP(r);
+    Int r = 1;  SNK_KEEP(r);
     // L678: for i in range(2, n + 1):
     //           r *= i
-    snakehead::Int i_from_1 = snakehead::Int(2);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::Int::from_i128(snakehead::i128(n.value()) + 1);
-            SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(2);  SNK_KEEP(i_from_1);
+    Int i_to_1 = Int::from_i128(py::i128(n.value()) + 1);  SNK_KEEP(i_to_1); SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1);
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            r = snakehead::own::mul<1>(r, i_big_1);  SNK_KEEP(r);
+            r = py::own::mul<1>(r, i_big_1);  SNK_KEEP(r);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            r = snakehead::own::mul<1>(r, snakehead::Int(i));  SNK_KEEP(r);
+            r = py::own::mul<1>(r, Int(i));  SNK_KEEP(r);
         }
     }
     return r;
@@ -92,9 +90,9 @@ snakehead::Int factorial(snakehead::Int n)
 namespace snk::math {
 
 // L684: def _gcd2(a: int, b: int, /) -> int:
-SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b)
+SNK_SMALL Int _gcd2(Int a, Int b)
 {
-    return snakehead::math::gcd2(a, b);
+    return py::math::gcd2(a, b);
 }
 
 }  // namespace snk::math
@@ -103,40 +101,37 @@ namespace snk::math {
 
 // L687: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
-snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
+Int gcd(tuple_of<Int> integers)
 {
-    snakehead::Int g = 0;  SNK_ROOTS_IN(snakehead::ctx(), integers, g, (snakehead::Int) a);
-    for (snakehead::Int a : integers) {  SNK_KEEP(a);
-        g = snakehead::math::gcd2(g, a);  SNK_KEEP(g, a, g);
+    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g, (Int) a);
+    for (Int a : integers) {  SNK_KEEP(a);
+        g = py::math::gcd2(g, a);  SNK_KEEP(g, a, g);
     }
     return g;
 }
 
 // L696: def lcm(*integers: int) -> int:
 // Least Common Multiple.
-snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
+Int lcm(tuple_of<Int> integers)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int a;
-    for (snakehead::Int a_item_1 : integers) {
+    Int a;
+    for (Int a_item_1 : integers) {
         a = a_item_1;
         if (a == 0) {
             return 0;
         }
     }
-    snakehead::Int r = 1;
-            SNK_ROOTS_IN(snakehead::ctx(), integers, a, r, (snakehead::Int) a_item_2,
-                    (snakehead::Int) floordiv_1);
-    for (snakehead::Int a_item_2 : integers) {  SNK_KEEP(a_item_2);
+    Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) a_item_2, (Int) floordiv_1);
+    for (Int a_item_2 : integers) {  SNK_KEEP(a_item_2);
         a = a_item_2;  SNK_KEEP(a);
         // L707: q = r // gcd(r, a)
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(r,
-                ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a}), floordiv_1), 707);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(r, math::gcd(tuple_of<Int>{r, a}), floordiv_1), 707);
                 SNK_KEEP(floordiv_1);
-        snakehead::Int q = floordiv_1;
-        r = (q < 0 ? -q : q) * snakehead::abs_int(a);  SNK_KEEP(r);
+        Int q = floordiv_1;
+        r = (q < 0 ? -q : q) * py::abs_int(a);  SNK_KEEP(r);
     }
     return r;
 }
@@ -147,9 +142,9 @@ namespace snk::math {
 
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-SNK_SMALL snakehead::Int _bit_length(snakehead::Int n)
+SNK_SMALL Int _bit_length(Int n)
 {
-    return snakehead::int_bit_length(n);
+    return py::int_bit_length(n);
 }
 
 }  // namespace snk::math
@@ -158,81 +153,76 @@ namespace snk::math {
 
 // L717: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
-snakehead::Int isqrt(snakehead::Int n)
+Int isqrt(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), n, (snakehead::Int) c, (snakehead::Int) a, (snakehead::Int) d,
-            (snakehead::Int) prev, (snakehead::Int) s_from_1, (snakehead::Int) s_to_1,
-            (snakehead::Int) s_by_1, (snakehead::RangeLoop<false>) s_range_1,
-            (snakehead::Int) s_big_1);
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), n, (Int) c, (Int) a, (Int) d, (Int) prev, (Int) s_from_1, (Int) s_to_1,
+            (Int) s_by_1, (py::RangeLoop<false>) s_range_1, (Int) s_big_1);
 
     if (n < 0) {
         // L720: raise ValueError("isqrt() argument must be nonnegative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))), 720);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("isqrt() argument must be nonnegative"))), 720);
     }
     if (n == 0) {
         return 0;
     }
-    snakehead::Int c = snakehead::own::floordiv<1>(::snk::math::_bit_length(n) - 1,
-            snakehead::Int(2));  SNK_KEEP(c);
-    snakehead::Int a = 1;  SNK_KEEP(a);
-    snakehead::Int d = 0;  SNK_KEEP(d);
-    snakehead::Int prev;  SNK_KEEP(prev);
+    Int c = py::own::floordiv<1>(math::_bit_length(n) - 1, Int(2));  SNK_KEEP(c);
+    Int a = 1;  SNK_KEEP(a);
+    Int d = 0;  SNK_KEEP(d);
+    Int prev;  SNK_KEEP(prev);
     // L726: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-    snakehead::Int s_from_1 = snakehead::Int(0);  SNK_KEEP(s_from_1);
-    snakehead::Int s_to_1 = ::snk::math::_bit_length(c);  SNK_KEEP(s_to_1);
-    snakehead::Int s_by_1 = snakehead::Int(1);  SNK_KEEP(s_by_1);
-    const bool s_past_1 = snakehead::range_past(s_from_1, s_to_1, s_by_1);
+    Int s_from_1 = Int(0);  SNK_KEEP(s_from_1);
+    Int s_to_1 = math::_bit_length(c);  SNK_KEEP(s_to_1);
+    Int s_by_1 = Int(1);  SNK_KEEP(s_by_1);
+    const bool s_past_1 = py::range_past(s_from_1, s_to_1, s_by_1);
             SNK_KEEP(s_from_1, s_to_1, s_by_1);
     if (s_past_1) {
-        snakehead::RangeLoop<false> s_range_1 =
-                snakehead::RangeLoop<false>(snakehead::range_last(s_from_1, s_to_1, s_by_1),
-                s_from_1 - s_by_1, -1);  SNK_KEEP(s_range_1, s_from_1, s_to_1, s_by_1);
-        snakehead::Int s_big_1;  SNK_KEEP(s_big_1);
+        py::RangeLoop<false> s_range_1 =
+                py::RangeLoop<false>(py::range_last(s_from_1, s_to_1, s_by_1), s_from_1 - s_by_1,
+                -1);  SNK_KEEP(s_range_1, s_from_1, s_to_1, s_by_1);
+        Int s_big_1;  SNK_KEEP(s_big_1);
         for (; s_range_1.next(s_big_1); ) {  SNK_KEEP(s_big_1); SNK_KEEP_MOVED(s_range_1);
-            snakehead::replace(prev, d);  SNK_KEEP(d, prev);
-            d = snakehead::Int();  SNK_KEEP(d);
-            snakehead::replace(d, snakehead::rshift(c, s_big_1));  SNK_KEEP(d, s_big_1);
+            py::replace(prev, d);  SNK_KEEP(d, prev);
+            d = Int();  SNK_KEEP(d);
+            py::replace(d, py::rshift(c, s_big_1));  SNK_KEEP(d, s_big_1);
             // L729: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-            snakehead::Int lshift_1{};
-            SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)),
-                    lshift_1), 729);
-            snakehead::Int rshift_1{};
-            SNK_REQUIRE(snakehead::rshift(n,
-                    snakehead::own::add<1>(snakehead::own::sub<1>(
-                    snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_1), 729);
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_1, a, floordiv_1), 729);
-            a = snakehead::own::add<3>(lshift_1, floordiv_1);  SNK_KEEP(a);
+            Int lshift_1{};
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 729);
+            Int rshift_1{};
+            SNK_REQUIRE(
+                    py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
+                    Int(1)), rshift_1), 729);
+            Int floordiv_1{};
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 729);
+            a = py::own::add<3>(lshift_1, floordiv_1);  SNK_KEEP(a);
         }
     } else {
-        std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
+        std::uint64_t s_left_1 = py::range_count(s_from_1, s_to_1, s_by_1);
                 SNK_KEEP(s_from_1, s_to_1, s_by_1);
-        for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1, s_by_1).value();
-                s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
-            snakehead::replace(prev, d);  SNK_KEEP(d, prev);
-            d = snakehead::Int();  SNK_KEEP(d);
-            snakehead::replace(d, snakehead::rshift(c, snakehead::Int(s)));  SNK_KEEP(d);
+        for (std::int64_t s = py::range_last(s_from_1, s_to_1, s_by_1).value(); s_left_1-- != 0;
+                s = py::range_next(s, -1)) {
+            py::replace(prev, d);  SNK_KEEP(d, prev);
+            d = Int();  SNK_KEEP(d);
+            py::replace(d, py::rshift(c, Int(s)));  SNK_KEEP(d);
             // L729: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-            snakehead::Int lshift_2{};
-            SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)),
-                    lshift_2), 729);
-            snakehead::Int rshift_2{};
-            SNK_REQUIRE(snakehead::rshift(n,
-                    snakehead::own::add<1>(snakehead::own::sub<1>(
-                    snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2), 729);
-            snakehead::Int floordiv_2{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_2), 729);
-            a = snakehead::own::add<3>(lshift_2, floordiv_2);  SNK_KEEP(a);
+            Int lshift_2{};
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_2), 729);
+            Int rshift_2{};
+            SNK_REQUIRE(
+                    py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
+                    Int(1)), rshift_2), 729);
+            Int floordiv_2{};
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_2, a, floordiv_2), 729);
+            a = py::own::add<3>(lshift_2, floordiv_2);  SNK_KEEP(a);
         }
     }
     // L731: return a - 1 if a > n // a else a
-    snakehead::Int floordiv_3{};
-    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_3), 731);
+    Int floordiv_3{};
+    SNK_REQUIRE(py::floordiv(n, a, floordiv_3), 731);
     return a > floordiv_3 ? a - 1 : a;
 }
 
@@ -248,53 +238,49 @@ snakehead::Int isqrt(snakehead::Int n)
 //
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
-snakehead::Int comb(snakehead::Int n, snakehead::Int k)
+Int comb(Int n, Int k)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (n < 0) {
         // L748: raise ValueError("n must be a non-negative integer")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("n must be a non-negative integer"))), 748);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
+                748);
     }
     if (k < 0) {
         // L750: raise ValueError("k must be a non-negative integer")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("k must be a non-negative integer"))), 750);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
+                750);
     }
     if (k > n) {
         return 0;
     }
-    k = snakehead::min_of<snakehead::Int>(k, n - k);
-    snakehead::list<snakehead::Int> snk_h_comp_758_14;
+    k = py::min_of<Int>(k, n - k);
+    list<Int> comp;
     // L758: [n - k + j for j in range(1, k + 1)]
-    snakehead::Int snk_h_v_j_758_14_from_1 = snakehead::Int(1);
-    snakehead::Int snk_h_v_j_758_14_to_1 = k + 1;
-    std::int64_t snk_h_v_j_758_14_a_1 = 0;
-    std::int64_t snk_h_v_j_758_14_b_1 = 0;
-    bool snk_h_v_j_758_14_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_j_758_14_from_1, snk_h_v_j_758_14_to_1, 1, snk_h_v_j_758_14_a_1,
-            snk_h_v_j_758_14_b_1, nullptr, &snk_h_v_j_758_14_cut_1);
-    if (snk_h_v_j_758_14_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_j_758_14_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_j_758_14_from_1, snk_h_v_j_758_14_to_1, 1);
-        snakehead::Int snk_h_v_j_758_14_big_1;
-        for (; snk_h_v_j_758_14_range_1.next(snk_h_v_j_758_14_big_1); ) {
-            snk_h_comp_758_14.append(snakehead::own::add<1>(n - k, snk_h_v_j_758_14_big_1));
+    Int j_from_1 = Int(1);
+    Int j_to_1 = k + 1;
+    std::int64_t j_a_1 = 0;
+    std::int64_t j_b_1 = 0;
+    bool j_cut_1 = false;
+    py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+    if (j_cut_1) {
+        py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+        Int j_big_1;
+        for (; j_range_1.next(j_big_1); ) {
+            comp.append(py::own::add<1>(n - k, j_big_1));
         }
     } else {
-        for (std::int64_t snk_h_v_j_758_14 = snk_h_v_j_758_14_a_1;
-                snk_h_v_j_758_14 < snk_h_v_j_758_14_b_1; snk_h_v_j_758_14++) {
-            snk_h_comp_758_14.append(snakehead::own::add<1>(n - k,
-                    snakehead::small(snk_h_v_j_758_14)));
+        for (std::int64_t j_2 = j_a_1; j_2 < j_b_1; j_2++) {
+            comp.append(py::own::add<1>(n - k, py::small(j_2)));
         }
     }
-    snakehead::list<snakehead::Int> factors = snk_h_comp_758_14;
+    list<Int> factors = comp;
     // L759: composite = [False] * (k + 1)
-    snakehead::list<bool> value_1 = snakehead::list<bool>{false} * (k + 1);  SNK_CHECK(759);
-    snakehead::list<bool> composite = value_1;
-    snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
-    snakehead::Int e;
+    list<bool> value_1 = list<bool>{false} * (k + 1);  SNK_CHECK(759);
+    list<bool> composite = value_1;
+    Int first = py::own::add<1>(n - k, Int(1));
+    Int e;
     // L761: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
@@ -313,32 +299,33 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     //                   factors[j] //= p
     //                   e -= 1
     //               j += p
-    snakehead::Int p_from_1 = snakehead::Int(2);
-    snakehead::Int p_to_1 = k + 1;
+    Int p_from_1 = Int(2);
+    Int p_to_1 = k + 1;
     std::int64_t p_a_1 = 0;
     std::int64_t p_b_1 = 0;
     bool p_cut_1 = false;
-    snakehead::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr, &p_cut_1);
+    py::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr, &p_cut_1);
     if (p_cut_1) {
-        snakehead::RangeLoop<true> p_range_1 = snakehead::RangeLoop<true>(p_from_1, p_to_1, 1);
-        snakehead::Int p_big_1;
+        py::RangeLoop<true> p_range_1 = py::RangeLoop<true>(p_from_1, p_to_1, 1);
+        Int p_big_1;
         for (; p_range_1.next(p_big_1); ) {
             if (composite.unchecked(p_big_1.value())) {
                 continue;
             }
             std::int64_t m = 2 * p_big_1.value();
-            while (snakehead::small(m) <= k) {
+            while (py::small(m) <= k) {
                 composite.set_unchecked(m, true);
                 m += p_big_1.value();
             }
-            snakehead::replace(e, snakehead::Int(0));
-            snakehead::Int q = k;
+            py::replace(e, Int(0));
+            Int q = k;
             while (q > 0) {
-                q = snakehead::floordiv(q, snakehead::Int(p_big_1));
-                e = snakehead::own::add<1>(e, q);
+                q = py::floordiv(q, Int(p_big_1));
+                e = py::own::add<1>(e, q);
             }
-            snakehead::Int j = snakehead::small(
-                    snakehead::mod64(p_big_1.value() - (first % p_big_1).value(), p_big_1.value()));
+            Int j =
+                    py::small(py::mod64(p_big_1.value() - (first % p_big_1).value(),
+                    p_big_1.value()));
             while (e > 0) {
                 // L775: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
@@ -346,16 +333,15 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                 while (true) {
                     bool and_1 = e > 0;
                     if (and_1) {
-                        snakehead::Int item_1{};
+                        Int item_1{};
                         SNK_REQUIRE(factors.item(j, item_1), 775);
                         and_1 = item_1 % p_big_1 == 0;
                     }
                     if (!and_1)
                         break;
                     factors.set_unchecked(j.value(),
-                            snakehead::floordiv(factors.unchecked(j.value()),
-                            snakehead::Int(p_big_1)));
-                    e = snakehead::own::sub<1>(e, snakehead::Int(1));
+                            py::floordiv(factors.unchecked(j.value()), Int(p_big_1)));
+                    e = py::own::sub<1>(e, Int(1));
                 }
                 j += p_big_1;
             }
@@ -366,18 +352,17 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                 continue;
             }
             std::int64_t m = 2 * p;
-            while (snakehead::small(m) <= k) {
+            while (py::small(m) <= k) {
                 composite.set_unchecked(m, true);
                 m += p;
             }
-            snakehead::replace(e, snakehead::Int(0));
-            snakehead::Int q = k;
+            py::replace(e, Int(0));
+            Int q = k;
             while (q > 0) {
-                q = snakehead::floordiv(q, snakehead::Int(p));
-                e = snakehead::own::add<1>(e, q);
+                q = py::floordiv(q, Int(p));
+                e = py::own::add<1>(e, q);
             }
-            snakehead::Int j = snakehead::small(
-                    snakehead::mod64(p - (first % snakehead::small(p)).value(), p));
+            Int j = py::small(py::mod64(p - (first % py::small(p)).value(), p));
             while (e > 0) {
                 // L775: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
@@ -385,23 +370,23 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                 while (true) {
                     bool and_2 = e > 0;
                     if (and_2) {
-                        snakehead::Int item_2{};
+                        Int item_2{};
                         SNK_REQUIRE(factors.item(j, item_2), 775);
-                        and_2 = item_2 % snakehead::small(p) == 0;
+                        and_2 = item_2 % py::small(p) == 0;
                     }
                     if (!and_2)
                         break;
                     factors.set_unchecked(j.value(),
-                            snakehead::floordiv(factors.unchecked(j.value()), snakehead::Int(p)));
-                    e = snakehead::own::sub<1>(e, snakehead::Int(1));
+                            py::floordiv(factors.unchecked(j.value()), Int(p)));
+                    e = py::own::sub<1>(e, Int(1));
                 }
                 j += p;
             }
         }
     }
-    snakehead::Int r = 1;
-    for (snakehead::Int f : factors) {
-        r = snakehead::own::mul<1>(r, f);
+    Int r = 1;
+    for (Int f : factors) {
+        r = py::own::mul<1>(r, f);
     }
     return r;
 }
@@ -412,25 +397,25 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     // L46: inf: Final = float("inf")
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK(46);
-    ::snk::math::inf = tmp_1;  SNK_CHECK(46);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK(46);
+    math::inf = tmp_1;  SNK_CHECK(46);
     // L47: nan: Final = float("nan")
-    double tmp_2 = snakehead::parse_float("nan");  SNK_CHECK(47);
-    ::snk::math::nan = tmp_2;  SNK_CHECK(47);
+    double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
+    math::nan = tmp_2;  SNK_CHECK(47);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

@@ -13,4 +13,4 @@ class slice: heap
   def __eq__(other: slice) -> bool: noalloc
   def indices(length: int) -> tuple[int, int, int]: may raise TypeError, ValueError; may allocate; escapes length
   def _snk_bounds(length: int) -> tuple[int, int, int]: may raise TypeError, ValueError; may allocate; escapes length
-cpp-interface 7b893cddc5df7649349bc2d0b50710be
+cpp-interface 4e89f0af3396b4e97942d5c2e4b6f07b

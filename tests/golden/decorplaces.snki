@@ -6,4 +6,4 @@ def _decorated_f(x: int) -> int: may raise ValueError, RecursionError; noalloc; 
 def f(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError; noalloc
-cpp-interface 8857e91164164557376f475fac6afb33
+cpp-interface cdf7fbfe22e19a65e06684dda6142f40

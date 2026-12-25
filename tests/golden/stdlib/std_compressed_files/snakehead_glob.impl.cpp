@@ -31,8 +31,10 @@ import snakehead_pattern;
 
 namespace snk::snakehead_glob {
 
-Globber_Zurecursive::Globber_Zurecursive(Globber* self, snakehead::str path, snakehead::str joined,
-        snakehead::list<snakehead::str> parts, snakehead::Int at, bool exists)
+using py::OSError;
+
+Globber_Zurecursive::Globber_Zurecursive(Globber* self, str path, str joined, list<str> parts,
+        Int at, bool exists)
     : self(self),
       path(path),
       joined(joined),
@@ -42,8 +44,7 @@ Globber_Zurecursive::Globber_Zurecursive(Globber* self, snakehead::str path, sna
 {
 }
 
-Globber_Zuchildren::Globber_Zuchildren(Globber* self, snakehead::str path, snakehead::str part,
-        snakehead::list<snakehead::str> parts, snakehead::Int at)
+Globber_Zuchildren::Globber_Zuchildren(Globber* self, str path, str part, list<str> parts, Int at)
     : self(self),
       path(path),
       part(part),
@@ -52,8 +53,7 @@ Globber_Zuchildren::Globber_Zuchildren(Globber* self, snakehead::str path, snake
 {
 }
 
-Globber_select::Globber_select(Globber* self, snakehead::str path,
-        snakehead::list<snakehead::str> parts, snakehead::Int at, bool exists)
+Globber_select::Globber_select(Globber* self, str path, list<str> parts, Int at, bool exists)
     : self(self),
       path(path),
       parts(parts),
@@ -63,23 +63,23 @@ Globber_select::Globber_select(Globber* self, snakehead::str path,
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Globber_select::snk_h_step(snakehead::str& out)
+bool Globber_select::snk_h_step(str& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        n = snakehead::len(parts).value();
-        if (at == snakehead::small(n)) {
+        n = py::len(parts).value();
+        if (at == py::small(n)) {
             // L33: if exists or os.path.lexists(path):
             //          yield path
             or_1 = exists;
             if (!or_1) {
                 lexists_1 = ::snk::posixpath::lexists(
-                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                        std::in_place_index<1>, path});  SNK_GC(); SNK_LEAVE_PASS();
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        path});  SNK_GC(); SNK_LEAVE_PASS();
                 or_1 = lexists_1;
             }
             if (or_1) {
@@ -93,61 +93,61 @@ bool Globber_select::snk_h_step(snakehead::str& out)
             return false;
         }
         // L36: part = parts[at]
-        item_1 = snakehead::str{};
+        item_1 = str{};
         if (!parts.item(at, item_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         part = item_1;
         at += 1;
         if (part == "**") {
-            while (at < snakehead::small(n) && parts[at] == "**") {  SNK_GC(); SNK_LEAVE_POLL();
+            while (at < py::small(n) && parts[at] == "**") {  SNK_GC(); SNK_LEAVE_POLL();
                 at += 1;
             }
             joined = "**";
             if (self->follow_symlinks) {
-                while (at < snakehead::small(n) && !::snk::snakehead_glob::_special(parts[at])) {
+                while (at < py::small(n) && !snakehead_glob::_special(parts[at])) {
                             SNK_GC(); SNK_LEAVE_POLL();
                     joined += self->sep + parts[at];
                     at += 1;
                 }
             }
             // L46: yield from self._recursive(path, joined, parts, at, exists)
-            inner_1 = snakehead::make<::snk::snakehead_glob::Globber_Zurecursive>(self, path,
-                    joined, parts, at, exists);
+            inner_1 = py::make<snakehead_glob::Globber_Zurecursive>(self, path, joined, parts, at,
+                    exists);
         case 2:;
-            if (snakehead::delegate(inner_1, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
             } else {  SNK_KEEP(out);
             }
                     SNK_GC(); SNK_LEAVE_PASS();
-        } else if (::snk::snakehead_glob::_special(part)) {
+        } else if (snakehead_glob::_special(part)) {
             // L48: yield from self.select(path + part + (self.sep if at < n else ""), parts, at,
             //         exists)
-            inner_2 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
-                    snakehead::format(path, part, at < snakehead::small(n) ? self->sep : ""), parts,
-                    at, exists);  SNK_GC();
+            inner_2 = py::make<snakehead_glob::Globber_select>(self,
+                    py::format(path, part, at < py::small(n) ? self->sep : ""), parts, at, exists);
+                    SNK_GC();
         case 3:;
-            if (snakehead::delegate(inner_2, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
                 state = 3;
                 return true;
             } else {  SNK_KEEP(out);
             }
                     SNK_GC(); SNK_LEAVE_PASS();
         } else if (!self->pedantic && !::snk::snakehead_pattern::has_magic(part)) {
-            while (at < snakehead::small(n) && !::snk::snakehead_pattern::has_magic(parts[at])) {
+            while (at < py::small(n) && !::snk::snakehead_pattern::has_magic(parts[at])) {
                         SNK_GC(); SNK_LEAVE_POLL();
                 part += self->sep + parts[at];
                 at += 1;
             }
             // L53: yield from self.select(path + part + (self.sep if at < n else ""), parts, at,
             //         False)
-            inner_3 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
-                    snakehead::format(path, part, at < snakehead::small(n) ? self->sep : ""), parts,
-                    at, false);  SNK_GC();
+            inner_3 = py::make<snakehead_glob::Globber_select>(self,
+                    py::format(path, part, at < py::small(n) ? self->sep : ""), parts, at, false);
+                    SNK_GC();
         case 4:;
-            if (snakehead::delegate(inner_3, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_3, out)) {  SNK_KEEP(out);
                 state = 4;
                 return true;
             } else {  SNK_KEEP(out);
@@ -155,10 +155,9 @@ bool Globber_select::snk_h_step(snakehead::str& out)
                     SNK_GC(); SNK_LEAVE_PASS();
         } else {
             // L55: yield from self._children(path, part, parts, at)
-            inner_4 = snakehead::make<::snk::snakehead_glob::Globber_Zuchildren>(self, path, part,
-                    parts, at);
+            inner_4 = py::make<snakehead_glob::Globber_Zuchildren>(self, path, part, parts, at);
         case 5:;
-            if (snakehead::delegate(inner_4, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_4, out)) {  SNK_KEEP(out);
                 state = 5;
                 return true;
             } else {  SNK_KEEP(out);
@@ -171,41 +170,41 @@ bool Globber_select::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Globber_select::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Globber_select::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Globber_select::next(snakehead::str& out)
+bool Globber_select::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
+bool Globber_Zurecursive::snk_h_step(str& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         every = joined == "**";
-        dir_only = at < snakehead::len(parts);
-        snk_h_comp_70_19 = snakehead::list<::snk::snakehead_pattern::Segment*>();  SNK_GC();
+        dir_only = at < py::len(parts);
+        snk_h_comp_70_19 = list<::snk::snakehead_pattern::Segment*>();  SNK_GC();
         // L70: [Segment(p, self.fold, True) for p in joined.split(self.sep)]
         tmp_1 = joined.split(self->sep);  SNK_GC(); SNK_LEAVE_PASS();
         snk_h_v_p_70_19_seq_1 = tmp_1;
@@ -214,35 +213,34 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
             snk_h_v_p_70_19 = *snk_h_v_p_70_19_it_1;
             ++snk_h_v_p_70_19_it_1;  SNK_LEAVE_POLL();
             // L70: [Segment(p, self.fold, True) for p in joined.split(self.sep)]
-            segment_1 = snakehead::init_rooted(snakehead::make<::snk::snakehead_pattern::Segment>(),
+            segment_1 = py::init_rooted(py::make<::snk::snakehead_pattern::Segment>(),
                     snk_h_v_p_70_19, self->fold, true);  SNK_LEAVE_PASS();
             snk_h_comp_70_19.append(segment_1);
         }
                 SNK_GC();
         segments = snk_h_comp_70_19;
-        start = snakehead::len(path).value();
+        start = py::len(path).value();
         // L72: if every or match_from([""], 0, segments, 0):
         //          yield from self.select(path, parts, at, exists)
         or_1 = every;
         if (!or_1) {
-            match_from_1 = ::snk::snakehead_pattern::match_from(snakehead::list<snakehead::str>{""},
-                    0, segments, 0);  SNK_GC(); SNK_LEAVE_PASS();
+            match_from_1 = ::snk::snakehead_pattern::match_from(list<str>{""}, 0, segments, 0);
+                    SNK_GC(); SNK_LEAVE_PASS();
             or_1 = match_from_1;
         }
         if (or_1) {
             // L73: yield from self.select(path, parts, at, exists)
-            inner_1 = snakehead::make<::snk::snakehead_glob::Globber_select>(self, path, parts, at,
-                    exists);
+            inner_1 = py::make<snakehead_glob::Globber_select>(self, path, parts, at, exists);
         case 1:;
-            if (snakehead::delegate(inner_1, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
                 return true;
             } else {  SNK_KEEP(out);
             }
                     SNK_GC(); SNK_LEAVE_PASS();
         }
-        stack = snakehead::list<snakehead::str>{path};
-        while (snakehead::len(stack) != 0) {  SNK_GC(); SNK_LEAVE_POLL();
+        stack = list<str>{path};
+        while (py::len(stack) != 0) {  SNK_GC(); SNK_LEAVE_POLL();
             // L76: for entry in _entries(stack.pop()):
             //          is_dir = entry.is_dir(follow_symlinks=self.follow_symlinks)
             //          if not is_dir and dir_only:
@@ -256,7 +254,7 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
             //                  yield below
             //          if is_dir:
             //              stack.append(below)
-            _entries_1 = ::snk::snakehead_glob::_entries(stack.pop());  SNK_LEAVE_PASS();
+            _entries_1 = snakehead_glob::_entries(stack.pop());  SNK_LEAVE_PASS();
             entry_seq_1 = _entries_1;
             entry_it_1 = entry_seq_1.begin();
             while (entry_it_1 != entry_seq_1.end()) {  SNK_GC();
@@ -277,8 +275,7 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
                 //              yield below
                 or_2 = every;
                 if (!or_2) {
-                    tmp_2 = found.slice(start, snakehead::len(found)).split(self->sep);
-                            SNK_LEAVE_PASS();
+                    tmp_2 = found.slice(start, py::len(found)).split(self->sep);  SNK_LEAVE_PASS();
                     match_from_2 = ::snk::snakehead_pattern::match_from(tmp_2, 0, segments, 0);
                             SNK_LEAVE_PASS();
                     or_2 = match_from_2;
@@ -286,10 +283,10 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
                 if (or_2) {
                     if (dir_only) {
                         // L84: yield from self.select(below, parts, at, True)
-                        inner_2 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
-                                below, parts, at, true);
+                        inner_2 = py::make<snakehead_glob::Globber_select>(self, below, parts, at,
+                                true);
                     case 2:;
-                        if (snakehead::delegate(inner_2, out)) {  SNK_KEEP(out);
+                        if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
                             state = 2;
                             return true;
                         } else {  SNK_KEEP(out);
@@ -314,42 +311,42 @@ bool Globber_Zurecursive::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Globber_Zurecursive::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Globber_Zurecursive::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Globber_Zurecursive::next(snakehead::str& out)
+bool Globber_Zurecursive::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Globber_Zuchildren::snk_h_step(snakehead::str& out)
+bool Globber_Zuchildren::snk_h_step(str& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         every = part == "*";
         // L59: pattern = Pattern(part, self.fold)
-        pattern_1 = snakehead::init_rooted(snakehead::make<::snk::snakehead_pattern::Pattern>(),
-                part, self->fold, "");  SNK_GC(); SNK_LEAVE_PASS();
+        pattern_1 = py::init_rooted(py::make<::snk::snakehead_pattern::Pattern>(), part, self->fold,
+                "");  SNK_GC(); SNK_LEAVE_PASS();
         pattern = pattern_1;
         // L60: for entry in _entries(path):
         //          if every or pattern.matches(entry.name):
@@ -357,7 +354,7 @@ bool Globber_Zuchildren::snk_h_step(snakehead::str& out)
         //                  yield entry.path
         //              elif entry.is_dir():
         //                  yield from self.select(entry.path + self.sep, parts, at, True)
-        _entries_1 = ::snk::snakehead_glob::_entries(path);  SNK_GC(); SNK_LEAVE_PASS();
+        _entries_1 = snakehead_glob::_entries(path);  SNK_GC(); SNK_LEAVE_PASS();
         entry_seq_1 = _entries_1;
         entry_it_1 = entry_seq_1.begin();  SNK_GC();
         while (entry_it_1 != entry_seq_1.end()) {  SNK_GC();
@@ -374,7 +371,7 @@ bool Globber_Zuchildren::snk_h_step(snakehead::str& out)
                 or_1 = matches_1;
             }
             if (or_1) {
-                if (at == snakehead::len(parts)) {
+                if (at == py::len(parts)) {
                     // L63: yield entry.path
                     out = entry->path;  SNK_KEEP(out);
                     state = 1;
@@ -386,10 +383,10 @@ bool Globber_Zuchildren::snk_h_step(snakehead::str& out)
                     is_dir_1 = entry->is_dir(true);  SNK_LEAVE_PASS();
                     if (is_dir_1) {
                         // L65: yield from self.select(entry.path + self.sep, parts, at, True)
-                        inner_1 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
+                        inner_1 = py::make<snakehead_glob::Globber_select>(self,
                                 entry->path + self->sep, parts, at, true);
                     case 2:;
-                        if (snakehead::delegate(inner_1, out)) {  SNK_KEEP(out);
+                        if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                             state = 2;
                             return true;
                         } else {  SNK_KEEP(out);
@@ -406,33 +403,33 @@ bool Globber_Zuchildren::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Globber_Zuchildren::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Globber_Zuchildren::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Globber_Zuchildren::next(snakehead::str& out)
+bool Globber_Zuchildren::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L23: def __init__(self, sep: str, fold: bool, pedantic: bool, follow_symlinks: bool) -> None:
-void Globber::init_(snakehead::str sep, bool fold, bool pedantic, bool follow_symlinks)
+void Globber::init_(str sep, bool fold, bool pedantic, bool follow_symlinks)
 {
-    this->sep = snakehead::stored<snakehead::str>(this, sep);
+    this->sep = py::stored<str>(this, sep);
     this->fold = fold;
     this->pedantic = pedantic;
     this->follow_symlinks = follow_symlinks;
@@ -440,32 +437,28 @@ void Globber::init_(snakehead::str sep, bool fold, bool pedantic, bool follow_sy
 
 // L29: def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 // What parts[at:] select from path, which ends with a separator unless no part is left.
-snakehead::Iterator<snakehead::str>* Globber::select(snakehead::str path,
-        snakehead::list<snakehead::str> parts, snakehead::Int at, bool exists)
+Iterator<str>* Globber::select(str path, list<str> parts, Int at, bool exists)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Iterator<snakehead::str>*);
+    SNK_LIB_DEF_RECURSIVE(Iterator<str>*);
 
-    return snakehead::make<::snk::snakehead_glob::Globber_select>(this, path, parts, at, exists);
+    return py::make<snakehead_glob::Globber_select>(this, path, parts, at, exists);
 }
 
 // L57: def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
-snakehead::Iterator<snakehead::str>* Globber::_children(snakehead::str path, snakehead::str part,
-        snakehead::list<snakehead::str> parts, snakehead::Int at)
+Iterator<str>* Globber::_children(str path, str part, list<str> parts, Int at)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Iterator<snakehead::str>*);
+    SNK_LIB_DEF_RECURSIVE(Iterator<str>*);
 
-    return snakehead::make<::snk::snakehead_glob::Globber_Zuchildren>(this, path, part, parts, at);
+    return py::make<snakehead_glob::Globber_Zuchildren>(this, path, part, parts, at);
 }
 
 // L67: def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) ->
 //         Iterator[str]:
-snakehead::Iterator<snakehead::str>* Globber::_recursive(snakehead::str path, snakehead::str joined,
-        snakehead::list<snakehead::str> parts, snakehead::Int at, bool exists)
+Iterator<str>* Globber::_recursive(str path, str joined, list<str> parts, Int at, bool exists)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Iterator<snakehead::str>*);
+    SNK_LIB_DEF_RECURSIVE(Iterator<str>*);
 
-    return snakehead::make<::snk::snakehead_glob::Globber_Zurecursive>(this, path, joined, parts,
-            at, exists);
+    return py::make<snakehead_glob::Globber_Zurecursive>(this, path, joined, parts, at, exists);
 }
 
 }  // namespace snk::snakehead_glob
@@ -473,41 +466,39 @@ snakehead::Iterator<snakehead::str>* Globber::_recursive(snakehead::str path, sn
 namespace snk::snakehead_glob {
 
 // L91: def _special(part: str) -> bool:
-SNK_SMALL bool _special(snakehead::str part)
+SNK_SMALL bool _special(str part)
 {
     return part == "" || part == "." || part == "..";
 }
 
 // L95: def _entries(path: str) -> list[os.DirEntry[str]]:
-snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path)
+list<::snk::os::DirEntry*> _entries(str path)
 {
-    SNK_LIB_FRAME(snakehead::list<::snk::os::DirEntry*>);
+    SNK_LIB_FRAME(list<::snk::os::DirEntry*>);
 
-    snakehead::list<::snk::os::DirEntry*> result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), path, result,
-                    (snakehead::list<::snk::os::DirEntry*>) snk_h_comp_97_20,
-                    (::snk::os::DirEntry*) snk_h_elt_97_20,
+    list<::snk::os::DirEntry*> result = {};
+            SNK_ROOTS_IN(py::ctx(), path, result, (list<::snk::os::DirEntry*>) comp,
+                    (::snk::os::DirEntry*) elt,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1);
     SNK_TRY {
         // L97: return list(os.scandir(path))
-        snakehead::list<::snk::os::DirEntry*> snk_h_comp_97_20;  SNK_KEEP(snk_h_comp_97_20);
-        ::snk::os::DirEntry* snk_h_elt_97_20 = nullptr;
+        list<::snk::os::DirEntry*> comp;  SNK_KEEP(comp);
+        ::snk::os::DirEntry* elt = nullptr;
         // L97: os.scandir(path))
         ::snk::os::ScandirIterator* scandir_1 =
                 ::snk::os::scandir(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<1>, path});  SNK_CHECK(97);
         ::snk::os::ScandirIterator_Zusnk_iterate* ScandirIterator_snk_iterate_1 =
-                snakehead::make<::snk::os::ScandirIterator_Zusnk_iterate>(
-                scandir_1->snk_u_ZuZuiter_Zu());  SNK_KEEP(ScandirIterator_snk_iterate_1);
-        while (ScandirIterator_snk_iterate_1->snk_h_next(snk_h_elt_97_20)) {
-                    SNK_KEEP(snk_h_elt_97_20);
-            snk_h_comp_97_20.append(snk_h_elt_97_20);
+                py::make<::snk::os::ScandirIterator_Zusnk_iterate>(scandir_1->snk_u_ZuZuiter_Zu());
+                SNK_KEEP(ScandirIterator_snk_iterate_1);
+        while (ScandirIterator_snk_iterate_1->snk_h_next(elt)) {  SNK_KEEP(elt);
+            comp.append(elt);
         }
-                SNK_KEEP(snk_h_elt_97_20); SNK_CHECK(97);
-        result = snk_h_comp_97_20;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OSError) {
-        result = snakehead::list<::snk::os::DirEntry*>();  SNK_KEEP(result);
+                SNK_KEEP(elt); SNK_CHECK(97);
+        result = comp;  SNK_KEEP(result);
+    } SNK_EXCEPT(OSError) {
+        result = list<::snk::os::DirEntry*>();  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -530,113 +521,113 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Globber::trace_fields(snakehead::Tracer& t) const
+void Globber::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->sep);
-    snakehead::trace(t, this->fold);
-    snakehead::trace(t, this->pedantic);
-    snakehead::trace(t, this->follow_symlinks);
+    py::trace(t, this->sep);
+    py::trace(t, this->fold);
+    py::trace(t, this->pedantic);
+    py::trace(t, this->follow_symlinks);
 }
 
-const snakehead::GcType Globber::gc_type{sizeof(Globber), &snakehead::trace_object<Globber>,
-        nullptr, false, 0, &Globber::descriptor};
-const snakehead::Descriptor Globber::descriptor{"snakehead_glob.Globber", nullptr,
-        &Globber::gc_type, "snakehead_glob", snakehead::type_id("snakehead_glob", "Globber"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Globber>};
+const py::GcType Globber::gc_type{sizeof(Globber), &py::trace_object<Globber>, nullptr, false, 0,
+        &Globber::descriptor};
+const py::Descriptor Globber::descriptor{"snakehead_glob.Globber", nullptr, &Globber::gc_type,
+        "snakehead_glob", py::type_id("snakehead_glob", "Globber"), py::Kind::Class, 0,
+        py::object_offset_of<Globber>};
 SNK_GENERATOR_TABLES(Globber_Zurecursive, "Globber__recursive");
 SNK_GENERATOR_TABLES(Globber_Zuchildren, "Globber__children");
 
-void Globber_select::trace_fields(snakehead::Tracer& t) const
+void Globber_select::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->path);
-    snakehead::trace(t, this->parts);
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->exists);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->part);
-    snakehead::trace(t, this->joined);
-    snakehead::trace(t, this->or_1);
-    snakehead::trace(t, this->lexists_1);
-    snakehead::trace(t, this->item_1);
-    snakehead::trace(t, this->inner_1);
-    snakehead::trace(t, this->inner_2);
-    snakehead::trace(t, this->inner_3);
-    snakehead::trace(t, this->inner_4);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->path);
+    py::trace(t, this->parts);
+    py::trace(t, this->at);
+    py::trace(t, this->exists);
+    py::trace(t, this->n);
+    py::trace(t, this->part);
+    py::trace(t, this->joined);
+    py::trace(t, this->or_1);
+    py::trace(t, this->lexists_1);
+    py::trace(t, this->item_1);
+    py::trace(t, this->inner_1);
+    py::trace(t, this->inner_2);
+    py::trace(t, this->inner_3);
+    py::trace(t, this->inner_4);
 }
 
 SNK_GENERATOR_TABLES(Globber_select, "Globber_select");
 
-void Globber_Zurecursive::trace_fields(snakehead::Tracer& t) const
+void Globber_Zurecursive::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->path);
-    snakehead::trace(t, this->joined);
-    snakehead::trace(t, this->parts);
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->exists);
-    snakehead::trace(t, this->every);
-    snakehead::trace(t, this->dir_only);
-    snakehead::trace(t, this->snk_h_v_p_70_19);
-    snakehead::trace(t, this->snk_h_comp_70_19);
-    snakehead::trace(t, this->segments);
-    snakehead::trace(t, this->start);
-    snakehead::trace(t, this->stack);
-    snakehead::trace(t, this->entry);
-    snakehead::trace(t, this->is_dir);
-    snakehead::trace(t, this->found);
-    snakehead::trace(t, this->below);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->snk_h_v_p_70_19_seq_1);
-    snakehead::trace(t, this->snk_h_v_p_70_19_it_1);
-    snakehead::trace(t, this->segment_1);
-    snakehead::trace(t, this->or_1);
-    snakehead::trace(t, this->match_from_1);
-    snakehead::trace(t, this->_entries_1);
-    snakehead::trace(t, this->entry_seq_1);
-    snakehead::trace(t, this->entry_it_1);
-    snakehead::trace(t, this->is_dir_1);
-    snakehead::trace(t, this->or_2);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->match_from_2);
-    snakehead::trace(t, this->inner_1);
-    snakehead::trace(t, this->inner_2);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->path);
+    py::trace(t, this->joined);
+    py::trace(t, this->parts);
+    py::trace(t, this->at);
+    py::trace(t, this->exists);
+    py::trace(t, this->every);
+    py::trace(t, this->dir_only);
+    py::trace(t, this->snk_h_v_p_70_19);
+    py::trace(t, this->snk_h_comp_70_19);
+    py::trace(t, this->segments);
+    py::trace(t, this->start);
+    py::trace(t, this->stack);
+    py::trace(t, this->entry);
+    py::trace(t, this->is_dir);
+    py::trace(t, this->found);
+    py::trace(t, this->below);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->snk_h_v_p_70_19_seq_1);
+    py::trace(t, this->snk_h_v_p_70_19_it_1);
+    py::trace(t, this->segment_1);
+    py::trace(t, this->or_1);
+    py::trace(t, this->match_from_1);
+    py::trace(t, this->_entries_1);
+    py::trace(t, this->entry_seq_1);
+    py::trace(t, this->entry_it_1);
+    py::trace(t, this->is_dir_1);
+    py::trace(t, this->or_2);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->match_from_2);
+    py::trace(t, this->inner_1);
+    py::trace(t, this->inner_2);
 }
 
-void Globber_Zuchildren::trace_fields(snakehead::Tracer& t) const
+void Globber_Zuchildren::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->path);
-    snakehead::trace(t, this->part);
-    snakehead::trace(t, this->parts);
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->every);
-    snakehead::trace(t, this->pattern);
-    snakehead::trace(t, this->entry);
-    snakehead::trace(t, this->pattern_1);
-    snakehead::trace(t, this->_entries_1);
-    snakehead::trace(t, this->entry_seq_1);
-    snakehead::trace(t, this->entry_it_1);
-    snakehead::trace(t, this->or_1);
-    snakehead::trace(t, this->matches_1);
-    snakehead::trace(t, this->is_dir_1);
-    snakehead::trace(t, this->inner_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->path);
+    py::trace(t, this->part);
+    py::trace(t, this->parts);
+    py::trace(t, this->at);
+    py::trace(t, this->every);
+    py::trace(t, this->pattern);
+    py::trace(t, this->entry);
+    py::trace(t, this->pattern_1);
+    py::trace(t, this->_entries_1);
+    py::trace(t, this->entry_seq_1);
+    py::trace(t, this->entry_it_1);
+    py::trace(t, this->or_1);
+    py::trace(t, this->matches_1);
+    py::trace(t, this->is_dir_1);
+    py::trace(t, this->inner_1);
 }
 
 }  // namespace snk::snakehead_glob

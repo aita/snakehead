@@ -22,66 +22,69 @@ import snakehead;
 
 namespace snk::recursion_limit_deep {
 
+using py::RecursionError, py::dict;
+
+constexpr const char* snk_file_ = "recursion_limit_deep.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Leaf::repr_() const
+str Leaf::repr_() const
 {
-    return snakehead::format("Leaf(value=", value, ")");
+    return py::format("Leaf(value=", value, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Leaf::eq_(const Leaf& snk_h_other) const
+bool Leaf::eq_(const Leaf& other) const
 {
-    return value == snk_h_other.value;
+    return value == other.value;
 }
 
 // (the __init__ @dataclass generates)
 void Sum::init_(std::variant<Leaf, Sum*> left, const Leaf& right)
 {
-    this->left = snakehead::stored<std::variant<Leaf, Sum*>>(this, left);
-    this->right = snakehead::stored<Leaf>(this, right);
+    this->left = py::stored<std::variant<Leaf, Sum*>>(this, left);
+    this->right = py::stored<Leaf>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Sum::repr_() const
+str Sum::repr_() const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return snakehead::str();
-    snakehead::repr_guard repr_running_{this};
+        return str();
+    py::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return snakehead::str("...");
+        return str("...");
     }
-    const auto snk_h_text_left = ::snk::recursion_limit_deep::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = right.repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Sum(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = recursion_limit_deep::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = right.repr_();
+    if (py::raised())
+        return str();
+    return py::format("Sum(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Sum::eq_(const Sum* snk_h_other) const
+bool Sum::eq_(const Sum* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            right.eq_(snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && right.eq_(other->right);
 }
 
-count::count(snakehead::Int n) : n(n) {}
+count::count(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool count::snk_h_step(snakehead::Int& out)
+bool count::snk_h_step(Int& out)
 {
     SNK_PART_OF("count", 36);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         if (n > 0) {
             // L38: yield n
@@ -89,24 +92,24 @@ bool count::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 38);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 38);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
             // L39: yield from count(n - 1)
-            inner_1 = snakehead::make<::snk::recursion_limit_deep::count>(n - 1);
+            inner_1 = py::make<recursion_limit_deep::count>(n - 1);
         case 2:;
-            if (snakehead::delegate(inner_1, out)) {  SNK_KEEP(out);
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
             } else {  SNK_KEEP(out);
             }
                     SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 39);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 39);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
         }
     }
@@ -115,83 +118,81 @@ bool count::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool count::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool count::next(snakehead::Int& out)
+bool count::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L21: def total(e: Leaf | Sum) -> int:
-snakehead::Int total(std::variant<Leaf, Sum*> e)
+Int total(std::variant<Leaf, Sum*> e)
 {
-    SNK_DEF_RECURSIVE("total", 21, snakehead::Int);
-    SNK_ROOTS(e, (snakehead::Int) v, (std::variant<Leaf, Sum*>) a, (Leaf) b,
-            (snakehead::Int) total_1);
+    SNK_DEF_RECURSIVE("total", 21, Int);
+    SNK_ROOTS(e, (Int) v, (std::variant<Leaf, Sum*>) a, (Leaf) b, (Int) total_1);
 
     if (e.index() == 0) {
-        snakehead::Int v = (*std::get_if<0>(&e)).value;  SNK_KEEP(v, e); SNK_GC();
+        Int v = (*std::get_if<0>(&e)).value;  SNK_KEEP(v, e); SNK_GC();
         return v;
     } else {
         std::variant<Leaf, Sum*> a = (*std::get_if<1>(&e))->left;  SNK_KEEP(a, e); SNK_GC();
         Leaf b = (*std::get_if<1>(&e))->right;  SNK_KEEP(b, e); SNK_GC();
         // L26: return total(a) + total(b)
-        snakehead::Int total_1 = ::snk::recursion_limit_deep::total(a);
+        Int total_1 = recursion_limit_deep::total(a);
                 SNK_KEEP(total_1); SNK_DROP(a); SNK_CHECK(26);
-        snakehead::Int total_2 = ::snk::recursion_limit_deep::total(
+        Int total_2 = recursion_limit_deep::total(
                 std::variant<Leaf, Sum*>{std::in_place_index<0>, b});  SNK_CHECK(26);
         return total_1 + total_2;
     }
 }
 
 // L29: def nested(n: int) -> Leaf | Sum:
-std::variant<Leaf, Sum*> nested(snakehead::Int n)
+std::variant<Leaf, Sum*> nested(Int n)
 {
     SNK_DEF("nested", 29, std::variant<Leaf, Sum*>);
 
     std::variant<Leaf, Sum*> e = std::variant<Leaf, Sum*>{std::in_place_index<0>, Leaf{0}};
     // L31: for i in range(n):
     //          e = Sum(e, Leaf(i))
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(e, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(e, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
             e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                    snakehead::init_rooted(snakehead::make<Sum>(), e, Leaf{i_big_1})};  SNK_KEEP(e);
+                    py::init_rooted(py::make<Sum>(), e, Leaf{i_big_1})};  SNK_KEEP(e);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                        snakehead::init_rooted(snakehead::make<Sum>(), e, Leaf{i})};  SNK_KEEP(e);
+                        py::init_rooted(py::make<Sum>(), e, Leaf{i})};  SNK_KEEP(e);
             }
         }
     }
@@ -202,43 +203,37 @@ std::variant<Leaf, Sum*> nested(snakehead::Int n)
 void deep()
 {
     SNK_DEF("deep", 42, void);
-    SNK_ROOTS((std::variant<Leaf, Sum*>) e, (snakehead::Int) total_1,
-            (snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int>) tmp_1,
-            (snakehead::Int) item_1, (snakehead::str) tmp_2,
-            (snakehead::Int) snk_h_sum_of_comp_46_14, (snakehead::Int) snk_h_elt_46_14,
-            (::snk::recursion_limit_deep::count*) count_1);
+    SNK_ROOTS((std::variant<Leaf, Sum*>) e, (Int) total_1,
+            (dict<std::variant<Leaf, Sum*>, Int>) tmp_1, (Int) item_1, (str) tmp_2,
+            (Int) sum_of_comp, (Int) elt, (recursion_limit_deep::count*) count_1);
 
-    std::variant<Leaf, Sum*> e = ::snk::recursion_limit_deep::nested(1050);
-            SNK_KEEP(e); SNK_CHECK_GC(43);
+    std::variant<Leaf, Sum*> e = recursion_limit_deep::nested(1050);  SNK_KEEP(e); SNK_CHECK_GC(43);
     // L44: print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
-    snakehead::Int total_1 = ::snk::recursion_limit_deep::total(e);
-            SNK_KEEP(total_1); SNK_CHECK(44);
-    std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1050);  SNK_CHECK(44);
-    bool value_1 = snakehead::py_eq(e, nested_1);  SNK_KEEP(e); SNK_CHECK_GC(44);
-    std::variant<Leaf, Sum*> nested_2 = ::snk::recursion_limit_deep::nested(1049);  SNK_CHECK(44);
-    bool value_2 = snakehead::py_eq(e, nested_2);  SNK_KEEP(e); SNK_CHECK_GC(44);
-    snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int> tmp_1 =
-            snakehead::dict<std::variant<Leaf, Sum*>, snakehead::Int>{{e, 1}};
+    Int total_1 = recursion_limit_deep::total(e);  SNK_KEEP(total_1); SNK_CHECK(44);
+    std::variant<Leaf, Sum*> nested_1 = recursion_limit_deep::nested(1050);  SNK_CHECK(44);
+    bool value_1 = py::py_eq(e, nested_1);  SNK_KEEP(e); SNK_CHECK_GC(44);
+    std::variant<Leaf, Sum*> nested_2 = recursion_limit_deep::nested(1049);  SNK_CHECK(44);
+    bool value_2 = py::py_eq(e, nested_2);  SNK_KEEP(e); SNK_CHECK_GC(44);
+    dict<std::variant<Leaf, Sum*>, Int> tmp_1 = dict<std::variant<Leaf, Sum*>, Int>{{e, 1}};
             SNK_KEEP(tmp_1); SNK_CHECK(44);
-    std::variant<Leaf, Sum*> nested_3 = ::snk::recursion_limit_deep::nested(1050);  SNK_CHECK(44);
-    snakehead::Int item_1{};
+    std::variant<Leaf, Sum*> nested_3 = recursion_limit_deep::nested(1050);  SNK_CHECK(44);
+    Int item_1{};
     SNK_REQUIRE(tmp_1.item(nested_3, item_1), 44);  SNK_KEEP(item_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::print(total_1, value_1, value_2, item_1);
-            SNK_KEEP(item_1, total_1); SNK_CHECK_GC(44);
+    py::print(total_1, value_1, value_2, item_1);  SNK_KEEP(item_1, total_1); SNK_CHECK_GC(44);
     // L45: print(len(repr(e)))
-    snakehead::str tmp_2 = snakehead::str(::snk::recursion_limit_deep::union_repr_(e));
+    str tmp_2 = str(recursion_limit_deep::union_repr_(e));
             SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(45);
-    snakehead::print(snakehead::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+    py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
     // L46: print(sum(count(1050)))
-    snakehead::Int snk_h_sum_of_comp_46_14 = 0;  SNK_KEEP(snk_h_sum_of_comp_46_14);
-    snakehead::Int snk_h_elt_46_14;  SNK_KEEP(snk_h_elt_46_14);
-    ::snk::recursion_limit_deep::count* count_1 =
-            snakehead::make<::snk::recursion_limit_deep::count>(1050);  SNK_KEEP(count_1);
-    while (count_1->snk_h_next(snk_h_elt_46_14)) {  SNK_KEEP(snk_h_elt_46_14); SNK_GC_POLL(46);
-        snk_h_sum_of_comp_46_14 += snk_h_elt_46_14;  SNK_KEEP(snk_h_sum_of_comp_46_14);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int elt;  SNK_KEEP(elt);
+    recursion_limit_deep::count* count_1 = py::make<recursion_limit_deep::count>(1050);
+            SNK_KEEP(count_1);
+    while (count_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(46);
+        sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(snk_h_elt_46_14); SNK_DROP(count_1); SNK_CHECK(46);
-    snakehead::print(snk_h_sum_of_comp_46_14);  SNK_KEEP(snk_h_sum_of_comp_46_14); SNK_CHECK_GC(46);
+            SNK_KEEP(elt); SNK_DROP(count_1); SNK_CHECK(46);
+    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(46);
 }
 
 // L49: def main() -> None:
@@ -248,45 +243,44 @@ void main()
 
     SNK_TRY {
         // L51: print(total(nested(1050)))
-        std::variant<Leaf, Sum*> nested_1 = ::snk::recursion_limit_deep::nested(1050);
+        std::variant<Leaf, Sum*> nested_1 = recursion_limit_deep::nested(1050);
                 SNK_KEEP(nested_1); SNK_CHECK_GC(51);
-        snakehead::Int total_1 = ::snk::recursion_limit_deep::total(nested_1);
-                SNK_DROP(nested_1); SNK_CHECK(51);
-        snakehead::print(total_1);  SNK_CHECK_GC(51);
-    } SNK_EXCEPT(snakehead::RecursionError) {
-        snakehead::print("past the default");  SNK_GC();
+        Int total_1 = recursion_limit_deep::total(nested_1);  SNK_DROP(nested_1); SNK_CHECK(51);
+        py::print(total_1);  SNK_CHECK_GC(51);
+    } SNK_EXCEPT(RecursionError) {
+        py::print("past the default");  SNK_GC();
     } SNK_END_TRY
-    snakehead::sys::setrecursionlimit(10000);  SNK_CHECK_GC(54);
+    py::sys::setrecursionlimit(10000);  SNK_CHECK_GC(54);
     SNK_TRY {
-        ::snk::recursion_limit_deep::deep();  SNK_CHECK(56);
-    } SNK_EXCEPT(snakehead::RecursionError) {
-        snakehead::print("past what this target holds");  SNK_GC();
+        recursion_limit_deep::deep();  SNK_CHECK(56);
+    } SNK_EXCEPT(RecursionError) {
+        py::print("past what this target holds");  SNK_GC();
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
+    py::trace(t, this->value);
 }
 
-const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Value};
+const py::Descriptor Leaf::descriptor{"Leaf", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Value};
 
-void Sum::trace_fields(snakehead::Tracer& t) const
+void Sum::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(Sum, "Sum", "__main__");
 
-void count::trace_fields(snakehead::Tracer& t) const
+void count::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->inner_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->inner_1);
 }
 
 SNK_GENERATOR_TABLES(count, "count");

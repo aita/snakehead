@@ -27,20 +27,20 @@ namespace snk::concurrent::futures {
 // ../../stdlib/concurrent/futures/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::concurrent::futures::_base::snk_h_init();
-    ::snk::concurrent::futures::thread::snk_h_init();
+    futures::_base::snk_h_init();
+    futures::thread::snk_h_init();
 }
 
 // The module's initialisation (../../stdlib/concurrent/futures/__init__.py's top): it runs once, at
 //         the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 }  // namespace snk::concurrent::futures

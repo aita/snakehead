@@ -23,13 +23,14 @@ import snakehead;
 
 namespace snk::snakehead_slice {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str, py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +42,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,42 +55,40 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::snakehead_slice {
 
 // L9: class slice:
-struct slice : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> _start{};
-    snakehead::Optional<snakehead::Int> _stop{};
-    snakehead::Optional<snakehead::Int> _step{};
+struct slice : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> _start{};
+    Optional<Int> _stop{};
+    Optional<Int> _step{};
 
     // L12: def __init__(self, a: int | None, *rest: int | None) -> None:
-    void init_(snakehead::Optional<snakehead::Int> a,
-            snakehead::tuple_of<snakehead::Optional<snakehead::Int>> rest);
+    void init_(Optional<Int> a, tuple_of<Optional<Int>> rest);
 
     // L21: def start(self) -> int | Any:
-    SNK_SMALL snakehead::Optional<snakehead::Int> start();
+    SNK_SMALL Optional<Int> start();
 
     // L25: def stop(self) -> int | Any:
-    SNK_SMALL snakehead::Optional<snakehead::Int> stop();
+    SNK_SMALL Optional<Int> stop();
 
     // L29: def step(self) -> int | Any:
-    SNK_SMALL snakehead::Optional<snakehead::Int> step();
+    SNK_SMALL Optional<Int> step();
 
     // L32: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L35: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(slice* other);
 
     // L40: def indices(self, length: int, /) -> tuple[int, int, int]:
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> indices(snakehead::Int length);
+    std::tuple<Int, Int, Int> indices(Int length);
 
     // L65: def _snk_bounds(self, length: int) -> tuple[int, int, int]:
     // indices() as bounds that a slice written out takes: the place before the first is -length -
     //         1.
-    SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _snk_bounds(
-            snakehead::Int length);
+    SNK_SMALL std::tuple<Int, Int, Int> _snk_bounds(Int length);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::snakehead_slice

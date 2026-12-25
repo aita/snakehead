@@ -16,71 +16,76 @@ export module star_args_derived;
 
 import snakehead;
 
+namespace snk::star_args_derived {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::star_args_derived
+
 export namespace snk::star_args_derived {
 
-inline constexpr const char* snk_file_ = "star_args_derived.py";
-
 // L5: class Animal:
-struct Animal : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Animal : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L9: def says(self) -> str:
-    virtual snakehead::str says();
+    virtual str says();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Cat(Animal):
 struct Cat : Animal {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int lives{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int lives);
+    SNK_SMALL void init_(str name, Int lives);
 
     // L18: def says(self) -> str:
-    SNK_SMALL snakehead::str says() override;
+    SNK_SMALL str says() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class Kitten(Cat):
 struct Kitten : Cat {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class Zoo:
-struct Zoo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Animal*> animals{};
+struct Zoo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Animal*> animals{};
 
     // L44: def __init__(self, *animals: Animal) -> None:
-    SNK_SMALL void init_(snakehead::tuple_of<Animal*> animals);
+    SNK_SMALL void init_(tuple_of<Animal*> animals);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def chorus(*animals: Animal, end: str = ".") -> str:
-snakehead::str chorus(snakehead::tuple_of<Animal*> animals, snakehead::str end = ".");
+str chorus(tuple_of<Animal*> animals, str end = ".");
 
 // L30: def kept(*animals: Animal) -> tuple[Animal, ...]:
-SNK_SMALL snakehead::tuple_of<Animal*> kept(snakehead::tuple_of<Animal*> animals);
+SNK_SMALL tuple_of<Animal*> kept(tuple_of<Animal*> animals);
 
 // L34: def another(cats: list[Cat], name: str) -> Cat:
-SNK_SMALL Cat* another(snakehead::list<Cat*> cats, snakehead::str name);
+SNK_SMALL Cat* another(list<Cat*> cats, str name);
 
 // L39: def passed_on(*cats: Cat) -> str:
-SNK_SMALL snakehead::str passed_on(snakehead::tuple_of<Cat*> cats);
+SNK_SMALL str passed_on(tuple_of<Cat*> cats);
 
 // L48: def main() -> None:
 void main();

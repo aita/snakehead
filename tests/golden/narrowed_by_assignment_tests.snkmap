@@ -1,80 +1,80 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment_tests.cppm narrowed_by_assignment_tests.py
-29 5 class P:
-41 10 class T:
+28 5 class P:
+40 10 class T:
 file narrowed_by_assignment_tests.impl.cpp narrowed_by_assignment_tests.py
-22 6 def __init__(self, v: int) -> None:
-24 7 self.v = v
-28 11 def __init__(self, v: int) -> None:
-30 12 self.v = v
-34 14 def __bool__(self) -> bool:
-36 15 return self.v > 0
-40 18 def truth(p: P | None) -> int:
-45 19 p = P(1)
-46 20 if p:
-47 21 return p.v
-49 22 return 0
-f 41 50 18 truth
-53 25 def truth2(p: T | None) -> int:
-58 26 p = T(0)
-59 27 if p:
-60 28 return p.v
-62 29 return 5 if not p else 6
-f 54 63 25 truth2
-66 32 def inst(v: int | str) -> int:
-68 33 v = 5
-69 34 if isinstance(v, str):
-70 35 return len(v)
-72 36 return v + 1
-76 39 def inst2(v: int | str | float) -> int:
-78 40 v = 5
-79 41 if isinstance(v, (str, float)):
-80 42 return 1
-82 43 return v + 1
-86 46 def mat(v: int | str | None) -> int:
-88 47 v = "abc"
-89 49 case int():
-90 50 return 1
-91 51 case str():
-92 52 return len(v)
-94 54 return 2
-99 57 def eq(v: int | str, p: P | None) -> int:
-104 58 v = 5
-105 59 p = P(3)
-106 60 q: P | None = p
-107 61 a: int | None = 3
-108 62 if v == 5 and p is q and p == q and a is not None:
-110 63 return a + v
-112 64 return 0
-f 100 113 57 eq
-116 67 def tr(x: P | None) -> int:
-125 68 x = P(1)
-126 69 try:
-127 70 x = None
-129 71 raise ValueError("a")
-l 127 131
-132 73 if x is None:
-133 74 return 7
-136 75 return x.v
-l 132 137
-138 77 x = P(4)
-139 78 print(x.v)
-l 138 140
-141 69 try:
-f 117 142 67 tr
-145 81 def loop() -> int:
-149 82 best: int | None = None
-151 83 for i in [3, 1, 2]:
-154 84 if best is None or i < best:
-155 85 best = i
-159 86 last: str | None = None
+27 6 def __init__(self, v: int) -> None:
+29 7 self.v = v
+33 11 def __init__(self, v: int) -> None:
+35 12 self.v = v
+39 14 def __bool__(self) -> bool:
+41 15 return self.v > 0
+45 18 def truth(p: P | None) -> int:
+50 19 p = P(1)
+51 20 if p:
+52 21 return p.v
+54 22 return 0
+f 46 55 18 truth
+58 25 def truth2(p: T | None) -> int:
+63 26 p = T(0)
+64 27 if p:
+65 28 return p.v
+67 29 return 5 if not p else 6
+f 59 68 25 truth2
+71 32 def inst(v: int | str) -> int:
+73 33 v = 5
+74 34 if isinstance(v, str):
+75 35 return len(v)
+77 36 return v + 1
+81 39 def inst2(v: int | str | float) -> int:
+83 40 v = 5
+84 41 if isinstance(v, (str, float)):
+85 42 return 1
+87 43 return v + 1
+91 46 def mat(v: int | str | None) -> int:
+93 47 v = "abc"
+94 49 case int():
+95 50 return 1
+96 51 case str():
+97 52 return len(v)
+99 54 return 2
+104 57 def eq(v: int | str, p: P | None) -> int:
+109 58 v = 5
+110 59 p = P(3)
+111 60 q: P | None = p
+112 61 a: int | None = 3
+113 62 if v == 5 and p is q and p == q and a is not None:
+114 63 return a + v
+116 64 return 0
+f 105 117 57 eq
+120 67 def tr(x: P | None) -> int:
+128 68 x = P(1)
+129 69 try:
+130 70 x = None
+132 71 raise ValueError("a")
+l 130 133
+134 73 if x is None:
+135 74 return 7
+138 75 return x.v
+l 134 139
+140 77 x = P(4)
+141 78 print(x.v)
+l 140 142
+143 69 try:
+f 121 144 67 tr
+147 81 def loop() -> int:
+151 82 best: int | None = None
+152 83 for i in [3, 1, 2]:
+155 84 if best is None or i < best:
+156 85 best = i
+160 86 last: str | None = None
 161 87 last = "z"
 162 88 n = len(last)
 163 89 while last is not None:
 164 90 n += 1
 165 91 last = None
 167 92 return n if best is None else best * 10 + n
-f 146 168 81 loop
+f 148 168 81 loop
 171 95 def lam() -> int:
 175 96 x: int | None = 4
 176 97 f = [x]
@@ -100,23 +100,23 @@ f 172 180 95 lam
 212 135 if v is None:
 213 136 return 1
 215 137 v = None if i else 3
-218 138 return 2
-f 207 219 132 n
-222 103 print(
-237 104 truth(None),
-238 105 truth2(None),
-240 103 print(
-246 109 eq("a", None),
-251 110 tr(None),
-253 111 loop(),
-255 112 lam(),
-257 103 print(
-258 104 truth(None),
-259 105 truth2(None),
-260 109 eq("a", None),
-261 110 tr(None),
-262 111 loop(),
-263 112 lam(),
-266 141 print(k(1), m(2), n(3))
-f 223 274 1 <module>
-278 103 print(
+217 138 return 2
+f 207 218 132 n
+221 103 print(
+236 104 truth(None),
+237 105 truth2(None),
+239 103 print(
+245 109 eq("a", None),
+249 110 tr(None),
+250 111 loop(),
+251 112 lam(),
+252 103 print(
+253 104 truth(None),
+254 105 truth2(None),
+255 109 eq("a", None),
+256 110 tr(None),
+257 111 loop(),
+258 112 lam(),
+261 141 print(k(1), m(2), n(3))
+f 222 266 1 <module>
+270 103 print(

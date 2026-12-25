@@ -17,6 +17,13 @@ export module ordered_value_classes;
 
 import snakehead;
 
+namespace snk::ordered_value_classes {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::ordered_value_classes
+
 export namespace snk::ordered_value_classes {
 
 inline constexpr const char* snk_file_ = "ordered_value_classes.py";
@@ -24,11 +31,11 @@ inline constexpr const char* snk_file_ = "ordered_value_classes.py";
 // L8: @dataclass(frozen=True)
 // L9: class P:
 struct P {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P& snk_h_other) const;
@@ -45,17 +52,17 @@ struct P {
     // L21: def __ge__(self, o: "P") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(const P& o) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: @dataclass(frozen=True)
 // L27: class Q:
 struct Q {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Q& snk_h_other) const;
@@ -72,25 +79,25 @@ struct Q {
     // L25: total_ordering @dataclass(frozen=True) class Q:
     SNK_SMALL bool snk_u_ZuZuge_Zu(const Q& o) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<P> ps = snakehead::list<P>::of_object(nullptr);
-inline snakehead::list<Q> qs = snakehead::list<Q>::of_object(nullptr);
+inline list<P> ps = list<P>::of_object(nullptr);
+inline list<Q> qs = list<Q>::of_object(nullptr);
 
 // L34: def largest[T: Ordered](xs: list[T]) -> T:
-template <class T> T largest(snakehead::list<T> xs)
+template <class T> T largest(list<T> xs)
 {
     SNK_DEF("largest", 34, T);
 
     // L35: best = xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 35);
     T best = item_1;
     for (T x : xs) {  SNK_POLL(36);
         // L37: if x > best:
         //          best = x
-        bool order_1 = snakehead::param_gt<T>(x, best);  SNK_CHECK(37);
+        bool order_1 = py::param_gt<T>(x, best);  SNK_CHECK(37);
         if (order_1) {
             best = x;
         }
@@ -104,59 +111,59 @@ template <class T> std::tuple<bool, bool, bool, bool> three(T a, T b)
     SNK_DEF("three", 42, std::tuple<bool, bool, bool, bool>);
 
     // L43: return a < b, a <= b, a >= b, a == b
-    bool order_1 = snakehead::param_lt<T>(a, b);  SNK_CHECK(43);
-    bool order_2 = snakehead::param_le<T>(a, b);  SNK_CHECK(43);
-    bool order_3 = snakehead::param_ge<T>(a, b);  SNK_CHECK(43);
-    return {order_1, order_2, order_3, snakehead::param_eq<T>(a, b)};
+    bool order_1 = py::param_lt<T>(a, b);  SNK_CHECK(43);
+    bool order_2 = py::param_le<T>(a, b);  SNK_CHECK(43);
+    bool order_3 = py::param_ge<T>(a, b);  SNK_CHECK(43);
+    return {order_1, order_2, order_3, py::param_eq<T>(a, b)};
 }
 
 // L47: ax(ps)
 struct lambda_closure_0 {
     bool operator()(const P& snk_h_left, const P& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: in(qs)
 struct lambda_closure_1 {
     bool operator()(const Q& snk_h_left, const Q& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: orted(ps)
 struct lambda_closure_2 {
     bool operator()(const P& snk_h_left, const P& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: orted(qs)
 struct lambda_closure_3 {
     bool operator()(const Q& snk_h_left, const Q& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: ax(P(1), P(2))
 struct lambda_closure_4 {
     bool operator()(const P& snk_h_left, const P& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: in(Q(1), Q(2))
 struct lambda_closure_5 {
     bool operator()(const Q& snk_h_left, const Q& snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ps);
-    snakehead::trace(snk_h_tracer, qs);
+    py::trace(tracer, ps);
+    py::trace(tracer, qs);
 }
 
 // ordered_value_classes.py's top, which the initialisation runs.

@@ -18,29 +18,33 @@ import snakehead;
 
 namespace snk::assignment_expr_effects {
 
+using py::NameError, py::fn, py::str;
+
+constexpr const char* snk_file_ = "assignment_expr_effects.py";
+
 // L21: def __init__(self) -> None:
 SNK_SMALL void Later::init_()
 {
-    n = 2;
+    this->n = 2;
 }
 
 // L24: def run(self) -> int:
-snakehead::Int Later::run()
+Int Later::run()
 {
-    SNK_DEF("run", 24, snakehead::Int);
+    SNK_DEF("run", 24, Int);
 
-    snakehead::Int n;
+    Int n;
     // L25: return self.n + (n := self.n + 1) + n
-    snakehead::Int tmp_1 = this->n;
+    Int tmp_1 = this->n;
     n = this->n + 1;
-    return snakehead::own::add<1>(tmp_1 + n, n);
+    return py::own::add<1>(tmp_1 + n, n);
 }
 
 // L8: @noraise
 // L9: def low(x: int) -> int:
-snakehead::Int low(snakehead::Int x)
+Int low(Int x)
 {
-    SNK_DEF("low", 9, snakehead::Int);
+    SNK_DEF("low", 9, Int);
 
     std::int64_t y;
     std::int64_t z;
@@ -50,10 +54,10 @@ snakehead::Int low(snakehead::Int x)
     if (y > 3) {
         z = y & 3;
         if (z != 0) {
-            return snakehead::small(y + z);
+            return py::small(y + z);
         }
     }
-    return snakehead::small(y);
+    return py::small(y);
 }
 
 // L15: @noalloc
@@ -68,13 +72,12 @@ double sm(double x)
     return y + y;
 }
 
-snakehead::Int show_closure_0::operator()()
+Int show_closure_0::operator()()
 {
-    SNK_DEF("show", 29, snakehead::Int);
+    SNK_DEF("show", 29, Int);
 
     // L30: return value
-    snakehead::Int tmp_1 = snakehead::free_var(value->value, snk_h_bound_value->value, "value");
-            SNK_CHECK(30);
+    Int tmp_1 = py::free_var(value->value, snk_h_bound_value->value, "value");  SNK_CHECK(30);
     return tmp_1;
 }
 
@@ -83,63 +86,59 @@ void late()
 {
     SNK_DEF("late", 28, void);
 
-    snakehead::Cell<snakehead::Int>* value = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<bool>* snk_h_bound_value = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::fn<snakehead::Int()> show = show_closure_0{value, snk_h_bound_value};
-            SNK_ROOTS(value, snk_h_bound_value, show, (snakehead::Int) result_1,
-                    (snakehead::str) tmp_1, (snakehead::Int) result_2);
+    py::Cell<Int>* value = py::make<py::Cell<Int>>();
+    py::Cell<bool>* bound_value = py::make<py::Cell<bool>>();
+    fn<Int()> show = show_closure_0{value, bound_value};
+            SNK_ROOTS(value, bound_value, show, (Int) result_1, (str) tmp_1, (Int) result_2);
 
     SNK_TRY {
         // L33: print(show())
-        snakehead::Int result_1 = show();  SNK_KEEP(result_1); SNK_CHECK_GC(33);
-        snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        Int result_1 = show();  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+        py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+    } SNK_EXCEPT(NameError, e) {
         // L35: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     } SNK_END_TRY
     value->value = 3;
-    snk_h_bound_value->value = true;
+    bound_value->value = true;
     // L37: print((value := 4), show())
-    std::int64_t snk_h_walrus37_11 = 4;
-    snk_h_bound_value->value = true;  SNK_DROP(snk_h_bound_value);
-    value->value = snakehead::stored<snakehead::Int>(value, snk_h_walrus37_11);  SNK_DROP(value);
-    snakehead::Int result_2 = show();  SNK_KEEP(result_2); SNK_DROP(show); SNK_CHECK_GC(37);
-    snakehead::print(snk_h_walrus37_11, result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(37);
+    std::int64_t walrus37_11 = 4;
+    bound_value->value = true;  SNK_DROP(bound_value);
+    value->value = py::stored<Int>(value, walrus37_11);  SNK_DROP(value);
+    Int result_2 = show();  SNK_KEEP(result_2); SNK_DROP(show); SNK_CHECK_GC(37);
+    py::print(walrus37_11, result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(37);
 }
 
 // assignment_expr_effects.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Later>) later_obj, (snakehead::Int) low_1, (snakehead::Int) low_2,
-            (snakehead::Int) run_1);
+    SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2, (Int) run_1);
 
-    snakehead::stack<Later> later_obj;  SNK_KEEP(later_obj);
+    py::stack<Later> later_obj;  SNK_KEEP(later_obj);
 
     // L40: print(low(6), low(3), sm(1.5), Later().run())
-    snakehead::Int low_1 = ::snk::assignment_expr_effects::low(6);
-            SNK_KEEP(low_1); SNK_CHECK_GC(40);
-    snakehead::Int low_2 = ::snk::assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
-    double sm_1 = ::snk::assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
-    snakehead::Int run_1 = snakehead::init(later_obj.make())->run();
-            SNK_KEEP(run_1); SNK_CHECK_GC(40);
-    snakehead::print(low_1, low_2, sm_1, run_1);  SNK_KEEP(low_1, low_2, run_1); SNK_CHECK_GC(40);
-    ::snk::assignment_expr_effects::late();  SNK_CHECK(41);
+    Int low_1 = assignment_expr_effects::low(6);  SNK_KEEP(low_1); SNK_CHECK_GC(40);
+    Int low_2 = assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
+    double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
+    Int run_1 = py::init(later_obj.make())->run();  SNK_KEEP(run_1); SNK_CHECK_GC(40);
+    py::print(low_1, low_2, sm_1, run_1);  SNK_KEEP(low_1, low_2, run_1); SNK_CHECK_GC(40);
+    assignment_expr_effects::late();  SNK_CHECK(41);
 }
 
 // The module's initialisation (assignment_expr_effects.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -148,22 +147,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::assignment_expr_effects::snk_h_init();  SNK_CHECK(40);
+    assignment_expr_effects::snk_h_init();  SNK_CHECK(40);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Later::trace_fields(snakehead::Tracer& t) const
+void Later::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Later, "Later", "__main__");
 
-void show_closure_0::trace_fields(snakehead::Tracer& t) const
+void show_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
-    snakehead::trace(t, this->snk_h_bound_value);
+    py::trace(t, this->value);
+    py::trace(t, this->snk_h_bound_value);
 }
 
 }  // namespace snk::assignment_expr_effects

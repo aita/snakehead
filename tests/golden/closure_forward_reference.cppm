@@ -12,258 +12,262 @@ export module closure_forward_reference;
 
 import snakehead;
 
-export namespace snk::closure_forward_reference {
+namespace snk::closure_forward_reference {
 
-inline constexpr const char* snk_file_ = "closure_forward_reference.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::closure_forward_reference
+
+export namespace snk::closure_forward_reference {
 
 struct Holder;
 
 // L114: lambda:
 struct lambda_closure_18 {
-    snakehead::Int operator()();
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()();
+    void trace_fields(py::Tracer&) const;
 };
 
 // L112: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int()> cb{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<Int()> cb{};
 
     // L113: def __init__(self) -> None:
     void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L159: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
 
     // L160: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(snakehead::Int value);
+    SNK_SMALL void init_(Int value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::fn<snakehead::Int()>> saved =
-        snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
+inline list<fn<Int()>> saved = list<fn<Int()>>::of_object(nullptr);
 
 // L5: def g() -> int:
 struct g_closure_0 {
-    snakehead::Cell<snakehead::Int>* x;
-    snakehead::Cell<bool>* snk_h_bound_x;
-    snakehead::Int operator()();
+    py::Cell<Int>* x;
+    py::Cell<bool>* snk_h_bound_x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L4: def outer() -> int:
-snakehead::Int outer();
+Int outer();
 
 // L17: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Int>* y;
-    snakehead::Cell<bool>* snk_h_bound_y;
-    snakehead::Cell<snakehead::Int>* base;
-    snakehead::Int operator()();
+    py::Cell<Int>* y;
+    py::Cell<bool>* snk_h_bound_y;
+    py::Cell<Int>* base;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def outer2() -> int:
-snakehead::Int outer2();
+Int outer2();
 
 // L23: def a() -> int:
 struct a_closure_2 {
-    snakehead::Cell<snakehead::fn<snakehead::Int()>>* b;
-    snakehead::Cell<bool>* snk_h_bound_b;
-    snakehead::Int operator()();
+    py::Cell<fn<Int()>>* b;
+    py::Cell<bool>* snk_h_bound_b;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def b() -> int:
 struct b_closure_3 {
-    snakehead::Cell<snakehead::Int>* w;
-    snakehead::Cell<bool>* snk_h_bound_w;
-    snakehead::Int operator()();
+    py::Cell<Int>* w;
+    py::Cell<bool>* snk_h_bound_w;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def outer4() -> int:
-snakehead::Int outer4();
+Int outer4();
 
 // L37: lambda:
 struct lambda_closure_4 {
-    snakehead::Int base;
-    snakehead::Cell<snakehead::Int>* m;
-    snakehead::Cell<bool>* snk_h_bound_m;
-    snakehead::Cell<snakehead::Int>* k;
-    snakehead::Int operator()();
+    Int base;
+    py::Cell<Int>* m;
+    py::Cell<bool>* snk_h_bound_m;
+    py::Cell<Int>* k;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def outer5() -> int:
-snakehead::Int outer5();
+Int outer5();
 
 // L43: def greet() -> str:
 struct greet_closure_5 {
-    snakehead::Cell<snakehead::str>* name;
-    snakehead::Cell<bool>* snk_h_bound_name;
-    snakehead::Cell<snakehead::str>* prefix;
-    snakehead::Cell<bool>* snk_h_bound_prefix;
-    snakehead::str operator()();
+    py::Cell<str>* name;
+    py::Cell<bool>* snk_h_bound_name;
+    py::Cell<str>* prefix;
+    py::Cell<bool>* snk_h_bound_prefix;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def annotated() -> str:
-snakehead::str annotated();
+str annotated();
 
 // L52: def is_even(k: int) -> bool:
 struct is_even_closure_6 {
-    snakehead::Cell<snakehead::fn<bool(snakehead::Int)>>* is_odd;
-    snakehead::Cell<bool>* snk_h_bound_is_odd;
-    bool operator()(snakehead::Int k);
+    py::Cell<fn<bool(Int)>>* is_odd;
+    py::Cell<bool>* snk_h_bound_is_odd;
+    bool operator()(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: def is_odd(k: int) -> bool:
 struct is_odd_closure_7 {
-    snakehead::fn<bool(snakehead::Int)> is_even;
-    bool operator()(snakehead::Int k);
+    fn<bool(Int)> is_even;
+    bool operator()(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: def mutual(n: int) -> bool:
-bool mutual(snakehead::Int n);
+bool mutual(Int n);
 
 // L63: def inner_fn() -> int:
 struct inner_fn_closure_8 {
-    snakehead::Cell<snakehead::Int>* limit;
-    snakehead::Cell<bool>* snk_h_bound_limit;
-    snakehead::Int operator()();
+    py::Cell<Int>* limit;
+    py::Cell<bool>* snk_h_bound_limit;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: def outer_fn() -> int:
 struct outer_fn_closure_9 {
-    snakehead::Cell<snakehead::Int>* limit;
-    snakehead::Cell<bool>* snk_h_bound_limit;
-    snakehead::Int operator()();
+    py::Cell<Int>* limit;
+    py::Cell<bool>* snk_h_bound_limit;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: def nested_levels() -> int:
-snakehead::Int nested_levels();
+Int nested_levels();
 
 // L73: def get() -> int:
 struct get_closure_10 {
-    snakehead::Cell<snakehead::Int>* v;
-    snakehead::Cell<bool>* snk_h_bound_v;
-    snakehead::Int operator()();
+    py::Cell<Int>* v;
+    py::Cell<bool>* snk_h_bound_v;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L72: def rebound() -> int:
-snakehead::Int rebound();
+Int rebound();
 
 // L83: def g() -> int:
 struct g_closure_11 {
-    snakehead::Cell<snakehead::Int>* x;
-    snakehead::Cell<bool>* snk_h_bound_x;
-    snakehead::Int operator()();
+    py::Cell<Int>* x;
+    py::Cell<bool>* snk_h_bound_x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L86: def h() -> int:
 struct h_closure_12 {
-    snakehead::Cell<snakehead::Int>* x;
-    snakehead::Cell<bool>* snk_h_bound_x;
-    snakehead::Int operator()();
+    py::Cell<Int>* x;
+    py::Cell<bool>* snk_h_bound_x;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L82: def two_closures() -> str:
-snakehead::str two_closures();
+str two_closures();
 
 // L103: lambda:
 struct lambda_closure_13 {
-    snakehead::Cell<snakehead::Int>* m;
-    snakehead::Cell<bool>* snk_h_bound_m;
-    snakehead::Cell<snakehead::Int>* k;
-    snakehead::Int operator()();
+    py::Cell<Int>* m;
+    py::Cell<bool>* snk_h_bound_m;
+    py::Cell<Int>* k;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L99: def called_in_loop() -> str:
-snakehead::str called_in_loop();
+str called_in_loop();
 
 // L121: def early() -> int:
 struct early_closure_14 {
-    snakehead::Cell<snakehead::Int>* late;
-    snakehead::Cell<bool>* snk_h_bound_late;
-    snakehead::Int operator()();
+    py::Cell<Int>* late;
+    py::Cell<bool>* snk_h_bound_late;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L120: def via_global() -> str:
-snakehead::str via_global();
+str via_global();
 
 // L136: lambda:
 struct lambda_closure_15 {
-    snakehead::Cell<snakehead::Int>* val;
-    snakehead::Cell<bool>* snk_h_bound_val;
-    snakehead::Int operator()();
+    py::Cell<Int>* val;
+    py::Cell<bool>* snk_h_bound_val;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L134: def via_attribute() -> str:
-snakehead::str via_attribute();
+str via_attribute();
 
 // L147: def get() -> int:
 struct get_closure_16 {
-    snakehead::Cell<snakehead::Int>* nothing_yet;
-    snakehead::Cell<bool>* snk_h_bound_nothing_yet;
-    snakehead::Int operator()();
+    py::Cell<Int>* nothing_yet;
+    py::Cell<bool>* snk_h_bound_nothing_yet;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L146: def uncaught_message() -> int:
-snakehead::Int uncaught_message();
+Int uncaught_message();
 
 // L165: def peek() -> int:
 struct peek_closure_17 {
-    snakehead::Cell<Node*>* node;
-    snakehead::Cell<bool>* snk_h_bound_node;
-    snakehead::Int operator()();
+    py::Cell<Node*>* node;
+    py::Cell<bool>* snk_h_bound_node;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L164: def narrowed() -> str:
-snakehead::str narrowed();
+str narrowed();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, saved);
+    py::trace(tracer, saved);
 }
 
 // closure_forward_reference.py's top, which the initialisation runs.

@@ -16,9 +16,13 @@ export module std_islice_stop_min;
 
 import snakehead;
 
-export namespace snk::std_islice_stop_min {
+namespace snk::std_islice_stop_min {
 
-inline constexpr const char* snk_file_ = "std_islice_stop_min.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_islice_stop_min
+
+export namespace snk::std_islice_stop_min {
 
 // L7: def main() -> None:
 void main();

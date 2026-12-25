@@ -20,132 +20,128 @@ import snakehead;
 
 namespace snk::generic_constrained_collected {
 
+using py::none;
+
 // L6: def __init__(self, text: str, next: "Node | None") -> None:
-SNK_SMALL void Node::init_(snakehead::str text, Node* next)
+SNK_SMALL void Node::init_(str text, Node* next)
 {
-    this->text = snakehead::stored<snakehead::str>(this, text);
+    this->text = py::stored<str>(this, text);
     this->next = next;
 }
 
 // L31: def length(self, x: T, k: int) -> int:
-template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snakehead::Int k)
+template <> Int Joiner<str>::length(str x, Int k)
 {
-    SNK_DEF("length", 31, snakehead::Int);
-    SNK_ROOTS(this, (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) n, (Node*) node,
-            (snakehead::Int) snk_h_sum_of_comp_39_23, (snakehead::str) snk_h_v_y_39_23);
+    SNK_DEF("length", 31, Int);
+    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
+            (str) y);
 
-    auto snk_held_3 = parts(x, k);  SNK_KEEP(snk_held_3); SNK_GC();
-    auto& [out_, chain] = snk_held_3;  SNK_CHECK(32);
-    ::snk::generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    snakehead::Int n = 0;  SNK_KEEP(n);
+    auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
+    auto& [out_, chain] = held;  SNK_CHECK(32);
+    generic_constrained_collected::churn(20);  SNK_CHECK(33);
+    Int n = 0;  SNK_KEEP(n);
     Node* node = chain;  SNK_KEEP(node);
-    while (node != snakehead::none) {  SNK_GC_POLL(36);
-        n = snakehead::own::add<1>(n, snakehead::len(node->text));  SNK_KEEP(n);
+    while (node != none) {  SNK_GC_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
         node = node->next;  SNK_KEEP(node);
     }
             SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    snakehead::Int snk_h_sum_of_comp_39_23 = 0;  SNK_KEEP(snk_h_sum_of_comp_39_23);
-    for (snakehead::str snk_h_v_y_39_23 : out_) {  SNK_KEEP(snk_h_v_y_39_23); SNK_GC_POLL(39);
-        snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23,
-                snakehead::len(snk_h_v_y_39_23));  SNK_KEEP(snk_h_sum_of_comp_39_23);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (str y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
+        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
     }
-    return n + snk_h_sum_of_comp_39_23;
+    return n + sum_of_comp;
 }
 
 // L31: def length(self, x: T, k: int) -> int:
-template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, snakehead::Int k)
+template <> Int Joiner<bytes>::length(bytes x, Int k)
 {
-    SNK_DEF("length", 31, snakehead::Int);
-    SNK_ROOTS(this, (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) n, (Node*) node,
-            (snakehead::Int) snk_h_sum_of_comp_39_23, (snakehead::bytes) snk_h_v_y_39_23);
+    SNK_DEF("length", 31, Int);
+    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
+            (bytes) y);
 
-    auto snk_held_4 = parts(x, k);  SNK_KEEP(snk_held_4); SNK_GC();
-    auto& [out_, chain] = snk_held_4;  SNK_CHECK(32);
-    ::snk::generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    snakehead::Int n = 0;  SNK_KEEP(n);
+    auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
+    auto& [out_, chain] = held;  SNK_CHECK(32);
+    generic_constrained_collected::churn(20);  SNK_CHECK(33);
+    Int n = 0;  SNK_KEEP(n);
     Node* node = chain;  SNK_KEEP(node);
-    while (node != snakehead::none) {  SNK_GC_POLL(36);
-        n = snakehead::own::add<1>(n, snakehead::len(node->text));  SNK_KEEP(n);
+    while (node != none) {  SNK_GC_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
         node = node->next;  SNK_KEEP(node);
     }
             SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    snakehead::Int snk_h_sum_of_comp_39_23 = 0;  SNK_KEEP(snk_h_sum_of_comp_39_23);
-    for (snakehead::bytes snk_h_v_y_39_23 : out_) {  SNK_KEEP(snk_h_v_y_39_23); SNK_GC_POLL(39);
-        snk_h_sum_of_comp_39_23 = snakehead::own::add<1>(snk_h_sum_of_comp_39_23,
-                snakehead::len(snk_h_v_y_39_23));  SNK_KEEP(snk_h_sum_of_comp_39_23);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (bytes y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
+        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
     }
-    return n + snk_h_sum_of_comp_39_23;
+    return n + sum_of_comp;
 }
 
 // L11: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n)
+Int churn(Int n)
 {
-    SNK_DEF("churn", 11, snakehead::Int);
+    SNK_DEF("churn", 11, Int);
 
-    snakehead::list<Node*> kept;
+    list<Node*> kept;
     // L13: for i in range(n):
     //          kept.append(Node("n" + str(i), None))
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(n, kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(13);
             // L14: kept.append(Node("n" + str(i), None))
-            snakehead::str value_1 = snakehead::format("n", i_big_1);
-                    SNK_KEEP(i_big_1); SNK_CHECK(14);
-            kept.append(snakehead::init(snakehead::make<Node>(), value_1, nullptr));
+            str value_1 = py::format("n", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(14);
+            kept.append(py::init(py::make<Node>(), value_1, nullptr));
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(13);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(snakehead::init(snakehead::make<Node>(), snakehead::format("n", i),
-                        nullptr));
+                kept.append(py::init(py::make<Node>(), py::format("n", i), nullptr));
             }
         }
     }
-    return snakehead::len(kept);
+    return py::len(kept);
 }
 
 // L42: def main() -> None:
 SNK_SMALL void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((snakehead::stack<Joiner<snakehead::str>>) joiner_obj,
-            (snakehead::stack<Joiner<snakehead::bytes>>) joiner_obj_1, (snakehead::Int) length_1,
-            (snakehead::Int) length_2);
+    SNK_ROOTS((py::stack<Joiner<str>>) joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1,
+            (Int) length_1, (Int) length_2);
 
-    snakehead::stack<Joiner<snakehead::str>> joiner_obj;  SNK_KEEP(joiner_obj);
-    snakehead::stack<Joiner<snakehead::bytes>> joiner_obj_1;  SNK_KEEP(joiner_obj_1);
+    py::stack<Joiner<str>> joiner_obj;  SNK_KEEP(joiner_obj);
+    py::stack<Joiner<bytes>> joiner_obj_1;  SNK_KEEP(joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
-    snakehead::Int length_1 = snakehead::init(joiner_obj.make(), "-")->length("abc", 12);
+    Int length_1 = py::init(joiner_obj.make(), "-")->length("abc", 12);
             SNK_KEEP(length_1); SNK_CHECK_GC(43);
-    snakehead::print(length_1);  SNK_KEEP(length_1); SNK_CHECK_GC(43);
+    py::print(length_1);  SNK_KEEP(length_1); SNK_CHECK_GC(43);
     // L44: print(Joiner(b"-").length(b"abc", 12))
-    snakehead::Int length_2 = snakehead::init(joiner_obj_1.make(),
-            snakehead::bytes_literal<"-">())->length(snakehead::bytes_literal<"abc">(), 12);
+    Int length_2 = py::init(joiner_obj_1.make(),
+            py::bytes_literal<"-">())->length(py::bytes_literal<"abc">(), 12);
             SNK_KEEP(length_2); SNK_CHECK_GC(44);
-    snakehead::print(length_2);  SNK_KEEP(length_2); SNK_CHECK_GC(44);
+    py::print(length_2);  SNK_KEEP(length_2); SNK_CHECK_GC(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->text);
+    py::trace(t, this->next);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");

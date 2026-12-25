@@ -3,4 +3,4 @@ module std_bisect (std_bisect.py)
 imports bisect
 def grade(score: int) -> str: may raise ValueError, IndexError, RecursionError; may allocate
 def main() -> None: may raise ValueError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError, OverflowError; may allocate
-cpp-interface 5c1e4022b26eeecc043f081221365ce5
+cpp-interface 57eb3d218efde63e009cad081c4bbc86

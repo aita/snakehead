@@ -17,36 +17,36 @@ import snakehead;
 
 namespace snk::global_aug_order {
 
+constexpr const char* snk_file_ = "global_aug_order.py";
+
 // L6: def __init__(self, v: int) -> None:
-SNK_SMALL void C::init_(snakehead::Int v)
+SNK_SMALL void C::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L13: def bump() -> int:
-SNK_SMALL snakehead::Int bump()
+SNK_SMALL Int bump()
 {
-    ::snk::global_aug_order::gx = 100;
+    global_aug_order::gx = 100;
     return 1;
 }
 
 // L25: def rebind() -> int:
-SNK_SMALL snakehead::Int rebind()
+SNK_SMALL Int rebind()
 {
-    SNK_DEF("rebind", 25, snakehead::Int);
+    SNK_DEF("rebind", 25, Int);
 
-    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(
-            snakehead::init(snakehead::make<C>(), 100));
+    global_aug_order::gv = py::stored_global<C*>(py::init(py::make<C>(), 100));
     return 1;
 }
 
 // L37: def rebind_list() -> int:
-SNK_SMALL snakehead::Int rebind_list()
+SNK_SMALL Int rebind_list()
 {
-    SNK_DEF("rebind_list", 37, snakehead::Int);
+    SNK_DEF("rebind_list", 37, Int);
 
-    ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{100});
+    global_aug_order::gl = py::stored_global<list<Int>>(list<Int>{100});
     return 1;
 }
 
@@ -55,59 +55,55 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::global_aug_order::gx = 10;
+    global_aug_order::gx = 10;
 
     // L19: gx += bump()
-    snakehead::Int old_1 = ::snk::global_aug_order::gx;
-    snakehead::Int bump_1 = ::snk::global_aug_order::bump();
-    ::snk::global_aug_order::gx = old_1 + bump_1;
-    ::snk::global_aug_order::gx = snakehead::stored_global<snakehead::Int>(
-            ::snk::global_aug_order::gx);
-            SNK_ROOTS((C*) target_1, (snakehead::Int) old_2,
-                    (snakehead::list<snakehead::Int>) target_2, (snakehead::Int) old_3);
-    snakehead::print(::snk::global_aug_order::gx);  SNK_CHECK_GC(20);
+    Int old_1 = global_aug_order::gx;
+    Int bump_1 = global_aug_order::bump();
+    global_aug_order::gx = old_1 + bump_1;
+    global_aug_order::gx = py::stored_global<Int>(global_aug_order::gx);
+            SNK_ROOTS((C*) target_1, (Int) old_2, (list<Int>) target_2, (Int) old_3);
+    py::print(global_aug_order::gx);  SNK_CHECK_GC(20);
 
-    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(
-            snakehead::init(snakehead::make<C>(), 10));
+    global_aug_order::gv = py::stored_global<C*>(py::init(py::make<C>(), 10));
 
     // L31: gv.v += rebind()
-    C* target_1 = ::snk::global_aug_order::gv;  SNK_KEEP(target_1);
-    snakehead::Int old_2 = target_1->v;  SNK_KEEP(old_2);
-    snakehead::Int rebind_1 = ::snk::global_aug_order::rebind();  SNK_CHECK(31);
+    C* target_1 = global_aug_order::gv;  SNK_KEEP(target_1);
+    Int old_2 = target_1->v;  SNK_KEEP(old_2);
+    Int rebind_1 = global_aug_order::rebind();  SNK_CHECK(31);
     target_1->v = old_2 + rebind_1;  SNK_DROP(target_1);
-    snakehead::print(::snk::global_aug_order::gv->v);  SNK_CHECK_GC(32);
+    py::print(global_aug_order::gv->v);  SNK_CHECK_GC(32);
 
-    ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{10});
+    global_aug_order::gl = py::stored_global<list<Int>>(list<Int>{10});
 
     // L43: gl[0] += rebind_list()
-    snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;  SNK_KEEP(target_2);
-    snakehead::Int old_3 = target_2.unchecked(0);  SNK_KEEP(old_3);
-    snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();  SNK_CHECK(43);
+    list<Int> target_2 = global_aug_order::gl;  SNK_KEEP(target_2);
+    Int old_3 = target_2.unchecked(0);  SNK_KEEP(old_3);
+    Int rebind_list_1 = global_aug_order::rebind_list();  SNK_CHECK(43);
     target_2.set_unchecked(0, old_3 + rebind_list_1);  SNK_DROP(target_2);
     // L44: print(gl[0])
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::global_aug_order::gl.item(0, item_1), 44);
-    snakehead::print(item_1);  SNK_CHECK_GC(44);
+    Int item_1{};
+    SNK_REQUIRE(global_aug_order::gl.item(0, item_1), 44);
+    py::print(item_1);  SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (global_aug_order.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -116,14 +112,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::global_aug_order::snk_h_init();  SNK_CHECK(10);
+    global_aug_order::snk_h_init();  SNK_CHECK(10);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");

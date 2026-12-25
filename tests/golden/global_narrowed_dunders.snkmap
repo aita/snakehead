@@ -1,66 +1,66 @@
 snakehead-sourcemap 1
 file global_narrowed_dunders.cppm global_narrowed_dunders.py
-92 32 class Bag:
-124 66 class Sized:
-135 72 class Shown:
-149 78 class Clearing:
-167 103 class N:
-300 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
+96 32 class Bag:
+128 66 class Sized:
+139 72 class Shown:
+153 78 class Clearing:
+171 103 class N:
+304 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
 file global_narrowed_dunders.impl.cpp global_narrowed_dunders.py
-26 33 def __iter__(self) -> Iterator[int]:
-30 34 clear()
-31 35 return iter([1])
-f 27 32 33 __iter__
-35 37 def __len__(self) -> int:
-39 38 clear()
-40 39 return 1
-f 36 41 37 __len__
-44 41 def __getitem__(self, i: int) -> int:
-48 42 clear()
-49 43 return i
-f 45 50 41 __getitem__
-53 45 def __contains__(self, x: object) -> bool:
-57 46 clear()
-58 47 return True
-f 54 59 45 __contains__
-62 49 def __eq__(self, o: object) -> bool:
-66 50 clear()
-67 51 return True
-f 63 68 49 __eq__
-71 53 def __bool__(self) -> bool:
-75 54 clear()
-76 55 return True
-f 72 77 53 __bool__
-80 58 def q(self) -> int:
-82 59 return 1
-86 62 def q(self, v: int) -> None:
-90 63 clear()
-f 87 91 62 q
-94 67 def __len__(self) -> int:
-98 68 clear()
-99 69 return 1
-f 95 100 67 __len__
-g 103
-109 73 def __str__(self) -> str:
-113 74 clear()
-114 75 return "s"
-f 110 115 73 __str__
-118 104 def __init__(self, k: int) -> None:
-120 105 self.k = k
-124 108 def p(self) -> int:
-128 109 clear()
-129 110 return 1
-f 125 130 108 p
-133 79 def __init__(self) -> None:
-137 80 clear()
-f 134 138 79 __init__
-141 83 def make(cls, w: int) -> int:
-145 85 cur = N(5)
-148 86 if cur is not None:
-150 87 c = (cls(), cur.k)
+30 33 def __iter__(self) -> Iterator[int]:
+34 34 clear()
+35 35 return iter([1])
+f 31 36 33 __iter__
+39 37 def __len__(self) -> int:
+43 38 clear()
+44 39 return 1
+f 40 45 37 __len__
+48 41 def __getitem__(self, i: int) -> int:
+52 42 clear()
+53 43 return i
+f 49 54 41 __getitem__
+57 45 def __contains__(self, x: object) -> bool:
+61 46 clear()
+62 47 return True
+f 58 63 45 __contains__
+66 49 def __eq__(self, o: object) -> bool:
+70 50 clear()
+71 51 return True
+f 67 72 49 __eq__
+75 53 def __bool__(self) -> bool:
+79 54 clear()
+80 55 return True
+f 76 81 53 __bool__
+84 58 def q(self) -> int:
+86 59 return 1
+90 62 def q(self, v: int) -> None:
+94 63 clear()
+f 91 95 62 q
+98 67 def __len__(self) -> int:
+102 68 clear()
+103 69 return 1
+f 99 104 67 __len__
+g 107
+113 73 def __str__(self) -> str:
+117 74 clear()
+118 75 return "s"
+f 114 119 73 __str__
+122 104 def __init__(self, k: int) -> None:
+124 105 self.k = k
+128 108 def p(self) -> int:
+132 109 clear()
+133 110 return 1
+f 129 134 108 p
+137 79 def __init__(self) -> None:
+141 80 clear()
+f 138 142 79 __init__
+145 83 def make(cls, w: int) -> int:
+149 85 cur = N(5)
+151 86 if cur is not None:
+153 87 c = (cls(), cur.k)
 158 88 return c[1]
 160 89 return w
-f 142 161 83 make
+f 146 161 83 make
 164 91 def __enter__(self) -> None:
 168 92 clear()
 f 165 169 91 __enter__
@@ -72,371 +72,371 @@ f 165 169 91 __enter__
 203 114 return a + b
 207 123 def truth_if(w: int) -> int:
 211 125 cur = N(5)
-213 126 if cur is not None:
-216 127 if bag:
-219 128 return cur.k
-223 129 return 0
-f 208 224 123 truth_if
-227 132 def truth_not(w: int) -> int:
-231 134 cur = N(5)
-233 135 if cur is not None:
-236 136 if not bag:
-238 137 return 0
-241 138 return cur.k
-244 139 return 0
-f 228 245 132 truth_not
-248 142 def truth_and(w: int) -> int:
-252 144 cur = N(5)
-254 145 if cur is not None:
-257 146 if bag and True:
-260 147 return cur.k
-264 148 return 0
-f 249 265 142 truth_and
-268 151 def truth_and_read(w: int) -> int:
-272 153 cur = N(5)
-274 154 if cur is not None:
-277 155 if bag and cur.k > 0:
-281 156 return 1
-285 157 return 0
-f 269 286 151 truth_and_read
-289 160 def truth_or(w: int) -> int:
-293 162 cur = N(5)
-295 163 if cur is not None:
-298 164 if bag or True:
-301 165 return cur.k
-305 166 return 0
-f 290 306 160 truth_or
-309 169 def truth_pass(w: int) -> int:
-313 171 cur = N(5)
-315 172 if cur is not None:
-318 173 if bag:
-322 175 return cur.k
-325 176 return 0
-f 310 326 169 truth_pass
-329 179 def truth_ifexp(w: int) -> int:
-333 181 cur = N(5)
-335 182 if cur is not None:
-337 183 return cur.k if bag else 0
-347 184 return 0
-f 330 348 179 truth_ifexp
-351 187 def truth_while(w: int) -> int:
-355 189 cur = N(5)
-357 190 if cur is not None:
-360 191 while bag:
-366 192 return cur.k
-370 193 return 0
-f 352 371 187 truth_while
-374 196 def truth_guard(w: int) -> int:
-378 198 cur = N(5)
-380 199 if cur is not None:
-382 201 case _ if bag:
-385 202 return cur.k
-389 203 return 0
-f 375 390 196 truth_guard
-393 206 def truth_assert(w: int) -> int:
-397 208 cur = N(5)
-399 209 if cur is not None:
-401 210 assert bag
-406 211 return cur.k
-409 212 return 0
-f 394 410 206 truth_assert
-413 215 def truth_len(w: int) -> int:
-417 217 cur = N(5)
-420 218 if cur is not None:
-423 219 if sized:
-428 220 return cur.k
-432 221 return 0
-f 414 433 215 truth_len
-436 224 def truth_bool(w: int) -> int:
-440 226 cur = N(5)
-442 227 if cur is not None:
-443 228 t = bool(bag)
-445 229 return cur.k + t
-448 230 return 0
-f 437 449 224 truth_bool
-452 233 def length(w: int) -> int:
-456 235 cur = N(5)
-459 236 if cur is not None:
-461 237 return len(bag) + cur.k
-468 238 return 0
-f 453 469 233 length
-472 241 def index(w: int) -> int:
-476 243 cur = N(5)
-478 244 if cur is not None:
-480 245 return bag[0] + cur.k
-485 246 return 0
-f 473 486 241 index
-489 249 def equal(w: int) -> int:
-493 251 cur = N(5)
-495 252 if cur is not None:
-497 253 return (1 if bag == bag else 0) + cur.k
-504 254 return 0
-f 490 505 249 equal
-508 257 def contains(w: int) -> int:
-512 259 cur = N(5)
-514 260 if cur is not None:
-516 261 return (1 if 3 in bag else 0) + cur.k
-523 262 return 0
-f 509 524 257 contains
-527 265 def loop(w: int) -> int:
-533 267 cur = N(5)
-537 268 if cur is not None:
-541 269 for x in bag:
-549 270 return cur.k + x
-l 547 557
-l 558 559
-560 269 for x in bag:
-563 271 return 0
-f 528 564 265 loop
-567 274 def loop_later(w: int) -> int:
-571 276 cur = N(5)
-573 277 if cur is not None:
-574 278 t = 0
-575 279 for i in range(3):
-579 280 t += cur.k
-583 281 if i == 1:
-584 282 clear()
-588 283 return t
-590 284 return 0
-f 568 591 274 loop_later
-594 287 def loop_while(w: int) -> int:
-598 289 cur = N(5)
-600 290 if cur is not None:
-601 291 i = 0
-602 292 while i < 3:
-604 293 i += cur.k
-608 294 clear()
-610 295 return i
-612 296 return 0
-f 595 613 287 loop_while
-616 299 def biggest(w: int) -> int:
-620 301 cur = N(5)
-623 302 if cur is not None:
-625 303 return max(len(bag), cur.k)
-633 304 return 0
-f 617 634 299 biggest
-637 307 def pair(w: int) -> int:
-641 309 cur = N(5)
-644 310 if cur is not None:
-646 311 t = (len(bag), cur.k)
-654 312 return t[1]
-656 313 return 0
-f 638 657 307 pair
-660 316 def text(w: int) -> int:
-664 318 cur = N(5)
-667 319 if cur is not None:
-669 320 s = f"{shown}"
-673 321 return cur.k + len(s)
-676 322 return 0
-f 661 677 316 text
-680 325 def text_same(w: int) -> int:
-684 327 cur = N(5)
-687 328 if cur is not None:
-689 329 s = f"{shown}{cur.k}"
-696 330 return len(s)
-698 331 return 0
-f 681 699 325 text_same
-702 334 def printed(w: int) -> int:
-706 336 cur = N(5)
-708 337 if cur is not None:
-710 338 print(shown, cur.k)
-717 339 return 0
-719 340 return 0
-f 703 720 334 printed
-723 343 def enum_text(w: int) -> int:
-727 345 cur = N(5)
-729 346 if cur is not None:
-730 347 s = str(Mode.FAST)
-732 348 return cur.k + len(s)
-735 349 return 0
-f 724 736 343 enum_text
-739 352 def enum_format(w: int) -> int:
-743 354 cur = N(5)
-746 355 if cur is not None:
-748 356 s = f"{Mode.FAST}"
-752 357 return cur.k + len(s)
-755 358 return 0
-f 740 756 352 enum_format
-759 361 def enum_same(w: int) -> int:
-763 363 cur = N(5)
-765 364 if cur is not None:
-767 365 return len(str(Mode.FAST)) + cur.k
-774 366 return 0
-f 760 775 361 enum_same
-778 369 def enum_property(w: int) -> int:
-782 371 cur = N(5)
-784 372 if cur is not None:
-786 373 return Mode.FAST.rank + cur.k
-791 374 return 0
-f 779 792 369 enum_property
-795 377 def enum_property_before(w: int) -> int:
-799 379 cur = N(5)
-801 380 if cur is not None:
-802 381 t = Mode.FAST.rank
-804 382 return cur.k + t
-807 383 return 0
-f 796 808 377 enum_property_before
-811 386 def enum_repr(w: int) -> int:
-815 388 cur = N(5)
-818 389 if cur is not None:
-819 390 s = repr(Mode.FAST)
-821 391 return cur.k + len(s)
-824 392 return 0
-f 812 825 386 enum_repr
-828 395 def getter(w: int) -> int:
-832 397 cur = N(5)
-834 398 if cur is not None:
-836 399 return cur.p + cur.k
-840 400 return 0
-f 829 841 395 getter
-844 403 def getter_before(w: int) -> int:
-848 405 cur = N(5)
-850 406 if cur is not None:
-851 407 t = cur.p
-853 408 return t + cur.k
-856 409 return 0
-f 845 857 403 getter_before
-860 412 def setter(w: int) -> int:
-864 414 cur = N(5)
-866 415 if cur is not None:
-867 416 bag.q = 3
-869 417 return cur.k
-872 418 return 0
-f 861 873 412 setter
-876 421 def made(w: int) -> int:
-881 423 cur = N(5)
-883 424 if cur is not None:
-884 425 n = Clearing()
-886 426 return cur.k
-889 427 return 0
-f 877 890 421 made
-893 430 def class_made(w: int) -> int:
-897 432 cur = N(5)
-900 433 if cur is not None:
-902 434 return Clearing.make(1)
-906 435 return 0
-f 894 907 430 class_made
-909 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
-f 910 922 442 <lambda>
-925 438 def lambda_later(w: int) -> int:
-929 440 cur = N(5)
-932 441 if cur is not None:
-933 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
-934 443 clear()
-936 444 return f() + cur.k
-941 445 return 0
-f 926 942 438 lambda_later
-945 448 def handler(w: int) -> int:
-951 450 cur = N(5)
-954 451 if cur is not None:
-955 452 try:
-956 453 clear()
-958 454 raise ValueError("x")
-l 956 960
-962 456 return cur.k
-l 961 965
-966 452 try:
-969 457 return 0
-f 946 970 448 handler
-973 460 def final(w: int) -> int:
-977 462 cur = N(5)
-979 463 if cur is not None:
-980 464 try:
-981 465 clear()
-l 981 982
-984 467 print(cur.k)
-l 983 987
-988 468 return 0
-990 469 return 0
-f 974 991 460 final
-994 472 def with_(w: int) -> int:
-1003 474 cur = N(5)
-1005 475 if cur is not None:
-1008 476 with Clearing():
-1012 477 return cur.k
-l 1010 1015
-1016 476 with Clearing():
-1019 478 return 0
-f 995 1020 472 with_
-1023 481 def else_(w: int) -> int:
-1027 483 cur = N(5)
-1029 484 if cur is not None:
-1030 485 if w > 100:
-1031 486 clear()
-1033 488 clear()
-1036 489 return cur.k
-1039 490 return 0
-f 1024 1040 481 else_
-1043 493 def elif_(w: int) -> int:
-1047 495 cur = N(5)
-1049 496 if cur is not None:
-1050 497 if w > 100:
-1051 498 return 1
-1055 499 elif bag:
-1059 500 return cur.k
-1065 501 return 0
-f 1044 1066 493 elif_
-1069 504 def argument(w: int) -> int:
-1073 506 cur = N(5)
-1076 507 if cur is not None:
-1078 508 return add(len(bag), cur.k)
-1086 509 return 0
-f 1070 1087 504 argument
-1090 512 def augmented(w: int) -> int:
-1094 514 cur = N(5)
-1097 515 if cur is not None:
-1098 516 t = 1
-1100 517 t += len(bag)
-1105 518 t += cur.k
-1108 519 return t
-1110 520 return 0
-f 1091 1111 512 augmented
-1114 523 def comprehension(w: int) -> int:
-1118 525 cur = N(5)
-1123 526 if cur is not None:
-1125 527 return sum([x for x in bag]) + cur.k
-l 1134 1140
-l 1141 1142
-1147 528 return 0
-f 1115 1148 523 comprehension
-1151 531 def kept(w: int) -> int:
-1155 533 cur = N(5)
-1157 534 if cur is not None:
-1158 535 a = 1 + 2
-1159 536 b = a < 3 or cur.k > 4
-1160 537 if b and w >= 0:
-1161 538 a += cur.k
-1163 539 return a + cur.k
-1165 540 return 0
-f 1152 1166 531 kept
-1169 543 def kept_text(w: int) -> int:
-1173 545 cur = N(5)
-1176 546 if cur is not None:
-1177 547 s = "a" + "b"
-1179 548 return len(s + str(cur.k))
-1183 549 return 0
-f 1170 1184 543 kept_text
-1187 27 def rank(self) -> int:
-1191 28 clear()
-1192 29 return 1
-f 1188 1193 27 Mode_rank
-1196 18 def __str__(self) -> str:
-1200 19 clear()
-1201 20 return "fast"
-f 1197 1202 18 Mode_str_
-1205 22 def __repr__(self) -> str:
-1209 23 clear()
-1210 24 return "FAST"
-f 1206 1211 22 Mode_repr_
-1214 117 cur: N | None = None
-1219 118 bag = Bag()
-1220 119 sized = Sized()
-1222 120 shown = Shown()
-1228 552 for f in [
-1270 600 try:
-1272 601 print(f(1))
-l 1271 1276
-1278 603 print(e)
-l 1277 1280
-f 1215 1283 1 <module>
-1287 117 cur: N | None = None
+212 126 if cur is not None:
+215 127 if bag:
+218 128 return cur.k
+222 129 return 0
+f 208 223 123 truth_if
+226 132 def truth_not(w: int) -> int:
+230 134 cur = N(5)
+231 135 if cur is not None:
+234 136 if not bag:
+236 137 return 0
+239 138 return cur.k
+242 139 return 0
+f 227 243 132 truth_not
+246 142 def truth_and(w: int) -> int:
+250 144 cur = N(5)
+251 145 if cur is not None:
+254 146 if bag and True:
+257 147 return cur.k
+261 148 return 0
+f 247 262 142 truth_and
+265 151 def truth_and_read(w: int) -> int:
+269 153 cur = N(5)
+270 154 if cur is not None:
+273 155 if bag and cur.k > 0:
+277 156 return 1
+281 157 return 0
+f 266 282 151 truth_and_read
+285 160 def truth_or(w: int) -> int:
+289 162 cur = N(5)
+290 163 if cur is not None:
+293 164 if bag or True:
+296 165 return cur.k
+300 166 return 0
+f 286 301 160 truth_or
+304 169 def truth_pass(w: int) -> int:
+308 171 cur = N(5)
+309 172 if cur is not None:
+312 173 if bag:
+316 175 return cur.k
+319 176 return 0
+f 305 320 169 truth_pass
+323 179 def truth_ifexp(w: int) -> int:
+327 181 cur = N(5)
+328 182 if cur is not None:
+330 183 return cur.k if bag else 0
+340 184 return 0
+f 324 341 179 truth_ifexp
+344 187 def truth_while(w: int) -> int:
+348 189 cur = N(5)
+349 190 if cur is not None:
+352 191 while bag:
+357 192 return cur.k
+361 193 return 0
+f 345 362 187 truth_while
+365 196 def truth_guard(w: int) -> int:
+369 198 cur = N(5)
+370 199 if cur is not None:
+372 201 case _ if bag:
+375 202 return cur.k
+379 203 return 0
+f 366 380 196 truth_guard
+383 206 def truth_assert(w: int) -> int:
+387 208 cur = N(5)
+388 209 if cur is not None:
+390 210 assert bag
+395 211 return cur.k
+398 212 return 0
+f 384 399 206 truth_assert
+402 215 def truth_len(w: int) -> int:
+406 217 cur = N(5)
+408 218 if cur is not None:
+411 219 if sized:
+415 220 return cur.k
+419 221 return 0
+f 403 420 215 truth_len
+423 224 def truth_bool(w: int) -> int:
+427 226 cur = N(5)
+428 227 if cur is not None:
+429 228 t = bool(bag)
+431 229 return cur.k + t
+434 230 return 0
+f 424 435 224 truth_bool
+438 233 def length(w: int) -> int:
+442 235 cur = N(5)
+444 236 if cur is not None:
+446 237 return len(bag) + cur.k
+451 238 return 0
+f 439 452 233 length
+455 241 def index(w: int) -> int:
+459 243 cur = N(5)
+460 244 if cur is not None:
+462 245 return bag[0] + cur.k
+466 246 return 0
+f 456 467 241 index
+470 249 def equal(w: int) -> int:
+474 251 cur = N(5)
+475 252 if cur is not None:
+477 253 return (1 if bag == bag else 0) + cur.k
+484 254 return 0
+f 471 485 249 equal
+488 257 def contains(w: int) -> int:
+492 259 cur = N(5)
+493 260 if cur is not None:
+495 261 return (1 if 3 in bag else 0) + cur.k
+502 262 return 0
+f 489 503 257 contains
+506 265 def loop(w: int) -> int:
+512 267 cur = N(5)
+514 268 if cur is not None:
+518 269 for x in bag:
+524 270 return cur.k + x
+l 522 530
+l 531 532
+533 269 for x in bag:
+536 271 return 0
+f 507 537 265 loop
+540 274 def loop_later(w: int) -> int:
+544 276 cur = N(5)
+545 277 if cur is not None:
+546 278 t = 0
+547 279 for i in range(3):
+551 280 t += cur.k
+553 281 if i == 1:
+554 282 clear()
+558 283 return t
+560 284 return 0
+f 541 561 274 loop_later
+564 287 def loop_while(w: int) -> int:
+568 289 cur = N(5)
+569 290 if cur is not None:
+570 291 i = 0
+571 292 while i < 3:
+573 293 i += cur.k
+575 294 clear()
+577 295 return i
+579 296 return 0
+f 565 580 287 loop_while
+583 299 def biggest(w: int) -> int:
+587 301 cur = N(5)
+589 302 if cur is not None:
+591 303 return max(len(bag), cur.k)
+596 304 return 0
+f 584 597 299 biggest
+600 307 def pair(w: int) -> int:
+604 309 cur = N(5)
+606 310 if cur is not None:
+608 311 t = (len(bag), cur.k)
+613 312 return t[1]
+615 313 return 0
+f 601 616 307 pair
+619 316 def text(w: int) -> int:
+623 318 cur = N(5)
+625 319 if cur is not None:
+627 320 s = f"{shown}"
+630 321 return cur.k + len(s)
+633 322 return 0
+f 620 634 316 text
+637 325 def text_same(w: int) -> int:
+641 327 cur = N(5)
+643 328 if cur is not None:
+645 329 s = f"{shown}{cur.k}"
+651 330 return len(s)
+653 331 return 0
+f 638 654 325 text_same
+657 334 def printed(w: int) -> int:
+661 336 cur = N(5)
+662 337 if cur is not None:
+664 338 print(shown, cur.k)
+670 339 return 0
+672 340 return 0
+f 658 673 334 printed
+676 343 def enum_text(w: int) -> int:
+680 345 cur = N(5)
+681 346 if cur is not None:
+682 347 s = str(Mode.FAST)
+684 348 return cur.k + len(s)
+687 349 return 0
+f 677 688 343 enum_text
+691 352 def enum_format(w: int) -> int:
+695 354 cur = N(5)
+697 355 if cur is not None:
+699 356 s = f"{Mode.FAST}"
+702 357 return cur.k + len(s)
+705 358 return 0
+f 692 706 352 enum_format
+709 361 def enum_same(w: int) -> int:
+713 363 cur = N(5)
+714 364 if cur is not None:
+716 365 return len(str(Mode.FAST)) + cur.k
+722 366 return 0
+f 710 723 361 enum_same
+726 369 def enum_property(w: int) -> int:
+730 371 cur = N(5)
+731 372 if cur is not None:
+733 373 return Mode.FAST.rank + cur.k
+737 374 return 0
+f 727 738 369 enum_property
+741 377 def enum_property_before(w: int) -> int:
+745 379 cur = N(5)
+746 380 if cur is not None:
+747 381 t = Mode.FAST.rank
+749 382 return cur.k + t
+752 383 return 0
+f 742 753 377 enum_property_before
+756 386 def enum_repr(w: int) -> int:
+760 388 cur = N(5)
+762 389 if cur is not None:
+763 390 s = repr(Mode.FAST)
+765 391 return cur.k + len(s)
+768 392 return 0
+f 757 769 386 enum_repr
+772 395 def getter(w: int) -> int:
+776 397 cur = N(5)
+777 398 if cur is not None:
+779 399 return cur.p + cur.k
+783 400 return 0
+f 773 784 395 getter
+787 403 def getter_before(w: int) -> int:
+791 405 cur = N(5)
+792 406 if cur is not None:
+793 407 t = cur.p
+795 408 return t + cur.k
+798 409 return 0
+f 788 799 403 getter_before
+802 412 def setter(w: int) -> int:
+806 414 cur = N(5)
+807 415 if cur is not None:
+808 416 bag.q = 3
+810 417 return cur.k
+813 418 return 0
+f 803 814 412 setter
+817 421 def made(w: int) -> int:
+822 423 cur = N(5)
+823 424 if cur is not None:
+824 425 n = Clearing()
+826 426 return cur.k
+829 427 return 0
+f 818 830 421 made
+833 430 def class_made(w: int) -> int:
+837 432 cur = N(5)
+839 433 if cur is not None:
+841 434 return Clearing.make(1)
+844 435 return 0
+f 834 845 430 class_made
+847 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
+f 848 860 442 <lambda>
+863 438 def lambda_later(w: int) -> int:
+867 440 cur = N(5)
+869 441 if cur is not None:
+870 442 f: Callable[[], int] = lambda: 1 if cur is None else cur.k
+871 443 clear()
+873 444 return f() + cur.k
+877 445 return 0
+f 864 878 438 lambda_later
+881 448 def handler(w: int) -> int:
+887 450 cur = N(5)
+889 451 if cur is not None:
+890 452 try:
+891 453 clear()
+893 454 raise ValueError("x")
+l 891 894
+896 456 return cur.k
+l 895 899
+900 452 try:
+903 457 return 0
+f 882 904 448 handler
+907 460 def final(w: int) -> int:
+911 462 cur = N(5)
+912 463 if cur is not None:
+913 464 try:
+914 465 clear()
+l 914 915
+917 467 print(cur.k)
+l 916 919
+920 468 return 0
+922 469 return 0
+f 908 923 460 final
+926 472 def with_(w: int) -> int:
+934 474 cur = N(5)
+935 475 if cur is not None:
+938 476 with Clearing():
+942 477 return cur.k
+l 940 945
+946 476 with Clearing():
+949 478 return 0
+f 927 950 472 with_
+953 481 def else_(w: int) -> int:
+957 483 cur = N(5)
+958 484 if cur is not None:
+959 485 if w > 100:
+960 486 clear()
+962 488 clear()
+965 489 return cur.k
+968 490 return 0
+f 954 969 481 else_
+972 493 def elif_(w: int) -> int:
+976 495 cur = N(5)
+977 496 if cur is not None:
+978 497 if w > 100:
+979 498 return 1
+983 499 elif bag:
+986 500 return cur.k
+991 501 return 0
+f 973 992 493 elif_
+995 504 def argument(w: int) -> int:
+999 506 cur = N(5)
+1001 507 if cur is not None:
+1003 508 return add(len(bag), cur.k)
+1008 509 return 0
+f 996 1009 504 argument
+1012 512 def augmented(w: int) -> int:
+1016 514 cur = N(5)
+1018 515 if cur is not None:
+1019 516 t = 1
+1021 517 t += len(bag)
+1025 518 t += cur.k
+1027 519 return t
+1029 520 return 0
+f 1013 1030 512 augmented
+1033 523 def comprehension(w: int) -> int:
+1037 525 cur = N(5)
+1040 526 if cur is not None:
+1042 527 return sum([x for x in bag]) + cur.k
+l 1049 1053
+l 1054 1055
+1059 528 return 0
+f 1034 1060 523 comprehension
+1063 531 def kept(w: int) -> int:
+1067 533 cur = N(5)
+1068 534 if cur is not None:
+1069 535 a = 1 + 2
+1070 536 b = a < 3 or cur.k > 4
+1071 537 if b and w >= 0:
+1072 538 a += cur.k
+1074 539 return a + cur.k
+1076 540 return 0
+f 1064 1077 531 kept
+1080 543 def kept_text(w: int) -> int:
+1084 545 cur = N(5)
+1086 546 if cur is not None:
+1087 547 s = "a" + "b"
+1089 548 return len(s + str(cur.k))
+1093 549 return 0
+f 1081 1094 543 kept_text
+1097 27 def rank(self) -> int:
+1101 28 clear()
+1102 29 return 1
+f 1098 1103 27 Mode_rank
+1106 18 def __str__(self) -> str:
+1110 19 clear()
+1111 20 return "fast"
+f 1107 1112 18 Mode_str_
+1115 22 def __repr__(self) -> str:
+1119 23 clear()
+1120 24 return "FAST"
+f 1116 1121 22 Mode_repr_
+1124 117 cur: N | None = None
+1129 118 bag = Bag()
+1130 119 sized = Sized()
+1131 120 shown = Shown()
+1134 552 for f in [
+1165 600 try:
+1167 601 print(f(1))
+l 1166 1170
+1172 603 print(e)
+l 1171 1174
+f 1125 1177 1 <module>
+1181 117 cur: N | None = None

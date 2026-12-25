@@ -16,9 +16,13 @@ export module fixed_abs_int;
 
 import snakehead;
 
-export namespace snk::fixed_abs_int {
+namespace snk::fixed_abs_int {
 
-inline constexpr const char* snk_file_ = "fixed_abs_int.py";
+namespace py = snakehead;
+
+}  // namespace snk::fixed_abs_int
+
+export namespace snk::fixed_abs_int {
 
 inline std::uint64_t big{};
 

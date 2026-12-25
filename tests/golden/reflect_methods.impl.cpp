@@ -18,31 +18,35 @@ import snakehead;
 
 namespace snk::reflect_methods {
 
+using py::AttributeError, py::TypeError, py::fn, py::list;
+
+constexpr const char* snk_file_ = "reflect_methods.py";
+
 // L9: def __init__(self, size: int) -> None:
-SNK_SMALL void Shape::init_(snakehead::Int size)
+SNK_SMALL void Shape::init_(Int size)
 {
-    this->size = snakehead::stored<snakehead::Int>(this, size);
+    this->size = py::stored<Int>(this, size);
 }
 
 // L12: def area(self) -> int:
-snakehead::Int Shape::area()
+Int Shape::area()
 {
     return 0;
 }
 
 // L15: def scaled(self, k: int) -> int:
-SNK_SMALL snakehead::Int Shape::scaled(snakehead::Int k)
+SNK_SMALL Int Shape::scaled(Int k)
 {
-    return size * k;
+    return this->size * k;
 }
 
 // L18: def describe(self, prefix: str, n: int) -> str:
-SNK_SMALL snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n)
+SNK_SMALL str Shape::describe(str prefix, Int n)
 {
-    SNK_DEF("describe", 18, snakehead::str);  SNK_ROOTS(this, n, (snakehead::str) value_1);
+    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, n, (str) value_1);
 
     // L19: return prefix + str(n * self.size)
-    snakehead::str value_1 = snakehead::format(prefix, n * size);
+    str value_1 = py::format(prefix, n * this->size);
             SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(19);
     return value_1;
 }
@@ -50,19 +54,19 @@ SNK_SMALL snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n
 // L21: def reset(self) -> None:
 SNK_SMALL void Shape::reset()
 {
-    size = 0;
+    this->size = 0;
 }
 
 // L25: def double(self) -> int:
-SNK_SMALL snakehead::Int Shape::double_()
+SNK_SMALL Int Shape::double_()
 {
-    return size * 2;
+    return this->size * 2;
 }
 
 // L30: def area(self) -> int:
-SNK_SMALL snakehead::Int Square::area()
+SNK_SMALL Int Square::area()
 {
-    return size * size;
+    return this->size * this->size;
 }
 
 // L33: def diagonal(self) -> float:
@@ -72,90 +76,79 @@ SNK_SMALL double Square::diagonal()
 
     // L34: return self.size * 1.4142
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(size, value_1), 34);
+    SNK_REQUIRE(py::to_float(this->size, value_1), 34);
     return value_1 * 1.4142;
 }
 
 // L37: def call0(s: Shape, name: str) -> None:
-void call0(Shape* s, snakehead::str name)
+void call0(Shape* s, str name)
 {
     SNK_DEF("call0", 37, void);
-    SNK_ROOTS(s, name, (snakehead::fn<snakehead::Int()>) snk_h_rmeth_value_39_12,
-            (Shape*) snk_h_rmeth_obj_39_12, (snakehead::str) snk_h_rmeth_name_39_12,
-            (snakehead::fn<snakehead::Int()>) m, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_ROOTS(s, name, (fn<Int()>) rmeth_value, (Shape*) rmeth_obj, (str) rmeth_name, (fn<Int()>) m,
+            (str) tmp_1, (str) tmp_2);
 
     SNK_TRY {
-        snakehead::fn<snakehead::Int()> snk_h_rmeth_value_39_12;  SNK_KEEP(snk_h_rmeth_value_39_12);
+        fn<Int()> rmeth_value;  SNK_KEEP(rmeth_value);
         // L39: m = reflect.method(s, name, int)
-        Shape* snk_h_rmeth_obj_39_12 = s;  SNK_KEEP(snk_h_rmeth_obj_39_12);
-        snakehead::str snk_h_rmeth_name_39_12 = name;  SNK_KEEP(snk_h_rmeth_name_39_12);
-        if (snk_h_rmeth_name_39_12 == "area") {
-            snk_h_rmeth_value_39_12 = snakehead::bind_method(snk_h_rmeth_obj_39_12, &Shape::area);
-                    SNK_KEEP(snk_h_rmeth_value_39_12, snk_h_rmeth_obj_39_12); SNK_GC();
-        } else if (snk_h_rmeth_name_39_12 == "describe") {
+        Shape* rmeth_obj = s;  SNK_KEEP(rmeth_obj);
+        str rmeth_name = name;  SNK_KEEP(rmeth_name);
+        if (rmeth_name == "area") {
+            rmeth_value = py::bind_method(rmeth_obj, &Shape::area);
+                    SNK_KEEP(rmeth_value, rmeth_obj); SNK_GC();
+        } else if (rmeth_name == "describe") {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'describe' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                    "' is not a () -> int"))), 39);
-        } else if (snk_h_rmeth_name_39_12 == "double") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'describe' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj)), "' is not a () -> int"))), 39);
+        } else if (rmeth_name == "double") {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'double' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'double' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' is not a method"))), 39);
-        } else if (snk_h_rmeth_name_39_12 == "reset") {
+        } else if (rmeth_name == "reset") {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'reset' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                    "' is not a () -> int"))), 39);
-        } else if (snk_h_rmeth_name_39_12 == "scaled") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'reset' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj)), "' is not a () -> int"))), 39);
+        } else if (rmeth_name == "scaled") {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'scaled' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                    "' is not a () -> int"))), 39);
-        } else if (snk_h_rmeth_name_39_12 == "size") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'scaled' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj)), "' is not a () -> int"))), 39);
+        } else if (rmeth_name == "size") {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'size' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' is not a method"))), 39);
-        } else if (snk_h_rmeth_name_39_12 == "diagonal") {
-            if (snakehead::is<Square>(snk_h_rmeth_obj_39_12)) {
+        } else if (rmeth_name == "diagonal") {
+            if (py::is<Square>(rmeth_obj)) {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("method 'diagonal' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                        "' is not a () -> int"))), 39);
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("method 'diagonal' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj)), "' is not a () -> int"))), 39);
             } else {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                        snakehead::box(snakehead::format("'",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                        "' object has no attribute '", snk_h_rmeth_name_39_12, "'"))), 39);
+                SNK_RAISE(py::exception_with<AttributeError>(
+                        py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                        "' object has no attribute '", rmeth_name, "'"))), 39);
             }
         } else {
             // L39: reflect.method(s, name, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)),
-                    "' object has no attribute '", snk_h_rmeth_name_39_12, "'"))), 39);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                    "' object has no attribute '", rmeth_name, "'"))), 39);
         }
-                SNK_DROP(snk_h_rmeth_name_39_12, snk_h_rmeth_obj_39_12);
-        snakehead::fn<snakehead::Int()> m = snk_h_rmeth_value_39_12;
-                SNK_KEEP(m); SNK_DROP(snk_h_rmeth_value_39_12);
-        snakehead::print(name, m());  SNK_KEEP(name); SNK_DROP(m); SNK_CHECK_GC(40);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+                SNK_DROP(rmeth_name, rmeth_obj);
+        fn<Int()> m = rmeth_value;  SNK_KEEP(m); SNK_DROP(rmeth_value);
+        py::print(name, m());  SNK_KEEP(name); SNK_DROP(m); SNK_CHECK_GC(40);
+    } SNK_EXCEPT(AttributeError, e) {
         // L42: print("AttributeError:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-        snakehead::print("AttributeError:", tmp_1);
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+        py::print("AttributeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+    } SNK_EXCEPT(TypeError, e) {
         // L44: print("TypeError:", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(44);
-        snakehead::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(44);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(44);
+        py::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -164,587 +157,504 @@ void main()
 {
     SNK_DEF("main", 47, void);
 
-    Shape* s = snakehead::init(snakehead::make<Square>(), 3);
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_rmeth_value_49_35;
+    Shape* s = py::init(py::make<Square>(), 3);
+    fn<Int(Int)> rmeth_value;
     // L49: f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
-    Shape* snk_h_rmeth_obj_49_35 = s;
-    snakehead::str snk_h_rmeth_name_49_35 = "scaled";
-            SNK_ROOTS(s, snk_h_rmeth_value_49_35, snk_h_rmeth_obj_49_35, snk_h_rmeth_name_49_35,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) f,
-                    (
-                    snakehead::fn<snakehead::str(snakehead::str,
-                    snakehead::Int)>) snk_h_rmeth_value_51_8, (Shape*) snk_h_rmeth_obj_51_8,
-                    (snakehead::str) snk_h_rmeth_name_51_8,
-                    (snakehead::fn<snakehead::str(snakehead::str, snakehead::Int)>) d,
-                    (snakehead::str) result_1, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::str) name, (snakehead::fn<double()>) snk_h_rmeth_value_56_12,
-                    (Shape*) snk_h_rmeth_obj_56_12, (snakehead::str) snk_h_rmeth_name_56_12,
-                    (snakehead::fn<double()>) g, (snakehead::str) tmp_1,
-                    (snakehead::fn<double()>) snk_h_rmeth_value_61_8, (Shape*) snk_h_rmeth_obj_61_8,
-                    (snakehead::str) snk_h_rmeth_name_61_8, (snakehead::str) tmp_2,
-                    (snakehead::fn<void()>) snk_h_rmeth_value_64_8, (Shape*) snk_h_rmeth_obj_64_8,
-                    (snakehead::str) snk_h_rmeth_name_64_8, (snakehead::fn<void()>) r,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) snk_h_rmeth_value_67_8,
-                    (Shape*) snk_h_rmeth_obj_67_8, (snakehead::str) snk_h_rmeth_name_67_8,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) h,
-                    (snakehead::fn<snakehead::Int()>) snk_h_rmeth_value_70_8,
-                    (Shape*) snk_h_rmeth_obj_70_8, (snakehead::str) snk_h_rmeth_name_70_8,
-                    (snakehead::str) tmp_3,
-                    (snakehead::list<snakehead::fn<snakehead::Int()>>) snk_h_comp_73_37,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) snk_h_v_n_73_37,
-                    (snakehead::fn<snakehead::Int()>) snk_h_rmeth_value_73_38,
-                    (Shape*) snk_h_rmeth_obj_73_38, (snakehead::str) snk_h_rmeth_name_73_38,
-                    (snakehead::list<snakehead::fn<snakehead::Int()>>) ms);
-    if (snk_h_rmeth_name_49_35 == "area") {
+    Shape* rmeth_obj = s;
+    str rmeth_name = "scaled";
+            SNK_ROOTS(s, rmeth_value, rmeth_obj, rmeth_name, (fn<Int(Int)>) f,
+                    (fn<str(str, Int)>) rmeth_value_2, (Shape*) rmeth_obj_2, (str) rmeth_name_2,
+                    (fn<str(str, Int)>) d, (str) result_1, (py::shadow::ErasedWide) held,
+                    (str) name, (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3,
+                    (str) rmeth_name_3, (fn<double()>) g, (str) tmp_1, (fn<double()>) rmeth_value_4,
+                    (Shape*) rmeth_obj_4, (str) rmeth_name_4, (str) tmp_2,
+                    (fn<void()>) rmeth_value_5, (Shape*) rmeth_obj_5, (str) rmeth_name_5,
+                    (fn<void()>) r, (fn<Int(Int)>) rmeth_value_6, (Shape*) rmeth_obj_6,
+                    (str) rmeth_name_6, (fn<Int(Int)>) h, (fn<Int()>) rmeth_value_7,
+                    (Shape*) rmeth_obj_7, (str) rmeth_name_7, (str) tmp_3, (list<fn<Int()>>) comp,
+                    (py::shadow::ErasedWide) held_2, (str) n, (fn<Int()>) rmeth_value_8,
+                    (Shape*) rmeth_obj_8, (str) rmeth_name_8, (list<fn<Int()>>) ms);
+    if (rmeth_name == "area") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'area' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'area' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a (int) -> int"))), 49);
-    } else if (snk_h_rmeth_name_49_35 == "describe") {
+    } else if (rmeth_name == "describe") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'describe' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
-                "' is not a (int) -> int"))), 49);
-    } else if (snk_h_rmeth_name_49_35 == "double") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'describe' of '",
+                py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (int) -> int"))), 49);
+    } else if (rmeth_name == "double") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'double' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'double' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a method"))), 49);
-    } else if (snk_h_rmeth_name_49_35 == "reset") {
+    } else if (rmeth_name == "reset") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'reset' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
-                "' is not a (int) -> int"))), 49);
-    } else if (snk_h_rmeth_name_49_35 == "scaled") {
-        snk_h_rmeth_value_49_35 = snakehead::bind_method(snk_h_rmeth_obj_49_35, &Shape::scaled);
-                SNK_KEEP(snk_h_rmeth_value_49_35, snk_h_rmeth_obj_49_35); SNK_GC();
-    } else if (snk_h_rmeth_name_49_35 == "size") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'reset' of '",
+                py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (int) -> int"))), 49);
+    } else if (rmeth_name == "scaled") {
+        rmeth_value = py::bind_method(rmeth_obj, &Shape::scaled);
+                SNK_KEEP(rmeth_value, rmeth_obj); SNK_GC();
+    } else if (rmeth_name == "size") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'size' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a method"))), 49);
-    } else if (snk_h_rmeth_name_49_35 == "diagonal") {
-        if (snakehead::is<Square>(snk_h_rmeth_obj_49_35)) {
+    } else if (rmeth_name == "diagonal") {
+        if (py::is<Square>(rmeth_obj)) {
             // L49: reflect.method(s, "scaled", int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'diagonal' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
-                    "' is not a (int) -> int"))), 49);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'diagonal' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (int) -> int"))), 49);
         } else {
             // L49: reflect.method(s, "scaled", int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
-                    "' object has no attribute '", snk_h_rmeth_name_49_35, "'"))), 49);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                    "' object has no attribute '", rmeth_name, "'"))), 49);
         }
     } else {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::format("'",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)),
-                "' object has no attribute '", snk_h_rmeth_name_49_35, "'"))), 49);
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                "' object has no attribute '", rmeth_name, "'"))), 49);
     }
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = snk_h_rmeth_value_49_35;  SNK_KEEP(f);
-    snakehead::print(f(snakehead::Int(4)));  SNK_CHECK_GC(50);
-    snakehead::fn<snakehead::str(snakehead::str, snakehead::Int)> snk_h_rmeth_value_51_8;
-            SNK_KEEP(snk_h_rmeth_value_51_8);
+    fn<Int(Int)> f = rmeth_value;  SNK_KEEP(f);
+    py::print(f(Int(4)));  SNK_CHECK_GC(50);
+    fn<str(str, Int)> rmeth_value_2;  SNK_KEEP(rmeth_value_2);
     // L51: d = reflect.method(s, "describe", str, str, int)
-    Shape* snk_h_rmeth_obj_51_8 = s;  SNK_KEEP(snk_h_rmeth_obj_51_8);
-    snakehead::str snk_h_rmeth_name_51_8 = "describe";  SNK_KEEP(snk_h_rmeth_name_51_8);
-    if (snk_h_rmeth_name_51_8 == "area") {
+    Shape* rmeth_obj_2 = s;  SNK_KEEP(rmeth_obj_2);
+    str rmeth_name_2 = "describe";  SNK_KEEP(rmeth_name_2);
+    if (rmeth_name_2 == "area") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'area' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                "' is not a (str, int) -> str"))), 51);
-    } else if (snk_h_rmeth_name_51_8 == "describe") {
-        snk_h_rmeth_value_51_8 = snakehead::bind_method(snk_h_rmeth_obj_51_8, &Shape::describe);
-                SNK_KEEP(snk_h_rmeth_value_51_8, snk_h_rmeth_obj_51_8); SNK_GC();
-    } else if (snk_h_rmeth_name_51_8 == "double") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'area' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_2)), "' is not a (str, int) -> str"))),
+                51);
+    } else if (rmeth_name_2 == "describe") {
+        rmeth_value_2 = py::bind_method(rmeth_obj_2, &Shape::describe);
+                SNK_KEEP(rmeth_value_2, rmeth_obj_2); SNK_GC();
+    } else if (rmeth_name_2 == "double") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'double' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'double' of '", py::type_attr_name(py::type_of(rmeth_obj_2)),
                 "' is not a method"))), 51);
-    } else if (snk_h_rmeth_name_51_8 == "reset") {
+    } else if (rmeth_name_2 == "reset") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'reset' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                "' is not a (str, int) -> str"))), 51);
-    } else if (snk_h_rmeth_name_51_8 == "scaled") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'reset' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_2)), "' is not a (str, int) -> str"))),
+                51);
+    } else if (rmeth_name_2 == "scaled") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'scaled' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                "' is not a (str, int) -> str"))), 51);
-    } else if (snk_h_rmeth_name_51_8 == "size") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'scaled' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_2)), "' is not a (str, int) -> str"))),
+                51);
+    } else if (rmeth_name_2 == "size") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'size' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj_2)),
                 "' is not a method"))), 51);
-    } else if (snk_h_rmeth_name_51_8 == "diagonal") {
-        if (snakehead::is<Square>(snk_h_rmeth_obj_51_8)) {
+    } else if (rmeth_name_2 == "diagonal") {
+        if (py::is<Square>(rmeth_obj_2)) {
             // L51: reflect.method(s, "describe", str, str, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'diagonal' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                    "' is not a (str, int) -> str"))), 51);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'diagonal' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_2)), "' is not a (str, int) -> str"))),
+                    51);
         } else {
             // L51: reflect.method(s, "describe", str, str, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                    "' object has no attribute '", snk_h_rmeth_name_51_8, "'"))), 51);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_2)),
+                    "' object has no attribute '", rmeth_name_2, "'"))), 51);
         }
     } else {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::format("'",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)),
-                "' object has no attribute '", snk_h_rmeth_name_51_8, "'"))), 51);
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_2)),
+                "' object has no attribute '", rmeth_name_2, "'"))), 51);
     }
-    snakehead::fn<snakehead::str(snakehead::str, snakehead::Int)> d = snk_h_rmeth_value_51_8;
-            SNK_KEEP(d);
+    fn<str(str, Int)> d = rmeth_value_2;  SNK_KEEP(d);
     // L52: print(d("n=", 2))
-    snakehead::str result_1 = d("n=", snakehead::Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(52);
-    snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(52);
+    str result_1 = d("n=", Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(52);
+    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(52);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"area", "scaled", "size", "double",
-                "missing", "__init__", "diagonal"};  SNK_KEEP(snk_held_1);
-        for (snakehead::str name : snk_held_1) {  SNK_KEEP(name); SNK_GC_POLL(53);
-            ::snk::reflect_methods::call0(s, name);  SNK_CHECK(54);
+        auto&& held = list<str>{"area", "scaled", "size", "double", "missing", "__init__",
+                "diagonal"};  SNK_KEEP(held);
+        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(53);
+            reflect_methods::call0(s, name);  SNK_CHECK(54);
         }
     }
     SNK_TRY {
-        snakehead::fn<double()> snk_h_rmeth_value_56_12;  SNK_KEEP(snk_h_rmeth_value_56_12);
+        fn<double()> rmeth_value_3;  SNK_KEEP(rmeth_value_3);
         // L56: g = reflect.method(s, "diagonal", float)
-        Shape* snk_h_rmeth_obj_56_12 = s;  SNK_KEEP(snk_h_rmeth_obj_56_12);
-        snakehead::str snk_h_rmeth_name_56_12 = "diagonal";  SNK_KEEP(snk_h_rmeth_name_56_12);
-        if (snk_h_rmeth_name_56_12 == "area") {
+        Shape* rmeth_obj_3 = s;  SNK_KEEP(rmeth_obj_3);
+        str rmeth_name_3 = "diagonal";  SNK_KEEP(rmeth_name_3);
+        if (rmeth_name_3 == "area") {
             // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'area' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' is not a () -> float"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "describe") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'area' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_3)), "' is not a () -> float"))), 56);
+        } else if (rmeth_name_3 == "describe") {
             // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'describe' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' is not a () -> float"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "double") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'describe' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_3)), "' is not a () -> float"))), 56);
+        } else if (rmeth_name_3 == "double") {
             // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'double' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'double' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_3)), "' is not a method"))), 56);
+        } else if (rmeth_name_3 == "reset") {
+            // L56: reflect.method(s, "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'reset' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_3)), "' is not a () -> float"))), 56);
+        } else if (rmeth_name_3 == "scaled") {
+            // L56: reflect.method(s, "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'scaled' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_3)), "' is not a () -> float"))), 56);
+        } else if (rmeth_name_3 == "size") {
+            // L56: reflect.method(s, "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj_3)),
                     "' is not a method"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "reset") {
-            // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'reset' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' is not a () -> float"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "scaled") {
-            // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'scaled' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' is not a () -> float"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "size") {
-            // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'size' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' is not a method"))), 56);
-        } else if (snk_h_rmeth_name_56_12 == "diagonal") {
-            if (snakehead::is<Square>(snk_h_rmeth_obj_56_12)) {
+        } else if (rmeth_name_3 == "diagonal") {
+            if (py::is<Square>(rmeth_obj_3)) {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(snk_h_rmeth_obj_56_12, nullptr)),
-                        56);
-                snk_h_rmeth_value_56_12 = snakehead::bind_method(
-                        snakehead::narrowed_cast<Square, Shape>(snk_h_rmeth_obj_56_12),
-                        &Square::diagonal);  SNK_KEEP(snk_h_rmeth_value_56_12); SNK_GC();
+                SNK_REQUIRE((py::narrowed_ok<Square, Shape>(rmeth_obj_3, nullptr)), 56);
+                rmeth_value_3 = py::bind_method(py::narrowed_cast<Square, Shape>(rmeth_obj_3),
+                        &Square::diagonal);  SNK_KEEP(rmeth_value_3); SNK_GC();
             } else {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                        snakehead::box(snakehead::format("'",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                        "' object has no attribute '", snk_h_rmeth_name_56_12, "'"))), 56);
+                SNK_RAISE(py::exception_with<AttributeError>(
+                        py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_3)),
+                        "' object has no attribute '", rmeth_name_3, "'"))), 56);
             }
         } else {
             // L56: reflect.method(s, "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)),
-                    "' object has no attribute '", snk_h_rmeth_name_56_12, "'"))), 56);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_3)),
+                    "' object has no attribute '", rmeth_name_3, "'"))), 56);
         }
-                SNK_DROP(snk_h_rmeth_name_56_12, snk_h_rmeth_obj_56_12);
-        snakehead::fn<double()> g = snk_h_rmeth_value_56_12;
-                SNK_KEEP(g); SNK_DROP(snk_h_rmeth_value_56_12);
+                SNK_DROP(rmeth_name_3, rmeth_obj_3);
+        fn<double()> g = rmeth_value_3;  SNK_KEEP(g); SNK_DROP(rmeth_value_3);
         // L57: print(g())
         double result_2 = g();  SNK_DROP(g); SNK_CHECK_GC(57);
-        snakehead::print(result_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::print(result_2);  SNK_GC();
+    } SNK_EXCEPT(TypeError, e) {
         // L59: print("TypeError:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-        snakehead::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::fn<double()> snk_h_rmeth_value_61_8;  SNK_KEEP(snk_h_rmeth_value_61_8);
+        fn<double()> rmeth_value_4;  SNK_KEEP(rmeth_value_4);
         // L61: reflect.method(Shape(2), "diagonal", float)
-        Shape* snk_h_rmeth_obj_61_8 = snakehead::init(snakehead::make<Shape>(), 2);
-                SNK_KEEP(snk_h_rmeth_obj_61_8);
-        snakehead::str snk_h_rmeth_name_61_8 = "diagonal";  SNK_KEEP(snk_h_rmeth_name_61_8);
-        if (snk_h_rmeth_name_61_8 == "area") {
+        Shape* rmeth_obj_4 = py::init(py::make<Shape>(), 2);  SNK_KEEP(rmeth_obj_4);
+        str rmeth_name_4 = "diagonal";  SNK_KEEP(rmeth_name_4);
+        if (rmeth_name_4 == "area") {
             // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'area' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' is not a () -> float"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "describe") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'area' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_4)), "' is not a () -> float"))), 61);
+        } else if (rmeth_name_4 == "describe") {
             // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'describe' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' is not a () -> float"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "double") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'describe' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_4)), "' is not a () -> float"))), 61);
+        } else if (rmeth_name_4 == "double") {
             // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'double' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'double' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_4)), "' is not a method"))), 61);
+        } else if (rmeth_name_4 == "reset") {
+            // L61: reflect.method(Shape(2), "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'reset' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_4)), "' is not a () -> float"))), 61);
+        } else if (rmeth_name_4 == "scaled") {
+            // L61: reflect.method(Shape(2), "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'scaled' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_4)), "' is not a () -> float"))), 61);
+        } else if (rmeth_name_4 == "size") {
+            // L61: reflect.method(Shape(2), "diagonal", float)
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj_4)),
                     "' is not a method"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "reset") {
-            // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'reset' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' is not a () -> float"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "scaled") {
-            // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'scaled' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' is not a () -> float"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "size") {
-            // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'size' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' is not a method"))), 61);
-        } else if (snk_h_rmeth_name_61_8 == "diagonal") {
-            if (snakehead::is<Square>(snk_h_rmeth_obj_61_8)) {
+        } else if (rmeth_name_4 == "diagonal") {
+            if (py::is<Square>(rmeth_obj_4)) {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(snk_h_rmeth_obj_61_8, nullptr)),
-                        61);
-                snk_h_rmeth_value_61_8 = snakehead::bind_method(
-                        snakehead::narrowed_cast<Square, Shape>(snk_h_rmeth_obj_61_8),
-                        &Square::diagonal);  SNK_KEEP(snk_h_rmeth_value_61_8); SNK_GC();
+                SNK_REQUIRE((py::narrowed_ok<Square, Shape>(rmeth_obj_4, nullptr)), 61);
+                rmeth_value_4 = py::bind_method(py::narrowed_cast<Square, Shape>(rmeth_obj_4),
+                        &Square::diagonal);  SNK_KEEP(rmeth_value_4); SNK_GC();
             } else {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                        snakehead::box(snakehead::format("'",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                        "' object has no attribute '", snk_h_rmeth_name_61_8, "'"))), 61);
+                SNK_RAISE(py::exception_with<AttributeError>(
+                        py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_4)),
+                        "' object has no attribute '", rmeth_name_4, "'"))), 61);
             }
         } else {
             // L61: reflect.method(Shape(2), "diagonal", float)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)),
-                    "' object has no attribute '", snk_h_rmeth_name_61_8, "'"))), 61);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_4)),
+                    "' object has no attribute '", rmeth_name_4, "'"))), 61);
         }
-                SNK_DROP(snk_h_rmeth_name_61_8, snk_h_rmeth_obj_61_8, snk_h_rmeth_value_61_8);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+                SNK_DROP(rmeth_name_4, rmeth_obj_4, rmeth_value_4);
+    } SNK_EXCEPT(AttributeError, e) {
         // L63: print("AttributeError:", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
-        snakehead::print("AttributeError:", tmp_2);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(63);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
+        py::print("AttributeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(63);
     } SNK_END_TRY
-    snakehead::fn<void()> snk_h_rmeth_value_64_8;  SNK_KEEP(snk_h_rmeth_value_64_8);
+    fn<void()> rmeth_value_5;  SNK_KEEP(rmeth_value_5);
     // L64: r = reflect.method(s, "reset", None)
-    Shape* snk_h_rmeth_obj_64_8 = s;  SNK_KEEP(snk_h_rmeth_obj_64_8);
-    snakehead::str snk_h_rmeth_name_64_8 = "reset";  SNK_KEEP(snk_h_rmeth_name_64_8);
-    if (snk_h_rmeth_name_64_8 == "area") {
+    Shape* rmeth_obj_5 = s;  SNK_KEEP(rmeth_obj_5);
+    str rmeth_name_5 = "reset";  SNK_KEEP(rmeth_name_5);
+    if (rmeth_name_5 == "area") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'area' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                "' is not a () -> None"))), 64);
-    } else if (snk_h_rmeth_name_64_8 == "describe") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'area' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_5)), "' is not a () -> None"))), 64);
+    } else if (rmeth_name_5 == "describe") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'describe' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                "' is not a () -> None"))), 64);
-    } else if (snk_h_rmeth_name_64_8 == "double") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'describe' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_5)), "' is not a () -> None"))), 64);
+    } else if (rmeth_name_5 == "double") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'double' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'double' of '", py::type_attr_name(py::type_of(rmeth_obj_5)),
                 "' is not a method"))), 64);
-    } else if (snk_h_rmeth_name_64_8 == "reset") {
-        snk_h_rmeth_value_64_8 = snakehead::bind_method(snk_h_rmeth_obj_64_8, &Shape::reset);
-                SNK_KEEP(snk_h_rmeth_value_64_8, snk_h_rmeth_obj_64_8); SNK_GC();
-    } else if (snk_h_rmeth_name_64_8 == "scaled") {
+    } else if (rmeth_name_5 == "reset") {
+        rmeth_value_5 = py::bind_method(rmeth_obj_5, &Shape::reset);
+                SNK_KEEP(rmeth_value_5, rmeth_obj_5); SNK_GC();
+    } else if (rmeth_name_5 == "scaled") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'scaled' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                "' is not a () -> None"))), 64);
-    } else if (snk_h_rmeth_name_64_8 == "size") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'scaled' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_5)), "' is not a () -> None"))), 64);
+    } else if (rmeth_name_5 == "size") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'size' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'size' of '", py::type_attr_name(py::type_of(rmeth_obj_5)),
                 "' is not a method"))), 64);
-    } else if (snk_h_rmeth_name_64_8 == "diagonal") {
-        if (snakehead::is<Square>(snk_h_rmeth_obj_64_8)) {
+    } else if (rmeth_name_5 == "diagonal") {
+        if (py::is<Square>(rmeth_obj_5)) {
             // L64: reflect.method(s, "reset", None)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'diagonal' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                    "' is not a () -> None"))), 64);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'diagonal' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_5)), "' is not a () -> None"))), 64);
         } else {
             // L64: reflect.method(s, "reset", None)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                    "' object has no attribute '", snk_h_rmeth_name_64_8, "'"))), 64);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_5)),
+                    "' object has no attribute '", rmeth_name_5, "'"))), 64);
         }
     } else {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::format("'",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)),
-                "' object has no attribute '", snk_h_rmeth_name_64_8, "'"))), 64);
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_5)),
+                "' object has no attribute '", rmeth_name_5, "'"))), 64);
     }
-    snakehead::fn<void()> r = snk_h_rmeth_value_64_8;  SNK_KEEP(r);
+    fn<void()> r = rmeth_value_5;  SNK_KEEP(r);
     r();  SNK_GC();
-    snakehead::print(s->size);  SNK_CHECK_GC(66);
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_rmeth_value_67_8;
-            SNK_KEEP(snk_h_rmeth_value_67_8);
+    py::print(s->size);  SNK_CHECK_GC(66);
+    fn<Int(Int)> rmeth_value_6;  SNK_KEEP(rmeth_value_6);
     // L67: h = reflect.as_method(getattr(s, "scaled"), int, int)
-    Shape* snk_h_rmeth_obj_67_8 = s;  SNK_KEEP(snk_h_rmeth_obj_67_8);
-    snakehead::str snk_h_rmeth_name_67_8 = "scaled";  SNK_KEEP(snk_h_rmeth_name_67_8);
-    if (snk_h_rmeth_name_67_8 == "area") {
+    Shape* rmeth_obj_6 = s;  SNK_KEEP(rmeth_obj_6);
+    str rmeth_name_6 = "scaled";  SNK_KEEP(rmeth_name_6);
+    if (rmeth_name_6 == "area") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'area' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                "' is not a (int) -> int"))), 67);
-    } else if (snk_h_rmeth_name_67_8 == "describe") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'area' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_6)), "' is not a (int) -> int"))), 67);
+    } else if (rmeth_name_6 == "describe") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'describe' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                "' is not a (int) -> int"))), 67);
-    } else if (snk_h_rmeth_name_67_8 == "double") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'describe' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_6)), "' is not a (int) -> int"))), 67);
+    } else if (rmeth_name_6 == "double") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("reflect.as_method() takes a bound method"))), 67);
-    } else if (snk_h_rmeth_name_67_8 == "reset") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("reflect.as_method() takes a bound method"))), 67);
+    } else if (rmeth_name_6 == "reset") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'reset' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                "' is not a (int) -> int"))), 67);
-    } else if (snk_h_rmeth_name_67_8 == "scaled") {
-        snk_h_rmeth_value_67_8 = snakehead::bind_method(snk_h_rmeth_obj_67_8, &Shape::scaled);
-                SNK_KEEP(snk_h_rmeth_value_67_8, snk_h_rmeth_obj_67_8); SNK_GC();
-    } else if (snk_h_rmeth_name_67_8 == "size") {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'reset' of '",
+                py::type_attr_name(py::type_of(rmeth_obj_6)), "' is not a (int) -> int"))), 67);
+    } else if (rmeth_name_6 == "scaled") {
+        rmeth_value_6 = py::bind_method(rmeth_obj_6, &Shape::scaled);
+                SNK_KEEP(rmeth_value_6, rmeth_obj_6); SNK_GC();
+    } else if (rmeth_name_6 == "size") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("reflect.as_method() takes a bound method"))), 67);
-    } else if (snk_h_rmeth_name_67_8 == "diagonal") {
-        if (snakehead::is<Square>(snk_h_rmeth_obj_67_8)) {
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("reflect.as_method() takes a bound method"))), 67);
+    } else if (rmeth_name_6 == "diagonal") {
+        if (py::is<Square>(rmeth_obj_6)) {
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'diagonal' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                    "' is not a (int) -> int"))), 67);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'diagonal' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_6)), "' is not a (int) -> int"))), 67);
         } else {
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                    "' object has no attribute '", snk_h_rmeth_name_67_8, "'"))), 67);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_6)),
+                    "' object has no attribute '", rmeth_name_6, "'"))), 67);
         }
     } else {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::format("'",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)),
-                "' object has no attribute '", snk_h_rmeth_name_67_8, "'"))), 67);
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_6)),
+                "' object has no attribute '", rmeth_name_6, "'"))), 67);
     }
-    snakehead::fn<snakehead::Int(snakehead::Int)> h = snk_h_rmeth_value_67_8;  SNK_KEEP(h);
-    snakehead::print(h(snakehead::Int(5)));  SNK_CHECK_GC(68);
+    fn<Int(Int)> h = rmeth_value_6;  SNK_KEEP(h);
+    py::print(h(Int(5)));  SNK_CHECK_GC(68);
     SNK_TRY {
-        snakehead::fn<snakehead::Int()> snk_h_rmeth_value_70_8;  SNK_KEEP(snk_h_rmeth_value_70_8);
+        fn<Int()> rmeth_value_7;  SNK_KEEP(rmeth_value_7);
         // L70: reflect.as_method(getattr(s, "size"), int)
-        Shape* snk_h_rmeth_obj_70_8 = s;  SNK_KEEP(snk_h_rmeth_obj_70_8);
-        snakehead::str snk_h_rmeth_name_70_8 = "size";  SNK_KEEP(snk_h_rmeth_name_70_8);
-        if (snk_h_rmeth_name_70_8 == "area") {
-            snk_h_rmeth_value_70_8 = snakehead::bind_method(snk_h_rmeth_obj_70_8, &Shape::area);
-                    SNK_KEEP(snk_h_rmeth_value_70_8, snk_h_rmeth_obj_70_8); SNK_GC();
-        } else if (snk_h_rmeth_name_70_8 == "describe") {
+        Shape* rmeth_obj_7 = s;  SNK_KEEP(rmeth_obj_7);
+        str rmeth_name_7 = "size";  SNK_KEEP(rmeth_name_7);
+        if (rmeth_name_7 == "area") {
+            rmeth_value_7 = py::bind_method(rmeth_obj_7, &Shape::area);
+                    SNK_KEEP(rmeth_value_7, rmeth_obj_7); SNK_GC();
+        } else if (rmeth_name_7 == "describe") {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'describe' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                    "' is not a () -> int"))), 70);
-        } else if (snk_h_rmeth_name_70_8 == "double") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'describe' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_7)), "' is not a () -> int"))), 70);
+        } else if (rmeth_name_7 == "double") {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("reflect.as_method() takes a bound method"))),
-                    70);
-        } else if (snk_h_rmeth_name_70_8 == "reset") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("reflect.as_method() takes a bound method"))), 70);
+        } else if (rmeth_name_7 == "reset") {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'reset' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                    "' is not a () -> int"))), 70);
-        } else if (snk_h_rmeth_name_70_8 == "scaled") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'reset' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_7)), "' is not a () -> int"))), 70);
+        } else if (rmeth_name_7 == "scaled") {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'scaled' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                    "' is not a () -> int"))), 70);
-        } else if (snk_h_rmeth_name_70_8 == "size") {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'scaled' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj_7)), "' is not a () -> int"))), 70);
+        } else if (rmeth_name_7 == "size") {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("reflect.as_method() takes a bound method"))),
-                    70);
-        } else if (snk_h_rmeth_name_70_8 == "diagonal") {
-            if (snakehead::is<Square>(snk_h_rmeth_obj_70_8)) {
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("reflect.as_method() takes a bound method"))), 70);
+        } else if (rmeth_name_7 == "diagonal") {
+            if (py::is<Square>(rmeth_obj_7)) {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("method 'diagonal' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                        "' is not a () -> int"))), 70);
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("method 'diagonal' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_7)), "' is not a () -> int"))),
+                        70);
             } else {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                        snakehead::box(snakehead::format("'",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                        "' object has no attribute '", snk_h_rmeth_name_70_8, "'"))), 70);
+                SNK_RAISE(py::exception_with<AttributeError>(
+                        py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_7)),
+                        "' object has no attribute '", rmeth_name_7, "'"))), 70);
             }
         } else {
             // L70: reflect.as_method(getattr(s, "size"), int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)),
-                    "' object has no attribute '", snk_h_rmeth_name_70_8, "'"))), 70);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_7)),
+                    "' object has no attribute '", rmeth_name_7, "'"))), 70);
         }
-                SNK_DROP(snk_h_rmeth_name_70_8, snk_h_rmeth_obj_70_8, snk_h_rmeth_value_70_8);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+                SNK_DROP(rmeth_name_7, rmeth_obj_7, rmeth_value_7);
+    } SNK_EXCEPT(TypeError, e) {
         // L72: print("TypeError:", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
-        snakehead::print("TypeError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(72);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(72);
+        py::print("TypeError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(72);
     } SNK_END_TRY
-    snakehead::list<snakehead::fn<snakehead::Int()>> snk_h_comp_73_37;  SNK_KEEP(snk_h_comp_73_37);
+    list<fn<Int()>> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"area"};  SNK_KEEP(snk_held_2);
-        for (snakehead::str snk_h_v_n_73_37 : snk_held_2) {
-                    SNK_KEEP(snk_h_v_n_73_37); SNK_GC_POLL(73);
-            snakehead::fn<snakehead::Int()> snk_h_rmeth_value_73_38;
-                    SNK_KEEP(snk_h_rmeth_value_73_38);
+        auto&& held_2 = list<str>{"area"};  SNK_KEEP(held_2);
+        for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(73);
+            fn<Int()> rmeth_value_8;  SNK_KEEP(rmeth_value_8);
             // L73: [reflect.method(s, n, int) for n in ["area"]]
-            Shape* snk_h_rmeth_obj_73_38 = s;  SNK_KEEP(snk_h_rmeth_obj_73_38);
-            snakehead::str snk_h_rmeth_name_73_38 = snk_h_v_n_73_37;
-                    SNK_KEEP(snk_h_rmeth_name_73_38);
-            if (snk_h_rmeth_name_73_38 == "area") {
-                snk_h_rmeth_value_73_38 = snakehead::bind_method(snk_h_rmeth_obj_73_38,
-                        &Shape::area);  SNK_KEEP(snk_h_rmeth_value_73_38, snk_h_rmeth_obj_73_38);
-            } else if (snk_h_rmeth_name_73_38 == "describe") {
+            Shape* rmeth_obj_8 = s;  SNK_KEEP(rmeth_obj_8);
+            str rmeth_name_8 = n;  SNK_KEEP(rmeth_name_8);
+            if (rmeth_name_8 == "area") {
+                rmeth_value_8 = py::bind_method(rmeth_obj_8, &Shape::area);
+                        SNK_KEEP(rmeth_value_8, rmeth_obj_8);
+            } else if (rmeth_name_8 == "describe") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("method 'describe' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' is not a () -> int"))), 73);
-            } else if (snk_h_rmeth_name_73_38 == "double") {
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("method 'describe' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a () -> int"))),
+                        73);
+            } else if (rmeth_name_8 == "double") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("'double' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' is not a method"))), 73);
-            } else if (snk_h_rmeth_name_73_38 == "reset") {
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("'double' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a method"))), 73);
+            } else if (rmeth_name_8 == "reset") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("method 'reset' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' is not a () -> int"))), 73);
-            } else if (snk_h_rmeth_name_73_38 == "scaled") {
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("method 'reset' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a () -> int"))),
+                        73);
+            } else if (rmeth_name_8 == "scaled") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("method 'scaled' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' is not a () -> int"))), 73);
-            } else if (snk_h_rmeth_name_73_38 == "size") {
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("method 'scaled' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a () -> int"))),
+                        73);
+            } else if (rmeth_name_8 == "size") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("'size' of '",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' is not a method"))), 73);
-            } else if (snk_h_rmeth_name_73_38 == "diagonal") {
-                if (snakehead::is<Square>(snk_h_rmeth_obj_73_38)) {
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("'size' of '",
+                        py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a method"))), 73);
+            } else if (rmeth_name_8 == "diagonal") {
+                if (py::is<Square>(rmeth_obj_8)) {
                     // L73: reflect.method(s, n, int) for n in ["area"]]
-                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                            snakehead::box(snakehead::format("method 'diagonal' of '",
-                            snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                            "' is not a () -> int"))), 73);
+                    SNK_RAISE(py::exception_with<TypeError>(
+                            py::box(py::format("method 'diagonal' of '",
+                            py::type_attr_name(py::type_of(rmeth_obj_8)), "' is not a () -> int"))),
+                            73);
                 } else {
                     // L73: reflect.method(s, n, int) for n in ["area"]]
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                            snakehead::box(snakehead::format("'",
-                            snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                            "' object has no attribute '", snk_h_rmeth_name_73_38, "'"))), 73);
+                    SNK_RAISE(py::exception_with<AttributeError>(
+                            py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_8)),
+                            "' object has no attribute '", rmeth_name_8, "'"))), 73);
                 }
             } else {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                        snakehead::box(snakehead::format("'",
-                        snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)),
-                        "' object has no attribute '", snk_h_rmeth_name_73_38, "'"))), 73);
+                SNK_RAISE(py::exception_with<AttributeError>(
+                        py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj_8)),
+                        "' object has no attribute '", rmeth_name_8, "'"))), 73);
             }
-                    SNK_DROP(snk_h_rmeth_name_73_38, snk_h_rmeth_obj_73_38);
-            snk_h_comp_73_37.append(snk_h_rmeth_value_73_38);  SNK_DROP(snk_h_rmeth_value_73_38);
+                    SNK_DROP(rmeth_name_8, rmeth_obj_8);
+            comp.append(rmeth_value_8);  SNK_DROP(rmeth_value_8);
         }
     }
-            SNK_DROP(d, f, h, r, result_1, s, snk_h_rmeth_name_49_35, snk_h_rmeth_name_51_8);
-            SNK_DROP(snk_h_rmeth_name_64_8, snk_h_rmeth_name_67_8, snk_h_rmeth_obj_49_35);
-            SNK_DROP(snk_h_rmeth_obj_51_8, snk_h_rmeth_obj_64_8, snk_h_rmeth_obj_67_8);
-            SNK_DROP(snk_h_rmeth_value_49_35, snk_h_rmeth_value_51_8, snk_h_rmeth_value_64_8);
-            SNK_DROP(snk_h_rmeth_value_67_8);
-    snakehead::list<snakehead::fn<snakehead::Int()>> ms = snk_h_comp_73_37;
-            SNK_KEEP(ms); SNK_DROP(snk_h_comp_73_37);
-    snakehead::print(ms.unchecked(0)());  SNK_DROP(ms); SNK_CHECK_GC(74);
+            SNK_DROP(d, f, h, r, result_1, s, rmeth_name, rmeth_name_2);
+            SNK_DROP(rmeth_name_5, rmeth_name_6, rmeth_obj, rmeth_obj_2, rmeth_obj_5, rmeth_obj_6);
+            SNK_DROP(rmeth_value, rmeth_value_2, rmeth_value_5, rmeth_value_6);
+    list<fn<Int()>> ms = comp;  SNK_KEEP(ms); SNK_DROP(comp);
+    py::print(ms.unchecked(0)());  SNK_DROP(ms); SNK_CHECK_GC(74);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->size);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::reflect_methods

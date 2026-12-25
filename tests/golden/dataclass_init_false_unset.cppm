@@ -21,13 +21,10 @@ export module dataclass_init_false_unset;
 
 import snakehead;
 
-export namespace snk::dataclass_init_false_unset {
-
-inline constexpr const char* snk_file_ = "dataclass_init_false_unset.py";
-
-}  // namespace snk::dataclass_init_false_unset
-
 namespace snk::dataclass_init_false_unset {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "celsius\000label\000count\000tags\000describe\000";
@@ -38,22 +35,22 @@ export namespace snk::dataclass_init_false_unset {
 
 // L9: @dataclass(init=False)
 // L10: class Temp:
-struct Temp : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Temp : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double celsius{};
-    snakehead::str label{};
-    snakehead::Int count{};
-    snakehead::list<snakehead::str> tags{};
+    str label{};
+    Int count{};
+    list<str> tags{};
     std::uint64_t fields_set_[2]{};  
             // a bit for each field that may be read before it is set, then its default bits
-    snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
+    py::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // (the class defaults an object of this class reads where it has not set the field)
     Temp();
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Temp* snk_h_other) const;
@@ -62,44 +59,42 @@ struct Temp : snakehead::Object {
     SNK_SMALL void init_(double celsius);
 
     // L19: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe();
+    SNK_SMALL str describe();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Temp's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Temp_types_[] =
-        {{snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::List, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr}};
-inline constexpr snakehead::Member Temp_members_[] =
-        {{0, snakehead::MemberKind::Field, 1039, &Temp_types_[0],
-        static_cast<std::uint32_t>(offsetof(Temp, celsius) - snakehead::object_offset_of<Temp>), 0,
-        0, 0, 0, nullptr, 0, -1, 0}, {8, snakehead::MemberKind::Field, 1167, &Temp_types_[1],
-        static_cast<std::uint32_t>(offsetof(Temp, label) - snakehead::object_offset_of<Temp>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - snakehead::object_offset_of<Temp>),
-        0, 1, 1}, {14, snakehead::MemberKind::Field, 1165, &Temp_types_[2],
-        static_cast<std::uint32_t>(offsetof(Temp, count) - snakehead::object_offset_of<Temp>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - snakehead::object_offset_of<Temp>),
-        1, 2, 1}, {20, snakehead::MemberKind::Field, 1167, &Temp_types_[3],
-        static_cast<std::uint32_t>(offsetof(Temp, tags) - snakehead::object_offset_of<Temp>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - snakehead::object_offset_of<Temp>),
-        2, 3}, {25, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType Temp_types_[] =
+        {{py::Kind::Float, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<str>>(), nullptr}};
+inline constexpr py::Member Temp_members_[] =
+        {{0, py::MemberKind::Field, 1039, &Temp_types_[0],
+        static_cast<std::uint32_t>(offsetof(Temp, celsius) - py::object_offset_of<Temp>), 0, 0, 0,
+        0, nullptr, 0, -1, 0}, {8, py::MemberKind::Field, 1167, &Temp_types_[1],
+        static_cast<std::uint32_t>(offsetof(Temp, label) - py::object_offset_of<Temp>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - py::object_offset_of<Temp>), 0, 1,
+        1}, {14, py::MemberKind::Field, 1165, &Temp_types_[2],
+        static_cast<std::uint32_t>(offsetof(Temp, count) - py::object_offset_of<Temp>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - py::object_offset_of<Temp>), 1, 2,
+        1}, {20, py::MemberKind::Field, 1167, &Temp_types_[3],
+        static_cast<std::uint32_t>(offsetof(Temp, tags) - py::object_offset_of<Temp>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - py::object_offset_of<Temp>), 2, 3},
+        {25, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Temp_by_name_[] = {0, 2, 4, 1, 3};
-inline constexpr snakehead::MemberRef Temp_fields_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
-inline constexpr snakehead::MemberRef Temp_vars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
-inline constexpr snakehead::TypeTable Temp_table_{reflect_pool_, Temp_members_, Temp_by_name_, 5,
-        nullptr, nullptr, Temp_fields_, 4, Temp_vars_, 4, 5,
-        static_cast<std::int32_t>(offsetof(Temp, fields_order_) -
-        snakehead::object_offset_of<Temp>)};
+inline constexpr py::MemberRef Temp_fields_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
+inline constexpr py::MemberRef Temp_vars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
+inline constexpr py::TypeTable Temp_table_{reflect_pool_, Temp_members_, Temp_by_name_, 5, nullptr,
+        nullptr, Temp_fields_, 4, Temp_vars_, 4, 5,
+        static_cast<std::int32_t>(offsetof(Temp, fields_order_) - py::object_offset_of<Temp>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

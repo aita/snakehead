@@ -15,12 +15,17 @@ export module except_as_parameter;
 
 import snakehead;
 
+namespace snk::except_as_parameter {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::except_as_parameter
+
 export namespace snk::except_as_parameter {
 
-inline constexpr const char* snk_file_ = "except_as_parameter.py";
-
 // L5: def parse(e: str) -> int:
-snakehead::Int parse(snakehead::str e);
+Int parse(str e);
 
 // L13: def main() -> None:
 SNK_SMALL void main();

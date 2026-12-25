@@ -10,4 +10,4 @@ def waits() -> list[bool]: may raise ValueError, OverflowError, KeyboardInterrup
 def queued() -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, UnicodeEncodeError, queue.ShutDown, queue.Full, queue.Empty; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, TypeError, RecursionError, ValueError, OverflowError, AssertionError, KeyError, IndexError, UnicodeEncodeError, queue.ShutDown, queue.Full, queue.Empty; may allocate
-cpp-interface af46cc57856375f702f0896e21806cc1
+cpp-interface d9b70ae8c76fe43933cec8c94871332a

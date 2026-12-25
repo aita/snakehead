@@ -23,9 +23,9 @@ import snakehead;
 namespace snk::generic_features {
 
 // L9: def __init__(self, name: str) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L12: def area(self) -> float:
@@ -46,7 +46,7 @@ SNK_SMALL void Square::init_(double side)
 // L21: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L26: def __init__(self, r: float) -> None:
@@ -61,22 +61,22 @@ SNK_SMALL void Circle::init_(double r)
 // L30: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * r * r;
+    return 3.0 * this->r * this->r;
 }
 
 // L96: def __init__(self, prefix: str) -> None:
-SNK_SMALL void Labeler::init_(snakehead::str prefix)
+SNK_SMALL void Labeler::init_(str prefix)
 {
-    this->prefix = snakehead::stored<snakehead::str>(this, prefix);
-    count = 0;
+    this->prefix = py::stored<str>(this, prefix);
+    this->count = 0;
 }
 
-snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
+Int lambda_closure_2::operator()(Int v)
 {
     return v * 3;
 }
 
-snakehead::str lambda_closure_3::operator()(snakehead::str s)
+str lambda_closure_3::operator()(str s)
 {
     return s + "!";
 }
@@ -85,170 +85,144 @@ snakehead::str lambda_closure_3::operator()(snakehead::str s)
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((snakehead::stack<Circle>) circle_obj, (snakehead::stack<Labeler>) labeler_obj,
-            (Square*) big, (snakehead::str) snk_u, (Circle*) circle_2, (snakehead::str) describe_1,
-            (snakehead::Int) twice_1, (snakehead::list<snakehead::Int>) pad_1,
-            (snakehead::list<snakehead::str>) pad_2, (snakehead::list<snakehead::Int>) pad_3,
-            (snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)>) pick,
-            (snakehead::str) result_1, (snakehead::list<snakehead::str>) words,
-            (snakehead::fn<snakehead::Int(snakehead::str)>) c, (snakehead::Int) result_2,
-            (snakehead::Int) result_3, (snakehead::list<snakehead::Int>) map_with_1, (Labeler*) lab,
-            (std::pair<snakehead::str, double>) tag_1,
-            (std::pair<snakehead::str, snakehead::str>) tag_2, (snakehead::Int) pick_1);
+    SNK_ROOTS((py::stack<Circle>) circle_obj, (py::stack<Labeler>) labeler_obj, (Square*) big,
+            (str) snk_u, (Circle*) circle_2, (str) describe_1, (Int) twice_1, (list<Int>) pad_1,
+            (list<str>) pad_2, (list<Int>) pad_3, (fn<str(list<str>)>) pick, (str) result_1,
+            (list<str>) words, (fn<Int(str)>) c, (Int) result_2, (Int) result_3,
+            (list<Int>) map_with_1, (Labeler*) lab, (std::pair<str, double>) tag_1,
+            (std::pair<str, str>) tag_2, (Int) pick_1);
 
-    snakehead::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    snakehead::stack<Labeler> labeler_obj;  SNK_KEEP(labeler_obj);
+    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<Labeler> labeler_obj;  SNK_KEEP(labeler_obj);
     // L110: sq = [Square(2.0), Square(3.0), Square(1.5)]
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 2.0);  SNK_CHECK(110);
-    Square* square_2 = snakehead::init(snakehead::make<Square>(), 3.0);  SNK_CHECK(110);
-    Square* square_3 = snakehead::init(snakehead::make<Square>(), 1.5);  SNK_CHECK(110);
-    snakehead::list<Square*> sq{square_1, square_2, square_3};
-    Square* big = ::snk::generic_features::largest<Square*>(sq);  SNK_KEEP(big); SNK_CHECK(111);
-    snakehead::print(big->side, big->area());  SNK_GC();
+    Square* square_1 = py::init(py::make<Square>(), 2.0);  SNK_CHECK(110);
+    Square* square_2 = py::init(py::make<Square>(), 3.0);  SNK_CHECK(110);
+    Square* square_3 = py::init(py::make<Square>(), 1.5);  SNK_CHECK(110);
+    list<Square*> sq{square_1, square_2, square_3};
+    Square* big = generic_features::largest<Square*>(sq);  SNK_KEEP(big); SNK_CHECK(111);
+    py::print(big->side, big->area());  SNK_GC();
     // L113: mixed: list[Shape] = [Circle(1.0), Square(2.0)]
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);  SNK_CHECK(113);
-    Square* square_4 = snakehead::init(snakehead::make<Square>(), 2.0);  SNK_CHECK(113);
-    snakehead::list<Shape*> mixed{circle_1, square_4};
+    Circle* circle_1 = py::init(py::make<Circle>(), 1.0);  SNK_CHECK(113);
+    Square* square_4 = py::init(py::make<Square>(), 2.0);  SNK_CHECK(113);
+    list<Shape*> mixed{circle_1, square_4};
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-    Shape* largest_1 = ::snk::generic_features::largest<Shape*>(mixed);  SNK_CHECK(114);
-    snakehead::str snk_u = largest_1->name;  SNK_KEEP(snk_u);
-    Circle* circle_2 = snakehead::init(circle_obj.make(), 2.0);
-            SNK_KEEP(circle_2); SNK_CHECK_GC(114);
-    snakehead::str describe_1 = ::snk::generic_features::describe<Circle*>(circle_2);
+    Shape* largest_1 = generic_features::largest<Shape*>(mixed);  SNK_CHECK(114);
+    str snk_u = largest_1->name;  SNK_KEEP(snk_u);
+    Circle* circle_2 = py::init(circle_obj.make(), 2.0);  SNK_KEEP(circle_2); SNK_CHECK_GC(114);
+    str describe_1 = generic_features::describe<Circle*>(circle_2);
             SNK_KEEP(describe_1); SNK_DROP(circle_2); SNK_CHECK(114);
-    snakehead::str describe_2 = ::snk::generic_features::describe<Square*>(big);
-            SNK_DROP(big); SNK_CHECK(114);
-    snakehead::print(snk_u, describe_1, describe_2);
+    str describe_2 = generic_features::describe<Square*>(big);  SNK_DROP(big); SNK_CHECK(114);
+    py::print(snk_u, describe_1, describe_2);
             SNK_KEEP(describe_1, snk_u); SNK_DROP(describe_1, snk_u); SNK_CHECK_GC(114);
     // L115: print(total([1, 2, 3, 4]))
-    snakehead::Int total_1 = ::snk::generic_features::total<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2, 3, 4});  SNK_CHECK(115);
-    snakehead::print(total_1);  SNK_CHECK_GC(115);
+    Int total_1 = generic_features::total<Int>(list<Int>{1, 2, 3, 4});  SNK_CHECK(115);
+    py::print(total_1);  SNK_CHECK_GC(115);
     // L116: print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear",
     //         "apple"))
-    snakehead::Int twice_1 = ::snk::generic_features::twice<snakehead::Int>(21);
-            SNK_KEEP(twice_1); SNK_CHECK(116);
-    snakehead::str twice_2 = ::snk::generic_features::twice<snakehead::str>("ab");  SNK_CHECK(116);
-    snakehead::Int biggest_1 = ::snk::generic_features::biggest<snakehead::Int>(3, 7);
-            SNK_CHECK(116);
-    double biggest_2 = ::snk::generic_features::biggest<double>(2.5, -1.0);  SNK_CHECK(116);
-    snakehead::str biggest_3 = ::snk::generic_features::biggest<snakehead::str>("pear", "apple");
-            SNK_CHECK(116);
-    snakehead::print(twice_1, twice_2, biggest_1, biggest_2, biggest_3);
+    Int twice_1 = generic_features::twice<Int>(21);  SNK_KEEP(twice_1); SNK_CHECK(116);
+    str twice_2 = generic_features::twice<str>("ab");  SNK_CHECK(116);
+    Int biggest_1 = generic_features::biggest<Int>(3, 7);  SNK_CHECK(116);
+    double biggest_2 = generic_features::biggest<double>(2.5, -1.0);  SNK_CHECK(116);
+    str biggest_3 = generic_features::biggest<str>("pear", "apple");  SNK_CHECK(116);
+    py::print(twice_1, twice_2, biggest_1, biggest_2, biggest_3);
             SNK_KEEP(twice_1); SNK_CHECK_GC(116);
     // L117: print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z",
     //         xs=["x"]))
-    snakehead::list<snakehead::Int> pad_1 =
-            ::snk::generic_features::pad<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2}, 0,
-            3);  SNK_KEEP(pad_1); SNK_CHECK(117);
-    snakehead::list<snakehead::str> pad_2 =
-            ::snk::generic_features::pad<snakehead::str>(snakehead::list<snakehead::str>{"a"}, "-",
-            4);  SNK_KEEP(pad_2); SNK_CHECK(117);
-    snakehead::list<snakehead::Int> pad_3 =
-            ::snk::generic_features::pad<snakehead::Int>(snakehead::list<snakehead::Int>{5}, 9, 3);
+    list<Int> pad_1 = generic_features::pad<Int>(list<Int>{1, 2}, 0, 3);
+            SNK_KEEP(pad_1); SNK_CHECK(117);
+    list<str> pad_2 = generic_features::pad<str>(list<str>{"a"}, "-", 4);
+            SNK_KEEP(pad_2); SNK_CHECK(117);
+    list<Int> pad_3 = generic_features::pad<Int>(list<Int>{5}, 9, 3);
             SNK_KEEP(pad_3); SNK_CHECK(117);
-    snakehead::list<snakehead::str> pad_4 =
-            ::snk::generic_features::pad<snakehead::str>(snakehead::list<snakehead::str>{"x"}, "z",
-            2);  SNK_CHECK(117);
-    snakehead::print(pad_1, pad_2, pad_3, pad_4);
+    list<str> pad_4 = generic_features::pad<str>(list<str>{"x"}, "z", 2);  SNK_CHECK(117);
+    py::print(pad_1, pad_2, pad_3, pad_4);
             SNK_KEEP(pad_1, pad_2, pad_3); SNK_DROP(pad_1, pad_2, pad_3); SNK_CHECK_GC(117);
-    snakehead::fn<snakehead::str(snakehead::list<snakehead::str>)> pick =
-            ::snk::generic_features::first<snakehead::str>;  SNK_KEEP(pick);
+    fn<str(list<str>)> pick = generic_features::first<str>;  SNK_KEEP(pick);
     // L119: print(pick(["p", "q"]))
-    snakehead::str result_1 = pick(snakehead::list<snakehead::str>{"p", "q"});
+    str result_1 = pick(list<str>{"p", "q"});
             SNK_KEEP(result_1); SNK_DROP(pick); SNK_CHECK_GC(119);
-    snakehead::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(119);
-    snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> get_int =
-            ::snk::generic_features::first<snakehead::Int>;
+    py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(119);
+    fn<Int(list<Int>)> get_int = generic_features::first<Int>;
     // L121: print(apply(get_int, [4, 5]))
-    snakehead::Int apply_1 =
-            ::snk::generic_features::apply<snakehead::list<snakehead::Int>, snakehead::Int>(get_int,
-            snakehead::list<snakehead::Int>{4, 5});  SNK_CHECK(121);
-    snakehead::print(apply_1);  SNK_CHECK_GC(121);
-    snakehead::list<snakehead::str> words{"a", "b", "a"};  SNK_KEEP(words);
-    snakehead::fn<snakehead::Int(snakehead::str)> c =
-            ::snk::generic_features::counter_of<snakehead::str>(words);
-            SNK_KEEP(c); SNK_CHECK(123);
+    Int apply_1 = generic_features::apply<list<Int>, Int>(get_int, list<Int>{4, 5});
+            SNK_CHECK(121);
+    py::print(apply_1);  SNK_CHECK_GC(121);
+    list<str> words{"a", "b", "a"};  SNK_KEEP(words);
+    fn<Int(str)> c = generic_features::counter_of<str>(words);  SNK_KEEP(c); SNK_CHECK(123);
     // L124: print(c(words[0]), c(words[1]))
-    snakehead::Int result_2 = c(words.unchecked(0));  SNK_KEEP(result_2); SNK_CHECK_GC(124);
-    snakehead::str item_1{};
+    Int result_2 = c(words.unchecked(0));  SNK_KEEP(result_2); SNK_CHECK_GC(124);
+    str item_1{};
     SNK_REQUIRE(words.item(1, item_1), 124);  SNK_DROP(words);
-    snakehead::Int result_3 = c(item_1);  SNK_KEEP(result_3); SNK_DROP(c); SNK_CHECK_GC(124);
-    snakehead::print(result_2, result_3);  SNK_KEEP(result_2, result_3); SNK_CHECK_GC(124);
+    Int result_3 = c(item_1);  SNK_KEEP(result_3); SNK_DROP(c); SNK_CHECK_GC(124);
+    py::print(result_2, result_3);  SNK_KEEP(result_2, result_3); SNK_CHECK_GC(124);
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_2{};
-    snakehead::list<snakehead::Int> map_with_1 =
-            ::snk::generic_features::map_with<snakehead::Int>(xs, f, 2);
+    list<Int> xs = list<Int>{1, 2};
+    fn<Int(Int)> f = lambda_closure_2{};
+    list<Int> map_with_1 = generic_features::map_with<Int>(xs, f, 2);
             SNK_KEEP(map_with_1); SNK_CHECK(125);
-    snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"x"};
-    snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_3{};
-    snakehead::list<snakehead::str> map_with_2 =
-            ::snk::generic_features::map_with<snakehead::str>(xs_1, f_1, 3);  SNK_CHECK(125);
-    snakehead::print(map_with_1, map_with_2);
+    list<str> xs_1 = list<str>{"x"};
+    fn<str(str)> f_1 = lambda_closure_3{};
+    list<str> map_with_2 = generic_features::map_with<str>(xs_1, f_1, 3);  SNK_CHECK(125);
+    py::print(map_with_1, map_with_2);
             SNK_KEEP(map_with_1); SNK_DROP(map_with_1); SNK_CHECK_GC(125);
-    Labeler* lab = snakehead::init(labeler_obj.make(), "#");  SNK_KEEP(lab); SNK_GC();
+    Labeler* lab = py::init(labeler_obj.make(), "#");  SNK_KEEP(lab); SNK_GC();
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]),
     //         lab.count)
-    std::pair<snakehead::str, double> tag_1 = lab->tag<double>(3.5);
-            SNK_KEEP(tag_1); SNK_CHECK(127);
-    std::pair<snakehead::str, snakehead::str> tag_2 = lab->tag<snakehead::str>("s");
-            SNK_KEEP(tag_2); SNK_CHECK(127);
-    snakehead::Int pick_1 = lab->pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20}, 1);
-            SNK_KEEP(pick_1); SNK_CHECK(127);
-    snakehead::str pick_2 = lab->pick<snakehead::str>(snakehead::list<snakehead::str>{"k"}, 0);
-            SNK_CHECK(127);
-    snakehead::print(tag_1, tag_2, pick_1, pick_2, lab->count);
+    std::pair<str, double> tag_1 = lab->tag<double>(3.5);  SNK_KEEP(tag_1); SNK_CHECK(127);
+    std::pair<str, str> tag_2 = lab->tag<str>("s");  SNK_KEEP(tag_2); SNK_CHECK(127);
+    Int pick_1 = lab->pick<Int>(list<Int>{10, 20}, 1);  SNK_KEEP(pick_1); SNK_CHECK(127);
+    str pick_2 = lab->pick<str>(list<str>{"k"}, 0);  SNK_CHECK(127);
+    py::print(tag_1, tag_2, pick_1, pick_2, lab->count);
             SNK_KEEP(pick_1, tag_1, tag_2); SNK_DROP(lab, tag_1, tag_2); SNK_CHECK_GC(127);
-    snakehead::list<snakehead::Int> empty;
+    list<Int> empty;
     // L129: print(first(empty))
-    snakehead::Int first_1 = ::snk::generic_features::first<snakehead::Int>(empty);  SNK_CHECK(129);
-    snakehead::print(first_1);  SNK_CHECK_GC(129);
+    Int first_1 = generic_features::first<Int>(empty);  SNK_CHECK(129);
+    py::print(first_1);  SNK_CHECK_GC(129);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
+    py::trace(t, this->side);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->r);
+    py::trace(t, this->r);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-        "__main__", snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Circle>, 1, snakehead::ancestors<Shape>};
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
+        false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
-void Labeler::trace_fields(snakehead::Tracer& t) const
+void Labeler::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->prefix);
-    snakehead::trace(t, this->count);
+    py::trace(t, this->prefix);
+    py::trace(t, this->count);
 }
 
 SNK_CLASS_TABLES(Labeler, "Labeler", "__main__");
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::generic_features

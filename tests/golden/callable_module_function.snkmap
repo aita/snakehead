@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file callable_module_function.cppm callable_module_function.py
-26 19 class Cell:
-42 28 class Opts:
-55 33 class Counter:
-87 15 def ident[T](x: T) -> T:
-89 16 return x
+31 19 class Cell:
+47 28 class Opts:
+60 33 class Counter:
+89 15 def ident[T](x: T) -> T:
+91 16 return x
 file callable_module_function.impl.cpp callable_module_function.py
-23 20 def __init__(self) -> None:
-27 21 self.f: Callable[[], bool] = no
-f 24 28 20 __init__
-31 23 def flip(self) -> bool:
-35 24 return not self.f()
-f 32 36 23 flip
-46 34 def __init__(self) -> None:
-48 35 self.n = 0
-52 37 def bump(self) -> bool:
-54 38 self.n += 1
-55 39 return self.n % 2 == 1
-59 7 def yes() -> bool:
-61 8 return True
-65 11 def no() -> bool:
-67 12 return False
-71 42 c = Cell()
-86 43 print(c.f())
-87 44 c.f = yes
-91 45 print(c.f(), c.flip())
-95 47 fs: list[Callable[[], bool]] = [yes, no]
-99 48 fs.append(yes)
-101 49 print([f() for f in fs])
-111 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
-116 52 table["z"] = yes
-118 53 print(sorted((k, v()) for k, v in table.items()))
-132 55 o = Opts(yes)
-137 56 print(o.check(), Opts(no).check())
-142 58 k = Counter()
-144 59 c.f = k.bump
-148 60 print(c.f(), c.f(), k.n)
-152 62 g: Callable[[int], int] = ident
-155 63 print(g(4))
-156 64 h: list[Callable[[str], str]] = [ident, ident]
-162 65 print(h[1]("s"))
-f 72 163 1 <module>
-167 42 c = Cell()
+25 20 def __init__(self) -> None:
+29 21 self.f: Callable[[], bool] = no
+f 26 30 20 __init__
+33 23 def flip(self) -> bool:
+37 24 return not self.f()
+f 34 38 23 flip
+48 34 def __init__(self) -> None:
+50 35 self.n = 0
+54 37 def bump(self) -> bool:
+56 38 self.n += 1
+57 39 return self.n % 2 == 1
+61 7 def yes() -> bool:
+63 8 return True
+67 11 def no() -> bool:
+69 12 return False
+73 42 c = Cell()
+85 43 print(c.f())
+86 44 c.f = yes
+89 45 print(c.f(), c.flip())
+93 47 fs: list[Callable[[], bool]] = [yes, no]
+95 48 fs.append(yes)
+97 49 print([f() for f in fs])
+106 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
+110 52 table["z"] = yes
+112 53 print(sorted((k, v()) for k, v in table.items()))
+124 55 o = Opts(yes)
+127 56 print(o.check(), Opts(no).check())
+132 58 k = Counter()
+133 59 c.f = k.bump
+137 60 print(c.f(), c.f(), k.n)
+141 62 g: Callable[[int], int] = ident
+143 63 print(g(4))
+144 64 h: list[Callable[[str], str]] = [ident, ident]
+147 65 print(h[1]("s"))
+f 74 148 1 <module>
+152 42 c = Cell()

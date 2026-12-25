@@ -42,7 +42,7 @@ let src_lines = ref true
 let shadow_ns = "snakehead::shadow::"
 let frame_var = "snk_roots_"
 
-let starts p s = String.starts_with ~prefix:p s
+let starts = Spelling.starts
 let after p s = String.sub s (String.length p) (String.length s - String.length p)
 
 (* The slot a call names: "snakehead::shadow::root<3>" is [slot_of "root" f] = Some 3. *)
@@ -61,59 +61,18 @@ let root_store = function
 let slot_names : (int, string) Hashtbl.t = Hashtbl.create 16
 let slot_name k = Option.value (Hashtbl.find_opt slot_names k) ~default:(Printf.sprintf "slot_%d" k)
 
-let is_ident_char c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_'
+let is_ident_char = Spelling.is_ident_char
+let local = Spelling.local
+
+(* The fields of its object that the method being printed names alone (func.fields). *)
+let fields : (string, unit) Hashtbl.t = Hashtbl.create 16
 let is_name s = s <> "" && String.for_all is_ident_char s && not (s.[0] >= '0' && s.[0] <= '9')
 
 let assigns op = op <> "" && op.[String.length op - 1] = '=' && not (List.mem op [ "=="; "!="; "<="; ">=" ])
 
 (* -- the program's own spellings -------------------------------------------------------- *)
 
-(* A type T | None as snakehead::Optional<T>, and how one is made, in a line of C++ or a part of one; what stands in a string
-   literal or behind // is left. *)
-let optional_open = "std::variant<"
-let respell text =
-  let n = String.length text in
-  let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
-  let rec has i = i + 13 <= n && (is_at i optional_open || has (i + 1)) in
-  if not (has 0) then text
-  else begin
-    let buf = Buffer.create n in
-    (* the end of a type's argument list that starts at [i], and its commas *)
-    let args i =
-      let rec go i depth commas =
-        if i >= n then None
-        else match text.[i] with
-          | '<' | '(' | '[' | '{' -> go (i + 1) (depth + 1) commas
-          | '>' when text.[i - 1] = '-' -> go (i + 1) depth commas
-          | '>' when depth = 0 -> Some (i, List.rev commas)
-          | '>' | ')' | ']' | '}' -> go (i + 1) (depth - 1) commas
-          | ',' when depth = 0 -> go (i + 1) depth (i :: commas)
-          | _ -> go (i + 1) depth commas in
-      go i 0 [] in
-    let rec go i stop quote =
-      if i < stop then
-        let c = text.[i] in
-        if quote then begin
-          Buffer.add_char buf c;
-          if c = '\\' && i + 1 < stop then (Buffer.add_char buf text.[i + 1]; go (i + 2) stop true) else go (i + 1) stop (c <> '"')
-        end
-        else if c = '"' then (Buffer.add_char buf c; go (i + 1) stop true)
-        else if is_at i " // " then Buffer.add_string buf (String.sub text i (stop - i))
-        else if is_at i optional_open then
-          match args (i + 13) with
-          | Some (close, [ comma ]) when close < stop && String.sub text comma (close - comma) = ", std::monostate" ->
-            Buffer.add_string buf "snakehead::Optional<";
-            go (i + 13) comma false;
-            Buffer.add_char buf '>';
-            let tag of_ word k = if is_at (close + 1) of_ then Some (word, close + 1 + String.length of_) else k in
-            (match tag "{std::in_place_index<0>" "{snakehead::some" (tag "{std::in_place_index<1>" "{snakehead::nothing" None) with
-             | Some (word, next) -> Buffer.add_string buf word; go next stop false
-             | None -> go (close + 1) stop false)
-          | _ -> Buffer.add_string buf optional_open; go (i + 13) stop false
-        else (Buffer.add_char buf c; go (i + 1) stop false) in
-    go 0 n false;
-    Buffer.contents buf
-  end
+let respell = Spelling.respell
 
 (* Whether two expressions read one place, and call nothing. *)
 let rec same_place a b =
@@ -184,7 +143,7 @@ let rec arg e =
 
 and expr e =
   match shown e with
-  | Id s -> s
+  | Id s -> if Hashtbl.mem fields s then "this->" ^ s else s
   | Line l -> string_of_int (if !src_lines then l else 0)
   | Call (f, args) -> (
     match root_store (Call (f, args)) with
@@ -478,14 +437,14 @@ let words (x : stmt) : word list option =
   | Test (TSafepoint l) -> Some [ Poll l ]
   | ExprS (Call (Id f, xs)) when starts shadow_ns f -> (
     match root_store (Call (Id f, xs)), xs with
-    | Some (k, Id v), _ when v = slot_name k -> Some [ Keep v ]
+    | Some (k, Id v), _ when local v = slot_name k -> Some [ Keep (local v) ]
     | Some (k, Call (Id "snakehead::Int", [])), _ -> Some [ Drop (slot_name k) ]
     | Some (_, Bin (op, Id _, _)), _ when assigns op -> None
     | Some (k, x), _ -> Some [ Other ("SNK_KEEP_AS(" ^ slot_name k ^ ", " ^ expr x ^ ")") ]
     | None, _ ->
       match slot_of "unroot" f, slot_of "root_moved" f, after shadow_ns f with
       | Some k, _, _ -> Some [ Drop (slot_name k) ]
-      | _, Some k, _ when xs = [ Id frame_var; Id (slot_name k) ] -> Some [ Other ("SNK_KEEP_MOVED(" ^ slot_name k ^ ")") ]
+      | _, Some k, _ when (match xs with [ _; Id v ] -> local v = slot_name k | _ -> false) -> Some [ Other ("SNK_KEEP_MOVED(" ^ slot_name k ^ ")") ]
       | _, _, "safe_point" -> Some [ Gc ]
       | _, _, "safe_point_with" -> call "SNK_GC_WITH" xs
       | _, _, "safe_point_big" -> call "SNK_GC_BIG" xs
@@ -563,7 +522,7 @@ let roots_of (body : stmt list) =
     let rec stores = function
       | ({ st = ExprS e; _ } : stmt) :: rest as all -> (
         match root_store e with
-        | Some (k, Id v) when v = slot_name k && not (starts (shadow_ns ^ "Erased") types.(k)) -> Hashtbl.replace bare k (); stores rest
+        | Some (k, Id v) when local v = slot_name k && not (starts (shadow_ns ^ "Erased") types.(k)) -> Hashtbl.replace bare k (); stores rest
         | _ -> all)
       | rest -> rest in
     let rest = stores rest in
@@ -601,7 +560,7 @@ let name_slots (body : stmt list) =
     end in
   let rec ex e =
     (match root_store e with
-     | Some (k, (Id v | Bin (_, Id v, _))) when is_name v -> name k v
+     | Some (k, (Id v | Bin (_, Id v, _))) when is_name v -> name k (local v)
      | _ -> ());
     match e with
     | Id _ | Line _ | Rows _ -> ()
@@ -786,7 +745,7 @@ and block o ind b =
         (* x = e, its value into x's slot *)
         | ExprS e when root_store e <> None ->
           let k, e = Option.get (root_store e) in
-          let v = match e with Bin (_, Id v, _) -> v | _ -> "" in
+          let v = match e with Bin (_, Id v, _) -> local v | _ -> "" in
           stmt o ind { x with st = ExprS e };
           let ws, rest = words_of rest in
           let own = if v = slot_name k then Keep v else Other ("SNK_KEEP_AS(" ^ slot_name k ^ ", " ^ v ^ ")") in
@@ -861,7 +820,13 @@ let one_line (x : stmt) = match x.st with Return (Some e) -> "return " ^ expr e 
 let signature (f : func) =
   (if f.ret = "" then "" else f.ret ^ " ") ^ f.name ^ "(" ^ String.concat ", " f.params ^ ")" ^ f.qual
 
-let func o ind ~inline (f : func) =
+let rec func o ind ~inline (f : func) =
+  (* (its locals' names and its fields, while it is printed) *)
+  Spelling.name_locals f;
+  List.iter (fun n -> Hashtbl.replace fields n ()) f.fields;
+  Fun.protect ~finally:(fun () -> Hashtbl.reset Spelling.locals; Hashtbl.reset fields) (fun () -> func_ o ind ~inline f)
+
+and func_ o ind ~inline (f : func) =
   comment o ind f.comment;
   record o f.fsrc;
   let sig_ = respell (f.prefix ^ signature f) in
@@ -893,6 +858,9 @@ let func o ind ~inline (f : func) =
     end
 
 let comment_lines = comment
+
+(* The short names of the file being printed. *)
+let file_names : names list ref = ref []
 
 (* A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the texts of its GcType
    and its Descriptor. *)
@@ -950,10 +918,13 @@ and decl o ind = function
         | MFunc f -> func o (ind + 1) ~inline:true f) members;
     line o ind "};"
   | DNamespace (n, exported, ds) ->
+    let outer = !Spelling.names in
     line o ind ((if exported then "export " else "") ^ "namespace " ^ n ^ " {");
+    Spelling.names := List.find_opt (fun (s : names) -> s.ns = n) !file_names;
     line o 0 "";
     decls o ind ds;
     line o 0 "";
+    Spelling.names := outer;
     line o ind ("}  // namespace " ^ n)
 
 (* [d]'s C++ text alone (Cycle_unit reads what a declaration names). *)
@@ -966,6 +937,7 @@ let decl_text d =
    not the module's interface unit (`export module m;`). *)
 let file ?(implementation = false) (f : file) =
   let o = { buf = Buffer.create 8192; line = 1; records = []; room = -1 } in
+  file_names := f.names;
   comment o 0 f.header;
   (match f.module_name with
    | Some m ->
@@ -989,6 +961,7 @@ let file ?(implementation = false) (f : file) =
      end);
   List.iter (fun i -> line o 0 ("import " ^ i ^ ";")) f.imports;
   List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
+  file_names := [];
   (Buffer.contents o.buf, List.rev o.records)
 
 (* The locals the compiler made for the function (`snk_h_comp_39_15`, `snk_h_v_x_39_15`: the

@@ -12,44 +12,49 @@ export module sequence_reflected_declined;
 
 import snakehead;
 
+namespace snk::sequence_reflected_declined {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::sequence_reflected_declined
+
 export namespace snk::sequence_reflected_declined {
 
-inline constexpr const char* snk_file_ = "sequence_reflected_declined.py";
-
 // L4: class M:
-struct M : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct M : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L5: def __radd__(self, other: str) -> str:
-    snakehead::str snk_u_ZuZuradd_Zu(snakehead::str other);
+    str snk_u_ZuZuradd_Zu(str other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class Tail:
-struct Tail : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tail : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L19: def __radd__(self, other: list[int]) -> int:
-    snakehead::Int snk_u_ZuZuradd_Zu(snakehead::list<snakehead::Int> other);
+    Int snk_u_ZuZuradd_Zu(list<Int> other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: class Num:
-struct Num : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Num : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L33: def __radd__(self, other: int) -> int:
-    snakehead::Int snk_u_ZuZuradd_Zu(snakehead::Int other);
+    Int snk_u_ZuZuradd_Zu(Int other);
 
     // L38: def __rmul__(self, other: str) -> int:
-    snakehead::Int snk_u_ZuZurmul_Zu(snakehead::str other);
+    Int snk_u_ZuZurmul_Zu(str other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // sequence_reflected_declined.py's top, which the initialisation runs.

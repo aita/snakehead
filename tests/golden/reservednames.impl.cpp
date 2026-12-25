@@ -23,28 +23,30 @@ import template_;
 
 namespace snk::reservednames {
 
+constexpr const char* snk_file_ = "reservednames.py";
+
 // reservednames.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::print(::snk::delete_::errno_::code());  SNK_CHECK(10);
-    snakehead::print(::snk::default_::pick(), ::snk::template_::number());  SNK_CHECK(11);
-    snakehead::print(::snk::snk_u_a_Zub::twice(4), ::snk::Up_::thrice(4));  SNK_CHECK(12);
+    py::print(::snk::delete_::errno_::code());  SNK_CHECK(10);
+    py::print(::snk::default_::pick(), ::snk::template_::number());  SNK_CHECK(11);
+    py::print(::snk::snk_u_a_Zub::twice(4), ::snk::Up_::thrice(4));  SNK_CHECK(12);
 }
 
 // The module's initialisation (reservednames.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -55,7 +57,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reservednames::snk_h_init();  SNK_CHECK(4);
+    reservednames::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::reservednames

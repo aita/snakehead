@@ -15,4 +15,4 @@ def _common(a: list[str], b: list[str]) -> int: noalloc
 def commonpath(paths: Iterator[str]) -> str: may raise ValueError; may allocate
 def commonprefix(m: Iterator[str]) -> str: may raise ValueError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 4ec0bdf0f3b6784b7e9b11ef9c2ae805
+cpp-interface d6e2ec878d098754364c5840bf080f07

@@ -16,10 +16,14 @@ import snakehead;
 
 namespace snk::global_narrowed_noraise {
 
+using py::none;
+
+constexpr const char* snk_file_ = "global_narrowed_noraise.py";
+
 // L7: def __init__(self) -> None:
 SNK_SMALL void N::init_()
 {
-    n = 3;
+    this->n = 3;
 }
 
 // L14: def set_cur() -> None:
@@ -27,16 +31,15 @@ SNK_SMALL void set_cur()
 {
     SNK_DEF("set_cur", 14, void);
 
-    ::snk::global_narrowed_noraise::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>()));
+    global_narrowed_noraise::cur = py::stored_global<N*>(py::init(py::make<N>()));
 }
 
 // L19: @noraise
 // L20: def f() -> int:
-SNK_SMALL snakehead::Int f()
+SNK_SMALL Int f()
 {
-    if (::snk::global_narrowed_noraise::cur != snakehead::none) {
-        return ::snk::global_narrowed_noraise::cur->n;
+    if (global_narrowed_noraise::cur != none) {
+        return global_narrowed_noraise::cur->n;
     }
     return 0;
 }
@@ -46,29 +49,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::global_narrowed_noraise::cur = snakehead::stored_global<N*>(nullptr);
+    global_narrowed_noraise::cur = py::stored_global<N*>(nullptr);
 
-    ::snk::global_narrowed_noraise::set_cur();  SNK_CHECK_GC(27);
-    snakehead::print(::snk::global_narrowed_noraise::f());  SNK_CHECK_GC(28);
+    global_narrowed_noraise::set_cur();  SNK_CHECK_GC(27);
+    py::print(global_narrowed_noraise::f());  SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (global_narrowed_noraise.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -77,14 +80,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::global_narrowed_noraise::snk_h_init();  SNK_CHECK(11);
+    global_narrowed_noraise::snk_h_init();  SNK_CHECK(11);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");

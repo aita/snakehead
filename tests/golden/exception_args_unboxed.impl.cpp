@@ -23,26 +23,30 @@ import snakehead;
 
 namespace snk::exception_args_unboxed {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "exception_args_unboxed.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Pos::repr_() const
+str Pos::repr_() const
 {
-    return snakehead::format("Pos(line=", line, ", col=", col, ")");
+    return py::format("Pos(line=", line, ", col=", col, ")");
 }
 
 // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
-SNK_SMALL void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
+SNK_SMALL void ParseError::init_(const Pos& pos, list<str> expected)
 {
-    this->pos = snakehead::stored<Pos>(this, pos);
-    this->expected = snakehead::stored<snakehead::list<snakehead::str>>(this, expected);
+    this->pos = py::stored<Pos>(this, pos);
+    this->expected = py::stored<list<str>>(this, expected);
 }
 
 // L26: def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-SNK_SMALL void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where)
+SNK_SMALL void KindError::init_(Kind kind, std::pair<Int, Int> where)
 {
     SNK_DEF("__init__", 26, void);  SNK_ROOTS(this, where);
 
-    snakehead::set_exception_args(this, snakehead::box(snakehead::str(enum_name_(kind))),
-            snakehead::box(std::get<0>(where)));  SNK_KEEP(where); SNK_DROP(where); SNK_GC();
+    py::set_exception_args(this, py::box(str(enum_name_(kind))), py::box(std::get<0>(where)));
+            SNK_KEEP(where); SNK_DROP(where); SNK_GC();
     this->kind = kind;
 }
 
@@ -50,36 +54,28 @@ SNK_SMALL void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((KindError*) kinderror_1, (Kind) snk_h_print_arg0_39_8,
-            (snakehead::str) snk_h_print_arg2_39_8, (snakehead::str) snk_h_print_text1_39_8);
+    SNK_ROOTS((KindError*) kinderror_1, (Kind) print_arg0, (str) print_arg2, (str) print_text1);
 
     SNK_TRY {
         // L33: raise ParseError(Pos(1, 2), ["a", "b"])
-        SNK_RAISE(snakehead::init(snakehead::make<ParseError>(), Pos{1, 2},
-                snakehead::list<snakehead::str>{"a", "b"}), 33);
+        SNK_RAISE(py::init(py::make<ParseError>(), Pos{1, 2}, list<str>{"a", "b"}), 33);
     } SNK_EXCEPT(ParseError, e) {
-        snakehead::print(e->pos, e->expected);  SNK_CHECK_GC(35);
+        py::print(e->pos, e->expected);  SNK_CHECK_GC(35);
     } SNK_END_TRY
     SNK_TRY {
         // L37: raise KindError(Kind.PARSE, (3, 4))
-        KindError* kinderror_1 = snakehead::init_rooted(snakehead::make<KindError>(), Kind::PARSE,
-                std::pair<snakehead::Int, snakehead::Int>{3, 4});
-                SNK_KEEP(kinderror_1); SNK_CHECK_GC(37);
+        KindError* kinderror_1 = py::init_rooted(py::make<KindError>(), Kind::PARSE,
+                std::pair<Int, Int>{3, 4});  SNK_KEEP(kinderror_1); SNK_CHECK_GC(37);
         SNK_RAISE(kinderror_1, 37);
     } SNK_EXCEPT(KindError, k) {
         // L39: print(k.kind, k, repr(k), len(k.args))
-        Kind snk_h_print_arg0_39_8 = k->kind;  SNK_KEEP(snk_h_print_arg0_39_8);
-        snakehead::str snk_h_print_arg2_39_8 = snakehead::exception_repr(k);
-                SNK_KEEP(snk_h_print_arg2_39_8); SNK_CHECK_GC(39);
-        std::int64_t snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k)).value();
-                SNK_GC();
-        snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(k);
-                SNK_KEEP(snk_h_print_text1_39_8); SNK_CHECK_GC(39);
-        snakehead::print(snk_h_print_arg0_39_8, snk_h_print_text1_39_8, snk_h_print_arg2_39_8,
-                snk_h_print_arg3_39_8);
-                SNK_KEEP(snk_h_print_arg0_39_8, snk_h_print_arg2_39_8, snk_h_print_text1_39_8);
-                SNK_DROP(snk_h_print_arg0_39_8, snk_h_print_arg2_39_8, snk_h_print_text1_39_8);
-                SNK_CHECK_GC(39);
+        Kind print_arg0 = k->kind;  SNK_KEEP(print_arg0);
+        str print_arg2 = py::exception_repr(k);  SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
+        std::int64_t print_arg3 = py::len(py::exception_args(k)).value();  SNK_GC();
+        str print_text1 = py::exception_str(k);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
+        py::print(print_arg0, print_text1, print_arg2, print_arg3);
+                SNK_KEEP(print_arg0, print_arg2, print_text1);
+                SNK_DROP(print_arg0, print_arg2, print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 
@@ -88,21 +84,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::exception_args_unboxed::main();  SNK_CHECK_GC(42);
+    exception_args_unboxed::main();  SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (exception_args_unboxed.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -111,43 +107,41 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exception_args_unboxed::snk_h_init();  SNK_CHECK(42);
+    exception_args_unboxed::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Pos::trace_fields(snakehead::Tracer& t) const
+void Pos::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->line);
-    snakehead::trace(t, this->col);
+    py::trace(t, this->line);
+    py::trace(t, this->col);
 }
 
-const snakehead::Descriptor Pos::descriptor{"Pos", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Pos"), snakehead::Kind::Value};
+const py::Descriptor Pos::descriptor{"Pos", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Pos"), py::Kind::Value};
 
-void ParseError::trace_fields(snakehead::Tracer& t) const
+void ParseError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->expected);
+    py::trace(t, this->pos);
+    py::trace(t, this->expected);
 }
 
-const snakehead::GcType ParseError::gc_type{sizeof(ParseError),
-        &snakehead::trace_object<ParseError>, nullptr, false, 0, &ParseError::descriptor};
-const snakehead::Descriptor ParseError::descriptor{"ParseError", &snakehead::Exception::descriptor,
-        &ParseError::gc_type, "__main__", snakehead::type_id("__main__", "ParseError"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<ParseError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType ParseError::gc_type{sizeof(ParseError), &py::trace_object<ParseError>, nullptr,
+        false, 0, &ParseError::descriptor};
+const py::Descriptor ParseError::descriptor{"ParseError", &Exception::descriptor,
+        &ParseError::gc_type, "__main__", py::type_id("__main__", "ParseError"), py::Kind::Class, 0,
+        py::object_offset_of<ParseError>, 2, py::ancestors<BaseException, Exception>};
 
-void KindError::trace_fields(snakehead::Tracer& t) const
+void KindError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->kind);
+    py::trace(t, this->kind);
 }
 
-const snakehead::GcType KindError::gc_type{sizeof(KindError), &snakehead::trace_object<KindError>,
-        nullptr, false, 0, &KindError::descriptor};
-const snakehead::Descriptor KindError::descriptor{"KindError", &snakehead::Exception::descriptor,
-        &KindError::gc_type, "__main__", snakehead::type_id("__main__", "KindError"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<KindError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType KindError::gc_type{sizeof(KindError), &py::trace_object<KindError>, nullptr, false,
+        0, &KindError::descriptor};
+const py::Descriptor KindError::descriptor{"KindError", &Exception::descriptor, &KindError::gc_type,
+        "__main__", py::type_id("__main__", "KindError"), py::Kind::Class, 0,
+        py::object_offset_of<KindError>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_args_unboxed

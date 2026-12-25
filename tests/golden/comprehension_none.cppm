@@ -15,92 +15,96 @@ export module comprehension_none;
 
 import snakehead;
 
-export namespace snk::comprehension_none {
+namespace snk::comprehension_none {
 
-inline constexpr const char* snk_file_ = "comprehension_none.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::comprehension_none
+
+export namespace snk::comprehension_none {
 
 // L10: @dataclass
 // L11: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n);
+    void init_(Int n);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Sized(Protocol):
-struct Sized : snakehead::Object {
+struct Sized : Object {
 
     // L16: def size(self) -> int:
-    virtual snakehead::Int size() = 0;
+    virtual Int size() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Sized, stored as a Sized (type erasure): its functions call the object's
 template <class T>
 struct Sized_of final : Sized {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Sized_of(T obj);
 
-    snakehead::Int size() override;
+    Int size() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Sized_of<T>::Sized_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int Sized_of<T>::size()
+template <class T> Int Sized_of<T>::size()
 {
     return obj->size();
 }
 
-template <class T> void Sized_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Sized_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Sized_of<T>::gc_type{sizeof(Sized_of<T>),
-        &snakehead::trace_object<Sized_of<T>>, nullptr, false, 0, &Sized_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Sized_of<T>::descriptor{"Sized", nullptr,
-        &Sized_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sized_of<T>>};
+template <class T> const py::GcType Sized_of<T>::gc_type{sizeof(Sized_of<T>),
+        &py::trace_object<Sized_of<T>>, nullptr, false, 0, &Sized_of<T>::descriptor};
+template <class T> const py::Descriptor Sized_of<T>::descriptor{"Sized", nullptr,
+        &Sized_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Sized_of<T>>};
 
 // what Sized asks of a class (the checker has checked the types)
 template <class T>
 concept Sized_protocol = requires(T x) { x->size(); };
 
 // L19: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L20: def size(self) -> int:
-    SNK_SMALL snakehead::Int size();
+    SNK_SMALL Int size();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L24: def make(n: int) -> list[Node | None]:
-snakehead::list<Node*> make(snakehead::Int n);
+list<Node*> make(Int n);
 
 // L28: def count(xs: list[Node | None]) -> int:
-snakehead::Int count(snakehead::list<Node*> xs);
+Int count(list<Node*> xs);
 
 // L32: def twice(x: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int x);
+SNK_SMALL Int twice(Int x);
 
 // L36: def main() -> None:
 void main();

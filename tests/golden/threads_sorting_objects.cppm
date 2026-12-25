@@ -16,48 +16,51 @@ export module threads_sorting_objects;
 import snakehead;
 import threading;
 
+namespace snk::threads_sorting_objects {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::threads_sorting_objects
+
 export namespace snk::threads_sorting_objects {
 
-inline constexpr const char* snk_file_ = "threads_sorting_objects.py";
-
 // L7: class V:
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def __lt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<V*> shared = snakehead::list<V*>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> out_ = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<::snk::threading::Thread*> ts =
-        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline list<V*> shared = list<V*>::of_object(nullptr);
+inline list<Int> out_ = list<Int>::of_object(nullptr);
+inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
-inline snakehead::list<V*> changing = snakehead::list<V*>::of_object(nullptr);
-inline snakehead::list<::snk::threading::Thread*> ps =
-        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline list<V*> changing = list<V*>::of_object(nullptr);
+inline list<::snk::threading::Thread*> ps = list<::snk::threading::Thread*>::of_object(nullptr);
 
 // L21: orted(shared) out[k] = ys[0].n + max(shared).n + min(shared).n ts =
 //         [threading.Thread(target=work, args=(i,)) for i in range(4)] for t in ts:
 struct lambda_closure_2 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: in(shared).n ts = [threading.Thread(target=work, args=(i,)) for i in range(4)] for t in ts:
 struct lambda_closure_3 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: ax(shared).n + min(shared).n ts = [threading.Thread(target=work, args=(i,)) for i in
@@ -65,51 +68,51 @@ struct lambda_closure_3 {
 struct lambda_closure_4 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L19: def work(k: int) -> None:
-void work(snakehead::Int k);
+void work(Int k);
 
 // L40: hanging.sort(reverse=k == 1) except ValueError:
 struct lambda_closure_5 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L36: def sorts(k: int) -> None:
-void sorts(snakehead::Int k);
+void sorts(Int k);
 
 // L30: hared.sort() print(out, shared[0].n, shared[-1].n) changing = [V(i % 7) for i in range(50)]
 //         def sorts(k: int) -> None:
 struct lambda_closure_0 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L50: hanging.sort() print(len(changing), changing[0].n, changing[-1].n)
 struct lambda_closure_1 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, shared);
-    snakehead::trace(snk_h_tracer, out_);
-    snakehead::trace(snk_h_tracer, changing);
+    py::trace(tracer, shared);
+    py::trace(tracer, out_);
+    py::trace(tracer, changing);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ts);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, ps);
+    py::trace(tracer, ts);
+    py::trace(tracer, t);
+    py::trace(tracer, ps);
 }
 
 // threads_sorting_objects.py's top, which the initialisation runs.

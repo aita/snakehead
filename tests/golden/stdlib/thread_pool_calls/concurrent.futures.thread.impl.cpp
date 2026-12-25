@@ -40,13 +40,16 @@ import time;
 
 namespace snk::concurrent::futures::thread {
 
+using py::NotImplementedError, py::RuntimeError, py::ValueError;
+using py::operator*;
+
 // L46: def run(self) -> None:
 void Work_::run()
 {
     SNK_LIB_FRAME(void);
 
     // L47: raise NotImplementedError
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 47);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 47);
 }
 
 // L49: def cancel(self) -> None:
@@ -55,7 +58,7 @@ void Work_::cancel()
     SNK_LIB_FRAME(void);
 
     // L50: raise NotImplementedError
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 50);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 50);
 }
 
 }  // namespace snk::concurrent::futures::thread
@@ -65,29 +68,26 @@ namespace snk::concurrent::futures::thread {
 // L169: def __init__(self) -> None:
 SNK_SMALL void Pools_::init_()
 {
-    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
-            SNK_ROOTS_IN(snakehead::ctx(), this);
-    snakehead::store(this, open, snakehead::stored<snakehead::list<ThreadPoolExecutor*>>(this,
-            snakehead::list<ThreadPoolExecutor*>()));
-    snakehead::store(this, made, 0);
-    snakehead::store(told, false);
-    snakehead::store(ended, false);
+    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
+            SNK_ROOTS_IN(py::ctx(), this);
+    py::store(this, this->open, py::stored<list<ThreadPoolExecutor*>>(this,
+            list<ThreadPoolExecutor*>()));
+    py::store(this, this->made, 0);
+    py::store(this->told, false);
+    py::store(this->ended, false);
 }
 
 // L176: def number(self) -> int:
-snakehead::Int Pools_::number()
+Int Pools_::number()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int result = 0;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_52);
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_52 = snakehead::load(lock);  SNK_KEEP(snk_held_52);
-        SNK_WITH(snk_held_52, 177, bool) {
-            snakehead::store(this, made, snakehead::stored<snakehead::Int>(this,
-                    snakehead::load(made) + 1));
-            result = snakehead::load(made) - 1;  SNK_KEEP(result);
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 177, bool) {
+            py::store(this, this->made, py::stored<Int>(this, py::load(this->made) + 1));
+            result = py::load(this->made) - 1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -97,17 +97,15 @@ snakehead::Int Pools_::number()
 // L181: def opened(self, executor: ThreadPoolExecutor) -> None:
 void Pools_::opened(ThreadPoolExecutor* executor)
 {
-    SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, executor, (snakehead::shadow::ErasedWide) snk_held_53);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, executor, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_53 = snakehead::load(lock);  SNK_KEEP(snk_held_53);
-        SNK_WITH(snk_held_53, 182, bool) {
-            snakehead::load(open).append(executor);
-            if (!snakehead::load(told)) {
-                snakehead::store(told, true);
-                snakehead::threading::at_end(snakehead::bind_method(this, &Pools_::end));
-                        SNK_CHECK_GC(186);
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 182, bool) {
+            py::load(this->open).append(executor);
+            if (!py::load(this->told)) {
+                py::store(this->told, true);
+                py::threading::at_end(py::bind_method(this, &Pools_::end));  SNK_CHECK_GC(186);
             }
         } SNK_END_WITH  SNK_GC();
     }
@@ -117,14 +115,13 @@ void Pools_::opened(ThreadPoolExecutor* executor)
 // L188: def closed(self, executor: ThreadPoolExecutor) -> None:
 void Pools_::closed(ThreadPoolExecutor* executor)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, executor, (snakehead::shadow::ErasedWide) snk_held_54);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, executor, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_54 = snakehead::load(lock);  SNK_KEEP(snk_held_54);
-        SNK_WITH(snk_held_54, 189, bool) {
-            if (snakehead::load(open).contains(executor)) {  SNK_KEEP(executor);
-                snakehead::load(open).remove(executor);  SNK_KEEP(executor); SNK_CHECK(191);
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 189, bool) {
+            if (py::load(this->open).contains(executor)) {  SNK_KEEP(executor);
+                py::load(this->open).remove(executor);  SNK_KEEP(executor); SNK_CHECK(191);
             } else {  SNK_KEEP(executor);
             }
         } SNK_END_WITH
@@ -137,15 +134,14 @@ void Pools_::end()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::list<ThreadPoolExecutor*> still =
-            snakehead::unset<snakehead::list<ThreadPoolExecutor*>>();
-            SNK_ROOTS_IN(snakehead::ctx(), this, still, (snakehead::shadow::ErasedWide) snk_held_55,
+    list<ThreadPoolExecutor*> still = py::unset<list<ThreadPoolExecutor*>>();
+            SNK_ROOTS_IN(py::ctx(), this, still, (py::shadow::ErasedWide) held,
                     (ThreadPoolExecutor*) executor);
     {
-        auto snk_held_55 = snakehead::load(lock);  SNK_KEEP(snk_held_55);
-        SNK_WITH(snk_held_55, 194, bool) {
-            snakehead::store(ended, true);
-            still = snakehead::load(open).copy();  SNK_KEEP(still);
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 194, bool) {
+            py::store(this->ended, true);
+            still = py::load(this->open).copy();  SNK_KEEP(still);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -165,104 +161,90 @@ namespace snk::concurrent::futures::thread {
 // max_workers: The maximum number of threads that can be used to
 // execute the given calls.
 // thread_name_prefix: An optional name prefix to give our threads.
-void ThreadPoolExecutor::init_(snakehead::Optional<snakehead::Int> max_workers,
-        snakehead::str thread_name_prefix)
+void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, max_workers, thread_name_prefix, (snakehead::str) value_1);
+    SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix, (str) value_1);
 
-    if (max_workers == snakehead::none) {
-        max_workers = snakehead::Optional<snakehead::Int>{snakehead::some,
-                snakehead::min_of<snakehead::Int>(32, snakehead::threading::usable_cores() + 4)};
-                SNK_KEEP(max_workers);
+    if (max_workers == none) {
+        max_workers = Optional<Int>{py::some,
+                py::min_of<Int>(32, py::threading::usable_cores() + 4)};  SNK_KEEP(max_workers);
     }
     if (*max_workers <= 0) {  SNK_KEEP(max_workers);
         // L84: raise ValueError("max_workers must be greater than 0")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("max_workers must be greater than 0"))), 84);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("max_workers must be greater than 0"))), 84);
     } else {  SNK_KEEP(max_workers);
     }
-    snakehead::store(this, _max_workers, snakehead::stored<snakehead::Int>(this, *max_workers));
+    py::store(this, this->_max_workers, py::stored<Int>(this, *max_workers));
             SNK_KEEP(max_workers); SNK_DROP(max_workers);
     // L86: self._work: deque[_Work] = deque()
     ::snk::collections::deque<Work_*>* deque_1 =
-            snakehead::init_rooted(snakehead::make<::snk::collections::deque<Work_*>>(), nullptr,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(86);
-    snakehead::store(this, _work, deque_1);
-    snakehead::store(this, _changed,
-            snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
+            py::init_rooted(py::make<::snk::collections::deque<Work_*>>(), nullptr,
+            Optional<Int>{py::nothing});  SNK_CHECK(86);
+    py::store(this, this->_work, deque_1);
+    py::store(this, this->_changed, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, snakehead::init(snakehead::make<::snk::threading::Lock>())}));
-    snakehead::store(this, _idle, 0);
-    snakehead::store(this, _threads,
-            snakehead::stored<snakehead::list<::snk::threading::Thread*>>(this,
-            snakehead::list<::snk::threading::Thread*>()));
-    snakehead::store(_shutdown, false);
+            std::in_place_index<0>, py::init(py::make<::snk::threading::Lock>())}));
+    py::store(this, this->_idle, 0);
+    py::store(this, this->_threads, py::stored<list<::snk::threading::Thread*>>(this,
+            list<::snk::threading::Thread*>()));
+    py::store(this->_shutdown, false);
     // L91: self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (snakehead::len(thread_name_prefix) != 0) {
+    str value_1;  SNK_KEEP(value_1);
+    if (py::len(thread_name_prefix) != 0) {
         value_1 = thread_name_prefix;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int number_1 = snakehead::load_global(
-                ::snk::concurrent::futures::thread::_pools)->number();  SNK_CHECK(91);
-        snakehead::str value_2 = snakehead::format("ThreadPoolExecutor-", number_1);  SNK_CHECK(91);
+        Int number_1 = py::load_global(thread::_pools)->number();  SNK_CHECK(91);
+        str value_2 = py::format("ThreadPoolExecutor-", number_1);  SNK_CHECK(91);
         value_1 = value_2;  SNK_KEEP(value_1);
     }
-    snakehead::store(this, _thread_name_prefix, snakehead::stored<snakehead::str>(this, value_1));
+    py::store(this, this->_thread_name_prefix, py::stored<str>(this, value_1));
 }
 
 // L93: def _put(self, work: _Work) -> None:
 void ThreadPoolExecutor::_put(Work_* work)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, work, (snakehead::shadow::ErasedWide) snk_held_47,
-            (snakehead::Optional<snakehead::str>) name, (snakehead::fn<void()>) _call0_1,
-            (::snk::threading::Thread*) thread);
+    SNK_ROOTS(this, work, (py::shadow::ErasedWide) held, (Optional<str>) name,
+            (py::fn<void()>) _call0_1, (::snk::threading::Thread*) thread);
 
     {
-        auto snk_held_47 = snakehead::load(_changed);  SNK_KEEP(snk_held_47);
-        SNK_WITH(snk_held_47, 94, bool) {
-            if (snakehead::load(_shutdown)) {
+        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        SNK_WITH(held, 94, bool) {
+            if (py::load(this->_shutdown)) {
                 // L96: raise RuntimeError("cannot schedule new futures after shutdown")
-                SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                        snakehead::box(snakehead::str(
-                        "cannot schedule new futures after shutdown"))), 96);
+                SNK_RAISE(py::exception_with<RuntimeError>(
+                        py::box(str("cannot schedule new futures after shutdown"))), 96);
             }
-            if (
-                    snakehead::load(snakehead::load_global(
-                    ::snk::concurrent::futures::thread::_pools)->ended)) {
+            if (py::load(py::load_global(thread::_pools)->ended)) {
                 // L98: raise RuntimeError("cannot schedule new futures after interpreter shutdown")
-                SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                        snakehead::box(snakehead::str(
-                        "cannot schedule new futures after interpreter shutdown"))), 98);
+                SNK_RAISE(py::exception_with<RuntimeError>(
+                        py::box(str("cannot schedule new futures after interpreter shutdown"))),
+                        98);
             }
-            snakehead::load(_work)->append(work);  SNK_CHECK_GC(99);
-            if (snakehead::load(_idle) > 0) {
-                snakehead::store(this, _idle,
-                        snakehead::stored<snakehead::Int>(this, snakehead::load(_idle) - 1));
-                snakehead::load(_changed)->notify(1);  SNK_CHECK(102);
-            } else if (snakehead::len(snakehead::load(_threads)) < snakehead::load(_max_workers)) {
-                if (snakehead::len(snakehead::load(_threads)) == 0) {
-                    snakehead::load_global(::snk::concurrent::futures::thread::_pools)->opened(
-                            this);  SNK_CHECK(105);
+            py::load(this->_work)->append(work);  SNK_CHECK_GC(99);
+            if (py::load(this->_idle) > 0) {
+                py::store(this, this->_idle, py::stored<Int>(this, py::load(this->_idle) - 1));
+                py::load(this->_changed)->notify(1);  SNK_CHECK(102);
+            } else if (py::len(py::load(this->_threads)) < py::load(this->_max_workers)) {
+                if (py::len(py::load(this->_threads)) == 0) {
+                    py::load_global(thread::_pools)->opened(this);  SNK_CHECK(105);
                 }
                 // L106: thread =
                 //         threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}",
                 //         target=self._worker)
-                snakehead::Optional<snakehead::str> name =
-                        snakehead::Optional<snakehead::str>{snakehead::some,
-                        snakehead::format(snakehead::load(_thread_name_prefix), "_",
-                        snakehead::len(snakehead::load(_threads)))};  SNK_KEEP(name); SNK_GC();
-                snakehead::fn<void()> _call0_1 =
-                        ::snk::threading::_call0<bool>(
-                        snakehead::bind_method(this, &ThreadPoolExecutor::_worker), false);
+                Optional<str> name = Optional<str>{py::some,
+                        py::format(py::load(this->_thread_name_prefix), "_",
+                        py::len(py::load(this->_threads)))};  SNK_KEEP(name); SNK_GC();
+                py::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(
+                        py::bind_method(this, &ThreadPoolExecutor::_worker), false);
                         SNK_KEEP(_call0_1); SNK_GC();
                 ::snk::threading::Thread* thread =
-                        snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                        _call0_1, name, "_worker");
-                        SNK_KEEP(thread); SNK_DROP(_call0_1, name); SNK_CHECK_GC(106);
+                        py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1, name,
+                        "_worker");  SNK_KEEP(thread); SNK_DROP(_call0_1, name); SNK_CHECK_GC(106);
                 thread->start();  SNK_CHECK(107);
-                snakehead::load(_threads).append(thread);
+                py::load(this->_threads).append(thread);
             }
         } SNK_END_WITH  SNK_GC();
     }
@@ -275,26 +257,20 @@ Work_* ThreadPoolExecutor::_next()
 {
     SNK_LIB_FRAME(Work_*);
 
-    Work_* result = nullptr;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result,
-                    (snakehead::shadow::ErasedWide) snk_held_48);
+    Work_* result = nullptr;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
     {
-        auto snk_held_48 = snakehead::load(_changed);  SNK_KEEP(snk_held_48);
-        SNK_WITH(snk_held_48, 112, bool) {
-            while (snakehead::load(_work)->snk_u_ZuZulen_Zu() == 0) {
-                if (snakehead::load(_shutdown) ||
-                        snakehead::load(snakehead::load_global(
-                        ::snk::concurrent::futures::thread::_pools)->ended)) {
+        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        SNK_WITH(held, 112, bool) {
+            while (py::load(this->_work)->snk_u_ZuZulen_Zu() == 0) {
+                if (py::load(this->_shutdown) || py::load(py::load_global(thread::_pools)->ended)) {
                     result = nullptr;  SNK_KEEP(result);
                     return;
                 }
-                snakehead::store(this, _idle,
-                        snakehead::stored<snakehead::Int>(this, snakehead::load(_idle) + 1));
-                snakehead::load(_changed)->wait(snakehead::Optional<double>{snakehead::nothing});
-                        SNK_CHECK(117);
+                py::store(this, this->_idle, py::stored<Int>(this, py::load(this->_idle) + 1));
+                py::load(this->_changed)->wait(Optional<double>{py::nothing});  SNK_CHECK(117);
             }
             // L118: return self._work.popleft()
-            Work_* popleft_1 = snakehead::load(_work)->popleft();  SNK_CHECK(118);
+            Work_* popleft_1 = py::load(this->_work)->popleft();  SNK_CHECK(118);
             result = popleft_1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -309,7 +285,7 @@ void ThreadPoolExecutor::_worker()
 
     while (true) {  SNK_GC_POLL(121);
         Work_* work = _next();  SNK_KEEP(work); SNK_CHECK(122);
-        if (work == snakehead::none) {
+        if (work == none) {
             return;
         }
         work->run();  SNK_CHECK(125);
@@ -319,13 +295,12 @@ void ThreadPoolExecutor::_worker()
 // L127: def _wake(self) -> None:
 void ThreadPoolExecutor::_wake()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_49);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     {
-        auto snk_held_49 = snakehead::load(_changed);  SNK_KEEP(snk_held_49);
-        SNK_WITH(snk_held_49, 128, bool) {
-            snakehead::load(_changed)->notify_all();  SNK_CHECK(129);
+        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        SNK_WITH(held, 128, bool) {
+            py::load(this->_changed)->notify_all();  SNK_CHECK(129);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -348,49 +323,46 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::list<Work_*> dropped;
-            SNK_ROOTS_IN(snakehead::ctx(), this, dropped,
-                    (snakehead::shadow::ErasedWide) snk_held_50,
-                    (snakehead::list<Work_*>) snk_h_comp_149_31, (Work_*) snk_h_elt_149_31,
-                    (snakehead::Iterator<Work_*>*) generator_1, (Work_*) work,
-                    (snakehead::shadow::ErasedWide) snk_held_51,
+    list<Work_*> dropped;
+            SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held,
+                    (list<Work_*>) comp, (Work_*) elt, (Iterator<Work_*>*) generator_1,
+                    (Work_*) work, (py::shadow::ErasedWide) held_2,
                     (::snk::threading::Thread*) thread);
     {
-        auto snk_held_50 = snakehead::load(_changed);  SNK_KEEP(snk_held_50);
-        SNK_WITH(snk_held_50, 146, bool) {
-            snakehead::store(_shutdown, true);
+        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        SNK_WITH(held, 146, bool) {
+            py::store(this->_shutdown, true);
             if (cancel_futures) {
                 // L149: dropped = list(self._work)
-                snakehead::list<Work_*> snk_h_comp_149_31;  SNK_KEEP(snk_h_comp_149_31);
-                Work_* snk_h_elt_149_31 = nullptr;
+                list<Work_*> comp;  SNK_KEEP(comp);
+                Work_* elt = nullptr;
                 // L149: self._work)
-                snakehead::Iterator<Work_*>* _iter_1 = snakehead::load(_work)->snk_u_ZuZuiter_Zu();
-                snakehead::Iterator<Work_*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
+                Iterator<Work_*>* _iter_1 = py::load(this->_work)->snk_u_ZuZuiter_Zu();
+                Iterator<Work_*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
                 SNK_TRY {
-                    while (generator_1->next(snk_h_elt_149_31)) {  SNK_KEEP(snk_h_elt_149_31);
-                        snk_h_comp_149_31.append(snk_h_elt_149_31);
+                    while (generator_1->next(elt)) {  SNK_KEEP(elt);
+                        comp.append(elt);
                     }
-                            SNK_KEEP(snk_h_elt_149_31);
+                            SNK_KEEP(elt);
                 } SNK_FINALLY {
-                    snakehead::close_generator(generator_1);  SNK_KEEP(generator_1);
-                } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_elt_149_31); SNK_CHECK(149);
-                dropped = snk_h_comp_149_31;  SNK_KEEP(dropped); SNK_DROP(snk_h_comp_149_31);
-                snakehead::load(_work)->clear();
+                    py::close_generator(generator_1);  SNK_KEEP(generator_1);
+                } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(149);
+                dropped = comp;  SNK_KEEP(dropped); SNK_DROP(comp);
+                py::load(this->_work)->clear();
             }
-            snakehead::load(_changed)->notify_all();  SNK_CHECK(151);
+            py::load(this->_changed)->notify_all();  SNK_CHECK(151);
         } SNK_END_WITH
     }
             SNK_PASS();
     for (Work_* work : dropped) {  SNK_KEEP(work);
         work->cancel();  SNK_CHECK(153);
     }
-    snakehead::load_global(::snk::concurrent::futures::thread::_pools)->closed(this);
-            SNK_CHECK(154);
+    py::load_global(thread::_pools)->closed(this);  SNK_CHECK(154);
     if (wait) {
         {
-            auto snk_held_51 = snakehead::load(_threads);  SNK_KEEP(snk_held_51);
-            for (::snk::threading::Thread* thread : snk_held_51) {  SNK_KEEP(thread);
-                thread->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(157);
+            auto held_2 = py::load(this->_threads);  SNK_KEEP(held_2);
+            for (::snk::threading::Thread* thread : held_2) {  SNK_KEEP(thread);
+                thread->join(Optional<double>{py::nothing});  SNK_CHECK(157);
             }
         }
     }
@@ -403,11 +375,11 @@ ThreadPoolExecutor* ThreadPoolExecutor::enter_()
 }
 
 // L162: def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-bool ThreadPoolExecutor::exit_(snakehead::BaseException*)
+bool ThreadPoolExecutor::exit_(BaseException*)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     shutdown(true, false);  SNK_CHECK(163);
     return false;
 }
@@ -417,35 +389,35 @@ bool ThreadPoolExecutor::exit_(snakehead::BaseException*)
 namespace snk::concurrent::futures::thread {
 
 // L35: def _usable_cores() -> int:
-SNK_SMALL snakehead::Int _usable_cores()
+SNK_SMALL Int _usable_cores()
 {
-    return snakehead::threading::usable_cores();
+    return py::threading::usable_cores();
 }
 
 // L40: def _at_end(run: Callable[[], None]) -> None:
-SNK_SMALL void _at_end(snakehead::fn<void()> run)
+SNK_SMALL void _at_end(py::fn<void()> run)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), run);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), run);
 
-    snakehead::threading::at_end(run);  SNK_KEEP(run); SNK_CHECK(40);
+    py::threading::at_end(run);  SNK_KEEP(run); SNK_CHECK(40);
 }
 
 }  // namespace snk::concurrent::futures::thread
 
 namespace snk::concurrent::futures::thread {
 
-snakehead::Any call_closure_0::operator()()
+Any call_closure_0::operator()()
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     fn();  SNK_CHECK_GC(216);
-    return snakehead::Any();
+    return Any();
 }
 
 // L214: def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
-snakehead::fn<snakehead::Any()> _none0(snakehead::fn<void()> fn)
+py::fn<Any()> _none0(py::fn<void()> fn)
 {
-    snakehead::fn<snakehead::Any()> call = call_closure_0{fn};
+    py::fn<Any()> call = call_closure_0{fn};
     return call;
 }
 
@@ -454,9 +426,9 @@ snakehead::fn<snakehead::Any()> _none0(snakehead::fn<void()> fn)
 namespace snk::concurrent::futures::thread {
 
 // L330: def _end_time(timeout: float | None) -> float:
-SNK_SMALL double _end_time(snakehead::Optional<double> timeout)
+SNK_SMALL double _end_time(Optional<double> timeout)
 {
-    return timeout == snakehead::none ? 0.0 : *timeout + snakehead::time::perf_counter();
+    return timeout == none ? 0.0 : *timeout + py::time::perf_counter();
 }
 
 }  // namespace snk::concurrent::futures::thread
@@ -470,77 +442,73 @@ void snk_h_top()
 
     ::snk::concurrent::futures::_base::snk_h_init();
 
-    snakehead::store_global(::snk::concurrent::futures::thread::_pools,
-            snakehead::stored_global<Pools_*>(snakehead::init_rooted(snakehead::make<Pools_>())));
+    py::store_global(thread::_pools,
+            py::stored_global<Pools_*>(py::init_rooted(py::make<Pools_>())));
 }
 
 // The module's initialisation (../../stdlib/concurrent/futures/thread.py's top): it runs once, at
 //         the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Work_::trace_fields(snakehead::Tracer&) const {}
+void Work_::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Work_::gc_type{sizeof(Work_), nullptr, nullptr, false, 0,
-        &Work_::descriptor};
-const snakehead::Descriptor Work_::descriptor{"concurrent.futures.thread._Work", nullptr,
-        &Work_::gc_type, "concurrent.futures.thread",
-        snakehead::type_id("concurrent.futures.thread", "_Work"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Work_>};
+const py::GcType Work_::gc_type{sizeof(Work_), nullptr, nullptr, false, 0, &Work_::descriptor};
+const py::Descriptor Work_::descriptor{"concurrent.futures.thread._Work", nullptr, &Work_::gc_type,
+        "concurrent.futures.thread", py::type_id("concurrent.futures.thread", "_Work"),
+        py::Kind::Class, 0, py::object_offset_of<Work_>};
 
-void ThreadPoolExecutor::trace_fields(snakehead::Tracer& t) const
+void ThreadPoolExecutor::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_max_workers);
-    snakehead::trace(t, this->_work);
-    snakehead::trace(t, this->_changed);
-    snakehead::trace(t, this->_idle);
-    snakehead::trace(t, this->_threads);
-    snakehead::trace(t, this->_shutdown);
-    snakehead::trace(t, this->_thread_name_prefix);
+    py::trace(t, this->_max_workers);
+    py::trace(t, this->_work);
+    py::trace(t, this->_changed);
+    py::trace(t, this->_idle);
+    py::trace(t, this->_threads);
+    py::trace(t, this->_shutdown);
+    py::trace(t, this->_thread_name_prefix);
 }
 
-const snakehead::GcType ThreadPoolExecutor::gc_type{sizeof(ThreadPoolExecutor),
-        &snakehead::trace_object<ThreadPoolExecutor>, nullptr, false, 0,
-        &ThreadPoolExecutor::descriptor};
-const snakehead::Descriptor ThreadPoolExecutor::descriptor{
-        "concurrent.futures.thread.ThreadPoolExecutor", nullptr, &ThreadPoolExecutor::gc_type,
-        "concurrent.futures.thread", snakehead::type_id("concurrent.futures.thread",
-        "ThreadPoolExecutor"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<ThreadPoolExecutor>};
+const py::GcType ThreadPoolExecutor::gc_type{sizeof(ThreadPoolExecutor),
+        &py::trace_object<ThreadPoolExecutor>, nullptr, false, 0, &ThreadPoolExecutor::descriptor};
+const py::Descriptor ThreadPoolExecutor::descriptor{"concurrent.futures.thread.ThreadPoolExecutor",
+        nullptr, &ThreadPoolExecutor::gc_type, "concurrent.futures.thread",
+        py::type_id("concurrent.futures.thread", "ThreadPoolExecutor"), py::Kind::Class, 0,
+        py::object_offset_of<ThreadPoolExecutor>};
 
-void Pools_::trace_fields(snakehead::Tracer& t) const
+void Pools_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->lock);
-    snakehead::trace(t, this->open);
-    snakehead::trace(t, this->made);
-    snakehead::trace(t, this->told);
-    snakehead::trace(t, this->ended);
+    py::trace(t, this->lock);
+    py::trace(t, this->open);
+    py::trace(t, this->made);
+    py::trace(t, this->told);
+    py::trace(t, this->ended);
 }
 
-const snakehead::GcType Pools_::gc_type{sizeof(Pools_), &snakehead::trace_object<Pools_>, nullptr,
-        false, 0, &Pools_::descriptor};
-const snakehead::Descriptor Pools_::descriptor{"concurrent.futures.thread._Pools", nullptr,
+const py::GcType Pools_::gc_type{sizeof(Pools_), &py::trace_object<Pools_>, nullptr, false, 0,
+        &Pools_::descriptor};
+const py::Descriptor Pools_::descriptor{"concurrent.futures.thread._Pools", nullptr,
         &Pools_::gc_type, "concurrent.futures.thread",
-        snakehead::type_id("concurrent.futures.thread", "_Pools"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Pools_>};
+        py::type_id("concurrent.futures.thread", "_Pools"), py::Kind::Class, 0,
+        py::object_offset_of<Pools_>};
 
-void call_closure_0::trace_fields(snakehead::Tracer& t) const
+void call_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 }  // namespace snk::concurrent::futures::thread

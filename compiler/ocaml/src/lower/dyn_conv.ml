@@ -137,9 +137,18 @@ let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
 let thunk_lines (text : string) =
+  (* (however its types are spelled: Cppgen.Spelling) *)
   let holds line =
-    let n = String.length thunk_end and len = String.length line in
-    let rec at i = i + n <= len && (String.sub line i n = thunk_end || at (i + 1)) in
+    let len = String.length line in
+    let is_at i s = i + String.length s <= len && String.sub line i (String.length s) = s in
+    let rec qualifier i = if i < len && (line.[i] = ':' || (line.[i] >= 'a' && line.[i] <= 'z')) then qualifier (i + 1) else i in
+    let start = ", [[maybe_unused]] const " and middle = "Any* a) -> " in
+    let rec at i =
+      i < len
+      && ((is_at i start
+           && (let m = qualifier (i + String.length start) in
+               is_at m middle && is_at (qualifier (m + String.length middle)) "Any {"))
+          || at (i + 1)) in
     at 0 in
   List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
 

@@ -27,110 +27,93 @@ import threading;
 
 namespace snk::threads_children {
 
+using py::Optional, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "threads_children.py";
+
 // L10: def __init__(self, who: int) -> None:
-SNK_SMALL void Runs::init_(snakehead::Int who)
+SNK_SMALL void Runs::init_(Int who)
 {
     SNK_DEF("__init__", 10, void);  SNK_ROOTS(this, who);
 
-    ::snk::threading::Thread::init_(nullptr,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(11);
-    snakehead::store(this, this->who, snakehead::stored<snakehead::Int>(this, who));
-    snakehead::store(this, right, 0);
+    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(11);
+    py::store(this, this->who, py::stored<Int>(this, who));
+    py::store(this, this->right, 0);
 }
 
 // L15: def run(self) -> None:
 void Runs::run()
 {
     SNK_DEF("run", 15, void);
-    SNK_ROOTS(this, (snakehead::str) value_1, (snakehead::str) text,
-            (::snk::subprocess::_snk_class_Popen_str*) tmp_1,
-            (::snk::subprocess::_snk_class_Popen_str*) p,
-            (snakehead::shadow::ErasedWide) snk_held_29, (snakehead::Int) old_1);
+    SNK_ROOTS(this, (str) value_1, (str) text, (::snk::subprocess::_snk_class_Popen_str*) tmp_1,
+            (::snk::subprocess::_snk_class_Popen_str*) p, (py::shadow::ErasedWide) held,
+            (Int) old_1);
 
     for (std::int64_t i = 0; i < 25; ) {  SNK_GC_POLL(16);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 25, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 25, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L17: text = f"{self.who} {i}\n" * 50
-            snakehead::str value_1 = snakehead::format(snakehead::load(who), " ", i, "\n");
+            str value_1 = py::format(py::load(this->who), " ", i, "\n");
                     SNK_KEEP(value_1); SNK_CHECK(17);
-            snakehead::str value_2 = value_1 * 50;  SNK_DROP(value_1); SNK_CHECK(17);
-            snakehead::str text = value_2;  SNK_KEEP(text);
+            str value_2 = value_1 * 50;  SNK_DROP(value_1); SNK_CHECK(17);
+            str text = value_2;  SNK_KEEP(text);
             // L18: with Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True) as p:
             //          out, err = p.communicate(text)
             //          self.right += out == text and err == ""
             std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                     ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
                     ::snk::subprocess::_snk_new_Popen(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                    snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}},
-                    -1,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                    std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                    std::in_place_index<1>, list<str>{"cat"}}, -1,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<1>, ::snk::subprocess::PIPE},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<1>, ::snk::subprocess::PIPE},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<1>, ::snk::subprocess::PIPE},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, true, false,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                    std::in_place_index<2>},
-                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-                    snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
-                    snakehead::Optional<bool>{snakehead::some, true},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(18);
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                    ::snk::subprocess::PIPE},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                    ::snk::subprocess::PIPE},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                    ::snk::subprocess::PIPE}, Optional<Int>{py::nothing}, true, false,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                    std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                    Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                    Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(18);
             ::snk::subprocess::_snk_class_Popen_str* tmp_1 =
-                    snakehead::overload_member<1>(_snk_new_Popen_1, "_snk_new_Popen",
+                    py::overload_member<1>(_snk_new_Popen_1, "_snk_new_Popen",
                     "_snk_class_Popen_str", "_snk_class_Popen_bytes|_snk_class_Popen_str");
                     SNK_KEEP(tmp_1); SNK_CHECK(18);
             SNK_WITH(tmp_1, 18, ::snk::subprocess::_snk_class_Popen_str* p) {
                         SNK_KEEP(p);
-                auto snk_held_29 = p->communicate(
-                        snakehead::Optional<snakehead::str>{snakehead::some, text},
-                        snakehead::Optional<double>{snakehead::nothing});  SNK_KEEP(snk_held_29);
-                auto& [out_, err] = snk_held_29;  SNK_CHECK(19);
-                snakehead::store(this, right,
-                        snakehead::stored<snakehead::Int>(this,
-                        snakehead::load(right) + snakehead::Int(out_ == text && err == "")));
+                auto held = p->communicate(Optional<str>{py::some, text},
+                        Optional<double>{py::nothing});  SNK_KEEP(held);
+                auto& [out_, err] = held;  SNK_CHECK(19);
+                py::store(this, this->right,
+                        py::stored<Int>(this, py::load(this->right) +
+                        Int(out_ == text && err == "")));
             } SNK_END_WITH  SNK_DROP(text); SNK_PASS();
             // L21: self.right += subprocess.call(["sh", "-c", f"exit {i}"]) == i
-            snakehead::Int old_1 = snakehead::load(right);  SNK_KEEP(old_1);
-            snakehead::Int call_1 = ::snk::subprocess::call(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                    snakehead::str>{std::in_place_index<1>,
-                    snakehead::list<snakehead::str>{"sh", "-c", snakehead::format("exit ", i)}}, -1,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            Int old_1 = py::load(this->right);  SNK_KEEP(old_1);
+            Int call_1 = ::snk::subprocess::call(
+                    std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                    std::in_place_index<1>, list<str>{"sh", "-c", py::format("exit ", i)}}, -1,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, true, false,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                    std::in_place_index<2>},
-                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-                    snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
-                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
-                    snakehead::Optional<double>{snakehead::nothing},
-                    snakehead::Optional<bool>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
-                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(21);
-            snakehead::store(this, right, snakehead::stored<snakehead::Int>(this,
-                    old_1 + snakehead::Int(call_1 == snakehead::small(i))));
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    Optional<Int>{py::nothing}, true, false,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                    std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                    Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                    Optional<list<Int>>{py::nothing}, Optional<double>{py::nothing},
+                    Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                    Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                    Optional<Int>{py::nothing});  SNK_CHECK(21);
+            py::store(this, this->right, py::stored<Int>(this,
+                    old_1 + Int(call_1 == py::small(i))));
         }
     }
 }
@@ -140,64 +123,62 @@ SNK_SMALL void Waits::init_(::snk::subprocess::_snk_class_Popen_bytes* child)
 {
     SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, child);
 
-    ::snk::threading::Thread::init_(nullptr,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(26);
-    snakehead::store(this, this->child, child);
-    snakehead::store(this, code, snakehead::stored<snakehead::Int>(this, -100));
+    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(26);
+    py::store(this, this->child, child);
+    py::store(this, this->code, py::stored<Int>(this, -100));
 }
 
 // L30: def run(self) -> None:
 SNK_SMALL void Waits::run()
 {
-    SNK_DEF("run", 30, void);  SNK_ROOTS(this, (snakehead::Int) wait_1);
+    SNK_DEF("run", 30, void);  SNK_ROOTS(this, (Int) wait_1);
 
     // L31: self.code = self.child.wait()
-    snakehead::Int wait_1 = snakehead::load(child)->wait(
-            snakehead::Optional<double>{snakehead::nothing});  SNK_KEEP(wait_1); SNK_CHECK_GC(31);
-    snakehead::store(this, code, snakehead::stored<snakehead::Int>(this, wait_1));
+    Int wait_1 = py::load(this->child)->wait(Optional<double>{py::nothing});
+            SNK_KEEP(wait_1); SNK_CHECK_GC(31);
+    py::store(this, this->code, py::stored<Int>(this, wait_1));
 }
 
 // L34: def garbage(turns: int) -> int:
-snakehead::Int garbage(snakehead::Int turns)
+Int garbage(Int turns)
 {
-    SNK_DEF("garbage", 34, snakehead::Int);
+    SNK_DEF("garbage", 34, Int);
 
-    snakehead::list<snakehead::list<snakehead::Int>> kept;
-    snakehead::Int n = 0;
+    list<list<Int>> kept;
+    Int n = 0;
     // L37: for i in range(turns):
     //          kept.append([i, i + 1])
     //          if len(kept) > 100:
     //              n += len(kept)
     //              kept = []
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = turns;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = turns;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, n, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(kept, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
-            kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1});
-            if (snakehead::len(kept) > 100) {
-                n = snakehead::own::add<1>(n, snakehead::len(kept));  SNK_KEEP(n);
-                kept = snakehead::list<snakehead::list<snakehead::Int>>();  SNK_KEEP(kept);
+            kept.append(list<Int>{i_big_1, i_big_1 + 1});
+            if (py::len(kept) > 100) {
+                n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
+                kept = list<list<Int>>();  SNK_KEEP(kept);
             }
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(37);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1});
-                if (snakehead::len(kept) > 100) {
-                    n = snakehead::own::add<1>(n, snakehead::len(kept));  SNK_KEEP(n);
-                    kept = snakehead::list<snakehead::list<snakehead::Int>>();  SNK_KEEP(kept);
+                kept.append(list<Int>{i, Int(i) + 1});
+                if (py::len(kept) > 100) {
+                    n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
+                    kept = list<list<Int>>();  SNK_KEEP(kept);
                 }
             }
         }
@@ -210,119 +191,94 @@ void main()
 {
     SNK_DEF("main", 45, void);
 
-    snakehead::list<Runs*> snk_h_comp_46_14;
-            SNK_ROOTS(snk_h_comp_46_14, (snakehead::list<Runs*>) threads, (Runs*) t,
-                    (Runs*) t_item_1, (snakehead::Int) garbage_1, (Runs*) t_item_2,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_52_10, (Runs*) snk_h_v_t_52_10,
-                    (::snk::subprocess::_snk_class_Popen_bytes*) child,
-                    (snakehead::list<Waits*>) snk_h_comp_54_12, (snakehead::list<Waits*>) waits,
-                    (Waits*) w, (Waits*) w_item_1, (Waits*) w_item_2,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_60_10, (Waits*) snk_h_v_w_60_10);
-    for (std::int64_t snk_h_v_k_46_14 = 0; snk_h_v_k_46_14 < 4; ) {  SNK_GC_POLL(46);
-        const std::int64_t snk_h_v_k_46_14_end_1 =
-                snakehead::range_block_end(snk_h_v_k_46_14, 4, 1);
-        for (; snk_h_v_k_46_14 < snk_h_v_k_46_14_end_1; snk_h_v_k_46_14++) {  SNK_GC();
+    list<Runs*> comp;
+            SNK_ROOTS(comp, (list<Runs*>) threads, (Runs*) t, (Runs*) t_item_1, (Int) garbage_1,
+                    (Runs*) t_item_2, (list<Int>) comp_2, (Runs*) t_2,
+                    (::snk::subprocess::_snk_class_Popen_bytes*) child, (list<Waits*>) comp_3,
+                    (list<Waits*>) waits, (Waits*) w, (Waits*) w_item_1, (Waits*) w_item_2,
+                    (list<Int>) comp_4, (Waits*) w_2);
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(46);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L46: [Runs(k) for k in range(4)]
-            Runs* runs_1 = snakehead::init_rooted(snakehead::make<Runs>(),
-                    snakehead::small(snk_h_v_k_46_14));  SNK_CHECK(46);
-            snk_h_comp_46_14.append(runs_1);
+            Runs* runs_1 = py::init_rooted(py::make<Runs>(), py::small(k));  SNK_CHECK(46);
+            comp.append(runs_1);
         }
     }
-    snakehead::list<Runs*> threads = snk_h_comp_46_14;
-            SNK_KEEP(threads); SNK_DROP(snk_h_comp_46_14);
+    list<Runs*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     Runs* t;
     for (Runs* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(47);
         t->start();  SNK_CHECK(48);
     }
     // L49: print(garbage(20_000))
-    snakehead::Int garbage_1 = ::snk::threads_children::garbage(20000);
-            SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
-    snakehead::print(garbage_1);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
+    Int garbage_1 = threads_children::garbage(20000);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
+    py::print(garbage_1);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
     for (Runs* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(50);
-        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(51);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(51);
     }
     // L52: print([t.right for t in threads])
-    snakehead::list<snakehead::Int> snk_h_comp_52_10;  SNK_KEEP(snk_h_comp_52_10);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     const bool threads_own_1 = threads.unshared();
-    const bool snk_h_comp_52_10_own_1 = snk_h_comp_52_10.unshared();
-    for (Runs* snk_h_v_t_52_10 : threads.each_asked(threads_own_1)) {
-                SNK_KEEP(snk_h_v_t_52_10); SNK_GC_POLL(52);
-        snk_h_comp_52_10.append(snakehead::load(snk_h_v_t_52_10->right),
-                snakehead::Asked{snk_h_comp_52_10_own_1});
+    const bool comp_own_1 = comp_2.unshared();
+    for (Runs* t_2 : threads.each_asked(threads_own_1)) {  SNK_KEEP(t_2); SNK_GC_POLL(52);
+        comp_2.append(py::load(t_2->right), py::Asked{comp_own_1});
     }
-    snakehead::print(snk_h_comp_52_10);
-            SNK_KEEP(snk_h_comp_52_10); SNK_DROP(snk_h_comp_52_10); SNK_CHECK_GC(52);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(52);
     // L53: child = Popen(["sh", "-c", "sleep 0.2; exit 5"])
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
             ::snk::subprocess::_snk_new_Popen(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-            snakehead::str>{std::in_place_index<1>,
-            snakehead::list<snakehead::str>{"sh", "-c", "sleep 0.2; exit 5"}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
+            list<str>{"sh", "-c", "sleep 0.2; exit 5"}}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>}, snakehead::Optional<snakehead::Int>{snakehead::nothing}, true,
-            false,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
-            snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
-            snakehead::Optional<bool>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
-            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(53);
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+            Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+            Optional<Int>{py::nothing});  SNK_CHECK(53);
     ::snk::subprocess::_snk_class_Popen_bytes* child =
-            snakehead::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen",
-            "_snk_class_Popen_bytes", "_snk_class_Popen_bytes|_snk_class_Popen_str");
-            SNK_KEEP(child); SNK_CHECK_GC(53);
-    snakehead::list<Waits*> snk_h_comp_54_12;  SNK_KEEP(snk_h_comp_54_12);
-    for (std::int64_t snk_h_v_ZuZu54_12 = 0; snk_h_v_ZuZu54_12 < 4; ) {  SNK_GC_POLL(54);
-        const std::int64_t snk_h_v_ZuZu54_12_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu54_12, 4, 1);
-        for (; snk_h_v_ZuZu54_12 < snk_h_v_ZuZu54_12_end_1; snk_h_v_ZuZu54_12++) {  SNK_GC();
+            py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
+            "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(child); SNK_CHECK_GC(53);
+    list<Waits*> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t ZuZu54_12 = 0; ZuZu54_12 < 4; ) {  SNK_GC_POLL(54);
+        const std::int64_t ZuZu54_12_end_1 = py::range_block_end(ZuZu54_12, 4, 1);
+        for (; ZuZu54_12 < ZuZu54_12_end_1; ZuZu54_12++) {  SNK_GC();
             // L54: [Waits(child) for _ in range(4)]
-            Waits* waits_1 = snakehead::init_rooted(snakehead::make<Waits>(), child);
-                    SNK_CHECK(54);
-            snk_h_comp_54_12.append(waits_1);
+            Waits* waits_1 = py::init_rooted(py::make<Waits>(), child);  SNK_CHECK(54);
+            comp_3.append(waits_1);
         }
     }
-    snakehead::list<Waits*> waits = snk_h_comp_54_12;  SNK_KEEP(waits); SNK_DROP(snk_h_comp_54_12);
+    list<Waits*> waits = comp_3;  SNK_KEEP(waits); SNK_DROP(comp_3);
     Waits* w;
     for (Waits* w_item_1 : waits) {  SNK_KEEP(w_item_1); SNK_GC();
         w = w_item_1;  SNK_KEEP(w); SNK_POLL(55);
         w->start();  SNK_CHECK(56);
     }
     // L57: print(garbage(20_000))
-    snakehead::Int garbage_2 = ::snk::threads_children::garbage(20000);  SNK_CHECK(57);
-    snakehead::print(garbage_2);  SNK_CHECK_GC(57);
+    Int garbage_2 = threads_children::garbage(20000);  SNK_CHECK(57);
+    py::print(garbage_2);  SNK_CHECK_GC(57);
     for (Waits* w_item_2 : waits) {  SNK_KEEP(w_item_2); SNK_GC();
         w = w_item_2;  SNK_KEEP(w); SNK_POLL(58);
-        w->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(59);
+        w->join(Optional<double>{py::nothing});  SNK_CHECK(59);
     }
     // L60: print([w.code for w in waits], child.returncode)
-    snakehead::list<snakehead::Int> snk_h_comp_60_10;  SNK_KEEP(snk_h_comp_60_10);
+    list<Int> comp_4;  SNK_KEEP(comp_4);
     const bool waits_own_1 = waits.unshared();
-    const bool snk_h_comp_60_10_own_1 = snk_h_comp_60_10.unshared();
-    for (Waits* snk_h_v_w_60_10 : waits.each_asked(waits_own_1)) {
-                SNK_KEEP(snk_h_v_w_60_10); SNK_GC_POLL(60);
-        snk_h_comp_60_10.append(snakehead::load(snk_h_v_w_60_10->code),
-                snakehead::Asked{snk_h_comp_60_10_own_1});
+    const bool comp_own_1_2 = comp_4.unshared();
+    for (Waits* w_2 : waits.each_asked(waits_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(60);
+        comp_4.append(py::load(w_2->code), py::Asked{comp_own_1_2});
     }
-    snakehead::print(snk_h_comp_60_10,
-            ::snk::threads_children::union_text_(snakehead::load(child->returncode)));
-            SNK_KEEP(snk_h_comp_60_10); SNK_DROP(snk_h_comp_60_10); SNK_CHECK_GC(60);
+    py::print(comp_4, threads_children::union_text_(py::load(child->returncode)));
+            SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(60);
 }
 
 // threads_children.py's top, which the initialisation runs.
@@ -336,19 +292,19 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(6);
 
-    ::snk::threads_children::main();  SNK_CHECK(63);
+    threads_children::main();  SNK_CHECK(63);
 }
 
 // The module's initialisation (threads_children.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """Children that several threads start, talk to and wait for at once: each has its own, and
@@ -358,36 +314,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_children::snk_h_init();  SNK_CHECK(1);
+    threads_children::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Runs::trace_fields(snakehead::Tracer& t) const
+void Runs::trace_fields(py::Tracer& t) const
 {
     ::snk::threading::Thread::trace_fields(t);
-    snakehead::trace(t, this->who);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->who);
+    py::trace(t, this->right);
 }
 
-const snakehead::GcType Runs::gc_type{sizeof(Runs), &snakehead::trace_object<Runs>,
+const py::GcType Runs::gc_type{sizeof(Runs), &py::trace_object<Runs>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Runs::descriptor};
-const snakehead::Descriptor Runs::descriptor{"Runs", &::snk::threading::Thread::descriptor,
-        &Runs::gc_type, "__main__", snakehead::type_id("__main__", "Runs"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Runs>, 1, snakehead::ancestors<::snk::threading::Thread>};
+const py::Descriptor Runs::descriptor{"Runs", &::snk::threading::Thread::descriptor, &Runs::gc_type,
+        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, 0, py::object_offset_of<Runs>,
+        1, py::ancestors<::snk::threading::Thread>};
 
-void Waits::trace_fields(snakehead::Tracer& t) const
+void Waits::trace_fields(py::Tracer& t) const
 {
     ::snk::threading::Thread::trace_fields(t);
-    snakehead::trace(t, this->child);
-    snakehead::trace(t, this->code);
+    py::trace(t, this->child);
+    py::trace(t, this->code);
 }
 
-const snakehead::GcType Waits::gc_type{sizeof(Waits), &snakehead::trace_object<Waits>,
+const py::GcType Waits::gc_type{sizeof(Waits), &py::trace_object<Waits>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Waits::descriptor};
-const snakehead::Descriptor Waits::descriptor{"Waits", &::snk::threading::Thread::descriptor,
-        &Waits::gc_type, "__main__", snakehead::type_id("__main__", "Waits"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Waits>, 1,
-        snakehead::ancestors<::snk::threading::Thread>};
+const py::Descriptor Waits::descriptor{"Waits", &::snk::threading::Thread::descriptor,
+        &Waits::gc_type, "__main__", py::type_id("__main__", "Waits"), py::Kind::Class, 0,
+        py::object_offset_of<Waits>, 1, py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_children

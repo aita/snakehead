@@ -12,12 +12,17 @@ export module opt_len_conversions;
 
 import snakehead;
 
+namespace snk::opt_len_conversions {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::opt_len_conversions
+
 export namespace snk::opt_len_conversions {
 
-inline constexpr const char* snk_file_ = "opt_len_conversions.py";
-
 // L4: def tried(k: int, xs: list[int]) -> str:
-snakehead::str tried(snakehead::Int k, snakehead::list<snakehead::Int> xs);
+str tried(Int k, list<Int> xs);
 
 // L25: def main() -> None:
 void main();

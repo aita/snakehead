@@ -14,21 +14,26 @@ export module number_space;
 
 import snakehead;
 
+namespace snk::number_space {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::number_space
+
 export namespace snk::number_space {
 
-inline constexpr const char* snk_file_ = "number_space.py";
-
 // L5: def as_int(s: str) -> str:
-snakehead::str as_int(snakehead::str s);
+str as_int(str s);
 
 // L12: def as_base(s: str, base: int) -> str:
-snakehead::str as_base(snakehead::str s, snakehead::Int base);
+str as_base(str s, Int base);
 
 // L19: def as_float(s: str) -> str:
-snakehead::str as_float(snakehead::str s);
+str as_float(str s);
 
 // L26: def show(c: str) -> None:
-void show(snakehead::str c);
+void show(str c);
 
 // L34: def main() -> None:
 void main();

@@ -12,45 +12,50 @@ export module dataclass_eq_inherited;
 
 import snakehead;
 
-export namespace snk::dataclass_eq_inherited {
+namespace snk::dataclass_eq_inherited {
 
-inline constexpr const char* snk_file_ = "dataclass_eq_inherited.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::dataclass_eq_inherited
+
+export namespace snk::dataclass_eq_inherited {
 
 // L4: @dataclass
 // L5: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: @dataclass(eq=False)
 // L10: class Q(P):
 struct Q : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int y{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class U(Q):
 struct U : Q {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def same(a: P, b: P) -> None:

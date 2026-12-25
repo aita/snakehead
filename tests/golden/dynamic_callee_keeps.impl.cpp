@@ -22,296 +22,255 @@ import snakehead;
 
 namespace snk::dynamic_callee_keeps {
 
+using py::Iterator, py::ValueError, py::fn, py::list;
+
+constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
+
 // L79: def __init__(self):
 SNK_SMALL void Holder::init_()
 {
     SNK_DEF("__init__", 79, void);
 
-    f = snakehead::stored<snakehead::Any>(this, snakehead::Any());
+    this->f = py::stored<Any>(this, Any());
 }
 
 // L82: def drop(self, x):
-SNK_SMALL snakehead::Any Holder::drop(snakehead::Any x)
+SNK_SMALL Any Holder::drop(Any x)
 {
-    SNK_DEF("drop", 82, snakehead::Any);
+    SNK_DEF("drop", 82, Any);
 
-    static constinit const snakehead::dyn::Site site_name_1{"name"};  SNK_ROOTS(this, x);
-    f = snakehead::stored<snakehead::Any>(this, snakehead::Any());  SNK_GC();
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(84);
+    static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(this, x);
+    this->f = py::stored<Any>(this, Any());  SNK_GC();
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(84);
     // L85: return x.name
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, x);  SNK_CHECK(85);
+    Any tmp_1 = py::dyn::getattr(site_name_1, x);  SNK_CHECK(85);
     return tmp_1;
 }
 
 // L87: def fire(self):
-SNK_SMALL snakehead::Any Holder::fire()
+SNK_SMALL Any Holder::fire()
 {
-    SNK_DEF("fire", 87, snakehead::Any);
+    SNK_DEF("fire", 87, Any);
 
-    static constinit const snakehead::dyn::Site site_f_1{"f"};
-            SNK_ROOTS(this, (snakehead::Any) snk_u, (snakehead::Any) snk_u_1, (Node*) node_1,
-                    (snakehead::Any) snk_u_2);
+    static constinit const py::dyn::Site site_f_1{"f"};
+            SNK_ROOTS(this, (Any) snk_u, (Any) snk_u_1, (Node*) node_1, (Any) snk_u_2);
     // L89: return pick(self).f(self, Node("arg"))
-    snakehead::Any snk_u = ::snk::dynamic_callee_keeps::pick(snakehead::box(this));
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any snk_u_1 = snakehead::box(this);  SNK_KEEP(snk_u_1); SNK_GC();
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(),
-            snakehead::box(snakehead::str("arg")));  SNK_KEEP(node_1); SNK_CHECK_GC(89);
-    snakehead::Any snk_u_2 = snakehead::box(node_1);
-            SNK_KEEP(snk_u_2, node_1); SNK_DROP(node_1); SNK_GC();
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_f_1, snk_u, {snk_u_1, snk_u_2});
-            SNK_CHECK(89);
+    Any snk_u = dynamic_callee_keeps::pick(py::box(this));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(this);  SNK_KEEP(snk_u_1); SNK_GC();
+    Node* node_1 = py::init_rooted(py::make<Node>(), py::box(str("arg")));
+            SNK_KEEP(node_1); SNK_CHECK_GC(89);
+    Any snk_u_2 = py::box(node_1);  SNK_KEEP(snk_u_2, node_1); SNK_DROP(node_1); SNK_GC();
+    Any tmp_1 = py::dyn::callmethod(site_f_1, snk_u, {snk_u_1, snk_u_2});  SNK_CHECK(89);
     return tmp_1;
 }
 
 // L23: def __init__(self, name):
-void Node::init_(snakehead::Any name)
+void Node::init_(Any name)
 {
-    SNK_DEF("__init__", 23, void);  SNK_ROOTS(this, name, (snakehead::Any) tmp_1);
+    SNK_DEF("__init__", 23, void);  SNK_ROOTS(this, name, (Any) tmp_1);
 
     // L24: self.name = name + "!"
-    snakehead::Any tmp_1 = snakehead::dyn::add(name, snakehead::box(snakehead::str("!")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    this->name = snakehead::stored<snakehead::Any>(this, tmp_1);  SNK_DROP(tmp_1);
-    items = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::list<snakehead::Any>{name,
-            snakehead::box(snakehead::list<snakehead::Any>{name})}));  SNK_DROP(name); SNK_GC();
+    Any tmp_1 = py::dyn::add(name, py::box(str("!")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    this->name = py::stored<Any>(this, tmp_1);  SNK_DROP(tmp_1);
+    this->items = py::stored<Any>(this, py::box(list<Any>{name, py::box(list<Any>{name})}));
+            SNK_DROP(name); SNK_GC();
 }
 
 // L27: def alone(self):
-snakehead::Any Node::alone()
+Any Node::alone()
 {
-    SNK_DEF("alone", 27, snakehead::Any);
+    SNK_DEF("alone", 27, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-            SNK_ROOTS(this, (snakehead::Any) snk_u, (snakehead::str) tmp_1,
-                    (snakehead::Any) snk_u_1);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(28);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(29);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+            SNK_ROOTS(this, (Any) snk_u, (str) tmp_1, (Any) snk_u_1);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(28);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(29);
     // L30: return self.name + str(self.items)
-    snakehead::Any snk_u = name;  SNK_KEEP(snk_u);
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {items}));
+    Any snk_u = this->name;  SNK_KEEP(snk_u);
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->items}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_1);
-            SNK_KEEP(snk_u_1, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::Any tmp_2 = snakehead::dyn::add(snk_u, snk_u_1);  SNK_CHECK(30);
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::add(snk_u, snk_u_1);  SNK_CHECK(30);
     return tmp_2;
 }
 
 // L32: def swap(self, other):
-snakehead::Any Node::swap(snakehead::Any other)
+Any Node::swap(Any other)
 {
-    SNK_DEF("swap", 32, snakehead::Any);
+    SNK_DEF("swap", 32, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-            SNK_ROOTS(this, other, (snakehead::Any) tmp_1, (snakehead::Any) snk_u,
-                    (snakehead::str) tmp_3, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_4);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(33);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(34);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (str) tmp_3, (Any) snk_u_1,
+                    (Any) tmp_4);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(33);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(34);
     // L35: self.items = [other, other.name]
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, other);
-            SNK_KEEP(tmp_1); SNK_CHECK(35);
-    items = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(snakehead::list<snakehead::Any>{other, tmp_1}));
+    Any tmp_1 = py::dyn::getattr(site_name_1, other);  SNK_KEEP(tmp_1); SNK_CHECK(35);
+    this->items = py::stored<Any>(this, py::box(list<Any>{other, tmp_1}));
             SNK_DROP(tmp_1); SNK_GC();
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(36);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(36);
     // L37: return self.name + str(len(self.items)) + other.name
-    snakehead::Any snk_u = name;  SNK_KEEP(snk_u);
-    snakehead::Int tmp_2 = snakehead::dyn::len(items);  SNK_CHECK(37);
-    snakehead::str tmp_3 = snakehead::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_3);
-            SNK_KEEP(snk_u_1, tmp_3); SNK_DROP(tmp_3); SNK_GC();
-    snakehead::Any tmp_4 = snakehead::dyn::add(snk_u, snk_u_1);
+    Any snk_u = this->name;  SNK_KEEP(snk_u);
+    Int tmp_2 = py::dyn::len(this->items);  SNK_CHECK(37);
+    str tmp_3 = py::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
+    Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::add(snk_u, snk_u_1);
             SNK_KEEP(tmp_4); SNK_DROP(snk_u, snk_u_1); SNK_CHECK(37);
-    snakehead::Any tmp_5 = snakehead::dyn::getattr(site_name_2, other);
-            SNK_DROP(other); SNK_CHECK(37);
-    snakehead::Any tmp_6 = snakehead::dyn::add(tmp_4, tmp_5);  SNK_CHECK(37);
+    Any tmp_5 = py::dyn::getattr(site_name_2, other);  SNK_DROP(other); SNK_CHECK(37);
+    Any tmp_6 = py::dyn::add(tmp_4, tmp_5);  SNK_CHECK(37);
     return tmp_6;
 }
 
 // L39: def many(self, first, *rest, last="z", **more):
-snakehead::Any Node::many(snakehead::Any first, snakehead::tuple_of<snakehead::Any> _dyn_rest,
-        snakehead::Any last, snakehead::dict<snakehead::str, snakehead::Any> _dyn_more)
+Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more)
 {
-    SNK_DEF("many", 39, snakehead::Any);
+    SNK_DEF("many", 39, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-    static constinit const snakehead::dyn::Site site_name_3{"name"};
-            SNK_ROOTS(this, first, _dyn_rest, last, _dyn_more, (snakehead::Any) rest,
-                    (snakehead::Any) more, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_42_39,
-                    (snakehead::Any) snk_h_v_r_42_39, (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_5,
-                    (snakehead::Any) tmp_6, (snakehead::list<snakehead::Any>) snk_h_comp_42_83,
-                    (snakehead::Any) snk_h_v_k_42_83, (snakehead::Any) tmp_7,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_8,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Any) tmp_11);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
+    static constinit const py::dyn::Site site_name_3{"name"};
+            SNK_ROOTS(this, first, _dyn_rest, last, _dyn_more, (Any) rest, (Any) more, (Any) tmp_1,
+                    (Any) tmp_2, (list<Any>) comp, (Any) r, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_6, (list<Any>) comp_2,
+                    (Any) k, (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2,
+                    (Any) tmp_11);
 
-    snakehead::Any rest = snakehead::box(_dyn_rest);  SNK_KEEP(rest, _dyn_rest); SNK_GC();
+    Any rest = py::box(_dyn_rest);  SNK_KEEP(rest, _dyn_rest); SNK_GC();
 
-    snakehead::Any more = snakehead::box(_dyn_more);  SNK_KEEP(more, _dyn_more); SNK_GC();
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});  SNK_CHECK(40);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(41);
+    Any more = py::box(_dyn_more);  SNK_KEEP(more, _dyn_more); SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(40);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(41);
     // L42: return [self.name, first.name, [r.name for r in rest], last, sorted(more), [more[k].name
     //         for k in sorted(more)]]
-    snakehead::Any tmp_1 = name;  SNK_KEEP(tmp_1);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, first);
-            SNK_KEEP(tmp_2); SNK_CHECK(42);
-    snakehead::list<snakehead::Any> snk_h_comp_42_39;  SNK_KEEP(snk_h_comp_42_39);
-    snakehead::Any snk_h_v_r_42_39;  SNK_KEEP(snk_h_v_r_42_39);
+    Any tmp_1 = this->name;  SNK_KEEP(tmp_1);
+    Any tmp_2 = py::dyn::getattr(site_name_1, first);  SNK_KEEP(tmp_2); SNK_CHECK(42);
+    list<Any> comp;  SNK_KEEP(comp);
+    Any r;  SNK_KEEP(r);
     // L42: [r.name for r in rest], last, sorted(more), [more[k].name for k in sorted(more)]]
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {rest}));
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rest}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_r_42_39)) {  SNK_KEEP(snk_h_v_r_42_39); SNK_GC_POLL(42);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(r)) {  SNK_KEEP(r); SNK_GC_POLL(42);
         // L42: [r.name for r in rest], last, sorted(more), [more[k].name for k in sorted(more)]]
-        snakehead::Any tmp_4 = snakehead::dyn::getattr(site_name_2, snk_h_v_r_42_39);
-                SNK_CHECK(42);
-        snk_h_comp_42_39.append(tmp_4);  SNK_CHECK(42);
+        Any tmp_4 = py::dyn::getattr(site_name_2, r);  SNK_CHECK(42);
+        comp.append(tmp_4);  SNK_CHECK(42);
     }
-            SNK_KEEP(snk_h_v_r_42_39); SNK_CHECK(42);
-    snakehead::Any tmp_5 = snakehead::box(snk_h_comp_42_39);
-            SNK_KEEP(tmp_5, snk_h_comp_42_39); SNK_GC();
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted", {more});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
-    snakehead::list<snakehead::Any> snk_h_comp_42_83;  SNK_KEEP(snk_h_comp_42_83);
-    snakehead::Any snk_h_v_k_42_83;  SNK_KEEP(snk_h_v_k_42_83);
+            SNK_KEEP(r); SNK_CHECK(42);
+    Any tmp_5 = py::box(comp);  SNK_KEEP(tmp_5, comp); SNK_GC();
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
+    list<Any> comp_2;  SNK_KEEP(comp_2);
+    Any k;  SNK_KEEP(k);
     // L42: [more[k].name for k in sorted(more)]]
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted", {more});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    snakehead::Iterator<snakehead::Any>* tmp_8 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_7}));
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
+    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
             SNK_KEEP(tmp_8);
-            SNK_DROP(_dyn_more, _dyn_rest, first, generator_1, rest, snk_h_comp_42_39);
-            SNK_DROP(snk_h_v_r_42_39, tmp_3, tmp_7); SNK_CHECK_GC(42);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_8;
-            SNK_KEEP(generator_2); SNK_DROP(tmp_8);
-    while (generator_2->next(snk_h_v_k_42_83)) {  SNK_KEEP(snk_h_v_k_42_83); SNK_GC_POLL(42);
+            SNK_DROP(_dyn_more, _dyn_rest, first, generator_1, rest, comp, r, tmp_3);
+            SNK_DROP(tmp_7); SNK_CHECK_GC(42);
+    Iterator<Any>* generator_2 = tmp_8;  SNK_KEEP(generator_2); SNK_DROP(tmp_8);
+    while (generator_2->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(42);
         // L42: [more[k].name for k in sorted(more)]]
-        snakehead::Any tmp_9 = snakehead::dyn::getitem(more, snk_h_v_k_42_83);  SNK_CHECK(42);
-        snakehead::Any tmp_10 = snakehead::dyn::getattr(site_name_3, tmp_9);  SNK_CHECK(42);
-        snk_h_comp_42_83.append(tmp_10);  SNK_CHECK(42);
+        Any tmp_9 = py::dyn::getitem(more, k);  SNK_CHECK(42);
+        Any tmp_10 = py::dyn::getattr(site_name_3, tmp_9);  SNK_CHECK(42);
+        comp_2.append(tmp_10);  SNK_CHECK(42);
     }
-            SNK_KEEP(snk_h_v_k_42_83); SNK_DROP(generator_2, more, snk_h_v_k_42_83); SNK_CHECK(42);
-    snakehead::Any tmp_11 = snakehead::box(snk_h_comp_42_83);
-            SNK_KEEP(tmp_11, snk_h_comp_42_83); SNK_DROP(snk_h_comp_42_83); SNK_GC();
-    return snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_5, last, tmp_6,
-            tmp_11});
+            SNK_KEEP(k); SNK_DROP(generator_2, more, k); SNK_CHECK(42);
+    Any tmp_11 = py::box(comp_2);  SNK_KEEP(tmp_11, comp_2); SNK_DROP(comp_2); SNK_GC();
+    return py::box(list<Any>{tmp_1, tmp_2, tmp_5, last, tmp_6, tmp_11});
 }
 
 // L44: def defaulted(self, a, b=None, c="c"):
-snakehead::Any Node::defaulted(snakehead::Any a, snakehead::Any b, snakehead::Any c)
+Any Node::defaulted(Any a, Any b, Any c)
 {
-    SNK_DEF("defaulted", 44, snakehead::Any);
+    SNK_DEF("defaulted", 44, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(this, a, b, c, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(45);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(46);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+            SNK_ROOTS(this, a, b, c, (Any) tmp_1, (Any) tmp_2);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(45);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(46);
     // L47: return [self.name, a.name, b, c]
-    snakehead::Any tmp_1 = name;  SNK_KEEP(tmp_1);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, a);
-            SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK(47);
-    return snakehead::box(snakehead::list<snakehead::Any>{tmp_1, tmp_2, b, c});
+    Any tmp_1 = this->name;  SNK_KEEP(tmp_1);
+    Any tmp_2 = py::dyn::getattr(site_name_1, a);  SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK(47);
+    return py::box(list<Any>{tmp_1, tmp_2, b, c});
 }
 
 // L49: def __call__(self, x):
-snakehead::Any Node::snk_u_ZuZucall_Zu(snakehead::Any x)
+Any Node::snk_u_ZuZucall_Zu(Any x)
 {
-    SNK_DEF("__call__", 49, snakehead::Any);
+    SNK_DEF("__call__", 49, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(this, x, (snakehead::Any) snk_u);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(50);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(51);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(this, x, (Any) snk_u);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(50);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(51);
     // L52: return self.name + x.name
-    snakehead::Any snk_u = name;  SNK_KEEP(snk_u);
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, x);  SNK_DROP(x); SNK_CHECK(52);
-    snakehead::Any tmp_2 = snakehead::dyn::add(snk_u, tmp_1);  SNK_CHECK(52);
+    Any snk_u = this->name;  SNK_KEEP(snk_u);
+    Any tmp_1 = py::dyn::getattr(site_name_1, x);  SNK_DROP(x); SNK_CHECK(52);
+    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_CHECK(52);
     return tmp_2;
 }
 
 // L10: def churn(n):
-snakehead::Any churn(snakehead::Any n)
+Any churn(Any n)
 {
-    SNK_DEF("churn", 10, snakehead::Any);
+    SNK_DEF("churn", 10, Any);
 
-    snakehead::Any t = snakehead::dyn::unbound();  SNK_CHECK(11);
-    snakehead::Any i = snakehead::dyn::unbound();  SNK_CHECK(11);
-    snakehead::Any xs = snakehead::dyn::unbound();  SNK_CHECK(11);
-            SNK_ROOTS(n, t, i, xs, (snakehead::Int) _dyn_i_12_4_from_1, (snakehead::Any) tmp_1,
-                    (snakehead::Int) tmp_2, (snakehead::Int) _dyn_i_12_4_to_1,
-                    (snakehead::RangeLoop<true>) _dyn_i_12_4_range_1,
-                    (snakehead::Int) _dyn_i_12_4_big_1, (snakehead::Any) tmp_4,
-                    (snakehead::Int) tmp_5, (snakehead::Any) tmp_7, (snakehead::Int) tmp_8);
-    t = snakehead::box(snakehead::Int(0));  SNK_KEEP(t); SNK_GC();
+    Any t = py::dyn::unbound();  SNK_CHECK(11);
+    Any i = py::dyn::unbound();  SNK_CHECK(11);
+    Any xs = py::dyn::unbound();  SNK_CHECK(11);
+            SNK_ROOTS(n, t, i, xs, (Int) _dyn_i_12_4_from_1, (Any) tmp_1, (Int) tmp_2,
+                    (Int) _dyn_i_12_4_to_1, (py::RangeLoop<true>) _dyn_i_12_4_range_1,
+                    (Int) _dyn_i_12_4_big_1, (Any) tmp_4, (Int) tmp_5, (Any) tmp_7, (Int) tmp_8);
+    t = py::box(Int(0));  SNK_KEEP(t); SNK_GC();
     // L12: for i in range(n):
     //          xs = [i, str(i), [i]]
     //          t = t + len(xs)
-    snakehead::Int _dyn_i_12_4_from_1 = snakehead::Int(0);  SNK_KEEP(_dyn_i_12_4_from_1);
-    snakehead::Any tmp_1 = snakehead::box(snakehead::dyn::index_value(n));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    snakehead::Int tmp_2 = snakehead::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(12);
-    snakehead::Int _dyn_i_12_4_to_1 = tmp_2;  SNK_KEEP(_dyn_i_12_4_to_1);
+    Int _dyn_i_12_4_from_1 = Int(0);  SNK_KEEP(_dyn_i_12_4_from_1);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(12);
+    Int _dyn_i_12_4_to_1 = tmp_2;  SNK_KEEP(_dyn_i_12_4_to_1);
     std::int64_t _dyn_i_12_4_a_1 = 0;
     std::int64_t _dyn_i_12_4_b_1 = 0;
     bool _dyn_i_12_4_cut_1 = false;
-    snakehead::range_bounds(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1, 1, _dyn_i_12_4_a_1,
-            _dyn_i_12_4_b_1, nullptr, &_dyn_i_12_4_cut_1);
-            SNK_KEEP(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1);
+    py::range_bounds(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1, 1, _dyn_i_12_4_a_1, _dyn_i_12_4_b_1,
+            nullptr, &_dyn_i_12_4_cut_1);  SNK_KEEP(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1);
     if (_dyn_i_12_4_cut_1) {
-        snakehead::RangeLoop<true> _dyn_i_12_4_range_1 =
-                snakehead::RangeLoop<true>(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1, 1);
+        py::RangeLoop<true> _dyn_i_12_4_range_1 =
+                py::RangeLoop<true>(_dyn_i_12_4_from_1, _dyn_i_12_4_to_1, 1);
                 SNK_KEEP(_dyn_i_12_4_range_1, _dyn_i_12_4_from_1, _dyn_i_12_4_to_1); SNK_GC();
-        snakehead::Int _dyn_i_12_4_big_1;  SNK_KEEP(_dyn_i_12_4_big_1);
+        Int _dyn_i_12_4_big_1;  SNK_KEEP(_dyn_i_12_4_big_1);
         for (; _dyn_i_12_4_range_1.next(_dyn_i_12_4_big_1); ) {
                     SNK_KEEP(_dyn_i_12_4_big_1); SNK_KEEP_MOVED(_dyn_i_12_4_range_1);
                     SNK_GC_POLL(12);
-            i = snakehead::box(_dyn_i_12_4_big_1);  SNK_KEEP(i, _dyn_i_12_4_big_1);
+            i = py::box(_dyn_i_12_4_big_1);  SNK_KEEP(i, _dyn_i_12_4_big_1);
             // L13: xs = [i, str(i), [i]]
-            snakehead::str tmp_3 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {i}));  SNK_CHECK(13);
-            snakehead::Any tmp_4 = snakehead::box(tmp_3);  SNK_KEEP(tmp_4);
-            xs =
-                    snakehead::box(snakehead::list<snakehead::Any>{i, tmp_4,
-                    snakehead::box(snakehead::list<snakehead::Any>{i})});
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));  SNK_CHECK(13);
+            Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4);
+            xs = py::box(list<Any>{i, tmp_4, py::box(list<Any>{i})});
                     SNK_KEEP(xs); SNK_DROP(tmp_4);
             // L14: t = t + len(xs)
-            snakehead::Int tmp_5 = snakehead::dyn::len(xs);  SNK_KEEP(tmp_5); SNK_CHECK(14);
-            t = snakehead::dyn::add(t, snakehead::box(tmp_5));  SNK_KEEP(t, tmp_5); SNK_CHECK(14);
+            Int tmp_5 = py::dyn::len(xs);  SNK_KEEP(tmp_5); SNK_CHECK(14);
+            t = py::dyn::add(t, py::box(tmp_5));  SNK_KEEP(t, tmp_5); SNK_CHECK(14);
         }
                 SNK_GC();
     } else {
         for (std::int64_t _dyn_i_12_4 = _dyn_i_12_4_a_1; _dyn_i_12_4 < _dyn_i_12_4_b_1; ) {
                     SNK_GC_POLL(12);
             const std::int64_t _dyn_i_12_4_end_1 =
-                    snakehead::range_block_end(_dyn_i_12_4, _dyn_i_12_4_b_1, 1);
+                    py::range_block_end(_dyn_i_12_4, _dyn_i_12_4_b_1, 1);
             for (; _dyn_i_12_4 < _dyn_i_12_4_end_1; _dyn_i_12_4++) {  SNK_GC();
-                i = snakehead::box(snakehead::Int(_dyn_i_12_4));  SNK_KEEP(i);
+                i = py::box(Int(_dyn_i_12_4));  SNK_KEEP(i);
                 // L13: xs = [i, str(i), [i]]
-                snakehead::str tmp_6 = snakehead::dyn::as_str(
-                        snakehead::dyn::run(snakehead::dyn::Op(29), "", {i}));  SNK_CHECK(13);
-                snakehead::Any tmp_7 = snakehead::box(tmp_6);  SNK_KEEP(tmp_7);
-                xs =
-                        snakehead::box(snakehead::list<snakehead::Any>{i, tmp_7,
-                        snakehead::box(snakehead::list<snakehead::Any>{i})});
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));  SNK_CHECK(13);
+                Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7);
+                xs = py::box(list<Any>{i, tmp_7, py::box(list<Any>{i})});
                         SNK_KEEP(xs); SNK_DROP(tmp_7);
                 // L14: t = t + len(xs)
-                snakehead::Int tmp_8 = snakehead::dyn::len(xs);  SNK_KEEP(tmp_8); SNK_CHECK(14);
-                t = snakehead::dyn::add(t, snakehead::box(tmp_8));
-                        SNK_KEEP(t, tmp_8); SNK_CHECK(14);
+                Int tmp_8 = py::dyn::len(xs);  SNK_KEEP(tmp_8); SNK_CHECK(14);
+                t = py::dyn::add(t, py::box(tmp_8));  SNK_KEEP(t, tmp_8); SNK_CHECK(14);
             }
         }
     }
@@ -319,353 +278,292 @@ snakehead::Any churn(snakehead::Any n)
 }
 
 // L18: def pick(v):
-SNK_SMALL snakehead::Any pick(snakehead::Any v)
+SNK_SMALL Any pick(Any v)
 {
     return v;
 }
 
-snakehead::Any run_closure_0::operator()(snakehead::Any x, snakehead::Any y)
+Any run_closure_0::operator()(Any x, Any y)
 {
-    SNK_DEF("run", 59, snakehead::Any);
+    SNK_DEF("run", 59, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-            SNK_ROOTS(x, y, (snakehead::str) tmp_1, (snakehead::Any) snk_u, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5,
-                    (snakehead::str) tmp_6, (snakehead::Any) tmp_7);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(60);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(61);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
+            SNK_ROOTS(x, y, (str) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) tmp_6, (Any) tmp_7);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(60);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(61);
     // L62: return str(words) + node.name + x.name + str(y)
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {words->value}));
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {words->value}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-    snakehead::Any snk_u = snakehead::box(tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_GC();
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, node->value);
-            SNK_KEEP(tmp_2); SNK_CHECK(62);
-    snakehead::Any tmp_3 = snakehead::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(62);
-    snakehead::Any tmp_4 = snakehead::dyn::getattr(site_name_2, x);  SNK_KEEP(tmp_4); SNK_CHECK(62);
-    snakehead::Any tmp_5 = snakehead::dyn::add(tmp_3, tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(62);
-    snakehead::str tmp_6 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {y}));
+    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::getattr(site_name_1, node->value);  SNK_KEEP(tmp_2); SNK_CHECK(62);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(62);
+    Any tmp_4 = py::dyn::getattr(site_name_2, x);  SNK_KEEP(tmp_4); SNK_CHECK(62);
+    Any tmp_5 = py::dyn::add(tmp_3, tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(62);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {y}));
             SNK_KEEP(tmp_6); SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3, tmp_4, x, y); SNK_CHECK_GC(62);
-    snakehead::Any tmp_7 = snakehead::dyn::add(tmp_5, snakehead::box(tmp_6));
+    Any tmp_7 = py::dyn::add(tmp_5, py::box(tmp_6));
             SNK_KEEP(tmp_7, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(62);
     return tmp_7;
 }
 
 // L55: def closure(name):
-snakehead::Any closure(snakehead::Any name)
+Any closure(Any name)
 {
-    SNK_DEF("closure", 55, snakehead::Any);
+    SNK_DEF("closure", 55, Any);
 
-    snakehead::Cell<snakehead::Any>* words = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    snakehead::Cell<snakehead::Any>* node = snakehead::make<snakehead::Cell<snakehead::Any>>();
+    py::Cell<Any>* words = py::make<py::Cell<Any>>();
+    py::Cell<Any>* node = py::make<py::Cell<Any>>();
     // L56: words = [name + "?", [name]]
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(56);
-    words->value = snakehead::stored<snakehead::Any>(words, tmp_1);  SNK_CHECK(56);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(56);
+    words->value = py::stored<Any>(words, tmp_1);  SNK_CHECK(56);
     // L56: words = [name + "?", [name]]
-    snakehead::Any tmp_2 = snakehead::dyn::unbound();  SNK_CHECK(56);
-    node->value = snakehead::stored<snakehead::Any>(node, tmp_2);  SNK_CHECK(56);
-            SNK_ROOTS(name, words, node, tmp_1, tmp_2, (snakehead::Any) tmp_3, (Node*) node_1,
-                    (snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>) run,
-                    (snakehead::Any) tmp_4);
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(56);
+    node->value = py::stored<Any>(node, tmp_2);  SNK_CHECK(56);
+            SNK_ROOTS(name, words, node, tmp_1, tmp_2, (Any) tmp_3, (Node*) node_1,
+                    (fn<Any(Any, Any)>) run, (Any) tmp_4);
     // L56: words = [name + "?", [name]]
-    snakehead::Any tmp_3 = snakehead::dyn::add(name, snakehead::box(snakehead::str("?")));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
-    words->value = snakehead::stored<snakehead::Any>(words,
-            snakehead::box(snakehead::list<snakehead::Any>{tmp_3,
-            snakehead::box(snakehead::list<snakehead::Any>{name})}));  SNK_GC();
+    Any tmp_3 = py::dyn::add(name, py::box(str("?")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
+    words->value = py::stored<Any>(words, py::box(list<Any>{tmp_3, py::box(list<Any>{name})}));
+            SNK_GC();
     // L57: node = Node(name)
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(), name);
-            SNK_KEEP(node_1); SNK_CHECK_GC(57);
-    node->value = snakehead::stored<snakehead::Any>(node, snakehead::box(node_1));
-            SNK_KEEP(node_1); SNK_GC();
+    Node* node_1 = py::init_rooted(py::make<Node>(), name);  SNK_KEEP(node_1); SNK_CHECK_GC(57);
+    node->value = py::stored<Any>(node, py::box(node_1));  SNK_KEEP(node_1); SNK_GC();
 
-    snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)> run = run_closure_0{node, words};
-            SNK_KEEP(run);
+    fn<Any(Any, Any)> run = run_closure_0{node, words};  SNK_KEEP(run);
 
     // L64: return run
-    snakehead::Any tmp_4 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>(run),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, true}};
-            static constexpr snakehead::dyn::FuncInfo info{"closure.<locals>.run", ps, 2};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a1_ = (snakehead::dyn::missing(a[1])
-            ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(5))) : a[1]);
-            if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_); });
+    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(run),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, true}};
+            static constexpr py::dyn::FuncInfo info{"closure.<locals>.run", ps, 2}; return &info;
+            }(),
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(5))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_4); SNK_DROP(name, node, node_1, run, tmp_1, tmp_2, tmp_3, words);
             SNK_CHECK_GC(64);
     return tmp_4;
 }
 
-snakehead::Any run_closure_1::operator()(snakehead::tuple_of<snakehead::Any> _dyn_args,
-        snakehead::dict<snakehead::str, snakehead::Any> _dyn_kw)
+Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("run", 70, snakehead::Any);
+    SNK_DEF("run", 70, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-    static constinit const snakehead::dyn::Site site_name_3{"name"};
-            SNK_ROOTS(_dyn_args, _dyn_kw, (snakehead::Any) args, (snakehead::Any) kw,
-                    (snakehead::Any) tmp_1, (snakehead::list<snakehead::str>) snk_h_comp_73_35,
-                    (snakehead::Any) snk_h_v_a_73_35, (snakehead::Iterator<snakehead::Any>*) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_5,
-                    (snakehead::list<snakehead::str>) snk_h_comp_73_69,
-                    (snakehead::Any) snk_h_v_k_73_69, (snakehead::Any) tmp_6,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_7,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Any) tmp_11);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
+    static constinit const py::dyn::Site site_name_3{"name"};
+            SNK_ROOTS(_dyn_args, _dyn_kw, (Any) args, (Any) kw, (Any) tmp_1, (list<str>) comp,
+                    (Any) a, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) tmp_5,
+                    (list<str>) comp_2, (Any) k, (Any) tmp_6, (Iterator<Any>*) tmp_7,
+                    (Iterator<Any>*) generator_2, (Any) tmp_11);
 
-    snakehead::Any args = snakehead::box(_dyn_args);  SNK_KEEP(args, _dyn_args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_KEEP(args, _dyn_args); SNK_GC();
 
-    snakehead::Any kw = snakehead::box(_dyn_kw);  SNK_KEEP(kw, _dyn_kw); SNK_GC();
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});  SNK_CHECK(71);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(72);
+    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw, _dyn_kw); SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(71);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(72);
     // L73: return node.name + "".join([a.name for a in args]) + "".join([kw[k].name for k in
     //         sorted(kw)])
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, node->value);
-            SNK_KEEP(tmp_1); SNK_CHECK(73);
-    snakehead::list<snakehead::str> snk_h_comp_73_35;  SNK_KEEP(snk_h_comp_73_35);
-    snakehead::Any snk_h_v_a_73_35;  SNK_KEEP(snk_h_v_a_73_35);
+    Any tmp_1 = py::dyn::getattr(site_name_1, node->value);  SNK_KEEP(tmp_1); SNK_CHECK(73);
+    list<str> comp;  SNK_KEEP(comp);
+    Any a;  SNK_KEEP(a);
     // L73: [a.name for a in args]) + "".join([kw[k].name for k in sorted(kw)])
-    snakehead::Iterator<snakehead::Any>* tmp_2 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {args}));
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_a_73_35)) {  SNK_KEEP(snk_h_v_a_73_35); SNK_GC_POLL(73);
+    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
+    while (generator_1->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(73);
         // L73: [a.name for a in args]) + "".join([kw[k].name for k in sorted(kw)])
-        snakehead::Any tmp_3 = snakehead::dyn::getattr(site_name_2, snk_h_v_a_73_35);
-                SNK_CHECK(73);
-        snakehead::str tmp_4 = snakehead::dyn::to_str(tmp_3);  SNK_CHECK(73);
-        snk_h_comp_73_35.append(tmp_4);
+        Any tmp_3 = py::dyn::getattr(site_name_2, a);  SNK_CHECK(73);
+        str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(73);
+        comp.append(tmp_4);
     }
-            SNK_KEEP(snk_h_v_a_73_35); SNK_CHECK(73);
-    snakehead::Any tmp_5 = snakehead::dyn::add(tmp_1,
-            snakehead::box(snakehead::str("").join(snk_h_comp_73_35)));
-            SNK_KEEP(tmp_5, snk_h_comp_73_35); SNK_CHECK_GC(73);
-    snakehead::list<snakehead::str> snk_h_comp_73_69;  SNK_KEEP(snk_h_comp_73_69);
-    snakehead::Any snk_h_v_k_73_69;  SNK_KEEP(snk_h_v_k_73_69);
+            SNK_KEEP(a); SNK_CHECK(73);
+    Any tmp_5 = py::dyn::add(tmp_1, py::box(str("").join(comp)));
+            SNK_KEEP(tmp_5, comp); SNK_CHECK_GC(73);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    Any k;  SNK_KEEP(k);
     // L73: [kw[k].name for k in sorted(kw)])
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted", {kw});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(73);
-    snakehead::Iterator<snakehead::Any>* tmp_7 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_6}));
-            SNK_KEEP(tmp_7);
-            SNK_DROP(_dyn_args, _dyn_kw, args, generator_1, snk_h_comp_73_35, snk_h_v_a_73_35);
-            SNK_DROP(tmp_1, tmp_2, tmp_6); SNK_CHECK_GC(73);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_7;
-            SNK_KEEP(generator_2); SNK_DROP(tmp_7);
-    while (generator_2->next(snk_h_v_k_73_69)) {  SNK_KEEP(snk_h_v_k_73_69); SNK_GC_POLL(73);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {kw});  SNK_KEEP(tmp_6); SNK_CHECK_GC(73);
+    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
+            SNK_KEEP(tmp_7); SNK_DROP(_dyn_args, _dyn_kw, args, generator_1, comp, a, tmp_1, tmp_2);
+            SNK_DROP(tmp_6); SNK_CHECK_GC(73);
+    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2); SNK_DROP(tmp_7);
+    while (generator_2->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(73);
         // L73: [kw[k].name for k in sorted(kw)])
-        snakehead::Any tmp_8 = snakehead::dyn::getitem(kw, snk_h_v_k_73_69);  SNK_CHECK(73);
-        snakehead::Any tmp_9 = snakehead::dyn::getattr(site_name_3, tmp_8);  SNK_CHECK(73);
-        snakehead::str tmp_10 = snakehead::dyn::to_str(tmp_9);  SNK_CHECK(73);
-        snk_h_comp_73_69.append(tmp_10);
+        Any tmp_8 = py::dyn::getitem(kw, k);  SNK_CHECK(73);
+        Any tmp_9 = py::dyn::getattr(site_name_3, tmp_8);  SNK_CHECK(73);
+        str tmp_10 = py::dyn::to_str(tmp_9);  SNK_CHECK(73);
+        comp_2.append(tmp_10);
     }
-            SNK_KEEP(snk_h_v_k_73_69); SNK_DROP(generator_2, kw, snk_h_v_k_73_69); SNK_CHECK(73);
-    snakehead::Any tmp_11 = snakehead::dyn::add(tmp_5,
-            snakehead::box(snakehead::str("").join(snk_h_comp_73_69)));
-            SNK_KEEP(tmp_11, snk_h_comp_73_69); SNK_DROP(snk_h_comp_73_69, tmp_5); SNK_CHECK_GC(73);
+            SNK_KEEP(k); SNK_DROP(generator_2, kw, k); SNK_CHECK(73);
+    Any tmp_11 = py::dyn::add(tmp_5, py::box(str("").join(comp_2)));
+            SNK_KEEP(tmp_11, comp_2); SNK_DROP(comp_2, tmp_5); SNK_CHECK_GC(73);
     return tmp_11;
 }
 
 // L67: def keeper(name):
-snakehead::Any keeper(snakehead::Any name)
+Any keeper(Any name)
 {
-    SNK_DEF("keeper", 67, snakehead::Any);
+    SNK_DEF("keeper", 67, Any);
 
-    snakehead::Cell<snakehead::Any>* node = snakehead::make<snakehead::Cell<snakehead::Any>>();
+    py::Cell<Any>* node = py::make<py::Cell<Any>>();
     // L68: node = Node(name)
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(68);
-    node->value = snakehead::stored<snakehead::Any>(node, tmp_1);  SNK_CHECK(68);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(68);
+    node->value = py::stored<Any>(node, tmp_1);  SNK_CHECK(68);
             SNK_ROOTS(name, node, tmp_1, (Node*) node_1,
-                    (
-                    snakehead::fn<snakehead::Any(snakehead::tuple_of<snakehead::Any>,
-                    snakehead::dict<snakehead::str, snakehead::Any>)>) run, (snakehead::Any) tmp_2);
+                    (fn<Any(tuple_of<Any>, dict<str, Any>)>) run, (Any) tmp_2);
     // L68: node = Node(name)
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(), name);
-            SNK_KEEP(node_1); SNK_CHECK_GC(68);
-    node->value = snakehead::stored<snakehead::Any>(node, snakehead::box(node_1));
-            SNK_KEEP(node_1); SNK_GC();
+    Node* node_1 = py::init_rooted(py::make<Node>(), name);  SNK_KEEP(node_1); SNK_CHECK_GC(68);
+    node->value = py::stored<Any>(node, py::box(node_1));  SNK_KEEP(node_1); SNK_GC();
 
-    snakehead::fn<snakehead::Any(snakehead::tuple_of<snakehead::Any>,
-            snakehead::dict<snakehead::str, snakehead::Any>)> run = run_closure_1{node};
-            SNK_KEEP(run);
+    fn<Any(tuple_of<Any>, dict<str, Any>)> run = run_closure_1{node};  SNK_KEEP(run);
 
     // L75: return run
-    snakehead::Any tmp_2 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::tuple_of<snakehead::Any>,
-            snakehead::dict<snakehead::str, snakehead::Any>)>(run),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] =
+    Any tmp_2 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(run),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
             {{"_dyn_args", 3, false}, {"_dyn_kw", 4, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"keeper.<locals>.run", ps, 2};
-            return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"keeper.<locals>.run", ps, 2}; return &info;
+            }(),
             [](
-            const snakehead::fn<snakehead::Any(snakehead::tuple_of<snakehead::Any>,
-            snakehead::dict<snakehead::str,
-            snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a0_ = snakehead::dyn::to_tuple(a[0]);
-            const auto a1_ = snakehead::dyn::to_dict(a[1]);
-            if (snakehead::raised()) return snakehead::Any(); return f(a0_, a1_); });
+            const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+            if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_2); SNK_DROP(name, node, node_1, run, tmp_1); SNK_CHECK_GC(75);
     return tmp_2;
 }
 
-snakehead::Any run_closure_2::operator()(snakehead::Any holder, snakehead::Any x)
+Any run_closure_2::operator()(Any holder, Any x)
 {
-    SNK_DEF("run", 95, snakehead::Any);
+    SNK_DEF("run", 95, Any);
 
-    static constinit const snakehead::dyn::Site site_f_1{"f"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(holder, x, (snakehead::str) tmp_1, (snakehead::Any) snk_u);
-    snakehead::dyn::setattr(site_f_1, holder, snakehead::Any());  SNK_CHECK_GC(96);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(97);
+    static constinit const py::dyn::Site site_f_1{"f"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+            SNK_ROOTS(holder, x, (str) tmp_1, (Any) snk_u);
+    py::dyn::setattr(site_f_1, holder, Any());  SNK_CHECK_GC(96);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(97);
     // L98: return str(words) + x.name
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {words->value}));
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {words->value}));
             SNK_KEEP(tmp_1); SNK_DROP(holder); SNK_CHECK_GC(98);
-    snakehead::Any snk_u = snakehead::box(tmp_1);
-            SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_1, x);  SNK_DROP(x); SNK_CHECK(98);
-    snakehead::Any tmp_3 = snakehead::dyn::add(snk_u, tmp_2);  SNK_CHECK(98);
+    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::getattr(site_name_1, x);  SNK_DROP(x); SNK_CHECK(98);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(98);
     return tmp_3;
 }
 
 // L92: def lets_go(name):
-snakehead::Any lets_go(snakehead::Any name)
+Any lets_go(Any name)
 {
-    SNK_DEF("lets_go", 92, snakehead::Any);
+    SNK_DEF("lets_go", 92, Any);
 
-    snakehead::Cell<snakehead::Any>* words = snakehead::make<snakehead::Cell<snakehead::Any>>();
+    py::Cell<Any>* words = py::make<py::Cell<Any>>();
     // L93: words = [name, name + name]
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(93);
-    words->value = snakehead::stored<snakehead::Any>(words, tmp_1);  SNK_CHECK(93);
-            SNK_ROOTS(name, words, tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>) run,
-                    (snakehead::Any) tmp_3);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(93);
+    words->value = py::stored<Any>(words, tmp_1);  SNK_CHECK(93);
+            SNK_ROOTS(name, words, tmp_1, (Any) tmp_2, (fn<Any(Any, Any)>) run, (Any) tmp_3);
     // L93: words = [name, name + name]
-    snakehead::Any tmp_2 = snakehead::dyn::add(name, name);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
-    words->value = snakehead::stored<snakehead::Any>(words,
-            snakehead::box(snakehead::list<snakehead::Any>{name, tmp_2}));  SNK_GC();
+    Any tmp_2 = py::dyn::add(name, name);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
+    words->value = py::stored<Any>(words, py::box(list<Any>{name, tmp_2}));  SNK_GC();
 
-    snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)> run = run_closure_2{words};
-            SNK_KEEP(run);
+    fn<Any(Any, Any)> run = run_closure_2{words};  SNK_KEEP(run);
 
     // L100: return run
-    snakehead::Any tmp_3 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>(run),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"holder", 0, false}, {"x", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"lets_go.<locals>.run", ps, 2};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+    Any tmp_3 = py::dyn::function(fn<Any(Any, Any)>(run),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"holder", 0, false}, {"x", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"lets_go.<locals>.run", ps, 2}; return &info;
+            }(),
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });
             SNK_KEEP(tmp_3); SNK_DROP(name, run, tmp_1, tmp_2, words); SNK_CHECK_GC(100);
     return tmp_3;
 }
 
 // L103: def armed(name):
-SNK_SMALL snakehead::Any armed(snakehead::Any name)
+SNK_SMALL Any armed(Any name)
 {
-    SNK_DEF("armed", 103, snakehead::Any);
+    SNK_DEF("armed", 103, Any);
 
-    static constinit const snakehead::dyn::Site site_f_1{"f"};
-    snakehead::Any h = snakehead::dyn::unbound();  SNK_CHECK(105);
+    static constinit const py::dyn::Site site_f_1{"f"};
+    Any h = py::dyn::unbound();  SNK_CHECK(105);
     // L105: h = pick(Holder())
-    Holder* holder_1 = snakehead::init(snakehead::make<Holder>());  SNK_CHECK(105);
-            SNK_ROOTS(name, h, holder_1);
-    h = ::snk::dynamic_callee_keeps::pick(snakehead::box(holder_1));
+    Holder* holder_1 = py::init(py::make<Holder>());  SNK_CHECK(105);  SNK_ROOTS(name, h, holder_1);
+    h = dynamic_callee_keeps::pick(py::box(holder_1));
             SNK_KEEP(h, holder_1); SNK_DROP(holder_1); SNK_GC();
     // L106: h.f = lets_go(name)
-    snakehead::Any lets_go_1 = ::snk::dynamic_callee_keeps::lets_go(name);
-            SNK_DROP(name); SNK_CHECK(106);
-    snakehead::dyn::setattr(site_f_1, h, lets_go_1);  SNK_CHECK(106);
+    Any lets_go_1 = dynamic_callee_keeps::lets_go(name);  SNK_DROP(name); SNK_CHECK(106);
+    py::dyn::setattr(site_f_1, h, lets_go_1);  SNK_CHECK(106);
     return h;
 }
 
-void run_closure_3::operator()(snakehead::Any x)
+void run_closure_3::operator()(Any x)
 {
     SNK_DEF("run", 113, void);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-            SNK_ROOTS(x, (snakehead::Any) tmp_1);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_callee_keeps::box, {});
-            SNK_CHECK_GC(114);
-    ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));  SNK_CHECK_GC(115);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};  SNK_ROOTS(x, (Any) tmp_1);
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(114);
+    dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK_GC(115);
     // L116: raise ValueError(node.name + x.name)
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, node->value);
-            SNK_KEEP(tmp_1); SNK_CHECK(116);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_name_2, x);  SNK_DROP(x); SNK_CHECK(116);
-    snakehead::Any tmp_3 = snakehead::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(116);
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_3), 116);
+    Any tmp_1 = py::dyn::getattr(site_name_1, node->value);  SNK_KEEP(tmp_1); SNK_CHECK(116);
+    Any tmp_2 = py::dyn::getattr(site_name_2, x);  SNK_DROP(x); SNK_CHECK(116);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(116);
+    SNK_RAISE(py::exception_with<ValueError>(tmp_3), 116);
 }
 
 // L110: def raises(name):
-snakehead::Any raises(snakehead::Any name)
+Any raises(Any name)
 {
-    SNK_DEF("raises", 110, snakehead::Any);
+    SNK_DEF("raises", 110, Any);
 
-    snakehead::Cell<snakehead::Any>* node = snakehead::make<snakehead::Cell<snakehead::Any>>();
+    py::Cell<Any>* node = py::make<py::Cell<Any>>();
     // L111: node = Node(name)
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(111);
-    node->value = snakehead::stored<snakehead::Any>(node, tmp_1);  SNK_CHECK(111);
-            SNK_ROOTS(name, node, tmp_1, (Node*) node_1, (snakehead::fn<void(snakehead::Any)>) run,
-                    (snakehead::Any) tmp_2);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(111);
+    node->value = py::stored<Any>(node, tmp_1);  SNK_CHECK(111);
+            SNK_ROOTS(name, node, tmp_1, (Node*) node_1, (fn<void(Any)>) run, (Any) tmp_2);
     // L111: node = Node(name)
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(), name);
-            SNK_KEEP(node_1); SNK_CHECK_GC(111);
-    node->value = snakehead::stored<snakehead::Any>(node, snakehead::box(node_1));
-            SNK_KEEP(node_1); SNK_GC();
+    Node* node_1 = py::init_rooted(py::make<Node>(), name);  SNK_KEEP(node_1); SNK_CHECK_GC(111);
+    node->value = py::stored<Any>(node, py::box(node_1));  SNK_KEEP(node_1); SNK_GC();
 
-    snakehead::fn<void(snakehead::Any)> run = run_closure_3{node};  SNK_KEEP(run);
+    fn<void(Any)> run = run_closure_3{node};  SNK_KEEP(run);
 
     // L118: return run
-    snakehead::Any tmp_2 = snakehead::dyn::function(snakehead::fn<void(snakehead::Any)>(run),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"raises.<locals>.run", ps, 1};
-            return &info; }(),
-            [](
-            const snakehead::fn<void(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             f(a[0]); return snakehead::Any(); });
+    Any tmp_2 = py::dyn::function(fn<void(Any)>(run),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"raises.<locals>.run", ps, 1}; return &info;
+            }(), [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
+            return Any(); });
             SNK_KEEP(tmp_2); SNK_DROP(name, node, node_1, run, tmp_1); SNK_CHECK_GC(118);
     return tmp_2;
 }
 
-snakehead::Any lambda_closure_4::operator()(snakehead::Any n)
+Any lambda_closure_4::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 159, snakehead::Any);
+    SNK_DEF("<lambda>", 159, Any);
 
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(n, (snakehead::Any) churn_1, (snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"name"};
+            SNK_ROOTS(n, (Any) churn_1, (Any) tmp_1);
     // L159: (churn(20), n.name)[1])[0].name)
-    snakehead::Any churn_1 = ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(20)));
+    Any churn_1 = dynamic_callee_keeps::churn(py::box(Int(20)));
             SNK_KEEP(churn_1); SNK_CHECK_GC(159);
-    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, n);
-            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK(159);
-    return std::get<1>(std::pair<snakehead::Any, snakehead::Any>{churn_1, tmp_1});
+    Any tmp_1 = py::dyn::getattr(site_name_1, n);  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK(159);
+    return std::get<1>(std::pair<Any, Any>{churn_1, tmp_1});
 }
 
-snakehead::Any lambda_closure_5::operator()(snakehead::Any n)
+Any lambda_closure_5::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 160, snakehead::Any);  SNK_ROOTS(n, (snakehead::Any) churn_1);
+    SNK_DEF("<lambda>", 160, Any);  SNK_ROOTS(n, (Any) churn_1);
 
     // L160: (churn(20), n)[1], [Node("p"), Node("q")])])
-    snakehead::Any churn_1 = ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(20)));
+    Any churn_1 = dynamic_callee_keeps::churn(py::box(Int(20)));
             SNK_KEEP(churn_1); SNK_CHECK_GC(160);
-    return std::get<1>(std::pair<snakehead::Any, snakehead::Any>{churn_1, n});
+    return std::get<1>(std::pair<Any, Any>{churn_1, n});
 }
 
 // L121: def main():
@@ -673,398 +571,347 @@ void main()
 {
     SNK_DEF("main", 121, void);
 
-    static constinit const snakehead::dyn::Site site_alone_1{"alone"};
-    static constinit const snakehead::dyn::Site site_swap_1{"swap"};
-    static constinit const snakehead::dyn::Site site_defaulted_1{"defaulted"};
-    static constinit const snakehead::dyn::Site site_fire_1{"fire"};
-    static constinit const snakehead::dyn::Site site_f_1{"f"};
-    static constinit const snakehead::dyn::Site site_drop_1{"drop"};
-    static constinit const snakehead::dyn::Site site_name_1{"name"};
-    static constinit const snakehead::dyn::Site site_name_2{"name"};
-    snakehead::Any r = snakehead::dyn::unbound();  SNK_CHECK(122);
-    snakehead::Any h = snakehead::dyn::unbound();  SNK_CHECK(122);
-            SNK_ROOTS_GROUPS((r, h, (snakehead::str) tmp_1, (Node*) node_1, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::str) tmp_4,
-                    (Node*) node_2, (snakehead::Any) snk_u_1, (snakehead::Any) tmp_5,
-                    (snakehead::str) tmp_6, (Node*) node_3, (snakehead::Any) tmp_7,
-                    (snakehead::str) tmp_8, (Node*) node_4, (snakehead::Any) snk_u_2,
-                    (snakehead::Any) tmp_9, (Node*) node_5, (snakehead::Any) snk_u_3,
-                    (Node*) node_6, (snakehead::Any) snk_u_4, (Node*) node_7,
-                    (snakehead::Any) snk_u_5, (snakehead::Any) snk_u_6, (Node*) node_8,
-                    (snakehead::Any) snk_u_7, (Node*) node_9, (snakehead::Any) snk_u_8,
-                    (snakehead::Any) tmp_10, (snakehead::str) tmp_11, (Node*) node_10,
-                    (snakehead::Any) snk_u_9, (snakehead::Any) tmp_12, (Node*) node_11,
-                    (snakehead::Any) snk_u_10, (Node*) node_12, (snakehead::Any) snk_u_11,
-                    (snakehead::Any) tmp_13, (snakehead::Any) snk_u_12, (Node*) node_13,
-                    (snakehead::Any) snk_u_13, (snakehead::Any) snk_u_14, (Node*) node_14,
-                    (snakehead::Any) snk_u_15, (snakehead::Any) tmp_14, (snakehead::Any) tmp_15,
-                    (snakehead::Any) tmp_16, (snakehead::str) tmp_17, (Node*) node_15,
-                    (snakehead::Any) snk_u_16, (snakehead::Any) tmp_18, (Node*) node_16,
-                    (snakehead::Any) tmp_19, (snakehead::str) tmp_20, (Node*) node_17,
-                    (snakehead::Any) snk_u_17, (snakehead::Any) tmp_21, (snakehead::str) tmp_22,
-                    (snakehead::Any) snk_u_18, (Node*) node_18, (snakehead::Any) snk_u_19,
-                    (snakehead::Any) tmp_23, (snakehead::str) tmp_24),
-                    ((Node*) node_19, (snakehead::Any) snk_u_20, (snakehead::Any) tmp_25,
-                    (Node*) node_20, (snakehead::Any) tmp_26, (snakehead::str) tmp_27,
-                    (Node*) node_21, (snakehead::Any) tmp_28, (snakehead::Any) tmp_29,
-                    (snakehead::Any) tmp_30, (snakehead::str) tmp_31, (Node*) node_22,
-                    (snakehead::Any) tmp_32, (snakehead::Any) tmp_33, (Node*) node_23,
-                    (snakehead::Any) tmp_34, (snakehead::str) tmp_35, (snakehead::Any) closure_1,
-                    (snakehead::Any) tmp_36, (Node*) node_24, (snakehead::Any) tmp_37,
-                    (snakehead::str) tmp_38, (snakehead::Any) closure_2, (snakehead::Any) tmp_39,
-                    (snakehead::Any) snk_u_21, (Node*) node_25, (snakehead::Any) snk_u_22,
-                    (snakehead::Any) tmp_40, (snakehead::str) tmp_41, (snakehead::Any) keeper_1,
-                    (snakehead::Any) tmp_42, (Node*) node_26, (snakehead::Any) snk_u_23,
-                    (Node*) node_27, (snakehead::Any) snk_u_24, (Node*) node_28,
-                    (snakehead::Any) snk_u_25, (snakehead::Any) tmp_43, (snakehead::str) tmp_44,
-                    (snakehead::Any) keeper_2, (snakehead::Any) tmp_45, (Node*) node_29,
-                    (snakehead::Any) snk_u_26, (Node*) node_30, (snakehead::Any) snk_u_27,
-                    (snakehead::Any) tmp_46, (snakehead::Any) snk_u_28, (Node*) node_31,
-                    (snakehead::Any) snk_u_29, (snakehead::Any) tmp_47, (snakehead::Any) tmp_48,
-                    (snakehead::Any) tmp_49, (snakehead::str) tmp_50, (snakehead::Any) armed_1,
-                    (snakehead::Any) tmp_51, (snakehead::str) tmp_52, (Node*) node_32,
-                    (snakehead::Any) tmp_53, (Node*) node_33, (snakehead::Any) tmp_54,
-                    (snakehead::str) tmp_55, (snakehead::Any) raises_1, (snakehead::Any) tmp_56,
-                    (Node*) node_34), ((Node*) node_35, (snakehead::Any) tmp_58, (Node*) node_36,
-                    (snakehead::Any) tmp_59, (snakehead::Any) snk_u_30, (snakehead::Any) tmp_60,
-                    (snakehead::Any) tmp_61, (snakehead::Any) tmp_62, (snakehead::Any) tmp_63,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_160_10,
-                    (snakehead::Any) snk_h_v_v_160_10, (snakehead::Any) tmp_64, (Node*) node_37,
-                    (snakehead::Any) tmp_65, (Node*) node_38, (snakehead::Any) tmp_66,
-                    (snakehead::Any) tmp_67, (snakehead::Iterator<snakehead::Any>*) tmp_68,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1));
+    static constinit const py::dyn::Site site_alone_1{"alone"};
+    static constinit const py::dyn::Site site_swap_1{"swap"};
+    static constinit const py::dyn::Site site_defaulted_1{"defaulted"};
+    static constinit const py::dyn::Site site_fire_1{"fire"};
+    static constinit const py::dyn::Site site_f_1{"f"};
+    static constinit const py::dyn::Site site_drop_1{"drop"};
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
+    Any r = py::dyn::unbound();  SNK_CHECK(122);
+    Any h = py::dyn::unbound();  SNK_CHECK(122);
+            SNK_ROOTS_GROUPS((r, h, (str) tmp_1, (Node*) node_1, (Any) snk_u, (Any) tmp_2,
+                    (Any) tmp_3, (str) tmp_4, (Node*) node_2, (Any) snk_u_1, (Any) tmp_5,
+                    (str) tmp_6, (Node*) node_3, (Any) tmp_7, (str) tmp_8, (Node*) node_4,
+                    (Any) snk_u_2, (Any) tmp_9, (Node*) node_5, (Any) snk_u_3, (Node*) node_6,
+                    (Any) snk_u_4, (Node*) node_7, (Any) snk_u_5, (Any) snk_u_6, (Node*) node_8,
+                    (Any) snk_u_7, (Node*) node_9, (Any) snk_u_8, (Any) tmp_10, (str) tmp_11,
+                    (Node*) node_10, (Any) snk_u_9, (Any) tmp_12, (Node*) node_11, (Any) snk_u_10,
+                    (Node*) node_12, (Any) snk_u_11, (Any) tmp_13, (Any) snk_u_12, (Node*) node_13,
+                    (Any) snk_u_13, (Any) snk_u_14, (Node*) node_14, (Any) snk_u_15, (Any) tmp_14,
+                    (Any) tmp_15, (Any) tmp_16, (str) tmp_17, (Node*) node_15, (Any) snk_u_16,
+                    (Any) tmp_18, (Node*) node_16, (Any) tmp_19, (str) tmp_20, (Node*) node_17,
+                    (Any) snk_u_17, (Any) tmp_21, (str) tmp_22, (Any) snk_u_18, (Node*) node_18,
+                    (Any) snk_u_19, (Any) tmp_23, (str) tmp_24),
+                    ((Node*) node_19, (Any) snk_u_20, (Any) tmp_25, (Node*) node_20, (Any) tmp_26,
+                    (str) tmp_27, (Node*) node_21, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (str) tmp_31, (Node*) node_22, (Any) tmp_32, (Any) tmp_33, (Node*) node_23,
+                    (Any) tmp_34, (str) tmp_35, (Any) closure_1, (Any) tmp_36, (Node*) node_24,
+                    (Any) tmp_37, (str) tmp_38, (Any) closure_2, (Any) tmp_39, (Any) snk_u_21,
+                    (Node*) node_25, (Any) snk_u_22, (Any) tmp_40, (str) tmp_41, (Any) keeper_1,
+                    (Any) tmp_42, (Node*) node_26, (Any) snk_u_23, (Node*) node_27, (Any) snk_u_24,
+                    (Node*) node_28, (Any) snk_u_25, (Any) tmp_43, (str) tmp_44, (Any) keeper_2,
+                    (Any) tmp_45, (Node*) node_29, (Any) snk_u_26, (Node*) node_30, (Any) snk_u_27,
+                    (Any) tmp_46, (Any) snk_u_28, (Node*) node_31, (Any) snk_u_29, (Any) tmp_47,
+                    (Any) tmp_48, (Any) tmp_49, (str) tmp_50, (Any) armed_1, (Any) tmp_51,
+                    (str) tmp_52, (Node*) node_32, (Any) tmp_53, (Node*) node_33, (Any) tmp_54,
+                    (str) tmp_55, (Any) raises_1, (Any) tmp_56, (Node*) node_34),
+                    ((Node*) node_35, (Any) tmp_58, (Node*) node_36, (Any) tmp_59, (Any) snk_u_30,
+                    (Any) tmp_60, (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (list<Any>) comp,
+                    (Any) v, (Any) tmp_64, (Node*) node_37, (Any) tmp_65, (Node*) node_38,
+                    (Any) tmp_66, (Any) tmp_67, (Iterator<Any>*) tmp_68,
+                    (Iterator<Any>*) generator_1));
     for (std::int64_t _dyn_r_122_4 = 0; _dyn_r_122_4 < 3; ) {  SNK_GC_POLL(122);
-        const std::int64_t _dyn_r_122_4_end_1 = snakehead::range_block_end(_dyn_r_122_4, 3, 1);
+        const std::int64_t _dyn_r_122_4_end_1 = py::range_block_end(_dyn_r_122_4, 3, 1);
         for (; _dyn_r_122_4 < _dyn_r_122_4_end_1; _dyn_r_122_4++) {  SNK_GC();
-            r = snakehead::box(snakehead::Int(_dyn_r_122_4));  SNK_KEEP(r);
+            r = py::box(Int(_dyn_r_122_4));  SNK_KEEP(r);
             // L123: box["n"] = Node("recv" + str(r))
-            snakehead::str tmp_1 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_1); SNK_CHECK(123);
-            Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("recv" + tmp_1));  SNK_KEEP(node_1); SNK_CHECK(123);
-            snakehead::Any snk_u = snakehead::box(node_1);  SNK_KEEP(snk_u, node_1);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u);  SNK_CHECK(123);
+            Node* node_1 = py::init_rooted(py::make<Node>(), py::box("recv" + tmp_1));
+                    SNK_KEEP(node_1); SNK_CHECK(123);
+            Any snk_u = py::box(node_1);  SNK_KEEP(snk_u, node_1);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u);  SNK_CHECK(123);
             // L124: print(box["n"].alone())
-            snakehead::Any tmp_2 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_2); SNK_CHECK(124);
-            snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_alone_1, tmp_2, {});
+            Any tmp_2 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_2); SNK_CHECK(124);
+            Any tmp_3 = py::dyn::callmethod(site_alone_1, tmp_2, {});
                     SNK_KEEP(tmp_3); SNK_CHECK(124);
-            snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK(124);
+            py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK(124);
             // L125: box["n"] = Node("recv" + str(r))
-            snakehead::str tmp_4 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_4); SNK_CHECK(125);
-            Node* node_2 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("recv" + tmp_4));  SNK_KEEP(node_2); SNK_CHECK(125);
-            snakehead::Any snk_u_1 = snakehead::box(node_2);  SNK_KEEP(snk_u_1, node_2);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_1);  SNK_CHECK(125);
+            Node* node_2 = py::init_rooted(py::make<Node>(), py::box("recv" + tmp_4));
+                    SNK_KEEP(node_2); SNK_CHECK(125);
+            Any snk_u_1 = py::box(node_2);  SNK_KEEP(snk_u_1, node_2);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_1);
+                    SNK_CHECK(125);
             // L126: print(box["n"].swap(Node("other" + str(r))))
-            snakehead::Any tmp_5 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_5); SNK_CHECK(126);
-            snakehead::str tmp_6 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            Any tmp_5 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_5); SNK_CHECK(126);
+            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_6); SNK_CHECK(126);
-            Node* node_3 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("other" + tmp_6));  SNK_KEEP(node_3); SNK_CHECK(126);
-            snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_swap_1, tmp_5,
-                    {snakehead::box(node_3)});  SNK_KEEP(tmp_7, node_3); SNK_CHECK(126);
-            snakehead::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK(126);
+            Node* node_3 = py::init_rooted(py::make<Node>(), py::box("other" + tmp_6));
+                    SNK_KEEP(node_3); SNK_CHECK(126);
+            Any tmp_7 = py::dyn::callmethod(site_swap_1, tmp_5, {py::box(node_3)});
+                    SNK_KEEP(tmp_7, node_3); SNK_CHECK(126);
+            py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK(126);
             // L127: box["n"] = Node("args" + str(r))
-            snakehead::str tmp_8 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_8); SNK_CHECK(127);
-            Node* node_4 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("args" + tmp_8));  SNK_KEEP(node_4); SNK_CHECK(127);
-            snakehead::Any snk_u_2 = snakehead::box(node_4);  SNK_KEEP(snk_u_2, node_4);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_2);  SNK_CHECK(127);
+            Node* node_4 = py::init_rooted(py::make<Node>(), py::box("args" + tmp_8));
+                    SNK_KEEP(node_4); SNK_CHECK(127);
+            Any snk_u_2 = py::box(node_4);  SNK_KEEP(snk_u_2, node_4);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_2);
+                    SNK_CHECK(127);
             // L128: print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"),
             //         j=Node("j")))
-            snakehead::Any tmp_9 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_9); SNK_CHECK(128);
-            Node* node_5 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_5); SNK_CHECK(128);
-            snakehead::Any snk_u_3 = snakehead::box(node_5);  SNK_KEEP(snk_u_3, node_5);
-            Node* node_6 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("b")));  SNK_KEEP(node_6); SNK_CHECK(128);
-            snakehead::Any snk_u_4 = snakehead::box(node_6);  SNK_KEEP(snk_u_4, node_6);
-            Node* node_7 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("c")));  SNK_KEEP(node_7); SNK_CHECK(128);
-            snakehead::Any snk_u_5 = snakehead::box(node_7);  SNK_KEEP(snk_u_5, node_7);
-            snakehead::Any snk_u_6 = snakehead::box(snakehead::str("L"));  SNK_KEEP(snk_u_6);
-            Node* node_8 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("k")));  SNK_KEEP(node_8); SNK_CHECK(128);
-            snakehead::Any snk_u_7 = snakehead::box(node_8);  SNK_KEEP(snk_u_7, node_8);
-            Node* node_9 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("j")));  SNK_KEEP(node_9); SNK_CHECK(128);
-            snakehead::Any snk_u_8 = snakehead::box(node_9);  SNK_KEEP(snk_u_8, node_9);
-            snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(36), "many/last,k,j",
+            Any tmp_9 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_9); SNK_CHECK(128);
+            Node* node_5 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_5); SNK_CHECK(128);
+            Any snk_u_3 = py::box(node_5);  SNK_KEEP(snk_u_3, node_5);
+            Node* node_6 = py::init_rooted(py::make<Node>(), py::box(str("b")));
+                    SNK_KEEP(node_6); SNK_CHECK(128);
+            Any snk_u_4 = py::box(node_6);  SNK_KEEP(snk_u_4, node_6);
+            Node* node_7 = py::init_rooted(py::make<Node>(), py::box(str("c")));
+                    SNK_KEEP(node_7); SNK_CHECK(128);
+            Any snk_u_5 = py::box(node_7);  SNK_KEEP(snk_u_5, node_7);
+            Any snk_u_6 = py::box(str("L"));  SNK_KEEP(snk_u_6);
+            Node* node_8 = py::init_rooted(py::make<Node>(), py::box(str("k")));
+                    SNK_KEEP(node_8); SNK_CHECK(128);
+            Any snk_u_7 = py::box(node_8);  SNK_KEEP(snk_u_7, node_8);
+            Node* node_9 = py::init_rooted(py::make<Node>(), py::box(str("j")));
+                    SNK_KEEP(node_9); SNK_CHECK(128);
+            Any snk_u_8 = py::box(node_9);  SNK_KEEP(snk_u_8, node_9);
+            Any tmp_10 = py::dyn::run(py::dyn::Op(36), "many/last,k,j",
                     {tmp_9, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8});
                     SNK_KEEP(tmp_10); SNK_CHECK(128);
-            snakehead::print(tmp_10);  SNK_KEEP(tmp_10); SNK_CHECK(128);
+            py::print(tmp_10);  SNK_KEEP(tmp_10); SNK_CHECK(128);
             // L129: box["n"] = Node("spread" + str(r))
-            snakehead::str tmp_11 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_11); SNK_CHECK(129);
-            Node* node_10 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("spread" + tmp_11));  SNK_KEEP(node_10); SNK_CHECK(129);
-            snakehead::Any snk_u_9 = snakehead::box(node_10);  SNK_KEEP(snk_u_9, node_10);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_9);  SNK_CHECK(129);
+            Node* node_10 = py::init_rooted(py::make<Node>(), py::box("spread" + tmp_11));
+                    SNK_KEEP(node_10); SNK_CHECK(129);
+            Any snk_u_9 = py::box(node_10);  SNK_KEEP(snk_u_9, node_10);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_9);
+                    SNK_CHECK(129);
             // L130: print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j":
             //         Node("j")}))
-            snakehead::Any tmp_12 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_12); SNK_CHECK(130);
-            Node* node_11 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_11); SNK_CHECK(130);
-            snakehead::Any snk_u_10 = snakehead::box(node_11);  SNK_KEEP(snk_u_10, node_11);
-            Node* node_12 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("b")));  SNK_KEEP(node_12); SNK_CHECK(130);
-            snakehead::Any snk_u_11 = snakehead::box(node_12);  SNK_KEEP(snk_u_11, node_12);
-            snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*00",
-                    {snk_u_10, snk_u_11});  SNK_KEEP(tmp_13); SNK_CHECK(130);
-            snakehead::Any snk_u_12 = snakehead::box(snakehead::str("k"));  SNK_KEEP(snk_u_12);
-            Node* node_13 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("k")));  SNK_KEEP(node_13); SNK_CHECK(130);
-            snakehead::Any snk_u_13 = snakehead::box(node_13);  SNK_KEEP(snk_u_13, node_13);
-            snakehead::Any snk_u_14 = snakehead::box(snakehead::str("j"));  SNK_KEEP(snk_u_14);
-            Node* node_14 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("j")));  SNK_KEEP(node_14); SNK_CHECK(130);
-            snakehead::Any snk_u_15 = snakehead::box(node_14);  SNK_KEEP(snk_u_15, node_14);
-            snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
+            Any tmp_12 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_12); SNK_CHECK(130);
+            Node* node_11 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_11); SNK_CHECK(130);
+            Any snk_u_10 = py::box(node_11);  SNK_KEEP(snk_u_10, node_11);
+            Node* node_12 = py::init_rooted(py::make<Node>(), py::box(str("b")));
+                    SNK_KEEP(node_12); SNK_CHECK(130);
+            Any snk_u_11 = py::box(node_12);  SNK_KEEP(snk_u_11, node_12);
+            Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_10, snk_u_11});
+                    SNK_KEEP(tmp_13); SNK_CHECK(130);
+            Any snk_u_12 = py::box(str("k"));  SNK_KEEP(snk_u_12);
+            Node* node_13 = py::init_rooted(py::make<Node>(), py::box(str("k")));
+                    SNK_KEEP(node_13); SNK_CHECK(130);
+            Any snk_u_13 = py::box(node_13);  SNK_KEEP(snk_u_13, node_13);
+            Any snk_u_14 = py::box(str("j"));  SNK_KEEP(snk_u_14);
+            Node* node_14 = py::init_rooted(py::make<Node>(), py::box(str("j")));
+                    SNK_KEEP(node_14); SNK_CHECK(130);
+            Any snk_u_15 = py::box(node_14);  SNK_KEEP(snk_u_15, node_14);
+            Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {snk_u_12, snk_u_13, snk_u_14, snk_u_15});  SNK_KEEP(tmp_14); SNK_CHECK(130);
-            snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1",
-                    {tmp_14});  SNK_KEEP(tmp_15); SNK_CHECK(130);
-            snakehead::Any tmp_16 = snakehead::dyn::run(snakehead::dyn::Op(36), "many/*",
-                    {tmp_12, tmp_13, tmp_15});  SNK_KEEP(tmp_16); SNK_CHECK(130);
-            snakehead::print(tmp_16);  SNK_KEEP(tmp_16); SNK_CHECK(130);
+            Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_14});
+                    SNK_KEEP(tmp_15); SNK_CHECK(130);
+            Any tmp_16 = py::dyn::run(py::dyn::Op(36), "many/*", {tmp_12, tmp_13, tmp_15});
+                    SNK_KEEP(tmp_16); SNK_CHECK(130);
+            py::print(tmp_16);  SNK_KEEP(tmp_16); SNK_CHECK(130);
             // L131: box["n"] = Node("dflt" + str(r))
-            snakehead::str tmp_17 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_17); SNK_CHECK(131);
-            Node* node_15 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("dflt" + tmp_17));  SNK_KEEP(node_15); SNK_CHECK(131);
-            snakehead::Any snk_u_16 = snakehead::box(node_15);  SNK_KEEP(snk_u_16, node_15);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_16);  SNK_CHECK(131);
+            Node* node_15 = py::init_rooted(py::make<Node>(), py::box("dflt" + tmp_17));
+                    SNK_KEEP(node_15); SNK_CHECK(131);
+            Any snk_u_16 = py::box(node_15);  SNK_KEEP(snk_u_16, node_15);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_16);
+                    SNK_CHECK(131);
             // L132: print(box["n"].defaulted(Node("a")))
-            snakehead::Any tmp_18 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_18); SNK_CHECK(132);
-            Node* node_16 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_16); SNK_CHECK(132);
-            snakehead::Any tmp_19 = snakehead::dyn::callmethod(site_defaulted_1, tmp_18,
-                    {snakehead::box(node_16)});  SNK_KEEP(tmp_19, node_16); SNK_CHECK(132);
-            snakehead::print(tmp_19);  SNK_KEEP(tmp_19); SNK_CHECK(132);
+            Any tmp_18 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_18); SNK_CHECK(132);
+            Node* node_16 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_16); SNK_CHECK(132);
+            Any tmp_19 = py::dyn::callmethod(site_defaulted_1, tmp_18, {py::box(node_16)});
+                    SNK_KEEP(tmp_19, node_16); SNK_CHECK(132);
+            py::print(tmp_19);  SNK_KEEP(tmp_19); SNK_CHECK(132);
             // L133: box["n"] = Node("dflt" + str(r))
-            snakehead::str tmp_20 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_20); SNK_CHECK(133);
-            Node* node_17 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("dflt" + tmp_20));  SNK_KEEP(node_17); SNK_CHECK(133);
-            snakehead::Any snk_u_17 = snakehead::box(node_17);  SNK_KEEP(snk_u_17, node_17);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_17);  SNK_CHECK(133);
+            Node* node_17 = py::init_rooted(py::make<Node>(), py::box("dflt" + tmp_20));
+                    SNK_KEEP(node_17); SNK_CHECK(133);
+            Any snk_u_17 = py::box(node_17);  SNK_KEEP(snk_u_17, node_17);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_17);
+                    SNK_CHECK(133);
             // L134: print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
-            snakehead::Any tmp_21 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_21); SNK_CHECK(134);
-            snakehead::str tmp_22 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            Any tmp_21 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_21); SNK_CHECK(134);
+            str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_22); SNK_CHECK(134);
-            snakehead::Any snk_u_18 = snakehead::box("C" + tmp_22);  SNK_KEEP(snk_u_18);
-            Node* node_18 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_18); SNK_CHECK(134);
-            snakehead::Any snk_u_19 = snakehead::box(node_18);  SNK_KEEP(snk_u_19, node_18);
-            snakehead::Any tmp_23 = snakehead::dyn::run(snakehead::dyn::Op(36), "defaulted/c,a",
+            Any snk_u_18 = py::box("C" + tmp_22);  SNK_KEEP(snk_u_18);
+            Node* node_18 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_18); SNK_CHECK(134);
+            Any snk_u_19 = py::box(node_18);  SNK_KEEP(snk_u_19, node_18);
+            Any tmp_23 = py::dyn::run(py::dyn::Op(36), "defaulted/c,a",
                     {tmp_21, snk_u_18, snk_u_19});  SNK_KEEP(tmp_23); SNK_CHECK(134);
-            snakehead::print(tmp_23);  SNK_KEEP(tmp_23); SNK_CHECK(134);
+            py::print(tmp_23);  SNK_KEEP(tmp_23); SNK_CHECK(134);
             // L135: box["n"] = Node("call" + str(r))
-            snakehead::str tmp_24 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_24); SNK_CHECK(135);
-            Node* node_19 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("call" + tmp_24));  SNK_KEEP(node_19); SNK_CHECK(135);
-            snakehead::Any snk_u_20 = snakehead::box(node_19);  SNK_KEEP(snk_u_20, node_19);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), snk_u_20);  SNK_CHECK(135);
+            Node* node_19 = py::init_rooted(py::make<Node>(), py::box("call" + tmp_24));
+                    SNK_KEEP(node_19); SNK_CHECK(135);
+            Any snk_u_20 = py::box(node_19);  SNK_KEEP(snk_u_20, node_19);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_20);
+                    SNK_CHECK(135);
             // L136: print(box["n"](Node("x")))
-            snakehead::Any tmp_25 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_25); SNK_CHECK(136);
-            Node* node_20 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("x")));  SNK_KEEP(node_20); SNK_CHECK(136);
-            snakehead::Any tmp_26 = snakehead::dyn::call(tmp_25, {snakehead::box(node_20)});
+            Any tmp_25 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_25); SNK_CHECK(136);
+            Node* node_20 = py::init_rooted(py::make<Node>(), py::box(str("x")));
+                    SNK_KEEP(node_20); SNK_CHECK(136);
+            Any tmp_26 = py::dyn::call(tmp_25, {py::box(node_20)});
                     SNK_KEEP(tmp_26, node_20); SNK_CHECK(136);
-            snakehead::print(tmp_26);  SNK_KEEP(tmp_26); SNK_CHECK(136);
+            py::print(tmp_26);  SNK_KEEP(tmp_26); SNK_CHECK(136);
             // L137: box["n"] = Node("bound" + str(r)).alone
-            snakehead::str tmp_27 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_27 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_27); SNK_CHECK(137);
-            Node* node_21 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("bound" + tmp_27));  SNK_KEEP(node_21); SNK_CHECK(137);
-            snakehead::Any tmp_28 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any()>(snakehead::bind_method(node_21, &Node::alone)),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::FuncInfo info{"Node.alone", nullptr, 0};
+            Node* node_21 = py::init_rooted(py::make<Node>(), py::box("bound" + tmp_27));
+                    SNK_KEEP(node_21); SNK_CHECK(137);
+            Any tmp_28 = py::dyn::function(fn<Any()>(py::bind_method(node_21, &Node::alone)),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::FuncInfo info{"Node.alone", nullptr, 0};
                     return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    )>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f();
-                    });  SNK_KEEP(tmp_28); SNK_CHECK(137);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), tmp_28);  SNK_CHECK(137);
+                    [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+                    SNK_KEEP(tmp_28); SNK_CHECK(137);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_28);  SNK_CHECK(137);
             // L138: print(box["n"]())
-            snakehead::Any tmp_29 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_29); SNK_CHECK(138);
-            snakehead::Any tmp_30 = snakehead::dyn::call(tmp_29, {});
-                    SNK_KEEP(tmp_30); SNK_CHECK(138);
-            snakehead::print(tmp_30);  SNK_KEEP(tmp_30); SNK_CHECK(138);
+            Any tmp_29 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_29); SNK_CHECK(138);
+            Any tmp_30 = py::dyn::call(tmp_29, {});  SNK_KEEP(tmp_30); SNK_CHECK(138);
+            py::print(tmp_30);  SNK_KEEP(tmp_30); SNK_CHECK(138);
             // L139: box["n"] = Node("bound" + str(r)).swap
-            snakehead::str tmp_31 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_31 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_31); SNK_CHECK(139);
-            Node* node_22 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box("bound" + tmp_31));  SNK_KEEP(node_22); SNK_CHECK(139);
-            snakehead::Any tmp_32 = snakehead::dyn::function(
-                    snakehead::fn<snakehead::Any(snakehead::Any)>(
-                    snakehead::bind_method(node_22, &Node::swap)),
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] = {{"other", 0, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"Node.swap", ps, 1};
-                    return &info; }(),
-                    [](
-                    const snakehead::fn<snakehead::Any(
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+            Node* node_22 = py::init_rooted(py::make<Node>(), py::box("bound" + tmp_31));
+                    SNK_KEEP(node_22); SNK_CHECK(139);
+            Any tmp_32 = py::dyn::function(fn<Any(Any)>(py::bind_method(node_22, &Node::swap)),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"other", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"Node.swap", ps, 1}; return &info; }(),
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_32); SNK_CHECK(139);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), tmp_32);  SNK_CHECK(139);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_32);  SNK_CHECK(139);
             // L140: print(box["n"](Node("x")))
-            snakehead::Any tmp_33 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_33); SNK_CHECK(140);
-            Node* node_23 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("x")));  SNK_KEEP(node_23); SNK_CHECK(140);
-            snakehead::Any tmp_34 = snakehead::dyn::call(tmp_33, {snakehead::box(node_23)});
+            Any tmp_33 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_33); SNK_CHECK(140);
+            Node* node_23 = py::init_rooted(py::make<Node>(), py::box(str("x")));
+                    SNK_KEEP(node_23); SNK_CHECK(140);
+            Any tmp_34 = py::dyn::call(tmp_33, {py::box(node_23)});
                     SNK_KEEP(tmp_34, node_23); SNK_CHECK(140);
-            snakehead::print(tmp_34);  SNK_KEEP(tmp_34); SNK_CHECK(140);
+            py::print(tmp_34);  SNK_KEEP(tmp_34); SNK_CHECK(140);
             // L141: box["n"] = closure("clo" + str(r))
-            snakehead::str tmp_35 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_35 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_35); SNK_CHECK(141);
-            snakehead::Any closure_1 = ::snk::dynamic_callee_keeps::closure(
-                    snakehead::box("clo" + tmp_35));  SNK_KEEP(closure_1); SNK_CHECK(141);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), closure_1);  SNK_CHECK(141);
+            Any closure_1 = dynamic_callee_keeps::closure(py::box("clo" + tmp_35));
+                    SNK_KEEP(closure_1); SNK_CHECK(141);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), closure_1);
+                    SNK_CHECK(141);
             // L142: print(box["n"](Node("x")))
-            snakehead::Any tmp_36 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_36); SNK_CHECK(142);
-            Node* node_24 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("x")));  SNK_KEEP(node_24); SNK_CHECK(142);
-            snakehead::Any tmp_37 = snakehead::dyn::call(tmp_36, {snakehead::box(node_24)});
+            Any tmp_36 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_36); SNK_CHECK(142);
+            Node* node_24 = py::init_rooted(py::make<Node>(), py::box(str("x")));
+                    SNK_KEEP(node_24); SNK_CHECK(142);
+            Any tmp_37 = py::dyn::call(tmp_36, {py::box(node_24)});
                     SNK_KEEP(tmp_37, node_24); SNK_CHECK(142);
-            snakehead::print(tmp_37);  SNK_KEEP(tmp_37); SNK_CHECK(142);
+            py::print(tmp_37);  SNK_KEEP(tmp_37); SNK_CHECK(142);
             // L143: box["n"] = closure("clo" + str(r))
-            snakehead::str tmp_38 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_38 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_38); SNK_CHECK(143);
-            snakehead::Any closure_2 = ::snk::dynamic_callee_keeps::closure(
-                    snakehead::box("clo" + tmp_38));  SNK_KEEP(closure_2); SNK_CHECK(143);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), closure_2);  SNK_CHECK(143);
+            Any closure_2 = dynamic_callee_keeps::closure(py::box("clo" + tmp_38));
+                    SNK_KEEP(closure_2); SNK_CHECK(143);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), closure_2);
+                    SNK_CHECK(143);
             // L144: print(box["n"](y=[r], x=Node("x")))
-            snakehead::Any tmp_39 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_39); SNK_CHECK(144);
-            snakehead::Any snk_u_21 = snakehead::box(snakehead::list<snakehead::Any>{r});
-                    SNK_KEEP(snk_u_21);
-            Node* node_25 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("x")));  SNK_KEEP(node_25); SNK_CHECK(144);
-            snakehead::Any snk_u_22 = snakehead::box(node_25);  SNK_KEEP(snk_u_22, node_25);
-            snakehead::Any tmp_40 = snakehead::dyn::run(snakehead::dyn::Op(37), "/y,x",
-                    {tmp_39, snk_u_21, snk_u_22});  SNK_KEEP(tmp_40); SNK_CHECK(144);
-            snakehead::print(tmp_40);  SNK_KEEP(tmp_40); SNK_CHECK(144);
+            Any tmp_39 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_39); SNK_CHECK(144);
+            Any snk_u_21 = py::box(list<Any>{r});  SNK_KEEP(snk_u_21);
+            Node* node_25 = py::init_rooted(py::make<Node>(), py::box(str("x")));
+                    SNK_KEEP(node_25); SNK_CHECK(144);
+            Any snk_u_22 = py::box(node_25);  SNK_KEEP(snk_u_22, node_25);
+            Any tmp_40 = py::dyn::run(py::dyn::Op(37), "/y,x", {tmp_39, snk_u_21, snk_u_22});
+                    SNK_KEEP(tmp_40); SNK_CHECK(144);
+            py::print(tmp_40);  SNK_KEEP(tmp_40); SNK_CHECK(144);
             // L145: box["n"] = keeper("keep" + str(r))
-            snakehead::str tmp_41 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_41 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_41); SNK_CHECK(145);
-            snakehead::Any keeper_1 = ::snk::dynamic_callee_keeps::keeper(
-                    snakehead::box("keep" + tmp_41));  SNK_KEEP(keeper_1); SNK_CHECK(145);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), keeper_1);  SNK_CHECK(145);
+            Any keeper_1 = dynamic_callee_keeps::keeper(py::box("keep" + tmp_41));
+                    SNK_KEEP(keeper_1); SNK_CHECK(145);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), keeper_1);
+                    SNK_CHECK(145);
             // L146: print(box["n"](Node("a"), Node("b"), k=Node("k")))
-            snakehead::Any tmp_42 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_42); SNK_CHECK(146);
-            Node* node_26 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_26); SNK_CHECK(146);
-            snakehead::Any snk_u_23 = snakehead::box(node_26);  SNK_KEEP(snk_u_23, node_26);
-            Node* node_27 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("b")));  SNK_KEEP(node_27); SNK_CHECK(146);
-            snakehead::Any snk_u_24 = snakehead::box(node_27);  SNK_KEEP(snk_u_24, node_27);
-            Node* node_28 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("k")));  SNK_KEEP(node_28); SNK_CHECK(146);
-            snakehead::Any snk_u_25 = snakehead::box(node_28);  SNK_KEEP(snk_u_25, node_28);
-            snakehead::Any tmp_43 = snakehead::dyn::run(snakehead::dyn::Op(37), "/k",
+            Any tmp_42 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_42); SNK_CHECK(146);
+            Node* node_26 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_26); SNK_CHECK(146);
+            Any snk_u_23 = py::box(node_26);  SNK_KEEP(snk_u_23, node_26);
+            Node* node_27 = py::init_rooted(py::make<Node>(), py::box(str("b")));
+                    SNK_KEEP(node_27); SNK_CHECK(146);
+            Any snk_u_24 = py::box(node_27);  SNK_KEEP(snk_u_24, node_27);
+            Node* node_28 = py::init_rooted(py::make<Node>(), py::box(str("k")));
+                    SNK_KEEP(node_28); SNK_CHECK(146);
+            Any snk_u_25 = py::box(node_28);  SNK_KEEP(snk_u_25, node_28);
+            Any tmp_43 = py::dyn::run(py::dyn::Op(37), "/k",
                     {tmp_42, snk_u_23, snk_u_24, snk_u_25});  SNK_KEEP(tmp_43); SNK_CHECK(146);
-            snakehead::print(tmp_43);  SNK_KEEP(tmp_43); SNK_CHECK(146);
+            py::print(tmp_43);  SNK_KEEP(tmp_43); SNK_CHECK(146);
             // L147: box["n"] = keeper("keep" + str(r))
-            snakehead::str tmp_44 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_44 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_44); SNK_CHECK(147);
-            snakehead::Any keeper_2 = ::snk::dynamic_callee_keeps::keeper(
-                    snakehead::box("keep" + tmp_44));  SNK_KEEP(keeper_2); SNK_CHECK(147);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), keeper_2);  SNK_CHECK(147);
+            Any keeper_2 = dynamic_callee_keeps::keeper(py::box("keep" + tmp_44));
+                    SNK_KEEP(keeper_2); SNK_CHECK(147);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), keeper_2);
+                    SNK_CHECK(147);
             // L148: print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
-            snakehead::Any tmp_45 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_45); SNK_CHECK(148);
-            Node* node_29 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("a")));  SNK_KEEP(node_29); SNK_CHECK(148);
-            snakehead::Any snk_u_26 = snakehead::box(node_29);  SNK_KEEP(snk_u_26, node_29);
-            Node* node_30 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("b")));  SNK_KEEP(node_30); SNK_CHECK(148);
-            snakehead::Any snk_u_27 = snakehead::box(node_30);  SNK_KEEP(snk_u_27, node_30);
-            snakehead::Any tmp_46 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*00",
-                    {snk_u_26, snk_u_27});  SNK_KEEP(tmp_46); SNK_CHECK(148);
-            snakehead::Any snk_u_28 = snakehead::box(snakehead::str("k"));  SNK_KEEP(snk_u_28);
-            Node* node_31 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("k")));  SNK_KEEP(node_31); SNK_CHECK(148);
-            snakehead::Any snk_u_29 = snakehead::box(node_31);  SNK_KEEP(snk_u_29, node_31);
-            snakehead::Any tmp_47 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-                    {snk_u_28, snk_u_29});  SNK_KEEP(tmp_47); SNK_CHECK(148);
-            snakehead::Any tmp_48 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1",
-                    {tmp_47});  SNK_KEEP(tmp_48); SNK_CHECK(148);
-            snakehead::Any tmp_49 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
-                    {tmp_45, tmp_46, tmp_48});  SNK_KEEP(tmp_49); SNK_CHECK(148);
-            snakehead::print(tmp_49);  SNK_KEEP(tmp_49); SNK_CHECK(148);
+            Any tmp_45 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                    SNK_KEEP(tmp_45); SNK_CHECK(148);
+            Node* node_29 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+                    SNK_KEEP(node_29); SNK_CHECK(148);
+            Any snk_u_26 = py::box(node_29);  SNK_KEEP(snk_u_26, node_29);
+            Node* node_30 = py::init_rooted(py::make<Node>(), py::box(str("b")));
+                    SNK_KEEP(node_30); SNK_CHECK(148);
+            Any snk_u_27 = py::box(node_30);  SNK_KEEP(snk_u_27, node_30);
+            Any tmp_46 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_26, snk_u_27});
+                    SNK_KEEP(tmp_46); SNK_CHECK(148);
+            Any snk_u_28 = py::box(str("k"));  SNK_KEEP(snk_u_28);
+            Node* node_31 = py::init_rooted(py::make<Node>(), py::box(str("k")));
+                    SNK_KEEP(node_31); SNK_CHECK(148);
+            Any snk_u_29 = py::box(node_31);  SNK_KEEP(snk_u_29, node_31);
+            Any tmp_47 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_28, snk_u_29});
+                    SNK_KEEP(tmp_47); SNK_CHECK(148);
+            Any tmp_48 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_47});
+                    SNK_KEEP(tmp_48); SNK_CHECK(148);
+            Any tmp_49 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_45, tmp_46, tmp_48});
+                    SNK_KEEP(tmp_49); SNK_CHECK(148);
+            py::print(tmp_49);  SNK_KEEP(tmp_49); SNK_CHECK(148);
             // L149: print(armed("fire" + str(r)).fire())
-            snakehead::str tmp_50 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_50 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_50); SNK_CHECK(149);
-            snakehead::Any armed_1 = ::snk::dynamic_callee_keeps::armed(
-                    snakehead::box("fire" + tmp_50));  SNK_KEEP(armed_1); SNK_CHECK(149);
-            snakehead::Any tmp_51 = snakehead::dyn::callmethod(site_fire_1, armed_1, {});
+            Any armed_1 = dynamic_callee_keeps::armed(py::box("fire" + tmp_50));
+                    SNK_KEEP(armed_1); SNK_CHECK(149);
+            Any tmp_51 = py::dyn::callmethod(site_fire_1, armed_1, {});
                     SNK_KEEP(tmp_51); SNK_CHECK(149);
-            snakehead::print(tmp_51);  SNK_KEEP(tmp_51); SNK_CHECK(149);
+            py::print(tmp_51);  SNK_KEEP(tmp_51); SNK_CHECK(149);
             // L150: h = armed("self" + str(r))
-            snakehead::str tmp_52 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_52 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_52); SNK_CHECK(150);
-            h = ::snk::dynamic_callee_keeps::armed(snakehead::box("self" + tmp_52));
-                    SNK_KEEP(h); SNK_CHECK(150);
+            h = dynamic_callee_keeps::armed(py::box("self" + tmp_52));  SNK_KEEP(h); SNK_CHECK(150);
             // L151: print(h.f(h, Node("y")))
-            Node* node_32 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("y")));  SNK_KEEP(node_32); SNK_CHECK(151);
-            snakehead::Any tmp_53 = snakehead::dyn::callmethod(site_f_1, h,
-                    {h, snakehead::box(node_32)});  SNK_KEEP(tmp_53, node_32); SNK_CHECK(151);
-            snakehead::print(tmp_53);  SNK_KEEP(tmp_53); SNK_CHECK(151);
+            Node* node_32 = py::init_rooted(py::make<Node>(), py::box(str("y")));
+                    SNK_KEEP(node_32); SNK_CHECK(151);
+            Any tmp_53 = py::dyn::callmethod(site_f_1, h, {h, py::box(node_32)});
+                    SNK_KEEP(tmp_53, node_32); SNK_CHECK(151);
+            py::print(tmp_53);  SNK_KEEP(tmp_53); SNK_CHECK(151);
             // L152: print(h.drop(Node("z")))
-            Node* node_33 = snakehead::init_rooted(snakehead::make<Node>(),
-                    snakehead::box(snakehead::str("z")));  SNK_KEEP(node_33); SNK_CHECK(152);
-            snakehead::Any tmp_54 = snakehead::dyn::callmethod(site_drop_1, h,
-                    {snakehead::box(node_33)});  SNK_KEEP(tmp_54, node_33); SNK_CHECK(152);
-            snakehead::print(tmp_54);  SNK_KEEP(tmp_54); SNK_CHECK(152);
+            Node* node_33 = py::init_rooted(py::make<Node>(), py::box(str("z")));
+                    SNK_KEEP(node_33); SNK_CHECK(152);
+            Any tmp_54 = py::dyn::callmethod(site_drop_1, h, {py::box(node_33)});
+                    SNK_KEEP(tmp_54, node_33); SNK_CHECK(152);
+            py::print(tmp_54);  SNK_KEEP(tmp_54); SNK_CHECK(152);
             // L153: box["n"] = raises("up" + str(r))
-            snakehead::str tmp_55 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(29), "", {r}));
+            str tmp_55 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_55);
                     SNK_DROP(armed_1, closure_1, closure_2, keeper_1, keeper_2, node_1, node_10);
                     SNK_DROP(node_11, node_12, node_13, node_14, node_15, node_16, node_17);
@@ -1083,130 +930,108 @@ void main()
                     SNK_DROP(tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50);
                     SNK_DROP(tmp_51, tmp_52, tmp_53, tmp_54, tmp_6, tmp_7, tmp_8, tmp_9);
                     SNK_CHECK(153);
-            snakehead::Any raises_1 = ::snk::dynamic_callee_keeps::raises(
-                    snakehead::box("up" + tmp_55));
+            Any raises_1 = dynamic_callee_keeps::raises(py::box("up" + tmp_55));
                     SNK_KEEP(raises_1); SNK_DROP(tmp_55); SNK_CHECK(153);
-            snakehead::dyn::setitem(::snk::dynamic_callee_keeps::box,
-                    snakehead::box(snakehead::str("n")), raises_1);
+            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), raises_1);
                     SNK_DROP(raises_1); SNK_CHECK(153);
             SNK_TRY {
                 // L155: box["n"](Node("x"))
-                snakehead::Any tmp_56 = snakehead::dyn::getitem(::snk::dynamic_callee_keeps::box,
-                        snakehead::box(snakehead::str("n")));  SNK_KEEP(tmp_56); SNK_CHECK(155);
-                Node* node_34 = snakehead::init_rooted(snakehead::make<Node>(),
-                        snakehead::box(snakehead::str("x")));  SNK_KEEP(node_34); SNK_CHECK(155);
-                snakehead::dyn::call(tmp_56, {snakehead::box(node_34)});
+                Any tmp_56 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
+                        SNK_KEEP(tmp_56); SNK_CHECK(155);
+                Node* node_34 = py::init_rooted(py::make<Node>(), py::box(str("x")));
+                        SNK_KEEP(node_34); SNK_CHECK(155);
+                py::dyn::call(tmp_56, {py::box(node_34)});
                         SNK_KEEP(node_34); SNK_DROP(node_34, tmp_56); SNK_CHECK(155);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
-                ::snk::dynamic_callee_keeps::churn(snakehead::box(snakehead::Int(40)));
-                        SNK_CHECK(157);
+            } SNK_EXCEPT(ValueError, e) {
+                dynamic_callee_keeps::churn(py::box(Int(40)));  SNK_CHECK(157);
                 // L158: print(e)
-                snakehead::str tmp_57 = snakehead::exception_str(e);  SNK_CHECK(158);
-                snakehead::print(tmp_57);  SNK_CHECK(158);
+                str tmp_57 = py::exception_str(e);  SNK_CHECK(158);
+                py::print(tmp_57);  SNK_CHECK(158);
             } SNK_END_TRY
         }
     }
     // L159: print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-    Node* node_35 = snakehead::init_rooted(snakehead::make<Node>(),
-            snakehead::box(snakehead::str("b")));  SNK_KEEP(node_35); SNK_CHECK_GC(159);
-    snakehead::Any tmp_58 = snakehead::box(node_35);  SNK_KEEP(tmp_58, node_35); SNK_GC();
-    Node* node_36 = snakehead::init_rooted(snakehead::make<Node>(),
-            snakehead::box(snakehead::str("a")));  SNK_KEEP(node_36); SNK_CHECK_GC(159);
-    snakehead::Any tmp_59 = snakehead::box(node_36);  SNK_KEEP(tmp_59, node_36); SNK_GC();
-    snakehead::Any snk_u_30 = snakehead::box(snakehead::list<snakehead::Any>{tmp_58, tmp_59});
-            SNK_KEEP(snk_u_30); SNK_GC();
-    snakehead::Any tmp_60 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_4{}),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_60); SNK_CHECK_GC(159);
-    snakehead::Any tmp_61 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key",
-            {snk_u_30, tmp_60});  SNK_KEEP(tmp_61); SNK_CHECK_GC(159);
-    snakehead::Any tmp_62 = snakehead::dyn::getitem(tmp_61, snakehead::box(snakehead::Int(0)));
-            SNK_KEEP(tmp_62); SNK_CHECK_GC(159);
-    snakehead::Any tmp_63 = snakehead::dyn::getattr(site_name_1, tmp_62);
-            SNK_KEEP(tmp_63); SNK_CHECK(159);
-    snakehead::print(tmp_63);  SNK_KEEP(tmp_63); SNK_CHECK_GC(159);
+    Node* node_35 = py::init_rooted(py::make<Node>(), py::box(str("b")));
+            SNK_KEEP(node_35); SNK_CHECK_GC(159);
+    Any tmp_58 = py::box(node_35);  SNK_KEEP(tmp_58, node_35); SNK_GC();
+    Node* node_36 = py::init_rooted(py::make<Node>(), py::box(str("a")));
+            SNK_KEEP(node_36); SNK_CHECK_GC(159);
+    Any tmp_59 = py::box(node_36);  SNK_KEEP(tmp_59, node_36); SNK_GC();
+    Any snk_u_30 = py::box(list<Any>{tmp_58, tmp_59});  SNK_KEEP(snk_u_30); SNK_GC();
+    Any tmp_60 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
+            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+            });  SNK_KEEP(tmp_60); SNK_CHECK_GC(159);
+    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_30, tmp_60});
+            SNK_KEEP(tmp_61); SNK_CHECK_GC(159);
+    Any tmp_62 = py::dyn::getitem(tmp_61, py::box(Int(0)));  SNK_KEEP(tmp_62); SNK_CHECK_GC(159);
+    Any tmp_63 = py::dyn::getattr(site_name_1, tmp_62);  SNK_KEEP(tmp_63); SNK_CHECK(159);
+    py::print(tmp_63);  SNK_KEEP(tmp_63); SNK_CHECK_GC(159);
     // L160: print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-    snakehead::list<snakehead::Any> snk_h_comp_160_10;  SNK_KEEP(snk_h_comp_160_10);
-    snakehead::Any snk_h_v_v_160_10;  SNK_KEEP(snk_h_v_v_160_10);
+    list<Any> comp;  SNK_KEEP(comp);
+    Any v;  SNK_KEEP(v);
     // L160: [v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-    snakehead::Any tmp_64 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_5{}),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_64); SNK_CHECK_GC(160);
-    Node* node_37 = snakehead::init_rooted(snakehead::make<Node>(),
-            snakehead::box(snakehead::str("p")));  SNK_KEEP(node_37); SNK_CHECK_GC(160);
-    snakehead::Any tmp_65 = snakehead::box(node_37);  SNK_KEEP(tmp_65, node_37); SNK_GC();
-    Node* node_38 = snakehead::init_rooted(snakehead::make<Node>(),
-            snakehead::box(snakehead::str("q")));  SNK_KEEP(node_38); SNK_CHECK_GC(160);
-    snakehead::Any tmp_66 = snakehead::box(node_38);  SNK_KEEP(tmp_66, node_38); SNK_GC();
-    snakehead::Any tmp_67 = snakehead::dyn::run(snakehead::dyn::Op(49), "map",
-            {tmp_64, snakehead::box(snakehead::list<snakehead::Any>{tmp_65, tmp_66})});
+    Any tmp_64 = py::dyn::function(fn<Any(Any)>(lambda_closure_5{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
+            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+            });  SNK_KEEP(tmp_64); SNK_CHECK_GC(160);
+    Node* node_37 = py::init_rooted(py::make<Node>(), py::box(str("p")));
+            SNK_KEEP(node_37); SNK_CHECK_GC(160);
+    Any tmp_65 = py::box(node_37);  SNK_KEEP(tmp_65, node_37); SNK_GC();
+    Node* node_38 = py::init_rooted(py::make<Node>(), py::box(str("q")));
+            SNK_KEEP(node_38); SNK_CHECK_GC(160);
+    Any tmp_66 = py::box(node_38);  SNK_KEEP(tmp_66, node_38); SNK_GC();
+    Any tmp_67 = py::dyn::run(py::dyn::Op(49), "map", {tmp_64, py::box(list<Any>{tmp_65, tmp_66})});
             SNK_KEEP(tmp_67); SNK_CHECK_GC(160);
-    snakehead::Iterator<snakehead::Any>* tmp_68 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_67}));
+    Iterator<Any>* tmp_68 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_67}));
             SNK_KEEP(tmp_68); SNK_DROP(h, node_35, node_36, node_37, node_38, r, snk_u_30, tmp_58);
             SNK_DROP(tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66);
             SNK_DROP(tmp_67); SNK_CHECK_GC(160);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_68;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_68);
-    while (generator_1->next(snk_h_v_v_160_10)) {  SNK_KEEP(snk_h_v_v_160_10); SNK_GC_POLL(160);
+    Iterator<Any>* generator_1 = tmp_68;  SNK_KEEP(generator_1); SNK_DROP(tmp_68);
+    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
         // L160: [v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-        snakehead::Any tmp_69 = snakehead::dyn::getattr(site_name_2, snk_h_v_v_160_10);
-                SNK_CHECK(160);
-        snk_h_comp_160_10.append(tmp_69);  SNK_CHECK(160);
+        Any tmp_69 = py::dyn::getattr(site_name_2, v);  SNK_CHECK(160);
+        comp.append(tmp_69);  SNK_CHECK(160);
     }
-            SNK_KEEP(snk_h_v_v_160_10); SNK_DROP(generator_1, snk_h_v_v_160_10); SNK_CHECK(160);
-    snakehead::print(snakehead::box(snk_h_comp_160_10));
-            SNK_KEEP(snk_h_comp_160_10); SNK_DROP(snk_h_comp_160_10); SNK_CHECK_GC(160);
+            SNK_KEEP(v); SNK_DROP(generator_1, v); SNK_CHECK(160);
+    py::print(py::box(comp));  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(160);
 }
 
 // dynamic_callee_keeps.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
 
-    ::snk::dynamic_callee_keeps::box = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
+    dynamic_callee_keeps::box = py::stored_global<Any>(Any());  SNK_GC();
 
     // L7: box = {}
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    ::snk::dynamic_callee_keeps::box = snakehead::stored_global<snakehead::Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(7);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+    dynamic_callee_keeps::box = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(7);
 
-    ::snk::dynamic_callee_keeps::main();  SNK_CHECK(163);
+    dynamic_callee_keeps::main();  SNK_CHECK(163);
 }
 
 // The module's initialisation (dynamic_callee_keeps.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -1218,51 +1043,51 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_callee_keeps::snk_h_init();  SNK_CHECK(0);
+    dynamic_callee_keeps::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->name);
+    py::trace(t, this->items);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->f);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
-void run_closure_0::trace_fields(snakehead::Tracer& t) const
+void run_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->node);
-    snakehead::trace(t, this->words);
+    py::trace(t, this->node);
+    py::trace(t, this->words);
 }
 
-void run_closure_1::trace_fields(snakehead::Tracer& t) const
+void run_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->node);
+    py::trace(t, this->node);
 }
 
-void run_closure_2::trace_fields(snakehead::Tracer& t) const
+void run_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->words);
+    py::trace(t, this->words);
 }
 
-void run_closure_3::trace_fields(snakehead::Tracer& t) const
+void run_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->node);
+    py::trace(t, this->node);
 }
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_callee_keeps

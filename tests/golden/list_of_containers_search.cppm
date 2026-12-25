@@ -15,9 +15,13 @@ export module list_of_containers_search;
 
 import snakehead;
 
-export namespace snk::list_of_containers_search {
+namespace snk::list_of_containers_search {
 
-inline constexpr const char* snk_file_ = "list_of_containers_search.py";
+namespace py = snakehead;
+
+}  // namespace snk::list_of_containers_search
+
+export namespace snk::list_of_containers_search {
 
 // L4: def main() -> None:
 void main();

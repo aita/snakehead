@@ -19,73 +19,73 @@ import snakehead;
 
 namespace snk::raising_values {
 
+using py::BaseException;
+
 // L9: def __init__(self, why: str) -> None:
-SNK_SMALL void Stop::init_(snakehead::str why)
+SNK_SMALL void Stop::init_(str why)
 {
     SNK_DEF("__init__", 9, void);
 
-    snakehead::set_exception_args(this);
-    this->why = snakehead::stored<snakehead::str>(this, why);
+    py::set_exception_args(this);
+    this->why = py::stored<str>(this, why);
 }
 
 // L55: def __init__(self, limit: int) -> None:
-SNK_SMALL void Gate::init_(snakehead::Int limit)
+SNK_SMALL void Gate::init_(Int limit)
 {
-    this->limit = snakehead::stored<snakehead::Int>(this, limit);
+    this->limit = py::stored<Int>(this, limit);
 }
 
 // L58: def pass_(self, x: int) -> int:
-snakehead::Int Gate::pass_(snakehead::Int x)
+Int Gate::pass_(Int x)
 {
-    SNK_DEF("pass_", 58, snakehead::Int);
+    SNK_DEF("pass_", 58, Int);
 
-    if (x > limit) {
+    if (x > this->limit) {
         // L60: raise Stop("over the limit")
-        Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "over the limit");  SNK_CHECK(60);
+        Stop* stop_1 = py::init(py::make<Stop>(), "over the limit");  SNK_CHECK(60);
         SNK_RAISE(stop_1, 60);
     }
     return x;
 }
 
 // L18: def check_positive(x: int) -> int:
-snakehead::Int check_positive(snakehead::Int x)
+Int check_positive(Int x)
 {
-    SNK_DEF("check_positive", 18, snakehead::Int);
+    SNK_DEF("check_positive", 18, Int);
 
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
-        snakehead::str value_1 = snakehead::format("not positive: ", x);  SNK_CHECK(20);
-        Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), value_1);  SNK_CHECK(20);
+        str value_1 = py::format("not positive: ", x);  SNK_CHECK(20);
+        Stop* stop_1 = py::init(py::make<Stop>(), value_1);  SNK_CHECK(20);
         SNK_RAISE(stop_1, 20);
     }
     return x * 2;
 }
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
+SNK_SMALL Int apply(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("apply", 24, snakehead::Int);  SNK_ROOTS(f, (snakehead::Int) result_1);
+    SNK_DEF("apply", 24, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L25: return f(x) + 1
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(25);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(25);
     return result_1 + 1;
 }
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-snakehead::list<snakehead::Int> apply_all(
-        snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs, snakehead::Int x)
+list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
 {
-    SNK_DEF("apply_all", 28, snakehead::list<snakehead::Int>);
+    SNK_DEF("apply_all", 28, list<Int>);
 
-    snakehead::list<snakehead::Int> out_;
-            SNK_ROOTS(fs, x, out_, (snakehead::fn<snakehead::Int(snakehead::Int)>) f);
-    for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(30);
+    list<Int> out_;  SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
+    for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(30);
         SNK_TRY {
             // L32: out.append(f(x))
-            snakehead::Int result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(32);
+            Int result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(32);
             out_.append(result_1);
         } SNK_EXCEPT(Stop, e) {
-            snakehead::print("stopped:", e->why);  SNK_CHECK(34);
+            py::print("stopped:", e->why);  SNK_CHECK(34);
             out_.append(-1);
         } SNK_END_TRY
     }
@@ -93,11 +93,11 @@ snakehead::list<snakehead::Int> apply_all(
 }
 
 // L39: def run(action: Callable[[], None]) -> str:
-snakehead::str run(snakehead::fn<void()> action)
+str run(fn<void()> action)
 {
-    SNK_DEF("run", 39, snakehead::str);
+    SNK_DEF("run", 39, str);
 
-    snakehead::str result = {};  SNK_ROOTS(action, result);
+    str result = {};  SNK_ROOTS(action, result);
     SNK_TRY {
         action();  SNK_CHECK_GC(41);
         result = "ok";  SNK_KEEP(result);
@@ -107,19 +107,19 @@ snakehead::str run(snakehead::fn<void()> action)
     return result;
 }
 
-snakehead::Int capped_closure_0::operator()(snakehead::Int x)
+Int capped_closure_0::operator()(Int x)
 {
-    SNK_DEF("capped", 72, snakehead::Int);
+    SNK_DEF("capped", 72, Int);
 
     if (x > limit) {
         // L74: raise Stop("too big")
-        Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "too big");  SNK_CHECK(74);
+        Stop* stop_1 = py::init(py::make<Stop>(), "too big");  SNK_CHECK(74);
         SNK_RAISE(stop_1, 74);
     }
     return x;
 }
 
-snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
+Int lambda_closure_1::operator()(Int x)
 {
     return x - 1;
 }
@@ -128,21 +128,20 @@ void flaky_closure_2::operator()()
 {
     SNK_DEF("flaky", 80, void);
 
-    const bool snk_test_1 =
-            snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Lt, false>(
+    const bool snk_test_1 = py::shadow::update_test<false, py::shadow::Cmp::Lt, false>(
             attempts->value, 1, 2);
     if (snk_test_1) {
         // L84: raise Retry()
-        SNK_RAISE(snakehead::make<Retry>(), 84);
+        SNK_RAISE(py::make<Retry>(), 84);
     }
 }
 
-bool lambda_closure_3::operator()(snakehead::Int x)
+bool lambda_closure_3::operator()(Int x)
 {
     return x > 4;
 }
 
-bool lambda_closure_4::operator()(snakehead::str s)
+bool lambda_closure_4::operator()(str s)
 {
     return s == "z";
 }
@@ -152,124 +151,109 @@ void main()
 {
     SNK_DEF("main", 64, void);
 
-    snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
-            SNK_ROOTS(attempts, (snakehead::Int) apply_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) capped,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) tmp_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) tmp_2,
-                    (snakehead::fn<void()>) flaky, (snakehead::str) run_1, (Gate*) g,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) check,
-                    (snakehead::Int) result_1, (snakehead::Int) apply_3);
+    py::Cell<Int>* attempts = py::make<py::Cell<Int>>();
+            SNK_ROOTS(attempts, (Int) apply_1, (fn<Int(Int)>) capped, (fn<Int(Int)>) tmp_1,
+                    (fn<Int(Int)>) tmp_2, (fn<void()>) flaky, (str) run_1, (Gate*) g,
+                    (fn<Int(Int)>) check, (Int) result_1, (Int) apply_3);
     // L65: print(apply(check_positive, 3))
-    snakehead::Int apply_1 = ::snk::raising_values::apply(::snk::raising_values::check_positive, 3);
+    Int apply_1 = raising_values::apply(raising_values::check_positive, 3);
             SNK_KEEP(apply_1); SNK_CHECK_GC(65);
-    snakehead::print(apply_1);  SNK_KEEP(apply_1); SNK_CHECK_GC(65);
+    py::print(apply_1);  SNK_KEEP(apply_1); SNK_CHECK_GC(65);
     SNK_TRY {
         // L67: print(apply(check_positive, -1))
-        snakehead::Int apply_2 = ::snk::raising_values::apply(::snk::raising_values::check_positive,
-                -1);  SNK_CHECK(67);
-        snakehead::print(apply_2);  SNK_CHECK_GC(67);
+        Int apply_2 = raising_values::apply(raising_values::check_positive, -1);  SNK_CHECK(67);
+        py::print(apply_2);  SNK_CHECK_GC(67);
     } SNK_EXCEPT(Stop, e) {
-        snakehead::print("caught", e->why);  SNK_CHECK_GC(69);
+        py::print("caught", e->why);  SNK_CHECK_GC(69);
     } SNK_END_TRY
     std::int64_t limit = 10;
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_0{limit};
-            SNK_KEEP(capped);
+    fn<Int(Int)> capped = capped_closure_0{limit};  SNK_KEEP(capped);
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::raising_values::check_positive;
-            SNK_KEEP(tmp_1);
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_1{};  SNK_KEEP(tmp_2);
-    snakehead::list<snakehead::Int> apply_all_1 =
-            ::snk::raising_values::apply_all(
-            snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
-            20);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(76);
-    snakehead::print(apply_all_1);  SNK_CHECK_GC(76);
+    fn<Int(Int)> tmp_1 = raising_values::check_positive;  SNK_KEEP(tmp_1);
+    fn<Int(Int)> tmp_2 = lambda_closure_1{};  SNK_KEEP(tmp_2);
+    list<Int> apply_all_1 = raising_values::apply_all(list<fn<Int(Int)>>{tmp_1, capped, tmp_2}, 20);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(76);
+    py::print(apply_all_1);  SNK_CHECK_GC(76);
     // L77: print(apply_all([check_positive, capped], -5))
-    snakehead::list<snakehead::Int> apply_all_2 =
-            ::snk::raising_values::apply_all(
-            snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{
-            ::snk::raising_values::check_positive, capped}, -5);  SNK_DROP(capped); SNK_CHECK(77);
-    snakehead::print(apply_all_2);  SNK_CHECK_GC(77);
+    list<Int> apply_all_2 = raising_values::apply_all(
+            list<fn<Int(Int)>>{raising_values::check_positive, capped}, -5);
+            SNK_DROP(capped); SNK_CHECK(77);
+    py::print(apply_all_2);  SNK_CHECK_GC(77);
     attempts->value = 0;
 
-    snakehead::fn<void()> flaky = flaky_closure_2{attempts};  SNK_KEEP(flaky);
+    fn<void()> flaky = flaky_closure_2{attempts};  SNK_KEEP(flaky);
     // L85: print(run(flaky), run(flaky), attempts)
-    snakehead::str run_1 = ::snk::raising_values::run(flaky);  SNK_KEEP(run_1); SNK_CHECK(85);
-    snakehead::str run_2 = ::snk::raising_values::run(flaky);  SNK_DROP(flaky); SNK_CHECK(85);
-    snakehead::print(run_1, run_2, attempts->value);
+    str run_1 = raising_values::run(flaky);  SNK_KEEP(run_1); SNK_CHECK(85);
+    str run_2 = raising_values::run(flaky);  SNK_DROP(flaky); SNK_CHECK(85);
+    py::print(run_1, run_2, attempts->value);
             SNK_KEEP(run_1); SNK_DROP(attempts, run_1); SNK_CHECK_GC(85);
-    Gate* g = snakehead::init(snakehead::make<Gate>(), 5);  SNK_KEEP(g);
-    snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
-            SNK_KEEP(check, g); SNK_GC();
+    Gate* g = py::init(py::make<Gate>(), 5);  SNK_KEEP(g);
+    fn<Int(Int)> check = py::bind_method(g, &Gate::pass_);  SNK_KEEP(check, g); SNK_GC();
     // L88: print(check(4), apply(g.pass_, 5))
-    snakehead::Int result_1 = check(snakehead::Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(88);
-    snakehead::Int apply_3 = ::snk::raising_values::apply(snakehead::bind_method(g, &Gate::pass_),
-            5);  SNK_KEEP(apply_3, g); SNK_DROP(g); SNK_CHECK_GC(88);
-    snakehead::print(result_1, apply_3);  SNK_KEEP(apply_3, result_1); SNK_CHECK_GC(88);
+    Int result_1 = check(Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(88);
+    Int apply_3 = raising_values::apply(py::bind_method(g, &Gate::pass_), 5);
+            SNK_KEEP(apply_3, g); SNK_DROP(g); SNK_CHECK_GC(88);
+    py::print(result_1, apply_3);  SNK_KEEP(apply_3, result_1); SNK_CHECK_GC(88);
     SNK_TRY {
-        check(snakehead::Int(6));  SNK_CHECK_GC(90);
+        check(Int(6));  SNK_CHECK_GC(90);
     } SNK_EXCEPT(Stop, e) {
-        snakehead::print("gate:", e->why);  SNK_CHECK_GC(92);
+        py::print("gate:", e->why);  SNK_CHECK_GC(92);
     } SNK_END_GUARD  SNK_DROP(check); SNK_PASS();
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
-    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
-    snakehead::fn<bool(snakehead::Int)> test = lambda_closure_3{};
-    snakehead::Int first_of_1 = ::snk::raising_values::first_of<snakehead::Int>(xs, test);
-            SNK_CHECK(93);
-    snakehead::print(first_of_1);  SNK_CHECK_GC(93);
+    list<Int> xs = list<Int>{1, 5, 9};
+    fn<bool(Int)> test = lambda_closure_3{};
+    Int first_of_1 = raising_values::first_of<Int>(xs, test);  SNK_CHECK(93);
+    py::print(first_of_1);  SNK_CHECK_GC(93);
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
-    snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
-    snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_4{};
-    snakehead::str first_of_2 = ::snk::raising_values::first_of<snakehead::str>(xs_1, test_1);
-            SNK_CHECK(94);
-    snakehead::print(first_of_2);  SNK_CHECK_GC(94);
+    list<str> xs_1 = list<str>{"a", "b"};
+    fn<bool(str)> test_1 = lambda_closure_4{};
+    str first_of_2 = raising_values::first_of<str>(xs_1, test_1);  SNK_CHECK(94);
+    py::print(first_of_2);  SNK_CHECK_GC(94);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Stop::trace_fields(snakehead::Tracer& t) const
+void Stop::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->why);
+    py::trace(t, this->why);
 }
 
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-        0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
-        &Stop::gc_type, "__main__", snakehead::type_id("__main__", "Stop"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Stop>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
+        &Stop::descriptor};
+const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
+        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Retry::trace_fields(snakehead::Tracer&) const {}
+void Retry::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Retry::gc_type{sizeof(Retry), &snakehead::trace_object<Retry>, nullptr,
-        false, 0, &Retry::descriptor};
-const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::descriptor,
-        &Retry::gc_type, "__main__", snakehead::type_id("__main__", "Retry"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Retry>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Retry::gc_type{sizeof(Retry), &py::trace_object<Retry>, nullptr, false, 0,
+        &Retry::descriptor};
+const py::Descriptor Retry::descriptor{"Retry", &Exception::descriptor, &Retry::gc_type, "__main__",
+        py::type_id("__main__", "Retry"), py::Kind::Class, 0, py::object_offset_of<Retry>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Gate::trace_fields(snakehead::Tracer& t) const
+void Gate::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->limit);
+    py::trace(t, this->limit);
 }
 
 SNK_CLASS_TABLES(Gate, "Gate", "__main__");
 
-void capped_closure_0::trace_fields(snakehead::Tracer& t) const
+void capped_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->limit);
+    py::trace(t, this->limit);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void flaky_closure_2::trace_fields(snakehead::Tracer& t) const
+void flaky_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->attempts);
+    py::trace(t, this->attempts);
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::raising_values

@@ -66,6 +66,9 @@ import time;
 
 namespace snk::subprocess {
 
+using py::ImportError;
+using py::operator*;
+
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_is_windows)(void);
@@ -186,770 +189,744 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_doom)(void *
         std::int64_t);
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
+py::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
 {
-    return snakehead::ffi::of_pointer<ffi_type_char_P_>(snakehead_ffi_snakehead_system_sys_data());
+    return py::ffi::of_pointer<ffi_type_char_P_>(snakehead_ffi_snakehead_system_sys_data());
 }
 
 // snakehead_system.lib.sys_strerror (linked): sys_strerror(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_strerror_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_strerror(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_strerror(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_is_windows (linked): sys_is_windows() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_windows());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_is_windows());
 }
 
 // snakehead_system.lib.sys_no_children (linked): sys_no_children() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_no_children_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_no_children());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_no_children());
 }
 
 // snakehead_system.lib.sys_utf8_whole (linked): sys_utf8_whole(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_utf8_whole(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_utf8_whole(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_open (linked): sys_open(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_as(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open_as(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_flag(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_open_flag(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_close(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_close(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_size_left (linked): sys_size_left(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_size_left_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_size_left(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_size_left(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_isatty (linked): sys_isatty(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_isatty_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_isatty(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_isatty(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_read (linked): sys_read(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_read_on (linked): sys_read_on(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_on_(Int a0, Int a1,
+        Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read_on(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read_on(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read_to(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_read_to(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_seek(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_seek(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_truncate (linked): sys_truncate(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(snakehead::Int a0,
-        snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_truncate_(Int a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_truncate(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_truncate(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_errno (linked): sys_errno(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_errno_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_errno(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_errno(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_getcwd (linked): sys_getcwd() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_getcwd());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_getcwd());
 }
 
 // snakehead_system.lib.sys_chdir (linked): sys_chdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_chdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_chdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_mkdir (linked): sys_mkdir(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_mkdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_mkdir(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_rmdir (linked): sys_rmdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rmdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_unlink (linked): sys_unlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_unlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_unlink(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_rename (linked): sys_rename(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rename(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rename(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_link (linked): sys_link(const char *, const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_link(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_link(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data)));
 }
 
 // snakehead_system.lib.sys_symlink (linked): sys_symlink(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_symlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_symlink(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_readlink (linked): sys_readlink(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_readlink(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_readlink(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_chmod (linked): sys_chmod(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_chmod(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_chmod(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_access (linked): sys_access(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_access(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_access(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_utime (linked): sys_utime(const char *, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const py::ffi::CData* a0, Int a1,
+        Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_utime(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_utime(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_stat (linked): sys_stat(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_stat(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_stat(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_fstat (linked): sys_fstat(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fstat_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_fstat(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_fstat(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_stat_field (linked): sys_stat_field(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_stat_field(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_stat_field(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_listdir (linked): sys_listdir(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_listdir(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_listdir(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_write_fd (linked): sys_write_fd(int64_t, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(Int a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_write_fd(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pread(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pread(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
-        const snakehead::ffi::CData* a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(Int a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(
             static_cast<std::int64_t>(a0.low_bits()), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_fsync(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_fsync(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_dup (linked): sys_dup(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_dup_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_dup(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_dup(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_pipe (linked): sys_pipe() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pipe_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pipe());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pipe());
 }
 
 // snakehead_system.lib.sys_umask (linked): sys_umask(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_umask_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_umask(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_umask(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_pid (linked): sys_pid(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pid_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pid(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_pid(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_random (linked): sys_random(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_random_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_random(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_random(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_environ (linked): sys_environ(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_environ_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_environ(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_environ(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_setenv (linked): sys_setenv(const char *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_setenv(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_setenv(
             reinterpret_cast<const char *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.sys_cpus (linked): sys_cpus() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_cpus_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_cpus());
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_cpus());
 }
 
 // snakehead_system.lib.sys_terminal (linked): sys_terminal(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_terminal(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_terminal(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(
             reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
-        snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(Int a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_copy(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_copy(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_disk(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_disk(
             reinterpret_cast<const char *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_exit_now(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.file_new (linked): file_new(int64_t, int64_t, int64_t) -> sys_file *
-snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snakehead::Int a1,
-        snakehead::Int a2) noexcept
+py::ffi::CData* ffi_fn_snakehead_system_file_new_(Int a0, Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(
+    return py::ffi::of_pointer<ffi_type_struct_Ssys_file_P_Msnakehead_system_>(
             snakehead_ffi_snakehead_system_file_new(static_cast<std::int64_t>(a0.low_bits()),
             static_cast<std::int64_t>(a1.low_bits()), static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
-void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept
+void ffi_fn_snakehead_system_file_free_(const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return;
     }
     snakehead_ffi_snakehead_system_file_free(reinterpret_cast<void *>(a0->data));
 }
 
 // snakehead_system.lib.file_crowded (linked): file_crowded() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_crowded());
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_crowded());
 }
 
 // snakehead_system.lib.file_buffer (linked): file_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_buffer(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_buffer(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.file_pending (linked): file_pending(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_pending(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_pending(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.file_put (linked): file_put(sys_file *, const char *, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_put(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_put(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
@@ -957,62 +934,60 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(
 // snakehead_system.lib.child_start (linked): child_start(sys_file *, const char *, int64_t, const
 //         char *, int64_t, const char *, int64_t, const char *, int64_t, int64_t, int64_t, const
 //         char *, int64_t, int64_t, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        const snakehead::ffi::CData* a3, snakehead::Int a4, const snakehead::ffi::CData* a5,
-        snakehead::Int a6, const snakehead::ffi::CData* a7, snakehead::Int a8, snakehead::Int a9,
-        snakehead::Int a10, const snakehead::ffi::CData* a11, snakehead::Int a12,
-        snakehead::Int a13, snakehead::Int a14, snakehead::Int a15) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, const py::ffi::CData* a3, Int a4,
+        const py::ffi::CData* a5, Int a6, const py::ffi::CData* a7, Int a8, Int a9, Int a10,
+        const py::ffi::CData* a11, Int a12, Int a13, Int a14, Int a15) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a3)) {
+    if (!py::ffi::in_use(a3)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a4)) {
+    if (!py::ffi::fits<std::int64_t>(a4)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a5)) {
+    if (!py::ffi::in_use(a5)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a6)) {
+    if (!py::ffi::fits<std::int64_t>(a6)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a7)) {
+    if (!py::ffi::in_use(a7)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a8)) {
+    if (!py::ffi::fits<std::int64_t>(a8)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a9)) {
+    if (!py::ffi::fits<std::int64_t>(a9)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a10)) {
+    if (!py::ffi::fits<std::int64_t>(a10)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a11)) {
+    if (!py::ffi::in_use(a11)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a12)) {
+    if (!py::ffi::fits<std::int64_t>(a12)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a13)) {
+    if (!py::ffi::fits<std::int64_t>(a13)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a14)) {
+    if (!py::ffi::fits<std::int64_t>(a14)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a15)) {
+    if (!py::ffi::fits<std::int64_t>(a15)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_start(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_start(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), reinterpret_cast<const char *>(a3->data),
             static_cast<std::int64_t>(a4.low_bits()), reinterpret_cast<const char *>(a5->data),
@@ -1024,332 +999,325 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_start_(
 }
 
 // snakehead_system.lib.child_step (linked): child_step() -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_step_() noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_step());
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_step());
 }
 
 // snakehead_system.lib.child_poll (linked): child_poll(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_poll_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_poll(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_poll(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.child_sleep (linked): child_sleep(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_sleep_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_sleep(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_sleep(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.child_signal (linked): child_signal(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_signal_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_signal(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_signal(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.child_ready (linked): child_ready(int64_t, int64_t, int64_t, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(snakehead::Int a0,
-        snakehead::Int a1, snakehead::Int a2, snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_child_ready_(Int a0, Int a1, Int a2,
+        Int a3) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_child_ready(
+    return py::ffi::result(snakehead_ffi_snakehead_system_child_ready(
             static_cast<std::int64_t>(a0.low_bits()), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_signal_name (linked): sys_signal_name(int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(
-        snakehead::Int a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_signal_name_(Int a0) noexcept
 {
-    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+    if (!py::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_signal_name(
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_signal_name(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) ->
 //         int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_put_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_put_now(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_buffer(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_buffer(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_ahead(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_ahead(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_line(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_line(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
-snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
-        snakehead::Int a1) noexcept
+py::ffi::CData* ffi_fn_snakehead_system_random_take_(const py::ffi::CData* a0, Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::of_pointer<ffi_type_char_P_>(
+    return py::ffi::of_pointer<ffi_type_char_P_>(
             snakehead_ffi_snakehead_system_random_take(reinterpret_cast<void *>(a0->data),
             static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_fill(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_fill(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_settle(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_settle(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_near(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_near(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1, snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const py::ffi::CData* a0,
+        Int a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_seek(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_seek(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits()),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_tell(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_tell(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_put_now(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_put_now(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
 
 // snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_put(
+    return py::ffi::result(snakehead_ffi_snakehead_system_random_put(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t)
 //         -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1, snakehead::Int a2,
-        snakehead::Int a3) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2, Int a3) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+    if (!py::ffi::fits<std::int64_t>(a3)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_write(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_write(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits()), static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
-        const snakehead::ffi::CData* a0) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(
+        const py::ffi::CData* a0) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_flush(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_flush(
             reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.file_close (linked): file_close(sys_file *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(
-        const snakehead::ffi::CData* a0, snakehead::Int a1) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const py::ffi::CData* a0,
+        Int a1) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+    if (!py::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_close(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_close(
             reinterpret_cast<void *>(a0->data), static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
-        const snakehead::ffi::CData* a0, const snakehead::ffi::CData* a1,
-        snakehead::Int a2) noexcept
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const py::ffi::CData* a0,
+        const py::ffi::CData* a1, Int a2) noexcept
 {
-    if (!snakehead::ffi::in_use(a0)) {
+    if (!py::ffi::in_use(a0)) {
         return {};
     }
-    if (!snakehead::ffi::in_use(a1)) {
+    if (!py::ffi::in_use(a1)) {
         return {};
     }
-    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+    if (!py::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_doom(
+    return py::ffi::result(snakehead_ffi_snakehead_system_file_doom(
             reinterpret_cast<void *>(a0->data), reinterpret_cast<const char *>(a1->data),
             static_cast<std::int64_t>(a2.low_bits())));
 }
@@ -1360,131 +1328,116 @@ namespace snk::subprocess {
 
 // L96: def __init__(self, returncode: int, cmd: _Command, output: _Output = None, stderr: _Output =
 //         None) -> None:
-SNK_SMALL void CalledProcessError::init_(snakehead::Int returncode,
-        std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> output,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> stderr_)
+SNK_SMALL void CalledProcessError::init_(Int returncode, std::variant<list<str>, str> cmd,
+        std::variant<bytes, str, std::monostate> output,
+        std::variant<bytes, str, std::monostate> stderr_)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this, returncode, cmd, output, stderr_, (snakehead::Any) snk_u);
+    SNK_ROOTS_IN(py::ctx(), this, returncode, cmd, output, stderr_, (Any) snk_u);
 
     // L97: super().__init__(returncode, _argument(cmd))
-    snakehead::Any snk_u = snakehead::box(returncode);  SNK_KEEP(snk_u, returncode);
-    snakehead::Any _argument_1 = ::snk::subprocess::_argument(cmd);
-    snakehead::set_exception_args(this, snk_u, _argument_1);  SNK_KEEP(snk_u);
-    this->returncode = snakehead::stored<snakehead::Int>(this, returncode);
-    this->cmd = snakehead::stored<std::variant<snakehead::list<snakehead::str>, snakehead::str>>(
-            this, cmd);
-    this->output =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
-            output);
-    this->stderr_ =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
-            stderr_);
+    Any snk_u = py::box(returncode);  SNK_KEEP(snk_u, returncode);
+    Any _argument_1 = subprocess::_argument(cmd);
+    py::set_exception_args(this, snk_u, _argument_1);  SNK_KEEP(snk_u);
+    this->returncode = py::stored<Int>(this, returncode);
+    this->cmd = py::stored<std::variant<list<str>, str>>(this, cmd);
+    this->output = py::stored<std::variant<bytes, str, std::monostate>>(this, output);
+    this->stderr_ = py::stored<std::variant<bytes, str, std::monostate>>(this, stderr_);
 }
 
 // L103: def __str__(self) -> str:
-snakehead::str CalledProcessError::str_()
+str CalledProcessError::str_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::bytes) taken_1, (snakehead::str) name);
-    if (returncode < 0) {
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (bytes) taken_1, (str) name);
+    if (this->returncode < 0) {
         // L105: name = taken(lib.sys_signal_name(-self.returncode)).decode()
-        snakehead::Int sys_signal_name_1 =
-                snakehead::ffi::int_result(snakehead::host_call(
-                ffi_fn_snakehead_system_sys_signal_name_, -returncode));  SNK_CHECK(105);
-        snakehead::bytes taken_1 = ::snk::snakehead_files::taken(sys_signal_name_1);
+        Int sys_signal_name_1 = py::ffi::int_result(
+                py::host_call(ffi_fn_snakehead_system_sys_signal_name_, -this->returncode));
+                SNK_CHECK(105);
+        bytes taken_1 = ::snk::snakehead_files::taken(sys_signal_name_1);
                 SNK_KEEP(taken_1); SNK_CHECK(105);
-        snakehead::str name = taken_1.decode_utf8();
-                SNK_KEEP(name); SNK_DROP(taken_1); SNK_CHECK(105);
-        if (snakehead::len(name) != 0) {
+        str name = taken_1.decode_utf8();  SNK_KEEP(name); SNK_DROP(taken_1); SNK_CHECK(105);
+        if (py::len(name) != 0) {
             // L107: return f"Command '{_shown(self.cmd)}' died with <Signals.{name}:
             //         {-self.returncode}>."
-            snakehead::str value_1 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-                    "' died with <Signals.", name, ": ", -returncode, ">.");
+            str value_1 = py::format("Command '", subprocess::_shown(this->cmd),
+                    "' died with <Signals.", name, ": ", -this->returncode, ">.");
                     SNK_KEEP(name); SNK_CHECK(107);
             return value_1;
         }
                 SNK_DROP(name);
         // L108: return f"Command '{_shown(self.cmd)}' died with unknown signal {-self.returncode}."
-        snakehead::str value_2 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-                "' died with unknown signal ", -returncode, ".");  SNK_CHECK(108);
+        str value_2 = py::format("Command '", subprocess::_shown(this->cmd),
+                "' died with unknown signal ", -this->returncode, ".");  SNK_CHECK(108);
         return value_2;
     }
     // L109: return f"Command '{_shown(self.cmd)}' returned non-zero exit status {self.returncode}."
-    snakehead::str value_3 = snakehead::format("Command '", ::snk::subprocess::_shown(cmd),
-            "' returned non-zero exit status ", returncode, ".");  SNK_CHECK(109);
+    str value_3 = py::format("Command '", subprocess::_shown(this->cmd),
+            "' returned non-zero exit status ", this->returncode, ".");  SNK_CHECK(109);
     return value_3;
 }
 
 // L112: def stdout(self) -> _Output:
 // Alias for output attribute, to match stderr
-SNK_SMALL std::variant<snakehead::bytes, snakehead::str,
-        std::monostate> CalledProcessError::stdout_()
+SNK_SMALL std::variant<bytes, str, std::monostate> CalledProcessError::stdout_()
 {
-    return output;
+    return this->output;
 }
 
 // L125: def __init__(self, cmd: _Command, timeout: float, output: _Output = None, stderr: _Output =
 //         None) -> None:
-void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd,
-        double timeout, std::variant<snakehead::bytes, snakehead::str, std::monostate> output,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> stderr_)
+void TimeoutExpired::init_(std::variant<list<str>, str> cmd, double timeout,
+        std::variant<bytes, str, std::monostate> output,
+        std::variant<bytes, str, std::monostate> stderr_)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, cmd, output, stderr_, (snakehead::Any) _argument_1,
-            (snakehead::Int) tmp_1, (snakehead::Any) value_1);
+    SNK_ROOTS_IN(py::ctx(), this, cmd, output, stderr_, (Any) _argument_1, (Int) tmp_1,
+            (Any) value_1);
 
     // L126: super().__init__(_argument(cmd), int(timeout) if timeout == int(timeout) else timeout)
-    snakehead::Any _argument_1 = ::snk::subprocess::_argument(cmd);  SNK_KEEP(_argument_1);
-    snakehead::Int tmp_1 = snakehead::to_int(timeout);  SNK_KEEP(tmp_1); SNK_CHECK(126);
-    snakehead::Any value_1;  SNK_KEEP(value_1);
+    Any _argument_1 = subprocess::_argument(cmd);  SNK_KEEP(_argument_1);
+    Int tmp_1 = py::to_int(timeout);  SNK_KEEP(tmp_1); SNK_CHECK(126);
+    Any value_1;  SNK_KEEP(value_1);
     if (timeout == tmp_1) {
-        snakehead::Int tmp_2 = snakehead::to_int(timeout);  SNK_CHECK(126);
-        value_1 = snakehead::box(tmp_2);  SNK_KEEP(value_1);
+        Int tmp_2 = py::to_int(timeout);  SNK_CHECK(126);
+        value_1 = py::box(tmp_2);  SNK_KEEP(value_1);
     } else {
-        value_1 = snakehead::box(timeout);  SNK_KEEP(value_1);
+        value_1 = py::box(timeout);  SNK_KEEP(value_1);
     }
-    snakehead::set_exception_args(this, _argument_1, value_1);  SNK_KEEP(_argument_1, value_1);
-    this->cmd = snakehead::stored<std::variant<snakehead::list<snakehead::str>, snakehead::str>>(
-            this, cmd);
+    py::set_exception_args(this, _argument_1, value_1);  SNK_KEEP(_argument_1, value_1);
+    this->cmd = py::stored<std::variant<list<str>, str>>(this, cmd);
     this->timeout = timeout;
-    this->output =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
-            output);
-    this->stderr_ =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
-            stderr_);
+    this->output = py::stored<std::variant<bytes, str, std::monostate>>(this, output);
+    this->stderr_ = py::stored<std::variant<bytes, str, std::monostate>>(this, stderr_);
 }
 
 // L132: def __str__(self) -> str:
-snakehead::str TimeoutExpired::str_()
+str TimeoutExpired::str_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
-    double t = timeout;
+    py::Unrooted unrooted_;
+    double t = this->timeout;
     // L135: seconds = str(int(t)) if t == int(t) else str(t)
-    snakehead::Int tmp_1 = snakehead::to_int(t);  SNK_CHECK(135);
-    snakehead::str value_1;
-            SNK_ROOTS_IN(snakehead::ctx(), this, tmp_1, value_1, (snakehead::str) seconds);
+    Int tmp_1 = py::to_int(t);  SNK_CHECK(135);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, tmp_1, value_1, (str) seconds);
     if (t == tmp_1) {
-        snakehead::Int tmp_2 = snakehead::to_int(t);  SNK_CHECK(135);
-        snakehead::str tmp_3 = snakehead::to_str(tmp_2);  SNK_CHECK(135);
+        Int tmp_2 = py::to_int(t);  SNK_CHECK(135);
+        str tmp_3 = py::to_str(tmp_2);  SNK_CHECK(135);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     } else {
-        value_1 = snakehead::to_str(t);  SNK_KEEP(value_1);
+        value_1 = py::to_str(t);  SNK_KEEP(value_1);
     }
-    snakehead::str seconds = value_1;  SNK_KEEP(seconds); SNK_DROP(value_1);
-    return snakehead::format("Command '", ::snk::subprocess::_shown(cmd), "' timed out after ",
-            seconds, " seconds");
+    str seconds = value_1;  SNK_KEEP(seconds); SNK_DROP(value_1);
+    return py::format("Command '", subprocess::_shown(this->cmd), "' timed out after ", seconds,
+            " seconds");
 }
 
 // L139: def stdout(self) -> _Output:
-SNK_SMALL std::variant<snakehead::bytes, snakehead::str, std::monostate> TimeoutExpired::stdout_()
+SNK_SMALL std::variant<bytes, str, std::monostate> TimeoutExpired::stdout_()
 {
-    return output;
+    return this->output;
 }
 
 }  // namespace snk::subprocess
@@ -1494,160 +1447,150 @@ namespace snk::subprocess {
 // L284: def __init__(self) -> None:
 SNK_SMALL void Pipes_::init_()
 {
-    p2cread = snakehead::stored<snakehead::Int>(this, -1);
-    p2cwrite = snakehead::stored<snakehead::Int>(this, -1);
-    c2pread = snakehead::stored<snakehead::Int>(this, -1);
-    c2pwrite = snakehead::stored<snakehead::Int>(this, -1);
-    errread = snakehead::stored<snakehead::Int>(this, -1);
-    errwrite = snakehead::stored<snakehead::Int>(this, -1);
-    devnull = snakehead::stored<snakehead::Int>(this, -1);  SNK_ROOTS_IN(snakehead::ctx(), this);
-    pipes = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>());
+    this->p2cread = py::stored<Int>(this, -1);
+    this->p2cwrite = py::stored<Int>(this, -1);
+    this->c2pread = py::stored<Int>(this, -1);
+    this->c2pwrite = py::stored<Int>(this, -1);
+    this->errread = py::stored<Int>(this, -1);
+    this->errwrite = py::stored<Int>(this, -1);
+    this->devnull = py::stored<Int>(this, -1);  SNK_ROOTS_IN(py::ctx(), this);
+    this->pipes = py::stored<list<Int>>(this, list<Int>());
 }
 
 // L294: def take_input(self) -> io.FileIO:
 // The parent's end of the child's input as a file, which closes it from here on.
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_input()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
 
-    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, p2cwrite}, "wb", true);  SNK_KEEP(raw); SNK_CHECK(296);
-    p2cwrite = snakehead::stored<snakehead::Int>(this, -1);
+    ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
+            this->p2cwrite}, "wb", true);  SNK_KEEP(raw); SNK_CHECK(296);
+    this->p2cwrite = py::stored<Int>(this, -1);
     return raw;
 }
 
 // L300: def take_output(self) -> io.FileIO:
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_output()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
 
-    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, c2pread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(301);
-    c2pread = snakehead::stored<snakehead::Int>(this, -1);
+    ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
+            this->c2pread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(301);
+    this->c2pread = py::stored<Int>(this, -1);
     return raw;
 }
 
 // L305: def take_errors(self) -> io.FileIO:
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_errors()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
 
-    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, errread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(306);
-    errread = snakehead::stored<snakehead::Int>(this, -1);
+    ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
+            this->errread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(306);
+    this->errread = py::stored<Int>(this, -1);
     return raw;
 }
 
 // L310: def null(self) -> int:
-SNK_SMALL snakehead::Int Pipes_::null()
+SNK_SMALL Int Pipes_::null()
 {
-    SNK_LIB_FRAME(snakehead::Int);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    if (devnull == -1) {
+    if (this->devnull == -1) {
         // L312: self.devnull = os.open(os.devnull, os.O_RDWR)
-        snakehead::Int open_1 = ::snk::os::open(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+        Int open_1 =
+                ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, ::snk::os::path::devnull}, ::snk::os::O_RDWR_, 511);
                 SNK_CHECK(312);
-        devnull = snakehead::stored<snakehead::Int>(this, open_1);
+        this->devnull = py::stored<Int>(this, open_1);
     }
-    return devnull;
+    return this->devnull;
 }
 
 // L315: def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
-void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_)
+void Pipes_::open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, stdin_, stdout_, stderr_,
-            (snakehead::shadow::ErasedWide) snk_held_19,
-            (snakehead::shadow::ErasedWide) snk_held_20,
-            (snakehead::shadow::ErasedWide) snk_held_21);
+    SNK_ROOTS_IN(py::ctx(), this, stdin_, stdout_, stderr_, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
 
-    if (stdin_ == snakehead::none) {
+    if (stdin_ == none) {
     } else if (stdin_.index() == 1) {
         if (*std::get_if<1>(&stdin_) == PIPE) {  SNK_KEEP(stdin_);
-            auto snk_held_19 = ::snk::os::pipe();  SNK_KEEP(snk_held_19);
-            auto& [snk_h_unpacked320_16_0, snk_h_unpacked320_30_1] = snk_held_19;  SNK_CHECK(320);
-            p2cread = snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_16_0);
-            p2cwrite = snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_30_1);
-            pipes.append(p2cread);
+            auto held = ::snk::os::pipe();  SNK_KEEP(held);
+            auto& [unpacked320, unpacked320_2] = held;  SNK_CHECK(320);
+            this->p2cread = py::stored<Int>(this, unpacked320);
+            this->p2cwrite = py::stored<Int>(this, unpacked320_2);
+            this->pipes.append(this->p2cread);
         } else {  SNK_KEEP(stdin_);
             if (*std::get_if<1>(&stdin_) == DEVNULL) {  SNK_KEEP(stdin_);
                 // L323: self.p2cread = self.null()
-                snakehead::Int null_1 = null();  SNK_CHECK(323);
-                p2cread = snakehead::stored<snakehead::Int>(this, null_1);
+                Int null_1 = null();  SNK_CHECK(323);
+                this->p2cread = py::stored<Int>(this, null_1);
             } else {  SNK_KEEP(stdin_);
-                p2cread = snakehead::stored<snakehead::Int>(this, *std::get_if<1>(&stdin_));
-                        SNK_KEEP(stdin_);
+                this->p2cread = py::stored<Int>(this, *std::get_if<1>(&stdin_));  SNK_KEEP(stdin_);
             }
         }
     } else {
         // L327: self.p2cread = stdin.fileno()
-        snakehead::Int fileno_1 = (*std::get_if<0>(&stdin_))->fileno();
-                SNK_KEEP(stdin_); SNK_CHECK(327);
-        p2cread = snakehead::stored<snakehead::Int>(this, fileno_1);
+        Int fileno_1 = (*std::get_if<0>(&stdin_))->fileno();  SNK_KEEP(stdin_); SNK_CHECK(327);
+        this->p2cread = py::stored<Int>(this, fileno_1);
     }
-    if (stdout_ == snakehead::none) {
+    if (stdout_ == none) {
     } else if (stdout_.index() == 1) {
         if (*std::get_if<1>(&stdout_) == PIPE) {  SNK_KEEP(stdout_);
-            auto snk_held_20 = ::snk::os::pipe();  SNK_KEEP(snk_held_20);
-            auto& [snk_h_unpacked332_16_0, snk_h_unpacked332_30_1] = snk_held_20;  SNK_CHECK(332);
-            c2pread = snakehead::stored<snakehead::Int>(this, snk_h_unpacked332_16_0);
-            c2pwrite = snakehead::stored<snakehead::Int>(this, snk_h_unpacked332_30_1);
-            pipes.append(c2pwrite);
+            auto held_2 = ::snk::os::pipe();  SNK_KEEP(held_2);
+            auto& [unpacked332, unpacked332_2] = held_2;  SNK_CHECK(332);
+            this->c2pread = py::stored<Int>(this, unpacked332);
+            this->c2pwrite = py::stored<Int>(this, unpacked332_2);
+            this->pipes.append(this->c2pwrite);
         } else {  SNK_KEEP(stdout_);
             if (*std::get_if<1>(&stdout_) == DEVNULL) {  SNK_KEEP(stdout_);
                 // L335: self.c2pwrite = self.null()
-                snakehead::Int null_2 = null();  SNK_CHECK(335);
-                c2pwrite = snakehead::stored<snakehead::Int>(this, null_2);
+                Int null_2 = null();  SNK_CHECK(335);
+                this->c2pwrite = py::stored<Int>(this, null_2);
             } else {  SNK_KEEP(stdout_);
-                c2pwrite = snakehead::stored<snakehead::Int>(this, *std::get_if<1>(&stdout_));
+                this->c2pwrite = py::stored<Int>(this, *std::get_if<1>(&stdout_));
                         SNK_KEEP(stdout_);
             }
         }
     } else {
         // L339: self.c2pwrite = stdout.fileno()
-        snakehead::Int fileno_2 = (*std::get_if<0>(&stdout_))->fileno();
-                SNK_KEEP(stdout_); SNK_CHECK(339);
-        c2pwrite = snakehead::stored<snakehead::Int>(this, fileno_2);
+        Int fileno_2 = (*std::get_if<0>(&stdout_))->fileno();  SNK_KEEP(stdout_); SNK_CHECK(339);
+        this->c2pwrite = py::stored<Int>(this, fileno_2);
     }
-    if (stderr_ == snakehead::none) {
+    if (stderr_ == none) {
     } else if (stderr_.index() == 1) {
         if (*std::get_if<1>(&stderr_) == PIPE) {  SNK_KEEP(stderr_);
-            auto snk_held_21 = ::snk::os::pipe();  SNK_KEEP(snk_held_21);
-            auto& [snk_h_unpacked344_16_0, snk_h_unpacked344_30_1] = snk_held_21;  SNK_CHECK(344);
-            errread = snakehead::stored<snakehead::Int>(this, snk_h_unpacked344_16_0);
-            errwrite = snakehead::stored<snakehead::Int>(this, snk_h_unpacked344_30_1);
-            pipes.append(errwrite);
+            auto held_3 = ::snk::os::pipe();  SNK_KEEP(held_3);
+            auto& [unpacked344, unpacked344_2] = held_3;  SNK_CHECK(344);
+            this->errread = py::stored<Int>(this, unpacked344);
+            this->errwrite = py::stored<Int>(this, unpacked344_2);
+            this->pipes.append(this->errwrite);
         } else {  SNK_KEEP(stderr_);
             if (*std::get_if<1>(&stderr_) == STDOUT) {  SNK_KEEP(stderr_);
-                errwrite = snakehead::stored<snakehead::Int>(this,
-                        c2pwrite != -1 ? c2pwrite : snakehead::Int(1));
+                this->errwrite = py::stored<Int>(this,
+                        this->c2pwrite != -1 ? this->c2pwrite : Int(1));
             } else {  SNK_KEEP(stderr_);
                 if (*std::get_if<1>(&stderr_) == DEVNULL) {  SNK_KEEP(stderr_);
                     // L349: self.errwrite = self.null()
-                    snakehead::Int null_3 = null();  SNK_CHECK(349);
-                    errwrite = snakehead::stored<snakehead::Int>(this, null_3);
+                    Int null_3 = null();  SNK_CHECK(349);
+                    this->errwrite = py::stored<Int>(this, null_3);
                 } else {  SNK_KEEP(stderr_);
-                    errwrite = snakehead::stored<snakehead::Int>(this, *std::get_if<1>(&stderr_));
+                    this->errwrite = py::stored<Int>(this, *std::get_if<1>(&stderr_));
                             SNK_KEEP(stderr_);
                 }
             }
         }
     } else {
         // L353: self.errwrite = stderr.fileno()
-        snakehead::Int fileno_3 = (*std::get_if<0>(&stderr_))->fileno();
-                SNK_KEEP(stderr_); SNK_CHECK(353);
-        errwrite = snakehead::stored<snakehead::Int>(this, fileno_3);
+        Int fileno_3 = (*std::get_if<0>(&stderr_))->fileno();  SNK_KEEP(stderr_); SNK_CHECK(353);
+        this->errwrite = py::stored<Int>(this, fileno_3);
     }
 }
 
@@ -1657,15 +1600,14 @@ void Pipes_::close_childs()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::list<snakehead::Int> ends = pipes;  SNK_ROOTS_IN(snakehead::ctx(), this, ends);
-    pipes = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>());
-    if (devnull != -1) {
-        ends.append(devnull);
-        devnull = snakehead::stored<snakehead::Int>(this, -1);
+    list<Int> ends = this->pipes;  SNK_ROOTS_IN(py::ctx(), this, ends);
+    this->pipes = py::stored<list<Int>>(this, list<Int>());
+    if (this->devnull != -1) {
+        ends.append(this->devnull);
+        this->devnull = py::stored<Int>(this, -1);
     }
-    for (snakehead::Int fd : ends) {
-        ::snk::subprocess::_close(fd);  SNK_CHECK(363);
+    for (Int fd : ends) {
+        subprocess::_close(fd);  SNK_CHECK(363);
     }
 }
 
@@ -1673,16 +1615,14 @@ void Pipes_::close_childs()
 // There is no child: every end that no file has.
 void Pipes_::close()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::shadow::ErasedWide) snk_held_22);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     close_childs();  SNK_CHECK(367);
     {
-        auto&& snk_held_22 = snakehead::list<snakehead::Int>{p2cwrite, c2pread, errread};
-                SNK_KEEP(snk_held_22);
-        for (snakehead::Int fd : snk_held_22) {
+        auto&& held = list<Int>{this->p2cwrite, this->c2pread, this->errread};  SNK_KEEP(held);
+        for (Int fd : held) {
             if (fd != -1) {
-                ::snk::subprocess::_close(fd);  SNK_CHECK(370);
+                subprocess::_close(fd);  SNK_CHECK(370);
             }
         }
     }
@@ -1697,33 +1637,29 @@ namespace snk::subprocess {
 //         StrPath | None, env: dict[str, str] | None, restore_signals: bool, start_new_session:
 //         bool, pass_fds: list[int], umask: int, process_group: int | None) -> None:
 void _snk_class_Popen_bytes::init_(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, snakehead::Int bufsize,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_, bool close_fds,
-        bool shell,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
-        bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
-        snakehead::Int umask, snakehead::Optional<snakehead::Int> process_group)
+        std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, Int bufsize,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> executable,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_, bool close_fds, bool shell,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> cwd,
+        Optional<dict<str, str>> env, bool restore_signals, bool start_new_session,
+        list<Int> pass_fds, Int umask, Optional<Int> process_group)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
-            env, pass_fds, umask, process_group, (snakehead::stack<Pipes_>) _pipes_obj,
-            (Pipes_*) pipes, (::snk::io::FileIO*) raw, (::snk::io::BufferedWriter*) into,
+    SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+            pass_fds, umask, process_group, (py::stack<Pipes_>) _pipes_obj, (Pipes_*) pipes,
+            (::snk::io::FileIO*) raw, (::snk::io::BufferedWriter*) into,
             (::snk::io::BufferedReader*) outof);
 
-    snakehead::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
+    py::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
     // L718: super().__init__(_command(args, shell), "", "")
-    std::variant<snakehead::list<snakehead::str>, snakehead::str> _command_1 =
-            ::snk::subprocess::_command(args, shell);  SNK_CHECK(718);
-    Popen<snakehead::bytes>::init_(_command_1, "", "");  SNK_CHECK(718);
+    std::variant<list<str>, str> _command_1 = subprocess::_command(args, shell);  SNK_CHECK(718);
+    Popen<bytes>::init_(_command_1, "", "");  SNK_CHECK(718);
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
     this->stderr_ = nullptr;
-    Pipes_* pipes = snakehead::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
+    Pipes_* pipes = py::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(724);
         ::snk::io::FileIO* raw;
@@ -1733,14 +1669,13 @@ void _snk_class_Popen_bytes::init_(
             raw = take_input_1;  SNK_KEEP(raw);
             if (bufsize == 0) {
                 this->stdin_ = raw;
-                _in = raw;
+                this->_in = raw;
             } else {
                 ::snk::io::BufferedWriter* into =
-                        snakehead::init(snakehead::make<::snk::io::BufferedWriter>(), raw,
-                        bufsize > 1 ? bufsize : snakehead::Int(131072));
-                        SNK_KEEP(into); SNK_CHECK(731);
+                        py::init(py::make<::snk::io::BufferedWriter>(), raw,
+                        bufsize > 1 ? bufsize : Int(131072));  SNK_KEEP(into); SNK_CHECK(731);
                 this->stdin_ = into;
-                _in = into;
+                this->_in = into;
             }
         }
         ::snk::io::BufferedReader* outof;
@@ -1750,15 +1685,15 @@ void _snk_class_Popen_bytes::init_(
             raw = take_output_1;  SNK_KEEP(raw);
             if (bufsize == 0) {
                 this->stdout_ = raw;
-                _out = raw;
+                this->_out = raw;
             } else {
                 // L740: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
                 ::snk::io::BufferedReader* bufferedreader_1 =
-                        snakehead::init(snakehead::make<::snk::io::BufferedReader>(), raw,
-                        bufsize > 1 ? bufsize : snakehead::Int(131072));  SNK_CHECK(740);
+                        py::init(py::make<::snk::io::BufferedReader>(), raw,
+                        bufsize > 1 ? bufsize : Int(131072));  SNK_CHECK(740);
                 outof = bufferedreader_1;  SNK_KEEP(outof);
                 this->stdout_ = outof;
-                _out = outof;
+                this->_out = outof;
             }
         }
         if (pipes->errread != -1) {
@@ -1767,25 +1702,25 @@ void _snk_class_Popen_bytes::init_(
             raw = take_errors_1;  SNK_KEEP(raw);
             if (bufsize == 0) {
                 this->stderr_ = raw;
-                _err = raw;
+                this->_err = raw;
             } else {
                 // L749: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
                 ::snk::io::BufferedReader* bufferedreader_2 =
-                        snakehead::init(snakehead::make<::snk::io::BufferedReader>(), raw,
-                        bufsize > 1 ? bufsize : snakehead::Int(131072));  SNK_CHECK(749);
+                        py::init(py::make<::snk::io::BufferedReader>(), raw,
+                        bufsize > 1 ? bufsize : Int(131072));  SNK_CHECK(749);
                 outof = bufferedreader_2;  SNK_KEEP(outof);
                 this->stderr_ = outof;
-                _err = outof;
+                this->_err = outof;
             }
         }
         _execute(this->args, executable, close_fds, shell, cwd, env, restore_signals,
                 start_new_session, pass_fds, umask,
-                process_group == snakehead::none ? snakehead::Int(-1) : *process_group, pipes);
+                process_group == none ? Int(-1) : *process_group, pipes);
                 SNK_KEEP(process_group); SNK_CHECK(752);
-    } SNK_EXCEPT(snakehead::BaseException) {
+    } SNK_EXCEPT(BaseException) {
         _failed(pipes);  SNK_CHECK(755);
         // L756: raise
-        SNK_REQUIRE(snakehead::reraise(), 756);  SNK_PASS();
+        SNK_REQUIRE(py::reraise(), 756);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_PASS();
     pipes->close_childs();  SNK_CHECK(757);
 }
@@ -1810,12 +1745,12 @@ SNK_SMALL _snk_class_Popen_bytes* _snk_class_Popen_bytes::enter_()
 
 // L770: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
 //         traceback: object) -> None:
-SNK_SMALL bool _snk_class_Popen_bytes::exit_(snakehead::BaseException* value)
+SNK_SMALL bool _snk_class_Popen_bytes::exit_(BaseException* value)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));  SNK_CHECK(771);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    snk_u_Zuleave(py::is<KeyboardInterrupt>(value));  SNK_CHECK(771);
     return false;
 }
 
@@ -1838,16 +1773,14 @@ SNK_SMALL bool _snk_class_Popen_bytes::exit_(snakehead::BaseException* value)
 // universal_newlines.
 //
 // Snakehead: of a file that is no pipe, an empty text or bytes, where CPython gives None.
-std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicate(
-        snakehead::Optional<snakehead::bytes> input, snakehead::Optional<double> timeout)
+std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> input,
+        Optional<double> timeout)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::bytes, snakehead::bytes>);
+    SNK_LIB_FRAME(std::pair<bytes, bytes>);
 
-    snakehead::Optional<snakehead::bytes> out_ =
-            snakehead::Optional<snakehead::bytes>{snakehead::nothing};
-    snakehead::Optional<snakehead::bytes> err =
-            snakehead::Optional<snakehead::bytes>{snakehead::nothing};
-            SNK_ROOTS_IN(snakehead::ctx(), this, input, out_, err);
+    Optional<bytes> out_ = Optional<bytes>{py::nothing};
+    Optional<bytes> err = Optional<bytes>{py::nothing};
+            SNK_ROOTS_IN(py::ctx(), this, input, out_, err);
     // L794: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -1867,53 +1800,52 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
     //           self._exchange(b"" if input is None else input, timeout)
     //           out = b"".join(self._outs)
     //           err = b"".join(self._errs)
-    bool _simple_1 = _simple(input != snakehead::none && snakehead::len(*input) > 0, timeout);
+    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);
             SNK_KEEP(input); SNK_CHECK(794);
     if (_simple_1) {
-        if (stdin_ != snakehead::none) {
-            if (input != snakehead::none && snakehead::len(*input) > 0) {  SNK_KEEP(input);
+        if (this->stdin_ != none) {
+            if (input != none && py::len(*input) > 0) {  SNK_KEEP(input);
                 SNK_TRY {
                     // L798: self.stdin.write(input)
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(stdin_, "write"), 798);
-                    snakehead::not_none(stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(798);
-                } SNK_EXCEPT(snakehead::BrokenPipeError) {
+                    SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 798);
+                    py::not_none(this->stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(798);
+                } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
             } else {  SNK_KEEP(input);
             }
             _close_in();  SNK_CHECK(801);
         }
-        if (stdout_ != snakehead::none) {
+        if (this->stdout_ != none) {
             // L803: out = self.stdout.read()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stdout_, "read"), 803);
-            snakehead::bytes read_1 = snakehead::not_none(stdout_)->read(
-                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(803);
-            out_ = snakehead::Optional<snakehead::bytes>{snakehead::some, read_1};  SNK_KEEP(out_);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 803);
+            bytes read_1 = py::not_none(this->stdout_)->read(Optional<Int>{py::some, -1});
+                    SNK_CHECK(803);
+            out_ = Optional<bytes>{py::some, read_1};  SNK_KEEP(out_);
             // L804: self.stdout.close()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stdout_, "close"), 804);
-            snakehead::not_none(stdout_)->close();  SNK_CHECK(804);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "close"), 804);
+            py::not_none(this->stdout_)->close();  SNK_CHECK(804);
         }
-        if (stderr_ != snakehead::none) {
+        if (this->stderr_ != none) {
             // L806: err = self.stderr.read()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stderr_, "read"), 806);
-            snakehead::bytes read_2 = snakehead::not_none(stderr_)->read(
-                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(806);
-            err = snakehead::Optional<snakehead::bytes>{snakehead::some, read_2};  SNK_KEEP(err);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "read"), 806);
+            bytes read_2 = py::not_none(this->stderr_)->read(Optional<Int>{py::some, -1});
+                    SNK_CHECK(806);
+            err = Optional<bytes>{py::some, read_2};  SNK_KEEP(err);
             // L807: self.stderr.close()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stderr_, "close"), 807);
-            snakehead::not_none(stderr_)->close();  SNK_CHECK(807);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "close"), 807);
+            py::not_none(this->stderr_)->close();  SNK_CHECK(807);
         }
-        wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(808);
+        wait(Optional<double>{py::nothing});  SNK_CHECK(808);
     } else {
-        _exchange(input == snakehead::none ? snakehead::bytes_literal<"">() : *input, timeout);
+        _exchange(input == none ? py::bytes_literal<"">() : *input, timeout);
                 SNK_KEEP(input); SNK_CHECK(810);
-        out_ = snakehead::Optional<snakehead::bytes>{snakehead::some,
-                snakehead::bytes_literal<"">().join(_outs)};  SNK_KEEP(out_);
-        err = snakehead::Optional<snakehead::bytes>{snakehead::some,
-                snakehead::bytes_literal<"">().join(_errs)};  SNK_KEEP(err);
+        out_ = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_outs)};
+                SNK_KEEP(out_);
+        err = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_errs)};  SNK_KEEP(err);
     }
             SNK_DROP(input);
-    return {out_ == snakehead::none ? snakehead::bytes_literal<"">() : *out_,
-            err == snakehead::none ? snakehead::bytes_literal<"">() : *err};
+    return {out_ == none ? py::bytes_literal<"">() : *out_,
+            err == none ? py::bytes_literal<"">() : *err};
 }
 
 // L817: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath |
@@ -1922,55 +1854,50 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
 //         bool, pass_fds: list[int], umask: int, process_group: int | None, encoding: str | None =
 //         None, errors: str | None = None) -> None:
 void _snk_class_Popen_str::init_(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, snakehead::Int bufsize,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_, bool close_fds,
-        bool shell,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
-        bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
-        snakehead::Int umask, snakehead::Optional<snakehead::Int> process_group,
-        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors)
+        std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, Int bufsize,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> executable,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_, bool close_fds, bool shell,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> cwd,
+        Optional<dict<str, str>> env, bool restore_signals, bool start_new_session,
+        list<Int> pass_fds, Int umask, Optional<Int> process_group, Optional<str> encoding,
+        Optional<str> errors)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
-            env, pass_fds, umask, process_group, encoding, errors,
-            (snakehead::stack<Pipes_>) _pipes_obj,
-            (std::variant<snakehead::list<snakehead::str>, snakehead::str>) _command_1,
-            (Pipes_*) pipes, (::snk::io::BufferedWriter*) raw, (::snk::io::TextIOWrapper*) into,
+    SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+            pass_fds, umask, process_group, encoding, errors, (py::stack<Pipes_>) _pipes_obj,
+            (std::variant<list<str>, str>) _command_1, (Pipes_*) pipes,
+            (::snk::io::BufferedWriter*) raw, (::snk::io::TextIOWrapper*) into,
             (::snk::io::TextIOWrapper*) outof);
 
-    snakehead::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
+    py::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
     // L821: super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
-    std::variant<snakehead::list<snakehead::str>, snakehead::str> _command_1 =
-            ::snk::subprocess::_command(args, shell);  SNK_KEEP(_command_1); SNK_CHECK(821);
-    Popen<snakehead::str>::init_(_command_1, snakehead::truthy(encoding) ? *encoding : "utf-8",
-            snakehead::truthy(errors) ? *errors : "strict");
+    std::variant<list<str>, str> _command_1 = subprocess::_command(args, shell);
+            SNK_KEEP(_command_1); SNK_CHECK(821);
+    Popen<str>::init_(_command_1, py::truthy(encoding) ? *encoding : "utf-8",
+            py::truthy(errors) ? *errors : "strict");
             SNK_KEEP(_command_1, encoding, errors); SNK_DROP(_command_1, encoding, errors);
             SNK_CHECK(821);
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
     this->stderr_ = nullptr;
-    Pipes_* pipes = snakehead::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
+    Pipes_* pipes = py::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(827);
         if (pipes->p2cwrite != -1) {
             // L829: raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
             ::snk::io::FileIO* take_input_1 = pipes->take_input();  SNK_CHECK(829);
             ::snk::io::BufferedWriter* raw =
-                    snakehead::init(snakehead::make<::snk::io::BufferedWriter>(), take_input_1,
-                    bufsize > 1 ? bufsize : snakehead::Int(131072));  SNK_KEEP(raw); SNK_CHECK(829);
+                    py::init(py::make<::snk::io::BufferedWriter>(), take_input_1,
+                    bufsize > 1 ? bufsize : Int(131072));  SNK_KEEP(raw); SNK_CHECK(829);
             ::snk::io::TextIOWrapper* into =
-                    snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(), raw,
-                    snakehead::Optional<snakehead::str>{snakehead::some, this->encoding},
-                    snakehead::Optional<snakehead::str>{snakehead::some, this->errors},
-                    snakehead::Optional<snakehead::str>{snakehead::nothing}, bufsize == 1,
-                    bufsize == 0);  SNK_KEEP(into); SNK_CHECK(830);
+                    py::init_rooted(py::make<::snk::io::TextIOWrapper>(), raw,
+                    Optional<str>{py::some, this->encoding}, Optional<str>{py::some, this->errors},
+                    Optional<str>{py::nothing}, bufsize == 1, bufsize == 0);
+                    SNK_KEEP(into); SNK_CHECK(830);
             this->stdin_ = into;
-            _in = into;
+            this->_in = into;
         }
         ::snk::io::TextIOWrapper* outof;
         if (pipes->c2pread != -1) {
@@ -1979,7 +1906,7 @@ void _snk_class_Popen_str::init_(
             ::snk::io::TextIOWrapper* _reader_1 = _reader(take_output_1, bufsize);  SNK_CHECK(834);
             outof = _reader_1;  SNK_KEEP(outof);
             this->stdout_ = outof;
-            _out = outof;
+            this->_out = outof;
         }
         if (pipes->errread != -1) {
             // L838: outof = self._reader(pipes.take_errors(), bufsize)
@@ -1987,37 +1914,35 @@ void _snk_class_Popen_str::init_(
             ::snk::io::TextIOWrapper* _reader_2 = _reader(take_errors_1, bufsize);  SNK_CHECK(838);
             outof = _reader_2;  SNK_KEEP(outof);
             this->stderr_ = outof;
-            _err = outof;
+            this->_err = outof;
         }
         _execute(this->args, executable, close_fds, shell, cwd, env, restore_signals,
                 start_new_session, pass_fds, umask,
-                process_group == snakehead::none ? snakehead::Int(-1) : *process_group, pipes);
+                process_group == none ? Int(-1) : *process_group, pipes);
                 SNK_KEEP(process_group); SNK_CHECK(841);
-    } SNK_EXCEPT(snakehead::BaseException) {
+    } SNK_EXCEPT(BaseException) {
         _failed(pipes);  SNK_CHECK(844);
         // L845: raise
-        SNK_REQUIRE(snakehead::reraise(), 845);  SNK_PASS();
+        SNK_REQUIRE(py::reraise(), 845);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_PASS();
     pipes->close_childs();  SNK_CHECK(846);
 }
 
 // L848: def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
 SNK_SMALL ::snk::io::TextIOWrapper* _snk_class_Popen_str::_reader(::snk::io::FileIO* raw,
-        snakehead::Int bufsize)
+        Int bufsize)
 {
     SNK_LIB_FRAME(::snk::io::TextIOWrapper*);
 
-    snakehead::Int size = bufsize == 0 ? snakehead::Int(1) : bufsize > 1 ? bufsize
-            : snakehead::Int(131072);
+    Int size = bufsize == 0 ? Int(1) : bufsize > 1 ? bufsize : Int(131072);
     // L851: return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
     ::snk::io::BufferedReader* bufferedreader_1 =
-            snakehead::init(snakehead::make<::snk::io::BufferedReader>(), raw, size);
-            SNK_CHECK(851);  SNK_ROOTS_IN(snakehead::ctx(), this, raw, bufferedreader_1);
+            py::init(py::make<::snk::io::BufferedReader>(), raw, size);  SNK_CHECK(851);
+            SNK_ROOTS_IN(py::ctx(), this, raw, bufferedreader_1);
     ::snk::io::TextIOWrapper* textiowrapper_1 =
-            snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(), bufferedreader_1,
-            snakehead::Optional<snakehead::str>{snakehead::some, encoding},
-            snakehead::Optional<snakehead::str>{snakehead::some, errors},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, false, false);  SNK_CHECK(851);
+            py::init_rooted(py::make<::snk::io::TextIOWrapper>(), bufferedreader_1,
+            Optional<str>{py::some, this->encoding}, Optional<str>{py::some, this->errors},
+            Optional<str>{py::nothing}, false, false);  SNK_CHECK(851);
     return textiowrapper_1;
 }
 
@@ -2041,39 +1966,36 @@ SNK_SMALL _snk_class_Popen_str* _snk_class_Popen_str::enter_()
 
 // L864: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
 //         traceback: object) -> None:
-SNK_SMALL bool _snk_class_Popen_str::exit_(snakehead::BaseException* value)
+SNK_SMALL bool _snk_class_Popen_str::exit_(BaseException* value)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));  SNK_CHECK(865);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    snk_u_Zuleave(py::is<KeyboardInterrupt>(value));  SNK_CHECK(865);
     return false;
 }
 
 // L867: def _text(self, parts: list[bytes]) -> str:
 // The parts decoded, with universal newlines.
-snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> parts)
+str _snk_class_Popen_str::_text(list<bytes> parts)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::str result = {};
-            SNK_ROOTS_IN(snakehead::ctx(), this, parts, result,
+    str result = {};
+            SNK_ROOTS_IN(py::ctx(), this, parts, result,
                     (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) f);
     // L869: with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
     //           return f.read()
     ::snk::io::TextIOWrapper* textiowrapper_1 =
-            snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-            snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-            snakehead::bytes_literal<"">().join(parts)),
-            snakehead::Optional<snakehead::str>{snakehead::some, encoding},
-            snakehead::Optional<snakehead::str>{snakehead::some, errors},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, false, false);
+            py::init_rooted(py::make<::snk::io::TextIOWrapper>(),
+            py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">().join(parts)),
+            Optional<str>{py::some, this->encoding}, Optional<str>{py::some, this->errors},
+            Optional<str>{py::nothing}, false, false);
             SNK_KEEP(textiowrapper_1, parts); SNK_DROP(parts); SNK_CHECK(869);
     SNK_WITH(textiowrapper_1, 869, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         // L870: return f.read()
-        snakehead::str read_1 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
-                SNK_CHECK(870);
+        str read_1 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(870);
         result = read_1;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
@@ -2098,16 +2020,13 @@ snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> par
 // universal_newlines.
 //
 // Snakehead: of a file that is no pipe, an empty text or bytes, where CPython gives None.
-std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(
-        snakehead::Optional<snakehead::str> input, snakehead::Optional<double> timeout)
+std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
+    SNK_LIB_FRAME(std::pair<str, str>);
 
-    snakehead::Optional<snakehead::str> out_ =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};
-    snakehead::Optional<snakehead::str> err =
-            snakehead::Optional<snakehead::str>{snakehead::nothing};
-            SNK_ROOTS_IN(snakehead::ctx(), this, input, out_, err, (snakehead::bytes) value_1);
+    Optional<str> out_ = Optional<str>{py::nothing};
+    Optional<str> err = Optional<str>{py::nothing};
+            SNK_ROOTS_IN(py::ctx(), this, input, out_, err, (bytes) value_1);
     // L893: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2129,64 +2048,64 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(
     //           self._exchange(data, timeout)
     //           out = self._text(self._outs)
     //           err = self._text(self._errs)
-    bool _simple_1 = _simple(input != snakehead::none && snakehead::len(*input) > 0, timeout);
+    bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);
             SNK_KEEP(input); SNK_CHECK(893);
     if (_simple_1) {
-        if (stdin_ != snakehead::none) {
-            if (input != snakehead::none && snakehead::len(*input) > 0) {  SNK_KEEP(input);
+        if (this->stdin_ != none) {
+            if (input != none && py::len(*input) > 0) {  SNK_KEEP(input);
                 SNK_TRY {
                     // L897: self.stdin.write(input)
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(stdin_, "write"), 897);
-                    snakehead::not_none(stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(897);
-                } SNK_EXCEPT(snakehead::BrokenPipeError) {
+                    SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 897);
+                    py::not_none(this->stdin_)->write(*input);  SNK_KEEP(input); SNK_CHECK(897);
+                } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
             } else {  SNK_KEEP(input);
             }
             _close_in();  SNK_CHECK(900);
         }
-        if (stdout_ != snakehead::none) {
+        if (this->stdout_ != none) {
             // L902: out = self.stdout.read()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stdout_, "read"), 902);
-            snakehead::str read_1 = snakehead::not_none(stdout_)->read(
-                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(902);
-            out_ = snakehead::Optional<snakehead::str>{snakehead::some, read_1};  SNK_KEEP(out_);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 902);
+            str read_1 = py::not_none(this->stdout_)->read(Optional<Int>{py::some, -1});
+                    SNK_CHECK(902);
+            out_ = Optional<str>{py::some, read_1};  SNK_KEEP(out_);
             // L903: self.stdout.close()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stdout_, "close"), 903);
-            snakehead::not_none(stdout_)->close();  SNK_CHECK(903);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "close"), 903);
+            py::not_none(this->stdout_)->close();  SNK_CHECK(903);
         }
-        if (stderr_ != snakehead::none) {
+        if (this->stderr_ != none) {
             // L905: err = self.stderr.read()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stderr_, "read"), 905);
-            snakehead::str read_2 = snakehead::not_none(stderr_)->read(
-                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(905);
-            err = snakehead::Optional<snakehead::str>{snakehead::some, read_2};  SNK_KEEP(err);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "read"), 905);
+            str read_2 = py::not_none(this->stderr_)->read(Optional<Int>{py::some, -1});
+                    SNK_CHECK(905);
+            err = Optional<str>{py::some, read_2};  SNK_KEEP(err);
             // L906: self.stderr.close()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(stderr_, "close"), 906);
-            snakehead::not_none(stderr_)->close();  SNK_CHECK(906);
+            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "close"), 906);
+            py::not_none(this->stderr_)->close();  SNK_CHECK(906);
         }
-        wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(907);
+        wait(Optional<double>{py::nothing});  SNK_CHECK(907);
     } else {
         // L909: data = b"" if input is None else input.encode(self.encoding, self.errors)  #
         //         snakehead: ignore[cpython-may-diff]
-        snakehead::bytes value_1;  SNK_KEEP(value_1);
-        if (input == snakehead::none) {
-            value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
+        bytes value_1;  SNK_KEEP(value_1);
+        if (input == none) {
+            value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
         } else {
-            snakehead::bytes tmp_1 = snakehead::encode_named(*input, encoding, errors);
+            bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);
                     SNK_KEEP(input); SNK_CHECK(909);
             value_1 = tmp_1;  SNK_KEEP(value_1);
         }
-        snakehead::bytes data = value_1;  SNK_DROP(value_1);
+        bytes data = value_1;  SNK_DROP(value_1);
         _exchange(data, timeout);  SNK_CHECK(910);
         // L911: out = self._text(self._outs)
-        snakehead::str _text_1 = _text(_outs);  SNK_CHECK(911);
-        out_ = snakehead::Optional<snakehead::str>{snakehead::some, _text_1};  SNK_KEEP(out_);
+        str _text_1 = _text(this->_outs);  SNK_CHECK(911);
+        out_ = Optional<str>{py::some, _text_1};  SNK_KEEP(out_);
         // L912: err = self._text(self._errs)
-        snakehead::str _text_2 = _text(_errs);  SNK_CHECK(912);
-        err = snakehead::Optional<snakehead::str>{snakehead::some, _text_2};  SNK_KEEP(err);
+        str _text_2 = _text(this->_errs);  SNK_CHECK(912);
+        err = Optional<str>{py::some, _text_2};  SNK_KEEP(err);
     }
             SNK_DROP(input);
-    return {out_ == snakehead::none ? "" : *out_, err == snakehead::none ? "" : *err};
+    return {out_ == none ? "" : *out_, err == none ? "" : *err};
 }
 
 // L77: def _snk_on_this_system() -> None:
@@ -2195,13 +2114,13 @@ void _snk_on_this_system()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::Int missing = snakehead::ffi::int_result(
-            snakehead::host_call(ffi_fn_snakehead_system_sys_no_children_));  SNK_CHECK(79);
+    Int missing = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_no_children_));
+            SNK_CHECK(79);
     if (missing != 0) {
         // L81: raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else
         //         'WebAssembly'} yet")
-        SNK_RAISE(snakehead::exception_with<snakehead::ImportError>(
-                snakehead::box(snakehead::format("subprocess is not supported on ",
+        SNK_RAISE(py::exception_with<ImportError>(
+                py::box(py::format("subprocess is not supported on ",
                 missing == 1 ? "Windows" : "WebAssembly", " yet"))), 81);
     }
 }
@@ -2212,167 +2131,150 @@ namespace snk::subprocess {
 
 // L143: def _argument(cmd: _Command) -> Any:
 // The command as an exception's args hold it.
-snakehead::Any _argument(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd)
+Any _argument(std::variant<list<str>, str> cmd)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), cmd, (snakehead::list<snakehead::Any>) snk_h_comp_147_23,
-            (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::str) snk_h_v_word_147_23,
-            (snakehead::list<snakehead::Any>) words);
+    SNK_ROOTS_IN(py::ctx(), cmd, (list<Any>) comp, (py::shadow::ErasedWide) held, (str) word,
+            (list<Any>) words);
 
     if (cmd.index() == 1) {
-        return snakehead::box(*std::get_if<1>(&cmd));
+        return py::box(*std::get_if<1>(&cmd));
     }
-    snakehead::list<snakehead::Any> snk_h_comp_147_23;  SNK_KEEP(snk_h_comp_147_23);
+    list<Any> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_27 = *std::get_if<0>(&cmd);  SNK_KEEP(snk_held_27, cmd);
-        for (snakehead::str snk_h_v_word_147_23 : snk_held_27) {  SNK_KEEP(snk_h_v_word_147_23);
-            snk_h_comp_147_23.append(snakehead::box(snk_h_v_word_147_23));
-                    SNK_KEEP(snk_h_v_word_147_23);
+        auto&& held = *std::get_if<0>(&cmd);  SNK_KEEP(held, cmd);
+        for (str word : held) {  SNK_KEEP(word);
+            comp.append(py::box(word));  SNK_KEEP(word);
         }
     }
-    snakehead::list<snakehead::Any> words = snk_h_comp_147_23;
-            SNK_KEEP(words); SNK_DROP(snk_h_comp_147_23);
-    return snakehead::box(words);
+    list<Any> words = comp;  SNK_KEEP(words); SNK_DROP(comp);
+    return py::box(words);
 }
 
 // L151: def _shown(cmd: _Command) -> str:
-SNK_SMALL snakehead::str _shown(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd)
+SNK_SMALL str _shown(std::variant<list<str>, str> cmd)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), cmd);
+    SNK_ROOTS_IN(py::ctx(), cmd);
 
-    return cmd.index() == 1 ? *std::get_if<1>(&cmd)
-            : snakehead::str(repr_text(*std::get_if<0>(&cmd)));
+    return cmd.index() == 1 ? *std::get_if<1>(&cmd) : str(repr_text(*std::get_if<0>(&cmd)));
 }
 
 // L373: def _close(fd: int) -> None:
-SNK_SMALL void _close(snakehead::Int fd)
+SNK_SMALL void _close(Int fd)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_close_, fd));
-            SNK_CHECK(374);
+    py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_close_, fd));  SNK_CHECK(374);
 }
 
 // L377: def _part(fd: int) -> bytes:
 // What a pipe has now, once it is known to have something, or its end.
-snakehead::bytes _part(snakehead::Int fd)
+bytes _part(Int fd)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), fd, (snakehead::Int) r);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
 
-    snakehead::Int r = snakehead::ffi::int_result(
-            snakehead::host_call(ffi_fn_snakehead_system_sys_read_, fd, snakehead::Int(65536),
-            snakehead::Int(0)));  SNK_KEEP(r, fd); SNK_DROP(fd); SNK_CHECK(379);
+    Int r =
+            py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, Int(65536),
+            Int(0)));  SNK_KEEP(r, fd); SNK_DROP(fd); SNK_CHECK(379);
     if (r < 0) {
         // L381: raise os_error(r)
-        snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(381);
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(381);
         SNK_RAISE(os_error_1, 381);
     }
     // L382: return taken(r)
-    snakehead::bytes taken_1 = ::snk::snakehead_files::taken(r);  SNK_CHECK(382);
+    bytes taken_1 = ::snk::snakehead_files::taken(r);  SNK_CHECK(382);
     return taken_1;
 }
 
 // L385: def _joined(texts: list[bytes]) -> bytes:
 // The texts one after another with a NUL after each, as C reads them.
-snakehead::bytes _joined(snakehead::list<snakehead::bytes> texts)
+bytes _joined(list<bytes> texts)
 {
-    SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), texts, (snakehead::bytes) t);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), texts, (bytes) t);
 
-    for (snakehead::bytes t : texts) {  SNK_KEEP(t);
-        if (t.contains(snakehead::bytes_literal<"\000">())) {
+    for (bytes t : texts) {  SNK_KEEP(t);
+        if (t.contains(py::bytes_literal<"\000">())) {
             // L389: raise ValueError("embedded null byte")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("embedded null byte"))), 389);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("embedded null byte"))), 389);
         }
     }
-    return snakehead::bytes_literal<"\000">().join(texts) + snakehead::bytes_literal<"\000">();
+    return py::bytes_literal<"\000">().join(texts) + py::bytes_literal<"\000">();
 }
 
 // L393: def _exec_path(env: dict[str, str] | None) -> list[str]:
-snakehead::list<snakehead::str> _exec_path(
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env)
+list<str> _exec_path(Optional<dict<str, str>> env)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), env, (snakehead::Optional<snakehead::str>) path);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), env, (Optional<str>) path);
 
-    snakehead::Optional<snakehead::str> path = env == snakehead::none
-            ? ::snk::snakehead_osbase::environ_->get("PATH",
-            snakehead::Optional<snakehead::str>{snakehead::nothing}) : (*env).get_or_none("PATH");
-            SNK_KEEP(path, env); SNK_DROP(env);
+    Optional<str> path = env == none
+            ? ::snk::snakehead_osbase::environ_->get("PATH", Optional<str>{py::nothing})
+            : (*env).get_or_none("PATH");  SNK_KEEP(path, env); SNK_DROP(env);
     // L395: return (os.defpath if path is None else path).split(os.pathsep)
-    snakehead::list<snakehead::str> tmp_1 =
-            (path == snakehead::none ? ::snk::os::path::defpath
+    list<str> tmp_1 = (path == none ? ::snk::os::path::defpath
             : *path).split(::snk::os::path::pathsep);  SNK_KEEP(path); SNK_CHECK(395);
     return tmp_1;
 }
 
 // L698: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
-void _checked(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        snakehead::Optional<snakehead::Int> startupinfo, snakehead::Int creationflags)
+void _checked(std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        Optional<Int> startupinfo, Int creationflags)
 {
     SNK_LIB_FRAME(void);
 
     if (stdout_.index() == 1 && *std::get_if<1>(&stdout_) == STDOUT) {
         // L700: raise ValueError("STDOUT can only be used for stderr")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("STDOUT can only be used for stderr"))), 700);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("STDOUT can only be used for stderr"))), 700);
     }
     if (creationflags != 0 && ::snk::os::name != "nt") {
         // L702: raise ValueError("creationflags is only supported on Windows platforms")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str(
-                "creationflags is only supported on Windows platforms"))), 702);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("creationflags is only supported on Windows platforms"))), 702);
     }
 }
 
 // L705: def _text_mode(encoding: str | None, errors: str | None, text: bool | None,
 //         universal_newlines: bool | None) -> bool:
-bool _text_mode(snakehead::Optional<snakehead::str> encoding,
-        snakehead::Optional<snakehead::str> errors, snakehead::Optional<bool> text,
-        snakehead::Optional<bool> universal_newlines)
+bool _text_mode(Optional<str> encoding, Optional<str> errors, Optional<bool> text,
+        Optional<bool> universal_newlines)
 {
     SNK_LIB_FRAME(bool);
 
-    if (text != snakehead::none && universal_newlines != snakehead::none &&
-            *universal_newlines != *text) {
+    if (text != none && universal_newlines != none && *universal_newlines != *text) {
         // L707: raise SubprocessError("Cannot disambiguate when both text and universal_newlines
         //         are supplied but different. Pass one or the other.")
-        SNK_RAISE(snakehead::exception_with<SubprocessError>(
-                snakehead::box(snakehead::str(
+        SNK_RAISE(py::exception_with<SubprocessError>(
+                py::box(
+                str(
                 "Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other."))),
                 707);
     }
-    if (encoding != snakehead::none && *encoding != "" || errors != snakehead::none &&
-            *errors != "") {
+    if (encoding != none && *encoding != "" || errors != none && *errors != "") {
         return true;
     }
-    return snakehead::truthy(text) || snakehead::truthy(universal_newlines);
+    return py::truthy(text) || py::truthy(universal_newlines);
 }
 
 // L916: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
 // args, a path as its text.
-std::variant<snakehead::list<snakehead::str>, snakehead::str> _command(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, bool shell)
+std::variant<list<str>, str> _command(
+        std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, bool shell)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::list<snakehead::str>, snakehead::str>);
+    SNK_LIB_FRAME(std::variant<list<str>, str>);
 
     if (args.index() == 2) {
-        return std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<1>,
-                *std::get_if<2>(&args)};
+        return std::variant<list<str>, str>{std::in_place_index<1>, *std::get_if<2>(&args)};
     }
     if (args.index() == 1) {
-        return std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<0>,
-                *std::get_if<1>(&args)};
+        return std::variant<list<str>, str>{std::in_place_index<0>, *std::get_if<1>(&args)};
     }
     if (shell) {
         // L923: raise TypeError("path-like args is not allowed when shell is true")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("path-like args is not allowed when shell is true"))),
-                923);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("path-like args is not allowed when shell is true"))), 923);
     }
-    return std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<1>,
+    return std::variant<list<str>, str>{std::in_place_index<1>,
             ::snk::snakehead_files::fspath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<0>,
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<0>,
             *std::get_if<0>(&args)})};
 }
 
@@ -2391,48 +2293,41 @@ namespace snk::subprocess {
 //         = -1, process_group: int | None = None) -> Popen[str] | Popen[bytes]:
 // What a call of Popen(...) is: its arguments choose the class, as typeshed's overloads do.
 std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, snakehead::Int bufsize,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_,
-        snakehead::Optional<snakehead::Int> preexec_fn, bool close_fds, bool shell,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
-        snakehead::Optional<bool> universal_newlines,
-        snakehead::Optional<snakehead::Int> startupinfo, snakehead::Int creationflags,
-        bool restore_signals, bool start_new_session,
-        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds,
-        snakehead::Optional<bool> text, snakehead::Optional<snakehead::str> encoding,
-        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::Int> user,
-        snakehead::Optional<snakehead::Int> group, snakehead::Optional<snakehead::Int> extra_groups,
-        snakehead::Int umask, snakehead::Int pipesize,
-        snakehead::Optional<snakehead::Int> process_group)
+        std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, Int bufsize,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> executable,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_, Optional<Int> preexec_fn,
+        bool close_fds, bool shell,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> cwd,
+        Optional<dict<str, str>> env, Optional<bool> universal_newlines, Optional<Int> startupinfo,
+        Int creationflags, bool restore_signals, bool start_new_session,
+        Optional<list<Int>> pass_fds, Optional<bool> text, Optional<str> encoding,
+        Optional<str> errors, Optional<Int> user, Optional<Int> group, Optional<Int> extra_groups,
+        Int umask, Int pipesize, Optional<Int> process_group)
 {
     SNK_LIB_FRAME(std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>);
 
-    ::snk::subprocess::_checked(stdout_, startupinfo, creationflags);  SNK_CHECK(990);
+    subprocess::_checked(stdout_, startupinfo, creationflags);  SNK_CHECK(990);
     // L991: if _text_mode(encoding, errors, text, universal_newlines):
     //           return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr,
     //         close_fds, shell, cwd, env, restore_signals,
     //                                       start_new_session, pass_fds or [], umask,
     //         process_group, encoding, errors)
-    bool _text_mode_1 = ::snk::subprocess::_text_mode(encoding, errors, text, universal_newlines);
+    bool _text_mode_1 = subprocess::_text_mode(encoding, errors, text, universal_newlines);
             SNK_CHECK(991);
-            SNK_ROOTS_IN(snakehead::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
-                    env, pass_fds, encoding, errors, umask, process_group);
+            SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+                    pass_fds, encoding, errors, umask, process_group);
     if (_text_mode_1) {
         // L992: return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr,
         //         close_fds, shell, cwd, env, restore_signals,
         //                                   start_new_session, pass_fds or [], umask,
         //         process_group, encoding, errors)
         _snk_class_Popen_str* _snk_class_popen_str_1 =
-                snakehead::init_rooted(snakehead::make<_snk_class_Popen_str>(), args, bufsize,
-                executable, stdin_, stdout_, stderr_, close_fds, shell, cwd, env, restore_signals,
-                start_new_session, snakehead::truthy(pass_fds) ? *pass_fds
-                : snakehead::list<snakehead::Int>(), umask, process_group, encoding, errors);
-                SNK_KEEP(pass_fds); SNK_CHECK(992);
+                py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
+                stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
+                py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
+                errors);  SNK_KEEP(pass_fds); SNK_CHECK(992);
         return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<1>,
                 _snk_class_popen_str_1};
     }
@@ -2441,10 +2336,9 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
     //         close_fds, shell, cwd, env, restore_signals,
     //                                     start_new_session, pass_fds or [], umask, process_group)
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
-            snakehead::init_rooted(snakehead::make<_snk_class_Popen_bytes>(), args, bufsize,
-            executable, stdin_, stdout_, stderr_, close_fds, shell, cwd, env, restore_signals,
-            start_new_session, snakehead::truthy(pass_fds) ? *pass_fds
-            : snakehead::list<snakehead::Int>(), umask, process_group);
+            py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
+            stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
+            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
             SNK_KEEP(pass_fds); SNK_CHECK(994);
     return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<0>,
             _snk_class_popen_bytes_1};
@@ -2456,17 +2350,15 @@ namespace snk::subprocess {
 
 // L998: def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) ->
 //         None:
-void _finished(bool check, snakehead::Int returncode,
-        std::variant<snakehead::list<snakehead::str>, snakehead::str> args,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> out_,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> err)
+void _finished(bool check, Int returncode, std::variant<list<str>, str> args,
+        std::variant<bytes, str, std::monostate> out_, std::variant<bytes, str, std::monostate> err)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), returncode, args, out_, err);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), returncode, args, out_, err);
 
     if (check && returncode != 0) {
         // L1000: raise CalledProcessError(returncode, args, out, err)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<CalledProcessError>(), returncode, args,
-                out_, err), 1000);
+        SNK_RAISE(py::init_rooted(py::make<CalledProcessError>(), returncode, args, out_, err),
+                1000);
     }
 }
 
@@ -2512,58 +2404,51 @@ namespace snk::subprocess {
 // triggered by setting any of text, encoding, errors or universal_newlines.
 //
 // The other arguments are the same as for the Popen constructor.
-std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::str>*> run(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, snakehead::Int bufsize,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_,
-        snakehead::Optional<snakehead::Int> preexec_fn, bool close_fds, bool shell,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
-        snakehead::Optional<bool> universal_newlines,
-        snakehead::Optional<snakehead::Int> startupinfo, snakehead::Int creationflags,
-        bool restore_signals, bool start_new_session,
-        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> input, bool capture_output,
-        snakehead::Optional<double> timeout, bool check, snakehead::Optional<bool> text,
-        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
-        snakehead::Optional<snakehead::Int> user, snakehead::Optional<snakehead::Int> group,
-        snakehead::Optional<snakehead::Int> extra_groups, snakehead::Int umask,
-        snakehead::Int pipesize, snakehead::Optional<snakehead::Int> process_group)
+std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*> run(
+        std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, Int bufsize,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> executable,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_, Optional<Int> preexec_fn,
+        bool close_fds, bool shell,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> cwd,
+        Optional<dict<str, str>> env, Optional<bool> universal_newlines, Optional<Int> startupinfo,
+        Int creationflags, bool restore_signals, bool start_new_session,
+        Optional<list<Int>> pass_fds, std::variant<bytes, str, std::monostate> input,
+        bool capture_output, Optional<double> timeout, bool check, Optional<bool> text,
+        Optional<str> encoding, Optional<str> errors, Optional<Int> user, Optional<Int> group,
+        Optional<Int> extra_groups, Int umask, Int pipesize, Optional<Int> process_group)
 {
-    SNK_LIB_FRAME(
-            std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::str>*>);
-    SNK_ROOTS_IN(snakehead::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+    SNK_LIB_FRAME(std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*>);
+    SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
             startupinfo, creationflags, pass_fds, input, encoding, errors, umask, process_group,
             (_snk_class_Popen_str*) _snk_class_popen_str_1,
             (_snk_class_Popen_bytes*) _snk_class_popen_bytes_1);
 
-    if (input != snakehead::none) {
-        if (stdin_ != snakehead::none) {
+    if (input != none) {
+        if (stdin_ != none) {
             // L1098: raise ValueError("stdin and input arguments may not both be used.")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str(
-                    "stdin and input arguments may not both be used."))), 1098);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("stdin and input arguments may not both be used."))), 1098);
         }
-        stdin_ = std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, PIPE};  SNK_KEEP(stdin_);
+        stdin_ = std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                PIPE};  SNK_KEEP(stdin_);
     }
     if (capture_output) {
-        if (stdout_ != snakehead::none || stderr_ != snakehead::none) {
+        if (stdout_ != none || stderr_ != none) {
             // L1102: raise ValueError("stdout and stderr arguments may not be used with
             //         capture_output.")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str(
-                    "stdout and stderr arguments may not be used with capture_output."))), 1102);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(
+                    str("stdout and stderr arguments may not be used with capture_output."))),
+                    1102);
         }
-        stdout_ = std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, PIPE};  SNK_KEEP(stdout_);
-        stderr_ = std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, PIPE};  SNK_KEEP(stderr_);
+        stdout_ = std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                PIPE};  SNK_KEEP(stdout_);
+        stderr_ = std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                PIPE};  SNK_KEEP(stderr_);
     }
-    ::snk::subprocess::_checked(stdout_, startupinfo, creationflags);
+    subprocess::_checked(stdout_, startupinfo, creationflags);
             SNK_DROP(creationflags, startupinfo); SNK_CHECK(1105);
     // L1106: if _text_mode(encoding, errors, text, universal_newlines):
     //            if isinstance(input, bytes):
@@ -2573,14 +2458,13 @@ std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::st
     //                                                 start_new_session, pass_fds or [], umask,
     //         process_group, encoding, errors),
     //                            input, timeout, check)
-    bool _text_mode_1 = ::snk::subprocess::_text_mode(encoding, errors, text, universal_newlines);
+    bool _text_mode_1 = subprocess::_text_mode(encoding, errors, text, universal_newlines);
             SNK_CHECK(1106);
     if (_text_mode_1) {
         if (input.index() == 0) {
             // L1108: raise TypeError("input is bytes, and the files are of text")
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("input is bytes, and the files are of text"))),
-                    1108);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("input is bytes, and the files are of text"))), 1108);
         }
         // L1109: return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout,
         //         stderr, close_fds, shell, cwd, env, restore_signals,
@@ -2588,24 +2472,22 @@ std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::st
         //         process_group, encoding, errors),
         //                        input, timeout, check)
         _snk_class_Popen_str* _snk_class_popen_str_1 =
-                snakehead::init_rooted(snakehead::make<_snk_class_Popen_str>(), args, bufsize,
-                executable, stdin_, stdout_, stderr_, close_fds, shell, cwd, env, restore_signals,
-                start_new_session, snakehead::truthy(pass_fds) ? *pass_fds
-                : snakehead::list<snakehead::Int>(), umask, process_group, encoding, errors);
-                SNK_KEEP(_snk_class_popen_str_1, pass_fds); SNK_CHECK(1109);
-        CompletedProcess<snakehead::str>* _run_str_1 =
-                ::snk::subprocess::_run_str(_snk_class_popen_str_1,
-                snakehead::union_cast<snakehead::Optional<snakehead::str>>(input), timeout, check);
+                py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
+                stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
+                py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
+                errors);  SNK_KEEP(_snk_class_popen_str_1, pass_fds); SNK_CHECK(1109);
+        CompletedProcess<str>* _run_str_1 =
+                subprocess::_run_str(_snk_class_popen_str_1, py::union_cast<Optional<str>>(input),
+                timeout, check);
                 SNK_KEEP(input); SNK_DROP(_snk_class_popen_str_1); SNK_CHECK(1109);
-        return std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::str>*>{
+        return std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*>{
                 std::in_place_index<1>, _run_str_1};
     }
             SNK_DROP(encoding, errors);
     if (input.index() == 1) {
         // L1113: raise TypeError("a bytes-like object is required, not 'str'")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("a bytes-like object is required, not 'str'"))),
-                1113);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("a bytes-like object is required, not 'str'"))), 1113);
     }
     // L1114: return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout,
     //         stderr, close_fds, shell, cwd, env, restore_signals,
@@ -2613,18 +2495,16 @@ std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::st
     //         process_group),
     //                          input, timeout, check)
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
-            snakehead::init_rooted(snakehead::make<_snk_class_Popen_bytes>(), args, bufsize,
-            executable, stdin_, stdout_, stderr_, close_fds, shell, cwd, env, restore_signals,
-            start_new_session, snakehead::truthy(pass_fds) ? *pass_fds
-            : snakehead::list<snakehead::Int>(), umask, process_group);
+            py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
+            stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
+            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
             SNK_KEEP(_snk_class_popen_bytes_1, pass_fds);
             SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_CHECK(1114);
-    CompletedProcess<snakehead::bytes>* _run_bytes_1 =
-            ::snk::subprocess::_run_bytes(_snk_class_popen_bytes_1,
-            snakehead::union_cast<snakehead::Optional<snakehead::bytes>>(input), timeout, check);
-            SNK_KEEP(input); SNK_CHECK(1114);
-    return std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::str>*>{
-            std::in_place_index<0>, _run_bytes_1};
+    CompletedProcess<bytes>* _run_bytes_1 =
+            subprocess::_run_bytes(_snk_class_popen_bytes_1, py::union_cast<Optional<bytes>>(input),
+            timeout, check);  SNK_KEEP(input); SNK_CHECK(1114);
+    return std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*>{std::in_place_index<0>,
+            _run_bytes_1};
 }
 
 }  // namespace snk::subprocess
@@ -2633,135 +2513,121 @@ namespace snk::subprocess {
 
 // L1119: def _run_str(process: Popen[str], input: str | None, timeout: float | None, check: bool)
 //         -> CompletedProcess[str]:
-CompletedProcess<snakehead::str>* _run_str(_snk_class_Popen_str* process,
-        snakehead::Optional<snakehead::str> input, snakehead::Optional<double> timeout, bool check)
+CompletedProcess<str>* _run_str(_snk_class_Popen_str* process, Optional<str> input,
+        Optional<double> timeout, bool check)
 {
-    SNK_LIB_FRAME(CompletedProcess<snakehead::str>*);
+    SNK_LIB_FRAME(CompletedProcess<str>*);
 
-    snakehead::Int retcode;
-    snakehead::Optional<snakehead::str> stdout_;
-    snakehead::Optional<snakehead::str> stderr_;
-            SNK_ROOTS_IN(snakehead::ctx(), process, input, retcode, stdout_, stderr_,
-                    (snakehead::str) out_, (snakehead::str) err, (snakehead::Int) wait_1,
-                    (CompletedProcess<snakehead::str>*) done);
+    Int retcode;
+    Optional<str> stdout_;
+    Optional<str> stderr_;
+            SNK_ROOTS_IN(py::ctx(), process, input, retcode, stdout_, stderr_, (str) out_,
+                    (str) err, (Int) wait_1, (CompletedProcess<str>*) done);
     SNK_WITH(process, 1120, _snk_class_Popen_str*) {
-        snakehead::str out_;  SNK_KEEP(out_);
-        snakehead::str err;  SNK_KEEP(err);
+        str out_;  SNK_KEEP(out_);
+        str err;  SNK_KEEP(err);
         SNK_TRY {
             // L1122: out, err = process.communicate(input, timeout)
-            std::pair<snakehead::str, snakehead::str> values_1 =
-                    process->communicate(input, timeout);  SNK_CHECK(1122);
+            std::pair<str, str> values_1 = process->communicate(input, timeout);  SNK_CHECK(1122);
             out_ = values_1.first;  SNK_KEEP(out_);
             err = values_1.second;  SNK_KEEP(err);
         } SNK_EXCEPT(TimeoutExpired) {
             process->kill();  SNK_CHECK(1124);
-            process->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(1125);
+            process->wait(Optional<double>{py::nothing});  SNK_CHECK(1125);
             // L1126: raise
-            SNK_REQUIRE(snakehead::reraise(), 1126);  SNK_PASS();
-        } SNK_EXCEPT(snakehead::BaseException) {
+            SNK_REQUIRE(py::reraise(), 1126);  SNK_PASS();
+        } SNK_EXCEPT(BaseException) {
             process->kill();  SNK_CHECK(1128);
             // L1130: raise
-            SNK_REQUIRE(snakehead::reraise(), 1130);  SNK_PASS();
+            SNK_REQUIRE(py::reraise(), 1130);  SNK_PASS();
         } SNK_END_TRY
         // L1131: retcode = process.wait()
-        snakehead::Int wait_1 = process->wait(snakehead::Optional<double>{snakehead::nothing});
+        Int wait_1 = process->wait(Optional<double>{py::nothing});
                 SNK_KEEP(wait_1); SNK_CHECK(1131);
         retcode = wait_1;  SNK_KEEP(retcode);
-        stdout_ = process->stdout_ == snakehead::none
-                ? snakehead::Optional<snakehead::str>{snakehead::nothing}
-                : snakehead::Optional<snakehead::str>{snakehead::some, out_};  SNK_KEEP(stdout_);
-        stderr_ = process->stderr_ == snakehead::none
-                ? snakehead::Optional<snakehead::str>{snakehead::nothing}
-                : snakehead::Optional<snakehead::str>{snakehead::some, err};  SNK_KEEP(stderr_);
-        ::snk::subprocess::_finished(check, retcode, process->args,
+        stdout_ = process->stdout_ == none ? Optional<str>{py::nothing}
+                : Optional<str>{py::some, out_};  SNK_KEEP(stdout_);
+        stderr_ = process->stderr_ == none ? Optional<str>{py::nothing}
+                : Optional<str>{py::some, err};  SNK_KEEP(stderr_);
+        subprocess::_finished(check, retcode, process->args,
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                 return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stdout_),
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                 return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stderr_));
                 SNK_KEEP(stderr_, stdout_); SNK_DROP(err, out_); SNK_CHECK(1134);
     } SNK_END_WITH  SNK_PASS();
-    CompletedProcess<snakehead::str>* done =
-            snakehead::init(snakehead::make<CompletedProcess<snakehead::str>>(), process->args,
+    CompletedProcess<str>* done = py::init(py::make<CompletedProcess<str>>(), process->args,
             retcode, stdout_, stderr_);  SNK_KEEP(done);
-    done->_output =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(done,
+    done->_output = py::stored<std::variant<bytes, str, std::monostate>>(done,
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+             return std::variant<bytes, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stdout_));  SNK_KEEP(stdout_);
-    done->_errors =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(done,
+    done->_errors = py::stored<std::variant<bytes, str, std::monostate>>(done,
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+             return std::variant<bytes, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stderr_));  SNK_KEEP(stderr_);
     return done;
 }
 
 // L1141: def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: float | None, check:
 //         bool) -> CompletedProcess[bytes]:
-CompletedProcess<snakehead::bytes>* _run_bytes(_snk_class_Popen_bytes* process,
-        snakehead::Optional<snakehead::bytes> input, snakehead::Optional<double> timeout,
-        bool check)
+CompletedProcess<bytes>* _run_bytes(_snk_class_Popen_bytes* process, Optional<bytes> input,
+        Optional<double> timeout, bool check)
 {
-    SNK_LIB_FRAME(CompletedProcess<snakehead::bytes>*);
+    SNK_LIB_FRAME(CompletedProcess<bytes>*);
 
-    snakehead::Int retcode;
-    snakehead::Optional<snakehead::bytes> stdout_;
-    snakehead::Optional<snakehead::bytes> stderr_;
-            SNK_ROOTS_IN(snakehead::ctx(), process, input, retcode, stdout_, stderr_,
-                    (snakehead::bytes) out_, (snakehead::bytes) err, (snakehead::Int) wait_1,
-                    (CompletedProcess<snakehead::bytes>*) done);
+    Int retcode;
+    Optional<bytes> stdout_;
+    Optional<bytes> stderr_;
+            SNK_ROOTS_IN(py::ctx(), process, input, retcode, stdout_, stderr_, (bytes) out_,
+                    (bytes) err, (Int) wait_1, (CompletedProcess<bytes>*) done);
     SNK_WITH(process, 1142, _snk_class_Popen_bytes*) {
-        snakehead::bytes out_;  SNK_KEEP(out_);
-        snakehead::bytes err;  SNK_KEEP(err);
+        bytes out_;  SNK_KEEP(out_);
+        bytes err;  SNK_KEEP(err);
         SNK_TRY {
             // L1144: out, err = process.communicate(input, timeout)
-            std::pair<snakehead::bytes, snakehead::bytes> values_1 =
-                    process->communicate(input, timeout);  SNK_CHECK(1144);
+            std::pair<bytes, bytes> values_1 = process->communicate(input, timeout);
+                    SNK_CHECK(1144);
             out_ = values_1.first;  SNK_KEEP(out_);
             err = values_1.second;  SNK_KEEP(err);
         } SNK_EXCEPT(TimeoutExpired) {
             process->kill();  SNK_CHECK(1146);
-            process->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(1147);
+            process->wait(Optional<double>{py::nothing});  SNK_CHECK(1147);
             // L1148: raise
-            SNK_REQUIRE(snakehead::reraise(), 1148);  SNK_PASS();
-        } SNK_EXCEPT(snakehead::BaseException) {
+            SNK_REQUIRE(py::reraise(), 1148);  SNK_PASS();
+        } SNK_EXCEPT(BaseException) {
             process->kill();  SNK_CHECK(1150);
             // L1152: raise
-            SNK_REQUIRE(snakehead::reraise(), 1152);  SNK_PASS();
+            SNK_REQUIRE(py::reraise(), 1152);  SNK_PASS();
         } SNK_END_TRY
         // L1153: retcode = process.wait()
-        snakehead::Int wait_1 = process->wait(snakehead::Optional<double>{snakehead::nothing});
+        Int wait_1 = process->wait(Optional<double>{py::nothing});
                 SNK_KEEP(wait_1); SNK_CHECK(1153);
         retcode = wait_1;  SNK_KEEP(retcode);
-        stdout_ = process->stdout_ == snakehead::none
-                ? snakehead::Optional<snakehead::bytes>{snakehead::nothing}
-                : snakehead::Optional<snakehead::bytes>{snakehead::some, out_};  SNK_KEEP(stdout_);
-        stderr_ = process->stderr_ == snakehead::none
-                ? snakehead::Optional<snakehead::bytes>{snakehead::nothing}
-                : snakehead::Optional<snakehead::bytes>{snakehead::some, err};  SNK_KEEP(stderr_);
-        ::snk::subprocess::_finished(check, retcode, process->args,
+        stdout_ = process->stdout_ == none ? Optional<bytes>{py::nothing}
+                : Optional<bytes>{py::some, out_};  SNK_KEEP(stdout_);
+        stderr_ = process->stderr_ == none ? Optional<bytes>{py::nothing}
+                : Optional<bytes>{py::some, err};  SNK_KEEP(stderr_);
+        subprocess::_finished(check, retcode, process->args,
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                 return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stdout_),
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                 return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stderr_));
                 SNK_KEEP(stderr_, stdout_); SNK_DROP(err, out_); SNK_CHECK(1156);
     } SNK_END_WITH  SNK_PASS();
-    CompletedProcess<snakehead::bytes>* done =
-            snakehead::init(snakehead::make<CompletedProcess<snakehead::bytes>>(), process->args,
+    CompletedProcess<bytes>* done = py::init(py::make<CompletedProcess<bytes>>(), process->args,
             retcode, stdout_, stderr_);  SNK_KEEP(done);
-    done->_output =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(done,
+    done->_output = py::stored<std::variant<bytes, str, std::monostate>>(done,
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+             return std::variant<bytes, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stdout_));  SNK_KEEP(stdout_);
-    done->_errors =
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(done,
+    done->_errors = py::stored<std::variant<bytes, str, std::monostate>>(done,
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+             return std::variant<bytes, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, stderr_));  SNK_KEEP(stderr_);
     return done;
 }
@@ -2785,34 +2651,27 @@ namespace snk::subprocess {
 // The arguments are the same as for the Popen constructor.  Example:
 //
 // retcode = call(["ls", "-l"])
-snakehead::Int call(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-        snakehead::str> args, snakehead::Int bufsize,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_,
-        snakehead::Optional<snakehead::Int> preexec_fn, bool close_fds, bool shell,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
-        snakehead::Optional<bool> universal_newlines,
-        snakehead::Optional<snakehead::Int> startupinfo, snakehead::Int creationflags,
-        bool restore_signals, bool start_new_session,
-        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds,
-        snakehead::Optional<double> timeout, snakehead::Optional<bool> text,
-        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
-        snakehead::Optional<snakehead::Int> user, snakehead::Optional<snakehead::Int> group,
-        snakehead::Optional<snakehead::Int> extra_groups, snakehead::Int umask,
-        snakehead::Int pipesize, snakehead::Optional<snakehead::Int> process_group)
+Int call(std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, Int bufsize,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> executable,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
+        std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_, Optional<Int> preexec_fn,
+        bool close_fds, bool shell,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> cwd,
+        Optional<dict<str, str>> env, Optional<bool> universal_newlines, Optional<Int> startupinfo,
+        Int creationflags, bool restore_signals, bool start_new_session,
+        Optional<list<Int>> pass_fds, Optional<double> timeout, Optional<bool> text,
+        Optional<str> encoding, Optional<str> errors, Optional<Int> user, Optional<Int> group,
+        Optional<Int> extra_groups, Int umask, Int pipesize, Optional<Int> process_group)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
-    ::snk::subprocess::_checked(stdout_, startupinfo, creationflags);  SNK_CHECK(1178);
-    ::snk::subprocess::_text_mode(encoding, errors, text, universal_newlines);  SNK_CHECK(1179);
-            SNK_ROOTS_IN(snakehead::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
-                    env, pass_fds, umask, process_group, result,
+    subprocess::_checked(stdout_, startupinfo, creationflags);  SNK_CHECK(1178);
+    subprocess::_text_mode(encoding, errors, text, universal_newlines);  SNK_CHECK(1179);
+            SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+                    pass_fds, umask, process_group, result,
                     (_snk_class_Popen_bytes*) _snk_class_popen_bytes_1,
                     (_snk_class_Popen_bytes*) p);
     // L1180: with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr,
@@ -2826,24 +2685,23 @@ snakehead::Int call(
     //                # We don't call p.wait() again as p.__exit__ does that for us.
     //                raise
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
-            snakehead::init_rooted(snakehead::make<_snk_class_Popen_bytes>(), args, bufsize,
-            executable, stdin_, stdout_, stderr_, close_fds, shell, cwd, env, restore_signals,
-            start_new_session, snakehead::truthy(pass_fds) ? *pass_fds
-            : snakehead::list<snakehead::Int>(), umask, process_group);
+            py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
+            stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
+            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
             SNK_KEEP(_snk_class_popen_bytes_1, pass_fds);
             SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_CHECK(1180);
     SNK_WITH(_snk_class_popen_bytes_1, 1180, _snk_class_Popen_bytes* p) {
                 SNK_KEEP(p);
         SNK_TRY {
             // L1183: return p.wait(timeout)
-            snakehead::Int wait_1 = p->wait(timeout);  SNK_CHECK(1183);
+            Int wait_1 = p->wait(timeout);  SNK_CHECK(1183);
             result = wait_1;  SNK_KEEP(result);
             returning = true;
-        } SNK_EXCEPT(snakehead::BaseException) {
+        } SNK_EXCEPT(BaseException) {
             returning = false;
             p->kill();  SNK_CHECK(1185);
             // L1187: raise
-            SNK_REQUIRE(snakehead::reraise(), 1187);  SNK_PASS();
+            SNK_REQUIRE(py::reraise(), 1187);  SNK_PASS();
         } SNK_END_TRY
         if (returning)
             return;
@@ -2864,123 +2722,117 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void SubprocessError::trace_fields(snakehead::Tracer&) const {}
+void SubprocessError::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType SubprocessError::gc_type{sizeof(SubprocessError),
-        &snakehead::trace_object<SubprocessError>, nullptr, false, 0, &SubprocessError::descriptor};
-const snakehead::Descriptor SubprocessError::descriptor{"subprocess.SubprocessError",
-        &snakehead::Exception::descriptor, &SubprocessError::gc_type, "subprocess",
-        snakehead::type_id("subprocess", "SubprocessError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<SubprocessError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType SubprocessError::gc_type{sizeof(SubprocessError),
+        &py::trace_object<SubprocessError>, nullptr, false, 0, &SubprocessError::descriptor};
+const py::Descriptor SubprocessError::descriptor{"subprocess.SubprocessError",
+        &Exception::descriptor, &SubprocessError::gc_type, "subprocess",
+        py::type_id("subprocess", "SubprocessError"), py::Kind::Class, 0,
+        py::object_offset_of<SubprocessError>, 2, py::ancestors<BaseException, Exception>};
 
-void CalledProcessError::trace_fields(snakehead::Tracer& t) const
+void CalledProcessError::trace_fields(py::Tracer& t) const
 {
     SubprocessError::trace_fields(t);
-    snakehead::trace(t, this->returncode);
-    snakehead::trace(t, this->cmd);
-    snakehead::trace(t, this->output);
-    snakehead::trace(t, this->stderr_);
+    py::trace(t, this->returncode);
+    py::trace(t, this->cmd);
+    py::trace(t, this->output);
+    py::trace(t, this->stderr_);
 }
 
-const snakehead::GcType CalledProcessError::gc_type{sizeof(CalledProcessError),
-        &snakehead::trace_object<CalledProcessError>, SubprocessError::gc_type.finalize, false, 0,
+const py::GcType CalledProcessError::gc_type{sizeof(CalledProcessError),
+        &py::trace_object<CalledProcessError>, SubprocessError::gc_type.finalize, false, 0,
         &CalledProcessError::descriptor};
-const snakehead::Descriptor CalledProcessError::descriptor{"subprocess.CalledProcessError",
+const py::Descriptor CalledProcessError::descriptor{"subprocess.CalledProcessError",
         &SubprocessError::descriptor, &CalledProcessError::gc_type, "subprocess",
-        snakehead::type_id("subprocess", "CalledProcessError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<CalledProcessError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, SubprocessError>};
+        py::type_id("subprocess", "CalledProcessError"), py::Kind::Class, 0,
+        py::object_offset_of<CalledProcessError>, 3,
+        py::ancestors<BaseException, Exception, SubprocessError>};
 static const bool CalledProcessError_str_registered_ =
-        snakehead::register_exception_str(&CalledProcessError::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str {
-         return static_cast<CalledProcessError*>(e)->str_(); });
+        py::register_exception_str(&CalledProcessError::descriptor,
+        [](BaseException* e) -> str { return static_cast<CalledProcessError*>(e)->str_(); });
 
-void TimeoutExpired::trace_fields(snakehead::Tracer& t) const
+void TimeoutExpired::trace_fields(py::Tracer& t) const
 {
     SubprocessError::trace_fields(t);
-    snakehead::trace(t, this->cmd);
-    snakehead::trace(t, this->timeout);
-    snakehead::trace(t, this->output);
-    snakehead::trace(t, this->stderr_);
+    py::trace(t, this->cmd);
+    py::trace(t, this->timeout);
+    py::trace(t, this->output);
+    py::trace(t, this->stderr_);
 }
 
-const snakehead::GcType TimeoutExpired::gc_type{sizeof(TimeoutExpired),
-        &snakehead::trace_object<TimeoutExpired>, SubprocessError::gc_type.finalize, false, 0,
-        &TimeoutExpired::descriptor};
-const snakehead::Descriptor TimeoutExpired::descriptor{"subprocess.TimeoutExpired",
+const py::GcType TimeoutExpired::gc_type{sizeof(TimeoutExpired), &py::trace_object<TimeoutExpired>,
+        SubprocessError::gc_type.finalize, false, 0, &TimeoutExpired::descriptor};
+const py::Descriptor TimeoutExpired::descriptor{"subprocess.TimeoutExpired",
         &SubprocessError::descriptor, &TimeoutExpired::gc_type, "subprocess",
-        snakehead::type_id("subprocess", "TimeoutExpired"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<TimeoutExpired>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, SubprocessError>};
+        py::type_id("subprocess", "TimeoutExpired"), py::Kind::Class, 0,
+        py::object_offset_of<TimeoutExpired>, 3,
+        py::ancestors<BaseException, Exception, SubprocessError>};
 static const bool TimeoutExpired_str_registered_ =
-        snakehead::register_exception_str(&TimeoutExpired::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str {
-         return static_cast<TimeoutExpired*>(e)->str_(); });
+        py::register_exception_str(&TimeoutExpired::descriptor,
+        [](BaseException* e) -> str { return static_cast<TimeoutExpired*>(e)->str_(); });
 
-void Pipes_::trace_fields(snakehead::Tracer& t) const
+void Pipes_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->p2cread);
-    snakehead::trace(t, this->p2cwrite);
-    snakehead::trace(t, this->c2pread);
-    snakehead::trace(t, this->c2pwrite);
-    snakehead::trace(t, this->errread);
-    snakehead::trace(t, this->errwrite);
-    snakehead::trace(t, this->devnull);
-    snakehead::trace(t, this->pipes);
+    py::trace(t, this->p2cread);
+    py::trace(t, this->p2cwrite);
+    py::trace(t, this->c2pread);
+    py::trace(t, this->c2pwrite);
+    py::trace(t, this->errread);
+    py::trace(t, this->errwrite);
+    py::trace(t, this->devnull);
+    py::trace(t, this->pipes);
 }
 
-const snakehead::GcType Pipes_::gc_type{sizeof(Pipes_), &snakehead::trace_object<Pipes_>, nullptr,
-        false, 0, &Pipes_::descriptor};
-const snakehead::Descriptor Pipes_::descriptor{"subprocess._Pipes", nullptr, &Pipes_::gc_type,
-        "subprocess", snakehead::type_id("subprocess", "_Pipes"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Pipes_>};
+const py::GcType Pipes_::gc_type{sizeof(Pipes_), &py::trace_object<Pipes_>, nullptr, false, 0,
+        &Pipes_::descriptor};
+const py::Descriptor Pipes_::descriptor{"subprocess._Pipes", nullptr, &Pipes_::gc_type,
+        "subprocess", py::type_id("subprocess", "_Pipes"), py::Kind::Class, 0,
+        py::object_offset_of<Pipes_>};
 
-void _snk_class_Popen_bytes::trace_fields(snakehead::Tracer& t) const
+void _snk_class_Popen_bytes::trace_fields(py::Tracer& t) const
 {
-    Popen<snakehead::bytes>::trace_fields(t);
-    snakehead::trace(t, this->stdin_);
-    snakehead::trace(t, this->stdout_);
-    snakehead::trace(t, this->stderr_);
+    Popen<bytes>::trace_fields(t);
+    py::trace(t, this->stdin_);
+    py::trace(t, this->stdout_);
+    py::trace(t, this->stderr_);
 }
 
-const snakehead::GcType _snk_class_Popen_bytes::gc_type{sizeof(_snk_class_Popen_bytes),
-        &snakehead::trace_object<_snk_class_Popen_bytes>, Popen<snakehead::bytes>::gc_type.finalize,
-        false, 0, &_snk_class_Popen_bytes::descriptor};
-const snakehead::Descriptor _snk_class_Popen_bytes::descriptor{"subprocess._snk_class_Popen_bytes",
-        &Popen<snakehead::bytes>::descriptor, &_snk_class_Popen_bytes::gc_type, "subprocess",
-        snakehead::type_id("subprocess", "_snk_class_Popen_bytes"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_snk_class_Popen_bytes>, 1,
-        snakehead::ancestors<Popen<snakehead::bytes>>};
+const py::GcType _snk_class_Popen_bytes::gc_type{sizeof(_snk_class_Popen_bytes),
+        &py::trace_object<_snk_class_Popen_bytes>, Popen<bytes>::gc_type.finalize, false, 0,
+        &_snk_class_Popen_bytes::descriptor};
+const py::Descriptor _snk_class_Popen_bytes::descriptor{"subprocess._snk_class_Popen_bytes",
+        &Popen<bytes>::descriptor, &_snk_class_Popen_bytes::gc_type, "subprocess",
+        py::type_id("subprocess", "_snk_class_Popen_bytes"), py::Kind::Class, 0,
+        py::object_offset_of<_snk_class_Popen_bytes>, 1, py::ancestors<Popen<bytes>>};
 
-void _snk_class_Popen_str::trace_fields(snakehead::Tracer& t) const
+void _snk_class_Popen_str::trace_fields(py::Tracer& t) const
 {
-    Popen<snakehead::str>::trace_fields(t);
-    snakehead::trace(t, this->stdin_);
-    snakehead::trace(t, this->stdout_);
-    snakehead::trace(t, this->stderr_);
+    Popen<str>::trace_fields(t);
+    py::trace(t, this->stdin_);
+    py::trace(t, this->stdout_);
+    py::trace(t, this->stderr_);
 }
 
-const snakehead::GcType _snk_class_Popen_str::gc_type{sizeof(_snk_class_Popen_str),
-        &snakehead::trace_object<_snk_class_Popen_str>, Popen<snakehead::str>::gc_type.finalize,
-        false, 0, &_snk_class_Popen_str::descriptor};
-const snakehead::Descriptor _snk_class_Popen_str::descriptor{"subprocess._snk_class_Popen_str",
-        &Popen<snakehead::str>::descriptor, &_snk_class_Popen_str::gc_type, "subprocess",
-        snakehead::type_id("subprocess", "_snk_class_Popen_str"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_snk_class_Popen_str>, 1,
-        snakehead::ancestors<Popen<snakehead::str>>};
+const py::GcType _snk_class_Popen_str::gc_type{sizeof(_snk_class_Popen_str),
+        &py::trace_object<_snk_class_Popen_str>, Popen<str>::gc_type.finalize, false, 0,
+        &_snk_class_Popen_str::descriptor};
+const py::Descriptor _snk_class_Popen_str::descriptor{"subprocess._snk_class_Popen_str",
+        &Popen<str>::descriptor, &_snk_class_Popen_str::gc_type, "subprocess",
+        py::type_id("subprocess", "_snk_class_Popen_str"), py::Kind::Class, 0,
+        py::object_offset_of<_snk_class_Popen_str>, 1, py::ancestors<Popen<str>>};
 
 }  // namespace snk::subprocess

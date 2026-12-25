@@ -19,19 +19,16 @@ export module io_text;
 import snakehead;
 import io;
 
-export namespace snk::io_text {
-
-inline constexpr const char* snk_file_ = "io_text.py";
-
-}  // namespace snk::io_text
-
 namespace snk::io_text {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::bytes, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,16 +52,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::io_text {
 
-inline snakehead::str PATH{};
+inline str PATH{};
 
 // L11: def fails(what: str, e: BaseException) -> None:
-SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
+SNK_SMALL void fails(str what, BaseException* e);
 
 // L15: def put(data: bytes) -> None:
-void put(snakehead::bytes data);
+void put(bytes data);
 
 // L20: def got() -> bytes:
-snakehead::bytes got();
+bytes got();
 
 // L25: def writing() -> None:
 void writing();
@@ -82,18 +79,18 @@ void positions();
 void memory();
 
 // L236: def count(f: TextIO) -> int:
-snakehead::Int count(::snk::io::TextIOBase* f);
+Int count(::snk::io::TextIOBase* f);
 
 // L240: def shout(f: IO[str], text: str) -> None:
-SNK_SMALL void shout(::snk::io::TextIOBase* f, snakehead::str text);
+SNK_SMALL void shout(::snk::io::TextIOBase* f, str text);
 
 // L244: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATH);
+    py::trace(tracer, PATH);
 }
 
 // io_text.py's top, which the initialisation runs.

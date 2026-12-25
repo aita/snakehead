@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_slices_raise.cppm dynamic_slices_raise.py
-22 11 class Bad:
-34 16 class Bad2:
-61 6 def g():
-g 120
-121 6 def g():
+27 11 class Bad:
+39 16 class Bad2:
+66 6 def g():
+g 125
+126 6 def g():
 g 143
 144 6 def g():
 g 146
@@ -12,54 +12,54 @@ g 146
 g 149
 150 6 def g():
 file dynamic_slices_raise.impl.cpp dynamic_slices_raise.py
-20 12 def __iter__(self):
-25 13 raise KeyError("it")
-f 21 27 12 __iter__
-30 17 def __init__(self):
-32 18 self.n = 0
-36 20 def __iter__(self):
-38 21 return self
-42 23 def __next__(self):
-46 24 self.n += 1
-47 25 if self.n == 3:
-49 26 raise ZeroDivisionError("next")
-52 27 return self.n
-f 43 53 23 __next__
-69 7 yield 9
-79 8 raise ValueError("mid")
-c 59 87 6 g
-114 30 def tries(f, a, v):
-118 31 try:
-119 32 f(a, v)
-l 119 120
-122 34 print(type(e).__name__, e, a)
-l 121 127
-f 115 128 30 tries
-131 37 def s1(a, v):
-135 38 a[1:3] = v
-f 132 138 37 s1
+25 12 def __iter__(self):
+30 13 raise KeyError("it")
+f 26 31 12 __iter__
+34 17 def __init__(self):
+36 18 self.n = 0
+40 20 def __iter__(self):
+42 21 return self
+46 23 def __next__(self):
+50 24 self.n += 1
+51 25 if self.n == 3:
+53 26 raise ZeroDivisionError("next")
+55 27 return self.n
+f 47 56 23 __next__
+72 7 yield 9
+82 8 raise ValueError("mid")
+c 62 89 6 g
+116 30 def tries(f, a, v):
+120 31 try:
+121 32 f(a, v)
+l 121 122
+124 34 print(type(e).__name__, e, a)
+l 123 128
+f 117 129 30 tries
+132 37 def s1(a, v):
+136 38 a[1:3] = v
+f 133 138 37 s1
 141 41 def s2(a, v):
 145 42 a[::2] = v
-f 142 148 41 s2
-151 45 def s3(a, v):
-156 46 a.extend(v)
-f 152 157 45 s3
-160 49 def s4(a, v):
-164 50 a += v
-f 161 165 49 s4
-168 0 
-185 53 for f in (s1, s2, s3, s4):
-g 193
-194 53 for f in (s1, s2, s3, s4):
-g 203
-204 53 for f in (s1, s2, s3, s4):
-g 213
-214 53 for f in (s1, s2, s3, s4):
-g 223
-224 53 for f in (s1, s2, s3, s4):
-243 54 for v in (g, Bad, Bad2):
-g 253
-254 54 for v in (g, Bad, Bad2):
-269 55 tries(f, [1, 2, 3, 4], v())
-f 169 281 1 <module>
-285 0 
+f 142 147 41 s2
+150 45 def s3(a, v):
+155 46 a.extend(v)
+f 151 156 45 s3
+159 49 def s4(a, v):
+163 50 a += v
+f 160 164 49 s4
+167 0 
+180 53 for f in (s1, s2, s3, s4):
+g 186
+187 53 for f in (s1, s2, s3, s4):
+g 194
+195 53 for f in (s1, s2, s3, s4):
+g 202
+203 53 for f in (s1, s2, s3, s4):
+g 210
+211 53 for f in (s1, s2, s3, s4):
+226 54 for v in (g, Bad, Bad2):
+g 230
+231 54 for v in (g, Bad, Bad2):
+243 55 tries(f, [1, 2, 3, 4], v())
+f 168 253 1 <module>
+257 0 

@@ -12,12 +12,17 @@ export module format_spec_runtime;
 
 import snakehead;
 
+namespace snk::format_spec_runtime {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::format_spec_runtime
+
 export namespace snk::format_spec_runtime {
 
-inline constexpr const char* snk_file_ = "format_spec_runtime.py";
-
 // L5: def big(k: int) -> int:
-SNK_SMALL snakehead::Int big(snakehead::Int k);
+SNK_SMALL Int big(Int k);
 
 // L9: def main() -> None:
 void main();

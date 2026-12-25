@@ -12,33 +12,39 @@ export module fault_generic_method_line;
 
 import snakehead;
 
+namespace snk::fault_generic_method_line {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::ValueError, py::str;
+
+}  // namespace snk::fault_generic_method_line
+
 export namespace snk::fault_generic_method_line {
 
 inline constexpr const char* snk_file_ = "fault_generic_method_line.py";
 
 // L5: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
 
     // L6: def __init__(self, a: int) -> None:
-    SNK_SMALL void init_(snakehead::Int a);
+    SNK_SMALL void init_(Int a);
 
     // L9: def pick[U](self, x: U, limit: int) -> U:
-    template <class U> U pick(U x, snakehead::Int limit)
+    template <class U> U pick(U x, Int limit)
     {
         SNK_DEF("pick", 9, U);
 
-        if (a > limit) {
+        if (this->a > limit) {
             // L11: raise ValueError("too big")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("too big"))), 11);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("too big"))), 11);
         }
         return x;
     }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def main() -> None:

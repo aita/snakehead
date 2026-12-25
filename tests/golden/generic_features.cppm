@@ -20,29 +20,36 @@ export module generic_features;
 
 import snakehead;
 
+namespace snk::generic_features {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::generic_features
+
 export namespace snk::generic_features {
 
 inline constexpr const char* snk_file_ = "generic_features.py";
 
 // L8: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L12: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double side{};
 
     // L17: def __init__(self, side: float) -> None:
@@ -51,13 +58,13 @@ struct Square : Shape {
     // L21: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double r{};
 
     // L26: def __init__(self, r: float) -> None:
@@ -66,55 +73,53 @@ struct Circle : Shape {
     // L30: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L95: class Labeler:
-struct Labeler : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str prefix{};
-    snakehead::Int count{};
+struct Labeler : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str prefix{};
+    Int count{};
 
     // L96: def __init__(self, prefix: str) -> None:
-    SNK_SMALL void init_(snakehead::str prefix);
+    SNK_SMALL void init_(str prefix);
 
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
-    template <class T> std::pair<snakehead::str, T> tag(T x)
+    template <class T> std::pair<str, T> tag(T x)
     {
-        SNK_DEF("tag", 100, std::pair<snakehead::str, T>);
+        SNK_DEF("tag", 100, std::pair<str, T>);
 
-        count += 1;  SNK_ROOTS(this, x, (snakehead::str) value_1);
+        this->count += 1;  SNK_ROOTS(this, x, (str) value_1);
         // L102: return (self.prefix + str(self.count), x)
-        snakehead::str value_1 = snakehead::format(prefix, count);
-                SNK_KEEP(value_1); SNK_CHECK_GC(102);
+        str value_1 = py::format(this->prefix, this->count);  SNK_KEEP(value_1); SNK_CHECK_GC(102);
         return {value_1, x};
     }
 
     // L104: def pick[T](self, xs: list[T], i: int = 0) -> T:
-    template <class T> T pick(snakehead::list<T> xs, snakehead::Int i = 0)
+    template <class T> T pick(list<T> xs, Int i = 0)
     {
         SNK_DEF("pick", 104, T);
 
         // L105: label, v = self.tag(xs[i])
-        T item_1 = snakehead::unfilled<T>();
-        SNK_REQUIRE(xs.item(i, item_1), 105);
-                SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1);
-        auto snk_held_1 = tag<T>(item_1);  SNK_KEEP(snk_held_1); SNK_GC();
-        auto& [label, v] = snk_held_1;  SNK_CHECK(105);
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(xs.item(i, item_1), 105);  SNK_ROOTS((py::shadow::ErasedWide) held);
+        auto held = tag<T>(item_1);  SNK_KEEP(held); SNK_GC();
+        auto& [label, v] = held;  SNK_CHECK(105);
         return v;
     }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
-template <class S> S largest(snakehead::list<S> shapes)
+template <class S> S largest(list<S> shapes)
 {
     SNK_DEF("largest", 34, S);
 
     // L35: best = shapes[0]
-    S item_1 = snakehead::unfilled<S>();
+    S item_1 = py::unfilled<S>();
     SNK_REQUIRE(shapes.item(0, item_1), 35);
     S best = item_1;
     for (S s : shapes) {  SNK_POLL(36);
@@ -130,24 +135,24 @@ template <class S> S largest(snakehead::list<S> shapes)
 }
 
 // L42: def describe[S: Shape](s: S) -> str:
-template <class S> snakehead::str describe(S s)
+template <class S> str describe(S s)
 {
-    SNK_DEF("describe", 42, snakehead::str);
+    SNK_DEF("describe", 42, str);
 
     // L43: return s.name + " " + str(s.area())
-    snakehead::str tmp_1 = s->name;
+    str tmp_1 = s->name;
     double area_1 = s->area();
-    return snakehead::format(tmp_1, " ", area_1);
+    return py::format(tmp_1, " ", area_1);
 }
 
 // L46: def total[N: int](xs: list[N]) -> int:
-template <class N> snakehead::Int total(snakehead::list<N> xs)
+template <class N> Int total(list<N> xs)
 {
-    SNK_DEF("total", 46, snakehead::Int);
+    SNK_DEF("total", 46, Int);
 
-    snakehead::Int t = 0;
+    Int t = 0;
     for (N x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(48);
-        t = snakehead::own::add<1>(t, x);
+        t = py::own::add<1>(t, x);
     }
     return t;
 }
@@ -169,33 +174,33 @@ template <class T> T biggest(T a, T b)
 }
 
 // L61: def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
-template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehead::Int n = 3)
+template <class T> list<T> pad(list<T> xs, T fill, Int n = 3)
 {
-    SNK_DEF("pad", 61, snakehead::list<T>);
+    SNK_DEF("pad", 61, list<T>);
 
-    snakehead::list<T> out_;
+    list<T> out_;
     for (T x : xs) {  SNK_GC_WITH(xs, fill, n, out_, x); SNK_POLL(63);
         out_.append(x);
     }
-    while (snakehead::len(out_) < n) {  SNK_GC_WITH(fill, n, out_); SNK_POLL(65);
+    while (py::len(out_) < n) {  SNK_GC_WITH(fill, n, out_); SNK_POLL(65);
         out_.append(fill);
     }
     return out_;
 }
 
 // L70: def first[T](xs: list[T]) -> T:
-template <class T> T first(snakehead::list<T> xs)
+template <class T> T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 70, T);
 
     // L71: return xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 71);
     return item_1;
 }
 
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:
-template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
+template <class T, class U> U apply(fn<U(T)> f, T x)
 {
     SNK_DEF("apply", 74, U);  SNK_ROOTS(f, (U) result_1);
 
@@ -207,44 +212,43 @@ template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 // L79: def count(y: T) -> int:
 template <class T>
 struct count_closure_0 {
-    snakehead::list<T> xs;
-    snakehead::Int operator()(T y);
+    list<T> xs;
+    Int operator()(T y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> snakehead::Int count_closure_0<T>::operator()(T y)
+template <class T> Int count_closure_0<T>::operator()(T y)
 {
-    SNK_DEF("count", 79, snakehead::Int);  SNK_ROOTS(y, (snakehead::list<T>) pad_1);
+    SNK_DEF("count", 79, Int);  SNK_ROOTS(y, (list<T>) pad_1);
 
     // L80: return len(pad(xs, y, len(xs) + 2))
-    snakehead::list<T> pad_1 = ::snk::generic_features::pad<T>(xs, y,
-            snakehead::small(snakehead::len(xs).value() + 2));
+    list<T> pad_1 = generic_features::pad<T>(xs, y, py::small(py::len(xs).value() + 2));
             SNK_KEEP(pad_1); SNK_DROP(y); SNK_CHECK_GC(80);
-    return snakehead::len(pad_1);
+    return py::len(pad_1);
 }
 
-template <class T> void count_closure_0<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void count_closure_0<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
 // L78: def counter_of[T](xs: list[T]) -> Callable[[T], int]:
-template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T> xs)
+template <class T> fn<Int(T)> counter_of(list<T> xs)
 {
-    SNK_DEF("counter_of", 78, snakehead::fn<snakehead::Int(T)>);
+    SNK_DEF("counter_of", 78, fn<Int(T)>);
 
-    snakehead::fn<snakehead::Int(T)> count = count_closure_0<T>{xs};
+    fn<Int(T)> count = count_closure_0<T>{xs};
     return count;
 }
 
 // L87: lambda v:
 template <class T>
 struct lambda_closure_1 {
-    snakehead::fn<T(T)> f;
+    fn<T(T)> f;
     T operator()(T v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> T lambda_closure_1<T>::operator()(T v)
@@ -256,37 +260,35 @@ template <class T> T lambda_closure_1<T>::operator()(T v)
     return result_1;
 }
 
-template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 // L84: def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead::fn<T(T)> f,
-        snakehead::Int times)
+template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
 {
-    SNK_DEF("map_with", 84, snakehead::list<T>);
+    SNK_DEF("map_with", 84, list<T>);
 
-    snakehead::list<T> out_;
-            SNK_ROOTS(xs, f, times, out_, (T) x, (snakehead::fn<T(T)>) step, (T) y,
-                    (snakehead::Int) _from_1, (snakehead::Int) _to_1,
-                    (snakehead::RangeLoop<true>) _range_1, (snakehead::Int) _big_1);
+    list<T> out_;
+            SNK_ROOTS(xs, f, times, out_, (T) x, (fn<T(T)>) step, (T) y, (Int) _from_1, (Int) _to_1,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(86);
-        snakehead::fn<T(T)> step = lambda_closure_1<T>{f};  SNK_KEEP(step);
+        fn<T(T)> step = lambda_closure_1<T>{f};  SNK_KEEP(step);
         T y = x;  SNK_KEEP(y);
         // L89: for _ in range(times):
         //          y = step(y)
-        snakehead::Int _from_1 = snakehead::Int(0);  SNK_KEEP(_from_1);
-        snakehead::Int _to_1 = times;  SNK_KEEP(_to_1);
+        Int _from_1 = Int(0);  SNK_KEEP(_from_1);
+        Int _to_1 = times;  SNK_KEEP(_to_1);
         std::int64_t _a_1 = 0;
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+        py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
                 SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
-            snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+            py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                     SNK_KEEP(_range_1, _from_1, _to_1);
-            snakehead::Int _big_1;  SNK_KEEP(_big_1);
+            Int _big_1;  SNK_KEEP(_big_1);
             for (; _range_1.next(_big_1); ) {
                         SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(89);
                 // L90: y = step(y)
@@ -295,7 +297,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
             }
         } else {
             for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(89);
-                const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+                const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
                 for (; _ < _end_1; _++) {  SNK_GC();
                     // L90: y = step(y)
                     T result_2 = step(y);  SNK_KEEP(y); SNK_CHECK(90);
@@ -311,16 +313,16 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
 
 // L125: lambda v:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L125: lambda s:
 struct lambda_closure_3 {
-    snakehead::str operator()(snakehead::str s);
+    str operator()(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L109: def main() -> None:

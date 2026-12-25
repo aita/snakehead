@@ -16,9 +16,13 @@ export module constrained;
 
 import snakehead;
 
-export namespace snk::constrained {
+namespace snk::constrained {
 
-inline constexpr const char* snk_file_ = "constrained.py";
+namespace py = snakehead;
+
+}  // namespace snk::constrained
+
+export namespace snk::constrained {
 
 // L8: def main() -> None:
 void main();

@@ -18,73 +18,60 @@ import snakehead;
 
 namespace snk::nested_element_search {
 
+using py::Int, py::ValueError, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "nested_element_search.py";
+
 // L5: def nested() -> None:
 void nested()
 {
     SNK_DEF("nested", 5, void);
 
-    snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"a"},
-            snakehead::list<snakehead::str>{"b"}, snakehead::list<snakehead::str>{"b", "c"}};
-            SNK_ROOTS(xs, (snakehead::Int) tmp_1,
-                    (snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>) ds,
-                    (snakehead::Int) tmp_2, (snakehead::Int) tmp_3, (snakehead::str) tmp_4);
+    list<list<str>> xs{list<str>{"a"}, list<str>{"b"}, list<str>{"b", "c"}};
+            SNK_ROOTS(xs, (Int) tmp_1, (list<dict<str, Int>>) ds, (Int) tmp_2, (Int) tmp_3,
+                    (str) tmp_4);
     // L8: print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
-    snakehead::Int tmp_1 = snakehead::py_index(xs, snakehead::list<snakehead::str>{"b"});
+    Int tmp_1 = py::py_index(xs, list<str>{"b"});  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(8);
+    py::print(tmp_1, py::py_count(xs, list<str>{"b"}), py::py_contains(xs, list<str>{"b", "c"}));
             SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(8);
-    snakehead::print(tmp_1, snakehead::py_count(xs, snakehead::list<snakehead::str>{"b"}),
-            snakehead::py_contains(xs, snakehead::list<snakehead::str>{"b", "c"}));
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(8);
-    snakehead::py_remove(xs, snakehead::list<snakehead::str>{"b"});  SNK_KEEP(xs); SNK_CHECK_GC(9);
-    snakehead::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(10);
-    snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>> ds{
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}},
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}}};  SNK_KEEP(ds);
+    py::py_remove(xs, list<str>{"b"});  SNK_KEEP(xs); SNK_CHECK_GC(9);
+    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(10);
+    list<dict<str, Int>> ds{dict<str, Int>{{"a", 1}}, dict<str, Int>{{"b", 2}}};  SNK_KEEP(ds);
     // L12: print(ds.index({"b": 2}))
-    snakehead::Int tmp_2 = snakehead::py_index(ds,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}});
-            SNK_KEEP(tmp_2, ds); SNK_CHECK_GC(12);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    snakehead::py_remove(ds, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}});
-            SNK_KEEP(ds); SNK_CHECK_GC(13);
-    snakehead::print(ds);  SNK_KEEP(ds); SNK_DROP(ds); SNK_CHECK_GC(14);
-    snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> ts{
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{1,
-            snakehead::list<snakehead::Int>{2}},
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}}};
+    Int tmp_2 = py::py_index(ds, dict<str, Int>{{"b", 2}});  SNK_KEEP(tmp_2, ds); SNK_CHECK_GC(12);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+    py::py_remove(ds, dict<str, Int>{{"a", 1}});  SNK_KEEP(ds); SNK_CHECK_GC(13);
+    py::print(ds);  SNK_KEEP(ds); SNK_DROP(ds); SNK_CHECK_GC(14);
+    list<std::pair<Int, list<Int>>> ts{std::pair<Int, list<Int>>{1, list<Int>{2}},
+            std::pair<Int, list<Int>>{3, list<Int>{4}}};
     // L16: print(ts.index((3, [4])))
-    snakehead::Int tmp_3 = snakehead::py_index(ts,
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}});  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-    snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+    Int tmp_3 = py::py_index(ts, std::pair<Int, list<Int>>{3, list<Int>{4}});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     SNK_TRY {
-        snakehead::py_remove(xs, snakehead::list<snakehead::str>{"z"});
-                SNK_KEEP(xs); SNK_CHECK_GC(18);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::py_remove(xs, list<str>{"z"});  SNK_KEEP(xs); SNK_CHECK_GC(18);
+    } SNK_EXCEPT(ValueError, e) {
         // L20: print(e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(20);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(20);
     } SNK_END_TRY
 }
 
 // L23: def long_text() -> None:
 void long_text()
 {
-    SNK_DEF("long_text", 23, void);
-    SNK_ROOTS((snakehead::Int) tmp_1, (snakehead::str) tmp_2, (snakehead::Int) snk_u,
-            (snakehead::str) tmp_3);
+    SNK_DEF("long_text", 23, void);  SNK_ROOTS((Int) tmp_1, (str) tmp_2, (Int) snk_u, (str) tmp_3);
 
     SNK_TRY {
         // L26: print(int("é" * 300))
-        snakehead::Int tmp_1 = snakehead::parse_int(snakehead::str("é") * 300);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Int tmp_1 = py::parse_int(str("é") * 300);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    } SNK_EXCEPT(ValueError, e) {
         // L28: print(len(str(e)), e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        snakehead::Int snk_u = snakehead::len(tmp_2);  SNK_KEEP(snk_u); SNK_DROP(tmp_2);
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-        snakehead::print(snk_u, tmp_3);  SNK_KEEP(snk_u, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(28);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+        Int snk_u = py::len(tmp_2);  SNK_KEEP(snk_u); SNK_DROP(tmp_2);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+        py::print(snk_u, tmp_3);  SNK_KEEP(snk_u, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 
@@ -93,22 +80,22 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::nested_element_search::nested();  SNK_CHECK_GC(31);
-    ::snk::nested_element_search::long_text();  SNK_CHECK(32);
+    nested_element_search::nested();  SNK_CHECK_GC(31);
+    nested_element_search::long_text();  SNK_CHECK(32);
 }
 
 // The module's initialisation (nested_element_search.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -117,7 +104,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::nested_element_search::snk_h_init();  SNK_CHECK(31);
+    nested_element_search::snk_h_init();  SNK_CHECK(31);
 }
 
 }  // namespace snk::nested_element_search

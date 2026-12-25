@@ -17,30 +17,35 @@ export module str_tables;
 
 import snakehead;
 
-export namespace snk::str_tables {
+namespace snk::str_tables {
 
-inline constexpr const char* snk_file_ = "str_tables.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::str_tables
+
+export namespace snk::str_tables {
 
 // L6: @dataclass
 // L7: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
     double y{};
-    snakehead::str name{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, double y, snakehead::str name);
+    void init_(Int x, double y, str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def label(n: int) -> str:
-SNK_SMALL snakehead::str label(snakehead::Int n);
+SNK_SMALL str label(Int n);
 
 // L18: def pair(a: int) -> tuple[int, str]:
-SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a);
+SNK_SMALL std::pair<Int, str> pair(Int a);
 
 // L23: def translating() -> None:
 void translating();
@@ -56,23 +61,23 @@ void percent();
 
 // L95: lambda q:
 struct lambda_closure_0 {
-    std::pair<double, snakehead::Int> operator()(std::pair<double, snakehead::Int> q);
+    std::pair<double, Int> operator()(std::pair<double, Int> q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L97: lambda q:
 struct lambda_closure_1 {
-    snakehead::Int operator()(std::pair<double, snakehead::Int> q);
+    Int operator()(std::pair<double, Int> q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L100: lambda q:
 struct lambda_closure_2 {
-    double operator()(std::pair<double, snakehead::Int> q);
+    double operator()(std::pair<double, Int> q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L88: def indexing() -> None:

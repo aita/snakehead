@@ -13,52 +13,57 @@ export module map_function_stops;
 
 import snakehead;
 
-export namespace snk::map_function_stops {
+namespace snk::map_function_stops {
 
-inline constexpr const char* snk_file_ = "map_function_stops.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::str;
+
+}  // namespace snk::map_function_stops
+
+export namespace snk::map_function_stops {
 
 // L6: def one() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct one final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct one final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     one();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def stop(x: int) -> int:
-snakehead::Int stop(snakehead::Int x);
+Int stop(Int x);
 
 // L16: def keep(x: int) -> bool:
-bool keep(snakehead::Int x);
+bool keep(Int x);
 
 // L25: lambda _:
 struct lambda_closure_0 {
-    snakehead::Iterator<snakehead::Int>* g;
-    snakehead::Int operator()(snakehead::Int _);
+    Iterator<Int>* g;
+    Int operator()(Int _);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: str
 struct lambda_closure_1 {
-    snakehead::str operator()(snakehead::Int snk_h_key);
+    str operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: def main() -> None:

@@ -24,32 +24,31 @@ double K::plain()
 
     // L20: return self.after(2.0) + self.go(1) + later.go3(4)
     double after_1 = after<double>(2.0);
-    snakehead::Int go_1 = go<snakehead::Int>(1);  SNK_CHECK(20);
+    Int go_1 = go<Int>(1);  SNK_CHECK(20);
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(go_1, value_1), 20);
-    snakehead::Int go3_1 = ::snk::numeric_called_early::later->go3<snakehead::Int>(4);
-            SNK_CHECK(20);
+    SNK_REQUIRE(py::to_float(go_1, value_1), 20);
+    Int go3_1 = numeric_called_early::later->go3<Int>(4);  SNK_CHECK(20);
     double value_2{};
-    SNK_REQUIRE(snakehead::to_float(go3_1, value_2), 20);
+    SNK_REQUIRE(py::to_float(go3_1, value_2), 20);
     return after_1 + value_1 + value_2;
 }
 
 // L38: def __init__(self, x: T) -> None:
-template <> void V<snakehead::Int>::init_(snakehead::Int x)
+template <> void V<Int>::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L38: def __init__(self, x: T) -> None:
 template <> void V<double>::init_(double x)
 {
-    this->x = snakehead::stored<double>(this, x);
+    this->x = py::stored<double>(this, x);
 }
 
 // L41: def a(self) -> T:
-template <> snakehead::Int V<snakehead::Int>::a()
+template <> Int V<Int>::a()
 {
-    SNK_DEF("a", 41, snakehead::Int);
+    SNK_DEF("a", 41, Int);
 
     return b() + 1;
 }
@@ -63,44 +62,42 @@ template <> double V<double>::a()
 }
 
 // L44: def b(self) -> T:
-template <> snakehead::Int V<snakehead::Int>::b()
+template <> Int V<Int>::b()
 {
-    return x * 2;
+    return this->x * 2;
 }
 
 // L44: def b(self) -> T:
 template <> double V<double>::b()
 {
-    return x * 2.0;
+    return this->x * 2.0;
 }
 
 // numeric_called_early.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<V<snakehead::Int>>) v_obj, (snakehead::stack<V<double>>) v_obj_1,
-            (snakehead::Int) go_1, (snakehead::Int) lo_1, (snakehead::Int) a_1);
+    SNK_ROOTS((py::stack<V<Int>>) v_obj, (py::stack<V<double>>) v_obj_1, (Int) go_1, (Int) lo_1,
+            (Int) a_1);
 
-    snakehead::stack<V<snakehead::Int>> v_obj;  SNK_KEEP(v_obj);
-    snakehead::stack<V<double>> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V<Int>> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V<double>> v_obj_1;  SNK_KEEP(v_obj_1);
 
-    ::snk::numeric_called_early::later = snakehead::stored_global<Later*>(snakehead::make<Later>());
+    numeric_called_early::later = py::stored_global<Later*>(py::make<Later>());
 
-    ::snk::numeric_called_early::k = snakehead::stored_global<K*>(snakehead::make<K>());
+    numeric_called_early::k = py::stored_global<K*>(py::make<K>());
     // L57: print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1),
     //         f(0.5))
-    double plain_1 = ::snk::numeric_called_early::k->plain();  SNK_CHECK(57);
-    snakehead::Int go_1 = ::snk::numeric_called_early::k->go<snakehead::Int>(1);
-            SNK_KEEP(go_1); SNK_CHECK(57);
-    double go_2 = ::snk::numeric_called_early::k->go<double>(1.5);  SNK_CHECK(57);
-    snakehead::Int lo_1 = ::snk::numeric_called_early::k->lo<snakehead::Int>(2);
-            SNK_KEEP(lo_1); SNK_CHECK(57);
-    double lo_2 = ::snk::numeric_called_early::k->lo<double>(2.5);  SNK_CHECK(57);
-    snakehead::Int a_1 = snakehead::init(v_obj.make(), 3)->a();  SNK_KEEP(a_1); SNK_CHECK_GC(57);
-    double a_2 = snakehead::init(v_obj_1.make(), 1.5)->a();  SNK_CHECK_GC(57);
-    snakehead::Int f_1 = ::snk::numeric_called_early::f<snakehead::Int>(1);  SNK_CHECK(57);
-    double f_2 = ::snk::numeric_called_early::f<double>(0.5);  SNK_CHECK(57);
-    snakehead::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);
+    double plain_1 = numeric_called_early::k->plain();  SNK_CHECK(57);
+    Int go_1 = numeric_called_early::k->go<Int>(1);  SNK_KEEP(go_1); SNK_CHECK(57);
+    double go_2 = numeric_called_early::k->go<double>(1.5);  SNK_CHECK(57);
+    Int lo_1 = numeric_called_early::k->lo<Int>(2);  SNK_KEEP(lo_1); SNK_CHECK(57);
+    double lo_2 = numeric_called_early::k->lo<double>(2.5);  SNK_CHECK(57);
+    Int a_1 = py::init(v_obj.make(), 3)->a();  SNK_KEEP(a_1); SNK_CHECK_GC(57);
+    double a_2 = py::init(v_obj_1.make(), 1.5)->a();  SNK_CHECK_GC(57);
+    Int f_1 = numeric_called_early::f<Int>(1);  SNK_CHECK(57);
+    double f_2 = numeric_called_early::f<double>(0.5);  SNK_CHECK(57);
+    py::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);
             SNK_KEEP(a_1, go_1, lo_1); SNK_CHECK_GC(57);
 }
 
@@ -108,19 +105,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -129,24 +126,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::numeric_called_early::snk_h_init();  SNK_CHECK(34);
+    numeric_called_early::snk_h_init();  SNK_CHECK(34);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer&) const {}
+void K::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
-const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        snakehead::type_id("__main__", "K"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<K>};
+const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
-void Later::trace_fields(snakehead::Tracer&) const {}
+void Later::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0,
-        &Later::descriptor};
-const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
-        snakehead::type_id("__main__", "Later"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Later>};
+const py::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0, &Later::descriptor};
+const py::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
+        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>};
 
 }  // namespace snk::numeric_called_early

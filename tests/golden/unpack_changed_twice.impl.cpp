@@ -19,38 +19,35 @@ import snakehead;
 
 namespace snk::unpack_changed_twice {
 
+using py::Int, py::list, py::set;
+
+constexpr const char* snk_file_ = "unpack_changed_twice.py";
+
 // L5: def main() -> None:
 void main()
 {
     SNK_DEF("main", 5, void);
 
-    snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>{1, 2},
-            snakehead::set<snakehead::Int>{3}};
-    std::int64_t n = snakehead::len(sets).value();
-            SNK_ROOTS(sets, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_comp_12_10,
-                    (snakehead::set<snakehead::Int>) snk_h_v_s_12_10);
+    list<set<Int>> sets{set<Int>{1, 2}, set<Int>{3}};
+    std::int64_t n = py::len(sets).value();
+            SNK_ROOTS(sets, (py::shadow::ErasedWide) held, (list<list<Int>>) comp, (set<Int>) s);
     for (std::int64_t i = 0; i < n * 3; ) {  SNK_GC_POLL(8);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n * 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, n * 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            auto snk_held_1 =
-                    std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{
-                    sets.unchecked(snakehead::mod64(i, n)),
-                    sets.unchecked(snakehead::mod64(i + 1, n))};  SNK_KEEP(snk_held_1);
-            auto& [a, b] = snk_held_1;
-            a |= b;  SNK_KEEP(snk_held_1);
-            b -= snakehead::set<snakehead::Int>{i};  SNK_KEEP(snk_held_1);
+            auto held = std::pair<set<Int>, set<Int>>{sets.unchecked(py::mod64(i, n)),
+                    sets.unchecked(py::mod64(i + 1, n))};  SNK_KEEP(held);
+            auto& [a, b] = held;
+            a |= b;  SNK_KEEP(held);
+            b -= set<Int>{i};  SNK_KEEP(held);
         }
     }
     // L12: print([sorted(s) for s in sets])
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_12_10;  SNK_KEEP(snk_h_comp_12_10);
-    for (snakehead::set<snakehead::Int> snk_h_v_s_12_10 : sets) {
-                SNK_KEEP(snk_h_v_s_12_10); SNK_GC_POLL(12);
-        snk_h_comp_12_10.append(snk_h_v_s_12_10.sorted());
+    list<list<Int>> comp;  SNK_KEEP(comp);
+    for (set<Int> s : sets) {  SNK_KEEP(s); SNK_GC_POLL(12);
+        comp.append(s.sorted());
     }
             SNK_DROP(sets);
-    snakehead::print(snk_h_comp_12_10);
-            SNK_KEEP(snk_h_comp_12_10); SNK_DROP(snk_h_comp_12_10); SNK_CHECK_GC(12);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
 }
 
 // unpack_changed_twice.py's top, which the initialisation runs.
@@ -58,21 +55,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::unpack_changed_twice::main();  SNK_CHECK_GC(15);
+    unpack_changed_twice::main();  SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (unpack_changed_twice.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -81,7 +78,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::unpack_changed_twice::snk_h_init();  SNK_CHECK(15);
+    unpack_changed_twice::snk_h_init();  SNK_CHECK(15);
 }
 
 }  // namespace snk::unpack_changed_twice

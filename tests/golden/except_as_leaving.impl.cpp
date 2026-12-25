@@ -15,45 +15,46 @@ import snakehead;
 
 namespace snk::except_as_leaving {
 
+using py::RuntimeError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "except_as_leaving.py";
+
 // L1: def g() -> int:
-snakehead::Int g()
+Int g()
 {
-    SNK_DEF("g", 1, snakehead::Int);
+    SNK_DEF("g", 1, Int);
 
     std::int64_t e = 2;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
-        snakehead::print(e);
+        py::print(e);
         SNK_TRY {
             // L6: print(int("x" if i == 1 else "1"))
-            snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x")
-                    : snakehead::str("1"));  SNK_CHECK(6);
-            snakehead::print(tmp_1);  SNK_CHECK(6);
-        } SNK_EXCEPT(snakehead::ValueError, e) {
+            Int tmp_1 = py::parse_int(i == 1 ? str("x") : str("1"));  SNK_CHECK(6);
+            py::print(tmp_1);  SNK_CHECK(6);
+        } SNK_EXCEPT(ValueError, e) {
             // L8: raise RuntimeError("r")
-            SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                    snakehead::box(snakehead::str("r"))), 8);
+            SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("r"))), 8);
         } SNK_END_TRY
     }
     return 0;
 }
 
 // L12: def h() -> int:
-snakehead::Int h()
+Int h()
 {
-    SNK_DEF("h", 12, snakehead::Int);
+    SNK_DEF("h", 12, Int);
 
     std::int64_t e = 3;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
-        snakehead::print(e);
+        py::print(e);
         SNK_TRY {
             // L17: print(int("x" if i == 1 else "1"))
-            snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x")
-                    : snakehead::str("1"));  SNK_CHECK(17);
-            snakehead::print(tmp_1);  SNK_CHECK(17);
-        } SNK_EXCEPT(snakehead::ValueError, e) {
+            Int tmp_1 = py::parse_int(i == 1 ? str("x") : str("1"));  SNK_CHECK(17);
+            py::print(tmp_1);  SNK_CHECK(17);
+        } SNK_EXCEPT(ValueError, e) {
             breaking = true;
-        } SNK_END_GUARD  snakehead::expect_none_left();
+        } SNK_END_GUARD  py::expect_none_left();
         if (breaking)
             break;
     }
@@ -63,32 +64,32 @@ snakehead::Int h()
 // except_as_leaving.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1, (snakehead::Int) h_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (Int) h_1);
 
     SNK_TRY {
-        ::snk::except_as_leaving::g();  SNK_CHECK_GC(24);
-    } SNK_EXCEPT(snakehead::RuntimeError, x) {
+        except_as_leaving::g();  SNK_CHECK_GC(24);
+    } SNK_EXCEPT(RuntimeError, x) {
         // L26: print(x)
-        snakehead::str tmp_1 = snakehead::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     } SNK_END_TRY
     // L27: print(h())
-    snakehead::Int h_1 = ::snk::except_as_leaving::h();  SNK_KEEP(h_1); SNK_CHECK_GC(27);
-    snakehead::print(h_1);  SNK_KEEP(h_1); SNK_CHECK_GC(27);
+    Int h_1 = except_as_leaving::h();  SNK_KEEP(h_1); SNK_CHECK_GC(27);
+    py::print(h_1);  SNK_KEEP(h_1); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (except_as_leaving.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -97,7 +98,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::except_as_leaving::snk_h_init();  SNK_CHECK(23);
+    except_as_leaving::snk_h_init();  SNK_CHECK(23);
 }
 
 }  // namespace snk::except_as_leaving

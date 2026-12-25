@@ -39,13 +39,15 @@ import threading;
 
 namespace snk::concurrent::futures::thread {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::list, py::none, py::str;
 
 // L43: class _Work:
 // A call to make: its future, whatever its type.
-struct Work_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Work_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L46: def run(self) -> None:
     virtual void run();
@@ -53,19 +55,19 @@ struct Work_ : snakehead::Object {
     // L49: def cancel(self) -> None:
     virtual void cancel();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L53: class _Call[T](_Work):
 template <class T>
 struct Call_ : Work_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::concurrent::futures::_base::Future<T>> future{};
-    snakehead::fn<T()> call{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::concurrent::futures::_base::Future<T>> future{};
+    py::fn<T()> call{};
 
     // L54: def __init__(self, future: Future[T], call: Callable[[], T]) -> None:
-    void init_(::snk::concurrent::futures::_base::Future<T>* future, snakehead::fn<T()> call);
+    void init_(::snk::concurrent::futures::_base::Future<T>* future, py::fn<T()> call);
 
     // L58: def run(self) -> None:
     void run() override;
@@ -73,15 +75,15 @@ struct Call_ : Work_ {
     // L68: def cancel(self) -> None:
     void cancel() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: def __init__(self, future: Future[T], call: Callable[[], T]) -> None:
 template <class T> void Call_<T>::init_(::snk::concurrent::futures::_base::Future<T>* future,
-        snakehead::fn<T()> call)
+        py::fn<T()> call)
 {
-    snakehead::store(this, this->future, future);
-    snakehead::store(this, this->call, snakehead::stored<snakehead::fn<T()>>(this, call));
+    py::store(this, this->future, future);
+    py::store(this, this->call, py::stored<py::fn<T()>>(this, call));
 }
 
 // L58: def run(self) -> None:
@@ -91,66 +93,62 @@ template <class T> void Call_<T>::run()
 
     // L59: if not self.future.set_running_or_notify_cancel():
     //          return
-    bool set_running_or_notify_cancel_1 = snakehead::load(future)->set_running_or_notify_cancel();
+    bool set_running_or_notify_cancel_1 = py::load(this->future)->set_running_or_notify_cancel();
             SNK_CHECK_GC(59);
     if (!set_running_or_notify_cancel_1) {
         return;
     }
-    T result = snakehead::unset<T>();  SNK_KEEP(result);
+    T result = py::unset<T>();  SNK_KEEP(result);
     SNK_TRY {
         // L62: result = self.call()
-        T result_2 = snakehead::load(call)();  SNK_KEEP(result_2); SNK_CHECK_GC(62);
+        T result_2 = py::load(this->call)();  SNK_KEEP(result_2); SNK_CHECK_GC(62);
         result = result_2;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::BaseException, e) {
-        snakehead::load(future)->set_exception(e);  SNK_CHECK(64);
+    } SNK_EXCEPT(BaseException, e) {
+        py::load(this->future)->set_exception(e);  SNK_CHECK(64);
     } SNK_ELSE {
-        snakehead::load(future)->set_result(result);  SNK_CHECK(66);
+        py::load(this->future)->set_result(result);  SNK_CHECK(66);
     } SNK_END_TRY
 }
 
 // L68: def cancel(self) -> None:
 template <class T> void Call_<T>::cancel()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    snakehead::load(future)->cancel();  SNK_CHECK(69);
+    py::load(this->future)->cancel();  SNK_CHECK(69);
 }
 
-template <class T> void Call_<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Call_<T>::trace_fields(py::Tracer& t) const
 {
     Work_::trace_fields(t);
-    snakehead::trace(t, this->future);
-    snakehead::trace(t, this->call);
+    py::trace(t, this->future);
+    py::trace(t, this->call);
 }
 
-template <class T> const snakehead::GcType Call_<T>::gc_type{sizeof(Call_<T>),
-        &snakehead::trace_object<Call_<T>>, Work_::gc_type.finalize, false, 0,
-        &Call_<T>::descriptor};
-template <class T> const snakehead::Descriptor Call_<T>::descriptor{
-        "concurrent.futures.thread._Call", &Work_::descriptor, &Call_<T>::gc_type,
-        "concurrent.futures.thread", snakehead::type_id("concurrent.futures.thread", "_Call"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Call_<T>>, 1,
-        snakehead::ancestors<Work_>};
+template <class T> const py::GcType Call_<T>::gc_type{sizeof(Call_<T>), &py::trace_object<Call_<T>>,
+        Work_::gc_type.finalize, false, 0, &Call_<T>::descriptor};
+template <class T> const py::Descriptor Call_<T>::descriptor{"concurrent.futures.thread._Call",
+        &Work_::descriptor, &Call_<T>::gc_type, "concurrent.futures.thread",
+        py::type_id("concurrent.futures.thread", "_Call"), py::Kind::Class, 0,
+        py::object_offset_of<Call_<T>>, 1, py::ancestors<Work_>};
 
 }  // namespace snk::concurrent::futures::thread
 
 export namespace snk::concurrent::futures::thread {
 
 // L72: class ThreadPoolExecutor:
-struct ThreadPoolExecutor : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _max_workers{};
-    snakehead::member<::snk::collections::deque<Work_*>> _work{};
-    snakehead::member<::snk::threading::Condition> _changed{};
-    snakehead::Int _idle{};
-    snakehead::list<::snk::threading::Thread*> _threads{};
+struct ThreadPoolExecutor : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _max_workers{};
+    py::member<::snk::collections::deque<Work_*>> _work{};
+    py::member<::snk::threading::Condition> _changed{};
+    Int _idle{};
+    list<::snk::threading::Thread*> _threads{};
     bool _shutdown{};
-    snakehead::str _thread_name_prefix{};
+    str _thread_name_prefix{};
 
-    void init_(snakehead::Optional<snakehead::Int> max_workers =
-            snakehead::Optional<snakehead::Int>{snakehead::nothing},
-            snakehead::str thread_name_prefix = "");
+    void init_(Optional<Int> max_workers = Optional<Int>{py::nothing}, str thread_name_prefix = "");
 
     void _put(Work_* work);
 
@@ -164,9 +162,9 @@ struct ThreadPoolExecutor : snakehead::Object {
 
     SNK_SMALL ThreadPoolExecutor* enter_();
 
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::concurrent::futures::thread
@@ -176,12 +174,12 @@ namespace snk::concurrent::futures::thread {
 // L166: class _Pools:
 // The executors with threads that are not shut down: the program's end tells them (CPython's
 //         _python_exit).
-struct Pools_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::threading::Lock> lock{};
-    snakehead::list<ThreadPoolExecutor*> open{};
-    snakehead::Int made{};
+struct Pools_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::threading::Lock> lock{};
+    list<ThreadPoolExecutor*> open{};
+    Int made{};
     bool told{};
     bool ended{};
 
@@ -189,7 +187,7 @@ struct Pools_ : snakehead::Object {
     SNK_SMALL void init_();
 
     // L176: def number(self) -> int:
-    snakehead::Int number();
+    Int number();
 
     // L181: def opened(self, executor: ThreadPoolExecutor) -> None:
     void opened(ThreadPoolExecutor* executor);
@@ -200,7 +198,7 @@ struct Pools_ : snakehead::Object {
     // L193: def end(self) -> None:
     void end();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::concurrent::futures::thread
@@ -217,30 +215,30 @@ namespace snk::concurrent::futures::thread {
 //         Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _results final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures;
-    snakehead::Optional<double> timeout;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    list<::snk::concurrent::futures::_base::Future<T>*> futures;
+    Optional<double> timeout;
     double end_time;
     ::snk::concurrent::futures::_base::Future<T>* future = nullptr;
-    T result = snakehead::unset<T>();
-    snakehead::list<::snk::concurrent::futures::_base::Future<T>*> future_seq_1;
-    snakehead::iterator_of<snakehead::list<::snk::concurrent::futures::_base::Future<T>*>> future_it_1;
+    T result = py::unset<T>();
+    list<::snk::concurrent::futures::_base::Future<T>*> future_seq_1;
+    py::iterator_of<list<::snk::concurrent::futures::_base::Future<T>*>> future_it_1;
     ::snk::concurrent::futures::_base::Future<T>* tmp_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    _results(snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures,
-            snakehead::Optional<double> timeout, double end_time);
+    _results(list<::snk::concurrent::futures::_base::Future<T>*> futures, Optional<double> timeout,
+            double end_time);
 
     // L317: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -258,12 +256,12 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> _results<T>::_results(
-        snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures,
-        snakehead::Optional<double> timeout, double end_time)
+        list<::snk::concurrent::futures::_base::Future<T>*> futures, Optional<double> timeout,
+        double end_time)
     : futures(futures),
       timeout(timeout),
       end_time(end_time)
@@ -275,10 +273,10 @@ template <class T> bool _results<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
-        while (snakehead::len(futures) > 0) {
+        while (py::len(futures) > 0) {
             // L319: future = futures.pop()
             tmp_1 = futures.pop();
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -287,20 +285,18 @@ template <class T> bool _results<T>::body_1(T& out)
                 {
                     // L321: result = future.result(None if timeout is None else end_time -
                     //         time.monotonic())
-                    T result_2 = future->result(timeout == snakehead::none
-                            ? snakehead::Optional<double>{snakehead::nothing}
-                            : snakehead::Optional<double>{snakehead::some,
-                            end_time - snakehead::time::perf_counter()});
-                    if (snakehead::raised())
+                    T result_2 = future->result(timeout == none ? Optional<double>{py::nothing}
+                            : Optional<double>{py::some, end_time - py::time::perf_counter()});
+                    if (py::raised())
                         return;
                     result = result_2;
                 }
             } SNK_FINALLY {
                 future->cancel();
-                if (snakehead::raised())
+                if (py::raised())
                     return;
             } SNK_END_GUARD
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -309,7 +305,7 @@ template <class T> bool _results<T>::body_1(T& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
+            if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -322,21 +318,21 @@ template <class T> bool _results<T>::body_1(T& out)
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool _results<T>::snk_h_step(T& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         futures.reverse();
         // L317: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        held_1 = snakehead::take_raised();
-        snakehead::generator_handle(this, held_1, fprev_1);
+        held_1 = py::take_raised();
+        py::generator_handle(this, held_1, fprev_1);
         // finally:
         future_seq_1 = futures;
         future_it_1 = future_seq_1.begin();
@@ -345,10 +341,10 @@ template <class T> bool _results<T>::snk_h_step(T& out)
             ++future_it_1;
             future->cancel();  SNK_LEAVE_PASS();
         }
-        snakehead::generator_unhandle(this, fprev_1);
-        if (snakehead::after_finally(held_1)) {
+        py::generator_unhandle(this, fprev_1);
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -358,21 +354,21 @@ template <class T> bool _results<T>::snk_h_step(T& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool _results<T>::snk_h_next(T& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool _results<T>::next(T& out)
 {
-    snakehead::Unrooted unrooted_;
-    if (snakehead::elsewhere(this)) {
-        return snakehead::resumed_elsewhere(this);
+    py::Unrooted unrooted_;
+    if (py::elsewhere(this)) {
+        return py::resumed_elsewhere(this);
     }
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -385,47 +381,46 @@ template <class T> void _results<T>::snk_h_release()
     fprev_1 = nullptr;
 }
 
-template <class T> void _results<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void _results<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->futures);
-    snakehead::trace(t, this->timeout);
-    snakehead::trace(t, this->end_time);
-    snakehead::trace(t, this->future);
-    snakehead::trace(t, this->result);
-    snakehead::trace(t, this->future_seq_1);
-    snakehead::trace(t, this->future_it_1);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->futures);
+    py::trace(t, this->timeout);
+    py::trace(t, this->end_time);
+    py::trace(t, this->future);
+    py::trace(t, this->result);
+    py::trace(t, this->future_seq_1);
+    py::trace(t, this->future_it_1);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-template <class T> const snakehead::GcType _results<T>::gc_type{sizeof(_results<T>),
-        &snakehead::trace_object<_results<T>>, nullptr, true, 0, &_results<T>::descriptor, nullptr,
-        false, nullptr, &snakehead::keep_suspended<_results<T>>};
-template <class T> const snakehead::Descriptor _results<T>::descriptor{"_results", nullptr,
-        &_results<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_results<T>>};
+template <class T> const py::GcType _results<T>::gc_type{sizeof(_results<T>),
+        &py::trace_object<_results<T>>, nullptr, true, 0, &_results<T>::descriptor, nullptr, false,
+        nullptr, &py::keep_suspended<_results<T>>};
+template <class T> const py::Descriptor _results<T>::descriptor{"_results", nullptr,
+        &_results<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_results<T>>};
 
 // L35: def _usable_cores() -> int:
-SNK_SMALL snakehead::Int _usable_cores();
+SNK_SMALL Int _usable_cores();
 
 // L40: def _at_end(run: Callable[[], None]) -> None:
-SNK_SMALL void _at_end(snakehead::fn<void()> run);
+SNK_SMALL void _at_end(py::fn<void()> run);
 
 // L204: def _add[T](executor: ThreadPoolExecutor, call: Callable[[], T]) -> Future[T]:
 template <class T> ::snk::concurrent::futures::_base::Future<T>* _add(ThreadPoolExecutor* executor,
-        snakehead::fn<T()> call)
+        py::fn<T()> call)
 {
     SNK_LIB_DEF_RECURSIVE(::snk::concurrent::futures::_base::Future<T>*);
     SNK_ROOTS(executor, call, (::snk::concurrent::futures::_base::Future<T>*) future);
 
     ::snk::concurrent::futures::_base::Future<T>* future =
-            snakehead::init_rooted(snakehead::make<::snk::concurrent::futures::_base::Future<T>>());
+            py::init_rooted(py::make<::snk::concurrent::futures::_base::Future<T>>());
             SNK_KEEP(future); SNK_GC();
-    executor->_put(snakehead::init(snakehead::make<Call_<T>>(), future, call));  SNK_CHECK(206);
+    executor->_put(py::init(py::make<Call_<T>>(), future, call));  SNK_CHECK(206);
     return future;
 }
 
@@ -435,113 +430,111 @@ export namespace snk::concurrent::futures::thread {
 
 // L215: def call() -> Any:
 struct call_closure_0 {
-    snakehead::fn<void()> fn;
-    snakehead::Any operator()();
+    py::fn<void()> fn;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L214: def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
-snakehead::fn<snakehead::Any()> _none0(snakehead::fn<void()> fn);
+py::fn<Any()> _none0(py::fn<void()> fn);
 
 // L222: def call(a: A) -> Any:
 template <class A>
 struct call_closure_1 {
-    snakehead::fn<void(A)> fn;
-    snakehead::Any operator()(A a);
+    py::fn<void(A)> fn;
+    Any operator()(A a);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class A> snakehead::Any call_closure_1<A>::operator()(A a)
+template <class A> Any call_closure_1<A>::operator()(A a)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     fn(a);  SNK_CHECK(223);
-    return snakehead::Any();
+    return Any();
 }
 
-template <class A> void call_closure_1<A>::trace_fields(snakehead::Tracer& t) const
+template <class A> void call_closure_1<A>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 // L221: def _none1[A](fn: Callable[[A], None]) -> Callable[[A], Any]:
-template <class A> snakehead::fn<snakehead::Any(A)> _none1(snakehead::fn<void(A)> fn)
+template <class A> py::fn<Any(A)> _none1(py::fn<void(A)> fn)
 {
-    snakehead::fn<snakehead::Any(A)> call = call_closure_1<A>{fn};
+    py::fn<Any(A)> call = call_closure_1<A>{fn};
     return call;
 }
 
 // L229: def call(a: A, b: B) -> Any:
 template <class A, class B>
 struct call_closure_2 {
-    snakehead::fn<void(A, B)> fn;
-    snakehead::Any operator()(A a, B b);
+    py::fn<void(A, B)> fn;
+    Any operator()(A a, B b);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class A, class B> snakehead::Any call_closure_2<A, B>::operator()(A a, B b)
+template <class A, class B> Any call_closure_2<A, B>::operator()(A a, B b)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     fn(a, b);  SNK_CHECK(230);
-    return snakehead::Any();
+    return Any();
 }
 
-template <class A, class B> void call_closure_2<A, B>::trace_fields(snakehead::Tracer& t) const
+template <class A, class B> void call_closure_2<A, B>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 // L228: def _none2[A, B](fn: Callable[[A, B], None]) -> Callable[[A, B], Any]:
-template <class A, class B> snakehead::fn<snakehead::Any(A, B)> _none2(snakehead::fn<void(A, B)> fn)
+template <class A, class B> py::fn<Any(A, B)> _none2(py::fn<void(A, B)> fn)
 {
-    snakehead::fn<snakehead::Any(A, B)> call = call_closure_2<A, B>{fn};
+    py::fn<Any(A, B)> call = call_closure_2<A, B>{fn};
     return call;
 }
 
 // L257: def call(a: A, b: B, c: C, d: D, e: E, f: F) -> Any:
 template <class A, class B, class C, class D, class E, class F>
 struct call_closure_3 {
-    snakehead::fn<void(A, B, C, D, E, F)> fn;
-    snakehead::Any operator()(A a, B b, C c, D d, E e, F f);
+    py::fn<void(A, B, C, D, E, F)> fn;
+    Any operator()(A a, B b, C c, D d, E e, F f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class C, class D, class E,
-        class F> snakehead::Any call_closure_3<A, B, C, D, E, F>::operator()(A a, B b, C c, D d,
-        E e, F f)
+        class F> Any call_closure_3<A, B, C, D, E, F>::operator()(A a, B b, C c, D d, E e, F f)
 {
     fn(a, b, c, d, e, f);
-    return snakehead::Any();
+    return Any();
 }
 
 template <class A, class B, class C, class D, class E,
-        class F> void call_closure_3<A, B, C, D, E, F>::trace_fields(snakehead::Tracer& t) const
+        class F> void call_closure_3<A, B, C, D, E, F>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 // L256: def _none6[A, B, C, D, E, F](fn: Callable[[A, B, C, D, E, F], None]) -> Callable[[A, B, C,
 //         D, E, F], Any]:
 template <class A, class B, class C, class D, class E,
-        class F> snakehead::fn<snakehead::Any(A, B, C, D, E, F)> _none6(
-        snakehead::fn<void(A, B, C, D, E, F)> fn)
+        class F> py::fn<Any(A, B, C, D, E, F)> _none6(py::fn<void(A, B, C, D, E, F)> fn)
 {
-    snakehead::fn<snakehead::Any(A, B, C, D, E, F)> call = call_closure_3<A, B, C, D, E, F>{fn};
+    py::fn<Any(A, B, C, D, E, F)> call = call_closure_3<A, B, C, D, E, F>{fn};
     return call;
 }
 
 // L264: def call() -> T:
 template <class T>
 struct call_closure_4 {
-    snakehead::fn<T()> fn;
+    py::fn<T()> fn;
     T operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> T call_closure_4<T>::operator()()
@@ -553,33 +546,32 @@ template <class T> T call_closure_4<T>::operator()()
     return result_1;
 }
 
-template <class T> void call_closure_4<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void call_closure_4<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 // L263: def _submit0[T](executor: ThreadPoolExecutor, fn: Callable[[], T]) -> Future[T]:
 template <class T> ::snk::concurrent::futures::_base::Future<T>* _submit0(
-        ThreadPoolExecutor* executor, snakehead::fn<T()> fn)
+        ThreadPoolExecutor* executor, py::fn<T()> fn)
 {
     SNK_LIB_FRAME(::snk::concurrent::futures::_base::Future<T>*);
 
-    snakehead::fn<T()> call = call_closure_4<T>{fn};
-            SNK_ROOTS_IN(snakehead::ctx(), executor, fn, call);
+    py::fn<T()> call = call_closure_4<T>{fn};  SNK_ROOTS_IN(py::ctx(), executor, fn, call);
     // L266: return _add(executor, call)
-    ::snk::concurrent::futures::_base::Future<T>* _add_1 =
-            ::snk::concurrent::futures::thread::_add<T>(executor, call);  SNK_CHECK(266);
+    ::snk::concurrent::futures::_base::Future<T>* _add_1 = thread::_add<T>(executor, call);
+            SNK_CHECK(266);
     return _add_1;
 }
 
 // L270: def call() -> T:
 template <class A, class T>
 struct call_closure_5 {
-    snakehead::fn<T(A)> fn;
+    py::fn<T(A)> fn;
     A a;
     T operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class T> T call_closure_5<A, T>::operator()()
@@ -591,36 +583,35 @@ template <class A, class T> T call_closure_5<A, T>::operator()()
     return result_1;
 }
 
-template <class A, class T> void call_closure_5<A, T>::trace_fields(snakehead::Tracer& t) const
+template <class A, class T> void call_closure_5<A, T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
-    snakehead::trace(t, this->a);
+    py::trace(t, this->fn);
+    py::trace(t, this->a);
 }
 
 // L269: def _submit1[A, T](executor: ThreadPoolExecutor, fn: Callable[[A], T], a: A) -> Future[T]:
 template <class A,
         class T> ::snk::concurrent::futures::_base::Future<T>* _submit1(
-        ThreadPoolExecutor* executor, snakehead::fn<T(A)> fn, A a)
+        ThreadPoolExecutor* executor, py::fn<T(A)> fn, A a)
 {
     SNK_LIB_FRAME(::snk::concurrent::futures::_base::Future<T>*);
 
-    snakehead::fn<T()> call = call_closure_5<A, T>{fn, a};
-            SNK_ROOTS_IN(snakehead::ctx(), executor, fn, call);
+    py::fn<T()> call = call_closure_5<A, T>{fn, a};  SNK_ROOTS_IN(py::ctx(), executor, fn, call);
     // L272: return _add(executor, call)
-    ::snk::concurrent::futures::_base::Future<T>* _add_1 =
-            ::snk::concurrent::futures::thread::_add<T>(executor, call);  SNK_CHECK(272);
+    ::snk::concurrent::futures::_base::Future<T>* _add_1 = thread::_add<T>(executor, call);
+            SNK_CHECK(272);
     return _add_1;
 }
 
 // L276: def call() -> T:
 template <class A, class B, class T>
 struct call_closure_6 {
-    snakehead::fn<T(A, B)> fn;
+    py::fn<T(A, B)> fn;
     A a;
     B b;
     T operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class T> T call_closure_6<A, B, T>::operator()()
@@ -632,27 +623,25 @@ template <class A, class B, class T> T call_closure_6<A, B, T>::operator()()
     return result_1;
 }
 
-template <class A, class B,
-        class T> void call_closure_6<A, B, T>::trace_fields(snakehead::Tracer& t) const
+template <class A, class B, class T> void call_closure_6<A, B, T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->fn);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
 // L275: def _submit2[A, B, T](executor: ThreadPoolExecutor, fn: Callable[[A, B], T], a: A, b: B) ->
 //         Future[T]:
 template <class A, class B,
         class T> ::snk::concurrent::futures::_base::Future<T>* _submit2(
-        ThreadPoolExecutor* executor, snakehead::fn<T(A, B)> fn, A a, B b)
+        ThreadPoolExecutor* executor, py::fn<T(A, B)> fn, A a, B b)
 {
     SNK_LIB_DEF_RECURSIVE(::snk::concurrent::futures::_base::Future<T>*);
 
-    snakehead::fn<T()> call = call_closure_6<A, B, T>{fn, a, b};
+    py::fn<T()> call = call_closure_6<A, B, T>{fn, a, b};
             SNK_ROOTS(executor, fn, call, (::snk::concurrent::futures::_base::Future<T>*) _add_1);
     // L278: return _add(executor, call)
-    ::snk::concurrent::futures::_base::Future<T>* _add_1 =
-            ::snk::concurrent::futures::thread::_add<T>(executor, call);
+    ::snk::concurrent::futures::_base::Future<T>* _add_1 = thread::_add<T>(executor, call);
             SNK_KEEP(_add_1); SNK_CHECK_GC(278);
     return _add_1;
 }
@@ -660,7 +649,7 @@ template <class A, class B,
 // L303: def call() -> T:
 template <class A, class B, class C, class D, class E, class F, class T>
 struct call_closure_7 {
-    snakehead::fn<T(A, B, C, D, E, F)> fn;
+    py::fn<T(A, B, C, D, E, F)> fn;
     A a;
     B b;
     C c;
@@ -669,7 +658,7 @@ struct call_closure_7 {
     F f;
     T operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class C, class D, class E, class F,
@@ -683,66 +672,65 @@ template <class A, class B, class C, class D, class E, class F,
 }
 
 template <class A, class B, class C, class D, class E, class F,
-        class T> void call_closure_7<A, B, C, D, E, F, T>::trace_fields(snakehead::Tracer& t) const
+        class T> void call_closure_7<A, B, C, D, E, F, T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->fn);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
+    py::trace(t, this->e);
+    py::trace(t, this->f);
 }
 
 // L301: def _submit6[A, B, C, D, E, F, T](executor: ThreadPoolExecutor, fn: Callable[[A, B, C, D,
 //         E, F], T], a: A, b: B, c: C, d: D, e: E, f: F) -> Future[T]:
 template <class A, class B, class C, class D, class E, class F,
         class T> ::snk::concurrent::futures::_base::Future<T>* _submit6(
-        ThreadPoolExecutor* executor, snakehead::fn<T(A, B, C, D, E, F)> fn, A a, B b, C c, D d,
-        E e, F f)
+        ThreadPoolExecutor* executor, py::fn<T(A, B, C, D, E, F)> fn, A a, B b, C c, D d, E e, F f)
 {
     SNK_LIB_FRAME(::snk::concurrent::futures::_base::Future<T>*);
 
-    snakehead::fn<T()> call = call_closure_7<A, B, C, D, E, F, T>{fn, a, b, c, d, e, f};
-            SNK_ROOTS_IN(snakehead::ctx(), executor, fn, call);
+    py::fn<T()> call = call_closure_7<A, B, C, D, E, F, T>{fn, a, b, c, d, e, f};
+            SNK_ROOTS_IN(py::ctx(), executor, fn, call);
     // L305: return _add(executor, call)
-    ::snk::concurrent::futures::_base::Future<T>* _add_1 =
-            ::snk::concurrent::futures::thread::_add<T>(executor, call);  SNK_CHECK(305);
+    ::snk::concurrent::futures::_base::Future<T>* _add_1 = thread::_add<T>(executor, call);
+            SNK_CHECK(305);
     return _add_1;
 }
 
 // L309: def call(ended: Future[T]) -> object:
 template <class T, class R>
 struct call_closure_8 {
-    snakehead::fn<R(::snk::concurrent::futures::_base::Future<T>*)> fn;
-    snakehead::Any operator()(::snk::concurrent::futures::_base::Future<T>* ended);
+    py::fn<R(::snk::concurrent::futures::_base::Future<T>*)> fn;
+    Any operator()(::snk::concurrent::futures::_base::Future<T>* ended);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T,
-        class R> snakehead::Any call_closure_8<T, R>::operator()(
+        class R> Any call_closure_8<T, R>::operator()(
         ::snk::concurrent::futures::_base::Future<T>* ended)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);  SNK_ROOTS(ended);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(ended);
 
     fn(ended);  SNK_KEEP(ended); SNK_CHECK_GC(310);
-    return snakehead::Any();
+    return Any();
 }
 
-template <class T, class R> void call_closure_8<T, R>::trace_fields(snakehead::Tracer& t) const
+template <class T, class R> void call_closure_8<T, R>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
+    py::trace(t, this->fn);
 }
 
 // L308: def _done1[T, R](future: Future[T], fn: Callable[[Future[T]], R]) -> None:
 template <class T, class R> void _done1(::snk::concurrent::futures::_base::Future<T>* future,
-        snakehead::fn<R(::snk::concurrent::futures::_base::Future<T>*)> fn)
+        py::fn<R(::snk::concurrent::futures::_base::Future<T>*)> fn)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::fn<snakehead::Any(::snk::concurrent::futures::_base::Future<T>*)> call =
-            call_closure_8<T, R>{fn};  SNK_ROOTS_IN(snakehead::ctx(), future, fn, call);
+    py::fn<Any(::snk::concurrent::futures::_base::Future<T>*)> call = call_closure_8<T, R>{fn};
+            SNK_ROOTS_IN(py::ctx(), future, fn, call);
     future->add_done_callback(call);  SNK_CHECK(312);
 }
 
@@ -751,7 +739,7 @@ template <class T, class R> void _done1(::snk::concurrent::futures::_base::Futur
 namespace snk::concurrent::futures::thread {
 
 // L330: def _end_time(timeout: float | None) -> float:
-SNK_SMALL double _end_time(snakehead::Optional<double> timeout);
+SNK_SMALL double _end_time(Optional<double> timeout);
 
 }  // namespace snk::concurrent::futures::thread
 
@@ -759,72 +747,62 @@ export namespace snk::concurrent::futures::thread {
 
 // L334: def _map1[A, T](executor: ThreadPoolExecutor, fn: Callable[[A], T], xs: Iterable[A], *,
 //         timeout: float | None = None, chunksize: int = 1) -> Iterator[T]:
-template <class A, class T> snakehead::Iterator<T>* _map1(ThreadPoolExecutor* executor,
-        snakehead::fn<T(A)> fn, snakehead::Iterator<A>* xs,
-        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
-        snakehead::Int chunksize = 1)
+template <class A, class T> Iterator<T>* _map1(ThreadPoolExecutor* executor, py::fn<T(A)> fn,
+        Iterator<A>* xs, Optional<double> timeout = Optional<double>{py::nothing},
+        Int chunksize = 1)
 {
-    SNK_LIB_FRAME(snakehead::Iterator<T>*);
+    SNK_LIB_FRAME(Iterator<T>*);
 
-    double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
+    double end_time = thread::_end_time(timeout);
     // L337: return _results([_submit1(executor, fn, x) for x in xs], timeout, end_time)
-    snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_337_20;
-    A snk_h_v_x_337_20 = snakehead::unset<A>();
+    list<::snk::concurrent::futures::_base::Future<T>*> comp;
+    A x = py::unset<A>();
     // L337: [_submit1(executor, fn, x) for x in xs], timeout, end_time)
-    snakehead::Iterator<A>* generator_1 = xs;
-            SNK_ROOTS_IN(snakehead::ctx(), executor, fn, xs, snk_h_comp_337_20, snk_h_v_x_337_20,
-                    generator_1);
-    while (generator_1->next(snk_h_v_x_337_20)) {  SNK_KEEP(snk_h_v_x_337_20);
+    Iterator<A>* generator_1 = xs;  SNK_ROOTS_IN(py::ctx(), executor, fn, xs, comp, x, generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
         // L337: [_submit1(executor, fn, x) for x in xs], timeout, end_time)
         ::snk::concurrent::futures::_base::Future<T>* _submit1_1 =
-                ::snk::concurrent::futures::thread::_submit1<A, T>(executor, fn, snk_h_v_x_337_20);
-                SNK_CHECK(337);
-        snk_h_comp_337_20.append(_submit1_1);
+                thread::_submit1<A, T>(executor, fn, x);  SNK_CHECK(337);
+        comp.append(_submit1_1);
     }
-            SNK_KEEP(snk_h_v_x_337_20); SNK_CHECK(337);
-    return snakehead::make<::snk::concurrent::futures::thread::_results<T>>(snk_h_comp_337_20,
-            timeout, end_time);
+            SNK_KEEP(x); SNK_CHECK(337);
+    return py::make<thread::_results<T>>(comp, timeout, end_time);
 }
 
 // L340: def _map2[A, B, T](executor: ThreadPoolExecutor, fn: Callable[[A, B], T], xs: Iterable[A],
 //         ys: Iterable[B], *, timeout: float | None = None, chunksize: int = 1) -> Iterator[T]:
-template <class A, class B, class T> snakehead::Iterator<T>* _map2(ThreadPoolExecutor* executor,
-        snakehead::fn<T(A, B)> fn, snakehead::Iterator<A>* xs, snakehead::Iterator<B>* ys,
-        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
-        snakehead::Int chunksize = 1)
+template <class A, class B, class T> Iterator<T>* _map2(ThreadPoolExecutor* executor,
+        py::fn<T(A, B)> fn, Iterator<A>* xs, Iterator<B>* ys,
+        Optional<double> timeout = Optional<double>{py::nothing}, Int chunksize = 1)
 {
-    SNK_LIB_FRAME(snakehead::Iterator<T>*);
+    SNK_LIB_FRAME(Iterator<T>*);
 
-    double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
+    double end_time = thread::_end_time(timeout);
     // L343: return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout,
     //         end_time)
-    snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_343_20;
-    std::pair<A, B> snk_h_item343_54_343_20 = snakehead::unset<std::pair<A, B>>();
-            SNK_ROOTS_IN(snakehead::ctx(), executor, fn, xs, ys, snk_h_comp_343_20,
-                    snk_h_item343_54_343_20, (snakehead::Iterator<std::pair<A, B>>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_56);
+    list<::snk::concurrent::futures::_base::Future<T>*> comp;
+    std::pair<A, B> item343_54 = py::unset<std::pair<A, B>>();
+            SNK_ROOTS_IN(py::ctx(), executor, fn, xs, ys, comp, item343_54,
+                    (Iterator<std::pair<A, B>>*) generator_1, (py::shadow::ErasedWide) held);
     // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
-    snakehead::Iterator<std::pair<A, B>>* generator_1 =
-            snakehead::zip_iter(snakehead::borrow(xs), snakehead::borrow(ys));
+    Iterator<std::pair<A, B>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
             SNK_KEEP(generator_1, xs, ys);
-    while (generator_1->next(snk_h_item343_54_343_20)) {  SNK_KEEP(snk_h_item343_54_343_20);
-        auto snk_held_56 = snk_h_item343_54_343_20;  SNK_KEEP(snk_held_56);
-        auto& [snk_h_v_x_343_20, snk_h_v_y_343_20] = snk_held_56;
+    while (generator_1->next(item343_54)) {  SNK_KEEP(item343_54);
+        auto held = item343_54;  SNK_KEEP(held);
+        auto& [x, y] = held;
         // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
         ::snk::concurrent::futures::_base::Future<T>* _submit2_1 =
-                ::snk::concurrent::futures::thread::_submit2<A, B, T>(executor, fn,
-                snk_h_v_x_343_20, snk_h_v_y_343_20);  SNK_CHECK(343);
-        snk_h_comp_343_20.append(_submit2_1);
+                thread::_submit2<A, B, T>(executor, fn, x, y);  SNK_CHECK(343);
+        comp.append(_submit2_1);
     }
-            SNK_KEEP(snk_h_item343_54_343_20); SNK_CHECK(343);
-    return snakehead::make<::snk::concurrent::futures::thread::_results<T>>(snk_h_comp_343_20,
-            timeout, end_time);
+            SNK_KEEP(item343_54); SNK_CHECK(343);
+    return py::make<thread::_results<T>>(comp, timeout, end_time);
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _pools);
+    py::trace(tracer, _pools);
 }
 
 // ../../stdlib/concurrent/futures/thread.py's top, which the initialisation runs.

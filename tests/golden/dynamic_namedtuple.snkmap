@@ -1,91 +1,91 @@
 snakehead-sourcemap 1
 file dynamic_namedtuple.cppm dynamic_namedtuple.py
-24 10 class F:
-37 15 class M(NamedTuple):
-63 26 class Q(NamedTuple):
-96 45 t(lambda: f)
-104 46 t(lambda: setattr(f, "a", 9))
-112 47 t(lambda: f)
-120 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-128 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-136 50 t(lambda: M(1, [2]) == (1, [2]))
-143 51 t(lambda: hash([M(1, [2])][0]))
-150 52 t(lambda: m < (1, 3))
-158 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-166 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 226
-227 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 229
-230 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 232
-233 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 235
-236 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 272
-273 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 275
-276 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 278
-279 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 281
-282 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+29 10 class F:
+42 15 class M(NamedTuple):
+68 26 class Q(NamedTuple):
+101 45 t(lambda: f)
+109 46 t(lambda: setattr(f, "a", 9))
+117 47 t(lambda: f)
+125 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+133 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+141 50 t(lambda: M(1, [2]) == (1, [2]))
+148 51 t(lambda: hash([M(1, [2])][0]))
+155 52 t(lambda: m < (1, 3))
+163 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+171 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 225
+226 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 228
+229 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 231
+232 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 234
+235 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 265
+266 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 268
+269 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 271
+272 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 274
+275 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
-35 19 def total(self):
-40 20 return self.x + self.y
-f 36 42 19 total
-45 22 def __str__(self):
-47 23 return "M!"
-51 15 class M(NamedTuple):
-f 52 68 15 _make
-f 72 88 15 __repr__
-97 29 def __eq__(self, other):
-99 30 return True
-103 32 def __hash__(self):
-105 33 return 7
-109 26 class Q(NamedTuple):
-f 110 126 26 _make
-f 130 142 26 __repr__
-145 36 def t(f):
-150 37 try:
-152 38 print(f())
-l 151 154
-156 40 print(type(e).__name__, e)
-l 155 161
-f 146 162 36 t
-164 45 t(lambda: f)
-169 46 t(lambda: setattr(f, "a", 9))
-f 170 178 46 <lambda>
-180 47 t(lambda: f)
-185 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-f 186 220 48 <lambda>
-222 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-f 223 249 49 <lambda>
-251 50 t(lambda: M(1, [2]) == (1, [2]))
-f 252 265 50 <lambda>
-267 51 t(lambda: hash([M(1, [2])][0]))
-f 268 280 51 <lambda>
-282 52 t(lambda: m < (1, 3))
-f 283 292 52 <lambda>
-294 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-f 295 309 53 <lambda>
-311 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-f 312 331 54 <lambda>
-334 43 def main():
-339 44 f, m, q = [F(3), M(1), Q(5)]
-353 45 t(lambda: f)
-354 46 t(lambda: setattr(f, "a", 9))
-355 47 t(lambda: f)
-356 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-357 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-358 50 t(lambda: M(1, [2]) == (1, [2]))
-359 51 t(lambda: hash([M(1, [2])][0]))
-360 52 t(lambda: m < (1, 3))
-361 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-362 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-f 335 363 43 main
-366 0 
-375 15 class M(NamedTuple):
-380 26 class Q(NamedTuple):
-385 57 main()
-f 367 386 1 <module>
-390 0 
+39 19 def total(self):
+44 20 return self.x + self.y
+f 40 46 19 total
+49 22 def __str__(self):
+51 23 return "M!"
+55 15 class M(NamedTuple):
+f 56 70 15 _make
+f 74 86 15 __repr__
+95 29 def __eq__(self, other):
+97 30 return True
+101 32 def __hash__(self):
+103 33 return 7
+107 26 class Q(NamedTuple):
+f 108 122 26 _make
+f 126 136 26 __repr__
+139 36 def t(f):
+143 37 try:
+145 38 print(f())
+l 144 147
+149 40 print(type(e).__name__, e)
+l 148 152
+f 140 153 36 t
+155 45 t(lambda: f)
+160 46 t(lambda: setattr(f, "a", 9))
+f 161 168 46 <lambda>
+170 47 t(lambda: f)
+175 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+f 176 200 48 <lambda>
+202 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+f 203 219 49 <lambda>
+221 50 t(lambda: M(1, [2]) == (1, [2]))
+f 222 233 50 <lambda>
+235 51 t(lambda: hash([M(1, [2])][0]))
+f 236 247 51 <lambda>
+249 52 t(lambda: m < (1, 3))
+f 250 257 52 <lambda>
+259 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+f 260 273 53 <lambda>
+275 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 276 293 54 <lambda>
+296 43 def main():
+300 44 f, m, q = [F(3), M(1), Q(5)]
+311 45 t(lambda: f)
+312 46 t(lambda: setattr(f, "a", 9))
+313 47 t(lambda: f)
+314 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+315 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+316 50 t(lambda: M(1, [2]) == (1, [2]))
+317 51 t(lambda: hash([M(1, [2])][0]))
+318 52 t(lambda: m < (1, 3))
+319 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+320 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+f 297 321 43 main
+324 0 
+331 15 class M(NamedTuple):
+335 26 class Q(NamedTuple):
+338 57 main()
+f 325 339 1 <module>
+343 0 

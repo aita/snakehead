@@ -19,19 +19,16 @@ export module system_exit;
 
 import snakehead;
 
-export namespace snk::system_exit {
-
-inline constexpr const char* snk_file_ = "system_exit.py";
-
-}  // namespace snk::system_exit
-
 namespace snk::system_exit {
+
+namespace py = snakehead;
+using py::Int, py::SystemExit, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,18 +53,18 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::system_exit {
 
 // L8: class Done(SystemExit):
-struct Done : snakehead::SystemExit {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Done : SystemExit {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: def leave(code: int | str | None) -> None:
-void leave(std::variant<snakehead::Int, snakehead::str, std::monostate> code);
+void leave(std::variant<Int, str, std::monostate> code);
 
 // L19: def classify(n: int) -> str:
-snakehead::str classify(snakehead::Int n);
+str classify(Int n);
 
 // L25: def main() -> None:
 void main();

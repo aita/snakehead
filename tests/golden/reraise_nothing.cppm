@@ -13,9 +13,13 @@ export module reraise_nothing;
 
 import snakehead;
 
-export namespace snk::reraise_nothing {
+namespace snk::reraise_nothing {
 
-inline constexpr const char* snk_file_ = "reraise_nothing.py";
+namespace py = snakehead;
+
+}  // namespace snk::reraise_nothing
+
+export namespace snk::reraise_nothing {
 
 // L4: def rethrow() -> None:
 void rethrow();

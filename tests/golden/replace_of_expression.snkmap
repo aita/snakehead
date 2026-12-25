@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file replace_of_expression.cppm replace_of_expression.py
-25 8 class A:
-42 14 class H:
+30 8 class A:
+47 14 class H:
 file replace_of_expression.impl.cpp replace_of_expression.py
-g 29
-g 42
-g 61
-67 19 def mk() -> A:
-71 20 print("mk")
-72 21 return A(1, "q")
-f 68 73 19 mk
-76 28 def ch(h: H) -> H:
-80 29 h.a = A(100, "changed")
-81 30 return h
-85 33 def later(h: H) -> int:
-89 34 h.a = A(50, "later")
-90 35 return 5
-94 24 h = H(A(1, "z"), None)
-125 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-161 38 print(replace(ch(h).a, x=later(h)), h)
-174 39 hh = H(A(1, "a"), H(A(2, "b"), None))
-179 40 if hh.b is not None:
-185 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
-f 95 226 1 <module>
-230 24 h = H(A(1, "z"), None)
+g 33
+g 46
+g 65
+71 19 def mk() -> A:
+75 20 print("mk")
+76 21 return A(1, "q")
+f 72 77 19 mk
+80 28 def ch(h: H) -> H:
+84 29 h.a = A(100, "changed")
+85 30 return h
+89 33 def later(h: H) -> int:
+93 34 h.a = A(50, "later")
+94 35 return 5
+98 24 h = H(A(1, "z"), None)
+124 25 print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
+148 38 print(replace(ch(h).a, x=later(h)), h)
+158 39 hh = H(A(1, "a"), H(A(2, "b"), None))
+162 40 if hh.b is not None:
+168 41 print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
+f 99 198 1 <module>
+202 24 h = H(A(1, "z"), None)

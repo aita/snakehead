@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 380 def _floor(x: float, /) -> int: ...
-54 384 def _ceil(x: float, /) -> int: ...
-64 388 def _trunc(x: float, /) -> int: ...
-81 399 def floor(x: int | float, /) -> int:
-85 404 if isinstance(x, int):
-86 405 return x
-89 406 return _floor(x)
-97 413 def ceil(x: int | float, /) -> int:
-101 418 if isinstance(x, int):
-102 419 return x
-105 420 return _ceil(x)
-113 427 def trunc(x: int | float, /) -> int:
-117 432 if isinstance(x, int):
-118 433 return x
-121 434 return _trunc(x)
-130 525 def _nextafter(x: float, y: float, /) -> float: ...
-136 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
-156 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
-160 540 if steps is None:
-161 541 return _nextafter(x, y)
-164 542 return _nextafter_steps(x, y, steps)
-169 46 inf: Final = float("inf")
-177 47 nan: Final = float("nan")
-183 46 inf: Final = float("inf")
+47 380 def _floor(x: float, /) -> int: ...
+57 384 def _ceil(x: float, /) -> int: ...
+67 388 def _trunc(x: float, /) -> int: ...
+84 399 def floor(x: int | float, /) -> int:
+88 404 if isinstance(x, int):
+89 405 return x
+92 406 return _floor(x)
+100 413 def ceil(x: int | float, /) -> int:
+104 418 if isinstance(x, int):
+105 419 return x
+108 420 return _ceil(x)
+116 427 def trunc(x: int | float, /) -> int:
+120 432 if isinstance(x, int):
+121 433 return x
+124 434 return _trunc(x)
+133 525 def _nextafter(x: float, y: float, /) -> float: ...
+139 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+159 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
+163 540 if steps is None:
+164 541 return _nextafter(x, y)
+167 542 return _nextafter_steps(x, y, steps)
+172 46 inf: Final = float("inf")
+180 47 nan: Final = float("nan")
+186 46 inf: Final = float("inf")
 file fixed_of_float.cppm fixed_of_float.py
 0 65 main()
 file fixed_of_float.impl.cpp fixed_of_float.py
 0 65 main()
-26 12 def cell(x: float, size: float) -> i32:
-31 13 return i32(math.floor(x / size))
-f 27 35 12 cell
-39 17 def signed(x: float) -> tuple[i8, i16, i32, i64]:
-44 18 return (i8(math.floor(x)), i16(math.ceil(x)), i32(math.trunc(x)), i64(int(x)))
-f 40 52 17 signed
-56 22 def unsigned(x: float) -> tuple[u8, u16, u32, u64]:
-61 23 return (u8(round(x)), u16(math.floor(x)), u32(math.ceil(x)), u64(math.trunc(x)))
-f 57 69 22 unsigned
-73 27 def wide(x: float) -> tuple[i64, i64, i64, i64, i64]:
-80 28 return (i64(math.floor(x)), i64(math.ceil(x)), i64(math.trunc(x)), i64(round(x)), i64(int(x)))
-f 74 88 27 wide
-91 31 def failing(x: float, how: int) -> str:
-97 32 try:
-98 33 if how == 0:
-100 34 return str(i32(math.floor(x)))
-107 35 if how == 1:
-109 36 return str(u64(math.ceil(x)))
-114 37 if how == 2:
-116 38 return str(i8(math.trunc(x)))
-123 39 if how == 3:
-125 40 return str(i64(round(x)))
-131 41 return str(u16(int(x)))
-l 98 136
-138 43 return type(e).__name__ + ": " + str(e)
-l 137 143
+30 12 def cell(x: float, size: float) -> i32:
+35 13 return i32(math.floor(x / size))
+f 31 39 12 cell
+43 17 def signed(x: float) -> tuple[i8, i16, i32, i64]:
+48 18 return (i8(math.floor(x)), i16(math.ceil(x)), i32(math.trunc(x)), i64(int(x)))
+f 44 56 17 signed
+60 22 def unsigned(x: float) -> tuple[u8, u16, u32, u64]:
+65 23 return (u8(round(x)), u16(math.floor(x)), u32(math.ceil(x)), u64(math.trunc(x)))
+f 61 73 22 unsigned
+77 27 def wide(x: float) -> tuple[i64, i64, i64, i64, i64]:
+84 28 return (i64(math.floor(x)), i64(math.ceil(x)), i64(math.trunc(x)), i64(round(x)), i64(int(x)))
+f 78 92 27 wide
+95 31 def failing(x: float, how: int) -> str:
+100 32 try:
+101 33 if how == 0:
+103 34 return str(i32(math.floor(x)))
+111 35 if how == 1:
+113 36 return str(u64(math.ceil(x)))
+117 37 if how == 2:
+119 38 return str(i8(math.trunc(x)))
+127 39 if how == 3:
+129 40 return str(i64(round(x)))
+134 41 return str(u16(int(x)))
+l 101 137
+139 43 return type(e).__name__ + ": " + str(e)
+l 138 143
 144 32 try:
-f 92 145 31 failing
+f 96 145 31 failing
 148 46 def values() -> list[float]:
 152 47 out = [0.0, -0.0, 0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 0.49999999999999994, 127.5, 128.0, 255.5, 32767.5, 65535.9]
-173 48 for power in [31, 32, 52, 53, 62, 63, 64, 65, 100, 1000]:
-191 49 p = 2.0**power
-198 50 out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
-206 51 out += [1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0]
-209 52 return out + [-x for x in out]
-f 149 214 46 values
-217 56 def main() -> None:
-222 57 print(cell(-1.0, 16.0), cell(33.0, 16.0), cell(1e30, 1.0))
-231 58 for x in values():
-235 59 print(x, signed(x), unsigned(x), wide(x))
-244 60 for how in range(5):
-249 61 print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
-f 218 262 56 main
-265 6 import math
-f 266 270 1 <module>
-288 56 def main() -> None:
-293 65 main()
+171 48 for power in [31, 32, 52, 53, 62, 63, 64, 65, 100, 1000]:
+189 49 p = 2.0**power
+196 50 out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
+203 51 out += [1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0]
+206 52 return out + [-x for x in out]
+f 149 211 46 values
+214 56 def main() -> None:
+219 57 print(cell(-1.0, 16.0), cell(33.0, 16.0), cell(1e30, 1.0))
+227 58 for x in values():
+230 59 print(x, signed(x), unsigned(x), wide(x))
+239 60 for how in range(5):
+244 61 print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
+f 215 256 56 main
+259 6 import math
+f 260 264 1 <module>
+282 56 def main() -> None:
+287 65 main()

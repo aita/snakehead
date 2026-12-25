@@ -39,77 +39,67 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::threading::snk_h_init();
     ::snk::traceback::snk_h_init();
-    snakehead::store_global(::snk::concurrent::futures::_base::NAMES_,
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str,
-            snakehead::str>>(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>{"PENDING", "RUNNING", "CANCELLED", "CANCELLED_AND_NOTIFIED",
-            "FINISHED"}));
-    snakehead::store_global(::snk::concurrent::futures::_base::SHOWN_,
-            snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str,
-            snakehead::str>>(
-            std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-            snakehead::str>{"pending", "running", "cancelled", "cancelled", "finished"}));
+    py::store_global(_base::NAMES_,
+            py::stored_global<std::tuple<str, str, str, str, str>>(
+            std::tuple<str, str, str, str, str>{"PENDING", "RUNNING", "CANCELLED",
+            "CANCELLED_AND_NOTIFIED", "FINISHED"}));
+    py::store_global(_base::SHOWN_,
+            py::stored_global<std::tuple<str, str, str, str, str>>(
+            std::tuple<str, str, str, str, str>{"pending", "running", "cancelled", "cancelled",
+            "finished"}));
 }
 
 // The module's initialisation (../../stdlib/concurrent/futures/_base.py's top): it runs once, at
 //         the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(snakehead::Tracer&) const {}
+void Error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Error::gc_type{sizeof(Error), &snakehead::trace_object<Error>, nullptr,
-        false, 0, &Error::descriptor};
-const snakehead::Descriptor Error::descriptor{"concurrent.futures._base.Error",
-        &snakehead::Exception::descriptor, &Error::gc_type, "concurrent.futures._base",
-        snakehead::type_id("concurrent.futures._base", "Error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
+        &Error::descriptor};
+const py::Descriptor Error::descriptor{"concurrent.futures._base.Error", &Exception::descriptor,
+        &Error::gc_type, "concurrent.futures._base",
+        py::type_id("concurrent.futures._base", "Error"), py::Kind::Class, 0,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
-void CancelledError::trace_fields(snakehead::Tracer& t) const
+void CancelledError::trace_fields(py::Tracer& t) const
 {
     Error::trace_fields(t);
 }
 
-const snakehead::GcType CancelledError::gc_type{sizeof(CancelledError),
-        &snakehead::trace_object<CancelledError>, Error::gc_type.finalize, false, 0,
-        &CancelledError::descriptor};
-const snakehead::Descriptor CancelledError::descriptor{"concurrent.futures._base.CancelledError",
+const py::GcType CancelledError::gc_type{sizeof(CancelledError), &py::trace_object<CancelledError>,
+        Error::gc_type.finalize, false, 0, &CancelledError::descriptor};
+const py::Descriptor CancelledError::descriptor{"concurrent.futures._base.CancelledError",
         &Error::descriptor, &CancelledError::gc_type, "concurrent.futures._base",
-        snakehead::type_id("concurrent.futures._base", "CancelledError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<CancelledError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, Error>};
+        py::type_id("concurrent.futures._base", "CancelledError"), py::Kind::Class, 0,
+        py::object_offset_of<CancelledError>, 3, py::ancestors<BaseException, Exception, Error>};
 
-void InvalidStateError::trace_fields(snakehead::Tracer& t) const
+void InvalidStateError::trace_fields(py::Tracer& t) const
 {
     Error::trace_fields(t);
 }
 
-const snakehead::GcType InvalidStateError::gc_type{sizeof(InvalidStateError),
-        &snakehead::trace_object<InvalidStateError>, Error::gc_type.finalize, false, 0,
+const py::GcType InvalidStateError::gc_type{sizeof(InvalidStateError),
+        &py::trace_object<InvalidStateError>, Error::gc_type.finalize, false, 0,
         &InvalidStateError::descriptor};
-const snakehead::Descriptor InvalidStateError::descriptor{
-        "concurrent.futures._base.InvalidStateError", &Error::descriptor,
-        &InvalidStateError::gc_type, "concurrent.futures._base",
-        snakehead::type_id("concurrent.futures._base", "InvalidStateError"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<InvalidStateError>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, Error>};
+const py::Descriptor InvalidStateError::descriptor{"concurrent.futures._base.InvalidStateError",
+        &Error::descriptor, &InvalidStateError::gc_type, "concurrent.futures._base",
+        py::type_id("concurrent.futures._base", "InvalidStateError"), py::Kind::Class, 0,
+        py::object_offset_of<InvalidStateError>, 3, py::ancestors<BaseException, Exception, Error>};
 
 }  // namespace snk::concurrent::futures::_base

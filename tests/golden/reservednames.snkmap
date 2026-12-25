@@ -23,9 +23,9 @@ file delete_.errno_.impl.cpp delete/errno.py
 19 2 return 5
 file reservednames.cppm reservednames.py
 file reservednames.impl.cpp reservednames.py
-27 4 import a__b
-31 10 print(delete.errno.code())
-32 11 print(default.pick(), template.number())
-33 12 print(a__b.twice(4), _Up.thrice(4))
-f 28 34 1 <module>
-38 4 import a__b
+29 4 import a__b
+33 10 print(delete.errno.code())
+34 11 print(default.pick(), template.number())
+35 12 print(a__b.twice(4), _Up.thrice(4))
+f 30 36 1 <module>
+40 4 import a__b

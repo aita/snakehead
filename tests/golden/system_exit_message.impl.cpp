@@ -17,17 +17,21 @@ import snakehead;
 
 namespace snk::system_exit_message {
 
+using py::str;
+
+constexpr const char* snk_file_ = "system_exit_message.py";
+
 // L6: def main() -> None:
 void main()
 {
     SNK_DEF("main", 6, void);
 
     SNK_TRY {
-        snakehead::print("start");
+        py::print("start");
         // L9: sys.exit("fatal: no input")
-        SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::str("fatal: no input"))), 9);
+        SNK_RAISE(py::system_exit(py::box(str("fatal: no input"))), 9);
     } SNK_FINALLY {
-        snakehead::print("cleanup");
+        py::print("cleanup");
     } SNK_END_TRY
 }
 
@@ -36,21 +40,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::system_exit_message::main();  SNK_CHECK(14);
+    system_exit_message::main();  SNK_CHECK(14);
 }
 
 // The module's initialisation (system_exit_message.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -59,7 +63,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::system_exit_message::snk_h_init();  SNK_CHECK(14);
+    system_exit_message::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::system_exit_message

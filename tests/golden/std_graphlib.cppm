@@ -14,12 +14,17 @@ export module std_graphlib;
 
 import snakehead;
 
+namespace snk::std_graphlib {
+
+namespace py = snakehead;
+using py::Any, py::dict, py::list, py::str;
+
+}  // namespace snk::std_graphlib
+
 export namespace snk::std_graphlib {
 
-inline constexpr const char* snk_file_ = "std_graphlib.py";
-
 // L10: def order(graph: dict[str, Any]) -> list[str]:
-snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead::Any> graph);
+list<str> order(dict<str, Any> graph);
 
 // L22: def main() -> None:
 void main();

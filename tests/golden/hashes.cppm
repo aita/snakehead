@@ -14,9 +14,13 @@ export module hashes;
 
 import snakehead;
 
-export namespace snk::hashes {
+namespace snk::hashes {
 
-inline constexpr const char* snk_file_ = "hashes.py";
+namespace py = snakehead;
+
+}  // namespace snk::hashes
+
+export namespace snk::hashes {
 
 // L5: def numbers() -> None:
 void numbers();

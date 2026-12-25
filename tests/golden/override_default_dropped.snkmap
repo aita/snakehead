@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file override_default_dropped.cppm override_default_dropped.py
-20 5 class A:
-34 10 class D(A):
+25 5 class A:
+39 10 class D(A):
 file override_default_dropped.impl.cpp override_default_dropped.py
-19 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
-24 7 return x + k
-f 20 27 6 g
-30 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
-47 11 def g(self, x: float, *, k: int) -> float:
-52 12 return -x - k
-f 48 55 11 g
-58 11 def g(self, x: float, *, k: int) -> float:
-90 15 def main() -> None:
-98 16 a: A = A()
-100 17 print(a.g())
-102 18 d: A = D()
-104 19 print(d.g(3.0, k=1))
-106 20 try:
-108 21 print(d.g(k=1))
-l 107 110
-112 23 print("TypeError:", e)
-l 111 114
-115 24 try:
-117 25 print(d.g(2.0))
-l 116 119
-121 27 print("TypeError:", e)
-l 120 123
-124 28 try:
-126 29 print(d.g())
-l 125 128
-130 31 print("TypeError:", e)
-l 129 132
-133 32 d.g(4.0)
-f 91 134 15 main
-137 35 main()
-f 138 142 1 <module>
+23 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
+28 7 return x + k
+f 24 31 6 g
+34 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
+51 11 def g(self, x: float, *, k: int) -> float:
+56 12 return -x - k
+f 52 59 11 g
+62 11 def g(self, x: float, *, k: int) -> float:
+91 15 def main() -> None:
+99 16 a: A = A()
+101 17 print(a.g())
+103 18 d: A = D()
+105 19 print(d.g(3.0, k=1))
+107 20 try:
+109 21 print(d.g(k=1))
+l 108 111
+113 23 print("TypeError:", e)
+l 112 115
+116 24 try:
+118 25 print(d.g(2.0))
+l 117 120
+122 27 print("TypeError:", e)
+l 121 124
+125 28 try:
+127 29 print(d.g())
+l 126 129
+131 31 print("TypeError:", e)
+l 130 133
+134 32 d.g(4.0)
+f 92 135 15 main
+138 35 main()
+f 139 143 1 <module>

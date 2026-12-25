@@ -23,40 +23,43 @@ import snakehead;
 
 namespace snk::init_raises_midway {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "init_raises_midway.py";
+
 // L10: def __init__(self, why: str) -> None:
-SNK_SMALL void Refused::init_(snakehead::str why)
+SNK_SMALL void Refused::init_(str why)
 {
     SNK_DEF("__init__", 10, void);
 
-    snakehead::set_exception_args(this);
-    this->why = snakehead::stored<snakehead::str>(this, why);
+    py::set_exception_args(this);
+    this->why = py::stored<str>(this, why);
 }
 
 // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-SNK_SMALL void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
+SNK_SMALL void Part::init_(str name, Int size, list<Part*> seen)
 {
     SNK_DEF("__init__", 16, void);
 
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->size = 0;  SNK_ROOTS(this, name, size, seen);
-    parts = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    this->parts = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
     seen.append(this);  SNK_DROP(seen);
-    parts.append(size);
+    this->parts.append(size);
     // L22: self.size = self.check(size)
-    snakehead::Int check_1 = check(size);  SNK_DROP(size); SNK_CHECK(22);
-    this->size = snakehead::stored<snakehead::Int>(this, check_1);
-    this->name = snakehead::stored<snakehead::str>(this, name + "!");  SNK_DROP(name); SNK_GC();
+    Int check_1 = check(size);  SNK_DROP(size); SNK_CHECK(22);
+    this->size = py::stored<Int>(this, check_1);
+    this->name = py::stored<str>(this, name + "!");  SNK_DROP(name); SNK_GC();
 }
 
 // L25: def check(self, size: int) -> int:
-snakehead::Int Part::check(snakehead::Int size)
+Int Part::check(Int size)
 {
-    SNK_DEF("check", 25, snakehead::Int);
+    SNK_DEF("check", 25, Int);
 
     if (size < 0) {
         // L27: raise Refused("negative " + self.name)
-        Refused* refused_1 = snakehead::init(snakehead::make<Refused>(), "negative " + name);
+        Refused* refused_1 = py::init(py::make<Refused>(), "negative " + this->name);
                 SNK_CHECK(27);
         SNK_RAISE(refused_1, 27);
     }
@@ -64,43 +67,42 @@ snakehead::Int Part::check(snakehead::Int size)
 }
 
 // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-SNK_SMALL void Strict::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
+SNK_SMALL void Strict::init_(str name, Int size, list<Part*> seen)
 {
     SNK_DEF("__init__", 32, void);
 
-    limit = 10;  SNK_ROOTS(this);
+    this->limit = 10;  SNK_ROOTS(this);
     Part::init_(name, size, seen);  SNK_CHECK_GC(34);
-    limit = 20;
+    this->limit = 20;
 }
 
 // L37: def check(self, size: int) -> int:
-snakehead::Int Strict::check(snakehead::Int size)
+Int Strict::check(Int size)
 {
-    SNK_DEF("check", 37, snakehead::Int);
+    SNK_DEF("check", 37, Int);
 
-    if (size > limit) {
+    if (size > this->limit) {
         // L39: raise Refused("too big " + self.name)
-        Refused* refused_1 = snakehead::init(snakehead::make<Refused>(), "too big " + name);
-                SNK_CHECK(39);
+        Refused* refused_1 = py::init(py::make<Refused>(), "too big " + this->name);  SNK_CHECK(39);
         SNK_RAISE(refused_1, 39);
     }
     return size * 2;
 }
 
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
-SNK_SMALL Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
+SNK_SMALL Part* build(str name, Int size, list<Part*> seen)
 {
     SNK_DEF("build", 43, Part*);  SNK_ROOTS(name, size, seen, (Strict*) strict_1, (Part*) part_1);
 
     if (name.startswith("s")) {
         // L45: return Strict(name, size, seen)
-        Strict* strict_1 = snakehead::init_rooted(snakehead::make<Strict>(), name, size, seen);
+        Strict* strict_1 = py::init_rooted(py::make<Strict>(), name, size, seen);
                 SNK_KEEP(strict_1); SNK_CHECK_GC(45);
         return strict_1;
     }
             SNK_GC();
     // L46: return Part(name, size, seen)
-    Part* part_1 = snakehead::init_rooted(snakehead::make<Part>(), name, size, seen);
+    Part* part_1 = py::init_rooted(py::make<Part>(), name, size, seen);
             SNK_KEEP(part_1); SNK_DROP(name, seen, size); SNK_CHECK_GC(46);
     return part_1;
 }
@@ -110,124 +112,112 @@ void main()
 {
     SNK_DEF("main", 49, void);
 
-    snakehead::list<Part*> seen;
-            SNK_ROOTS(seen, (Part*) p, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (Part*) p_item_1,
-                    (snakehead::list<Strict*>) snk_h_comp_59_13, (Part*) snk_h_v_p_59_13,
-                    (snakehead::list<Strict*>) strict,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_60_10, (Strict*) snk_h_v_s_60_10,
-                    (snakehead::Int) snk_u, (snakehead::Int) snk_h_sum_of_comp_70_33,
-                    (Part*) snk_h_v_p_70_33, (snakehead::Int) snk_h_sum_of_comp_70_60,
-                    (Part*) snk_h_v_p_70_60);
+    list<Part*> seen;
+            SNK_ROOTS(seen, (Part*) p, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Part*) p_item_1, (list<Strict*>) comp,
+                    (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
+                    (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
     Part* p;
     {
-        auto&& snk_held_2 = snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-                std::pair<snakehead::str, snakehead::Int>{"a", 1},
-                std::pair<snakehead::str, snakehead::Int>{"b", -1},
-                std::pair<snakehead::str, snakehead::Int>{"s1", 3},
-                std::pair<snakehead::str, snakehead::Int>{"s2", 30},
-                std::pair<snakehead::str, snakehead::Int>{"c", 2}};  SNK_KEEP(snk_held_2);
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [name, size] = snk_held_1;  SNK_POLL(51);
+        auto&& held = list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
+                std::pair<str, Int>{"b", -1}, std::pair<str, Int>{"s1", 3},
+                std::pair<str, Int>{"s2", 30}, std::pair<str, Int>{"c", 2}};  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [name, size] = held_2;  SNK_POLL(51);
             SNK_TRY {
                 // L53: p = build(name, size, seen)
-                Part* build_1 = ::snk::init_raises_midway::build(name, size, seen);  SNK_CHECK(53);
+                Part* build_1 = init_raises_midway::build(name, size, seen);  SNK_CHECK(53);
                 p = build_1;  SNK_KEEP(p);
-                snakehead::print("made", p->name, p->size, p->parts);  SNK_CHECK(54);
+                py::print("made", p->name, p->size, p->parts);  SNK_CHECK(54);
             } SNK_EXCEPT(Refused, e) {
-                snakehead::print("refused", e->why);  SNK_CHECK(56);
+                py::print("refused", e->why);  SNK_CHECK(56);
             } SNK_END_TRY
         }
     }
     for (Part* p_item_1 : seen) {  SNK_KEEP(p_item_1); SNK_GC();
         p = p_item_1;  SNK_KEEP(p); SNK_POLL(57);
-        snakehead::print(p->name, p->size, p->parts);  SNK_CHECK(58);
+        py::print(p->name, p->size, p->parts);  SNK_CHECK(58);
     }
             SNK_DROP(p);
-    snakehead::list<Strict*> snk_h_comp_59_13;  SNK_KEEP(snk_h_comp_59_13);
-    for (Part* snk_h_v_p_59_13 : seen) {  SNK_KEEP(snk_h_v_p_59_13); SNK_POLL(59);
-        if (snakehead::is<Strict>(snk_h_v_p_59_13)) {  SNK_GC();
-            snk_h_comp_59_13.append(static_cast<Strict*>(snk_h_v_p_59_13));
+    list<Strict*> comp;  SNK_KEEP(comp);
+    for (Part* p_2 : seen) {  SNK_KEEP(p_2); SNK_POLL(59);
+        if (py::is<Strict>(p_2)) {  SNK_GC();
+            comp.append(static_cast<Strict*>(p_2));
         }
     }
-    snakehead::list<Strict*> strict = snk_h_comp_59_13;
-            SNK_KEEP(strict); SNK_DROP(snk_h_comp_59_13);
+    list<Strict*> strict = comp;  SNK_KEEP(strict); SNK_DROP(comp);
     // L60: print([s.limit for s in strict])
-    snakehead::list<snakehead::Int> snk_h_comp_60_10;  SNK_KEEP(snk_h_comp_60_10);
-    for (Strict* snk_h_v_s_60_10 : strict) {  SNK_KEEP(snk_h_v_s_60_10); SNK_GC_POLL(60);
-        snk_h_comp_60_10.append(snk_h_v_s_60_10->limit);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (Strict* s : strict) {  SNK_KEEP(s); SNK_GC_POLL(60);
+        comp_2.append(s->limit);
     }
             SNK_DROP(strict);
-    snakehead::print(snk_h_comp_60_10);
-            SNK_KEEP(snk_h_comp_60_10); SNK_DROP(snk_h_comp_60_10); SNK_CHECK_GC(60);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(60);
     seen.clear();  SNK_GC();
     std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(63);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 20000, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
-                ::snk::init_raises_midway::build(snakehead::format("s", i),
-                        snakehead::small(snakehead::mod64(i, 40)), seen);  SNK_CHECK(65);
+                init_raises_midway::build(py::format("s", i), py::small(py::mod64(i, 40)), seen);
+                        SNK_CHECK(65);
             } SNK_EXCEPT(Refused) {
                 refused += 1;
             } SNK_END_TRY
-            if (snakehead::mod64(i, 100) != 0) {
+            if (py::mod64(i, 100) != 0) {
                 seen.pop();  SNK_CHECK(69);
             }
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-    snakehead::Int snk_u = snakehead::len(seen);  SNK_KEEP(snk_u);
-    snakehead::Int snk_h_sum_of_comp_70_33 = 0;  SNK_KEEP(snk_h_sum_of_comp_70_33);
-    for (Part* snk_h_v_p_70_33 : seen) {  SNK_KEEP(snk_h_v_p_70_33); SNK_POLL(70);
-        snk_h_sum_of_comp_70_33 += snk_h_v_p_70_33->size;
-                SNK_KEEP(snk_h_sum_of_comp_70_33); SNK_GC_BIG(snk_h_sum_of_comp_70_33);
-                SNK_KEEP(snk_h_sum_of_comp_70_33);
+    Int snk_u = py::len(seen);  SNK_KEEP(snk_u);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (Part* p_3 : seen) {  SNK_KEEP(p_3); SNK_POLL(70);
+        sum_of_comp += p_3->size;
+                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
     }
-    snakehead::Int snk_h_sum_of_comp_70_60 = 0;  SNK_KEEP(snk_h_sum_of_comp_70_60);
-    for (Part* snk_h_v_p_70_60 : seen) {  SNK_KEEP(snk_h_v_p_70_60); SNK_POLL(70);
-        snk_h_sum_of_comp_70_60 += snakehead::len(snk_h_v_p_70_60->parts);
-                SNK_KEEP(snk_h_sum_of_comp_70_60); SNK_GC_BIG(snk_h_sum_of_comp_70_60);
-                SNK_KEEP(snk_h_sum_of_comp_70_60);
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
+    for (Part* p_4 : seen) {  SNK_KEEP(p_4); SNK_POLL(70);
+        sum_of_comp_2 += py::len(p_4->parts);
+                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
     }
             SNK_DROP(seen);
-    snakehead::print(snk_u, refused, snk_h_sum_of_comp_70_33, snk_h_sum_of_comp_70_60);
-            SNK_KEEP(snk_h_sum_of_comp_70_33, snk_h_sum_of_comp_70_60, snk_u); SNK_CHECK_GC(70);
+    py::print(snk_u, refused, sum_of_comp, sum_of_comp_2);
+            SNK_KEEP(sum_of_comp, sum_of_comp_2, snk_u); SNK_CHECK_GC(70);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Refused::trace_fields(snakehead::Tracer& t) const
+void Refused::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->why);
+    py::trace(t, this->why);
 }
 
-const snakehead::GcType Refused::gc_type{sizeof(Refused), &snakehead::trace_object<Refused>,
-        nullptr, false, 0, &Refused::descriptor};
-const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception::descriptor,
-        &Refused::gc_type, "__main__", snakehead::type_id("__main__", "Refused"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Refused>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
+        &Refused::descriptor};
+const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
-void Part::trace_fields(snakehead::Tracer& t) const
+void Part::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
-    snakehead::trace(t, this->parts);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
+    py::trace(t, this->parts);
 }
 
 SNK_CLASS_TABLES(Part, "Part", "__main__");
 
-void Strict::trace_fields(snakehead::Tracer& t) const
+void Strict::trace_fields(py::Tracer& t) const
 {
     Part::trace_fields(t);
-    snakehead::trace(t, this->limit);
+    py::trace(t, this->limit);
 }
 
-const snakehead::GcType Strict::gc_type{sizeof(Strict), &snakehead::trace_object<Strict>,
-        Part::gc_type.finalize, false, 0, &Strict::descriptor};
-const snakehead::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Strict::gc_type,
-        "__main__", snakehead::type_id("__main__", "Strict"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Strict>, 1, snakehead::ancestors<Part>};
+const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>, Part::gc_type.finalize,
+        false, 0, &Strict::descriptor};
+const py::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Strict::gc_type, "__main__",
+        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>, 1,
+        py::ancestors<Part>};
 
 }  // namespace snk::init_raises_midway

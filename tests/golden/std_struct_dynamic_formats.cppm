@@ -14,46 +14,51 @@ export module std_struct_dynamic_formats;
 
 import snakehead;
 
+namespace snk::std_struct_dynamic_formats {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::std_struct_dynamic_formats
+
 export namespace snk::std_struct_dynamic_formats {
 
-inline constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
-
 // L7: def into(f):
-snakehead::Any into(snakehead::Any f);
+Any into(Any f);
 
 // L15: lambda f:
 struct lambda_closure_0 {
-    snakehead::Any operator()(snakehead::Any f);
+    Any operator()(Any f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: lambda f:
 struct lambda_closure_1 {
-    snakehead::Any operator()(snakehead::Any f);
+    Any operator()(Any f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: lambda f:
 struct lambda_closure_2 {
-    snakehead::Any operator()(snakehead::Any f);
+    Any operator()(Any f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: lambda f:
 struct lambda_closure_3 {
-    snakehead::Any operator()(snakehead::Any f);
+    Any operator()(Any f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: lambda f:
 struct lambda_closure_4 {
-    snakehead::Any operator()(snakehead::Any f);
+    Any operator()(Any f);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: def main():

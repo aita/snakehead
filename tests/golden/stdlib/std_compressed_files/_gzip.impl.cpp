@@ -32,47 +32,46 @@ import zlib;
 
 namespace snk::_gzip {
 
+using py::BaseException, py::Exception, py::list, py::none, py::str;
+using py::operator*;
+
 // L74: def compress(data: bytes, compresslevel: int = 9, *, mtime: float | None = 0.0) -> bytes:
 // Compress data in one shot and return the compressed string.
 //
 // compresslevel sets the compression level in range of 0-9.
 // mtime can be used to set the modification time.
 // The modification time is set to 0 by default, for reproducibility.
-snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel,
-        snakehead::Optional<double> mtime)
+bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::bytes) gzip_data, (snakehead::Int) value_1,
-            (snakehead::Int) seconds, (snakehead::bytes) snk_u, (snakehead::bytes) tmp_3,
-            (snakehead::bytes) tmp_4);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (Int) value_1, (Int) seconds, (bytes) snk_u,
+            (bytes) tmp_3, (bytes) tmp_4);
 
-    snakehead::bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
+    bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
             SNK_KEEP(gzip_data); SNK_CHECK(82);
     // L83: seconds = int(time.time()) if mtime is None else int(mtime)
-    snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (mtime == snakehead::none) {
-        snakehead::Int tmp_1 = snakehead::to_int(snakehead::time::time());  SNK_CHECK(83);
+    Int value_1;  SNK_KEEP(value_1);
+    if (mtime == none) {
+        Int tmp_1 = py::to_int(py::time::time());  SNK_CHECK(83);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int tmp_2 = snakehead::to_int(*mtime);  SNK_CHECK(83);
+        Int tmp_2 = py::to_int(*mtime);  SNK_CHECK(83);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    snakehead::Int seconds = value_1;  SNK_KEEP(seconds);
+    Int seconds = value_1;  SNK_KEEP(seconds);
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
         // L87: raise struct.error("'L' format requires 0 <= number <= 4294967295")
-        SNK_RAISE(snakehead::exception_with<::snk::struct_::error>(
-                snakehead::box(snakehead::str("'L' format requires 0 <= number <= 4294967295"))),
-                87);
+        SNK_RAISE(py::exception_with<::snk::struct_::error>(
+                py::box(str("'L' format requires 0 <= number <= 4294967295"))), 87);
     }
     // L88: return b"".join([gzip_data[:4], seconds.to_bytes(4, "little"), gzip_data[8:9], b"\xff",
     //         gzip_data[10:]])
-    snakehead::bytes snk_u = snakehead::bytes_literal<"">();  SNK_KEEP(snk_u);
-    snakehead::bytes tmp_3 = gzip_data.slice(0, 4);  SNK_KEEP(tmp_3);
-    snakehead::bytes tmp_4 = snakehead::int_to_bytes(seconds, 4, "little", false);
+    bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
+    bytes tmp_3 = gzip_data.slice(0, 4);  SNK_KEEP(tmp_3);
+    bytes tmp_4 = py::int_to_bytes(seconds, 4, "little", false);
             SNK_KEEP(tmp_4, seconds); SNK_CHECK(88);
-    return snk_u.join(snakehead::list<snakehead::bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9),
-            snakehead::bytes_literal<"\377">(),
-            gzip_data.slice(10, snakehead::int_constant<std::int64_t{9223372036854775807}>())});
+    return snk_u.join(list<bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9), py::bytes_literal<"\377">(),
+            gzip_data.slice(10, py::int_constant<std::int64_t{9223372036854775807}>())});
 }
 
 // ../../stdlib/_gzip.py's top, which the initialisation runs.
@@ -86,27 +85,25 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void BadGzipFile::trace_fields(snakehead::Tracer&) const {}
+void BadGzipFile::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType BadGzipFile::gc_type{sizeof(BadGzipFile),
-        &snakehead::trace_object<BadGzipFile>, nullptr, false, 0, &BadGzipFile::descriptor};
-const snakehead::Descriptor BadGzipFile::descriptor{"_gzip.BadGzipFile",
-        &snakehead::OSError::descriptor, &BadGzipFile::gc_type, "_gzip",
-        snakehead::type_id("_gzip", "BadGzipFile"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<BadGzipFile>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::OSError>};
+const py::GcType BadGzipFile::gc_type{sizeof(BadGzipFile), &py::trace_object<BadGzipFile>, nullptr,
+        false, 0, &BadGzipFile::descriptor};
+const py::Descriptor BadGzipFile::descriptor{"_gzip.BadGzipFile", &OSError::descriptor,
+        &BadGzipFile::gc_type, "_gzip", py::type_id("_gzip", "BadGzipFile"), py::Kind::Class, 0,
+        py::object_offset_of<BadGzipFile>, 3, py::ancestors<BaseException, Exception, OSError>};
 
 }  // namespace snk::_gzip

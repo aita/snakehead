@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file method_object_dropped.cppm method_object_dropped.py
-24 4 class Holder:
-36 9 class Node:
+29 4 class Holder:
+41 9 class Node:
 file method_object_dropped.impl.cpp method_object_dropped.py
-21 5 def __init__(self) -> None:
-23 6 self.node: Node | None = None
-27 10 def __init__(self, holder: Holder, name: str) -> None:
-31 11 self.holder = holder
-32 12 self.name = name + "!"
-33 13 self.items = [1, 2, 3]
-f 28 35 10 __init__
-38 15 def leave(self) -> str:
-42 16 self.holder.node = None
-43 17 junk = [[i] for i in range(50)]
-53 18 more = [str(i) + self.name for i in range(3)]
-60 19 return f"{len(junk)} {more} {self.items}"
-f 39 63 15 leave
-66 21 def twice(self) -> int:
-70 22 a = self.grown(1)
-71 23 b = self.grown(a)
-72 24 return a + b + len(self.items)
-f 67 73 21 twice
-76 26 def grown(self, k: int) -> int:
-80 27 self.items = self.items + [k] * 3
-82 28 return len(self.items)
-f 77 83 26 grown
-86 31 def main() -> None:
-96 32 h = Holder()
-98 33 h.node = Node(h, "a")
-102 34 print(h.node.leave())
-106 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 87 117 31 main
-120 38 main()
-f 121 125 1 <module>
+23 5 def __init__(self) -> None:
+25 6 self.node: Node | None = None
+29 10 def __init__(self, holder: Holder, name: str) -> None:
+33 11 self.holder = holder
+34 12 self.name = name + "!"
+35 13 self.items = [1, 2, 3]
+f 30 36 10 __init__
+39 15 def leave(self) -> str:
+43 16 self.holder.node = None
+44 17 junk = [[i] for i in range(50)]
+51 18 more = [str(i) + self.name for i in range(3)]
+57 19 return f"{len(junk)} {more} {self.items}"
+f 40 60 15 leave
+63 21 def twice(self) -> int:
+67 22 a = self.grown(1)
+68 23 b = self.grown(a)
+69 24 return a + b + len(self.items)
+f 64 70 21 twice
+73 26 def grown(self, k: int) -> int:
+77 27 self.items = self.items + [k] * 3
+78 28 return len(self.items)
+f 74 79 26 grown
+82 31 def main() -> None:
+92 32 h = Holder()
+94 33 h.node = Node(h, "a")
+97 34 print(h.node.leave())
+101 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 83 110 31 main
+113 38 main()
+f 114 118 1 <module>

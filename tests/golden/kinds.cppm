@@ -19,58 +19,63 @@ export module kinds;
 import snakehead;
 import creatures;
 
-export namespace snk::kinds {
+namespace snk::kinds {
 
-inline constexpr const char* snk_file_ = "kinds.py";
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::kinds
+
+export namespace snk::kinds {
 
 // L13: class Cat(Animal):
 struct Cat : ::snk::creatures::Animal {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int lives{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int lives);
+    SNK_SMALL void init_(str name, Int lives);
 
     // L18: def sound(self) -> str:
-    SNK_SMALL snakehead::str sound() override;
+    SNK_SMALL str sound() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class Lion(Cat):
 struct Lion : Cat {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool mane{};
 
     // L23: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L53: @dataclass
 // L54: class Medal(Badge):
 struct Medal : ::snk::creatures::Badge {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str metal{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str metal{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label, snakehead::Int level = 1, snakehead::str metal = "gold");
+    void init_(str label, Int level = 1, str metal = "gold");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const ::snk::creatures::Tag* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def describe(a: Animal) -> str:
-SNK_SMALL snakehead::str describe(::snk::creatures::Animal* a);
+SNK_SMALL str describe(::snk::creatures::Animal* a);
 
 // L40: def attributes(a: Animal) -> None:
 void attributes(::snk::creatures::Animal* a);

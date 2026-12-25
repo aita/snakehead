@@ -46,7 +46,7 @@ namespace snk::math {
 // returns -1.0.
 SNK_SMALL double copysign(double x, double y)
 {
-    return snakehead::math::copysign(x, y);
+    return py::math::copysign(x, y);
 }
 
 // ../../stdlib/math.py's top, which the initialisation runs.
@@ -55,25 +55,25 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     // L46: inf: Final = float("inf")
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK(46);
-    ::snk::math::inf = tmp_1;  SNK_CHECK(46);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK(46);
+    math::inf = tmp_1;  SNK_CHECK(46);
     // L47: nan: Final = float("nan")
-    double tmp_2 = snakehead::parse_float("nan");  SNK_CHECK(47);
-    ::snk::math::nan = tmp_2;  SNK_CHECK(47);
+    double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
+    math::nan = tmp_2;  SNK_CHECK(47);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

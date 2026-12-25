@@ -21,223 +21,189 @@ import snakehead;
 
 namespace snk::maybe_none_places {
 
+using py::AttributeError, py::dict;
+using py::operator*;
+
 // (the __init__ @dataclass generates)
-void K::init_(snakehead::Int a, snakehead::Optional<snakehead::str> t)
+void K::init_(Int a, Optional<str> t)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->t = snakehead::stored<snakehead::Optional<snakehead::str>>(this, t);
+    this->a = py::stored<Int>(this, a);
+    this->t = py::stored<Optional<str>>(this, t);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str K::repr_() const
+str K::repr_() const
 {
-    const auto snk_h_text_t = ::snk::maybe_none_places::union_repr_(t);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("K(a=", a, ", t=", snk_h_text_t, ")");
+    const auto text_t = maybe_none_places::union_repr_(t);
+    if (py::raised())
+        return str();
+    return py::format("K(a=", a, ", t=", text_t, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool K::eq_(const K* snk_h_other) const
+bool K::eq_(const K* other) const
 {
-    return this == snk_h_other || a == snk_h_other->a && snakehead::py_eq(t, snk_h_other->t);
+    return this == other || a == other->a && py::py_eq(t, other->t);
 }
 
 // (the __init__ @dataclass generates)
-void N::init_(snakehead::Int a, snakehead::Optional<snakehead::str> t)
+void N::init_(Int a, Optional<str> t)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->t = snakehead::stored<snakehead::Optional<snakehead::str>>(this, t);
+    this->a = py::stored<Int>(this, a);
+    this->t = py::stored<Optional<str>>(this, t);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N::repr_() const
+str N::repr_() const
 {
-    const auto snk_h_text_t = ::snk::maybe_none_places::union_repr_(t);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N(a=", a, ", t=", snk_h_text_t, ")");
+    const auto text_t = maybe_none_places::union_repr_(t);
+    if (py::raised())
+        return str();
+    return py::format("N(a=", a, ", t=", text_t, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N::eq_(const N* snk_h_other) const
+bool N::eq_(const N* other) const
 {
-    return this == snk_h_other || a == snk_h_other->a && snakehead::py_eq(t, snk_h_other->t);
+    return this == other || a == other->a && py::py_eq(t, other->t);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-D::D(snakehead::KeyOrder<2> snk_h_keys, snakehead::Optional<snakehead::str> t, snakehead::Int n)
-    : t(t),
-      n(n),
-      keys_(snk_h_keys)
-{
-}
+D::D(py::KeyOrder<2> keys, Optional<str> t, Int n) : t(t), n(n), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str D::repr_() const
+str D::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'t': ",
-                    ::snk::maybe_none_places::union_repr_(t));
+            text = py::format(text, sep, "'t': ", maybe_none_places::union_repr_(t));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'n': ", n);
+            text = py::format(text, sep, "'n': ", n);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool D::eq_(const D* snk_h_other) const
+bool D::eq_(const D* other) const
 {
-    return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) && t == snk_h_other->t &&
-            n == snk_h_other->n;
+    return this == other || keys_.same_keys(other->keys_) && t == other->t && n == other->n;
 }
 
 // L36: def get(self) -> str | Any:
-snakehead::Optional<snakehead::str> Base::get()
+Optional<str> Base::get()
 {
-    SNK_DEF("get", 36, snakehead::Optional<snakehead::str>);
+    SNK_DEF("get", 36, Optional<str>);
 
-    return snakehead::Optional<snakehead::str>{snakehead::nothing};
+    return Optional<str>{py::nothing};
 }
 
 // L41: def get(self) -> str | Any:
-SNK_SMALL snakehead::Optional<snakehead::str> Sub::get()
+SNK_SMALL Optional<str> Sub::get()
 {
-    SNK_DEF("get", 41, snakehead::Optional<snakehead::str>);
+    SNK_DEF("get", 41, Optional<str>);
 
-    return snakehead::Optional<snakehead::str>{snakehead::some, "sub"};
+    return Optional<str>{py::some, "sub"};
 }
 
 // L30: def setname(s: str) -> None:
-SNK_SMALL void setname(snakehead::str s)
+SNK_SMALL void setname(str s)
 {
     SNK_DEF("setname", 30, void);
 
-    ::snk::maybe_none_places::NAME =
-            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
-            snakehead::Optional<snakehead::str>{snakehead::some, s});
+    maybe_none_places::NAME = py::stored_global<Optional<str>>(Optional<str>{py::some, s});
 }
 
 // L45: def main() -> None:
 void main()
 {
     SNK_DEF("main", 45, void);
-    SNK_ROOTS((snakehead::stack<Sub>) sub_obj, (snakehead::stack<Base>) base_obj,
-            (snakehead::dict<K*, snakehead::str>) d, (snakehead::str) item_1,
-            (snakehead::str) item_2, (N*) n, (snakehead::Optional<snakehead::str>) snk_u,
-            (snakehead::Optional<snakehead::str>) value_1, (D*) t, (snakehead::str) give_1,
-            (snakehead::str) give_2, (snakehead::Int) give_3, (snakehead::str) snk_u_2, (Base*) b,
-            (snakehead::Optional<snakehead::str>) get_1,
-            (snakehead::Optional<snakehead::str>) get_2, (snakehead::str) tmp_1,
-            (snakehead::Optional<snakehead::str>) x);
+    SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, (dict<K*, str>) d, (str) item_1,
+            (str) item_2, (N*) n, (Optional<str>) snk_u, (Optional<str>) value_1, (D*) t,
+            (str) give_1, (str) give_2, (Int) give_3, (str) snk_u_2, (Base*) b,
+            (Optional<str>) get_1, (Optional<str>) get_2, (str) tmp_1, (Optional<str>) x);
 
-    snakehead::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    snakehead::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    snakehead::dict<K*, snakehead::str> d =
-            snakehead::dict<K*, snakehead::str>{
-            {snakehead::init_rooted(snakehead::make<K>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}), "none"},
-            {snakehead::init_rooted(snakehead::make<K>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}), "a"}};
+    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
+    dict<K*, str> d = dict<K*, str>{
+            {py::init_rooted(py::make<K>(), 1, Optional<str>{py::nothing}), "none"},
+            {py::init_rooted(py::make<K>(), 1, Optional<str>{py::some, "a"}), "a"}};
             SNK_KEEP(d); SNK_GC();
     // L47: print(d[K(1, "a")], d[K(1, None)], K(1, None))
-    snakehead::str item_1{};
-    SNK_REQUIRE(
-            d.item(snakehead::init_rooted(snakehead::make<K>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}), item_1), 47);
-            SNK_KEEP(item_1); SNK_GC();
-    snakehead::str item_2{};
-    SNK_REQUIRE(
-            d.item(snakehead::init_rooted(snakehead::make<K>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}), item_2), 47);
+    str item_1{};
+    SNK_REQUIRE(d.item(py::init_rooted(py::make<K>(), 1, Optional<str>{py::some, "a"}), item_1),
+            47);  SNK_KEEP(item_1); SNK_GC();
+    str item_2{};
+    SNK_REQUIRE(d.item(py::init_rooted(py::make<K>(), 1, Optional<str>{py::nothing}), item_2), 47);
             SNK_KEEP(item_2); SNK_GC();
-    snakehead::print(item_1, item_2,
-            snakehead::init_rooted(snakehead::make<K>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}));
+    py::print(item_1, item_2, py::init_rooted(py::make<K>(), 1, Optional<str>{py::nothing}));
             SNK_KEEP(item_1, item_2); SNK_CHECK_GC(47);
-    N* n = snakehead::init_rooted(snakehead::make<N>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(n); SNK_GC();
+    N* n = py::init_rooted(py::make<N>(), 1, Optional<str>{py::nothing});  SNK_KEEP(n); SNK_GC();
     // L49: print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-    snakehead::Optional<snakehead::str> snk_u = n->t;  SNK_KEEP(snk_u);
-    bool snk_u_1 =
-            n->eq_(snakehead::init_rooted(snakehead::make<N>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::nothing}));  SNK_GC();
-    snakehead::Optional<snakehead::str> value_1 =
-            snakehead::init_rooted(snakehead::make<N>(), 1,
-            snakehead::Optional<snakehead::str>{snakehead::some, "z"})->t;  SNK_KEEP(value_1);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "upper"), 49);  SNK_GC();
-    snakehead::print(n, ::snk::maybe_none_places::union_text_(snk_u), snk_u_1,
-            snakehead::not_none(value_1).upper());  SNK_KEEP(n); SNK_CHECK_GC(49);
-    D* t = snakehead::make<D>(snakehead::KeyOrder<2>{0, 1},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, 1);  SNK_KEEP(t);
-    snakehead::print(t, t->t == snakehead::none,
-            t->eq_(snakehead::make<D>(snakehead::KeyOrder<2>{0, 1},
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, 1)));
+    Optional<str> snk_u = n->t;  SNK_KEEP(snk_u);
+    bool snk_u_1 = n->eq_(py::init_rooted(py::make<N>(), 1, Optional<str>{py::nothing}));  SNK_GC();
+    Optional<str> value_1 = py::init_rooted(py::make<N>(), 1, Optional<str>{py::some, "z"})->t;
+            SNK_KEEP(value_1);
+    SNK_REQUIRE(py::not_none_attr_ok(value_1, "upper"), 49);  SNK_GC();
+    py::print(n, maybe_none_places::union_text_(snk_u), snk_u_1, py::not_none(value_1).upper());
+            SNK_KEEP(n); SNK_CHECK_GC(49);
+    D* t = py::make<D>(py::KeyOrder<2>{0, 1}, Optional<str>{py::nothing}, 1);  SNK_KEEP(t);
+    py::print(t, t->t == none,
+            t->eq_(py::make<D>(py::KeyOrder<2>{0, 1}, Optional<str>{py::nothing}, 1)));
             SNK_KEEP(t); SNK_CHECK_GC(51);
     // L52: print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
-    snakehead::str give_1 = ::snk::maybe_none_places::give<snakehead::str>(
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}, "b");
+    str give_1 = maybe_none_places::give<str>(Optional<str>{py::some, "a"}, "b");
             SNK_KEEP(give_1); SNK_CHECK(52);
-    snakehead::str give_2 = ::snk::maybe_none_places::give<snakehead::str>(
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "b");
+    str give_2 = maybe_none_places::give<str>(Optional<str>{py::nothing}, "b");
             SNK_KEEP(give_2); SNK_CHECK(52);
-    snakehead::Int give_3 = ::snk::maybe_none_places::give<snakehead::Int>(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 3}, 4);
+    Int give_3 = maybe_none_places::give<Int>(Optional<Int>{py::some, 3}, 4);
             SNK_KEEP(give_3); SNK_CHECK(52);
-    double give_4 = ::snk::maybe_none_places::give<double>(
-            snakehead::Optional<double>{snakehead::nothing}, 2.5);  SNK_CHECK(52);
-    snakehead::print(give_1, give_2, give_3, give_4);
-            SNK_KEEP(give_1, give_2, give_3); SNK_CHECK_GC(52);
-    snakehead::print(::snk::maybe_none_places::union_text_(::snk::maybe_none_places::NAME));
-            SNK_CHECK_GC(53);
-    ::snk::maybe_none_places::setname("x");  SNK_CHECK(54);
+    double give_4 = maybe_none_places::give<double>(Optional<double>{py::nothing}, 2.5);
+            SNK_CHECK(52);
+    py::print(give_1, give_2, give_3, give_4);  SNK_KEEP(give_1, give_2, give_3); SNK_CHECK_GC(52);
+    py::print(maybe_none_places::union_text_(maybe_none_places::NAME));  SNK_CHECK_GC(53);
+    maybe_none_places::setname("x");  SNK_CHECK(54);
     // L55: print(NAME.upper(), len(NAME))
-    SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::maybe_none_places::NAME, "upper"), 55);
-    snakehead::str snk_u_2 = snakehead::not_none(::snk::maybe_none_places::NAME).upper();
-            SNK_KEEP(snk_u_2);
-    SNK_REQUIRE(snakehead::not_none_or(::snk::maybe_none_places::NAME,
-            "object of type 'NoneType' has no len()"), 55);  SNK_GC(); SNK_GC();
-    snakehead::print(snk_u_2, snakehead::len(snakehead::not_none(::snk::maybe_none_places::NAME)));
+    SNK_REQUIRE(py::not_none_attr_ok(maybe_none_places::NAME, "upper"), 55);
+    str snk_u_2 = py::not_none(maybe_none_places::NAME).upper();  SNK_KEEP(snk_u_2);
+    SNK_REQUIRE(py::not_none_or(maybe_none_places::NAME, "object of type 'NoneType' has no len()"),
+            55);  SNK_GC(); SNK_GC();
+    py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));
             SNK_KEEP(snk_u_2); SNK_CHECK_GC(55);
     Base* b = sub_obj.make();  SNK_KEEP(b); SNK_GC();
     // L57: print(b.get().upper())
-    snakehead::Optional<snakehead::str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(get_1, "upper"), 57);
-    snakehead::print(snakehead::not_none(get_1).upper());  SNK_CHECK_GC(57);
+    Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
+    SNK_REQUIRE(py::not_none_attr_ok(get_1, "upper"), 57);
+    py::print(py::not_none(get_1).upper());  SNK_CHECK_GC(57);
     SNK_TRY {
         // L59: print(Base().get().upper())
-        snakehead::Optional<snakehead::str> get_2 = base_obj.make()->get();
-                SNK_KEEP(get_2); SNK_CHECK(59);
-        SNK_REQUIRE(snakehead::not_none_attr_ok(get_2, "upper"), 59);  SNK_GC();
-        snakehead::print(snakehead::not_none(get_2).upper());  SNK_DROP(get_2); SNK_CHECK_GC(59);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        Optional<str> get_2 = base_obj.make()->get();  SNK_KEEP(get_2); SNK_CHECK(59);
+        SNK_REQUIRE(py::not_none_attr_ok(get_2, "upper"), 59);  SNK_GC();
+        py::print(py::not_none(get_2).upper());  SNK_DROP(get_2); SNK_CHECK_GC(59);
+    } SNK_EXCEPT(AttributeError, e) {
         // L61: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     } SNK_END_TRY
-    if (::snk::maybe_none_places::NAME != snakehead::none) {
+    if (maybe_none_places::NAME != none) {
         // L63: print(NAME + "!")
-        SNK_REQUIRE(snakehead::not_none_or(::snk::maybe_none_places::NAME,
+        SNK_REQUIRE(py::not_none_or(maybe_none_places::NAME,
                 "unsupported operand type(s) for +: 'NoneType' and 'str'"), 63);  SNK_GC();
-        snakehead::print(snakehead::not_none(::snk::maybe_none_places::NAME) + "!");
-                SNK_CHECK_GC(63);
+        py::print(py::not_none(maybe_none_places::NAME) + "!");  SNK_CHECK_GC(63);
     }
             SNK_DROP(b, d, get_1, give_1, give_2, item_1, item_2, n);
             SNK_DROP(snk_u, snk_u_2, t, value_1);
-    snakehead::Optional<snakehead::str> x =
-            snakehead::Optional<snakehead::str>{snakehead::some, "q"};  SNK_KEEP(x);
-    x = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(x);
-    if (x == snakehead::none) {
-        x = snakehead::Optional<snakehead::str>{snakehead::some, "w"};  SNK_KEEP(x);
+    Optional<str> x = Optional<str>{py::some, "q"};  SNK_KEEP(x);
+    x = Optional<str>{py::nothing};  SNK_KEEP(x);
+    if (x == none) {
+        x = Optional<str>{py::some, "w"};  SNK_KEEP(x);
     }
-    snakehead::print((*x).upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(68);
+    py::print((*x).upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(68);
 }
 
 // maybe_none_places.py's top, which the initialisation runs.
@@ -245,28 +211,26 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::maybe_none_places::NAME =
-            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
-            snakehead::Optional<snakehead::str>{snakehead::nothing});
+    maybe_none_places::NAME = py::stored_global<Optional<str>>(Optional<str>{py::nothing});
 }
 
 // The module's initialisation (maybe_none_places.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -275,57 +239,54 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::maybe_none_places::snk_h_init();  SNK_CHECK(45);
-    ::snk::maybe_none_places::main();  SNK_CHECK(72);
+    maybe_none_places::snk_h_init();  SNK_CHECK(45);
+    maybe_none_places::main();  SNK_CHECK(72);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->t);
+    py::trace(t, this->a);
+    py::trace(t, this->t);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->t);
+    py::trace(t, this->a);
+    py::trace(t, this->t);
 }
 
-const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullptr, false, 0,
-        &N::descriptor};
-const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
-        snakehead::type_id("__main__", "N"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<N>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<N>};
+const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
+const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
+        py::type_id("__main__", "N"), py::Kind::Class, 0, py::object_offset_of<N>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<N>};
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->t);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->t);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 
-void Base::trace_fields(snakehead::Tracer&) const {}
+void Base::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
+const py::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
         &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Base>};
+const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Base>};
 
 }  // namespace snk::maybe_none_places

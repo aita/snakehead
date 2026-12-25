@@ -15,21 +15,25 @@ import snakehead;
 
 namespace snk::int_from_bytes {
 
-// L6: def told(b: bytes, note: str) -> bytes:
-SNK_SMALL snakehead::bytes told(snakehead::bytes b, snakehead::str note)
-{
-    SNK_DEF("told", 6, snakehead::bytes);
+using py::Int, py::ValueError, py::bytearray, py::list;
 
-    snakehead::print_with(" ", " ", note);  SNK_CHECK(7);
+constexpr const char* snk_file_ = "int_from_bytes.py";
+
+// L6: def told(b: bytes, note: str) -> bytes:
+SNK_SMALL bytes told(bytes b, str note)
+{
+    SNK_DEF("told", 6, bytes);
+
+    py::print_with(" ", " ", note);  SNK_CHECK(7);
     return b;
 }
 
 // L11: def order(name: Literal["little", "big"], note: str) -> Literal["little", "big"]:
-SNK_SMALL snakehead::str order(snakehead::str name, snakehead::str note)
+SNK_SMALL str order(str name, str note)
 {
-    SNK_DEF("order", 11, snakehead::str);
+    SNK_DEF("order", 11, str);
 
-    snakehead::print_with(" ", " ", note);  SNK_CHECK(12);
+    py::print_with(" ", " ", note);  SNK_CHECK(12);
     return name;
 }
 
@@ -37,23 +41,14 @@ SNK_SMALL snakehead::str order(snakehead::str name, snakehead::str note)
 void main()
 {
     SNK_DEF("main", 16, void);
-    SNK_ROOTS((snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2, (snakehead::bytes) tmp_3,
-            (snakehead::bytes) tmp_4, (snakehead::bytes) tmp_5,
-            (snakehead::list<snakehead::Int>) snk_h_comp_17_65, (snakehead::bytes) tmp_6,
-            (snakehead::bytes) tmp_7, (snakehead::bytes) tmp_8,
-            (snakehead::list<snakehead::Int>) snk_h_comp_17_121, (snakehead::bytes) tmp_9,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::bytes) b,
-            (snakehead::Int) tmp_10, (snakehead::Int) tmp_11, (snakehead::Int) tmp_12,
-            (snakehead::Int) tmp_13, (snakehead::Int) tmp_14, (snakehead::bytes) tmp_15,
-            (snakehead::Int) tmp_16, (snakehead::bytes) tmp_17, (snakehead::Int) tmp_18,
-            (snakehead::str) order_1, (snakehead::bytes) told_1, (snakehead::Int) tmp_19,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) n, (snakehead::Int) tmp_21,
-            (snakehead::bytes) tmp_22, (snakehead::Int) tmp_23, (snakehead::str) tmp_24,
-            (snakehead::bytes) header, (snakehead::Int) size,
-            (snakehead::list<snakehead::Int>) snk_h_comp_34_31,
-            (snakehead::Int) snk_h_elt_34_31_from_1, (snakehead::Int) snk_h_elt_34_31_to_1,
-            (snakehead::RangeLoop<true>) snk_h_elt_34_31_range_1,
-            (snakehead::Int) snk_h_elt_34_31_big_1);
+    SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+            (list<Int>) comp, (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (list<Int>) comp_2,
+            (bytes) tmp_9, (py::shadow::ErasedWide) held, (bytes) b, (Int) tmp_10, (Int) tmp_11,
+            (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (bytes) tmp_15, (Int) tmp_16, (bytes) tmp_17,
+            (Int) tmp_18, (str) order_1, (bytes) told_1, (Int) tmp_19,
+            (py::shadow::ErasedWide) held_2, (Int) n, (Int) tmp_21, (bytes) tmp_22, (Int) tmp_23,
+            (str) tmp_24, (bytes) header, (Int) size, (list<Int>) comp_3, (Int) elt_from_1,
+            (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1);
 
     // L17: for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8,
     //         b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
@@ -63,152 +58,131 @@ void main()
     //              int.from_bytes(b, "big", signed=True),
     //              int.from_bytes(b, byteorder="little", signed=True),
     //          )
-    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
-    snakehead::bytes tmp_2 = snakehead::bytes_literal<"\000">();  SNK_KEEP(tmp_2); SNK_GC();
-    snakehead::bytes tmp_3 = snakehead::bytes_literal<"\177">();  SNK_KEEP(tmp_3); SNK_GC();
-    snakehead::bytes tmp_4 = snakehead::bytes_literal<"\200">();  SNK_KEEP(tmp_4); SNK_GC();
-    snakehead::bytes tmp_5 = snakehead::bytes_literal<"\377\376">();  SNK_KEEP(tmp_5); SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_comp_17_65;  SNK_KEEP(snk_h_comp_17_65);
-    for (std::int64_t snk_h_elt_17_65 = 1; snk_h_elt_17_65 < 9; snk_h_elt_17_65++) {  SNK_GC();
-        snk_h_comp_17_65.append(snakehead::small(snk_h_elt_17_65));
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
+    bytes tmp_2 = py::bytes_literal<"\000">();  SNK_KEEP(tmp_2); SNK_GC();
+    bytes tmp_3 = py::bytes_literal<"\177">();  SNK_KEEP(tmp_3); SNK_GC();
+    bytes tmp_4 = py::bytes_literal<"\200">();  SNK_KEEP(tmp_4); SNK_GC();
+    bytes tmp_5 = py::bytes_literal<"\377\376">();  SNK_KEEP(tmp_5); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 1; elt < 9; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
     }
-    snakehead::bytes tmp_6 = snakehead::bytes::of_ints(snk_h_comp_17_65);
-            SNK_KEEP(tmp_6, snk_h_comp_17_65); SNK_CHECK_GC(17);
-    snakehead::bytes tmp_7 = snakehead::bytes_literal<"\377">() * 8;  SNK_KEEP(tmp_7); SNK_GC();
-    snakehead::bytes tmp_8 = snakehead::bytes_literal<"\200">() +
-            snakehead::bytes_literal<"\000">() * 7;  SNK_KEEP(tmp_8); SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_comp_17_121;  SNK_KEEP(snk_h_comp_17_121);
-    for (std::int64_t snk_h_elt_17_121 = 200; snk_h_elt_17_121 < 220; snk_h_elt_17_121++) {
-                SNK_GC();
-        snk_h_comp_17_121.append(snakehead::small(snk_h_elt_17_121));
+    bytes tmp_6 = bytes::of_ints(comp);  SNK_KEEP(tmp_6, comp); SNK_CHECK_GC(17);
+    bytes tmp_7 = py::bytes_literal<"\377">() * 8;  SNK_KEEP(tmp_7); SNK_GC();
+    bytes tmp_8 = py::bytes_literal<"\200">() + py::bytes_literal<"\000">() * 7;
+            SNK_KEEP(tmp_8); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt_2 = 200; elt_2 < 220; elt_2++) {  SNK_GC();
+        comp_2.append(py::small(elt_2));
     }
-    snakehead::bytes tmp_9 = snakehead::bytes::of_ints(snk_h_comp_17_121);
-            SNK_KEEP(tmp_9, snk_h_comp_17_121); SNK_CHECK_GC(17);
+    bytes tmp_9 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_9, comp_2); SNK_CHECK_GC(17);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-                tmp_6, tmp_7, tmp_8, tmp_9};  SNK_KEEP(snk_held_1);
-        for (snakehead::bytes b : snk_held_1) {  SNK_KEEP(b); SNK_GC_POLL(17);
+        auto&& held = list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};
+                SNK_KEEP(held);
+        for (bytes b : held) {  SNK_KEEP(b); SNK_GC_POLL(17);
             // L18: print(
             //          int.from_bytes(b),
             //          int.from_bytes(b, "little"),
             //          int.from_bytes(b, "big", signed=True),
             //          int.from_bytes(b, byteorder="little", signed=True),
             //      )
-            snakehead::Int tmp_10 = snakehead::int_from_bytes(b, "big", false);
-                    SNK_KEEP(tmp_10, b); SNK_CHECK(19);
-            snakehead::Int tmp_11 = snakehead::int_from_bytes(b, "little", false);
+            Int tmp_10 = py::int_from_bytes(b, "big", false);  SNK_KEEP(tmp_10, b); SNK_CHECK(19);
+            Int tmp_11 = py::int_from_bytes(b, "little", false);
                     SNK_KEEP(tmp_11, b); SNK_CHECK(20);
-            snakehead::Int tmp_12 = snakehead::int_from_bytes(b, "big", true);
-                    SNK_KEEP(tmp_12, b); SNK_CHECK(21);
-            snakehead::Int tmp_13 = snakehead::int_from_bytes(b, "little", true);
-                    SNK_KEEP(tmp_13, b); SNK_CHECK(22);
-            snakehead::print(
-                    snakehead::line_arg(tmp_10),
-                    snakehead::line_arg(tmp_11),
-                    snakehead::line_arg(tmp_12),
-                    snakehead::line_arg(tmp_13));  SNK_CHECK(22);
+            Int tmp_12 = py::int_from_bytes(b, "big", true);  SNK_KEEP(tmp_12, b); SNK_CHECK(21);
+            Int tmp_13 = py::int_from_bytes(b, "little", true);  SNK_KEEP(tmp_13, b); SNK_CHECK(22);
+            py::print(
+                    py::line_arg(tmp_10),
+                    py::line_arg(tmp_11),
+                    py::line_arg(tmp_12),
+                    py::line_arg(tmp_13));  SNK_CHECK(22);
         }
     }
     // L24: print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3],
     //         "little"), int.from_bytes((4, 5), "big"))
-    snakehead::Int tmp_14 = snakehead::int_from_bytes(
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"\001\002">()), "big", false);
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
-    snakehead::bytes tmp_15 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{1, 2, 3});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
-    snakehead::Int tmp_16 = snakehead::int_from_bytes(tmp_15, "little", false);
+    Int tmp_14 = py::int_from_bytes(bytearray::of_view(py::bytes_literal<"\001\002">()), "big",
+            false);  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
+    bytes tmp_15 = bytes::of_ints(list<Int>{1, 2, 3});  SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
+    Int tmp_16 = py::int_from_bytes(tmp_15, "little", false);
             SNK_KEEP(tmp_16, tmp_15); SNK_CHECK_GC(24);
-    snakehead::bytes tmp_17 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{4, 5});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
-    snakehead::Int tmp_18 = snakehead::int_from_bytes(tmp_17, "big", false);
+    bytes tmp_17 = bytes::of_ints(list<Int>{4, 5});  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
+    Int tmp_18 = py::int_from_bytes(tmp_17, "big", false);
             SNK_KEEP(tmp_18, tmp_17); SNK_CHECK_GC(24);
-    snakehead::print(tmp_14, tmp_16, tmp_18);  SNK_KEEP(tmp_14, tmp_16, tmp_18); SNK_CHECK_GC(24);
+    py::print(tmp_14, tmp_16, tmp_18);  SNK_KEEP(tmp_14, tmp_16, tmp_18); SNK_CHECK_GC(24);
     // L25: print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00",
     //         "bytes")))
-    snakehead::str order_1 = ::snk::int_from_bytes::order("little", "order");
-            SNK_KEEP(order_1); SNK_CHECK(25);
-    snakehead::bytes told_1 = ::snk::int_from_bytes::told(snakehead::bytes_literal<"\001\000">(),
-            "bytes");  SNK_KEEP(told_1); SNK_CHECK_GC(25);
-    snakehead::Int tmp_19 = snakehead::int_from_bytes(told_1, order_1, false);
+    str order_1 = int_from_bytes::order("little", "order");  SNK_KEEP(order_1); SNK_CHECK(25);
+    bytes told_1 = int_from_bytes::told(py::bytes_literal<"\001\000">(), "bytes");
+            SNK_KEEP(told_1); SNK_CHECK_GC(25);
+    Int tmp_19 = py::int_from_bytes(told_1, order_1, false);
             SNK_KEEP(tmp_19, told_1, order_1); SNK_CHECK_GC(25);
-    snakehead::print(tmp_19);  SNK_KEEP(tmp_19); SNK_CHECK_GC(25);
+    py::print(tmp_19);  SNK_KEEP(tmp_19); SNK_CHECK_GC(25);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, -1, 127, -128,
+        auto&& held_2 = list<Int>{0, 1, -1, 127, -128,
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-                return snakehead::bigint::constant_int(k); }()),
-                (-std::int64_t{9223372036854775807} - 1),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }()), (-std::int64_t{9223372036854775807} - 1),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
-                &snakehead::bigint::Big::gc_type, 7, 7, {7u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                return snakehead::bigint::constant_int(k); }()),
+                []() noexcept { static constexpr py::bigint::Constant<7> k{
+                &py::bigint::Big::gc_type, 7, 7, {7u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                return py::bigint::constant_int(k); }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
-                &snakehead::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                return snakehead::bigint::constant_int(k); }())};  SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::Int n : snk_held_2) {  SNK_KEEP(n); SNK_GC_POLL(26);
+                []() noexcept { static constexpr py::bigint::Constant<7> k{
+                &py::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2); SNK_GC();
+        for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(26);
             // L27: print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) ==
             //         n)
-            snakehead::bytes tmp_20 = snakehead::int_to_bytes(n, 26, "big", true);
-                    SNK_KEEP(n); SNK_CHECK(27);
-            snakehead::Int tmp_21 = snakehead::int_from_bytes(tmp_20, "big", true);
-                    SNK_KEEP(tmp_21); SNK_CHECK(27);
-            snakehead::print(tmp_21 == n);
+            bytes tmp_20 = py::int_to_bytes(n, 26, "big", true);  SNK_KEEP(n); SNK_CHECK(27);
+            Int tmp_21 = py::int_from_bytes(tmp_20, "big", true);  SNK_KEEP(tmp_21); SNK_CHECK(27);
+            py::print(tmp_21 == n);
         }
     }
     SNK_TRY {
         // L29: print(int.from_bytes([1, 256], "big"))
-        snakehead::bytes tmp_22 = snakehead::bytes::of_ints(
-                snakehead::list<snakehead::Int>{1, 256});  SNK_KEEP(tmp_22); SNK_CHECK_GC(29);
-        snakehead::Int tmp_23 = snakehead::int_from_bytes(tmp_22, "big", false);
+        bytes tmp_22 = bytes::of_ints(list<Int>{1, 256});  SNK_KEEP(tmp_22); SNK_CHECK_GC(29);
+        Int tmp_23 = py::int_from_bytes(tmp_22, "big", false);
                 SNK_KEEP(tmp_23, tmp_22); SNK_CHECK_GC(29);
-        snakehead::print(tmp_23);  SNK_KEEP(tmp_23); SNK_CHECK_GC(29);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(tmp_23);  SNK_KEEP(tmp_23); SNK_CHECK_GC(29);
+    } SNK_EXCEPT(ValueError, e) {
         // L31: print(e)
-        snakehead::str tmp_24 = snakehead::exception_str(e);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
-        snakehead::print(tmp_24);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
+        str tmp_24 = py::exception_str(e);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
+        py::print(tmp_24);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
     } SNK_END_TRY
-    snakehead::bytes header = snakehead::bytes_literal<"\000\000\001\002rest">();
-            SNK_KEEP(header); SNK_GC();
-    snakehead::Int size = snakehead::int_from_bytes(header.slice(0, 4), "big", false);
+    bytes header = py::bytes_literal<"\000\000\001\002rest">();  SNK_KEEP(header); SNK_GC();
+    Int size = py::int_from_bytes(header.slice(0, 4), "big", false);
             SNK_KEEP(size); SNK_CHECK_GC(33);
     // L34: print(size, size + 1, list(range(size))[-1])
-    snakehead::list<snakehead::Int> snk_h_comp_34_31;  SNK_KEEP(snk_h_comp_34_31);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
     // L34: range(size))[-1])
-    snakehead::Int snk_h_elt_34_31_from_1 = snakehead::Int(0);  SNK_KEEP(snk_h_elt_34_31_from_1);
-    snakehead::Int snk_h_elt_34_31_to_1 = size;  SNK_KEEP(snk_h_elt_34_31_to_1);
-    std::int64_t snk_h_elt_34_31_a_1 = 0;
-    std::int64_t snk_h_elt_34_31_b_1 = 0;
-    bool snk_h_elt_34_31_cut_1 = false;
-    snakehead::range_bounds(snk_h_elt_34_31_from_1, snk_h_elt_34_31_to_1, 1, snk_h_elt_34_31_a_1,
-            snk_h_elt_34_31_b_1, nullptr, &snk_h_elt_34_31_cut_1);
-            SNK_KEEP(snk_h_elt_34_31_from_1, snk_h_elt_34_31_to_1);
-    if (snk_h_elt_34_31_cut_1) {
-        snakehead::RangeLoop<true> snk_h_elt_34_31_range_1 =
-                snakehead::RangeLoop<true>(snk_h_elt_34_31_from_1, snk_h_elt_34_31_to_1, 1);
-                SNK_KEEP(snk_h_elt_34_31_range_1, snk_h_elt_34_31_from_1, snk_h_elt_34_31_to_1);
-                SNK_GC();
-        snakehead::Int snk_h_elt_34_31_big_1;  SNK_KEEP(snk_h_elt_34_31_big_1);
-        for (; snk_h_elt_34_31_range_1.next(snk_h_elt_34_31_big_1); ) {
-                    SNK_KEEP(snk_h_elt_34_31_big_1); SNK_KEEP_MOVED(snk_h_elt_34_31_range_1);
-                    SNK_GC_POLL(34);
-            snk_h_comp_34_31.append(snk_h_elt_34_31_big_1);
+    Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
+    Int elt_to_1 = size;  SNK_KEEP(elt_to_1);
+    std::int64_t elt_a_1 = 0;
+    std::int64_t elt_b_1 = 0;
+    bool elt_cut_1 = false;
+    py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
+            SNK_KEEP(elt_from_1, elt_to_1);
+    if (elt_cut_1) {
+        py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                SNK_KEEP(elt_range_1, elt_from_1, elt_to_1); SNK_GC();
+        Int elt_big_1;  SNK_KEEP(elt_big_1);
+        for (; elt_range_1.next(elt_big_1); ) {
+                    SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1); SNK_GC_POLL(34);
+            comp_3.append(elt_big_1);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_elt_34_31 = snk_h_elt_34_31_a_1;
-                snk_h_elt_34_31 < snk_h_elt_34_31_b_1; ) {  SNK_GC_POLL(34);
-            const std::int64_t snk_h_elt_34_31_end_1 =
-                    snakehead::range_block_end(snk_h_elt_34_31, snk_h_elt_34_31_b_1, 1);
-            for (; snk_h_elt_34_31 < snk_h_elt_34_31_end_1; snk_h_elt_34_31++) {  SNK_GC();
-                snk_h_comp_34_31.append(snk_h_elt_34_31);
+        for (std::int64_t elt_3 = elt_a_1; elt_3 < elt_b_1; ) {  SNK_GC_POLL(34);
+            const std::int64_t elt_end_1 = py::range_block_end(elt_3, elt_b_1, 1);
+            for (; elt_3 < elt_end_1; elt_3++) {  SNK_GC();
+                comp_3.append(elt_3);
             }
         }
     }
-    snakehead::Int item_1{};
-    SNK_REQUIRE(snk_h_comp_34_31.item(-1, item_1), 34);
-    snakehead::print(size, size + 1, item_1);  SNK_KEEP(size); SNK_CHECK_GC(34);
+    Int item_1{};
+    SNK_REQUIRE(comp_3.item(-1, item_1), 34);
+    py::print(size, size + 1, item_1);  SNK_KEEP(size); SNK_CHECK_GC(34);
 }
 
 // int_from_bytes.py's top, which the initialisation runs.
@@ -216,21 +190,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::int_from_bytes::main();  SNK_CHECK_GC(37);
+    int_from_bytes::main();  SNK_CHECK_GC(37);
 }
 
 // The module's initialisation (int_from_bytes.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -239,7 +213,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::int_from_bytes::snk_h_init();  SNK_CHECK(37);
+    int_from_bytes::snk_h_init();  SNK_CHECK(37);
 }
 
 }  // namespace snk::int_from_bytes

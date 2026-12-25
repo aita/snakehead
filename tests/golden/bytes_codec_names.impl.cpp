@@ -20,45 +20,48 @@ import snakehead;
 
 namespace snk::bytes_codec_names {
 
+using py::LookupError, py::UnicodeDecodeError, py::UnicodeEncodeError, py::ValueError,
+        py::bytearray, py::list;
+
+constexpr const char* snk_file_ = "bytes_codec_names.py";
+
 // L7: def encode(s: str, enc: str, errors: str = "strict") -> None:
-void encode(snakehead::str s, snakehead::str enc, snakehead::str errors)
+void encode(str s, str enc, str errors)
 {
-    SNK_DEF("encode", 7, void);  SNK_ROOTS(s, enc, errors, (snakehead::bytes) tmp_1);
+    SNK_DEF("encode", 7, void);  SNK_ROOTS(s, enc, errors, (bytes) tmp_1);
 
     SNK_TRY {
         // L9: print(enc, s.encode(enc, errors))
-        snakehead::bytes tmp_1 = snakehead::encode_named(s, enc, errors);
+        bytes tmp_1 = py::encode_named(s, enc, errors);
                 SNK_KEEP(tmp_1, s, enc, errors); SNK_CHECK_GC(9);
-        snakehead::print(enc, tmp_1);  SNK_KEEP(enc, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
-    } SNK_EXCEPT(snakehead::LookupError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(11);
-    } SNK_EXCEPT(snakehead::UnicodeEncodeError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(13);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(15);
+        py::print(enc, tmp_1);  SNK_KEEP(enc, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+    } SNK_EXCEPT(LookupError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(11);
+    } SNK_EXCEPT(UnicodeEncodeError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(13);
+    } SNK_EXCEPT(ValueError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
 // L18: def decode(b: bytes, enc: str, errors: str = "strict") -> None:
-void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
+void decode(bytes b, str enc, str errors)
 {
-    SNK_DEF("decode", 18, void);
-    SNK_ROOTS(b, enc, errors, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("decode", 18, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L20: print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
-        snakehead::str tmp_1 = b.decode_named(enc, errors);
-                SNK_KEEP(tmp_1, enc, errors); SNK_CHECK_GC(20);
-        snakehead::str tmp_2 = snakehead::bytearray::of_view(b).decode_named(enc, errors);
+        str tmp_1 = b.decode_named(enc, errors);  SNK_KEEP(tmp_1, enc, errors); SNK_CHECK_GC(20);
+        str tmp_2 = bytearray::of_view(b).decode_named(enc, errors);
                 SNK_KEEP(tmp_2, b, enc, errors); SNK_CHECK_GC(20);
-        snakehead::print(enc, tmp_1, tmp_2);
+        py::print(enc, tmp_1, tmp_2);
                 SNK_KEEP(enc, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
-    } SNK_EXCEPT(snakehead::LookupError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(22);
-    } SNK_EXCEPT(snakehead::UnicodeDecodeError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(24);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(26);
+    } SNK_EXCEPT(LookupError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(22);
+    } SNK_EXCEPT(UnicodeDecodeError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(24);
+    } SNK_EXCEPT(ValueError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 
@@ -67,8 +70,8 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
-    snakehead::list<snakehead::str> names = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    list<str> names = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "utf-8",
             "UTF8",
             "  Utf--8 ",
@@ -93,70 +96,61 @@ void main()
             "bogus",
             "ütf-8",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
-    snakehead::str enc;
-            SNK_ROOTS(names, enc, (snakehead::str) enc_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) enc_item_2,
-                    (snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2,
-                    (snakehead::bytearray) snk_u, (snakehead::bytes) tmp_3,
-                    (snakehead::bytes) tmp_4, (snakehead::str) errs, (snakehead::bytes) tmp_5,
-                    (snakehead::str) tmp_6);
-    for (snakehead::str enc_item_1 : names) {  SNK_KEEP(enc_item_1); SNK_GC();
+    str enc;
+            SNK_ROOTS(names, enc, (str) enc_item_1, (py::shadow::ErasedWide) held, (str) enc_item_2,
+                    (bytes) tmp_1, (bytes) tmp_2, (bytearray) snk_u, (bytes) tmp_3, (bytes) tmp_4,
+                    (str) errs, (bytes) tmp_5, (str) tmp_6);
+    for (str enc_item_1 : names) {  SNK_KEEP(enc_item_1); SNK_GC();
         enc = enc_item_1;  SNK_KEEP(enc); SNK_POLL(33);
-        ::snk::bytes_codec_names::encode("café", enc, "strict");  SNK_CHECK(34);
-        ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"caf\303\251">(), enc, "strict");
+        bytes_codec_names::encode("café", enc, "strict");  SNK_CHECK(34);
+        bytes_codec_names::decode(py::bytes_literal<"caf\303\251">(), enc, "strict");
                 SNK_CHECK(35);
     }
             SNK_DROP(names);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"ascii", "latin-1"};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::str enc_item_2 : snk_held_1) {  SNK_KEEP(enc_item_2); SNK_GC();
+        auto&& held = list<str>{"ascii", "latin-1"};  SNK_KEEP(held);
+        for (str enc_item_2 : held) {  SNK_KEEP(enc_item_2); SNK_GC();
             enc = enc_item_2;  SNK_KEEP(enc); SNK_POLL(36);
-            ::snk::bytes_codec_names::encode("caf€", enc, "strict");  SNK_CHECK(37);
+            bytes_codec_names::encode("caf€", enc, "strict");  SNK_CHECK(37);
         }
     }
-    ::snk::bytes_codec_names::encode("abc", "ascii", "bogus");  SNK_CHECK_GC(38);
-    ::snk::bytes_codec_names::encode("café", "ascii", "bogus");  SNK_CHECK(39);
-    ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"\377">(), "utf-8", "bogus");
-            SNK_CHECK_GC(40);
-    ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"\377">(), "latin-1", "bogus");
-            SNK_CHECK_GC(41);
-    ::snk::bytes_codec_names::encode("abc", snakehead::str(std::string_view("utf\0008", 5)),
-            "strict");  SNK_CHECK_GC(42);
-    ::snk::bytes_codec_names::encode("abc", "utf-8",
-            snakehead::str(std::string_view("str\000ict", 7)));  SNK_CHECK_GC(43);
+    bytes_codec_names::encode("abc", "ascii", "bogus");  SNK_CHECK_GC(38);
+    bytes_codec_names::encode("café", "ascii", "bogus");  SNK_CHECK(39);
+    bytes_codec_names::decode(py::bytes_literal<"\377">(), "utf-8", "bogus");  SNK_CHECK_GC(40);
+    bytes_codec_names::decode(py::bytes_literal<"\377">(), "latin-1", "bogus");  SNK_CHECK_GC(41);
+    bytes_codec_names::encode("abc", str(std::string_view("utf\0008", 5)), "strict");
+            SNK_CHECK_GC(42);
+    bytes_codec_names::encode("abc", "utf-8", str(std::string_view("str\000ict", 7)));
+            SNK_CHECK_GC(43);
     enc = "latin-1";  SNK_KEEP(enc);
     SNK_TRY {
         // L46: print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x",
         //         encoding=enc, errors="strict"))
-        snakehead::bytes tmp_1 = snakehead::encode_named("café", enc, "strict");
+        bytes tmp_1 = py::encode_named("café", enc, "strict");
                 SNK_KEEP(tmp_1, enc); SNK_CHECK_GC(46);
-        snakehead::bytes tmp_2 = snakehead::encode_named("café", enc, "strict");
+        bytes tmp_2 = py::encode_named("café", enc, "strict");
                 SNK_KEEP(tmp_2, enc); SNK_CHECK_GC(46);
-        snakehead::bytearray snk_u = snakehead::bytearray::of_view(tmp_2);
+        bytearray snk_u = bytearray::of_view(tmp_2);
                 SNK_KEEP(snk_u, tmp_2); SNK_DROP(tmp_2); SNK_GC();
-        snakehead::bytes tmp_3 = snakehead::encode_named("x", enc, "strict");
-                SNK_KEEP(tmp_3, enc); SNK_CHECK_GC(46);
-        snakehead::print(tmp_1, snk_u, tmp_3);
+        bytes tmp_3 = py::encode_named("x", enc, "strict");  SNK_KEEP(tmp_3, enc); SNK_CHECK_GC(46);
+        py::print(tmp_1, snk_u, tmp_3);
                 SNK_KEEP(snk_u, tmp_1, tmp_3); SNK_DROP(snk_u, tmp_1, tmp_3); SNK_GC();
-        snakehead::str bad = "nope";
+        str bad = "nope";
         // L48: print(bytes("caf\xe9", bad))
-        snakehead::bytes tmp_4 = snakehead::encode_named("café", bad, "strict");
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_GC();
-    } SNK_EXCEPT(snakehead::LookupError, e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(50);
+        bytes tmp_4 = py::encode_named("café", bad, "strict");  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_GC();
+    } SNK_EXCEPT(LookupError, e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(50);
     } SNK_END_GUARD  SNK_DROP(enc); SNK_PASS();
-    snakehead::str errs = "strict";  SNK_KEEP(errs);
+    str errs = "strict";  SNK_KEEP(errs);
     // L52: print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
-    snakehead::bytes tmp_5 = snakehead::encode_named("café", "utf-8", errs);
+    bytes tmp_5 = py::encode_named("café", "utf-8", errs);
             SNK_KEEP(tmp_5, errs); SNK_CHECK_GC(52);
-    snakehead::str tmp_6 = snakehead::bytes_literal<"caf\351">().decode_named("latin-1", errs);
+    str tmp_6 = py::bytes_literal<"caf\351">().decode_named("latin-1", errs);
             SNK_KEEP(tmp_6, errs); SNK_DROP(errs); SNK_CHECK_GC(52);
-    snakehead::print(tmp_5, tmp_6);
-            SNK_KEEP(tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(52);
+    py::print(tmp_5, tmp_6);  SNK_KEEP(tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(52);
 }
 
 }  // namespace snk::bytes_codec_names

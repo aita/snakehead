@@ -17,9 +17,13 @@ export module notices;
 
 import snakehead;
 
-export namespace snk::notices {
+namespace snk::notices {
 
-inline constexpr const char* snk_file_ = "notices.py";
+namespace py = snakehead;
+
+}  // namespace snk::notices
+
+export namespace snk::notices {
 
 // L11: def main() -> None:
 void main();

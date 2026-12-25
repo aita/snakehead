@@ -16,23 +16,28 @@ export module std_compression_big_ints;
 
 import snakehead;
 
+namespace snk::std_compression_big_ints {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::std_compression_big_ints
+
 export namespace snk::std_compression_big_ints {
 
-inline constexpr const char* snk_file_ = "std_compression_big_ints.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_n{};
 
 // L8: def one(k: int, n: int) -> None:
-void one(snakehead::Int k, snakehead::Int n);
+void one(Int k, Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, k);
+    py::trace(tracer, n);
 }
 
 // std_compression_big_ints.py's top, which the initialisation runs.

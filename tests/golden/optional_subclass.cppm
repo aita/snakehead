@@ -14,24 +14,29 @@ export module optional_subclass;
 
 import snakehead;
 
+namespace snk::optional_subclass {
+
+namespace py = snakehead;
+using py::Object;
+
+}  // namespace snk::optional_subclass
+
 export namespace snk::optional_subclass {
 
-inline constexpr const char* snk_file_ = "optional_subclass.py";
-
 // L4: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: class Sub(Base):
 struct Sub : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def to_base(s: Sub | None) -> Base | None:

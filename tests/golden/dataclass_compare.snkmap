@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dataclass_compare.cppm dataclass_compare.py
 0 109 main()
-90 15 class Card:
-111 21 class Cell:
-133 28 class Move:
-154 34 class Tag:
+94 15 class Card:
+114 21 class Cell:
+135 28 class Move:
+155 34 class Tag:
 182 41 class Version:
 212 48 class Release:
 241 54 class Stamp:
@@ -12,60 +12,60 @@ file dataclass_compare.cppm dataclass_compare.py
 279 65 class Group:
 file dataclass_compare.impl.cpp dataclass_compare.py
 0 109 main()
-g 27
-g 33
-g 39
-g 45
-g 51
-g 63
-g 77
-g 84
-g 98
-g 104
-g 119
-g 134
-g 149
-g 171
-g 177
-g 192
-g 207
-g 222
-g 237
-g 243
-g 255
-g 267
-g 279
-g 306
-317 71 def main() -> None:
+g 31
+g 37
+g 43
+g 49
+g 55
+g 67
+g 81
+g 88
+g 102
+g 108
+g 123
+g 138
+g 153
+g 175
+g 181
+g 196
+g 211
+g 226
+g 241
+g 247
+g 259
+g 271
+g 283
+g 309
+319 71 def main() -> None:
 344 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
 346 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
 348 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
-350 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
-351 76 seen[Cell(1, 2)] = "other"
-353 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
-358 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
-361 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
-363 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
-365 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
-369 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
-374 83 by_tag: dict[Tag, int] = {}
-375 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
-382 85 by_tag[t] = by_tag.get(t, 0) + 1
-385 86 print(by_tag)
-387 88 v1 = Version(1, 2, "beta")
-389 89 v2 = Version(1, 10)
-390 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
-395 91 r1 = Release(v1, 0.5)
-397 92 r2 = Release(Version(1, 2, "rc"), 0.25)
-400 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
-406 94 s1 = Stamp(1, 0.5)
-407 95 nan = float("nan")
-408 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
-411 98 h1 = Handle(1)
-412 99 h2 = Handle(1)
-413 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
-418 102 g1 = Group({"ann", "bob"}, 1)
-422 103 g2 = Group({"bob", "ann"}, 1)
-426 104 g3 = Group({"ann"}, "1")
-432 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
-f 318 448 71 main
+349 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
+350 76 seen[Cell(1, 2)] = "other"
+352 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
+357 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
+359 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
+360 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
+362 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
+365 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
+369 83 by_tag: dict[Tag, int] = {}
+370 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
+375 85 by_tag[t] = by_tag.get(t, 0) + 1
+378 86 print(by_tag)
+380 88 v1 = Version(1, 2, "beta")
+381 89 v2 = Version(1, 10)
+382 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
+387 91 r1 = Release(v1, 0.5)
+389 92 r2 = Release(Version(1, 2, "rc"), 0.25)
+391 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
+396 94 s1 = Stamp(1, 0.5)
+397 95 nan = float("nan")
+398 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
+401 98 h1 = Handle(1)
+402 99 h2 = Handle(1)
+403 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
+406 102 g1 = Group({"ann", "bob"}, 1)
+408 103 g2 = Group({"bob", "ann"}, 1)
+410 104 g3 = Group({"ann"}, "1")
+414 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+f 320 427 71 main

@@ -12,15 +12,20 @@ export module fixed_from_big_int;
 
 import snakehead;
 
+namespace snk::fixed_from_big_int {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::fixed_from_big_int
+
 export namespace snk::fixed_from_big_int {
 
-inline constexpr const char* snk_file_ = "fixed_from_big_int.py";
-
-inline snakehead::Int count{};
+inline Int count{};
 inline bool snk_h_set_count{};
 
 // L6: def f(k: int, v: int) -> str:
-snakehead::str f(snakehead::Int k, snakehead::Int v);
+str f(Int k, Int v);
 
 // L33: def main() -> None:
 void main();
@@ -29,12 +34,12 @@ void main();
 void widths();
 
 // L51: def shifts(n: int) -> None:
-void shifts(snakehead::Int n);
+void shifts(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, count);
+    py::trace(tracer, count);
 }
 
 // fixed_from_big_int.py's top, which the initialisation runs.

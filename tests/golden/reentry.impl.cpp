@@ -21,20 +21,19 @@ import host;
 
 namespace snk::reentry {
 
+constexpr const char* snk_file_ = "reentry.py";
+
 // L12: def __init__(self, i: int) -> None:
-SNK_SMALL void Mover::init_(snakehead::Int i)
+SNK_SMALL void Mover::init_(Int i)
 {
     SNK_DEF("__init__", 12, void);
 
-    x = snakehead::to_float(i % 100);
-    y =
-            snakehead::to_float(snakehead::own::mod<1>(snakehead::floordiv(i, snakehead::Int(100)),
-            snakehead::Int(100)));
-    vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
-    vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
-    hits = 0;
-    slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{0, 0, 0});
+    this->x = py::to_float(i % 100);
+    this->y = py::to_float(py::own::mod<1>(py::floordiv(i, Int(100)), Int(100)));
+    this->vx = py::to_float(i % 13) * 6.0 - 36.0;
+    this->vy = py::to_float(i % 11) * 3.0 - 15.0;
+    this->hits = 0;
+    this->slots = py::stored<list<Int>>(this, list<Int>{0, 0, 0});
 }
 
 // L21: def update(self, dt: float) -> None:
@@ -42,16 +41,16 @@ void Mover::update(double dt)
 {
     SNK_DEF_RECURSIVE("update", 21, void);
 
-    x += vx * dt;
-    y += vy * dt;  SNK_ROOTS(this);
-    if (x < 0.0 || x > 100.0) {
-        vx = -vx;
+    this->x += this->vx * dt;
+    this->y += this->vy * dt;  SNK_ROOTS(this);
+    if (this->x < 0.0 || this->x > 100.0) {
+        this->vx = -this->vx;
         // L26: emit(self)
-        if (snakehead::host_call_allocating(host::emit, this))
-            snakehead::reentry_failed();  SNK_CHECK_GC(26);
+        if (py::host_call_allocating(host::emit, this))
+            py::reentry_failed();  SNK_CHECK_GC(26);
     }
-    if (y < 0.0 || y > 100.0) {
-        vy = -vy;
+    if (this->y < 0.0 || this->y > 100.0) {
+        this->vy = -this->vy;
     }
 }
 
@@ -60,33 +59,32 @@ SNK_SMALL void Mover::on_bounce()
 {
     SNK_DEF_LEAF("on_bounce", 30, void);
 
-    hits += 1;
+    this->hits += 1;
     // L32: self.slots[self.hits] += 1
-    snakehead::list<snakehead::Int> target_1 = slots;
-    snakehead::Int target_2 = hits;
-    snakehead::Int item_1{};
+    list<Int> target_1 = this->slots;
+    Int target_2 = this->hits;
+    Int item_1{};
     SNK_REQUIRE(target_1.item(target_2, item_1), 32);
     SNK_REQUIRE(target_1.put(target_2, item_1 + 1), 32);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Mover::trace_fields(snakehead::Tracer& t) const
+void Mover::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace_base<host::Node>(this, t);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->vx);
-    snakehead::trace(t, this->vy);
-    snakehead::trace(t, this->hits);
-    snakehead::trace(t, this->slots);
+    py::trace_base<host::Node>(this, t);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->vx);
+    py::trace(t, this->vy);
+    py::trace(t, this->hits);
+    py::trace(t, this->slots);
 }
 
-const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>,
+const py::GcType Mover::gc_type{sizeof(Mover), &py::trace_object<Mover>,
         host::Node::gc_type.finalize, false, 0, &Mover::descriptor};
-const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
-        "__main__", snakehead::type_id("__main__", "Mover"), snakehead::Kind::Class,
-        snakehead::DescFlags::host, snakehead::object_offset_of<Mover>, 1,
-        snakehead::ancestors<host::Node>};
+const py::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, &Mover::gc_type,
+        "__main__", py::type_id("__main__", "Mover"), py::Kind::Class, py::DescFlags::host,
+        py::object_offset_of<Mover>, 1, py::ancestors<host::Node>};
 
 }  // namespace snk::reentry

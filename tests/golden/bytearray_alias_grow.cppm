@@ -17,22 +17,27 @@ export module bytearray_alias_grow;
 
 import snakehead;
 
+namespace snk::bytearray_alias_grow {
+
+namespace py = snakehead;
+using py::Int, py::bytearray;
+
+}  // namespace snk::bytearray_alias_grow
+
 export namespace snk::bytearray_alias_grow {
 
-inline constexpr const char* snk_file_ = "bytearray_alias_grow.py";
-
-inline snakehead::bytearray BUFFER = snakehead::bytearray::of_object(nullptr);
+inline bytearray BUFFER = bytearray::of_object(nullptr);
 
 // L8: def grow(ba: bytearray) -> int:
-snakehead::Int grow(snakehead::bytearray ba);
+Int grow(bytearray ba);
 
 // L17: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BUFFER);
+    py::trace(tracer, BUFFER);
 }
 
 // bytearray_alias_grow.py's top, which the initialisation runs.

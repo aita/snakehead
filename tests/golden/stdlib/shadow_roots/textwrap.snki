@@ -2,4 +2,4 @@ snakehead-interface 1
 module textwrap (../../stdlib/textwrap.py)
 imports 
 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None) -> str: may allocate; escapes prefix
-cpp-interface 00a48131040fcec792e9a86ff2e84c8d
+cpp-interface 23ceac0c34b5d5b8e18ae1604ef7bd37

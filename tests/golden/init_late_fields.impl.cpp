@@ -27,17 +27,21 @@ import snakehead;
 
 namespace snk::init_late_fields {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "init_late_fields.py";
+
 // L19: def __init__(self, seen: list["Base"], fail: bool) -> None:
-void Base::init_(snakehead::list<Base*> seen, bool fail)
+void Base::init_(list<Base*> seen, bool fail)
 {
     SNK_DEF("__init__", 19, void);
 
-    name = snakehead::stored<snakehead::str>(this, "base");
+    this->name = py::stored<str>(this, "base");
     seen.append(this);
     describe();  SNK_CHECK(22);
     if (fail) {
         // L24: raise Refused()
-        SNK_RAISE(snakehead::make<Refused>(), 24);
+        SNK_RAISE(py::make<Refused>(), 24);
     }
 }
 
@@ -46,23 +50,22 @@ void Base::describe()
 {
     SNK_DEF("describe", 26, void);
 
-    snakehead::print("describe", name);  SNK_CHECK(27);
+    py::print("describe", this->name);  SNK_CHECK(27);
 }
 
 // L31: def __init__(self, seen: list[Base], fail: bool) -> None:
-SNK_SMALL void Child::init_(snakehead::list<Base*> seen, bool fail)
+SNK_SMALL void Child::init_(list<Base*> seen, bool fail)
 {
     SNK_DEF("__init__", 31, void);
 
-    early = 1;  SNK_ROOTS(this);
+    this->early = 1;  SNK_ROOTS(this);
     Base::init_(seen, fail);  SNK_CHECK_GC(33);
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 10;
+    py::set_field(this, &Child::late, &Child::fields_set_, 0) = 10;
     // L35: self.items: list[int] = [self.late]
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Child::fields_set_, 0, "late"), 35);
-    snakehead::set_field(this, &Child::items, &Child::fields_set_, 1) =
-            snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{
-            snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
+    SNK_REQUIRE(py::field_set_ok(this, &Child::fields_set_, 0, "late"), 35);
+    py::set_field(this, &Child::items, &Child::fields_set_, 1) =
+            py::stored<list<Int>>(this,
+            list<Int>{py::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
 }
 
 // L37: def describe(self) -> None:
@@ -70,24 +73,22 @@ void Child::describe()
 {
     SNK_DEF("describe", 37, void);
 
-    snakehead::print("child describe", name, early);  SNK_CHECK(38);
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 5;
+    py::print("child describe", this->name, this->early);  SNK_CHECK(38);
+    py::set_field(this, &Child::late, &Child::fields_set_, 0) = 5;
 }
 
 // L41: def grow(self, k: int) -> None:
-SNK_SMALL void Child::grow(snakehead::Int k)
+SNK_SMALL void Child::grow(Int k)
 {
     SNK_DEF("grow", 41, void);
 
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) =
-            snakehead::stored<snakehead::Int>(this, k);
-    snakehead::set_field(this, &Child::items, &Child::fields_set_, 1) =
-            snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{k});
+    py::set_field(this, &Child::late, &Child::fields_set_, 0) = py::stored<Int>(this, k);
+    py::set_field(this, &Child::items, &Child::fields_set_, 1) =
+            py::stored<list<Int>>(this, list<Int>{k});
 }
 
 // L47: def __init__(self, seen: list[Base], short: bool) -> None:
-SNK_SMALL void Shortened::init_(snakehead::list<Base*> seen, bool short_)
+SNK_SMALL void Shortened::init_(list<Base*> seen, bool short_)
 {
     SNK_DEF("__init__", 47, void);  SNK_ROOTS(this);
 
@@ -95,7 +96,7 @@ SNK_SMALL void Shortened::init_(snakehead::list<Base*> seen, bool short_)
     if (short_) {
         return;
     }
-    snakehead::set_field(this, &Shortened::extra, &Shortened::fields_set_, 0) = 3;
+    py::set_field(this, &Shortened::extra, &Shortened::fields_set_, 0) = 3;
 }
 
 // L53: def describe(self) -> None:
@@ -103,16 +104,16 @@ SNK_SMALL void Shortened::describe()
 {
     SNK_DEF("describe", 53, void);
 
-    snakehead::print("shortened describe", name);  SNK_CHECK(54);
+    py::print("shortened describe", this->name);  SNK_CHECK(54);
 }
 
 // L58: def __init__(self, seen: list[Base]) -> None:
-SNK_SMALL void Grand::init_(snakehead::list<Base*> seen)
+SNK_SMALL void Grand::init_(list<Base*> seen)
 {
     SNK_DEF("__init__", 58, void);  SNK_ROOTS(this);
 
     Child::init_(seen, false);  SNK_CHECK_GC(59);
-    snakehead::set_field(this, &Grand::depth, &Grand::fields_set_, 0) = 3;
+    py::set_field(this, &Grand::depth, &Grand::fields_set_, 0) = 3;
 }
 
 // L62: def describe(self) -> None:
@@ -120,7 +121,7 @@ SNK_SMALL void Grand::describe()
 {
     SNK_DEF("describe", 62, void);
 
-    snakehead::print("grand describe", early);  SNK_CHECK(63);
+    py::print("grand describe", this->early);  SNK_CHECK(63);
 }
 
 // L66: def main() -> None:
@@ -128,167 +129,157 @@ void main()
 {
     SNK_DEF("main", 66, void);
 
-    snakehead::list<Base*> seen;
-            SNK_ROOTS(seen, (Child*) c, (snakehead::Int) snk_u, (Base*) p, (snakehead::Int) snk_u_1,
-                    (Child*) value_1, (snakehead::Int) snk_u_2, (Child*) value_3, (Child*) value_4,
-                    (Base*) q, (Child*) value_5, (Shortened*) o, (Shortened*) s, (Grand*) g,
-                    (snakehead::Int) snk_u_3, (snakehead::Int) snk_u_4);
-    Child* c = snakehead::init_rooted(snakehead::make<Child>(), seen, false);
-            SNK_KEEP(c); SNK_CHECK_GC(68);
+    list<Base*> seen;
+            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Int) snk_u_1, (Child*) value_1,
+                    (Int) snk_u_2, (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5,
+                    (Shortened*) o, (Shortened*) s, (Grand*) g, (Int) snk_u_3, (Int) snk_u_4);
+    Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
     // L69: print(c.late, c.items, c.early)
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
-    snakehead::Int snk_u = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
-            SNK_KEEP(snk_u);
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 1, "items"), 69);
-    snakehead::print(snk_u, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
-            c->early);  SNK_KEEP(snk_u); SNK_CHECK_GC(69);
+    SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
+    Int snk_u = py::get_field(c, &Child::late, &Child::fields_set_, 0, "late");  SNK_KEEP(snk_u);
+    SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 1, "items"), 69);
+    py::print(snk_u, py::get_field(c, &Child::items, &Child::fields_set_, 1, "items"), c->early);
+            SNK_KEEP(snk_u); SNK_CHECK_GC(69);
     // L70: c.late += 1
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 70);
-    snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
+    SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 70);
+    py::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
     // L71: print(c.late)
-    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 71);
-    snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
+    SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 71);
+    py::print(py::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
             SNK_DROP(c); SNK_CHECK_GC(71);
     SNK_TRY {
-        snakehead::init_rooted(snakehead::make<Child>(), seen, true);  SNK_CHECK_GC(73);
+        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK_GC(73);
     } SNK_EXCEPT(Refused) {
-        snakehead::print("refused");  SNK_GC();
+        py::print("refused");  SNK_GC();
     } SNK_END_TRY
     // L76: p = seen[1]
     Base* item_1 = nullptr;
     SNK_REQUIRE(seen.item(1, item_1), 76);
     Base* p = item_1;  SNK_KEEP(p);
-    snakehead::print(p->name);  SNK_CHECK_GC(77);
-    if (snakehead::is<Child>(p)) {
+    py::print(p->name);  SNK_CHECK_GC(77);
+    if (py::is<Child>(p)) {
         // L79: print(p.early, p.late)   # set by describe() before the raise
-        snakehead::Int snk_u_1 = static_cast<Child*>(p)->early;  SNK_KEEP(snk_u_1);
+        Int snk_u_1 = static_cast<Child*>(p)->early;  SNK_KEEP(snk_u_1);
         Child* value_1 = static_cast<Child*>(p);  SNK_KEEP(value_1);
-        SNK_REQUIRE(snakehead::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
-        snakehead::print(snk_u_1, snakehead::get_field(value_1, &Child::late, &Child::fields_set_,
-                0, "late"));  SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_CHECK_GC(79);
+        SNK_REQUIRE(py::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
+        py::print(snk_u_1, py::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
+                SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_CHECK_GC(79);
         static_cast<Child*>(p)->grow(7);  SNK_CHECK(80);
         // L81: print(p.late, p.items)
         Child* value_2 = static_cast<Child*>(p);
-        SNK_REQUIRE(snakehead::field_set_ok(value_2, &Child::fields_set_, 0, "late"), 81);
-        snakehead::Int snk_u_2 = snakehead::get_field(value_2, &Child::late, &Child::fields_set_, 0,
-                "late");  SNK_KEEP(snk_u_2);
+        SNK_REQUIRE(py::field_set_ok(value_2, &Child::fields_set_, 0, "late"), 81);
+        Int snk_u_2 = py::get_field(value_2, &Child::late, &Child::fields_set_, 0, "late");
+                SNK_KEEP(snk_u_2);
         Child* value_3 = static_cast<Child*>(p);  SNK_KEEP(value_3);
-        SNK_REQUIRE(snakehead::field_set_ok(value_3, &Child::fields_set_, 1, "items"), 81);
-        snakehead::print(snk_u_2, snakehead::get_field(value_3, &Child::items, &Child::fields_set_,
-                1, "items"));  SNK_KEEP(snk_u_2); SNK_DROP(value_3); SNK_CHECK_GC(81);
+        SNK_REQUIRE(py::field_set_ok(value_3, &Child::fields_set_, 1, "items"), 81);
+        py::print(snk_u_2, py::get_field(value_3, &Child::items, &Child::fields_set_, 1, "items"));
+                SNK_KEEP(snk_u_2); SNK_DROP(value_3); SNK_CHECK_GC(81);
         // L82: p.late += 1
-        SNK_REQUIRE(snakehead::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"),
-                82);
-        snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0,
-                "late") += 1;
+        SNK_REQUIRE(py::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"), 82);
+        py::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late") += 1;
         // L83: print(p.late)
         Child* value_4 = static_cast<Child*>(p);  SNK_KEEP(value_4);
-        SNK_REQUIRE(snakehead::field_set_ok(value_4, &Child::fields_set_, 0, "late"), 83);
-        snakehead::print(snakehead::get_field(value_4, &Child::late, &Child::fields_set_, 0,
-                "late"));  SNK_DROP(value_4); SNK_CHECK_GC(83);
+        SNK_REQUIRE(py::field_set_ok(value_4, &Child::fields_set_, 0, "late"), 83);
+        py::print(py::get_field(value_4, &Child::late, &Child::fields_set_, 0, "late"));
+                SNK_DROP(value_4); SNK_CHECK_GC(83);
     }
             SNK_DROP(p);
     SNK_TRY {
-        snakehead::init_rooted(snakehead::make<Child>(), seen, true);  SNK_CHECK_GC(85);
+        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(Refused) {
-        snakehead::print("refused again");  SNK_GC();
+        py::print("refused again");  SNK_GC();
     } SNK_END_TRY
     // L88: q = seen[2]
     Base* item_2 = nullptr;
     SNK_REQUIRE(seen.item(2, item_2), 88);
     Base* q = item_2;  SNK_KEEP(q);
-    if (snakehead::is<Child>(q)) {
-        snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_, 1) =
-                snakehead::stored<snakehead::list<snakehead::Int>>(static_cast<Child*>(q),
-                snakehead::list<snakehead::Int>{4, 2});
+    if (py::is<Child>(q)) {
+        py::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_, 1) =
+                py::stored<list<Int>>(static_cast<Child*>(q), list<Int>{4, 2});
         // L91: print(q.items)
         Child* value_5 = static_cast<Child*>(q);  SNK_KEEP(value_5);
-        SNK_REQUIRE(snakehead::field_set_ok(value_5, &Child::fields_set_, 1, "items"), 91);
-        snakehead::print(snakehead::get_field(value_5, &Child::items, &Child::fields_set_, 1,
-                "items"));  SNK_DROP(value_5); SNK_CHECK_GC(91);
+        SNK_REQUIRE(py::field_set_ok(value_5, &Child::fields_set_, 1, "items"), 91);
+        py::print(py::get_field(value_5, &Child::items, &Child::fields_set_, 1, "items"));
+                SNK_DROP(value_5); SNK_CHECK_GC(91);
     }
             SNK_DROP(q);
-    Shortened* o = snakehead::init_rooted(snakehead::make<Shortened>(), seen, false);
+    Shortened* o = py::init_rooted(py::make<Shortened>(), seen, false);
             SNK_KEEP(o); SNK_CHECK_GC(92);
     // L93: print(o.extra)
-    SNK_REQUIRE(snakehead::field_set_ok(o, &Shortened::fields_set_, 0, "extra"), 93);
-    snakehead::print(snakehead::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0,
-            "extra"));  SNK_DROP(o); SNK_CHECK_GC(93);
-    Shortened* s = snakehead::init_rooted(snakehead::make<Shortened>(), seen, true);
+    SNK_REQUIRE(py::field_set_ok(o, &Shortened::fields_set_, 0, "extra"), 93);
+    py::print(py::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0, "extra"));
+            SNK_DROP(o); SNK_CHECK_GC(93);
+    Shortened* s = py::init_rooted(py::make<Shortened>(), seen, true);
             SNK_KEEP(s); SNK_CHECK_GC(94);
-    snakehead::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
+    py::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
     // L96: print(s.extra)
-    SNK_REQUIRE(snakehead::field_set_ok(s, &Shortened::fields_set_, 0, "extra"), 96);
-    snakehead::print(snakehead::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0,
-            "extra"));  SNK_DROP(s); SNK_CHECK_GC(96);
-    Grand* g = snakehead::init_rooted(snakehead::make<Grand>(), seen);
-            SNK_KEEP(g); SNK_CHECK_GC(97);
+    SNK_REQUIRE(py::field_set_ok(s, &Shortened::fields_set_, 0, "extra"), 96);
+    py::print(py::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0, "extra"));
+            SNK_DROP(s); SNK_CHECK_GC(96);
+    Grand* g = py::init_rooted(py::make<Grand>(), seen);  SNK_KEEP(g); SNK_CHECK_GC(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
-    snakehead::Int snk_u_3 = g->early;  SNK_KEEP(snk_u_3);
-    SNK_REQUIRE(snakehead::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
-    snakehead::Int snk_u_4 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
+    Int snk_u_3 = g->early;  SNK_KEEP(snk_u_3);
+    SNK_REQUIRE(py::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
+    Int snk_u_4 = py::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
             SNK_KEEP(snk_u_4);
-    SNK_REQUIRE(snakehead::field_set_ok(g, &Grand::fields_set_, 0, "depth"), 98);
-    snakehead::print(snk_u_3, snk_u_4,
-            snakehead::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
-            snakehead::len(seen));  SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(g, seen); SNK_CHECK_GC(98);
+    SNK_REQUIRE(py::field_set_ok(g, &Grand::fields_set_, 0, "depth"), 98);
+    py::print(snk_u_3, snk_u_4, py::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
+            py::len(seen));  SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(g, seen); SNK_CHECK_GC(98);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Refused::trace_fields(snakehead::Tracer&) const {}
+void Refused::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Refused::gc_type{sizeof(Refused), &snakehead::trace_object<Refused>,
-        nullptr, false, 0, &Refused::descriptor};
-const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception::descriptor,
-        &Refused::gc_type, "__main__", snakehead::type_id("__main__", "Refused"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Refused>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
+        &Refused::descriptor};
+const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void Child::trace_fields(snakehead::Tracer& t) const
+void Child::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->early);
-    snakehead::trace(t, this->late);
-    snakehead::trace(t, this->items);
+    py::trace(t, this->early);
+    py::trace(t, this->late);
+    py::trace(t, this->items);
 }
 
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-        Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-        "__main__", snakehead::type_id("__main__", "Child"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Child>, 1, snakehead::ancestors<Base>};
+const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
+        false, 0, &Child::descriptor};
+const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
+        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
+        py::ancestors<Base>};
 
-void Shortened::trace_fields(snakehead::Tracer& t) const
+void Shortened::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->extra);
+    py::trace(t, this->extra);
 }
 
-const snakehead::GcType Shortened::gc_type{sizeof(Shortened), &snakehead::trace_object<Shortened>,
+const py::GcType Shortened::gc_type{sizeof(Shortened), &py::trace_object<Shortened>,
         Base::gc_type.finalize, false, 0, &Shortened::descriptor};
-const snakehead::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor,
-        &Shortened::gc_type, "__main__", snakehead::type_id("__main__", "Shortened"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Shortened>, 1,
-        snakehead::ancestors<Base>};
+const py::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor, &Shortened::gc_type,
+        "__main__", py::type_id("__main__", "Shortened"), py::Kind::Class, 0,
+        py::object_offset_of<Shortened>, 1, py::ancestors<Base>};
 
-void Grand::trace_fields(snakehead::Tracer& t) const
+void Grand::trace_fields(py::Tracer& t) const
 {
     Child::trace_fields(t);
-    snakehead::trace(t, this->depth);
+    py::trace(t, this->depth);
 }
 
-const snakehead::GcType Grand::gc_type{sizeof(Grand), &snakehead::trace_object<Grand>,
-        Child::gc_type.finalize, false, 0, &Grand::descriptor};
-const snakehead::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Grand::gc_type,
-        "__main__", snakehead::type_id("__main__", "Grand"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Grand>, 2, snakehead::ancestors<Base, Child>};
+const py::GcType Grand::gc_type{sizeof(Grand), &py::trace_object<Grand>, Child::gc_type.finalize,
+        false, 0, &Grand::descriptor};
+const py::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Grand::gc_type, "__main__",
+        py::type_id("__main__", "Grand"), py::Kind::Class, 0, py::object_offset_of<Grand>, 2,
+        py::ancestors<Base, Child>};
 
 }  // namespace snk::init_late_fields

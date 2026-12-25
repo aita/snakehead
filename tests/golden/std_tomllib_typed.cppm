@@ -15,9 +15,13 @@ export module std_tomllib_typed;
 
 import snakehead;
 
-export namespace snk::std_tomllib_typed {
+namespace snk::std_tomllib_typed {
 
-inline constexpr const char* snk_file_ = "std_tomllib_typed.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_tomllib_typed
+
+export namespace snk::std_tomllib_typed {
 
 // L7: def main() -> None:
 void main();

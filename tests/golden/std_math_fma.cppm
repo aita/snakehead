@@ -14,9 +14,13 @@ export module std_math_fma;
 
 import snakehead;
 
-export namespace snk::std_math_fma {
+namespace snk::std_math_fma {
 
-inline constexpr const char* snk_file_ = "std_math_fma.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_math_fma
+
+export namespace snk::std_math_fma {
 
 // L8: def main() -> None:
 void main();

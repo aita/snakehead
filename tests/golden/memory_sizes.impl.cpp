@@ -21,252 +21,234 @@ import snakehead;
 
 namespace snk::memory_sizes {
 
+using py::MemoryError, py::OverflowError, py::bytearray, py::bytes, py::list;
+
+constexpr const char* snk_file_ = "memory_sizes.py";
+
 // L9: @noraise
 // L10: def small_repeats() -> int:
-SNK_SMALL snakehead::Int small_repeats()
+SNK_SMALL Int small_repeats()
 {
-    SNK_DEF("small_repeats", 10, snakehead::Int);  SNK_ROOTS((snakehead::list<double>) row);
+    SNK_DEF("small_repeats", 10, Int);  SNK_ROOTS((list<double>) row);
 
-    snakehead::list<double> row = snakehead::list<double>{0.5} * 4;  SNK_KEEP(row); SNK_GC();
-    return snakehead::small(snakehead::len(row).value() +
-            snakehead::len(snakehead::str("-") * 3).value() +
-            snakehead::len(2 * snakehead::bytes_literal<"ab">()).value());
+    list<double> row = list<double>{0.5} * 4;  SNK_KEEP(row); SNK_GC();
+    return py::small(py::len(row).value() + py::len(str("-") * 3).value() +
+            py::len(2 * py::bytes_literal<"ab">()).value());
 }
 
 // L16: def show(what: str, e: Exception) -> None:
-SNK_SMALL void show(snakehead::str what, snakehead::Exception* e)
+SNK_SMALL void show(str what, Exception* e)
 {
-    SNK_DEF("show", 16, void);  SNK_ROOTS(what, e, (snakehead::str) snk_u, (snakehead::str) tmp_1);
+    SNK_DEF("show", 16, void);  SNK_ROOTS(what, e, (str) snk_u, (str) tmp_1);
 
     // L17: print(what, type(e).__name__, repr(str(e)))
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str tmp_1 = snakehead::exception_str(e);
-            SNK_KEEP(tmp_1, e); SNK_DROP(e); SNK_CHECK_GC(17);
-    snakehead::print(what, snk_u, snakehead::repr(tmp_1));
+    str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_DROP(e); SNK_CHECK_GC(17);
+    py::print(what, snk_u, py::repr(tmp_1));
             SNK_KEEP(snk_u, tmp_1, what); SNK_DROP(snk_u, tmp_1, what); SNK_CHECK_GC(17);
 }
 
 // L20: def lists(n: int) -> None:
-void lists(snakehead::Int n)
+void lists(Int n)
 {
     SNK_DEF("lists", 20, void);
-    SNK_ROOTS(n, (snakehead::list<snakehead::Int>) value_1,
-            (snakehead::list<snakehead::Int>) value_2, (snakehead::list<double>) value_3,
-            (snakehead::list<snakehead::Int>) xs, (snakehead::list<snakehead::str>) words,
-            (snakehead::list<snakehead::str>) value_4, (snakehead::list<snakehead::Int>) empty,
-            (snakehead::list<snakehead::Int>) value_5, (snakehead::Int) snk_u,
-            (snakehead::list<snakehead::Int>) value_6);
+    SNK_ROOTS(n, (list<Int>) value_1, (list<Int>) value_2, (list<double>) value_3, (list<Int>) xs,
+            (list<str>) words, (list<str>) value_4, (list<Int>) empty, (list<Int>) value_5,
+            (Int) snk_u, (list<Int>) value_6);
 
     SNK_TRY {
         // L22: print(len([0] * n))
-        snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} * n;
-                SNK_KEEP(value_1); SNK_CHECK_GC(22);
-        snakehead::print(snakehead::len(value_1));  SNK_DROP(value_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("[0] * n", e);  SNK_CHECK_GC(24);
+        list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+        py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("[0] * n", e);  SNK_CHECK_GC(24);
     } SNK_END_TRY
     SNK_TRY {
         // L26: print(len([0, 0] * (2 * n)))
-        snakehead::list<snakehead::Int> value_2 = snakehead::list<snakehead::Int>{0, 0} * (2 * n);
-                SNK_KEEP(value_2); SNK_CHECK_GC(26);
-        snakehead::print(snakehead::len(value_2));  SNK_DROP(value_2); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("[0, 0] * 2n", e);  SNK_CHECK_GC(28);
+        list<Int> value_2 = list<Int>{0, 0} * (2 * n);  SNK_KEEP(value_2); SNK_CHECK_GC(26);
+        py::print(py::len(value_2));  SNK_DROP(value_2); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("[0, 0] * 2n", e);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
         // L30: print(len(n * [1.5]))
-        snakehead::list<double> value_3 = n * snakehead::list<double>{1.5};
-                SNK_KEEP(value_3); SNK_CHECK_GC(30);
-        snakehead::print(snakehead::len(value_3));  SNK_DROP(value_3); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("n * [1.5]", e);  SNK_CHECK_GC(32);
+        list<double> value_3 = n * list<double>{1.5};  SNK_KEEP(value_3); SNK_CHECK_GC(30);
+        py::print(py::len(value_3));  SNK_DROP(value_3); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("n * [1.5]", e);  SNK_CHECK_GC(32);
     } SNK_END_TRY
-    snakehead::list<snakehead::Int> xs{1, 2, 3};  SNK_KEEP(xs);
+    list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     SNK_TRY {
         xs *= n;  SNK_KEEP(xs); SNK_CHECK_GC(35);
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("xs *= n", e);  SNK_CHECK_GC(37);
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("xs *= n", e);  SNK_CHECK_GC(37);
     } SNK_END_TRY
-    snakehead::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(38);
-    snakehead::list<snakehead::str> words{"a", "b"};  SNK_KEEP(words);
+    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(38);
+    list<str> words{"a", "b"};  SNK_KEEP(words);
     SNK_TRY {
         // L41: print(len(words * 2**61))   # 2**62 elements: 2**65 bytes, wrapping to 0 in 64 bits
-        snakehead::list<snakehead::str> value_4 = words * std::int64_t{2305843009213693952};
+        list<str> value_4 = words * std::int64_t{2305843009213693952};
                 SNK_KEEP(value_4); SNK_CHECK_GC(41);
-        snakehead::print(snakehead::len(value_4));  SNK_DROP(value_4); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("words * 2**61", e);  SNK_CHECK(43);
+        py::print(py::len(value_4));  SNK_DROP(value_4); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("words * 2**61", e);  SNK_CHECK(43);
     } SNK_END_GUARD  SNK_DROP(words); SNK_PASS();
-    snakehead::list<snakehead::Int> empty = snakehead::list<snakehead::Int>{5} * 0;
-            SNK_KEEP(empty); SNK_GC();
+    list<Int> empty = list<Int>{5} * 0;  SNK_KEEP(empty); SNK_GC();
     // L45: print(len(empty * n), len([7] * -n))
-    snakehead::list<snakehead::Int> value_5 = empty * n;
-            SNK_KEEP(value_5); SNK_DROP(empty); SNK_CHECK_GC(45);
-    snakehead::Int snk_u = snakehead::len(value_5);  SNK_KEEP(snk_u); SNK_DROP(value_5);
-    snakehead::list<snakehead::Int> value_6 = snakehead::list<snakehead::Int>{7} * -n;
-            SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
-    snakehead::print(snk_u, snakehead::len(value_6));  SNK_KEEP(snk_u); SNK_DROP(value_6); SNK_GC();
+    list<Int> value_5 = empty * n;  SNK_KEEP(value_5); SNK_DROP(empty); SNK_CHECK_GC(45);
+    Int snk_u = py::len(value_5);  SNK_KEEP(snk_u); SNK_DROP(value_5);
+    list<Int> value_6 = list<Int>{7} * -n;  SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
+    py::print(snk_u, py::len(value_6));  SNK_KEEP(snk_u); SNK_DROP(value_6); SNK_GC();
 }
 
 // L48: def strs(n: int) -> None:
-void strs(snakehead::Int n)
+void strs(Int n)
 {
     SNK_DEF("strs", 48, void);
-    SNK_ROOTS(n, (snakehead::str) value_1, (snakehead::str) value_2, (snakehead::str) value_3,
-            (snakehead::str) value_4, (snakehead::str) value_5, (snakehead::str) value_6,
-            (snakehead::str) s, (snakehead::str) r_1, (snakehead::str) value_7);
+    SNK_ROOTS(n, (str) value_1, (str) value_2, (str) value_3, (str) value_4, (str) value_5,
+            (str) value_6, (str) s, (str) r_1, (str) value_7);
 
     SNK_TRY {
         // L50: print(len("a" * n))
-        snakehead::str value_1 = snakehead::str("a") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(50);
-        snakehead::print(snakehead::len(value_1));  SNK_DROP(value_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("'a' * n", e);  SNK_CHECK_GC(52);
+        str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(50);
+        py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("'a' * n", e);  SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: print(len("abcd" * 2**62))   # 2**64 code points: past CPython's check
-        snakehead::str value_2 = snakehead::str("abcd") *
-                snakehead::int_constant<std::int64_t{4611686018427387904}>();
+        str value_2 = str("abcd") * py::int_constant<std::int64_t{4611686018427387904}>();
                 SNK_KEEP(value_2); SNK_CHECK_GC(54);
-        snakehead::print(snakehead::len(value_2));  SNK_DROP(value_2); SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
-        ::snk::memory_sizes::show("'abcd' * 2**62", e);  SNK_CHECK_GC(56);
+        py::print(py::len(value_2));  SNK_DROP(value_2); SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
+        memory_sizes::show("'abcd' * 2**62", e);  SNK_CHECK_GC(56);
     } SNK_END_TRY
     SNK_TRY {
         // L58: print(len("abc" * 3074457345618258603))   # just past 2**63 - 1 code points
-        snakehead::str value_3 = snakehead::str("abc") * std::int64_t{3074457345618258603};
+        str value_3 = str("abc") * std::int64_t{3074457345618258603};
                 SNK_KEEP(value_3); SNK_CHECK_GC(58);
-        snakehead::print(snakehead::len(value_3));  SNK_DROP(value_3); SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
-        ::snk::memory_sizes::show("'abc' * (2**63 // 3 + 1)", e);  SNK_CHECK_GC(60);
+        py::print(py::len(value_3));  SNK_DROP(value_3); SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
+        memory_sizes::show("'abc' * (2**63 // 3 + 1)", e);  SNK_CHECK_GC(60);
     } SNK_END_TRY
     SNK_TRY {
         // L62: print(len("abc" * 3074457345618258602))   # 2**63 - 2: fits the check, too large to
         //         allocate
-        snakehead::str value_4 = snakehead::str("abc") * std::int64_t{3074457345618258602};
+        str value_4 = str("abc") * std::int64_t{3074457345618258602};
                 SNK_KEEP(value_4); SNK_CHECK_GC(62);
-        snakehead::print(snakehead::len(value_4));  SNK_DROP(value_4); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("'abc' * (2**63 // 3)", e);  SNK_CHECK_GC(64);
+        py::print(py::len(value_4));  SNK_DROP(value_4); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("'abc' * (2**63 // 3)", e);  SNK_CHECK_GC(64);
     } SNK_END_TRY
     SNK_TRY {
         // L66: print(len("é" * 2**61))   # 1 byte a code point in CPython: 2**61 bytes
-        snakehead::str value_5 = snakehead::str("é") * std::int64_t{2305843009213693952};
+        str value_5 = str("é") * std::int64_t{2305843009213693952};
                 SNK_KEEP(value_5); SNK_CHECK_GC(66);
-        snakehead::print(snakehead::len(value_5));  SNK_DROP(value_5); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("'\\u00e9' * 2**61", e);  SNK_CHECK_GC(68);
+        py::print(py::len(value_5));  SNK_DROP(value_5); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("'\\u00e9' * 2**61", e);  SNK_CHECK_GC(68);
     } SNK_END_TRY
     SNK_TRY {
         // L70: print(len("\U0001f600" * 2**59))   # 4 bytes a code point: 2**61 bytes
-        snakehead::str value_6 = snakehead::str("😀") * std::int64_t{576460752303423488};
+        str value_6 = str("😀") * std::int64_t{576460752303423488};
                 SNK_KEEP(value_6); SNK_CHECK_GC(70);
-        snakehead::print(snakehead::len(value_6));  SNK_DROP(value_6); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("emoji * 2**59", e);  SNK_CHECK_GC(72);
+        py::print(py::len(value_6));  SNK_DROP(value_6); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("emoji * 2**59", e);  SNK_CHECK_GC(72);
     } SNK_END_TRY
-    snakehead::str s = "xy";  SNK_KEEP(s);
+    str s = "xy";  SNK_KEEP(s);
     SNK_TRY {
-        snakehead::str r_1 = s * snakehead::int_constant<std::int64_t{4611686018427387904}>();
+        str r_1 = s * py::int_constant<std::int64_t{4611686018427387904}>();
                 SNK_KEEP(r_1); SNK_CHECK_GC(75);
         s = r_1;  SNK_KEEP(s); SNK_DROP(r_1);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
-        ::snk::memory_sizes::show("s *= 2**62", e);  SNK_CHECK_GC(77);
+    } SNK_EXCEPT(OverflowError, e) {
+        memory_sizes::show("s *= 2**62", e);  SNK_CHECK_GC(77);
     } SNK_END_TRY
     // L78: print(s, "" * n == "")
-    snakehead::str value_7 = snakehead::str("") * n;
-            SNK_KEEP(value_7); SNK_DROP(n); SNK_CHECK_GC(78);
-    snakehead::print(s, value_7 == "");  SNK_KEEP(s); SNK_DROP(s, value_7); SNK_CHECK_GC(78);
+    str value_7 = str("") * n;  SNK_KEEP(value_7); SNK_DROP(n); SNK_CHECK_GC(78);
+    py::print(s, value_7 == "");  SNK_KEEP(s); SNK_DROP(s, value_7); SNK_CHECK_GC(78);
 }
 
 // L81: def byte_seqs(n: int) -> None:
-void byte_seqs(snakehead::Int n)
+void byte_seqs(Int n)
 {
     SNK_DEF("byte_seqs", 81, void);
-    SNK_ROOTS(n, (snakehead::bytes) value_1, (snakehead::bytes) value_2,
-            (snakehead::bytearray) value_3, (snakehead::bytearray) ba, (snakehead::bytes) value_4,
-            (snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2, (snakehead::bytearray) tmp_3);
+    SNK_ROOTS(n, (bytes) value_1, (bytes) value_2, (bytearray) value_3, (bytearray) ba,
+            (bytes) value_4, (bytes) tmp_1, (bytes) tmp_2, (bytearray) tmp_3);
 
     SNK_TRY {
         // L83: print(len(b"a" * n))
-        snakehead::bytes value_1 = snakehead::bytes_literal<"a">() * n;
-                SNK_KEEP(value_1); SNK_CHECK_GC(83);
-        snakehead::print(snakehead::len(value_1));  SNK_DROP(value_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("b'a' * n", e);  SNK_CHECK_GC(85);
+        bytes value_1 = py::bytes_literal<"a">() * n;  SNK_KEEP(value_1); SNK_CHECK_GC(83);
+        py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("b'a' * n", e);  SNK_CHECK_GC(85);
     } SNK_END_TRY
     SNK_TRY {
         // L87: print(len(b"ab" * 2**62))
-        snakehead::bytes value_2 = snakehead::bytes_literal<"ab">() *
-                snakehead::int_constant<std::int64_t{4611686018427387904}>();
+        bytes value_2 = py::bytes_literal<"ab">() *
+                py::int_constant<std::int64_t{4611686018427387904}>();
                 SNK_KEEP(value_2); SNK_CHECK_GC(87);
-        snakehead::print(snakehead::len(value_2));  SNK_DROP(value_2); SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
-        ::snk::memory_sizes::show("b'ab' * 2**62", e);  SNK_CHECK_GC(89);
+        py::print(py::len(value_2));  SNK_DROP(value_2); SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
+        memory_sizes::show("b'ab' * 2**62", e);  SNK_CHECK_GC(89);
     } SNK_END_TRY
     SNK_TRY {
         // L91: print(len(bytearray(b"ab") * 2**62))
-        snakehead::bytearray value_3 = snakehead::bytearray::of_view(
-                snakehead::bytes_literal<"ab">()) *
-                snakehead::int_constant<std::int64_t{4611686018427387904}>();
+        bytearray value_3 = bytearray::of_view(py::bytes_literal<"ab">()) *
+                py::int_constant<std::int64_t{4611686018427387904}>();
                 SNK_KEEP(value_3); SNK_CHECK_GC(91);
-        snakehead::print(snakehead::len(value_3));  SNK_DROP(value_3); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("bytearray(b'ab') * 2**62", e);  SNK_CHECK_GC(93);
+        py::print(py::len(value_3));  SNK_DROP(value_3); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("bytearray(b'ab') * 2**62", e);  SNK_CHECK_GC(93);
     } SNK_END_TRY
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
-            SNK_KEEP(ba); SNK_GC();
+    bytearray ba = bytearray::of_view(py::bytes_literal<"xyz">());  SNK_KEEP(ba); SNK_GC();
     SNK_TRY {
         ba *= n;  SNK_KEEP(ba); SNK_CHECK_GC(96);
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("ba *= n", e);  SNK_CHECK(98);
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("ba *= n", e);  SNK_CHECK(98);
     } SNK_END_TRY
     // L99: print(ba, b"" * n == b"")
-    snakehead::bytes value_4 = snakehead::bytes_literal<"">() * n;
-            SNK_KEEP(value_4); SNK_CHECK_GC(99);
-    snakehead::print(ba, value_4 == snakehead::bytes_literal<"">());  SNK_KEEP(ba); SNK_GC();
+    bytes value_4 = py::bytes_literal<"">() * n;  SNK_KEEP(value_4); SNK_CHECK_GC(99);
+    py::print(ba, value_4 == py::bytes_literal<"">());  SNK_KEEP(ba); SNK_GC();
     SNK_TRY {
         // L101: print(len(bytes(n)))
-        snakehead::bytes tmp_1 = snakehead::bytes::of_count(n);
-                SNK_KEEP(tmp_1, n); SNK_CHECK_GC(101);
-        snakehead::print(snakehead::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("bytes(n)", e);  SNK_CHECK_GC(103);
+        bytes tmp_1 = bytes::of_count(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(101);
+        py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("bytes(n)", e);  SNK_CHECK_GC(103);
     } SNK_END_TRY
     SNK_TRY {
         // L105: print(len(bytes(9223372036854775807)))
-        snakehead::bytes tmp_2 = snakehead::bytes::of_count(
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        bytes tmp_2 = bytes::of_count(py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-        snakehead::print(snakehead::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
-        ::snk::memory_sizes::show("bytes(2**63 - 1)", e);  SNK_CHECK_GC(107);
+        py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
+        memory_sizes::show("bytes(2**63 - 1)", e);  SNK_CHECK_GC(107);
     } SNK_END_TRY
     SNK_TRY {
         // L109: print(len(bytearray(9223372036854775807)))
-        snakehead::bytearray tmp_3 = snakehead::bytearray::of_count(
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        bytearray tmp_3 = bytearray::of_count(
+                py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
-        snakehead::print(snakehead::len(tmp_3));  SNK_DROP(tmp_3); SNK_GC();
-    } SNK_EXCEPT(snakehead::MemoryError, e) {
-        ::snk::memory_sizes::show("bytearray(2**63 - 1)", e);  SNK_CHECK_GC(111);
+        py::print(py::len(tmp_3));  SNK_DROP(tmp_3); SNK_GC();
+    } SNK_EXCEPT(MemoryError, e) {
+        memory_sizes::show("bytearray(2**63 - 1)", e);  SNK_CHECK_GC(111);
     } SNK_END_TRY
 }
 
 // L114: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 114, void);  SNK_ROOTS((snakehead::Int) small_repeats_1);
+    SNK_DEF("main", 114, void);  SNK_ROOTS((Int) small_repeats_1);
 
     // L115: print(small_repeats())
-    snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
+    Int small_repeats_1 = memory_sizes::small_repeats();
             SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
-    snakehead::print(small_repeats_1);  SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
+    py::print(small_repeats_1);  SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
     std::int64_t n = std::int64_t{1000000000000000000};
-    ::snk::memory_sizes::lists(snakehead::small(n));  SNK_CHECK(117);
-    ::snk::memory_sizes::strs(std::int64_t{2305843009213693952});  SNK_CHECK(118);
-    ::snk::memory_sizes::byte_seqs(std::int64_t{2305843009213693952});  SNK_CHECK(119);
+    memory_sizes::lists(py::small(n));  SNK_CHECK(117);
+    memory_sizes::strs(std::int64_t{2305843009213693952});  SNK_CHECK(118);
+    memory_sizes::byte_seqs(std::int64_t{2305843009213693952});  SNK_CHECK(119);
 }
 
 }  // namespace snk::memory_sizes

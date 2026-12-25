@@ -35,11 +35,14 @@ import snakehead;
 
 namespace snk::functools {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,7 +54,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -64,28 +67,26 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::functools {
 
 // L26: class CacheInfo(NamedTuple):
-struct CacheInfo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int hits{};
-    snakehead::Int misses{};
-    snakehead::Optional<snakehead::Int> maxsize{};
-    snakehead::Int currsize{};
+struct CacheInfo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int hits{};
+    Int misses{};
+    Optional<Int> maxsize{};
+    Int currsize{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int hits, snakehead::Int misses,
-            snakehead::Optional<snakehead::Int> maxsize, snakehead::Int currsize);
+    void init_(Int hits, Int misses, Optional<Int> maxsize, Int currsize);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const CacheInfo* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<snakehead::Int, snakehead::Int, snakehead::Optional<snakehead::Int>,
-        snakehead::Int> as_tuple_(const CacheInfo* o) {
+inline std::tuple<Int, Int, Optional<Int>, Int> as_tuple_(const CacheInfo* o) {
          return {o->hits, o->misses, o->maxsize, o->currsize}; }
 
 }  // namespace snk::functools

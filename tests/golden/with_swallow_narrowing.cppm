@@ -20,23 +20,14 @@ import snakehead;
 
 namespace snk::with_swallow_narrowing {
 
-using snakehead::operator*;
-
-}  // namespace snk::with_swallow_narrowing
-
-export namespace snk::with_swallow_narrowing {
-
-inline constexpr const char* snk_file_ = "with_swallow_narrowing.py";
-
-}  // namespace snk::with_swallow_narrowing
-
-namespace snk::with_swallow_narrowing {
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -61,9 +52,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::with_swallow_narrowing {
 
 // L6: class Guard:
-struct Guard : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Guard : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool quiet{};
 
     // L7: def __init__(self, quiet: bool) -> None:
@@ -74,31 +65,31 @@ struct Guard : snakehead::Object {
 
     // L13: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Optional<snakehead::Int> n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> n{};
 
     // L18: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
+    SNK_SMALL void init_(Optional<Int> n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def raised(v: int | None) -> None:
-void raised(snakehead::Optional<snakehead::Int> v);
+void raised(Optional<Int> v);
 
 // L33: def asserted(v: int | None) -> str:
-snakehead::str asserted(snakehead::Optional<snakehead::Int> v);
+str asserted(Optional<Int> v);
 
 // L39: def field(x: Node) -> str:
-snakehead::str field(Node* x);
+str field(Node* x);
 
 // with_swallow_narrowing.py's top, which the initialisation runs.
 void snk_h_top();

@@ -14,24 +14,29 @@ export module std_textwrap_wrap;
 import snakehead;
 import textwrap;
 
+namespace snk::std_textwrap_wrap {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::std_textwrap_wrap
+
 export namespace snk::std_textwrap_wrap {
 
-inline constexpr const char* snk_file_ = "std_textwrap_wrap.py";
-
-inline snakehead::str TEXT_{};
-inline snakehead::Int width{};
+inline str TEXT_{};
+inline Int width{};
 inline bool snk_h_set_width{};
-inline snakehead::Int lines{};
+inline Int lines{};
 inline bool snk_h_set_lines{};
 inline ::snk::textwrap::TextWrapper* w{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TEXT_);
-    snakehead::trace(snk_h_tracer, width);
-    snakehead::trace(snk_h_tracer, lines);
-    snakehead::trace(snk_h_tracer, w);
+    py::trace(tracer, TEXT_);
+    py::trace(tracer, width);
+    py::trace(tracer, lines);
+    py::trace(tracer, w);
 }
 
 // std_textwrap_wrap.py's top, which the initialisation runs.

@@ -19,27 +19,30 @@ import snakehead;
 
 namespace snk::class_attributes {
 
+using py::AttributeError, py::none;
+
+constexpr const char* snk_file_ = "class_attributes.py";
+
 // L15: def __init__(self, n: int) -> None:
-void Counter::init_(snakehead::Int n)
+void Counter::init_(Int n)
 {
     SNK_DEF_LEAF("__init__", 15, void);
 
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    ::snk::class_attributes::snk_h_class_CounterZd_made += 1;
-    ::snk::class_attributes::snk_h_class_CounterZd_made =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::class_attributes::snk_h_class_CounterZd_made);
+    this->n = py::stored<Int>(this, n);
+    class_attributes::snk_h_class_CounterZd_made += 1;
+    class_attributes::snk_h_class_CounterZd_made =
+            py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made);
     // L18: Counter.total += n
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 18);
-    ::snk::class_attributes::snk_h_class_CounterZd_total += value_1;
-    ::snk::class_attributes::snk_h_class_CounterZd_last = snakehead::stored_global<Counter*>(this);
+    SNK_REQUIRE(py::to_float(n, value_1), 18);
+    class_attributes::snk_h_class_CounterZd_total += value_1;
+    class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(this);
 }
 
 // L22: def count(cls) -> int:
-snakehead::Int Counter::count()
+Int Counter::count()
 {
-    SNK_DEF("count", 22, snakehead::Int);
+    SNK_DEF("count", 22, Int);
 
     return snk_h_get0_made();
 }
@@ -49,25 +52,22 @@ void Counter::reset()
 {
     SNK_DEF("reset", 26, void);
 
-    ::snk::class_attributes::snk_h_class_CounterZd_made = 0;
-    ::snk::class_attributes::snk_h_class_CounterZd_label =
-            snakehead::stored_global<snakehead::str>(
-            ::snk::class_attributes::snk_h_class_CounterZd_label + "!");  SNK_GC();
-    ::snk::class_attributes::snk_h_class_CounterZd_names =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"r"});
+    class_attributes::snk_h_class_CounterZd_made = 0;
+    class_attributes::snk_h_class_CounterZd_label =
+            py::stored_global<str>(class_attributes::snk_h_class_CounterZd_label + "!");  SNK_GC();
+    class_attributes::snk_h_class_CounterZd_names = py::stored_global<list<str>>(list<str>{"r"});
 }
 
 // L7: class Counter:
-snakehead::str Counter::snk_h_get0_label()
+str Counter::snk_h_get0_label()
 {
-    return ::snk::class_attributes::snk_h_class_CounterZd_label;
+    return class_attributes::snk_h_class_CounterZd_label;
 }
 
 // L7: class Counter:
-snakehead::Int Counter::snk_h_get0_made()
+Int Counter::snk_h_get0_made()
 {
-    return ::snk::class_attributes::snk_h_class_CounterZd_made;
+    return class_attributes::snk_h_class_CounterZd_made;
 }
 
 // L39: def __init__(self) -> None:
@@ -76,64 +76,60 @@ void Own::init_()
     SNK_DEF("__init__", 39, void);
 
     Counter::init_(3);  SNK_CHECK(40);
-    ::snk::class_attributes::snk_h_class_OwnZd_made += 10;
-    ::snk::class_attributes::snk_h_class_OwnZd_made =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::class_attributes::snk_h_class_OwnZd_made);
+    class_attributes::snk_h_class_OwnZd_made += 10;
+    class_attributes::snk_h_class_OwnZd_made =
+            py::stored_global<Int>(class_attributes::snk_h_class_OwnZd_made);
 }
 
 // L36: class Own(Counter):
-snakehead::Int Own::snk_h_get0_made()
+Int Own::snk_h_get0_made()
 {
-    return ::snk::class_attributes::snk_h_class_OwnZd_made;
+    return class_attributes::snk_h_class_OwnZd_made;
 }
 
 // L73: def show(self) -> str:
-snakehead::str Low::show()
+str Low::show()
 {
-    SNK_DEF("show", 73, snakehead::str);
+    SNK_DEF("show", 73, str);
 
     return snk_h_get0_label();
 }
 
 // L70: class Low(Counter):
-snakehead::str Low::snk_h_get0_label()
+str Low::snk_h_get0_label()
 {
-    return ::snk::class_attributes::snk_h_class_LowZd_label;
+    return class_attributes::snk_h_class_LowZd_label;
 }
 
 // L77: def clear() -> None:
 SNK_SMALL void clear()
 {
-    ::snk::class_attributes::snk_h_class_CounterZd_last =
-            snakehead::stored_global<Counter*>(nullptr);
-    ::snk::class_attributes::snk_h_class_LowZd_label =
-            snakehead::stored_global<snakehead::str>("changed");
+    class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(nullptr);
+    class_attributes::snk_h_class_LowZd_label = py::stored_global<str>("changed");
 }
 
 // L82: def kept() -> str:
-snakehead::str kept()
+str kept()
 {
-    SNK_DEF("kept", 82, snakehead::str);
+    SNK_DEF("kept", 82, str);
 
     // L83: Counter.last = Counter(1)
-    Counter* counter_1 = snakehead::init(snakehead::make<Counter>(), 1);  SNK_CHECK(83);
-    ::snk::class_attributes::snk_h_class_CounterZd_last =
-            snakehead::stored_global<Counter*>(counter_1);  SNK_CHECK(83);
-    snakehead::str text = "none";  SNK_ROOTS(text, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
-    if (::snk::class_attributes::snk_h_class_CounterZd_last != snakehead::none) {
-        ::snk::class_attributes::clear();
+    Counter* counter_1 = py::init(py::make<Counter>(), 1);  SNK_CHECK(83);
+    class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(counter_1);
+            SNK_CHECK(83);
+    str text = "none";  SNK_ROOTS(text, (str) tmp_1, (str) tmp_2);
+    if (class_attributes::snk_h_class_CounterZd_last != none) {
+        class_attributes::clear();
         SNK_TRY {
             // L88: text = str(Counter.last.n)
-            SNK_REQUIRE(snakehead::not_none_attr_ok(
-                    ::snk::class_attributes::snk_h_class_CounterZd_last, "n"), 88);
-            snakehead::str tmp_1 = snakehead::to_str(
-                    snakehead::not_none(::snk::class_attributes::snk_h_class_CounterZd_last)->n);
+            SNK_REQUIRE(py::not_none_attr_ok(class_attributes::snk_h_class_CounterZd_last, "n"),
+                    88);
+            str tmp_1 = py::to_str(py::not_none(class_attributes::snk_h_class_CounterZd_last)->n);
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
             text = tmp_1;  SNK_KEEP(text);
-        } SNK_EXCEPT(snakehead::AttributeError, e) {
+        } SNK_EXCEPT(AttributeError, e) {
             // L90: text = str(e)
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(90);
+            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(90);
             text = tmp_2;  SNK_KEEP(text);
         } SNK_END_TRY
     }
@@ -144,146 +140,123 @@ snakehead::str kept()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Cell<snakehead::Int>>) cell_obj,
-            (snakehead::stack<Cell<snakehead::str>>) cell_obj_1, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::Int) snk_h_get0_made_1,
-            (snakehead::Int) snk_h_get0_made_2, (snakehead::Int) count_1, (snakehead::Int) count_2,
-            (snakehead::Int) snk_u_2, (snakehead::Int) snk_u_3, (snakehead::Int) count_3,
-            (snakehead::str) show_1, (snakehead::str) kept_1, (snakehead::str) show_2,
-            (snakehead::str) snk_u_8, (snakehead::Int) count_4,
-            (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_ROOTS((py::stack<Cell<Int>>) cell_obj, (py::stack<Cell<str>>) cell_obj_1, (Int) snk_u,
+            (Int) snk_u_1, (Int) get0_made_1, (Int) get0_made_2, (Int) count_1, (Int) count_2,
+            (Int) snk_u_2, (Int) snk_u_3, (Int) count_3, (str) show_1, (str) kept_1, (str) show_2,
+            (str) snk_u_8, (Int) count_4, (py::shadow::ErasedWide) held);
 
-    snakehead::stack<Cell<snakehead::Int>> cell_obj;  SNK_KEEP(cell_obj);
-    snakehead::stack<Cell<snakehead::str>> cell_obj_1;  SNK_KEEP(cell_obj_1);
-    ::snk::class_attributes::snk_h_class_CounterZd_made = 0;
-    ::snk::class_attributes::snk_h_class_CounterZd_total = 0.5;
-    ::snk::class_attributes::snk_h_class_CounterZd_last =
-            snakehead::stored_global<Counter*>(nullptr);
-    ::snk::class_attributes::snk_h_class_CounterZd_names =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
-    ::snk::class_attributes::snk_h_class_CounterZd_label =
-            snakehead::stored_global<snakehead::str>("x");
-    ::snk::class_attributes::snk_h_class_CounterZd_big =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::class_attributes::snk_h_class_CounterZd_made + 1);
-    ::snk::class_attributes::snk_h_class_OwnZd_made = 100;
+    py::stack<Cell<Int>> cell_obj;  SNK_KEEP(cell_obj);
+    py::stack<Cell<str>> cell_obj_1;  SNK_KEEP(cell_obj_1);
+    class_attributes::snk_h_class_CounterZd_made = 0;
+    class_attributes::snk_h_class_CounterZd_total = 0.5;
+    class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(nullptr);
+    class_attributes::snk_h_class_CounterZd_names = py::stored_global<list<str>>(list<str>());
+            SNK_GC();
+    class_attributes::snk_h_class_CounterZd_label = py::stored_global<str>("x");
+    class_attributes::snk_h_class_CounterZd_big =
+            py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made + 1);
+    class_attributes::snk_h_class_OwnZd_made = 100;
 
-    snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_made,
-            ::snk::class_attributes::snk_h_class_CounterZd_big);  SNK_CHECK_GC(44);
+    py::print(class_attributes::snk_h_class_CounterZd_made,
+            class_attributes::snk_h_class_CounterZd_big);  SNK_CHECK_GC(44);
     // L45: c = Counter(4)
-    Counter* counter_1 = snakehead::init(snakehead::make<Counter>(), 4);  SNK_CHECK(45);
-    ::snk::class_attributes::c = snakehead::stored_global<Counter*>(counter_1);  SNK_CHECK(45);
+    Counter* counter_1 = py::init(py::make<Counter>(), 4);  SNK_CHECK(45);
+    class_attributes::c = py::stored_global<Counter*>(counter_1);  SNK_CHECK(45);
     // L46: s = Sub(5)
-    Sub* sub_1 = snakehead::init(snakehead::make<Sub>(), 5);  SNK_CHECK(46);
-    ::snk::class_attributes::s = snakehead::stored_global<Sub*>(sub_1);  SNK_CHECK(46);
+    Sub* sub_1 = py::init(py::make<Sub>(), 5);  SNK_CHECK(46);
+    class_attributes::s = py::stored_global<Sub*>(sub_1);  SNK_CHECK(46);
     // L47: print(
     //          Counter.made, Sub.made, s.made, c.made, Counter.count(), Sub.count(), Counter.total
     //      )
-    snakehead::Int snk_u = ::snk::class_attributes::snk_h_class_CounterZd_made;  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::class_attributes::snk_h_class_CounterZd_made;
-            SNK_KEEP(snk_u_1);
-    snakehead::Int snk_h_get0_made_1 = ::snk::class_attributes::s->snk_h_get0_made();
-            SNK_KEEP(snk_h_get0_made_1);
-    snakehead::Int snk_h_get0_made_2 = ::snk::class_attributes::c->snk_h_get0_made();
-            SNK_KEEP(snk_h_get0_made_2);
-    snakehead::Int count_1 = snakehead::class_object<Counter>()->count();
-            SNK_KEEP(count_1); SNK_CHECK_GC(48);
-    snakehead::Int count_2 = snakehead::class_object<Sub>()->count();
-            SNK_KEEP(count_2); SNK_CHECK_GC(48);
-    snakehead::print(snk_u, snk_u_1, snk_h_get0_made_1, snk_h_get0_made_2,
-            snakehead::line_arg(count_1), count_2,
-                    ::snk::class_attributes::snk_h_class_CounterZd_total);
-            SNK_KEEP(count_2, snk_h_get0_made_1, snk_h_get0_made_2, snk_u, snk_u_1);
-            SNK_CHECK_GC(48);
+    Int snk_u = class_attributes::snk_h_class_CounterZd_made;  SNK_KEEP(snk_u);
+    Int snk_u_1 = class_attributes::snk_h_class_CounterZd_made;  SNK_KEEP(snk_u_1);
+    Int get0_made_1 = class_attributes::s->snk_h_get0_made();  SNK_KEEP(get0_made_1);
+    Int get0_made_2 = class_attributes::c->snk_h_get0_made();  SNK_KEEP(get0_made_2);
+    Int count_1 = py::class_object<Counter>()->count();  SNK_KEEP(count_1); SNK_CHECK_GC(48);
+    Int count_2 = py::class_object<Sub>()->count();  SNK_KEEP(count_2); SNK_CHECK_GC(48);
+    py::print(snk_u, snk_u_1, get0_made_1, get0_made_2,
+            py::line_arg(count_1), count_2, class_attributes::snk_h_class_CounterZd_total);
+            SNK_KEEP(count_2, get0_made_1, get0_made_2, snk_u, snk_u_1); SNK_CHECK_GC(48);
     // L50: o = Own()
-    Own* own_1 = snakehead::init(snakehead::make<Own>());  SNK_CHECK(50);
-    ::snk::class_attributes::o = snakehead::stored_global<Own*>(own_1);  SNK_CHECK(50);
+    Own* own_1 = py::init(py::make<Own>());  SNK_CHECK(50);
+    class_attributes::o = py::stored_global<Own*>(own_1);  SNK_CHECK(50);
     // L51: print(Own.made, o.made, Own.count(), Counter.made)
-    snakehead::Int snk_u_2 = ::snk::class_attributes::snk_h_class_OwnZd_made;  SNK_KEEP(snk_u_2);
-    snakehead::Int snk_u_3 = ::snk::class_attributes::o->snk_h_get0_made();  SNK_KEEP(snk_u_3);
-    snakehead::Int count_3 = snakehead::class_object<Own>()->count();
-            SNK_KEEP(count_3); SNK_CHECK_GC(51);
-    snakehead::print(snk_u_2, snk_u_3, count_3,
-            ::snk::class_attributes::snk_h_class_CounterZd_made);
+    Int snk_u_2 = class_attributes::snk_h_class_OwnZd_made;  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = class_attributes::o->snk_h_get0_made();  SNK_KEEP(snk_u_3);
+    Int count_3 = py::class_object<Own>()->count();  SNK_KEEP(count_3); SNK_CHECK_GC(51);
+    py::print(snk_u_2, snk_u_3, count_3, class_attributes::snk_h_class_CounterZd_made);
             SNK_KEEP(count_3, snk_u_2, snk_u_3); SNK_CHECK_GC(51);
-    if (::snk::class_attributes::snk_h_class_CounterZd_last != snakehead::none) {
-        snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_last->n);  SNK_CHECK_GC(53);
+    if (class_attributes::snk_h_class_CounterZd_last != none) {
+        py::print(class_attributes::snk_h_class_CounterZd_last->n);  SNK_CHECK_GC(53);
     }
     Counter::reset();  SNK_CHECK(54);
     // L55: print(Counter.made, Counter.label, Counter.names, Own.made, o.label)
-    snakehead::Int snk_u_4 = ::snk::class_attributes::snk_h_class_CounterZd_made;
-    snakehead::str snk_u_5 = ::snk::class_attributes::snk_h_class_CounterZd_label;
-    snakehead::list<snakehead::str> snk_u_6 = ::snk::class_attributes::snk_h_class_CounterZd_names;
-    snakehead::Int snk_u_7 = ::snk::class_attributes::snk_h_class_OwnZd_made;
-    snakehead::str snk_h_get0_label_1 = ::snk::class_attributes::o->snk_h_get0_label();
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_h_get0_label_1);  SNK_CHECK_GC(55);
-    ::snk::class_attributes::snk_h_class_CounterZd_names.append("q");
+    Int snk_u_4 = class_attributes::snk_h_class_CounterZd_made;
+    str snk_u_5 = class_attributes::snk_h_class_CounterZd_label;
+    list<str> snk_u_6 = class_attributes::snk_h_class_CounterZd_names;
+    Int snk_u_7 = class_attributes::snk_h_class_OwnZd_made;
+    str get0_label_1 = class_attributes::o->snk_h_get0_label();
+    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, get0_label_1);  SNK_CHECK_GC(55);
+    class_attributes::snk_h_class_CounterZd_names.append("q");
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {
-        ::snk::class_attributes::i = i_i_1;
-        ::snk::class_attributes::snk_h_set_i = true;
+        class_attributes::i = i_i_1;
+        class_attributes::snk_h_set_i = true;
         // L58: Counter.made += i
-        snakehead::Int i_1 = ::snk::class_attributes::i;
-        ::snk::class_attributes::snk_h_class_CounterZd_made += i_1;
-                SNK_GC_BIG(::snk::class_attributes::snk_h_class_CounterZd_made);
-        ::snk::class_attributes::snk_h_class_CounterZd_made =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::class_attributes::snk_h_class_CounterZd_made);
+        Int i_1 = class_attributes::i;
+        class_attributes::snk_h_class_CounterZd_made += i_1;
+                SNK_GC_BIG(class_attributes::snk_h_class_CounterZd_made);
+        class_attributes::snk_h_class_CounterZd_made =
+                py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made);
     }
-    snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_names,
-            ::snk::class_attributes::snk_h_class_CounterZd_made);  SNK_CHECK_GC(59);
-    ::snk::class_attributes::snk_h_class_CellZd_made = 0;
-    ::snk::class_attributes::snk_h_class_LowZd_label =
-            snakehead::stored_global<snakehead::str>("low");
+    py::print(class_attributes::snk_h_class_CounterZd_names,
+            class_attributes::snk_h_class_CounterZd_made);  SNK_CHECK_GC(59);
+    class_attributes::snk_h_class_CellZd_made = 0;
+    class_attributes::snk_h_class_LowZd_label = py::stored_global<str>("low");
 
-    snakehead::init(cell_obj.make(), 1);  SNK_GC();
-    snakehead::init(cell_obj_1.make(), "a");  SNK_GC();
-    snakehead::print(::snk::class_attributes::snk_h_class_CellZd_made);  SNK_CHECK_GC(96);
+    py::init(cell_obj.make(), 1);  SNK_GC();
+    py::init(cell_obj_1.make(), "a");  SNK_GC();
+    py::print(class_attributes::snk_h_class_CellZd_made);  SNK_CHECK_GC(96);
     // L97: low = Low(1)
-    Low* low_1 = snakehead::init(snakehead::make<Low>(), 1);  SNK_CHECK(97);
-    ::snk::class_attributes::low = snakehead::stored_global<Low*>(low_1);  SNK_CHECK(97);
+    Low* low_1 = py::init(py::make<Low>(), 1);  SNK_CHECK(97);
+    class_attributes::low = py::stored_global<Low*>(low_1);  SNK_CHECK(97);
     // L98: print(low.show(), kept(), low.show(), Counter.label, Low.count())
-    snakehead::str show_1 = ::snk::class_attributes::low->show();  SNK_KEEP(show_1); SNK_CHECK(98);
-    snakehead::str kept_1 = ::snk::class_attributes::kept();  SNK_KEEP(kept_1); SNK_CHECK(98);
-    snakehead::str show_2 = ::snk::class_attributes::low->show();  SNK_KEEP(show_2); SNK_CHECK(98);
-    snakehead::str snk_u_8 = ::snk::class_attributes::snk_h_class_CounterZd_label;
-            SNK_KEEP(snk_u_8);
-    snakehead::Int count_4 = snakehead::class_object<Low>()->count();
-            SNK_KEEP(count_4); SNK_CHECK_GC(98);
-    snakehead::print(show_1, kept_1, show_2, snk_u_8, count_4);
+    str show_1 = class_attributes::low->show();  SNK_KEEP(show_1); SNK_CHECK(98);
+    str kept_1 = class_attributes::kept();  SNK_KEEP(kept_1); SNK_CHECK(98);
+    str show_2 = class_attributes::low->show();  SNK_KEEP(show_2); SNK_CHECK(98);
+    str snk_u_8 = class_attributes::snk_h_class_CounterZd_label;  SNK_KEEP(snk_u_8);
+    Int count_4 = py::class_object<Low>()->count();  SNK_KEEP(count_4); SNK_CHECK_GC(98);
+    py::print(show_1, kept_1, show_2, snk_u_8, count_4);
             SNK_KEEP(count_4, kept_1, show_1, show_2, snk_u_8);
             SNK_DROP(kept_1, show_1, show_2, snk_u_8); SNK_CHECK_GC(98);
-    ::snk::class_attributes::snk_h_class_CounterZd_made = 3;
-    ::snk::class_attributes::snk_h_class_CounterZd_total = 3.0;
-    snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_made,
-            ::snk::class_attributes::snk_h_class_CounterZd_total > 2.5);  SNK_CHECK_GC(100);
-    auto snk_held_1 = std::pair<snakehead::str, snakehead::str>{"f", "g"};  SNK_KEEP(snk_held_1);
-    auto& [snk_h_unpacked101_0_0, snk_h_unpacked101_7_1] = snk_held_1;
-    ::snk::class_attributes::first =
-            snakehead::stored_global<snakehead::str>(snk_h_unpacked101_0_0);
-    ::snk::class_attributes::snk_h_class_CounterZd_label =
-            snakehead::stored_global<snakehead::str>(snk_h_unpacked101_7_1);
-    snakehead::print(::snk::class_attributes::first,
-            ::snk::class_attributes::snk_h_class_CounterZd_label);  SNK_CHECK_GC(102);
+    class_attributes::snk_h_class_CounterZd_made = 3;
+    class_attributes::snk_h_class_CounterZd_total = 3.0;
+    py::print(class_attributes::snk_h_class_CounterZd_made,
+            class_attributes::snk_h_class_CounterZd_total > 2.5);  SNK_CHECK_GC(100);
+    auto held = std::pair<str, str>{"f", "g"};  SNK_KEEP(held);
+    auto& [unpacked101, unpacked101_2] = held;
+    class_attributes::first = py::stored_global<str>(unpacked101);
+    class_attributes::snk_h_class_CounterZd_label = py::stored_global<str>(unpacked101_2);
+    py::print(class_attributes::first, class_attributes::snk_h_class_CounterZd_label);
+            SNK_CHECK_GC(102);
 }
 
 // The module's initialisation (class_attributes.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -292,49 +265,49 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_attributes::snk_h_init();  SNK_CHECK(8);
+    class_attributes::snk_h_init();  SNK_CHECK(8);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Counter::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-        Counter::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Counter::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Counter>};
+const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Counter::gc_type.finalize, false,
+        0, &Sub::descriptor};
+const py::Descriptor Sub::descriptor{"Sub", &Counter::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Counter>};
 
-void Own::trace_fields(snakehead::Tracer& t) const
+void Own::trace_fields(py::Tracer& t) const
 {
     Counter::trace_fields(t);
 }
 
-const snakehead::GcType Own::gc_type{sizeof(Own), &snakehead::trace_object<Own>,
-        Counter::gc_type.finalize, false, 0, &Own::descriptor};
-const snakehead::Descriptor Own::descriptor{"Own", &Counter::descriptor, &Own::gc_type, "__main__",
-        snakehead::type_id("__main__", "Own"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Own>, 1, snakehead::ancestors<Counter>};
+const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Counter::gc_type.finalize, false,
+        0, &Own::descriptor};
+const py::Descriptor Own::descriptor{"Own", &Counter::descriptor, &Own::gc_type, "__main__",
+        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 1,
+        py::ancestors<Counter>};
 
-void Low::trace_fields(snakehead::Tracer& t) const
+void Low::trace_fields(py::Tracer& t) const
 {
     Counter::trace_fields(t);
 }
 
-const snakehead::GcType Low::gc_type{sizeof(Low), &snakehead::trace_object<Low>,
-        Counter::gc_type.finalize, false, 0, &Low::descriptor};
-const snakehead::Descriptor Low::descriptor{"Low", &Counter::descriptor, &Low::gc_type, "__main__",
-        snakehead::type_id("__main__", "Low"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Low>, 1, snakehead::ancestors<Counter>};
+const py::GcType Low::gc_type{sizeof(Low), &py::trace_object<Low>, Counter::gc_type.finalize, false,
+        0, &Low::descriptor};
+const py::Descriptor Low::descriptor{"Low", &Counter::descriptor, &Low::gc_type, "__main__",
+        py::type_id("__main__", "Low"), py::Kind::Class, 0, py::object_offset_of<Low>, 1,
+        py::ancestors<Counter>};
 
 }  // namespace snk::class_attributes

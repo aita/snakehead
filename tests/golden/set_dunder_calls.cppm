@@ -17,31 +17,36 @@ export module set_dunder_calls;
 
 import snakehead;
 
-export namespace snk::set_dunder_calls {
+namespace snk::set_dunder_calls {
 
-inline constexpr const char* snk_file_ = "set_dunder_calls.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::set_dunder_calls
+
+export namespace snk::set_dunder_calls {
 
 // L5: class K:
 // a key whose __hash__ and __eq__ show, and may raise
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::Int h{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Int h{};
 
     // L8: def __init__(self, n: int, h: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::Int h);
+    SNK_SMALL void init_(Int n, Int h);
 
     // L12: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L18: def __eq__(self, other: object) -> bool:
     bool eq_(K* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L27: def main() -> None:
 void main();

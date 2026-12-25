@@ -17,93 +17,98 @@ export module match_subclass_patterns;
 
 import snakehead;
 
+namespace snk::match_subclass_patterns {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::match_subclass_patterns
+
 export namespace snk::match_subclass_patterns {
 
-inline constexpr const char* snk_file_ = "match_subclass_patterns.py";
-
 // L7: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L8: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
     // L13: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
     // L16: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: @dataclass
 // L21: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: @dataclass
 // L26: class Q(P):
 struct Q : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int y{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L64: @dataclass
 // L65: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int p{};
-    snakehead::str q{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int p{};
+    str q{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int p, snakehead::str q);
+    void init_(Int p, str q);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def n(v: A | int) -> str:
-SNK_SMALL snakehead::str n(std::variant<A*, snakehead::Int> v);
+SNK_SMALL str n(std::variant<A*, Int> v);
 
 // L38: def m(v: A | int) -> str:
-SNK_SMALL snakehead::str m(std::variant<A*, snakehead::Int> v);
+SNK_SMALL str m(std::variant<A*, Int> v);
 
 // L50: def q(v: P | str) -> str:
-SNK_SMALL snakehead::str q(std::variant<P*, snakehead::str> v);
+SNK_SMALL str q(std::variant<P*, str> v);
 
 // L68: def m4(v: K | int) -> str:
-snakehead::str m4(std::variant<K*, snakehead::Int> v);
+str m4(std::variant<K*, Int> v);
 
 // L77: def m5(x: int | str) -> int:
-SNK_SMALL snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL Int m5(std::variant<Int, str> x);
 
 // L87: def k(x: int | str | None) -> str:
-SNK_SMALL snakehead::str k(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
+SNK_SMALL str k(std::variant<Int, str, std::monostate> x);
 
 // match_subclass_patterns.py's top, which the initialisation runs.
 void snk_h_top();

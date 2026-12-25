@@ -22,73 +22,71 @@ import snakehead;
 
 namespace snk::unicode {
 
+using py::list;
+
+constexpr const char* snk_file_ = "unicode.py";
+
 // L14: def mix(h: int, s: str) -> int:
-snakehead::Int mix(snakehead::Int h, snakehead::str s)
+Int mix(Int h, str s)
 {
-    SNK_DEF("mix", 14, snakehead::Int);
-    SNK_ROOTS(h, s, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) ch);
+    SNK_DEF("mix", 14, Int);  SNK_ROOTS(h, s, (py::shadow::ErasedWide) held, (str) ch);
 
     {
-        auto&& snk_held_1 = s.chars();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::str ch : snk_held_1) {  SNK_KEEP(ch); SNK_GC_POLL(15);
+        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
-            snakehead::Int tmp_1 = snakehead::ord(ch);  SNK_CHECK(16);
-            h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, tmp_1),
-                    snakehead::Int(MODULUS));  SNK_KEEP(h);
+            Int tmp_1 = py::ord(ch);  SNK_CHECK(16);
+            h = py::own::mod<1>(py::own::add<1>(h * 131, tmp_1), Int(MODULUS));  SNK_KEEP(h);
         }
     }
-    return snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, snakehead::Int(1)),
-            snakehead::Int(MODULUS));
+    return py::own::mod<1>(py::own::add<1>(h * 131, Int(1)), Int(MODULUS));
 }
 
 // L20: def flags(s: str) -> int:
-snakehead::Int flags(snakehead::str s)
+Int flags(str s)
 {
-    SNK_DEF("flags", 20, snakehead::Int);
-    SNK_ROOTS(s, (snakehead::list<bool>) bits, (snakehead::Int) n);
+    SNK_DEF("flags", 20, Int);  SNK_ROOTS(s, (list<bool>) bits, (Int) n);
 
-    snakehead::list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(),
-            s.isalnum_(), s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(), s.isprintable_(),
+    list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(), s.isalnum_(),
+            s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(), s.isprintable_(),
             s.isidentifier_(), s.isascii_()};  SNK_KEEP(bits); SNK_DROP(s); SNK_GC();
-    snakehead::Int n = 0;  SNK_KEEP(n);
+    Int n = 0;  SNK_KEEP(n);
     for (bool b : bits) {  SNK_GC_POLL(24);
-        snakehead::replace(n, snakehead::own::add<1>(n * 2,
-                b ? snakehead::Int(1) : snakehead::Int(0)));  SNK_KEEP(n);
+        py::replace(n, py::own::add<1>(n * 2, b ? Int(1) : Int(0)));  SNK_KEEP(n);
     }
     return n;
 }
 
 // L29: def block(start: int, stop: int) -> int:
-snakehead::Int block(snakehead::Int start, snakehead::Int stop)
+Int block(Int start, Int stop)
 {
-    SNK_DEF("block", 29, snakehead::Int);
+    SNK_DEF("block", 29, Int);
 
-    snakehead::Int h = 0;
-    snakehead::Int c_from_1 = start;
-    snakehead::Int c_to_1 = stop;
-            SNK_ROOTS(h, (snakehead::RangeLoop<true>) c_range_1, (snakehead::Int) c,
-                    (snakehead::str) ch, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::str) s);
-    snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
+    Int h = 0;
+    Int c_from_1 = start;
+    Int c_to_1 = stop;
+            SNK_ROOTS(h, (py::RangeLoop<true>) c_range_1, (Int) c, (str) ch,
+                    (py::shadow::ErasedWide) held, (str) s);
+    py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
             SNK_KEEP(c_range_1); SNK_GC();
     {
-        snakehead::Int c;  SNK_KEEP(c);
+        Int c;  SNK_KEEP(c);
         for (; c_range_1.next(c); ) {  SNK_KEEP(c); SNK_KEEP_MOVED(c_range_1); SNK_GC_POLL(31);
-            snakehead::str ch = snakehead::chr(c);  SNK_KEEP(ch, c); SNK_CHECK(32);
+            str ch = py::chr(c);  SNK_KEEP(ch, c); SNK_CHECK(32);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
-                        "AΣ" + ch, snakehead::format("a", ch, "b")};  SNK_KEEP(snk_held_2, ch);
-                for (snakehead::str s : snk_held_2) {  SNK_KEEP(s); SNK_GC_POLL(33);
-                    h = ::snk::unicode::mix(h, s.upper());  SNK_KEEP(h); SNK_CHECK(34);
-                    h = ::snk::unicode::mix(h, s.lower());  SNK_KEEP(h); SNK_CHECK(35);
-                    h = ::snk::unicode::mix(h, s.title());  SNK_KEEP(h); SNK_CHECK(36);
-                    h = ::snk::unicode::mix(h, s.capitalize());  SNK_KEEP(h); SNK_CHECK(37);
-                    h = ::snk::unicode::mix(h, s.swapcase());  SNK_KEEP(h); SNK_CHECK(38);
-                    h = ::snk::unicode::mix(h, s.casefold());  SNK_KEEP(h); SNK_CHECK(39);
+                auto&& held = list<str>{ch, "A" + ch, ch + "Σ", "AΣ" + ch,
+                        py::format("a", ch, "b")};  SNK_KEEP(held, ch);
+                for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(33);
+                    h = unicode::mix(h, s.upper());  SNK_KEEP(h); SNK_CHECK(34);
+                    h = unicode::mix(h, s.lower());  SNK_KEEP(h); SNK_CHECK(35);
+                    h = unicode::mix(h, s.title());  SNK_KEEP(h); SNK_CHECK(36);
+                    h = unicode::mix(h, s.capitalize());  SNK_KEEP(h); SNK_CHECK(37);
+                    h = unicode::mix(h, s.swapcase());  SNK_KEEP(h); SNK_CHECK(38);
+                    h = unicode::mix(h, s.casefold());  SNK_KEEP(h); SNK_CHECK(39);
                     // L40: h = (h * 8191 + flags(s)) % MODULUS
-                    snakehead::Int flags_1 = ::snk::unicode::flags(s);  SNK_CHECK(40);
-                    h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 8191, flags_1),
-                            snakehead::Int(MODULUS));  SNK_KEEP(h);
+                    Int flags_1 = unicode::flags(s);  SNK_CHECK(40);
+                    h = py::own::mod<1>(py::own::add<1>(h * 8191, flags_1), Int(MODULUS));
+                            SNK_KEEP(h);
                 }
             }
         }
@@ -102,8 +100,8 @@ void main()
 {
     SNK_DEF("main", 44, void);
 
-    snakehead::list<snakehead::str> words = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    list<str> words = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "straße",
             "ﬃ ﬂ ﬅ",
             "ŉ ǰ ΐ ΰ",
@@ -152,10 +150,10 @@ void main()
             "ǉubljana",
             "",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
-    snakehead::list<snakehead::str> digits = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    list<str> digits = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "٠١٢",
             "०१२",
             "²³",
@@ -169,9 +167,9 @@ void main()
             "4²",
             "x²",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
-    snakehead::list<snakehead::Int> starts = [] {
+    list<Int> starts = [] {
         static constexpr std::int32_t snk_rows_[] = {
             128,
             384,
@@ -209,9 +207,9 @@ void main()
             119808,
             125184,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        return py::of_rows<list<Int>>(snk_rows_);
     }();
-    snakehead::list<snakehead::Int> stops = [] {
+    list<Int> stops = [] {
         static constexpr std::int32_t snk_rows_[] = {
             384,
             411,
@@ -249,23 +247,22 @@ void main()
             120832,
             125280,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        return py::of_rows<list<Int>>(snk_rows_);
     }();
-            SNK_ROOTS(words, digits, starts, stops, (snakehead::str) w, (snakehead::Int) flags_1,
-                    (snakehead::str) d, (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-                    (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1,
-                    (snakehead::Int) snk_u_5, (snakehead::Int) snk_u_6);
-    for (snakehead::str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
-        snakehead::print(snakehead::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(),
-                w.swapcase(), w.casefold());  SNK_KEEP(w); SNK_CHECK(68);
+            SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d, (Int) k_from_1,
+                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) snk_u_5,
+                    (Int) snk_u_6);
+    for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
+        py::print(py::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(),
+                w.casefold());  SNK_KEEP(w); SNK_CHECK(68);
         // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() ==
         //         w.lower())
-        snakehead::Int flags_1 = ::snk::unicode::flags(w);  SNK_KEEP(flags_1); SNK_CHECK(69);
-        snakehead::print("   ", flags_1, snakehead::len(w.upper()), snakehead::len(w.lower()),
+        Int flags_1 = unicode::flags(w);  SNK_KEEP(flags_1); SNK_CHECK(69);
+        py::print("   ", flags_1, py::len(w.upper()), py::len(w.lower()),
                 w.upper().lower() == w.lower());  SNK_KEEP(flags_1); SNK_CHECK(69);
     }
             SNK_DROP(words);
-    for (snakehead::str d : digits) {  SNK_KEEP(d); SNK_GC_POLL(70);
+    for (str d : digits) {  SNK_KEEP(d); SNK_GC_POLL(70);
         // L71: print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(),
         //         flags(d))
         bool snk_u = d.isdigit_();
@@ -273,54 +270,50 @@ void main()
         bool snk_u_2 = d.isnumeric_();
         bool snk_u_3 = d.isalnum_();
         bool snk_u_4 = d.isalpha_();
-        snakehead::Int flags_2 = ::snk::unicode::flags(d);  SNK_CHECK(71);
-        snakehead::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
+        Int flags_2 = unicode::flags(d);  SNK_CHECK(71);
+        py::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
                 SNK_KEEP(d); SNK_CHECK(71);
     }
             SNK_DROP(digits);
-    snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
-            snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
-            snakehead::str("ﬁx").capitalize());  SNK_CHECK_GC(72);
-    snakehead::print(snakehead::str("Straße").casefold() == snakehead::str("STRASSE").casefold(),
-            snakehead::str("ﬃ").casefold(), snakehead::str("ẞ").lower(),
-            snakehead::str("ẞ").casefold());  SNK_CHECK_GC(73);
-    snakehead::print(snakehead::str("_x1").isidentifier_(), snakehead::str("1x").isidentifier_(),
-            snakehead::str("ℕ").isidentifier_(), snakehead::str("x·y").isidentifier_(),
-            snakehead::str("ǅ").istitle_(), snakehead::str("Ǆǆ").istitle_(),
-            snakehead::str("Σς").istitle_(), snakehead::str("").isprintable_(),
-            snakehead::str("­").isprintable_());  SNK_GC();
-    snakehead::print(snakehead::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
+    py::print(str("ß").upper() == "SS", str("ΟΔΟΣ").lower(), str("ǅ").swapcase(),
+            str("ǆ").title(), str("ﬁx").capitalize());  SNK_CHECK_GC(72);
+    py::print(str("Straße").casefold() == str("STRASSE").casefold(), str("ﬃ").casefold(),
+            str("ẞ").lower(), str("ẞ").casefold());  SNK_CHECK_GC(73);
+    py::print(str("_x1").isidentifier_(), str("1x").isidentifier_(), str("ℕ").isidentifier_(),
+            str("x·y").isidentifier_(), str("ǅ").istitle_(), str("Ǆǆ").istitle_(),
+            str("Σς").istitle_(), str("").isprintable_(), str("­").isprintable_());  SNK_GC();
+    py::print(py::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-    snakehead::Int k_to_1 = snakehead::len(starts);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+    Int k_to_1 = py::len(starts);  SNK_KEEP(k_to_1);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
-    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
-        snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
-        snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+        Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(77);
             // L78: print(starts[k], block(starts[k], stops[k]))
-            snakehead::Int snk_u_5 = starts.unchecked(k_big_1.value());  SNK_KEEP(snk_u_5);
-            snakehead::Int block_1 = ::snk::unicode::block(starts.unchecked(k_big_1.value()),
+            Int snk_u_5 = starts.unchecked(k_big_1.value());  SNK_KEEP(snk_u_5);
+            Int block_1 = unicode::block(starts.unchecked(k_big_1.value()),
                     stops.unchecked(k_big_1.value()));  SNK_CHECK(78);
-            snakehead::print(snk_u_5, block_1);  SNK_KEEP(snk_u_5); SNK_CHECK(78);
+            py::print(snk_u_5, block_1);  SNK_KEEP(snk_u_5); SNK_CHECK(78);
         }
                 SNK_GC();
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(77);
-            const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
+            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
             for (; k < k_end_1; k++) {  SNK_GC();
                 // L78: print(starts[k], block(starts[k], stops[k]))
-                snakehead::Int snk_u_6 = starts.unchecked(k);  SNK_KEEP(snk_u_6);
-                snakehead::Int block_2 = ::snk::unicode::block(starts.unchecked(k),
-                        stops.unchecked(k));  SNK_CHECK(78);
-                snakehead::print(snk_u_6, block_2);  SNK_KEEP(snk_u_6); SNK_CHECK(78);
+                Int snk_u_6 = starts.unchecked(k);  SNK_KEEP(snk_u_6);
+                Int block_2 = unicode::block(starts.unchecked(k), stops.unchecked(k));
+                        SNK_CHECK(78);
+                py::print(snk_u_6, block_2);  SNK_KEEP(snk_u_6); SNK_CHECK(78);
             }
         }
     }

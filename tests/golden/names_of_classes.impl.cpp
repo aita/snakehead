@@ -20,10 +20,14 @@ import snakehead;
 
 namespace snk::names_of_classes {
 
+using py::none;
+
+constexpr const char* snk_file_ = "names_of_classes.py";
+
 // L15: def __init__(self) -> None:
 SNK_SMALL void snk_h_type_B::init_()
 {
-    v = 1;
+    this->v = 1;
 }
 
 // L27: def __init__(self) -> None:
@@ -31,42 +35,41 @@ SNK_SMALL void snk_h_type_A::init_()
 {
     SNK_DEF("__init__", 27, void);
 
-    B = 5;
-    helper = 6;
-    LIMIT = 7;
-    Color = snk_h_type_Color::RED;
-    print = 8;
-    b = snakehead::init(snakehead::make<snk_h_type_B>());
-    snakehead_ = 9;
-    std_ = 10;
+    this->B = 5;
+    this->helper = 6;
+    this->LIMIT = 7;
+    this->Color = snk_h_type_Color::RED;
+    this->print = 8;
+    this->b = py::init(py::make<snk_h_type_B>());
+    this->snakehead_ = 9;
+    this->std_ = 10;
 }
 
 // L37: def go(self) -> int:
-snakehead::Int snk_h_type_A::go()
+Int snk_h_type_A::go()
 {
-    SNK_DEF("go", 37, snakehead::Int);
-    SNK_ROOTS(this, (snakehead::stack<snk_h_type_B>) b_obj, (snk_h_type_B*) b,
-            (snakehead::Int) snk_u, (snakehead::Int) snk_u_1, (snakehead::str) value_1,
-            (snk_h_type_B*) c);
+    SNK_DEF("go", 37, Int);
+    SNK_ROOTS(this, (py::stack<snk_h_type_B>) b_obj, (snk_h_type_B*) b, (Int) snk_u, (Int) snk_u_1,
+            (str) value_1, (snk_h_type_B*) c);
 
-    snakehead::stack<snk_h_type_B> b_obj;  SNK_KEEP(b_obj);
-    snk_h_type_B* b = snakehead::init(b_obj.make());  SNK_KEEP(b); SNK_GC();
+    py::stack<snk_h_type_B> b_obj;  SNK_KEEP(b_obj);
+    snk_h_type_B* b = py::init(b_obj.make());  SNK_KEEP(b); SNK_GC();
     // L39: print(self.print, len("abc"), f"{self.std}")
-    snakehead::Int snk_u = print;  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = snakehead::len("abc");  SNK_KEEP(snk_u_1);
-    snakehead::str value_1 = snakehead::format(std_);  SNK_KEEP(value_1); SNK_CHECK_GC(39);
-    snakehead::print(snk_u, snk_u_1, value_1);
+    Int snk_u = this->print;  SNK_KEEP(snk_u);
+    Int snk_u_1 = py::len("abc");  SNK_KEEP(snk_u_1);
+    str value_1 = py::format(this->std_);  SNK_KEEP(value_1); SNK_CHECK_GC(39);
+    py::print(snk_u, snk_u_1, value_1);
             SNK_KEEP(snk_u, snk_u_1, value_1); SNK_DROP(value_1); SNK_CHECK_GC(39);
     snk_h_type_B* c = this->b;  SNK_KEEP(c);
-    if (!(c != snakehead::none)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(41);
+    if (!(c != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(41);
     }
-    if (Color == snk_h_type_Color::RED) {
-        return snakehead::own::add<1>(snakehead::own::add<1>(
-                snakehead::own::add<1>(snakehead::own::add<1>(
-                snakehead::own::add<1>(snakehead::own::add<1>(b->v + B,
-                ::snk::names_of_classes::helper(1)), helper),
-                snakehead::Int(::snk::names_of_classes::LIMIT)), LIMIT), snakehead_), c->v);
+    if (this->Color == snk_h_type_Color::RED) {
+        return py::own::add<1>(py::own::add<1>(
+                py::own::add<1>(py::own::add<1>(
+                py::own::add<1>(py::own::add<1>(b->v + this->B, names_of_classes::helper(1)),
+                this->helper), Int(names_of_classes::LIMIT)), this->LIMIT), this->snakehead_),
+                c->v);
     }
     return 0;
 }
@@ -77,48 +80,47 @@ SNK_SMALL snk_h_type_A* snk_h_type_A::make()
     SNK_DEF("make", 46, snk_h_type_A*);  SNK_ROOTS((snk_h_type_A*) a_1);
 
     // L47: return A()
-    snk_h_type_A* a_1 = snakehead::init_rooted(snakehead::make<snk_h_type_A>());
-            SNK_KEEP(a_1); SNK_CHECK_GC(47);
+    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_KEEP(a_1); SNK_CHECK_GC(47);
     return a_1;
 }
 
 // L49: def B_(self) -> list[B]:
-SNK_SMALL snakehead::list<snk_h_type_B*> snk_h_type_A::snk_u_B_()
+SNK_SMALL list<snk_h_type_B*> snk_h_type_A::snk_u_B_()
 {
-    SNK_DEF("B_", 49, snakehead::list<snk_h_type_B*>);
+    SNK_DEF("B_", 49, list<snk_h_type_B*>);
 
-    return snakehead::list<snk_h_type_B*>{snakehead::init(snakehead::make<snk_h_type_B>())};
+    return list<snk_h_type_B*>{py::init(py::make<snk_h_type_B>())};
 }
 
 // L52: def cb(self) -> Callable[[], B]:
-snakehead::fn<snk_h_type_B*()> snk_h_type_A::cb()
+fn<snk_h_type_B*()> snk_h_type_A::cb()
 {
-    SNK_DEF("cb", 52, snakehead::fn<snk_h_type_B*()>);
+    SNK_DEF("cb", 52, fn<snk_h_type_B*()>);
 
     return lambda_closure_0{};
 }
 
 // (the __init__ @dataclass generates)
-void D::init_(snakehead::Int A, snakehead::str helper)
+void D::init_(Int A, str helper)
 {
-    this->A = snakehead::stored<snakehead::Int>(this, A);
-    this->helper = snakehead::stored<snakehead::str>(this, helper);
+    this->A = py::stored<Int>(this, A);
+    this->helper = py::stored<str>(this, helper);
 }
 
 // L89: def __init__(self, n: int) -> None:
-SNK_SMALL void snk_h_type_Fib::init_(snakehead::Int n)
+SNK_SMALL void snk_h_type_Fib::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L92: def Fib(self) -> int:
-SNK_SMALL snakehead::Int snk_h_type_Fib::Fib()
+SNK_SMALL Int snk_h_type_Fib::Fib()
 {
-    return n;
+    return this->n;
 }
 
 // L95: def int(self) -> str:
-SNK_SMALL snakehead::str snk_h_type_Fib::int_()
+SNK_SMALL str snk_h_type_Fib::int_()
 {
     return "int";
 }
@@ -126,16 +128,16 @@ SNK_SMALL snakehead::str snk_h_type_Fib::int_()
 // L103: def __init__(self) -> None:
 SNK_SMALL void snk_h_type_S::init_()
 {
-    S = 1;
+    this->S = 1;
 }
 
 // L106: def again(self) -> int:
-SNK_SMALL snakehead::Int snk_h_type_S::again()
+SNK_SMALL Int snk_h_type_S::again()
 {
-    SNK_DEF("again", 106, snakehead::Int);
+    SNK_DEF("again", 106, Int);
 
-    snakehead::stack<snk_h_type_S> s_obj;
-    return snakehead::init(s_obj.make())->S + S;
+    py::stack<snk_h_type_S> s_obj;
+    return py::init(s_obj.make())->S + this->S;
 }
 
 // L53: lambda:
@@ -143,11 +145,11 @@ snk_h_type_B* lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 53, snk_h_type_B*);
 
-    return snakehead::init(snakehead::make<snk_h_type_B>());
+    return py::init(py::make<snk_h_type_B>());
 }
 
 // L19: def helper(n: int) -> int:
-SNK_SMALL snakehead::Int helper(snakehead::Int n)
+SNK_SMALL Int helper(Int n)
 {
     return n + 1;
 }
@@ -157,100 +159,91 @@ SNK_SMALL snk_h_type_B* make()
 {
     SNK_DEF("make", 69, snk_h_type_B*);
 
-    return snakehead::init(snakehead::make<snk_h_type_B>());
+    return py::init(py::make<snk_h_type_B>());
 }
 
 // L73: def f(B: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int B)
+SNK_SMALL Int f(Int B)
 {
-    SNK_DEF("f", 73, snakehead::Int);  SNK_ROOTS(B, (snk_h_type_B*) x);
+    SNK_DEF("f", 73, Int);  SNK_ROOTS(B, (snk_h_type_B*) x);
 
-    snk_h_type_B* x = ::snk::names_of_classes::make();  SNK_KEEP(x); SNK_CHECK_GC(74);
+    snk_h_type_B* x = names_of_classes::make();  SNK_KEEP(x); SNK_CHECK_GC(74);
     return x->v + B;
 }
 
 // L78: def g() -> int:
-SNK_SMALL snakehead::Int g()
+SNK_SMALL Int g()
 {
-    SNK_DEF("g", 78, snakehead::Int);
+    SNK_DEF("g", 78, Int);
 
     std::int64_t B = 3;  SNK_ROOTS((snk_h_type_B*) make_1);
     // L80: xs = [make()]
-    snk_h_type_B* make_1 = ::snk::names_of_classes::make();  SNK_KEEP(make_1); SNK_CHECK_GC(80);
-    snakehead::list<snk_h_type_B*> xs{make_1};
+    snk_h_type_B* make_1 = names_of_classes::make();  SNK_KEEP(make_1); SNK_CHECK_GC(80);
+    list<snk_h_type_B*> xs{make_1};
     snk_h_type_B* y = xs.unchecked(0);
-    return y->v + snakehead::small(B);
+    return y->v + py::small(B);
 }
 
 // names_of_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<snk_h_type_Fib>) fib_obj,
-            (snakehead::stack<snk_h_type_Fib>) fib_obj_1, (snakehead::stack<snk_h_type_S>) s_obj,
-            (snk_h_type_A*) a_1, (snakehead::Int) go_1, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::fn<snk_h_type_B*()>) cb_1,
-            (snk_h_type_B*) result_1, (snakehead::Int) f_1, (snakehead::Int) again_1);
+    SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
+            (py::stack<snk_h_type_S>) s_obj, (snk_h_type_A*) a_1, (Int) go_1, (Int) snk_u,
+            (Int) snk_u_1, (fn<snk_h_type_B*()>) cb_1, (snk_h_type_B*) result_1, (Int) f_1,
+            (Int) again_1);
 
-    snakehead::stack<snk_h_type_Fib> fib_obj;  SNK_KEEP(fib_obj);
-    snakehead::stack<snk_h_type_Fib> fib_obj_1;  SNK_KEEP(fib_obj_1);
-    snakehead::stack<snk_h_type_S> s_obj;  SNK_KEEP(s_obj);
+    py::stack<snk_h_type_Fib> fib_obj;  SNK_KEEP(fib_obj);
+    py::stack<snk_h_type_Fib> fib_obj_1;  SNK_KEEP(fib_obj_1);
+    py::stack<snk_h_type_S> s_obj;  SNK_KEEP(s_obj);
 
     // L62: a = A()
-    snk_h_type_A* a_1 = snakehead::init_rooted(snakehead::make<snk_h_type_A>());
-            SNK_KEEP(a_1); SNK_CHECK_GC(62);
-    ::snk::names_of_classes::a = snakehead::stored_global<snk_h_type_A*>(a_1);
-            SNK_DROP(a_1); SNK_CHECK(62);
+    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_KEEP(a_1); SNK_CHECK_GC(62);
+    names_of_classes::a = py::stored_global<snk_h_type_A*>(a_1);  SNK_DROP(a_1); SNK_CHECK(62);
     // L63: print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
-    snakehead::Int go_1 = ::snk::names_of_classes::a->go();  SNK_KEEP(go_1); SNK_CHECK(63);
-    snk_h_type_A* make_1 = ::snk::names_of_classes::a->make();  SNK_CHECK(63);
-    snakehead::Int snk_u = make_1->B;  SNK_KEEP(snk_u);
-    snakehead::list<snk_h_type_B*> B_1 = ::snk::names_of_classes::a->snk_u_B_();  SNK_CHECK(63);
-    snakehead::Int snk_u_1 = snakehead::len(B_1);  SNK_KEEP(snk_u_1);
-    snakehead::fn<snk_h_type_B*()> cb_1 = ::snk::names_of_classes::a->cb();
-            SNK_KEEP(cb_1); SNK_CHECK(63);
+    Int go_1 = names_of_classes::a->go();  SNK_KEEP(go_1); SNK_CHECK(63);
+    snk_h_type_A* make_1 = names_of_classes::a->make();  SNK_CHECK(63);
+    Int snk_u = make_1->B;  SNK_KEEP(snk_u);
+    list<snk_h_type_B*> B_1 = names_of_classes::a->snk_u_B_();  SNK_CHECK(63);
+    Int snk_u_1 = py::len(B_1);  SNK_KEEP(snk_u_1);
+    fn<snk_h_type_B*()> cb_1 = names_of_classes::a->cb();  SNK_KEEP(cb_1); SNK_CHECK(63);
     snk_h_type_B* result_1 = cb_1();  SNK_KEEP(result_1); SNK_DROP(cb_1); SNK_CHECK_GC(63);
-    snakehead::Int snk_u_2 = result_1->v;  SNK_DROP(result_1);
-    snakehead::print(go_1, snk_u, snk_u_1, snk_u_2);
-            SNK_KEEP(go_1, snk_u, snk_u_1); SNK_CHECK_GC(63);
-    ::snk::names_of_classes::d = snakehead::stored_global<D*>(
-            snakehead::init_rooted(snakehead::make<D>(), 3, "x"));  SNK_GC();
-    snakehead::print(::snk::names_of_classes::d->A, ::snk::names_of_classes::d->helper);
-            SNK_CHECK_GC(65);
-    snakehead::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));
-            SNK_CHECK_GC(66);
+    Int snk_u_2 = result_1->v;  SNK_DROP(result_1);
+    py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_KEEP(go_1, snk_u, snk_u_1); SNK_CHECK_GC(63);
+    names_of_classes::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 3, "x"));  SNK_GC();
+    py::print(names_of_classes::d->A, names_of_classes::d->helper);  SNK_CHECK_GC(65);
+    py::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));  SNK_CHECK_GC(66);
 
     // L85: print(f(1), g())
-    snakehead::Int f_1 = ::snk::names_of_classes::f(1);  SNK_KEEP(f_1); SNK_CHECK(85);
-    snakehead::Int g_1 = ::snk::names_of_classes::g();  SNK_CHECK(85);
-    snakehead::print(f_1, g_1);  SNK_KEEP(f_1); SNK_CHECK_GC(85);
+    Int f_1 = names_of_classes::f(1);  SNK_KEEP(f_1); SNK_CHECK(85);
+    Int g_1 = names_of_classes::g();  SNK_CHECK(85);
+    py::print(f_1, g_1);  SNK_KEEP(f_1); SNK_CHECK_GC(85);
 
-    snakehead::print(snakehead::init(fib_obj.make(), 1)->Fib(),
-            snakehead::init(fib_obj_1.make(), 2)->int_());  SNK_CHECK_GC(99);
+    py::print(py::init(fib_obj.make(), 1)->Fib(), py::init(fib_obj_1.make(), 2)->int_());
+            SNK_CHECK_GC(99);
 
     // L110: print(S().again())
-    snakehead::Int again_1 = snakehead::init(s_obj.make())->again();
-            SNK_KEEP(again_1); SNK_CHECK_GC(110);
-    snakehead::print(again_1);  SNK_KEEP(again_1); SNK_CHECK_GC(110);
+    Int again_1 = py::init(s_obj.make())->again();  SNK_KEEP(again_1); SNK_CHECK_GC(110);
+    py::print(again_1);  SNK_KEEP(again_1); SNK_CHECK_GC(110);
 }
 
 // The module's initialisation (names_of_classes.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -260,52 +253,52 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::names_of_classes::snk_h_init();  SNK_CHECK(62);
+    names_of_classes::snk_h_init();  SNK_CHECK(62);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_h_type_B::trace_fields(snakehead::Tracer& t) const
+void snk_h_type_B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(snk_h_type_B, "B", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void snk_h_type_A::trace_fields(snakehead::Tracer& t) const
+void snk_h_type_A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->B);
-    snakehead::trace(t, this->helper);
-    snakehead::trace(t, this->LIMIT);
-    snakehead::trace(t, this->Color);
-    snakehead::trace(t, this->print);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->snakehead_);
-    snakehead::trace(t, this->std_);
+    py::trace(t, this->B);
+    py::trace(t, this->helper);
+    py::trace(t, this->LIMIT);
+    py::trace(t, this->Color);
+    py::trace(t, this->print);
+    py::trace(t, this->b);
+    py::trace(t, this->snakehead_);
+    py::trace(t, this->std_);
 }
 
 SNK_CLASS_TABLES(snk_h_type_A, "A", "__main__");
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->A);
-    snakehead::trace(t, this->helper);
+    py::trace(t, this->A);
+    py::trace(t, this->helper);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 
-void snk_h_type_Fib::trace_fields(snakehead::Tracer& t) const
+void snk_h_type_Fib::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(snk_h_type_Fib, "Fib", "__main__");
 
-void snk_h_type_S::trace_fields(snakehead::Tracer& t) const
+void snk_h_type_S::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->S);
+    py::trace(t, this->S);
 }
 
 SNK_CLASS_TABLES(snk_h_type_S, "S", "__main__");

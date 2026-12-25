@@ -22,123 +22,118 @@ import snakehead;
 
 namespace snk::key_error_text {
 
+using py::KeyError, py::bytes, py::list, py::set;
+
+constexpr const char* snk_file_ = "key_error_text.py";
+
 // (the __init__ @dataclass generates)
-void Spot::init_(snakehead::Int x, snakehead::str tag)
+void Spot::init_(Int x, str tag)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->tag = snakehead::stored<snakehead::str>(this, tag);
+    this->x = py::stored<Int>(this, x);
+    this->tag = py::stored<str>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Spot::repr_() const
+str Spot::repr_() const
 {
-    return snakehead::format("Spot(x=", x, ", tag=", snakehead::repr(tag), ")");
+    return py::format("Spot(x=", x, ", tag=", py::repr(tag), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Spot::eq_(const Spot* snk_h_other) const
+bool Spot::eq_(const Spot* other) const
 {
-    return this == snk_h_other || x == snk_h_other->x && tag == snk_h_other->tag;
+    return this == other || x == other->x && tag == other->tag;
 }
 
 // L24: def __init__(self, name: str) -> None:
-SNK_SMALL void Named::init_(snakehead::str name)
+SNK_SMALL void Named::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L27: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Named::eq_(Named* other)
 {
-    return name == other->name;
+    return this->name == other->name;
 }
 
 // L30: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Named::hash_()
+SNK_SMALL Int Named::hash_()
 {
-    SNK_DEF("__hash__", 30, snakehead::Int);
+    SNK_DEF("__hash__", 30, Int);
 
-    return snakehead::hash_str(name);
+    return py::hash_str(this->name);
 }
 
 // L33: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Named::repr_()
+SNK_SMALL str Named::repr_()
 {
-    SNK_DEF("__repr__", 33, snakehead::str);
+    SNK_DEF("__repr__", 33, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
-    return snakehead::format("<", name, ">");
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    return py::format("<", this->name, ">");
 }
 
 // L37: def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
-void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snakehead::Int> e)
+void enums(dict<Color, Int> d, dict<Level, Int> e)
 {
     SNK_DEF("enums", 37, void);
-    SNK_ROOTS(d, e, (snakehead::str) snk_h_print_arg1_41_8, (snakehead::str) snk_h_print_text0_41_8,
-            (snakehead::str) snk_h_print_arg1_45_8, (snakehead::str) snk_h_print_text0_45_8);
+    SNK_ROOTS(d, e, (str) print_arg1, (str) print_text0, (str) print_arg1_2, (str) print_text0_2);
 
     SNK_TRY {
         // L39: print(d[Color.BLUE])
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(d.item(Color::BLUE, item_1), 39);
-        snakehead::print(item_1);  SNK_CHECK_GC(39);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        py::print(item_1);  SNK_CHECK_GC(39);
+    } SNK_EXCEPT(KeyError, k) {
         // L41: print(k, repr(k), len(k.args))
-        snakehead::str snk_h_print_arg1_41_8 = snakehead::exception_repr(k);
-                SNK_KEEP(snk_h_print_arg1_41_8); SNK_CHECK_GC(41);
-        std::int64_t snk_h_print_arg2_41_8 = snakehead::len(snakehead::exception_args(k)).value();
-                SNK_GC();
-        snakehead::str snk_h_print_text0_41_8 = snakehead::exception_str(k);
-                SNK_KEEP(snk_h_print_text0_41_8); SNK_CHECK_GC(41);
-        snakehead::print(snk_h_print_text0_41_8, snk_h_print_arg1_41_8, snk_h_print_arg2_41_8);
-                SNK_KEEP(snk_h_print_arg1_41_8, snk_h_print_text0_41_8);
-                SNK_DROP(snk_h_print_arg1_41_8, snk_h_print_text0_41_8); SNK_CHECK_GC(41);
+        str print_arg1 = py::exception_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(41);
+        std::int64_t print_arg2 = py::len(py::exception_args(k)).value();  SNK_GC();
+        str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(41);
+        py::print(print_text0, print_arg1, print_arg2);
+                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
+                SNK_CHECK_GC(41);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     SNK_TRY {
         e.erase(Level::HIGH);  SNK_CHECK_GC(43);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+    } SNK_EXCEPT(KeyError, k) {
         // L45: print(k, repr(k))
-        snakehead::str snk_h_print_arg1_45_8 = snakehead::exception_repr(k);
-                SNK_KEEP(snk_h_print_arg1_45_8); SNK_CHECK_GC(45);
-        snakehead::str snk_h_print_text0_45_8 = snakehead::exception_str(k);
-                SNK_KEEP(snk_h_print_text0_45_8); SNK_CHECK_GC(45);
-        snakehead::print(snk_h_print_text0_45_8, snk_h_print_arg1_45_8);
-                SNK_KEEP(snk_h_print_arg1_45_8, snk_h_print_text0_45_8);
-                SNK_DROP(snk_h_print_arg1_45_8, snk_h_print_text0_45_8); SNK_CHECK_GC(45);
+        str print_arg1_2 = py::exception_repr(k);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(45);
+        str print_text0_2 = py::exception_str(k);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(45);
+        py::print(print_text0_2, print_arg1_2);
+                SNK_KEEP(print_arg1_2, print_text0_2); SNK_DROP(print_arg1_2, print_text0_2);
+                SNK_CHECK_GC(45);
     } SNK_END_TRY
 }
 
 // L48: def spots(d: dict[Spot, int]) -> int:
-SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
+SNK_SMALL Int spots(dict<Spot*, Int> d)
 {
-    SNK_DEF("spots", 48, snakehead::Int);
+    SNK_DEF("spots", 48, Int);
 
     // L49: return d[Spot(2, "é")]
-    snakehead::Int item_1{};  SNK_ROOTS(d, item_1);
-    SNK_REQUIRE(d.item(snakehead::init_rooted(snakehead::make<Spot>(), 2, "é"), item_1), 49);
+    Int item_1{};  SNK_ROOTS(d, item_1);
+    SNK_REQUIRE(d.item(py::init_rooted(py::make<Spot>(), 2, "é"), item_1), 49);
             SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
     return item_1;
 }
 
 // L52: def deeper(n: int) -> int:
-snakehead::Int deeper(snakehead::Int n)
+Int deeper(Int n)
 {
-    SNK_DEF_RECURSIVE("deeper", 52, snakehead::Int);
+    SNK_DEF_RECURSIVE("deeper", 52, Int);
 
-    snakehead::list<snakehead::Int> snk_h_comp_53_9;
-            SNK_ROOTS(n, snk_h_comp_53_9, (snakehead::list<snakehead::Int>) xs,
-                    (snakehead::Int) value_1, (snakehead::Int) deeper_1);
-    for (std::int64_t snk_h_v_i_53_9 = 0; snk_h_v_i_53_9 < 20; snk_h_v_i_53_9++) {  SNK_GC();
-        snk_h_comp_53_9.append(n + snakehead::small(snk_h_v_i_53_9));
+    list<Int> comp;  SNK_ROOTS(n, comp, (list<Int>) xs, (Int) value_1, (Int) deeper_1);
+    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
+        comp.append(n + py::small(i));
     }
-    snakehead::list<snakehead::Int> xs = snk_h_comp_53_9;  SNK_KEEP(xs); SNK_DROP(snk_h_comp_53_9);
+    list<Int> xs = comp;  SNK_KEEP(xs); SNK_DROP(comp);
     // L54: return sum(xs) if n == 0 else deeper(n - 1)
-    snakehead::Int value_1;  SNK_KEEP(value_1);
+    Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {
-        value_1 = snakehead::list_sum(xs);  SNK_KEEP(value_1, xs); SNK_GC();
+        value_1 = py::list_sum(xs);  SNK_KEEP(value_1, xs); SNK_GC();
     } else {
-        snakehead::Int deeper_1 = ::snk::key_error_text::deeper(n - 1);
-                SNK_KEEP(deeper_1); SNK_CHECK_GC(54);
+        Int deeper_1 = key_error_text::deeper(n - 1);  SNK_KEEP(deeper_1); SNK_CHECK_GC(54);
         value_1 = deeper_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -148,58 +143,48 @@ snakehead::Int deeper(snakehead::Int n)
 void objects()
 {
     SNK_DEF("objects", 57, void);
-    SNK_ROOTS((snakehead::Int) spots_1, (snakehead::Int) deeper_1,
-            (snakehead::str) snk_h_print_arg1_62_8, (snakehead::str) snk_h_print_text0_62_8,
-            (snakehead::dict<Named*, snakehead::Int>) d, (snakehead::Int) tmp_1,
-            (snakehead::Int) deeper_2, (snakehead::str) tmp_2, (snakehead::set<Spot*>) s,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS((Int) spots_1, (Int) deeper_1, (str) print_arg1, (str) print_text0,
+            (dict<Named*, Int>) d, (Int) tmp_1, (Int) deeper_2, (str) tmp_2, (set<Spot*>) s,
+            (str) tmp_3);
 
     SNK_TRY {
         // L59: print(spots({Spot(1, "a"): 1}))
-        snakehead::Int spots_1 = ::snk::key_error_text::spots(
-                snakehead::dict<Spot*, snakehead::Int>{
-                {snakehead::init_rooted(snakehead::make<Spot>(), 1, "a"), 1}});
+        Int spots_1 = key_error_text::spots(
+                dict<Spot*, Int>{{py::init_rooted(py::make<Spot>(), 1, "a"), 1}});
                 SNK_KEEP(spots_1); SNK_CHECK_GC(59);
-        snakehead::print(spots_1);  SNK_KEEP(spots_1); SNK_CHECK_GC(59);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        py::print(spots_1);  SNK_KEEP(spots_1); SNK_CHECK_GC(59);
+    } SNK_EXCEPT(KeyError, k) {
         // L61: print(deeper(20))
-        snakehead::Int deeper_1 = ::snk::key_error_text::deeper(20);
-                SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
-        snakehead::print(deeper_1);  SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
+        Int deeper_1 = key_error_text::deeper(20);  SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
+        py::print(deeper_1);  SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
         // L62: print(k, repr(k))
-        snakehead::str snk_h_print_arg1_62_8 = snakehead::exception_repr(k);
-                SNK_KEEP(snk_h_print_arg1_62_8); SNK_CHECK_GC(62);
-        snakehead::str snk_h_print_text0_62_8 = snakehead::exception_str(k);
-                SNK_KEEP(snk_h_print_text0_62_8); SNK_CHECK_GC(62);
-        snakehead::print(snk_h_print_text0_62_8, snk_h_print_arg1_62_8);
-                SNK_KEEP(snk_h_print_arg1_62_8, snk_h_print_text0_62_8);
-                SNK_DROP(snk_h_print_arg1_62_8, snk_h_print_text0_62_8); SNK_CHECK_GC(62);
+        str print_arg1 = py::exception_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(62);
+        str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(62);
+        py::print(print_text0, print_arg1);
+                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
+                SNK_CHECK_GC(62);
     } SNK_END_TRY
-    snakehead::dict<Named*, snakehead::Int> d =
-            snakehead::dict<Named*, snakehead::Int>{
-            {snakehead::init(snakehead::make<Named>(), "a"), 1}};  SNK_KEEP(d); SNK_CHECK(63);
+    dict<Named*, Int> d = dict<Named*, Int>{{py::init(py::make<Named>(), "a"), 1}};
+            SNK_KEEP(d); SNK_CHECK(63);
     SNK_TRY {
         // L65: print(d.pop(Named("b")))
-        snakehead::Int tmp_1 = d.pop(snakehead::init(snakehead::make<Named>(), "b"));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        Int tmp_1 = d.pop(py::init(py::make<Named>(), "b"));  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+    } SNK_EXCEPT(KeyError, k) {
         // L67: print(deeper(20))
-        snakehead::Int deeper_2 = ::snk::key_error_text::deeper(20);
-                SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
-        snakehead::print(deeper_2);  SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
+        Int deeper_2 = key_error_text::deeper(20);  SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
+        py::print(deeper_2);  SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
         // L68: print(k)
-        snakehead::str tmp_2 = snakehead::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(68);
+        str tmp_2 = py::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(68);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
-    snakehead::set<Spot*> s = snakehead::set<Spot*>{
-            snakehead::init_rooted(snakehead::make<Spot>(), 1, "a")};  SNK_KEEP(s); SNK_GC();
+    set<Spot*> s = set<Spot*>{py::init_rooted(py::make<Spot>(), 1, "a")};  SNK_KEEP(s); SNK_GC();
     SNK_TRY {
-        s.remove(snakehead::init_rooted(snakehead::make<Spot>(), 3, "c"));  SNK_CHECK_GC(71);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        s.remove(py::init_rooted(py::make<Spot>(), 3, "c"));  SNK_CHECK_GC(71);
+    } SNK_EXCEPT(KeyError, k) {
         // L73: print(k)
-        snakehead::str tmp_3 = snakehead::exception_str(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
+        str tmp_3 = py::exception_str(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 
@@ -207,37 +192,32 @@ void objects()
 void bytes_and_enum_tuples()
 {
     SNK_DEF("bytes_and_enum_tuples", 76, void);
-    SNK_ROOTS((snakehead::dict<snakehead::bytes, snakehead::Int>) b, (snakehead::Int) item_1,
-            (snakehead::str) tmp_1,
-            (snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>) t,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS((dict<bytes, Int>) b, (Int) item_1, (str) tmp_1, (dict<std::pair<Color, Int>, Int>) t,
+            (str) tmp_2);
 
-    snakehead::dict<snakehead::bytes, snakehead::Int> b =
-            snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes_literal<"a">(), 1}};
-            SNK_KEEP(b); SNK_GC();
+    dict<bytes, Int> b = dict<bytes, Int>{{py::bytes_literal<"a">(), 1}};  SNK_KEEP(b); SNK_GC();
     SNK_TRY {
         // L79: print(b[b"\xff"])
-        snakehead::Int item_1{};
-        SNK_REQUIRE(b.item(snakehead::bytes_literal<"\377">(), item_1), 79);
-                SNK_KEEP(item_1); SNK_GC();
-        snakehead::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(79);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        Int item_1{};
+        SNK_REQUIRE(b.item(py::bytes_literal<"\377">(), item_1), 79);  SNK_KEEP(item_1); SNK_GC();
+        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(79);
+    } SNK_EXCEPT(KeyError, k) {
         // L81: print(k)
-        snakehead::str tmp_1 = snakehead::exception_str(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
+        str tmp_1 = py::exception_str(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
-    snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int> t =
-            snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>{
-            {std::pair<Color, snakehead::Int>{Color::RED, 1}, 1}};  SNK_KEEP(t);
+    dict<std::pair<Color, Int>, Int> t =
+            dict<std::pair<Color, Int>, Int>{{std::pair<Color, Int>{Color::RED, 1}, 1}};
+            SNK_KEEP(t);
     SNK_TRY {
         // L84: print(t[(Color.BLUE, 2)])
-        snakehead::Int item_2{};
-        SNK_REQUIRE(t.item(std::pair<Color, snakehead::Int>{Color::BLUE, 2}, item_2), 84);
-        snakehead::print(item_2);  SNK_CHECK_GC(84);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        Int item_2{};
+        SNK_REQUIRE(t.item(std::pair<Color, Int>{Color::BLUE, 2}, item_2), 84);
+        py::print(item_2);  SNK_CHECK_GC(84);
+    } SNK_EXCEPT(KeyError, k) {
         // L86: print(k)
-        snakehead::str tmp_2 = snakehead::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+        str tmp_2 = py::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
 }
 
@@ -246,24 +226,24 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::key_error_text::enums(snakehead::dict<Color, snakehead::Int>{{Color::RED, 1}},
-            snakehead::dict<Level, snakehead::Int>{{Level::LOW, 1}});  SNK_CHECK_GC(89);
-    ::snk::key_error_text::objects();  SNK_CHECK(90);
-    ::snk::key_error_text::bytes_and_enum_tuples();  SNK_CHECK(91);
+    key_error_text::enums(dict<Color, Int>{{Color::RED, 1}}, dict<Level, Int>{{Level::LOW, 1}});
+            SNK_CHECK_GC(89);
+    key_error_text::objects();  SNK_CHECK(90);
+    key_error_text::bytes_and_enum_tuples();  SNK_CHECK(91);
 }
 
 // The module's initialisation (key_error_text.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -272,22 +252,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::key_error_text::snk_h_init();  SNK_CHECK(89);
+    key_error_text::snk_h_init();  SNK_CHECK(89);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Spot::trace_fields(snakehead::Tracer& t) const
+void Spot::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->x);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(Spot, "Spot", "__main__");
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Named, "Named", "__main__");

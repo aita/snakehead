@@ -18,19 +18,16 @@ export module std_counter;
 import snakehead;
 import collections;
 
-export namespace snk::std_counter {
-
-inline constexpr const char* snk_file_ = "std_counter.py";
-
-}  // namespace snk::std_counter
-
 namespace snk::std_counter {
+
+namespace py = snakehead;
+using py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,7 +52,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_counter {
 
 // L7: def show(c: Counter[str]) -> None:
-void show(::snk::collections::Counter<snakehead::str>* c);
+void show(::snk::collections::Counter<str>* c);
 
 // L11: def main() -> None:
 void main();

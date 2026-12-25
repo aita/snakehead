@@ -24,23 +24,21 @@ SNK_SMALL void Trip::init_(Goes* o, Named* n)
     SNK_DEF("__init__", 23, void);
 
     // L24: self.length = distance(o)
-    snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes*>(o);  SNK_CHECK(24);
-    length = snakehead::stored<snakehead::Int>(this, distance_1);
-            SNK_ROOTS(this, (snakehead::str) both_1);
+    Int distance_1 = protocol_prototype::distance<Goes*>(o);  SNK_CHECK(24);
+    this->length = py::stored<Int>(this, distance_1);  SNK_ROOTS(this, (str) both_1);
     // L25: self.text = both(o, n)
-    snakehead::str both_1 = ::snk::protocol_prototype::both<Goes*, Named*>(o, n);
-            SNK_KEEP(both_1); SNK_CHECK_GC(25);
-    text = snakehead::stored<snakehead::str>(this, both_1);
+    str both_1 = protocol_prototype::both<Goes*, Named*>(o, n);  SNK_KEEP(both_1); SNK_CHECK_GC(25);
+    this->text = py::stored<str>(this, both_1);
 }
 
 // L29: def go(self, n: int) -> int:
-SNK_SMALL snakehead::Int Car::go(snakehead::Int n)
+SNK_SMALL Int Car::go(Int n)
 {
     return n * 2;
 }
 
 // L32: def label(self) -> str:
-SNK_SMALL snakehead::str Car::label()
+SNK_SMALL str Car::label()
 {
     return "car";
 }
@@ -49,33 +47,31 @@ SNK_SMALL snakehead::str Car::label()
 SNK_SMALL void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((snakehead::stack<Goes_of<Car*>>) goes_of_obj,
-            (snakehead::stack<Named_of<Car*>>) named_of_obj, (snakehead::stack<Trip>) trip_obj,
-            (Trip*) t);
+    SNK_ROOTS((py::stack<Goes_of<Car*>>) goes_of_obj, (py::stack<Named_of<Car*>>) named_of_obj,
+            (py::stack<Trip>) trip_obj, (Trip*) t);
 
-    snakehead::stack<Goes_of<Car*>> goes_of_obj;  SNK_KEEP(goes_of_obj);
-    snakehead::stack<Named_of<Car*>> named_of_obj;  SNK_KEEP(named_of_obj);
-    snakehead::stack<Trip> trip_obj;  SNK_KEEP(trip_obj);
-    Trip* t = snakehead::init_rooted(trip_obj.make(), goes_of_obj.make(snakehead::make<Car>()),
-            named_of_obj.make(snakehead::make<Car>()));  SNK_KEEP(t); SNK_CHECK_GC(37);
-    snakehead::print(t->length, t->text);  SNK_DROP(t); SNK_CHECK_GC(38);
+    py::stack<Goes_of<Car*>> goes_of_obj;  SNK_KEEP(goes_of_obj);
+    py::stack<Named_of<Car*>> named_of_obj;  SNK_KEEP(named_of_obj);
+    py::stack<Trip> trip_obj;  SNK_KEEP(trip_obj);
+    Trip* t = py::init_rooted(trip_obj.make(), goes_of_obj.make(py::make<Car>()),
+            named_of_obj.make(py::make<Car>()));  SNK_KEEP(t); SNK_CHECK_GC(37);
+    py::print(t->length, t->text);  SNK_DROP(t); SNK_CHECK_GC(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Trip::trace_fields(snakehead::Tracer& t) const
+void Trip::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->length);
-    snakehead::trace(t, this->text);
+    py::trace(t, this->length);
+    py::trace(t, this->text);
 }
 
 SNK_CLASS_TABLES(Trip, "Trip", "__main__");
 
-void Car::trace_fields(snakehead::Tracer&) const {}
+void Car::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Car::gc_type{sizeof(Car), nullptr, nullptr, false, 0, &Car::descriptor};
-const snakehead::Descriptor Car::descriptor{"Car", nullptr, &Car::gc_type, "__main__",
-        snakehead::type_id("__main__", "Car"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Car>};
+const py::GcType Car::gc_type{sizeof(Car), nullptr, nullptr, false, 0, &Car::descriptor};
+const py::Descriptor Car::descriptor{"Car", nullptr, &Car::gc_type, "__main__",
+        py::type_id("__main__", "Car"), py::Kind::Class, 0, py::object_offset_of<Car>};
 
 }  // namespace snk::protocol_prototype

@@ -43,42 +43,37 @@ void snk_h_top()
     ::snk::posixpath::snk_h_init();  SNK_CHECK(14);
     ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(31);
 
-    ::snk::os::path::curdir = snakehead::stored_global<snakehead::str>(".");
-    ::snk::os::path::pardir = snakehead::stored_global<snakehead::str>("..");
-    ::snk::os::path::extsep = snakehead::stored_global<snakehead::str>(".");
-    ::snk::os::path::sep = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str("\\") : snakehead::str("/"));
-    ::snk::os::path::pathsep = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str(";") : snakehead::str(":"));
-    ::snk::os::path::defpath = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str(".;C:\\bin")
-            : snakehead::str("/bin:/usr/bin"));
-    ::snk::os::path::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
-            ::snk::snakehead_osbase::on_windows
-            ? snakehead::Optional<snakehead::str>{snakehead::some, "/"}
-            : snakehead::Optional<snakehead::str>{snakehead::nothing});
-    ::snk::os::path::devnull = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str("nul")
-            : snakehead::str("/dev/null"));
+    path::curdir = py::stored_global<str>(".");
+    path::pardir = py::stored_global<str>("..");
+    path::extsep = py::stored_global<str>(".");
+    path::sep = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str("\\") : str("/"));
+    path::pathsep = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str(";")
+            : str(":"));
+    path::defpath = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str(".;C:\\bin")
+            : str("/bin:/usr/bin"));
+    path::altsep = py::stored_global<Optional<str>>(::snk::snakehead_osbase::on_windows
+            ? Optional<str>{py::some, "/"} : Optional<str>{py::nothing});
+    path::devnull = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str("nul")
+            : str("/dev/null"));
 }
 
 // The module's initialisation (../../stdlib/os/path.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

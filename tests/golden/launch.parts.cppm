@@ -13,12 +13,17 @@ export module launch.parts;
 
 import snakehead;
 
+namespace snk::launch::parts {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::launch::parts
+
 export namespace snk::launch::parts {
 
-inline constexpr const char* snk_file_ = "launch/parts.py";
-
 // L5: def describe(n: int) -> str:
-SNK_SMALL snakehead::str describe(snakehead::Int n);
+SNK_SMALL str describe(Int n);
 
 // launch/parts.py's top, which the initialisation runs.
 void snk_h_top();

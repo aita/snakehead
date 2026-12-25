@@ -16,24 +16,29 @@ export module threads_recursion_limit;
 
 import snakehead;
 
+namespace snk::threads_recursion_limit {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::threads_recursion_limit
+
 export namespace snk::threads_recursion_limit {
 
-inline constexpr const char* snk_file_ = "threads_recursion_limit.py";
-
 // L8: def down(n: int) -> int:
-snakehead::Int down(snakehead::Int n);
+Int down(Int n);
 
 // L12: def endless(n: int) -> int:
-snakehead::Int endless(snakehead::Int n);
+Int endless(Int n);
 
 // L16: def ask(n: int, out: list[str]) -> None:
-void ask(snakehead::Int n, snakehead::list<snakehead::str> out_);
+void ask(Int n, list<str> out_);
 
 // L24: def run_off(out: list[str]) -> None:
-void run_off(snakehead::list<snakehead::str> out_);
+void run_off(list<str> out_);
 
 // L32: def in_threads(n: int) -> None:
-void in_threads(snakehead::Int n);
+void in_threads(Int n);
 
 // L42: def main() -> None:
 void main();

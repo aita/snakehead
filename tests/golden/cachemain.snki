@@ -3,4 +3,4 @@ module cachemain (cachemain.py)
 imports cachelib
 def $init() -> None: may raise RecursionError, KeyError, IndexError, ValueError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyError, IndexError, ValueError, KeyboardInterrupt; may allocate
-cpp-interface 94fd7fdf50e83d18f8d1806eff9456ed
+cpp-interface a1247a79ae237c8e2fbc0c44e3edf145

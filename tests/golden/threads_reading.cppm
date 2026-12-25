@@ -21,16 +21,21 @@ import snakehead;
 import io;
 import threading;
 
-export namespace snk::threads_reading {
+namespace snk::threads_reading {
 
-inline constexpr const char* snk_file_ = "threads_reading.py";
+namespace py = snakehead;
+using py::Int, py::bytes, py::list, py::str;
+
+}  // namespace snk::threads_reading
+
+export namespace snk::threads_reading {
 
 // L19: class Pieces(threading.Thread):
 struct Pieces : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::BufferedReader> file{};
-    snakehead::list<snakehead::bytes> pieces{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::io::BufferedReader> file{};
+    list<bytes> pieces{};
 
     // L20: def __init__(self, file: io.BufferedReader) -> None:
     SNK_SMALL void init_(::snk::io::BufferedReader* file);
@@ -38,60 +43,60 @@ struct Pieces : ::snk::threading::Thread {
     // L25: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class Appends(threading.Thread):
 // Writes into a file that is read and written.
 struct Appends : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::BufferedRandom> file{};
-    snakehead::Int who{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::io::BufferedRandom> file{};
+    Int who{};
 
     // L33: def __init__(self, file: io.BufferedRandom, who: int) -> None:
-    SNK_SMALL void init_(::snk::io::BufferedRandom* file, snakehead::Int who);
+    SNK_SMALL void init_(::snk::io::BufferedRandom* file, Int who);
 
     // L38: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class Waits(threading.Thread):
 struct Waits : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::BufferedReader> file{};
-    snakehead::Int lines{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::io::BufferedReader> file{};
+    Int lines{};
 
     // L44: def __init__(self, fd: int) -> None:
-    void init_(snakehead::Int fd);
+    void init_(Int fd);
 
     // L49: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str ROOT{};
-inline snakehead::str PATH{};
-inline snakehead::Int LINES{};
+inline str ROOT{};
+inline str PATH{};
+inline Int LINES{};
 inline ::snk::io::BufferedWriter* w{};
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
 
 // L54: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, PATH);
-    snakehead::trace(snk_h_tracer, LINES);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, i);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, PATH);
+    py::trace(tracer, LINES);
+    py::trace(tracer, w);
+    py::trace(tracer, i);
 }
 
 // threads_reading.py's top, which the initialisation runs.

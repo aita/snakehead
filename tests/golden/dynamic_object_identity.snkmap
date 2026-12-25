@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file dynamic_object_identity.cppm dynamic_object_identity.py
 file dynamic_object_identity.impl.cpp dynamic_object_identity.py
-21 5 def f():
-41 6 a = object()
-43 7 b = object()
-46 8 print(object() == object(), object() != object())
-58 9 print(a == b, a != b, a == a, a != a, a is b)
-74 11 a in [b],
-77 12 a in [b, a],
-80 10 print(
-89 16 [b, a].index(a),
-92 17 [a, b, a].count(a),
-95 10 print(
-96 11 a in [b],
-97 12 a in [b, a],
-98 16 [b, a].index(a),
-99 17 [a, b, a].count(a),
-110 20 {a: 1}.get(b),
-114 21 {a: 1}[a],
-117 22 a in {b: 1},
-121 23 len({a, b, a}),
-124 24 {a} == {b},
+25 5 def f():
+40 6 a = object()
+41 7 b = object()
+43 8 print(object() == object(), object() != object())
+51 9 print(a == b, a != b, a == a, a != a, a is b)
+66 11 a in [b],
+68 12 a in [b, a],
+71 10 print(
+75 16 [b, a].index(a),
+77 17 [a, b, a].count(a),
+79 10 print(
+80 11 a in [b],
+81 12 a in [b, a],
+82 16 [b, a].index(a),
+83 17 [a, b, a].count(a),
+94 20 {a: 1}.get(b),
+97 21 {a: 1}[a],
+100 22 a in {b: 1},
+104 23 len({a, b, a}),
+107 24 {a} == {b},
+110 25 a in {b},
+113 26 {a: 1} == {b: 1},
+118 27 {1: a} == {1: b},
+123 19 print(
+124 20 {a: 1}.get(b),
+125 21 {a: 1}[a],
+126 22 a in {b: 1},
+127 23 len({a, b, a}),
+128 24 {a} == {b},
 129 25 a in {b},
-133 26 {a: 1} == {b: 1},
-138 27 {1: a} == {1: b},
-143 19 print(
-144 20 {a: 1}.get(b),
-145 21 {a: 1}[a],
-146 22 a in {b: 1},
-147 23 len({a, b, a}),
-148 24 {a} == {b},
-149 25 a in {b},
-150 26 {a: 1} == {b: 1},
-151 27 {1: a} == {1: b},
-152 29 d = {a: "a", b: "b"}
-155 30 d[a] = "A"
-157 31 print(d[a], d[b], len(d))
-161 32 s = {a}
-163 33 s.discard(b)
-165 34 print(len(s), len(s | {b}), len(s & {b}))
-178 35 print(
-183 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-193 35 print(
-194 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-f 22 195 5 f
-198 40 f()
-f 199 203 1 <module>
+130 26 {a: 1} == {b: 1},
+131 27 {1: a} == {1: b},
+132 29 d = {a: "a", b: "b"}
+134 30 d[a] = "A"
+136 31 print(d[a], d[b], len(d))
+140 32 s = {a}
+141 33 s.discard(b)
+143 34 print(len(s), len(s | {b}), len(s & {b}))
+154 35 print(
+156 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
+164 35 print(
+165 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
+f 26 166 5 f
+169 40 f()
+f 170 174 1 <module>

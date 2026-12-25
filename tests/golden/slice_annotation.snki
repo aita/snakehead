@@ -8,4 +8,4 @@ class Row: heap
 def main() -> None: may raise TypeError, ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def $init() -> None: may raise TypeError, ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def $start() -> None: may raise TypeError, ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-cpp-interface 5186e751351dd51e9df403b12e1db196
+cpp-interface bb922edf4c686280f807290604bbb109

@@ -3,4 +3,4 @@ module dict_reversed (dict_reversed.py)
 imports collections
 def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
-cpp-interface c71d29697d8ae73d96f63f470bb35abb
+cpp-interface ccab920225c280b79fc686b2e233ab63

@@ -33,7 +33,9 @@ import snakehead;
 
 namespace snk::bisect {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::bisect
 
@@ -52,34 +54,28 @@ export namespace snk::bisect {
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end, (snakehead::Int) mid,
-            (T) item_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, (Int) end, (Int) mid, (T) item_1);
 
     if (lo < 0) {
         // L39: raise ValueError("lo must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("lo must be non-negative"))), 39);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 39);
     }
-    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
-            SNK_KEEP(end, hi); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-                SNK_KEEP(mid);
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L43: if x < a[mid]:
         //          end = mid
         //      else:
         //          lo = mid + 1
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 43);  SNK_KEEP(item_1);
-        if (snakehead::param_lt<T>(x, item_1)) {  SNK_KEEP(item_1, x);
+        if (py::param_lt<T>(x, item_1)) {  SNK_KEEP(item_1, x);
             end = mid;  SNK_KEEP(end);
         } else {  SNK_KEEP(item_1, x);
-            lo = snakehead::small(mid.value() + 1);  SNK_KEEP(lo);
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         }
                 SNK_DROP(item_1);
     }
@@ -99,32 +95,26 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end, (snakehead::Int) mid,
-            (T) item_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, (Int) end, (Int) mid, (T) item_1);
 
     if (lo < 0) {
         // L65: raise ValueError("lo must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("lo must be non-negative"))), 65);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
     }
-    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
-            SNK_KEEP(end, hi); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-                SNK_KEEP(mid);
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L69: if a[mid] < x:
         //          lo = mid + 1
         //      else:
         //          end = mid
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 69);  SNK_KEEP(item_1);
-        if (snakehead::param_lt<T>(item_1, x)) {  SNK_KEEP(item_1, x);
-            lo = snakehead::small(mid.value() + 1);  SNK_KEEP(lo);
+        if (py::param_lt<T>(item_1, x)) {  SNK_KEEP(item_1, x);
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {  SNK_KEEP(item_1, x);
             end = mid;  SNK_KEEP(end);
         }
@@ -144,14 +134,13 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> void insort_right(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
 
     // L88: a.insert(bisect_right(a, x, lo, hi), x)
-    snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);  SNK_CHECK(88);
+    Int bisect_right_1 = bisect::bisect_right<T>(a, x, lo, hi);  SNK_CHECK(88);
     a.insert(bisect_right_1, x);  SNK_KEEP(x); SNK_CHECK(88);
 }
 
@@ -166,14 +155,13 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> void insort_left(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
 
     // L103: a.insert(bisect_left(a, x, lo, hi), x)
-    snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<T>(a, x, lo, hi);  SNK_CHECK(103);
+    Int bisect_left_1 = bisect::bisect_left<T>(a, x, lo, hi);  SNK_CHECK(103);
     a.insert(bisect_left_1, x);  SNK_KEEP(x); SNK_CHECK(103);
 }
 
@@ -190,14 +178,13 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> Int bisect(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L120: return bisect_right(a, x, lo, hi)
-    snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);  SNK_CHECK(120);
+    Int bisect_right_1 = bisect::bisect_right<T>(a, x, lo, hi);  SNK_CHECK(120);
     return bisect_right_1;
 }
 
@@ -212,44 +199,39 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        snakehead::Optional<snakehead::Int> hi =
-        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+template <class T> void insort(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bisect::insort_right<T>(a, x, lo, hi);  SNK_CHECK(135);
+    bisect::insort_right<T>(a, x, lo, hi);  SNK_CHECK(135);
 }
 
 // L138: def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> int:
-template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T x,
-        snakehead::Int lo, snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
+template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, less, (snakehead::Int) end, (snakehead::Int) mid);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
 
     if (lo < 0) {
         // L140: raise ValueError("lo must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("lo must be non-negative"))), 140);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 140);
     }
-    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
-            SNK_KEEP(end, hi); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-                SNK_KEEP(mid);
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L144: if less(x, a[mid]):
         //           end = mid
         //       else:
         //           lo = mid + 1
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 144);
         bool result_1 = less(x, item_1);  SNK_KEEP(x); SNK_CHECK(144);
         if (result_1) {
             end = mid;  SNK_KEEP(end);
         } else {
-            lo = snakehead::small(mid.value() + 1);  SNK_KEEP(lo);
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         }
     }
     return lo;
@@ -257,31 +239,27 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
 
 // L151: def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> int:
-template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
+template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, less, (snakehead::Int) end, (snakehead::Int) mid);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
 
     if (lo < 0) {
         // L153: raise ValueError("lo must be non-negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("lo must be non-negative"))), 153);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 153);
     }
-    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
-            SNK_KEEP(end, hi); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-                SNK_KEEP(mid);
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L157: if less(a[mid], x):
         //           lo = mid + 1
         //       else:
         //           end = mid
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 157);
         bool result_1 = less(item_1, x);  SNK_KEEP(x); SNK_CHECK(157);
         if (result_1) {
-            lo = snakehead::small(mid.value() + 1);  SNK_KEEP(lo);
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {
             end = mid;  SNK_KEEP(end);
         }
@@ -291,27 +269,27 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
 
 // L164: def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
-template <class T> void _insort_right_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
+template <class T> void _insort_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
 
     // L165: a.insert(_bisect_right_objects(a, x, lo, hi, less=less), x)
-    snakehead::Int _bisect_right_objects_1 =
-            ::snk::bisect::_bisect_right_objects<T>(a, x, lo, hi, less);  SNK_CHECK(165);
+    Int _bisect_right_objects_1 = bisect::_bisect_right_objects<T>(a, x, lo, hi, less);
+            SNK_CHECK(165);
     a.insert(_bisect_right_objects_1, x);  SNK_KEEP(x); SNK_CHECK(165);
 }
 
 // L168: def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
-template <class T> void _insort_left_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
+template <class T> void _insort_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
 
     // L169: a.insert(_bisect_left_objects(a, x, lo, hi, less=less), x)
-    snakehead::Int _bisect_left_objects_1 =
-            ::snk::bisect::_bisect_left_objects<T>(a, x, lo, hi, less);  SNK_CHECK(169);
+    Int _bisect_left_objects_1 = bisect::_bisect_left_objects<T>(a, x, lo, hi, less);
+            SNK_CHECK(169);
     a.insert(_bisect_left_objects_1, x);  SNK_KEEP(x); SNK_CHECK(169);
 }
 

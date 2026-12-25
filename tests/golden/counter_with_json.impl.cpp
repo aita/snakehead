@@ -18,59 +18,50 @@ import json;
 
 namespace snk::counter_with_json {
 
+using py::Any, py::Int, py::Optional, py::dict, py::list;
+
+constexpr const char* snk_file_ = "counter_with_json.py";
+
 // counter_with_json.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::collections::Counter<snakehead::str>*) counter_1,
-            (::snk::collections::Counter<snakehead::str>*) counter_2, (snakehead::Int) _getitem_1,
-            (snakehead::str) dumps_1, (::snk::collections::Counter<snakehead::str>*) _add_1,
-            (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) snk_u,
-            (::snk::collections::Counter<snakehead::str>*) _sub_1,
-            (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) snk_u_1);
+    SNK_ROOTS((::snk::collections::Counter<str>*) counter_1,
+            (::snk::collections::Counter<str>*) counter_2, (Int) _getitem_1, (str) dumps_1,
+            (::snk::collections::Counter<str>*) _add_1, (list<std::pair<str, Int>>) snk_u,
+            (::snk::collections::Counter<str>*) _sub_1, (list<std::pair<str, Int>>) snk_u_1);
 
     ::snk::json::snk_h_init();  SNK_CHECK_GC(2);
 
     // L5: a = Counter("abca")
-    ::snk::collections::Counter<snakehead::str>* counter_1 =
-            snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
-            snakehead::iter_list(snakehead::str("abca").chars()),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(5);
-    ::snk::counter_with_json::a =
-            snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_1);
+    ::snk::collections::Counter<str>* counter_1 =
+            py::init_rooted(py::make<::snk::collections::Counter<str>>(),
+            py::iter_list(str("abca").chars()), Optional<dict<str, Int>>{py::nothing});
+            SNK_KEEP(counter_1); SNK_CHECK_GC(5);
+    counter_with_json::a = py::stored_global<::snk::collections::Counter<str>*>(counter_1);
             SNK_DROP(counter_1); SNK_CHECK(5);
     // L6: b = Counter("bcd")
-    ::snk::collections::Counter<snakehead::str>* counter_2 =
-            snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
-            snakehead::iter_list(snakehead::str("bcd").chars()),
-            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
-            snakehead::nothing});  SNK_KEEP(counter_2); SNK_CHECK_GC(6);
-    ::snk::counter_with_json::b =
-            snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_2);
+    ::snk::collections::Counter<str>* counter_2 =
+            py::init_rooted(py::make<::snk::collections::Counter<str>>(),
+            py::iter_list(str("bcd").chars()), Optional<dict<str, Int>>{py::nothing});
+            SNK_KEEP(counter_2); SNK_CHECK_GC(6);
+    counter_with_json::b = py::stored_global<::snk::collections::Counter<str>*>(counter_2);
             SNK_DROP(counter_2); SNK_CHECK(6);
     // L7: print(json.dumps({"a": a["a"]}), sorted((a + b).items()), sorted((a - b).items()))
-    snakehead::Int _getitem_1 = ::snk::counter_with_json::a->snk_u_ZuZugetitem_Zu("a");
+    Int _getitem_1 = counter_with_json::a->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_1); SNK_CHECK(7);
-    snakehead::str dumps_1 = ::snk::json::dumps(
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"a", snakehead::box(_getitem_1)}}), false, true, true, true, snakehead::Any(),
-            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
-            snakehead::dict<snakehead::str, snakehead::Any>());
+    str dumps_1 = ::snk::json::dumps(py::box(dict<str, Any>{{"a", py::box(_getitem_1)}}), false,
+            true, true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
             SNK_KEEP(dumps_1, _getitem_1); SNK_CHECK_GC(7);
-    ::snk::collections::Counter<snakehead::str>* _add_1 =
-            ::snk::counter_with_json::a->operator+(::snk::counter_with_json::b);
-            SNK_KEEP(_add_1); SNK_CHECK(7);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u =
-            snakehead::sorted(_add_1->_dict().items_view().list(), false);
+    ::snk::collections::Counter<str>* _add_1 =
+            counter_with_json::a->operator+(counter_with_json::b);  SNK_KEEP(_add_1); SNK_CHECK(7);
+    list<std::pair<str, Int>> snk_u = py::sorted(_add_1->_dict().items_view().list(), false);
             SNK_KEEP(snk_u); SNK_DROP(_add_1); SNK_GC();
-    ::snk::collections::Counter<snakehead::str>* _sub_1 =
-            ::snk::counter_with_json::a->operator-(::snk::counter_with_json::b);
-            SNK_KEEP(_sub_1); SNK_CHECK(7);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u_1 =
-            snakehead::sorted(_sub_1->_dict().items_view().list(), false);
+    ::snk::collections::Counter<str>* _sub_1 =
+            counter_with_json::a->operator-(counter_with_json::b);  SNK_KEEP(_sub_1); SNK_CHECK(7);
+    list<std::pair<str, Int>> snk_u_1 = py::sorted(_sub_1->_dict().items_view().list(), false);
             SNK_KEEP(snk_u_1); SNK_DROP(_sub_1); SNK_GC();
-    snakehead::print(dumps_1, snk_u, snk_u_1);
+    py::print(dumps_1, snk_u, snk_u_1);
             SNK_KEEP(dumps_1, snk_u, snk_u_1); SNK_DROP(dumps_1, snk_u, snk_u_1); SNK_CHECK_GC(7);
 }
 
@@ -78,19 +69,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -100,7 +91,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::counter_with_json::snk_h_init();  SNK_CHECK(2);
+    counter_with_json::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::counter_with_json

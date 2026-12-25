@@ -18,16 +18,20 @@ import snakehead;
 
 namespace snk::layout_and_literals {
 
+using py::bytes;
+
+constexpr const char* snk_file_ = "layout_and_literals.py";
+
 // L5: def tabs(x: bool) -> None:
 SNK_SMALL void tabs(bool x)
 {
     SNK_DEF("tabs", 5, void);
 
     if (x) {
-        snakehead::print("tab");
+        py::print("tab");
     }
     if (x) {
-        snakehead::print("tab, then spaces");
+        py::print("tab, then spaces");
     }
 }
 
@@ -36,28 +40,27 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::layout_and_literals::tabs(true);  SNK_CHECK(12);
-    ::snk::layout_and_literals::d =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"}", 1}, {"#", 2}, {"a", 3}});
+    layout_and_literals::tabs(true);  SNK_CHECK(12);
+    layout_and_literals::d = py::stored_global<dict<str, Int>>(
+            dict<str, Int>{{"}", 1}, {"#", 2}, {"a", 3}});
     // L14: print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::layout_and_literals::d.item("}", item_1), 14);
-            SNK_ROOTS((snakehead::str) value_1, (snakehead::Int) item_2, (snakehead::str) tmp_1,
-                    (snakehead::bytes) snk_u, (snakehead::bytes) snk_u_1, (snakehead::str) tmp_2);
-    snakehead::str value_1 = snakehead::format(item_1);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::layout_and_literals::d.item("a", item_2), 14);  SNK_KEEP(item_2);
-    snakehead::str tmp_1 = snakehead::format_int(item_2, snakehead::format(">", 4));
+    Int item_1{};
+    SNK_REQUIRE(layout_and_literals::d.item("}", item_1), 14);
+            SNK_ROOTS((str) value_1, (Int) item_2, (str) tmp_1, (bytes) snk_u, (bytes) snk_u_1,
+                    (str) tmp_2);
+    str value_1 = py::format(item_1);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    Int item_2{};
+    SNK_REQUIRE(layout_and_literals::d.item("a", item_2), 14);  SNK_KEEP(item_2);
+    str tmp_1 = py::format_int(item_2, py::format(">", 4));
             SNK_KEEP(tmp_1, item_2); SNK_CHECK_GC(14);
-    snakehead::print("#", value_1, snakehead::format(tmp_1, "|"));
+    py::print("#", value_1, py::format(tmp_1, "|"));
             SNK_KEEP(tmp_1, value_1); SNK_DROP(tmp_1, value_1); SNK_CHECK_GC(14);
-    snakehead::print(255, 2, 15, 1000.50e10, 1e-03, .5, 5., 0);  SNK_GC();
+    py::print(255, 2, 15, 1000.50e10, 1e-03, .5, 5., 0);  SNK_GC();
     // L16: print(b"\xe9", rb"\d", "\U0010FFFF" == chr(0x10ffff))
-    snakehead::bytes snk_u = snakehead::bytes_literal<"\351">();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::bytes snk_u_1 = snakehead::bytes_literal<"\\d">();  SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::str tmp_2 = snakehead::chr(1114111);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-    snakehead::print(snk_u, snk_u_1, "􏿿" == tmp_2);
+    bytes snk_u = py::bytes_literal<"\351">();  SNK_KEEP(snk_u); SNK_GC();
+    bytes snk_u_1 = py::bytes_literal<"\\d">();  SNK_KEEP(snk_u_1); SNK_GC();
+    str tmp_2 = py::chr(1114111);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+    py::print(snk_u, snk_u_1, "􏿿" == tmp_2);
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1, tmp_2); SNK_GC();
 }
 
@@ -65,19 +68,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -88,7 +91,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::layout_and_literals::snk_h_init();  SNK_CHECK(12);
+    layout_and_literals::snk_h_init();  SNK_CHECK(12);
 }
 
 }  // namespace snk::layout_and_literals

@@ -16,59 +16,64 @@ export module reflect_find_type;
 
 import snakehead;
 
+namespace snk::reflect_find_type {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::reflect_find_type
+
 export namespace snk::reflect_find_type {
 
-inline constexpr const char* snk_file_ = "reflect_find_type.py";
-
 // L7: class Plugin:
-struct Plugin : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Plugin : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def run(self) -> str:
-    virtual snakehead::str run();
+    virtual str run();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Echo(Plugin):
 struct Echo : Plugin {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L16: def run(self) -> str:
-    SNK_SMALL snakehead::str run() override;
+    SNK_SMALL str run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Other:
-struct Other : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Other : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int LIMIT{};
+inline Int LIMIT{};
 
 // L27: def helper() -> int:
-SNK_SMALL snakehead::Int helper();
+SNK_SMALL Int helper();
 
 // L31: def load(name: str) -> None:
-void load(snakehead::str name);
+void load(str name);
 
 // L44: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LIMIT);
+    py::trace(tracer, LIMIT);
 }
 
 // reflect_find_type.py's top, which the initialisation runs.

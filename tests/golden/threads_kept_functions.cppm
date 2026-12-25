@@ -21,76 +21,67 @@ import threading;
 
 namespace snk::threads_kept_functions {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::threads_kept_functions
 
 export namespace snk::threads_kept_functions {
 
-inline constexpr const char* snk_file_ = "threads_kept_functions.py";
-
 void tick();
 bool is_ready();
 void by_field();
 void by_default();
-snakehead::fn<void()> keeps(snakehead::fn<void()> f);
+fn<void()> keeps(fn<void()> f);
 void by_closure();
 void by_list();
-snakehead::Int by_key(snakehead::Int n);
+Int by_key(Int n);
 
 // L41: @dataclass
 // L42: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<void()> then{};
-    snakehead::list<snakehead::fn<void()>> more{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<void()> then{};
+    list<fn<void()>> more{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::fn<void()> then, snakehead::list<snakehead::fn<void()>> more);
+    void init_(fn<void()> then, list<fn<void()>> more);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: class Work:
-struct Work : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::threading::Barrier> barrier{};
-    snakehead::member<::snk::threading::Condition> cond{};
-    snakehead::fn<bool()> predicate{};
-    snakehead::member<Holder> holder{};
-    snakehead::fn<void()> closure{};
-    snakehead::member<::snk::queue::Queue<snakehead::fn<void()>>> queue{};
-    snakehead::list<snakehead::fn<void()>> calls{};
-    snakehead::fn<snakehead::Int(snakehead::Int)> key{};
+struct Work : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::threading::Barrier> barrier{};
+    py::member<::snk::threading::Condition> cond{};
+    fn<bool()> predicate{};
+    py::member<Holder> holder{};
+    fn<void()> closure{};
+    py::member<::snk::queue::Queue<fn<void()>>> queue{};
+    list<fn<void()>> calls{};
+    fn<Int(Int)> key{};
 
     // L77: def __init__(self) -> None:
     void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* lock{};
-inline snakehead::list<snakehead::Int> at_barrier =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> at_wait =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::str> at_log = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> in_field =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> in_default =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> in_closure =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> in_queue =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> in_list =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> at_key = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<bool> ready = snakehead::list<bool>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> main_only =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> at_barrier = list<Int>::of_object(nullptr);
+inline list<Int> at_wait = list<Int>::of_object(nullptr);
+inline list<str> at_log = list<str>::of_object(nullptr);
+inline list<Int> in_field = list<Int>::of_object(nullptr);
+inline list<Int> in_default = list<Int>::of_object(nullptr);
+inline list<Int> in_closure = list<Int>::of_object(nullptr);
+inline list<Int> in_queue = list<Int>::of_object(nullptr);
+inline list<Int> in_list = list<Int>::of_object(nullptr);
+inline list<Int> at_key = list<Int>::of_object(nullptr);
+inline list<bool> ready = list<bool>::of_object(nullptr);
+inline list<Int> main_only = list<Int>::of_object(nullptr);
 
 // L24: def tick() -> None:
 SNK_SMALL void tick();
@@ -109,14 +100,14 @@ SNK_SMALL void by_default();
 
 // L52: def run() -> None:
 struct run_closure_0 {
-    snakehead::fn<void()> f;
+    fn<void()> f;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: def keeps(f: Callable[[], None]) -> Callable[[], None]:
-snakehead::fn<void()> keeps(snakehead::fn<void()> f);
+fn<void()> keeps(fn<void()> f);
 
 // L59: def by_closure() -> None:
 SNK_SMALL void by_closure();
@@ -128,7 +119,7 @@ SNK_SMALL void by_queue();
 SNK_SMALL void by_list();
 
 // L71: def by_key(n: int) -> int:
-SNK_SMALL snakehead::Int by_key(snakehead::Int n);
+SNK_SMALL Int by_key(Int n);
 
 // L88: def work(w: Work) -> None:
 void work(Work* w);
@@ -137,25 +128,25 @@ void work(Work* w);
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, lock);
-    snakehead::trace(snk_h_tracer, at_barrier);
-    snakehead::trace(snk_h_tracer, at_wait);
-    snakehead::trace(snk_h_tracer, at_log);
-    snakehead::trace(snk_h_tracer, in_field);
-    snakehead::trace(snk_h_tracer, in_default);
-    snakehead::trace(snk_h_tracer, in_closure);
-    snakehead::trace(snk_h_tracer, in_queue);
-    snakehead::trace(snk_h_tracer, in_list);
-    snakehead::trace(snk_h_tracer, at_key);
-    snakehead::trace(snk_h_tracer, ready);
+    py::trace(tracer, lock);
+    py::trace(tracer, at_barrier);
+    py::trace(tracer, at_wait);
+    py::trace(tracer, at_log);
+    py::trace(tracer, in_field);
+    py::trace(tracer, in_default);
+    py::trace(tracer, in_closure);
+    py::trace(tracer, in_queue);
+    py::trace(tracer, in_list);
+    py::trace(tracer, at_key);
+    py::trace(tracer, ready);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, main_only);
+    py::trace(tracer, main_only);
 }
 
 // threads_kept_functions.py's top, which the initialisation runs.

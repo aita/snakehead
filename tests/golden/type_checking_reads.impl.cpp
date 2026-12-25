@@ -23,6 +23,10 @@ import string;
 
 namespace snk::type_checking_reads {
 
+using py::Iterator, py::NameError, py::fn, py::list;
+
+constexpr const char* snk_file_ = "type_checking_reads.py";
+
 // (the __init__ @dataclass generates)
 void Holder::init_(double pi)
 {
@@ -32,7 +36,7 @@ void Holder::init_(double pi)
 // L67: def get(self) -> float:
 SNK_SMALL double Holder::get()
 {
-    return pi;
+    return this->pi;
 }
 
 // L15: def root() -> float:
@@ -42,20 +46,18 @@ double root()
 
     // L16: return math.sqrt(2.0)
     // L16: math.sqrt(2.0)
-    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(
-            snakehead::box(snakehead::str("name 'math' is not defined"))), 16);
-    double snk_h_read16_11_1 = snakehead::math::sqrt(2.0);  SNK_CHECK(16);
-    return snk_h_read16_11_1;
+    SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'math' is not defined"))), 16);
+    double read16 = py::math::sqrt(2.0);  SNK_CHECK(16);
+    return read16;
 }
 
 // L19: def is_template(o: int | Template) -> bool:
-bool is_template(std::variant<::snk::string::Template*, snakehead::Int> o)
+bool is_template(std::variant<::snk::string::Template*, Int> o)
 {
     SNK_DEF("is_template", 19, bool);
 
     // L20: Template)
-    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(
-            snakehead::box(snakehead::str("name 'Template' is not defined"))), 20);
+    SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 20);
 }
 
 // L23: def half() -> float:
@@ -63,27 +65,24 @@ double half()
 {
     SNK_DEF("half", 23, double);
 
-    snakehead::print("before");  SNK_GC();
+    py::print("before");  SNK_GC();
     // L25: return pi / 2.0
     // L25: pi / 2.0
-    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(
-            snakehead::box(snakehead::str("name 'pi' is not defined"))), 25);
-    double snk_h_read25_11_2 = ::snk::math::pi;
-    return snk_h_read25_11_2 / 2.0;
+    SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'pi' is not defined"))), 25);
+    double read25 = ::snk::math::pi;
+    return read25 / 2.0;
 }
 
 // L28: def make(s: str) -> "Template":
-::snk::string::Template* make(snakehead::str s)
+::snk::string::Template* make(str s)
 {
     SNK_DEF("make", 28, ::snk::string::Template*);
 
     // L29: return Template(s)
     // L29: Template(s)
-    SNK_RAISE(snakehead::exception_with<snakehead::NameError>(
-            snakehead::box(snakehead::str("name 'Template' is not defined"))), 29);
-    ::snk::string::Template* snk_h_read29_11_3 =
-            snakehead::init(snakehead::make<::snk::string::Template>(), s);
-    return snk_h_read29_11_3;
+    SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 29);
+    ::snk::string::Template* read29 = py::init(py::make<::snk::string::Template>(), s);
+    return read29;
 }
 
 // L32: def cond(b: bool) -> float:
@@ -97,10 +96,9 @@ double cond(bool b)
         value_1 = 1.0;
     } else {
         // L33: pi
-        SNK_RAISE(snakehead::exception_with<snakehead::NameError>(
-                snakehead::box(snakehead::str("name 'pi' is not defined"))), 33);
-        double snk_h_read33_25_4 = ::snk::math::pi;
-        value_1 = snk_h_read33_25_4;
+        SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'pi' is not defined"))), 33);
+        double read33 = ::snk::math::pi;
+        value_1 = read33;
     }
     return value_1;
 }
@@ -120,117 +118,112 @@ double lambda_closure_0::operator()(double pi)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Holder>) holder_obj, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (snakehead::str) tmp_3, (::snk::string::Template*) make_1, (snakehead::str) tmp_4,
-            (snakehead::str) tmp_5, (snakehead::str) tmp_6,
-            (snakehead::list<double>) snk_h_comp_79_6, (snakehead::shadow::ErasedWide) snk_held_4,
-            (snakehead::list<double>) snk_h_comp_80_11, (snakehead::fn<double(double)>) snk_u,
-            (snakehead::Iterator<double>*) generator_1);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (str) tmp_1, (str) tmp_2, (str) tmp_3,
+            (::snk::string::Template*) make_1, (str) tmp_4, (str) tmp_5, (str) tmp_6,
+            (list<double>) comp, (py::shadow::ErasedWide) held, (list<double>) comp_2,
+            (fn<double(double)>) snk_u, (Iterator<double>*) generator_1);
 
-    snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
 
     SNK_TRY {
         // L37: print(root())
-        double root_1 = ::snk::type_checking_reads::root();  SNK_CHECK_GC(37);
-        snakehead::print(root_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        double root_1 = type_checking_reads::root();  SNK_CHECK_GC(37);
+        py::print(root_1);  SNK_GC();
+    } SNK_EXCEPT(NameError, e) {
         // L39: print("NameError:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-        snakehead::print("NameError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+        py::print("NameError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
     } SNK_END_TRY
     SNK_TRY {
         // L41: print(half())
-        double half_1 = ::snk::type_checking_reads::half();  SNK_CHECK_GC(41);
-        snakehead::print(half_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        double half_1 = type_checking_reads::half();  SNK_CHECK_GC(41);
+        py::print(half_1);  SNK_GC();
+    } SNK_EXCEPT(NameError, e) {
         // L43: print("NameError:", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-        snakehead::print("NameError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(43);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+        py::print("NameError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(43);
     } SNK_END_TRY
     SNK_TRY {
         // L45: print(is_template(1))
-        bool is_template_1 = ::snk::type_checking_reads::is_template(
-                std::variant<::snk::string::Template*, snakehead::Int>{std::in_place_index<1>, 1});
+        bool is_template_1 = type_checking_reads::is_template(
+                std::variant<::snk::string::Template*, Int>{std::in_place_index<1>, 1});
                 SNK_CHECK(45);
-        snakehead::print(is_template_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        py::print(is_template_1);  SNK_GC();
+    } SNK_EXCEPT(NameError, e) {
         // L47: print("NameError:", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        snakehead::print("NameError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(47);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
+        py::print("NameError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         // L49: print(make("a").template)
-        ::snk::string::Template* make_1 = ::snk::type_checking_reads::make("a");
+        ::snk::string::Template* make_1 = type_checking_reads::make("a");
                 SNK_KEEP(make_1); SNK_CHECK_GC(49);
-        snakehead::print(make_1->template_);  SNK_DROP(make_1); SNK_CHECK_GC(49);
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        py::print(make_1->template_);  SNK_DROP(make_1); SNK_CHECK_GC(49);
+    } SNK_EXCEPT(NameError, e) {
         // L51: print("NameError:", e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        snakehead::print("NameError:", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(51);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
+        py::print("NameError:", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print(cond(True))
-    double cond_1 = ::snk::type_checking_reads::cond(true);  SNK_CHECK_GC(52);
-    snakehead::print(cond_1);  SNK_GC();
+    double cond_1 = type_checking_reads::cond(true);  SNK_CHECK_GC(52);
+    py::print(cond_1);  SNK_GC();
     SNK_TRY {
         // L54: print(cond(False))
-        double cond_2 = ::snk::type_checking_reads::cond(false);  SNK_CHECK(54);
-        snakehead::print(cond_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        double cond_2 = type_checking_reads::cond(false);  SNK_CHECK(54);
+        py::print(cond_2);  SNK_GC();
+    } SNK_EXCEPT(NameError, e) {
         // L56: print("NameError:", e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
-        snakehead::print("NameError:", tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(56);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
+        py::print("NameError:", tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(56);
     } SNK_END_TRY
     SNK_TRY {
         // L58: print(half())
-        double half_2 = ::snk::type_checking_reads::half();  SNK_CHECK(58);
-        snakehead::print(half_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        double half_2 = type_checking_reads::half();  SNK_CHECK(58);
+        py::print(half_2);  SNK_GC();
+    } SNK_EXCEPT(NameError, e) {
         // L60: print("NameError:", e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
-        snakehead::print("NameError:", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(60);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
+        py::print("NameError:", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(60);
     } SNK_END_TRY
 
-    snakehead::print(snakehead::init_rooted(holder_obj.make(), 2.0)->get());  SNK_GC();
+    py::print(py::init_rooted(holder_obj.make(), 2.0)->get());  SNK_GC();
 
-    snakehead::print(::snk::type_checking_reads::scale(1.5));  SNK_GC();
+    py::print(type_checking_reads::scale(1.5));  SNK_GC();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
-    snakehead::list<double> snk_h_comp_79_6;  SNK_KEEP(snk_h_comp_79_6);
+    list<double> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_4 = snakehead::list<double>{1.0, 2.0};  SNK_KEEP(snk_held_4);
-        for (double snk_h_v_pi_79_6 : snk_held_4) {  SNK_GC_POLL(79);
-            snk_h_comp_79_6.append(snk_h_v_pi_79_6 * 2.0);
+        auto&& held = list<double>{1.0, 2.0};  SNK_KEEP(held);
+        for (double pi : held) {  SNK_GC_POLL(79);
+            comp.append(pi * 2.0);
         }
     }
-    snakehead::print(snk_h_comp_79_6);
-            SNK_KEEP(snk_h_comp_79_6); SNK_DROP(snk_h_comp_79_6); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
-    snakehead::list<double> snk_h_comp_80_11;  SNK_KEEP(snk_h_comp_80_11);
-    double snk_h_elt_80_11;
+    list<double> comp_2;  SNK_KEEP(comp_2);
+    double elt;
     // L80: map(lambda pi: pi + 1.0, [1.0])))
-    snakehead::fn<double(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
-    snakehead::Iterator<double>* generator_1 =
-            snakehead::map_iter(snk_u, snakehead::iter_list(snakehead::list<double>{1.0}));
+    fn<double(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
+    Iterator<double>* generator_1 = py::map_iter(snk_u, py::iter_list(list<double>{1.0}));
             SNK_KEEP(generator_1, snk_u); SNK_DROP(snk_u); SNK_GC();
-    while (generator_1->next(snk_h_elt_80_11)) {  SNK_GC_POLL(80);
-        snk_h_comp_80_11.append(snk_h_elt_80_11);
+    while (generator_1->next(elt)) {  SNK_GC_POLL(80);
+        comp_2.append(elt);
     }
             SNK_DROP(generator_1); SNK_CHECK(80);
-    snakehead::print(snk_h_comp_80_11);
-            SNK_KEEP(snk_h_comp_80_11); SNK_DROP(snk_h_comp_80_11); SNK_GC();
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_GC();
 }
 
 // The module's initialisation (type_checking_reads.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -239,22 +232,20 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::type_checking_reads::snk_h_init();  SNK_CHECK(36);
+    type_checking_reads::snk_h_init();  SNK_CHECK(36);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->pi);
+    py::trace(t, this->pi);
 }
 
-const snakehead::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0,
-        &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-        snakehead::type_id("__main__", "Holder"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Holder>};
+const py::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0, &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, 0, py::object_offset_of<Holder>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::type_checking_reads

@@ -1,75 +1,75 @@
 snakehead-sourcemap 1
 file unions.cppm unions.py
 0 104 main()
-128 16 class Point:
-141 21 class Circle:
-156 56 class Slot:
+126 16 class Point:
+139 21 class Circle:
+154 56 class Slot:
 file unions.impl.cpp unions.py
 0 104 main()
-34 22 def __init__(self, r: float) -> None:
-36 23 self.r = r
-40 25 def area(self) -> float:
-42 26 return 3.0 * self.r * self.r
-46 57 def __init__(self) -> None:
-48 58 self.held: int | float | None = None
-53 60 def put(self, v: int | float) -> None:
-57 61 self.held = v
-f 54 61 60 put
-64 29 def describe(v: int | str | None) -> str:
-68 30 if v is None:
-69 31 return "nothing"
-72 32 if isinstance(v, int):
-74 33 return f"int {v + 1}"
-78 34 return "str " + v
-f 65 79 29 describe
-82 37 def size(s: Point | Circle) -> float:
-86 38 if isinstance(s, Circle):
-87 39 return s.area()
-90 41 return float(s.x * s.y)
-f 83 95 37 size
-98 44 def parse(text: str) -> int | str:
-104 45 if text[0] >= "0" and text[0] <= "9":
-108 46 return int(text)
-111 47 return text
-f 99 112 44 parse
-115 50 def first_word(words: list[str]) -> str | None:
-117 51 if len(words) == 0:
-118 52 return None
-120 53 return words[0]
-124 64 def main() -> None:
-143 65 print(describe(None), describe(41), describe("hi"))
-155 66 print(size(Point(2, 3)), size(Circle(1.0)))
-162 67 for t in ["12", "abc", "7"]:
-166 68 p = parse(t)
-169 69 print(p, repr(p), str(p), f"<{p}>")
-177 70 if isinstance(p, int) and p > 10:
-178 71 print("big", p * 2)
-184 72 w = first_word(["one", "two"])
-186 73 if w is not None:
-187 74 print(len(w), w)
-190 75 print(first_word([]))
-192 76 s = Slot()
-193 77 print(s.held)
-194 78 s.put(3)
-195 79 print(s.held)
-196 80 s.put(2.5)
-197 81 print(s.held)
-198 82 items: list[int | str] = [1, "a", 2]
-203 83 total = 0
-204 84 for it in items:
-205 85 if isinstance(it, int):
-206 86 total += it
-208 88 print("skip", it)
-212 89 print(total)
-213 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-217 91 for k in names:
-219 92 v = names[k]
-222 93 print(k, v)
-226 94 n: int | None = 3
-228 95 while n is not None:
-229 96 print("n", n)
-230 97 n = n - 1 if n > 0 else None
-234 98 q: list[int] | str = [1, 2]
-237 99 if isinstance(q, list):
-239 100 print(q[len(sys.argv) + 1])
-f 125 244 64 main
+39 22 def __init__(self, r: float) -> None:
+41 23 self.r = r
+45 25 def area(self) -> float:
+47 26 return 3.0 * self.r * self.r
+51 57 def __init__(self) -> None:
+53 58 self.held: int | float | None = None
+58 60 def put(self, v: int | float) -> None:
+62 61 self.held = v
+f 59 66 60 put
+69 29 def describe(v: int | str | None) -> str:
+73 30 if v is None:
+74 31 return "nothing"
+77 32 if isinstance(v, int):
+79 33 return f"int {v + 1}"
+83 34 return "str " + v
+f 70 84 29 describe
+87 37 def size(s: Point | Circle) -> float:
+91 38 if isinstance(s, Circle):
+92 39 return s.area()
+95 41 return float(s.x * s.y)
+f 88 99 37 size
+102 44 def parse(text: str) -> int | str:
+108 45 if text[0] >= "0" and text[0] <= "9":
+112 46 return int(text)
+115 47 return text
+f 103 116 44 parse
+119 50 def first_word(words: list[str]) -> str | None:
+121 51 if len(words) == 0:
+122 52 return None
+124 53 return words[0]
+128 64 def main() -> None:
+141 65 print(describe(None), describe(41), describe("hi"))
+152 66 print(size(Point(2, 3)), size(Circle(1.0)))
+159 67 for t in ["12", "abc", "7"]:
+162 68 p = parse(t)
+164 69 print(p, repr(p), str(p), f"<{p}>")
+170 70 if isinstance(p, int) and p > 10:
+171 71 print("big", p * 2)
+177 72 w = first_word(["one", "two"])
+178 73 if w is not None:
+179 74 print(len(w), w)
+182 75 print(first_word([]))
+183 76 s = Slot()
+184 77 print(s.held)
+185 78 s.put(3)
+186 79 print(s.held)
+187 80 s.put(2.5)
+188 81 print(s.held)
+189 82 items: list[int | str] = [1, "a", 2]
+192 83 total = 0
+193 84 for it in items:
+194 85 if isinstance(it, int):
+195 86 total += it
+197 88 print("skip", it)
+201 89 print(total)
+202 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+205 91 for k in names:
+207 92 v = names[k]
+210 93 print(k, v)
+213 94 n: int | None = 3
+214 95 while n is not None:
+215 96 print("n", n)
+216 97 n = n - 1 if n > 0 else None
+219 98 q: list[int] | str = [1, 2]
+221 99 if isinstance(q, list):
+223 100 print(q[len(sys.argv) + 1])
+f 129 228 64 main

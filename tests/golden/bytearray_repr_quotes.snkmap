@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file bytearray_repr_quotes.cppm bytearray_repr_quotes.py
 file bytearray_repr_quotes.impl.cpp bytearray_repr_quotes.py
-19 3 for b in [b"'", b'"', b"'\"", b"it's", b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]:
-38 4 print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
-f 20 54 1 <module>
+23 3 for b in [b"'", b'"', b"'\"", b"it's", b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]:
+39 4 print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
+f 24 54 1 <module>
 58 3 for b in [b"'", b'"', b"'\"", b"it's", b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]:

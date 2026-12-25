@@ -16,6 +16,10 @@ import snakehead;
 
 namespace snk::optional_subclass {
 
+using py::none;
+
+constexpr const char* snk_file_ = "optional_subclass.py";
+
 // L12: def to_base(s: Sub | None) -> Base | None:
 SNK_SMALL Base* to_base(Sub* s)
 {
@@ -27,9 +31,8 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 16, void);
 
-    Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());  SNK_ROOTS(b);
-    snakehead::print(b != snakehead::none,
-            ::snk::optional_subclass::to_base(nullptr) == snakehead::none);  SNK_DROP(b); SNK_GC();
+    Base* b = optional_subclass::to_base(py::make<Sub>());  SNK_ROOTS(b);
+    py::print(b != none, optional_subclass::to_base(nullptr) == none);  SNK_DROP(b); SNK_GC();
 }
 
 // optional_subclass.py's top, which the initialisation runs.
@@ -37,21 +40,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::optional_subclass::main();  SNK_CHECK_GC(21);
+    optional_subclass::main();  SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (optional_subclass.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -60,27 +63,26 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::optional_subclass::snk_h_init();  SNK_CHECK(21);
+    optional_subclass::snk_h_init();  SNK_CHECK(21);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer&) const {}
+void Base::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
+const py::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
         &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Base>};
+const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Base>};
 
 }  // namespace snk::optional_subclass

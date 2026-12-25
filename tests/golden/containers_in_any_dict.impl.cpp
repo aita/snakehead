@@ -24,44 +24,37 @@ import snakehead;
 
 namespace snk::containers_in_any_dict {
 
+using py::frozenset, py::none, py::set;
+using py::operator*;
+
+constexpr const char* snk_file_ = "containers_in_any_dict.py";
+
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-SNK_SMALL snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> t(
-        snakehead::Int n, snakehead::list<snakehead::Int> xs)
+SNK_SMALL Optional<std::pair<list<Int>, Int>> t(Int n, list<Int> xs)
 {
-    return n != 0
-            ? snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>>{
-            snakehead::some, std::pair<snakehead::list<snakehead::Int>, snakehead::Int>{xs, n}}
-            : snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>>{
-            snakehead::nothing};
+    return n != 0 ? Optional<std::pair<list<Int>, Int>>{py::some, std::pair<list<Int>, Int>{xs, n}}
+            : Optional<std::pair<list<Int>, Int>>{py::nothing};
 }
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E,
 //         ...]] | None:
-SNK_SMALL std::variant<snakehead::list<snakehead::tuple_of<E>>,
-        std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-        std::monostate> f(snakehead::Int n, snakehead::list<E> xs,
-        snakehead::dict<snakehead::Int, E> m)
+SNK_SMALL std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f(Int n,
+        list<E> xs, dict<Int, E> m)
 {
     SNK_DEF("f", 16,
-            std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>, std::monostate>);
+            std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate>);
 
     if (n == 0) {
-        return std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-                std::monostate>{std::in_place_index<2>};
+        return std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate>{
+                std::in_place_index<2>};
     }
     if (n == 1) {
-        return std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-                std::monostate>{std::in_place_index<0>,
-                snakehead::list<snakehead::tuple_of<E>>{snakehead::tuple_of<E>{E::A},
-                snakehead::tuple_of<E>{E::A, E::B}}};
+        return std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate>{
+                std::in_place_index<0>, list<tuple_of<E>>{tuple_of<E>{E::A},
+                tuple_of<E>{E::A, E::B}}};
     }
-    return std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate>{std::in_place_index<1>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>{xs, m}};
+    return std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate>{
+            std::in_place_index<1>, std::pair<list<E>, dict<Int, E>>{xs, m}};
 }
 
 // L26: def values() -> None:
@@ -69,91 +62,67 @@ void values()
 {
     SNK_DEF("values", 26, void);
 
-    snakehead::list<snakehead::Int> xs{1};
-    snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> p =
-            ::snk::containers_in_any_dict::t(1, xs);
-            SNK_ROOTS(xs, p, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::dict<E, snakehead::list<E>>) d, (snakehead::list<E>) item_1,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-                    snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) e,
-                    (snakehead::dict<E, snakehead::dict<snakehead::str, E>>) f,
-                    (snakehead::set<std::pair<E, snakehead::Int>>) s, (snakehead::Int) snk_u_2,
-                    (snakehead::frozenset<E>) tmp_1, (snakehead::frozenset<E>) tmp_2);
-    if (p != snakehead::none) {
+    list<Int> xs{1};
+    Optional<std::pair<list<Int>, Int>> p = containers_in_any_dict::t(1, xs);
+            SNK_ROOTS(xs, p, (py::shadow::ErasedWide) held, (dict<E, list<E>>) d, (list<E>) item_1,
+                    (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) e,
+                    (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s, (Int) snk_u_2,
+                    (frozenset<E>) tmp_1, (frozenset<E>) tmp_2);
+    if (p != none) {
         std::get<0>(*p).append(2);  SNK_KEEP(p); SNK_GC();
-        auto snk_held_1 = *p;  SNK_KEEP(snk_held_1, p); SNK_GC();
-        auto& [ys, k] = snk_held_1;
+        auto held = *p;  SNK_KEEP(held, p); SNK_GC();
+        auto& [ys, k] = held;
         ys.append(3);
     }
-    snakehead::print(xs, ::snk::containers_in_any_dict::union_text_(p));
+    py::print(xs, containers_in_any_dict::union_text_(p));
             SNK_KEEP(xs); SNK_DROP(p, xs); SNK_CHECK_GC(33);
-    snakehead::dict<E, snakehead::list<E>> d =
-            snakehead::dict<E, snakehead::list<E>>{{E::A, snakehead::list<E>{E::B}}};  SNK_KEEP(d);
+    dict<E, list<E>> d = dict<E, list<E>>{{E::A, list<E>{E::B}}};  SNK_KEEP(d);
     // L35: print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
-    bool snk_u = snakehead::py_eq(d,
-            snakehead::dict<E, snakehead::list<E>>{{E::A, snakehead::list<E>{E::B}}});
-            SNK_KEEP(d); SNK_GC();
-    snakehead::list<E> item_1 = snakehead::unfilled<snakehead::list<E>>();
+    bool snk_u = py::py_eq(d, dict<E, list<E>>{{E::A, list<E>{E::B}}});  SNK_KEEP(d); SNK_GC();
+    list<E> item_1 = py::unfilled<list<E>>();
     SNK_REQUIRE(d.item(E::A, item_1), 35);  SNK_KEEP(item_1);
-    snakehead::print(d, snk_u, item_1, d.values_view().list(), d.items_view().list());
+    py::print(d, snk_u, item_1, d.values_view().list(), d.items_view().list());
             SNK_KEEP(d, item_1); SNK_DROP(d, item_1); SNK_CHECK_GC(35);
-    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>> e =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>>{
-            {std::pair<snakehead::Int, snakehead::Int>{1, 2},
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
-            std::pair<snakehead::Int, snakehead::str>{3, "x"}}}};  SNK_KEEP(e);
-    snakehead::print(e, snakehead::py_eq(e,
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>>{
-            {std::pair<snakehead::Int, snakehead::Int>{1, 2},
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
-            std::pair<snakehead::Int, snakehead::str>{3, "x"}}}}),
-            ::snk::containers_in_any_dict::union_text_(
-            e.get_or_none(std::pair<snakehead::Int, snakehead::Int>{1, 2})));
+    dict<std::pair<Int, Int>, list<std::pair<Int, str>>> e =
+            dict<std::pair<Int, Int>, list<std::pair<Int, str>>>{
+            {std::pair<Int, Int>{1, 2}, list<std::pair<Int, str>>{std::pair<Int, str>{3, "x"}}}};
+            SNK_KEEP(e);
+    py::print(e,
+            py::py_eq(e,
+            dict<std::pair<Int, Int>, list<std::pair<Int, str>>>{
+            {std::pair<Int, Int>{1, 2}, list<std::pair<Int, str>>{std::pair<Int, str>{3, "x"}}}}),
+            containers_in_any_dict::union_text_(e.get_or_none(std::pair<Int, Int>{1, 2})));
             SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(37);
-    snakehead::dict<E, snakehead::dict<snakehead::str, E>> f =
-            snakehead::dict<E, snakehead::dict<snakehead::str, E>>{
-            {E::A, snakehead::dict<snakehead::str, E>{{"k", E::B}}}};  SNK_KEEP(f);
+    dict<E, dict<str, E>> f = dict<E, dict<str, E>>{{E::A, dict<str, E>{{"k", E::B}}}};
+            SNK_KEEP(f);
     // L39: print(f, f == {E.A: {"k": E.B}}, f[E.A])
-    bool snk_u_1 = snakehead::py_eq(f,
-            snakehead::dict<E, snakehead::dict<snakehead::str, E>>{
-            {E::A, snakehead::dict<snakehead::str, E>{{"k", E::B}}}});  SNK_KEEP(f); SNK_GC();
-    snakehead::dict<snakehead::str, E> item_2 =
-            snakehead::unfilled<snakehead::dict<snakehead::str, E>>();
+    bool snk_u_1 = py::py_eq(f, dict<E, dict<str, E>>{{E::A, dict<str, E>{{"k", E::B}}}});
+            SNK_KEEP(f); SNK_GC();
+    dict<str, E> item_2 = py::unfilled<dict<str, E>>();
     SNK_REQUIRE(f.item(E::A, item_2), 39);
-    snakehead::print(f, snk_u_1, item_2);  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(39);
-    snakehead::dict<double, std::pair<E, bool>> g =
-            snakehead::dict<double, std::pair<E, bool>>{{1.5, std::pair<E, bool>{E::A, true}}};
-            SNK_CHECK(40);
+    py::print(f, snk_u_1, item_2);  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(39);
+    dict<double, std::pair<E, bool>> g =
+            dict<double, std::pair<E, bool>>{{1.5, std::pair<E, bool>{E::A, true}}};  SNK_CHECK(40);
     // L41: print(g, g[1.5], [g], {"a": g})
     std::pair<E, bool> item_3{};
     SNK_REQUIRE(g.item(1.5, item_3), 41);
-    snakehead::print(g, item_3, snakehead::list<snakehead::dict<double, std::pair<E, bool>>>{g},
-            snakehead::dict<snakehead::str, snakehead::dict<double, std::pair<E, bool>>>{{"a", g}});
-            SNK_CHECK_GC(41);
-    snakehead::set<std::pair<E, snakehead::Int>> s =
-            snakehead::set<std::pair<E, snakehead::Int>>{std::pair<E, snakehead::Int>{E::A, 1},
-            std::pair<E, snakehead::Int>{E::B, 2}};  SNK_KEEP(s);
+    py::print(g, item_3, list<dict<double, std::pair<E, bool>>>{g},
+            dict<str, dict<double, std::pair<E, bool>>>{{"a", g}});  SNK_CHECK_GC(41);
+    set<std::pair<E, Int>> s = set<std::pair<E, Int>>{std::pair<E, Int>{E::A, 1},
+            std::pair<E, Int>{E::B, 2}};  SNK_KEEP(s);
     // L43: print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
-    snakehead::Int snk_u_2 = snakehead::len(s);  SNK_KEEP(snk_u_2);
-    bool snk_u_3 = s.contains(std::pair<E, snakehead::Int>{E::A, 1});  SNK_DROP(s); SNK_GC();
-    snakehead::frozenset<E> tmp_1 = snakehead::frozenset_of(snakehead::list<E>{E::A});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-    snakehead::frozenset<E> tmp_2 = snakehead::frozenset_of(snakehead::list<E>{E::A});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    snakehead::print(snk_u_2, snk_u_3, tmp_1 == tmp_2);
+    Int snk_u_2 = py::len(s);  SNK_KEEP(snk_u_2);
+    bool snk_u_3 = s.contains(std::pair<E, Int>{E::A, 1});  SNK_DROP(s); SNK_GC();
+    frozenset<E> tmp_1 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    frozenset<E> tmp_2 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+    py::print(snk_u_2, snk_u_3, tmp_1 == tmp_2);
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
-    snakehead::dict<E, snakehead::list<snakehead::Int>> i =
-            snakehead::dict<E, snakehead::list<snakehead::Int>>{
-            {E::A, snakehead::list<snakehead::Int>{1}}};
+    dict<E, list<Int>> i = dict<E, list<Int>>{{E::A, list<Int>{1}}};
     // L45: i[E.A].append(2)
-    snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    list<Int> item_4 = py::unfilled<list<Int>>();
     SNK_REQUIRE(i.item(E::A, item_4), 45);
     item_4.append(2);
-    snakehead::print(i);  SNK_CHECK_GC(46);
+    py::print(i);  SNK_CHECK_GC(46);
 }
 
 // L49: def tuples() -> None:
@@ -161,84 +130,57 @@ void tuples()
 {
     SNK_DEF("tuples", 49, void);
 
-    snakehead::dict<E,
-            std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int>> d =
-            snakehead::dict<E,
-            std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int>>{
-            {E::A,
-            std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int>{snakehead::dict<snakehead::str, snakehead::Int>{{"k", 1}},
-            snakehead::list<E>{E::B}, 2}}};
+    dict<E, std::tuple<dict<str, Int>, list<E>, Int>> d =
+            dict<E, std::tuple<dict<str, Int>, list<E>, Int>>{
+            {E::A, std::tuple<dict<str, Int>, list<E>, Int>{dict<str, Int>{{"k", 1}}, list<E>{E::B},
+            2}}};
     // L51: x = d[E.A]
-    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int> item_1 =
-            snakehead::unfilled<std::tuple<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<E>, snakehead::Int>>();
+    std::tuple<dict<str, Int>, list<E>, Int> item_1 =
+            py::unfilled<std::tuple<dict<str, Int>, list<E>, Int>>();
     SNK_REQUIRE(d.item(E::A, item_1), 51);
-    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int> x = item_1;
-            SNK_ROOTS(d, x, (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
+    std::tuple<dict<str, Int>, list<E>, Int> x = item_1;
+            SNK_ROOTS(d, x, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (std::tuple<dict<str, Int>, list<E>, Int>) item_2, (list<E>) ys,
+                    (dict<Int, E>) m,
                     (
-                    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-                    snakehead::Int>) item_2, (snakehead::list<E>) ys,
-                    (snakehead::dict<snakehead::Int, E>) m,
-                    (
-                    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                    std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) r,
                     (
-                    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                    std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_1,
                     (
-                    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                    std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_2,
                     (
-                    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                    std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_3,
                     (
-                    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-                    std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_5);
     std::get<0>(x).set("j", 3);  SNK_KEEP(x); SNK_GC();
     std::get<1>(x).append(E::A);  SNK_KEEP(x); SNK_GC();
-    snakehead::print(d, x);  SNK_KEEP(d, x); SNK_DROP(x); SNK_CHECK_GC(54);
+    py::print(d, x);  SNK_KEEP(d, x); SNK_DROP(x); SNK_CHECK_GC(54);
     {
-        auto&& snk_held_3 = d.items();  SNK_KEEP(snk_held_3); SNK_GC();
-        for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2); SNK_GC();
-            auto& [k, v] = snk_held_2;  SNK_POLL(55);
+        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(55);
             std::get<1>(v).append(E::B);
-            snakehead::print(k, v);  SNK_CHECK(57);
+            py::print(k, v);  SNK_CHECK(57);
         }
     }
     // L58: print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
-    std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int> item_2 =
-            snakehead::unfilled<std::tuple<snakehead::dict<snakehead::str, snakehead::Int>,
-            snakehead::list<E>, snakehead::Int>>();
+    std::tuple<dict<str, Int>, list<E>, Int> item_2 =
+            py::unfilled<std::tuple<dict<str, Int>, list<E>, Int>>();
     SNK_REQUIRE(d.item(E::A, item_2), 58);  SNK_KEEP(item_2);
-    snakehead::print(std::get<1>(item_2),
-            snakehead::py_eq(d,
-            snakehead::dict<E,
-            std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int>>{
-            {E::A,
-            std::tuple<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<E>,
-            snakehead::Int>{snakehead::dict<snakehead::str, snakehead::Int>{{"k", 1}, {"j", 3}},
-            snakehead::list<E>{E::B, E::A, E::B}, 2}}}));
+    py::print(std::get<1>(item_2), py::py_eq(d,
+            dict<E, std::tuple<dict<str, Int>, list<E>, Int>>{
+            {E::A, std::tuple<dict<str, Int>, list<E>, Int>{dict<str, Int>{{"k", 1}, {"j", 3}},
+            list<E>{E::B, E::A, E::B}, 2}}}));
             SNK_KEEP(d, item_2); SNK_DROP(item_2); SNK_CHECK_GC(58);
-    snakehead::list<E> ys{E::A};  SNK_KEEP(ys);
-    snakehead::dict<snakehead::Int, E> m = snakehead::dict<snakehead::Int, E>{{1, E::B}};
-            SNK_KEEP(m);
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> r = ::snk::containers_in_any_dict::f(2, ys, m);
-            SNK_KEEP(r); SNK_CHECK(61);
+    list<E> ys{E::A};  SNK_KEEP(ys);
+    dict<Int, E> m = dict<Int, E>{{1, E::B}};  SNK_KEEP(m);
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> r =
+            containers_in_any_dict::f(2, ys, m);  SNK_KEEP(r); SNK_CHECK(61);
     if (r.index() == 1) {
         std::get<0>(*std::get_if<1>(&r)).append(E::B);  SNK_KEEP(r); SNK_GC();
         std::get<1>(*std::get_if<1>(&r)).set(2, E::A);  SNK_KEEP(r); SNK_GC();
@@ -246,30 +188,19 @@ void tuples()
     // L65: print(
     //          r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
     //      )
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> f_1 = ::snk::containers_in_any_dict::f(1, ys, m);
-            SNK_KEEP(f_1); SNK_CHECK(66);
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> f_2 = ::snk::containers_in_any_dict::f(0, ys, m);
-            SNK_KEEP(f_2); SNK_CHECK(66);
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> f_3 = ::snk::containers_in_any_dict::f(1, ys, m);
-            SNK_KEEP(f_3); SNK_CHECK(66);
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> f_4 = ::snk::containers_in_any_dict::f(1, ys, m);  SNK_CHECK(66);
-    bool snk_u = snakehead::py_eq(f_3, f_4);  SNK_KEEP(f_3); SNK_DROP(f_3); SNK_GC();
-    std::variant<snakehead::list<snakehead::tuple_of<E>>,
-            std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-            std::monostate> f_5 = ::snk::containers_in_any_dict::f(2, ys, m);
-            SNK_KEEP(f_5); SNK_CHECK(66);
-    snakehead::print(::snk::containers_in_any_dict::union_text_(r), ys, m,
-            ::snk::containers_in_any_dict::union_text_(
-            snakehead::line_arg(f_1)), ::snk::containers_in_any_dict::union_text_(f_2), snk_u,
-                    snakehead::py_eq(r, f_5));
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_1 =
+            containers_in_any_dict::f(1, ys, m);  SNK_KEEP(f_1); SNK_CHECK(66);
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_2 =
+            containers_in_any_dict::f(0, ys, m);  SNK_KEEP(f_2); SNK_CHECK(66);
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_3 =
+            containers_in_any_dict::f(1, ys, m);  SNK_KEEP(f_3); SNK_CHECK(66);
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_4 =
+            containers_in_any_dict::f(1, ys, m);  SNK_CHECK(66);
+    bool snk_u = py::py_eq(f_3, f_4);  SNK_KEEP(f_3); SNK_DROP(f_3); SNK_GC();
+    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_5 =
+            containers_in_any_dict::f(2, ys, m);  SNK_KEEP(f_5); SNK_CHECK(66);
+    py::print(containers_in_any_dict::union_text_(r), ys, m, containers_in_any_dict::union_text_(
+            py::line_arg(f_1)), containers_in_any_dict::union_text_(f_2), snk_u, py::py_eq(r, f_5));
             SNK_KEEP(f_5, m, r, ys); SNK_DROP(f_1, f_2, f_5, m, r, ys); SNK_CHECK_GC(66);
 }
 
@@ -278,22 +209,22 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::containers_in_any_dict::values();  SNK_CHECK_GC(70);
-    ::snk::containers_in_any_dict::tuples();  SNK_CHECK(71);
+    containers_in_any_dict::values();  SNK_CHECK_GC(70);
+    containers_in_any_dict::tuples();  SNK_CHECK(71);
 }
 
 // The module's initialisation (containers_in_any_dict.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -302,7 +233,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::containers_in_any_dict::snk_h_init();  SNK_CHECK(70);
+    containers_in_any_dict::snk_h_init();  SNK_CHECK(70);
 }
 
 }  // namespace snk::containers_in_any_dict

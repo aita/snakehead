@@ -15,9 +15,14 @@ export module visibility;
 
 import snakehead;
 
-export namespace snk::visibility {
+namespace snk::visibility {
 
-inline constexpr const char* snk_file_ = "visibility.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::visibility
+
+export namespace snk::visibility {
 
 constexpr std::int64_t SCALE = 3;
 
@@ -28,29 +33,29 @@ namespace snk::visibility {
 constexpr std::int64_t OFFSET_ = 7;
 
 // L9: class _Helper:
-struct Helper_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int base{};
+struct Helper_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int base{};
 
     // L10: def __init__(self, base: int) -> None:
-    SNK_SMALL void init_(snakehead::Int base);
+    SNK_SMALL void init_(Int base);
 
     // L13: def apply(self, x: int) -> int:
-    SNK_SMALL snakehead::Int apply(snakehead::Int x);
+    SNK_SMALL Int apply(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def _shifted(x: int) -> int:
-SNK_SMALL snakehead::Int _shifted(snakehead::Int x);
+SNK_SMALL Int _shifted(Int x);
 
 }  // namespace snk::visibility
 
 export namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-SNK_SMALL snakehead::Int compute(snakehead::Int x);
+SNK_SMALL Int compute(Int x);
 
 // L25: def main() -> None:
 void main();

@@ -4,4 +4,4 @@ imports struct_
 def main() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
-cpp-interface 832d79dabf9c070c9cd163d4728b7a68
+cpp-interface d14a98a6f5cc73775cac79ae61dbdfff

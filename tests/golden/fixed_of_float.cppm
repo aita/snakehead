@@ -18,9 +18,14 @@ export module fixed_of_float;
 
 import snakehead;
 
-export namespace snk::fixed_of_float {
+namespace snk::fixed_of_float {
 
-inline constexpr const char* snk_file_ = "fixed_of_float.py";
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::fixed_of_float
+
+export namespace snk::fixed_of_float {
 
 // L11: @noalloc
 // L12: def cell(x: float, size: float) -> i32:
@@ -39,10 +44,10 @@ SNK_SMALL std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> 
 std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide(double x);
 
 // L31: def failing(x: float, how: int) -> str:
-snakehead::str failing(double x, snakehead::Int how);
+str failing(double x, Int how);
 
 // L46: def values() -> list[float]:
-snakehead::list<double> values();
+list<double> values();
 
 // L56: def main() -> None:
 void main();

@@ -14,9 +14,13 @@ export module std_fnmatch;
 
 import snakehead;
 
-export namespace snk::std_fnmatch {
+namespace snk::std_fnmatch {
 
-inline constexpr const char* snk_file_ = "std_fnmatch.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_fnmatch
+
+export namespace snk::std_fnmatch {
 
 // L7: def main() -> None:
 void main();

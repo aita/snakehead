@@ -18,13 +18,19 @@ export module _dyn_builtins;
 
 import snakehead;
 
+namespace snk::_dyn_builtins {
+
+namespace py = snakehead;
+using py::Any, py::dict, py::str, py::tuple_of;
+
+}  // namespace snk::_dyn_builtins
+
 export namespace snk::_dyn_builtins {
 
 // L67: def len_(obj, /):
-SNK_SMALL snakehead::Any len_(snakehead::Any obj);
+SNK_SMALL Any len_(Any obj);
 
 // L71: def max_(*args, **kwds):
-SNK_SMALL snakehead::Any max_(snakehead::tuple_of<snakehead::Any> _dyn_args,
-        snakehead::dict<snakehead::str, snakehead::Any> _dyn_kwds);
+SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 }  // namespace snk::_dyn_builtins

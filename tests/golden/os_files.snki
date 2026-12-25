@@ -17,4 +17,4 @@ def name_of(entry: DirEntry) -> str: noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, KeyError, io.UnsupportedOperation, OSError, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, BaseException, KeyError, io.UnsupportedOperation, OSError, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, BaseException, KeyError, io.UnsupportedOperation, OSError, ZeroDivisionError; may allocate
-cpp-interface 0bad85f3800e386abe9645b051c66b28
+cpp-interface 84e809a46ca2ae1eeecc763f51ebc760

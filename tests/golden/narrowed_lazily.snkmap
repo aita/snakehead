@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file narrowed_lazily.cppm narrowed_lazily.py
-22 5 class N:
-34 10 class C:
-42 41 class M:
-54 52 class H:
+27 5 class N:
+39 10 class C:
+47 41 class M:
+59 52 class H:
 file narrowed_lazily.impl.cpp narrowed_lazily.py
-20 6 def __init__(self, k: int) -> None:
-22 7 self.k = k
-26 42 def __init__(self, k: int) -> None:
-28 43 self.k = k
-32 53 def __init__(self) -> None:
-34 54 self.c: M | None = None
-38 56 def f(self) -> int:
-42 57 if self.c is None:
-43 58 self.c = M(3)
-46 59 return self.c.k
-f 39 48 56 f
-51 17 def lazy() -> int:
-55 18 if C.cur is None:
-56 19 C.cur = N(4)
-60 20 return C.cur.k
-f 52 62 17 lazy
-65 23 def lazy_g() -> int:
-69 25 if g is None:
-70 26 g = N(6)
-74 27 return g.k
-f 66 76 23 lazy_g
-79 46 def loc(x: M | None) -> int:
-84 47 if x is None:
-85 48 x = M(4)
-87 49 return x.k
-f 80 88 46 loc
-91 11 cur: N | None = None
-100 14 g: N | None = None
-103 30 print(lazy(), lazy(), lazy_g())
-107 31 if g is None:
-108 32 g = N(8)
+24 6 def __init__(self, k: int) -> None:
+26 7 self.k = k
+30 42 def __init__(self, k: int) -> None:
+32 43 self.k = k
+36 53 def __init__(self) -> None:
+38 54 self.c: M | None = None
+42 56 def f(self) -> int:
+46 57 if self.c is None:
+47 58 self.c = M(3)
+50 59 return self.c.k
+f 43 52 56 f
+55 17 def lazy() -> int:
+59 18 if C.cur is None:
+60 19 C.cur = N(4)
+63 20 return C.cur.k
+f 56 65 17 lazy
+68 23 def lazy_g() -> int:
+72 25 if g is None:
+73 26 g = N(6)
+76 27 return g.k
+f 69 78 23 lazy_g
+81 46 def loc(x: M | None) -> int:
+86 47 if x is None:
+87 48 x = M(4)
+89 49 return x.k
+f 82 90 46 loc
+93 11 cur: N | None = None
+101 14 g: N | None = None
+104 30 print(lazy(), lazy(), lazy_g())
+108 31 if g is None:
+109 32 g = N(8)
 111 33 if g is not None:
 112 34 print(g.k)
 114 35 C.cur = None
 115 36 if C.cur is None:
 116 37 C.cur = N(9)
-120 38 print(C.cur.k)
-125 62 print(loc(None), H().f())
-f 92 128 1 <module>
-132 11 cur: N | None = None
+119 38 print(C.cur.k)
+123 62 print(loc(None), H().f())
+f 94 126 1 <module>
+130 11 cur: N | None = None

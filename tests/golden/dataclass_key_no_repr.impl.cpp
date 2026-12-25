@@ -16,66 +16,63 @@ import snakehead;
 
 namespace snk::dataclass_key_no_repr {
 
+using py::KeyError, py::dict;
+
+constexpr const char* snk_file_ = "dataclass_key_no_repr.py";
+
 // L6: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(snakehead::Int x)
+SNK_SMALL void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L9: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int K::hash_()
+SNK_SMALL Int K::hash_()
 {
-    return x;
+    return this->x;
 }
 
 // L12: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool K::eq_(K* o)
 {
-    return x == o->x;
+    return this->x == o->x;
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(K* k, snakehead::Int n)
+void P::init_(K* k, Int n)
 {
     this->k = k;
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || k->eq_(snk_h_other->k) && n == snk_h_other->n;
+    return this == other || k->eq_(other->k) && n == other->n;
 }
 
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);
-    SNK_ROOTS((snakehead::dict<P*, snakehead::Int>) d, (snakehead::Int) item_1,
-            (snakehead::Int) item_2);
+    SNK_DEF("main", 22, void);  SNK_ROOTS((dict<P*, Int>) d, (Int) item_1, (Int) item_2);
 
-    snakehead::dict<P*, snakehead::Int> d =
-            snakehead::dict<P*, snakehead::Int>{
-            {snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), 1),
-            1), 1}};  SNK_KEEP(d); SNK_GC();
+    dict<P*, Int> d = dict<P*, Int>{
+            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), 1}};
+            SNK_KEEP(d); SNK_GC();
     SNK_TRY {
         // L25: print(d[P(K(2), 1)])
-        snakehead::Int item_1{};
-        SNK_REQUIRE(
-                d.item(snakehead::init_rooted(snakehead::make<P>(),
-                snakehead::init(snakehead::make<K>(), 2), 1), item_1), 25);
-                SNK_KEEP(item_1); SNK_GC();
-        snakehead::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(25);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
-        snakehead::print("KeyError");  SNK_GC();
+        Int item_1{};
+        SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1),
+                25);  SNK_KEEP(item_1); SNK_GC();
+        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(25);
+    } SNK_EXCEPT(KeyError, e) {
+        py::print("KeyError");  SNK_GC();
     } SNK_END_TRY
     // L28: print(d[P(K(1), 1)])
-    snakehead::Int item_2{};
-    SNK_REQUIRE(
-            d.item(snakehead::init_rooted(snakehead::make<P>(),
-            snakehead::init(snakehead::make<K>(), 1), 1), item_2), 28);
+    Int item_2{};
+    SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
             SNK_KEEP(item_2); SNK_DROP(d); SNK_GC();
-    snakehead::print(item_2);  SNK_KEEP(item_2); SNK_CHECK_GC(28);
+    py::print(item_2);  SNK_KEEP(item_2); SNK_CHECK_GC(28);
 }
 
 // dataclass_key_no_repr.py's top, which the initialisation runs.
@@ -83,21 +80,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dataclass_key_no_repr::main();  SNK_CHECK_GC(31);
+    dataclass_key_no_repr::main();  SNK_CHECK_GC(31);
 }
 
 // The module's initialisation (dataclass_key_no_repr.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -106,22 +103,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dataclass_key_no_repr::snk_h_init();  SNK_CHECK(31);
+    dataclass_key_no_repr::snk_h_init();  SNK_CHECK(31);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->k);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

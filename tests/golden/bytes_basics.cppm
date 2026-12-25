@@ -14,15 +14,20 @@ export module bytes_basics;
 
 import snakehead;
 
+namespace snk::bytes_basics {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
+}  // namespace snk::bytes_basics
+
 export namespace snk::bytes_basics {
 
-inline constexpr const char* snk_file_ = "bytes_basics.py";
-
 // L4: def show(label: str, b: bytes) -> None:
-SNK_SMALL void show(snakehead::str label, snakehead::bytes b);
+SNK_SMALL void show(str label, bytes b);
 
 // L8: def total(b: bytes) -> int:
-snakehead::Int total(snakehead::bytes b);
+Int total(bytes b);
 
 // L15: def main() -> None:
 void main();

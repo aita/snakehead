@@ -16,17 +16,22 @@ export module callable_module_function;
 
 import snakehead;
 
-export namespace snk::callable_module_function {
+namespace snk::callable_module_function {
 
-inline constexpr const char* snk_file_ = "callable_module_function.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::callable_module_function
+
+export namespace snk::callable_module_function {
 
 bool no();
 
 // L19: class Cell:
-struct Cell : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<bool()> f{};
+struct Cell : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<bool()> f{};
 
     // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -34,28 +39,28 @@ struct Cell : snakehead::Object {
     // L23: def flip(self) -> bool:
     SNK_SMALL bool flip();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: @dataclass
 // L28: class Opts:
-struct Opts : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<bool()> check{};
-    snakehead::str name{};
+struct Opts : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<bool()> check{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::fn<bool()> check, snakehead::str name = "o");
+    void init_(fn<bool()> check, str name = "o");
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L34: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -63,19 +68,16 @@ struct Counter : snakehead::Object {
     // L37: def bump(self) -> bool:
     SNK_SMALL bool bump();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Cell* c{};
-inline snakehead::list<snakehead::fn<bool()>> fs =
-        snakehead::list<snakehead::fn<bool()>>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::fn<bool()>> table =
-        snakehead::dict<snakehead::str, snakehead::fn<bool()>>::of_object(nullptr);
+inline list<fn<bool()>> fs = list<fn<bool()>>::of_object(nullptr);
+inline dict<str, fn<bool()>> table = dict<str, fn<bool()>>::of_object(nullptr);
 inline Opts* o{};
 inline Counter* k{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> g{};
-inline snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>> h =
-        snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>::of_object(nullptr);
+inline fn<Int(Int)> g{};
+inline list<fn<str(str)>> h = list<fn<str(str)>>::of_object(nullptr);
 
 // L7: def yes() -> bool:
 SNK_SMALL bool yes();
@@ -90,15 +92,15 @@ template <class T> T ident(T x)
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, fs);
-    snakehead::trace(snk_h_tracer, table);
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, g);
-    snakehead::trace(snk_h_tracer, h);
+    py::trace(tracer, c);
+    py::trace(tracer, fs);
+    py::trace(tracer, table);
+    py::trace(tracer, o);
+    py::trace(tracer, k);
+    py::trace(tracer, g);
+    py::trace(tracer, h);
 }
 
 // callable_module_function.py's top, which the initialisation runs.

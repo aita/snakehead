@@ -19,32 +19,34 @@ export module str_index_compare;
 
 import snakehead;
 
+namespace snk::str_index_compare {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::str_index_compare
+
 export namespace snk::str_index_compare {
 
-inline constexpr const char* snk_file_ = "str_index_compare.py";
-
-snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str c,
-        snakehead::Int start);
+Int index_from(list<str> chars, str c, Int start);
 
 // L6: def kind(s: str, i: int) -> str:
-snakehead::str kind(snakehead::str s, snakehead::Int i);
+str kind(str s, Int i);
 
 // L25: def same(s: str) -> bool:
-bool same(snakehead::str s);
+bool same(str s);
 
 // L47: def index_from(chars: list[str], c: str, start: int) -> int:
-snakehead::Int index_from(snakehead::list<snakehead::str> chars, snakehead::str c,
-        snakehead::Int start);
+Int index_from(list<str> chars, str c, Int start);
 
 // L54: def brackets(s: str) -> int:
-snakehead::Int brackets(snakehead::str s);
+Int brackets(str s);
 
 // L69: def grow(piece: str, n: int) -> tuple[int, int, int]:
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str piece,
-        snakehead::Int n);
+std::tuple<Int, Int, Int> grow(str piece, Int n);
 
 // L85: def after(n: int) -> str:
-snakehead::str after(snakehead::Int n);
+str after(Int n);
 
 // L104: def main() -> None:
 void main();

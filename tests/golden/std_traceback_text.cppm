@@ -16,14 +16,19 @@ export module std_traceback_text;
 
 import snakehead;
 
+namespace snk::std_traceback_text {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::std_traceback_text
+
 export namespace snk::std_traceback_text {
 
-inline constexpr const char* snk_file_ = "std_traceback_text.py";
-
 // L33: class Temp:
-struct Temp : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Temp : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double c{};
 
     // L34: def __init__(self, c: float) -> None:
@@ -32,28 +37,28 @@ struct Temp : snakehead::Object {
     // L37: def kelvin(self) -> float:
     double kelvin();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def lines(tb: TracebackType | None) -> list[int]:
-snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
+list<Int> lines(py::Traceback* tb);
 
 // L15: def strip(parts: list[str]) -> list[str]:
-snakehead::list<snakehead::str> strip(snakehead::list<snakehead::str> parts);
+list<str> strip(list<str> parts);
 
 // L27: def down(n: int) -> int:
-snakehead::Int down(snakehead::Int n);
+Int down(Int n);
 
 // L46: def inner(x: int) -> int:
 struct inner_closure_0 {
-    snakehead::Int k;
-    snakehead::Int operator()(snakehead::Int x);
+    Int k;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def outer() -> int:
-snakehead::Int outer();
+Int outer();
 
 // L52: def chained() -> None:
 void chained();

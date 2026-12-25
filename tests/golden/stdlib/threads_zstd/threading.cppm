@@ -39,11 +39,12 @@ import snakehead;
 
 namespace snk::threading {
 
-using snakehead::operator*;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Object, py::Optional, py::fn, py::str;
 
 void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -52,10 +53,10 @@ export namespace snk::threading {
 // L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
-struct Lock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _state{};
+struct Lock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _state{};
 
     // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -81,9 +82,9 @@ struct Lock : snakehead::Object {
 
     // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object)
     //         -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L577: class Thread:
@@ -92,14 +93,14 @@ struct Lock : snakehead::Object {
 // This class can be safely subclassed in a limited fashion. There are two ways
 // to specify the activity: by passing a callable object to the constructor, or
 // by overriding the run() method in a subclass.
-struct Thread : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<void()> _target{};
-    snakehead::str name{};
-    snakehead::Int _ident{};
-    snakehead::Int _started{};
-    snakehead::Int _done{};
+struct Thread : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<void()> _target{};
+    str name{};
+    Int _ident{};
+    Int _started{};
+    Int _done{};
 
     // L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None =
     //         None, _target_name: str = "") -> None:
@@ -108,10 +109,8 @@ struct Thread : snakehead::Object {
     //
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
-    SNK_SMALL void init_(snakehead::fn<void()> target = nullptr,
-            snakehead::Optional<snakehead::str> name =
-            snakehead::Optional<snakehead::str>{snakehead::nothing},
-            snakehead::str _target_name = "");
+    SNK_SMALL void init_(fn<void()> target = nullptr,
+            Optional<str> name = Optional<str>{py::nothing}, str _target_name = "");
 
     // L600: def start(self) -> None:
     // Start the thread's activity.
@@ -134,28 +133,27 @@ struct Thread : snakehead::Object {
     // This blocks the calling thread until the thread whose join() method is
     // called terminates -- either normally or through an unhandled exception
     // or until the optional timeout occurs.
-    void join(snakehead::Optional<double> timeout =
-            snakehead::Optional<double>{snakehead::nothing});
+    void join(Optional<double> timeout = Optional<double>{py::nothing});
 
     // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    SNK_SMALL snakehead::Optional<snakehead::Int> ident();
+    SNK_SMALL Optional<Int> ident();
 
     // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double TIMEOUT_MAX{};
 inline Lock* _counter_lock{};
-inline snakehead::Int _counter{};
+inline Int _counter{};
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident();
+SNK_SMALL Int get_ident();
 
 }  // namespace snk::threading
 
@@ -171,7 +169,7 @@ SNK_SMALL void _lock_release(Lock* lock);
 SNK_SMALL bool _lock_locked(Lock* lock);
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
+SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run);
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
 SNK_SMALL bool _thread_join(Thread* thread, double timeout);
@@ -189,7 +187,7 @@ void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 
 // L567: def _newname(target: str) -> str:
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -198,14 +196,14 @@ export namespace snk::threading {
 // L676: def run() -> None:
 template <class A, class B, class C, class D>
 struct run_closure_0 {
-    snakehead::fn<void(A, B, C, D)> function;
+    fn<void(A, B, C, D)> function;
     A a;
     B b;
     C c;
     D d;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class C, class D> void run_closure_0<A, B, C, D>::operator()()
@@ -216,30 +214,29 @@ template <class A, class B, class C, class D> void run_closure_0<A, B, C, D>::op
 }
 
 template <class A, class B, class C,
-        class D> void run_closure_0<A, B, C, D>::trace_fields(snakehead::Tracer& t) const
+        class D> void run_closure_0<A, B, C, D>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->function);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
 }
 
 // L675: def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) ->
 //         Callable[[], None]:
 template <class A, class B, class C,
-        class D> snakehead::fn<void()> _call4(snakehead::fn<void(A, B, C, D)> function, A a, B b,
-        C c, D d)
+        class D> fn<void()> _call4(fn<void(A, B, C, D)> function, A a, B b, C c, D d)
 {
-    snakehead::fn<void()> run = run_closure_0<A, B, C, D>{function, a, b, c, d};
+    fn<void()> run = run_closure_0<A, B, C, D>{function, a, b, c, d};
     return run;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _counter_lock);
-    snakehead::trace(snk_h_tracer, _counter);
+    py::trace(tracer, _counter_lock);
+    py::trace(tracer, _counter);
 }
 
 // ../../stdlib/threading.py's top, which the initialisation runs.
@@ -250,121 +247,95 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Lock for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Lock_fields_[] = {
-    {"_state",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::load(static_cast<Lock*>(o)->_state)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::store(static_cast<Lock*>(o)->_state, snakehead::stored<snakehead::Int>(o, x)); },
-        true},
+inline const py::dyn::Field snk_dyn_Lock_fields_[] = {
+    {"_state", [](Object* o) -> Any { return py::box(py::load(static_cast<Lock*>(o)->_state)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Lock*>(o)->_state, py::stored<Int>(o, x)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Lock_params1_[] =
-        {{"blocking", 0, true}, {"timeout", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Lock_params5_[] =
+inline const py::dyn::Param snk_dyn_Lock_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
+inline const py::dyn::Param snk_dyn_Lock_params5_[] =
         {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Lock_methods_[] = {
+inline const py::dyn::Method snk_dyn_Lock_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Lock*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Lock*>(o)->init_();
+        return Any(); }},
     {"acquire", snk_dyn_Lock_params1_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<double>(-1.0)
-        : snakehead::dyn::to_float(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Lock*>(o)->acquire(a0_, a1_)); }},
-    {"release", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Lock*>(o)->release(); return snakehead::Any(); }},
-    {"locked", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Lock*>(o)->locked()); }},
-    {"__enter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Lock*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Lock_params5_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         snakehead::detail::run_exit(static_cast<Lock*>(o),
-        snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any();
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<double>(-1.0) : py::dyn::to_float(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Lock*>(o)->acquire(a0_, a1_));
         }},
+    {"release", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Lock*>(o)->release();
+        return Any(); }},
+    {"locked", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Lock*>(o)->locked()); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Lock*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_Lock_params5_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         py::detail::run_exit(static_cast<Lock*>(o), py::dyn::to_object<BaseException>(a[1], true));
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1,
+inline const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1,
         snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Lock>()))); }, "Lock.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Lock>};
-inline const bool snk_dyn_Lock_registered_ = snakehead::dyn::register_class(&snk_dyn_Lock_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Lock>()))); }, "Lock.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Lock>};
+inline const bool snk_dyn_Lock_registered_ = py::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Thread_fields_[] = {
+inline const py::dyn::Field snk_dyn_Thread_fields_[] = {
     {"_target",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute '_target' of a 'Thread'"),
-        snakehead::Any(); }, nullptr, true},
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::load(static_cast<Thread*>(o)->name)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        snakehead::store(static_cast<Thread*>(o)->name, snakehead::stored<snakehead::str>(o, x)); },
-        true},
-    {"_ident",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_ident)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::store(static_cast<Thread*>(o)->_ident, snakehead::stored<snakehead::Int>(o, x));
-        }, true},
-    {"_started",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_started)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::store(static_cast<Thread*>(o)->_started,
-        snakehead::stored<snakehead::Int>(o, x)); }, true},
-    {"_done",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::load(static_cast<Thread*>(o)->_done)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::store(static_cast<Thread*>(o)->_done, snakehead::stored<snakehead::Int>(o, x));
-        }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute '_target' of a 'Thread'"), Any(); }, nullptr, true},
+    {"name", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->name)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::store(static_cast<Thread*>(o)->name, py::stored<str>(o, x)); }, true},
+    {"_ident", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_ident)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Thread*>(o)->_ident, py::stored<Int>(o, x)); }, true},
+    {"_started", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_started));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; py::store(static_cast<Thread*>(o)->_started,
+        py::stored<Int>(o, x)); }, true},
+    {"_done", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_done)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Thread*>(o)->_done, py::stored<Int>(o, x)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Thread_params0_[] =
+inline const py::dyn::Param snk_dyn_Thread_params0_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Thread_params3_[] = {{"timeout", 0, true}};
-inline const snakehead::dyn::Method snk_dyn_Thread_methods_[] = {
+inline const py::dyn::Param snk_dyn_Thread_params3_[] = {{"timeout", 0, true}};
+inline const py::dyn::Method snk_dyn_Thread_methods_[] = {
     {"__init__", snk_dyn_Thread_params0_, 3, nullptr},
     {"start", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Thread*>(o)->start(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Thread*>(o)->start();
+        return Any(); }},
     {"run", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Thread*>(o)->run(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Thread*>(o)->run();
+        return Any(); }},
     {"join", snk_dyn_Thread_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<snakehead::Optional<double>>(snakehead::Optional<double>{snakehead::nothing})
-        : snakehead::dyn::to_union<snakehead::Optional<double>>(a[0], "float | None"));
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Thread*>(o)->join(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
+        if (py::raised()) return Any(); static_cast<Thread*>(o)->join(a0_); return Any(); }},
     {"is_alive", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Thread*>(o)->is_alive()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Thread*>(o)->is_alive()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Thread_attrs_[] = {
-    {"ident",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Thread*>(o)->ident()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_Thread_attrs_[] = {
+    {"ident", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Thread*>(o)->ident()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_Thread_init_[] =
+inline const py::dyn::Param snk_dyn_Thread_init_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_,
-        5, snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3,
-        nullptr, "Thread.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Thread>};
-inline const bool snk_dyn_Thread_registered_ = snakehead::dyn::register_class(&snk_dyn_Thread_);
+inline const py::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5,
+        snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3,
+        nullptr, "Thread.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thread>};
+inline const bool snk_dyn_Thread_registered_ = py::dyn::register_class(&snk_dyn_Thread_);
 
 }  // namespace snk::threading

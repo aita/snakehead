@@ -22,68 +22,66 @@ import snakehead;
 
 namespace snk::generic_union_none_param {
 
+constexpr const char* snk_file_ = "generic_union_none_param.py";
+
 // L51: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int v)
+SNK_SMALL void Node::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L20: def maybe(n: int) -> int | None:
-SNK_SMALL snakehead::Optional<snakehead::Int> maybe(snakehead::Int n)
+SNK_SMALL Optional<Int> maybe(Int n)
 {
     if (n > 2) {
-        return snakehead::Optional<snakehead::Int>{snakehead::some, n * 10};
+        return Optional<Int>{py::some, n * 10};
     }
-    return snakehead::Optional<snakehead::Int>{snakehead::nothing};
+    return Optional<Int>{py::nothing};
 }
 
 // L36: def is_or_s(n: int) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> is_or_s(snakehead::Int n)
+SNK_SMALL std::variant<Int, str> is_or_s(Int n)
 {
     if (n > 1) {
-        return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, n};
+        return std::variant<Int, str>{std::in_place_index<0>, n};
     }
-    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"};
+    return std::variant<Int, str>{std::in_place_index<1>, "a"};
 }
 
 // L42: def is_s_or_none(n: int) -> int | str | None:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none(
-        snakehead::Int n)
+SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(Int n)
 {
     if (n > 2) {
-        return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-                n};
+        return std::variant<Int, str, std::monostate>{std::in_place_index<0>, n};
     }
     if (n > 0) {
-        return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-                "s"};
+        return std::variant<Int, str, std::monostate>{std::in_place_index<1>, "s"};
     }
-    return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
+    return std::variant<Int, str, std::monostate>{std::in_place_index<2>};
 }
 
 // L55: def maybe_node(n: int) -> Node | None:
-SNK_SMALL Node* maybe_node(snakehead::Int n)
+SNK_SMALL Node* maybe_node(Int n)
 {
     SNK_DEF("maybe_node", 55, Node*);
 
     if (n > 2) {
-        return snakehead::init(snakehead::make<Node>(), n);
+        return py::init(py::make<Node>(), n);
     }
     return nullptr;
 }
 
 // L61: def node_text(n: Node | None) -> str:
-SNK_SMALL snakehead::str node_text(Node* n)
+SNK_SMALL str node_text(Node* n)
 {
-    SNK_DEF("node_text", 61, snakehead::str);
+    SNK_DEF("node_text", 61, str);
 
-    if (n == snakehead::none) {
+    if (n == none) {
         return "none";
     }
-            SNK_ROOTS(n, (snakehead::str) value_1);
+            SNK_ROOTS(n, (str) value_1);
     // L64: return "node " + str(n.v)
-    snakehead::str value_1 = snakehead::format("node ", n->v);
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(64);
+    str value_1 = py::format("node ", n->v);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(64);
     return value_1;
 }
 
@@ -91,145 +89,128 @@ SNK_SMALL snakehead::str node_text(Node* n)
 void main()
 {
     SNK_DEF("main", 67, void);
-    SNK_ROOTS((snakehead::list<snakehead::str>) empty,
-            (snakehead::Optional<snakehead::list<snakehead::str>>) words, (Node*) maybe_node_1,
-            (Node*) maybe_node_2, (snakehead::str) node_text_1, (Node*) maybe_node_3,
-            (Node*) maybe_node_4, (snakehead::str) node_text_2, (Node*) maybe_node_5,
-            (snakehead::str) node_text_3, (Node*) maybe_node_6, (snakehead::str) node_text_4);
+    SNK_ROOTS((list<str>) empty, (Optional<list<str>>) words, (Node*) maybe_node_1,
+            (Node*) maybe_node_2, (str) node_text_1, (Node*) maybe_node_3, (Node*) maybe_node_4,
+            (str) node_text_2, (Node*) maybe_node_5, (str) node_text_3, (Node*) maybe_node_6,
+            (str) node_text_4);
 
-    snakehead::print(::snk::generic_union_none_param::opt<snakehead::Int>(
-            snakehead::Optional<snakehead::Int>{snakehead::some, 3}, 4));  SNK_CHECK_GC(68);
-    snakehead::print(::snk::generic_union_none_param::opt<snakehead::str>(
-            snakehead::Optional<snakehead::str>{snakehead::nothing}, "z"));  SNK_CHECK_GC(69);
-    snakehead::print(::snk::generic_union_none_param::opt<snakehead::str>(
-            snakehead::Optional<snakehead::str>{snakehead::some, "a"}, "b"));  SNK_CHECK_GC(70);
-    snakehead::print(::snk::generic_union_none_param::opt<snakehead::Int>(
-            ::snk::generic_union_none_param::maybe(5), 7),
-            ::snk::generic_union_none_param::opt<snakehead::Int>(
-            ::snk::generic_union_none_param::maybe(1), 7));  SNK_CHECK_GC(71);
-    snakehead::print(::snk::generic_union_none_param::lst<snakehead::Int>(
-            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
-            snakehead::list<snakehead::Int>{5}}, 0));  SNK_CHECK_GC(72);
-    snakehead::print(::snk::generic_union_none_param::lst<double>(
-            snakehead::Optional<snakehead::list<double>>{snakehead::nothing}, 1.5));  SNK_GC();
-    snakehead::list<snakehead::str> empty;  SNK_KEEP(empty);
-    snakehead::print(::snk::generic_union_none_param::lst<snakehead::str>(
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some, empty}, "empty"));
+    py::print(generic_union_none_param::opt<Int>(Optional<Int>{py::some, 3}, 4));  SNK_CHECK_GC(68);
+    py::print(generic_union_none_param::opt<str>(Optional<str>{py::nothing}, "z"));
+            SNK_CHECK_GC(69);
+    py::print(generic_union_none_param::opt<str>(Optional<str>{py::some, "a"}, "b"));
+            SNK_CHECK_GC(70);
+    py::print(generic_union_none_param::opt<Int>(generic_union_none_param::maybe(5), 7),
+            generic_union_none_param::opt<Int>(generic_union_none_param::maybe(1), 7));
+            SNK_CHECK_GC(71);
+    py::print(generic_union_none_param::lst<Int>(Optional<list<Int>>{py::some, list<Int>{5}}, 0));
+            SNK_CHECK_GC(72);
+    py::print(generic_union_none_param::lst<double>(Optional<list<double>>{py::nothing}, 1.5));
+            SNK_GC();
+    list<str> empty;  SNK_KEEP(empty);
+    py::print(generic_union_none_param::lst<str>(Optional<list<str>>{py::some, empty}, "empty"));
             SNK_CHECK_GC(75);
-    snakehead::Optional<snakehead::list<snakehead::str>> words =
-            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
-            snakehead::list<snakehead::str>{"x", "y"}};  SNK_KEEP(words);
-    snakehead::print(::snk::generic_union_none_param::lst<snakehead::str>(words, "none"));
-            SNK_CHECK_GC(77);
-    snakehead::print(::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(
+    Optional<list<str>> words = Optional<list<str>>{py::some, list<str>{"x", "y"}};
+            SNK_KEEP(words);
+    py::print(generic_union_none_param::lst<str>(words, "none"));  SNK_CHECK_GC(77);
+    py::print(generic_union_none_param::union_text_(
+            generic_union_none_param::opt<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
-             return std::variant<snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            ::snk::generic_union_none_param::is_or_s(2))),
-            ::snk::generic_union_none_param::is_or_s(1))),
-            ::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(
+            generic_union_none_param::is_or_s(2))), generic_union_none_param::is_or_s(1))),
+            generic_union_none_param::union_text_(
+            generic_union_none_param::opt<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
-             return std::variant<snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            ::snk::generic_union_none_param::is_or_s(0))),
-            ::snk::generic_union_none_param::is_or_s(5))));  SNK_CHECK_GC(78);
-    snakehead::print(::snk::generic_union_none_param::union_text_(
-            snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(
-            ::snk::generic_union_none_param::first<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(
+            generic_union_none_param::is_or_s(0))), generic_union_none_param::is_or_s(5))));
+            SNK_CHECK_GC(78);
+    py::print(generic_union_none_param::union_text_(
+            py::flat_union<std::variant<Int, str, std::monostate>>(
+            generic_union_none_param::first<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
-             return std::variant<snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            ::snk::generic_union_none_param::is_or_s(2)))))),
-            ::snk::generic_union_none_param::union_text_(
-            snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(
-            ::snk::generic_union_none_param::first<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(
+            generic_union_none_param::is_or_s(2)))))),
+            generic_union_none_param::union_text_(
+            py::flat_union<std::variant<Int, str, std::monostate>>(
+            generic_union_none_param::first<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
-             return std::variant<snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            ::snk::generic_union_none_param::is_or_s(0)))))));
-            SNK_DROP(empty, words); SNK_CHECK_GC(79);
-    snakehead::print(::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::later<snakehead::Optional<snakehead::Int>>(
-            ::snk::generic_union_none_param::maybe(1),
-            snakehead::nest_union<snakehead::Optional<snakehead::Optional<snakehead::Int>>>(
-            ::snk::generic_union_none_param::maybe(5)))),
-            ::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::later<snakehead::Optional<snakehead::Int>>(
-            ::snk::generic_union_none_param::maybe(1),
-            snakehead::nest_union<snakehead::Optional<snakehead::Optional<snakehead::Int>>>(
-            ::snk::generic_union_none_param::maybe(0)))));  SNK_CHECK_GC(80);
+            generic_union_none_param::is_or_s(0)))))));  SNK_DROP(empty, words); SNK_CHECK_GC(79);
+    py::print(generic_union_none_param::union_text_(
+            generic_union_none_param::later<Optional<Int>>(generic_union_none_param::maybe(1),
+            py::nest_union<Optional<Optional<Int>>>(generic_union_none_param::maybe(5)))),
+            generic_union_none_param::union_text_(
+            generic_union_none_param::later<Optional<Int>>(generic_union_none_param::maybe(1),
+            py::nest_union<Optional<Optional<Int>>>(generic_union_none_param::maybe(0)))));
+            SNK_CHECK_GC(80);
     // L81: print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4),
     //         maybe_node(0))))
-    Node* maybe_node_1 = ::snk::generic_union_none_param::maybe_node(1);
+    Node* maybe_node_1 = generic_union_none_param::maybe_node(1);
             SNK_KEEP(maybe_node_1); SNK_CHECK(81);
-    Node* maybe_node_2 = ::snk::generic_union_none_param::maybe_node(5);
+    Node* maybe_node_2 = generic_union_none_param::maybe_node(5);
             SNK_KEEP(maybe_node_2); SNK_CHECK(81);
-    snakehead::str node_text_1 = ::snk::generic_union_none_param::node_text(
-            ::snk::generic_union_none_param::later<Node*>(maybe_node_1,
-            snakehead::nest_union<snakehead::Optional<Node*>>(maybe_node_2)));
+    str node_text_1 = generic_union_none_param::node_text(
+            generic_union_none_param::later<Node*>(maybe_node_1,
+            py::nest_union<Optional<Node*>>(maybe_node_2)));
             SNK_KEEP(node_text_1, maybe_node_2); SNK_DROP(maybe_node_1, maybe_node_2);
             SNK_CHECK_GC(81);
-    Node* maybe_node_3 = ::snk::generic_union_none_param::maybe_node(4);
+    Node* maybe_node_3 = generic_union_none_param::maybe_node(4);
             SNK_KEEP(maybe_node_3); SNK_CHECK(81);
-    Node* maybe_node_4 = ::snk::generic_union_none_param::maybe_node(0);
+    Node* maybe_node_4 = generic_union_none_param::maybe_node(0);
             SNK_KEEP(maybe_node_4); SNK_CHECK(81);
-    snakehead::str node_text_2 = ::snk::generic_union_none_param::node_text(
-            ::snk::generic_union_none_param::later<Node*>(maybe_node_3,
-            snakehead::nest_union<snakehead::Optional<Node*>>(maybe_node_4)));
+    str node_text_2 = generic_union_none_param::node_text(
+            generic_union_none_param::later<Node*>(maybe_node_3,
+            py::nest_union<Optional<Node*>>(maybe_node_4)));
             SNK_KEEP(node_text_2, maybe_node_4); SNK_DROP(maybe_node_3, maybe_node_4);
             SNK_CHECK_GC(81);
-    snakehead::print(node_text_1, node_text_2);
+    py::print(node_text_1, node_text_2);
             SNK_KEEP(node_text_1, node_text_2); SNK_DROP(node_text_1, node_text_2);
             SNK_CHECK_GC(81);
     // L82: print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-    Node* maybe_node_5 = ::snk::generic_union_none_param::maybe_node(3);
+    Node* maybe_node_5 = generic_union_none_param::maybe_node(3);
             SNK_KEEP(maybe_node_5); SNK_CHECK(82);
-    snakehead::str node_text_3 = ::snk::generic_union_none_param::node_text(
-            snakehead::flat_union<Node*>(::snk::generic_union_none_param::first<Node*>(
-            snakehead::nest_union<snakehead::Optional<Node*>>(maybe_node_5))));
+    str node_text_3 = generic_union_none_param::node_text(
+            py::flat_union<Node*>(generic_union_none_param::first<Node*>(
+            py::nest_union<Optional<Node*>>(maybe_node_5))));
             SNK_KEEP(node_text_3, maybe_node_5); SNK_DROP(maybe_node_5); SNK_CHECK_GC(82);
-    Node* maybe_node_6 = ::snk::generic_union_none_param::maybe_node(0);
+    Node* maybe_node_6 = generic_union_none_param::maybe_node(0);
             SNK_KEEP(maybe_node_6); SNK_CHECK(82);
-    snakehead::str node_text_4 = ::snk::generic_union_none_param::node_text(
-            snakehead::flat_union<Node*>(::snk::generic_union_none_param::first<Node*>(
-            snakehead::nest_union<snakehead::Optional<Node*>>(maybe_node_6))));
+    str node_text_4 = generic_union_none_param::node_text(
+            py::flat_union<Node*>(generic_union_none_param::first<Node*>(
+            py::nest_union<Optional<Node*>>(maybe_node_6))));
             SNK_KEEP(node_text_4, maybe_node_6); SNK_DROP(maybe_node_6); SNK_CHECK_GC(82);
-    snakehead::print(node_text_3, node_text_4);
+    py::print(node_text_3, node_text_4);
             SNK_KEEP(node_text_3, node_text_4); SNK_DROP(node_text_3, node_text_4);
             SNK_CHECK_GC(82);
-    snakehead::print(::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(::snk::generic_union_none_param::is_s_or_none(3)),
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0})),
-            ::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(::snk::generic_union_none_param::is_s_or_none(1)),
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0})),
-            ::snk::generic_union_none_param::union_text_(
-            ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(
-            snakehead::nest_union<snakehead::Optional<std::variant<snakehead::Int,
-            snakehead::str>>>(::snk::generic_union_none_param::is_s_or_none(0)),
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "d"})));
-            SNK_CHECK_GC(83);
+    py::print(generic_union_none_param::union_text_(
+            generic_union_none_param::opt<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
+            generic_union_none_param::is_s_or_none(3)),
+            std::variant<Int, str>{std::in_place_index<0>, 0})),
+            generic_union_none_param::union_text_(
+            generic_union_none_param::opt<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
+            generic_union_none_param::is_s_or_none(1)),
+            std::variant<Int, str>{std::in_place_index<0>, 0})),
+            generic_union_none_param::union_text_(
+            generic_union_none_param::opt<std::variant<Int, str>>(
+            py::nest_union<Optional<std::variant<Int, str>>>(
+            generic_union_none_param::is_s_or_none(0)),
+            std::variant<Int, str>{std::in_place_index<1>, "d"})));  SNK_CHECK_GC(83);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
