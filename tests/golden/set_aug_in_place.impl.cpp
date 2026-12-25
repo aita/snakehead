@@ -46,7 +46,7 @@ void local(list<Int> items)
     set<Int> s = set<Int>{0};
     set<Int> alias = s;
             SNK_ROOTS(items, s, alias, (Int) i, (frozenset<str>) fs, (frozenset<str>) keep,
-                    (frozenset<str>) tmp_1, (set<str>) t, (set<str>) u);
+                    (set<str>) t, (set<str>) u);
     for (Int i : items) {  SNK_KEEP(i); SNK_GC_POLL(78);
         s |= set<Int>{i, i + 1};  SNK_KEEP(s);
     }
@@ -55,11 +55,9 @@ void local(list<Int> items)
     s ^= set<Int>{0, 1};  SNK_KEEP(s); SNK_GC();
     s &= py::set_constant<Int>({0, 3, 4});  SNK_KEEP(s); SNK_GC();
     py::print(s.sorted(), alias.sorted());  SNK_DROP(alias, s); SNK_CHECK_GC(83);
-    frozenset<str> fs = py::frozenset_of(set<str>{"a"});  SNK_KEEP(fs); SNK_CHECK_GC(84);
+    frozenset<str> fs = py::frozenset_of(set<str>{"a"});  SNK_KEEP(fs); SNK_GC();
     frozenset<str> keep = fs;  SNK_KEEP(keep);
-    // L86: fs |= frozenset({"b"})
-    frozenset<str> tmp_1 = py::frozenset_of(set<str>{"b"});  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
-    fs = fs | tmp_1;  SNK_KEEP(fs); SNK_DROP(tmp_1); SNK_GC();
+    fs = fs | py::frozenset_of(set<str>{"b"});  SNK_KEEP(fs); SNK_GC();
     py::print(fs.sorted(), keep.sorted());  SNK_DROP(fs, keep); SNK_CHECK_GC(87);
     set<str> t = set<str>{"p", "q"};  SNK_KEEP(t);
     set<str> u = t;  SNK_KEEP(u);
@@ -98,12 +96,11 @@ SNK_SMALL dict<str, Int> rebind_dict(Box* box)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((C*) c_1, (set<Int>) old_1, (set<Int>) item_1, (frozenset<Int>) tmp_1,
-            (frozenset<Int>) tmp_2, (frozenset<Int>) tmp_3, (frozenset<Int>) tmp_4,
-            (frozenset<Int>) tmp_5, (Box*) box_1, (set<Int>) old_2, (set<Int>) rebind_set_1,
-            (list<Int>) old_3, (list<Int>) rebind_list_1, (list<Int>) old_4, (dict<str, Int>) old_5,
-            (dict<str, Int>) rebind_dict_1, (list<Int>) old_6, (list<Int>) old_7, (set<Int>) old_8,
-            (set<Int>) old_9, (list<Int>) snk_u, (set<Int>) item_6);
+    SNK_ROOTS((C*) c_1, (set<Int>) old_1, (set<Int>) item_1, (Box*) box_1, (set<Int>) old_2,
+            (set<Int>) rebind_set_1, (list<Int>) old_3, (list<Int>) rebind_list_1,
+            (list<Int>) old_4, (dict<str, Int>) old_5, (dict<str, Int>) rebind_dict_1,
+            (list<Int>) old_6, (list<Int>) old_7, (set<Int>) old_8, (set<Int>) old_9,
+            (list<Int>) snk_u, (set<Int>) item_6);
 
     set_aug_in_place::s = py::stored_global<set<Int>>(py::set_constant<Int>({1, 2, 3}));  SNK_GC();
     set_aug_in_place::a = py::stored_global<set<Int>>(set_aug_in_place::s);
@@ -161,26 +158,17 @@ void snk_h_top()
     SNK_REQUIRE(set_aug_in_place::ls.item(0, item_1), 40);  SNK_KEEP(item_1);
     py::print(item_1.sorted());  SNK_DROP(item_1); SNK_CHECK_GC(40);
 
-    // L43: f: frozenset[int] = frozenset({1, 2})
-    frozenset<Int> tmp_1 = py::frozenset_of(set<Int>{1, 2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-    set_aug_in_place::f = py::stored_global<frozenset<Int>>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(43);
+    set_aug_in_place::f = py::stored_global<frozenset<Int>>(py::frozenset_of(set<Int>{1, 2}));
+            SNK_GC();
     set_aug_in_place::g = py::stored_global<frozenset<Int>>(set_aug_in_place::f);
-    // L45: f |= frozenset({3})
-    frozenset<Int> tmp_2 = py::frozenset_of(set<Int>{3});  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    set_aug_in_place::f = set_aug_in_place::f | tmp_2;  SNK_DROP(tmp_2); SNK_GC();
+    set_aug_in_place::f = set_aug_in_place::f | py::frozenset_of(set<Int>{3});  SNK_GC();
     set_aug_in_place::f = py::stored_global<frozenset<Int>>(set_aug_in_place::f);
     py::print(set_aug_in_place::f.sorted(), set_aug_in_place::g.sorted());  SNK_CHECK_GC(46);
-    // L47: f &= frozenset({1, 3})
-    frozenset<Int> tmp_3 = py::frozenset_of(set<Int>{1, 3});  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-    set_aug_in_place::f = set_aug_in_place::f & tmp_3;  SNK_DROP(tmp_3); SNK_GC();
+    set_aug_in_place::f = set_aug_in_place::f & py::frozenset_of(set<Int>{1, 3});  SNK_GC();
     set_aug_in_place::f = py::stored_global<frozenset<Int>>(set_aug_in_place::f);
-    // L48: f ^= frozenset({3, 8})
-    frozenset<Int> tmp_4 = py::frozenset_of(set<Int>{3, 8});  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
-    set_aug_in_place::f = set_aug_in_place::f ^ tmp_4;  SNK_DROP(tmp_4); SNK_GC();
+    set_aug_in_place::f = set_aug_in_place::f ^ py::frozenset_of(set<Int>{3, 8});  SNK_GC();
     set_aug_in_place::f = py::stored_global<frozenset<Int>>(set_aug_in_place::f);
-    // L49: f -= frozenset({1})
-    frozenset<Int> tmp_5 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_5); SNK_CHECK_GC(49);
-    set_aug_in_place::f = set_aug_in_place::f - tmp_5;  SNK_DROP(tmp_5); SNK_GC();
+    set_aug_in_place::f = set_aug_in_place::f - py::frozenset_of(set<Int>{1});  SNK_GC();
     set_aug_in_place::f = py::stored_global<frozenset<Int>>(set_aug_in_place::f);
     py::print(set_aug_in_place::f.sorted(), set_aug_in_place::g.sorted());  SNK_CHECK_GC(50);
 

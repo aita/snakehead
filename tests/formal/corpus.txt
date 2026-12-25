@@ -1649,11 +1649,8 @@ tests/expect/dynamic/library_function_value.py: accepted 4, outside 0, raise set
 tests/expect/exceptions/int_past_limit.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, no allocation 3/0, ranges 2/0, run
 tests/expect/exceptions/raise_of_exception.py: accepted 3, outside 0, raise sets 1/2, frames 3/0, levels 1/0, no allocation 3/0, run
 tests/expect/expressions/contains_eq_pops.py: accepted 3, outside 0, raise sets 1/2, frames 3/0, levels 1/0, no allocation 0/1, ranges 2/0, run
-tests/expect/expressions/frozen_nan_key.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/5, no allocation 0/3, ranges 1/0, run
-tests/expect/expressions/hash_nan.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
 tests/expect/expressions/index_missing.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
 tests/expect/expressions/masked_shift_negative.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
-tests/expect/expressions/nan_key.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/3, no allocation 0/3, ranges 1/0, run
 tests/expect/expressions/negative_power.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
 tests/expect/expressions/store_out_of_range.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, ranges 1/0, run
 tests/expect/finalizer/greedy_drop.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
@@ -1710,12 +1707,9 @@ tests/expect/raise/during_handling.py: accepted 2, outside 0, raise sets 2/0, fr
 tests/expect/raise/final_divide_zero.py: accepted 3, outside 0, raise sets 1/2, frames 3/0, levels 0/3, no allocation 0/1, ranges 2/0, run
 tests/expect/raise/final_shift_negative.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/3, no allocation 0/1, ranges 2/0, run
 tests/expect/raise/gen_dict_grows.py: accepted 3, outside 0, raise sets 1/2, frames 3/0, ranges 3/0, run
-tests/expect/raise/gen_nan_read.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, ranges 2/0, run
 tests/expect/raise/int_base_const.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, ranges 1/0, run
 tests/expect/raise/int_of_nan.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, levels 0/1, ranges 2/0, run
 tests/expect/raise/key_error.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, no allocation 1/0, ranges 2/0, run
-tests/expect/raise/nan_key.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, no allocation 0/1, ranges 1/0, run
-tests/expect/raise/nan_store.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, ranges 2/0, run
 tests/expect/raise/narrow_bool_to_int.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/3, ranges 1/0, run
 tests/expect/raise/narrowed_union_field.py: accepted 3, outside 0, raise sets 2/1, frames 3/0, levels 1/0, no allocation 1/0, ranges 3/0, run
 tests/expect/raise/narrowed_union_members.py: accepted 4, outside 0, raise sets 2/2, frames 4/0, levels 1/1, no allocation 1/0, ranges 1/0, run

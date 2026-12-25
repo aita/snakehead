@@ -34,7 +34,7 @@ str Point::repr_() const
 // (the __eq__ @dataclass generates)
 bool Point::eq_(const Point& other) const
 {
-    return x == other.x && y == other.y;
+    return x == other.x && py::item_eq(y, other.y);
 }
 
 // (the __repr__ @dataclass generates)

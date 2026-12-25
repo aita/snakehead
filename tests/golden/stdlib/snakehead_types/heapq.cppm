@@ -104,7 +104,7 @@ template <class T> void _siftdown(list<T> heap, Int startpos, Int pos)
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(parentpos, item_2), 293);
         T parent = item_2;
-        if (newitem < parent) {
+        if (py::py_lt<T>(newitem, parent)) {
             SNK_REQUIRE(heap.put(pos, parent), 295);
             pos = py::small(parentpos);
             continue;
@@ -135,7 +135,7 @@ template <class T> void _siftup(list<T> heap, Int pos)
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
             T item_3 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
-            if (!(item_2 < item_3)) {
+            if (!py::py_lt<T>(item_2, item_3)) {
                 childpos = rightpos;
             }
         }

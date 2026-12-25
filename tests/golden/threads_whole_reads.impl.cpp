@@ -23,8 +23,8 @@ import threading;
 namespace snk::threads_whole_reads {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::fn, py::frozenset, py::list,
-        py::set, py::str, py::tuple_of;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_whole_reads.py";
 
@@ -109,8 +109,8 @@ void look(::snk::threading::Event* done, list<str> torn)
                     (std::pair<str, Int>) tmp_12, (std::pair<str, Int>) tmp_14,
                     (std::pair<str, Int>) tmp_16, (std::pair<str, Int>) tmp_17,
                     (std::pair<str, Int>) tmp_18, (Int) value_2, (std::pair<str, Int>) tmp_20,
-                    (std::pair<str, Int>) tmp_22, (std::pair<str, Int>) tmp_24,
-                    (list<std::pair<str, Int>>) sizes, (py::shadow::ErasedWide) held);
+                    (std::pair<str, Int>) tmp_22, (list<std::pair<str, Int>>) sizes,
+                    (py::shadow::ErasedWide) held);
     while (!done->is_set()) {  SNK_GC_POLL(39);
         list<Int> more;  SNK_KEEP(more);
         more.extend(py::load_global(threads_whole_reads::ONES));
@@ -198,13 +198,11 @@ void look(::snk::threading::Event* done, list<str> torn)
         set<Int> tmp_21 = py::set_of(py::load_global(threads_whole_reads::KEYS));  SNK_CHECK(61);
         std::pair<str, Int> tmp_22 = std::pair<str, Int>{"set", py::len(
                 py::line_arg(tmp_21))};  SNK_KEEP(tmp_22);
-        frozenset<Int> tmp_23 = py::frozenset_of(py::load_global(threads_whole_reads::KEYS));
-                SNK_CHECK(62);
-        std::pair<str, Int> tmp_24 = std::pair<str, Int>{"frozenset", py::len(
-                py::line_arg(tmp_23))};  SNK_KEEP(tmp_24);
         list<std::pair<str, Int>> sizes{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
                 tmp_9, tmp_10, tmp_11, tmp_12, tmp_14, tmp_16, tmp_17, tmp_18, tmp_20, tmp_22,
-                tmp_24, std::pair<str, Int>{"or",
+                std::pair<str, Int>{"frozenset",
+                py::len(py::frozenset_of(py::load_global(threads_whole_reads::KEYS)))},
+                std::pair<str, Int>{"or",
                 py::len(py::load_global(threads_whole_reads::KEYS) | no_keys)},
                 std::pair<str, Int>{"keys",
                 py::len(py::load_global(threads_whole_reads::TABLE).keys_view().list())},
@@ -216,8 +214,8 @@ void look(::snk::threading::Event* done, list<str> torn)
                 py::len(py::load_global(threads_whole_reads::TABLE) | no_table)}};
                 SNK_KEEP(sizes);
                 SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_14, tmp_16, tmp_17, tmp_18);
-                SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_24, tmp_3, tmp_4, tmp_5, tmp_6);
-                SNK_DROP(tmp_7, tmp_8, tmp_9);
+                SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+                SNK_DROP(tmp_8, tmp_9);
         const bool sizes_own_1 = sizes.unshared();
         // L69: for name, n in sizes:
         for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(held); SNK_GC();

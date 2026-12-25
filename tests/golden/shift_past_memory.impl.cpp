@@ -52,11 +52,11 @@ Int f(Int n, Int k)
         return lshift_3;
     }
     if (k == 4) {
-        // L14: r: int = 2**n
+        // L14: power: int = 2 ** n
         Int ipow_1{};
         SNK_REQUIRE(py::ipow(Int(2), n, ipow_1), 14);
-        Int r = ipow_1;
-        return r;
+        Int power = ipow_1;
+        return power;
     }
     // L16: return 5 >> n
     Int rshift_1{};

@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A nan is stored as no key and no element, and found nowhere, in dynamic code too
-// (docs/builtins.md, "Dicts and sets").
+// A nan looked for in tables that hold none, and stored as a key and an element, in dynamic code.
 module;
 
 #include <utility>
@@ -25,23 +24,24 @@ using py::Any;
 
 export namespace snk::nan_elements_dynamic {
 
+inline Any n{};
 inline Any x{};
 inline Any d{};
 inline Any s{};
-inline double n{};
-inline Any _dyn_x_6_0{};
-inline bool snk_h_set_Zudyn_x_6_0{};
+inline Any _dyn_x_5_0{};
+inline bool snk_h_set_Zudyn_x_5_0{};
 
-// L22: def store(x):
+// L21: def store(x):
 void store(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, n);
     py::trace(tracer, x);
     py::trace(tracer, d);
     py::trace(tracer, s);
-    py::trace(tracer, _dyn_x_6_0);
+    py::trace(tracer, _dyn_x_5_0);
 }
 
 // nan_elements_dynamic.py's top, which the initialisation runs.
@@ -51,8 +51,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A nan is stored as no key and no element, and found nowhere, in dynamic code too
-//         (docs/builtins.md, "Dicts and sets").""" n = float("nan") for x in [n, (1, n), 2.5]:
+// L0: """A nan looked for in tables that hold none, and stored as a key and an element, in dynamic
+//         code.""" n = float("nan") for x in [n, (1, n), 2.5]:
 void snk_h_start();
 
 }  // namespace snk::nan_elements_dynamic

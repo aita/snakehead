@@ -50,13 +50,13 @@ class _BuiltIn: heap
 const _KEPT: int = 32
 def _same(a: Callable[[Record], None], b: Callable[[Record], None]) -> bool: noalloc
 def _known(sink: Callable[[Record], None]) -> _BuiltIn: may allocate; escapes sink
-def _remember(sink: Callable[[Record], None], plan: int, low: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes sink, plan, low
+def _remember(sink: Callable[[Record], None], plan: int, low: int) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate; escapes sink, plan, low
 class _Planned: heap
   field plan: int
   def __init__(plan: int) -> None: noalloc; escapes plan
   def write(r: Record) -> None: may raise TypeError, SystemExit; noalloc
-def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
-def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes plan
+def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate
+def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate; escapes plan
 class _Streamed: heap
   field stream: SupportsWrite
   field kind: int
@@ -68,14 +68,14 @@ class _Std: heap
   field number: int
   def __init__(number: int) -> None: noalloc; escapes number
   def write(s: str) -> int: noalloc
-def stderr() -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
-def Text(stream: SupportsWrite, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes stream, color, time
+def stderr() -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate
+def Text(stream: SupportsWrite, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate; escapes stream, color, time
 def _said(e: Exception) -> str: may allocate
 def _sink_raised(e: Exception) -> None: may allocate
 class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
-  def __init__() -> None: may raise IndexError, KeyError, ValueError; may allocate
+  def __init__() -> None: may raise IndexError, KeyError; may allocate
 def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, TypeError, SystemExit, RuntimeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise SystemExit; may allocate; escapes values, logger, level, msg, file, line, func
 def _untyped() -> None: may raise TypeError; noalloc
@@ -96,5 +96,5 @@ def _logger(name: str, values: dict[str, Any]) -> Logger: may allocate; escapes 
 def info(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
-def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
+def $init() -> None: may raise IndexError, KeyError; may allocate
 cpp-interface ae1f1c5b7b72711bf4a0cb0355e19d86

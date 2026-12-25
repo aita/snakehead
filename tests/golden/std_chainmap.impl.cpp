@@ -78,11 +78,10 @@ void show()
     Optional<Int> get_1 = cm->get("c", Optional<Int>{py::nothing});  SNK_KEEP(get_1); SNK_CHECK(11);
     Optional<Int> get_2 = cm->get("z", Optional<Int>{py::nothing});  SNK_KEEP(get_2); SNK_CHECK(11);
     Optional<Int> get_3 = cm->get("z", Optional<Int>{py::some, 5});  SNK_KEEP(get_3); SNK_CHECK(11);
-    bool _contains_1 = cm->snk_u_ZuZucontains_Zu("c");  SNK_CHECK(11);
-    bool _contains_2 = cm->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(11);
     py::print(_getitem_1, _getitem_2, _getitem_3, std_chainmap::union_text_(get_1),
-            std_chainmap::union_text_(get_2), std_chainmap::union_text_(get_3), _contains_1,
-            _contains_2);  SNK_DROP(get_1, get_2, get_3); SNK_CHECK_GC(11);
+            std_chainmap::union_text_(get_2), std_chainmap::union_text_(get_3),
+            cm->snk_u_ZuZucontains_Zu("c"), cm->snk_u_ZuZucontains_Zu("z"));
+            SNK_DROP(get_1, get_2, get_3); SNK_CHECK_GC(11);
     // L12: print(list(cm), list(cm.keys()), list(cm.values()), list(cm.items()))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
@@ -142,7 +141,7 @@ void show()
     ::snk::collections::chainmap_items<str, Int>* print_arg2_2 = cm->items();
             SNK_KEEP(print_arg2_2);
     Int print_arg3 = cm->keys()->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg3); SNK_CHECK(13);
-    bool print_arg4 = cm->keys()->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(13);
+    bool print_arg4 = cm->keys()->snk_u_ZuZucontains_Zu("a");
     bool print_arg5 = cm->values()->snk_u_ZuZucontains_Zu(30);  SNK_CHECK(13);
     bool print_arg6 = cm->items()->snk_u_ZuZucontains_Zu(std::pair<str, Int>{"b", 2});
             SNK_CHECK(13);

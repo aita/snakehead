@@ -2587,25 +2587,6 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 
 std::int64_t float_or_int(const Any& a) { return a.kind() == Kind::Float ? static_cast<std::int64_t>(a.float_value()) : int_of(a); }
 
-// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, key_ok).
-// CPython finds one only as the same float object, which a float here does not tell
-bool has_nan(const Any& a)
-{
-    if (a.kind() == Kind::Float)
-        return std::isnan(a.float_value());
-    if (is_tuple(a)) {
-        if (nested_too_deep())
-            return false;
-        const nested_count depth;
-        if (!depth)
-            return false;
-        for (const Any& x : list_of(a))
-            if (has_nan(x) || raised())
-                return !raised();
-    }
-    return false;
-}
-
 // hash(a) as a dict key or a set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(const Any& a, const char* as)
 {
@@ -2641,14 +2622,6 @@ bool key_equal(const AnyKey& x, const AnyKey& y)
     }
     return item_equal(x.a, y.a);
 }
-bool key_ok(const AnyKey& k)
-{
-    if (!has_nan(k.a)) [[likely]]
-        return !raised();
-    snakehead::detail::raise_nan_key();
-    return false;
-}
-bool lookup_ok(const AnyKey&) { return true; }
 std::string repr_text(const AnyKey& k) { return text(k.a, false); }
 Any box(const AnyKey& k) { return k.a; }   // a KeyError's args hold the key itself
 
@@ -3078,8 +3051,6 @@ void set_add(SetObj* s, const Any& key)
 {
     const std::int64_t h = py_hash(key, "set element");
     if (raised())
-        return;
-    if (!key_ok(AnyKey{key}))
         return;
     set_add_h(s, key, h);
 }
@@ -3785,12 +3756,13 @@ bool views(const Any& a, const Any& b)   // keys or items, with one another or a
     return (va && (vb || is_set(b))) || (vb && is_set(a));
 }
 
-// Two items of containers: the same object, or ==, as CPython compares them
+// Two items of containers: the same object, or ==, as CPython compares them; of two floats the same nan too, by its bits
 bool item_equal(const Any& a, const Any& b)
 {
     if (two_small(a, b)) [[likely]]
         return a.int_value().value() == b.int_value().value();
-    return (a.object() != nullptr && a.type() == b.type() && identity(a) == identity(b)) || equal(a, b);
+    return (a.object() != nullptr && a.type() == b.type() && identity(a) == identity(b)) || equal(a, b)
+           || (a.kind() == Kind::Float && b.kind() == Kind::Float && detail::same_float(a.float_value(), b.float_value()));
 }
 
 // (a list that holds itself is a RecursionError)
@@ -5761,8 +5733,6 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string("unhashable type: '") + bad + "'"), Any();
         if (raised())
             return Any();
-        if (has_nan(x[0]))
-            return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Any();
         return Any::of_int(h);
     }
     if (is("list") || is("tuple")) {

@@ -6,11 +6,11 @@ Box.pair_with: noraise; noalloc
 Box.copy: noraise; may allocate: line 28 allocates a Box object (its field item is a T)
 Stack.__init__: noraise; may allocate: line 33 allocates a list
 Stack.push: noraise; may allocate: line 36 appends to a list, which can allocate
-Stack.pop: may raise IndexError, KeyError, ValueError; noalloc
+Stack.pop: may raise IndexError, KeyError; noalloc
 Stack.size: noraise; noalloc
 unbox: noraise; noalloc
 fill: noraise; may allocate: line 63 calls Stack.push, which appends to a list, which can allocate (line 36)
-main: may raise IndexError, KeyError, ValueError; may allocate: line 68 calls Box.__init__, which allocates a list (line 12)
+main: may raise IndexError, KeyError; may allocate: line 68 calls Box.__init__, which allocates a list (line 12)
 Tagged.__init__: noraise; may allocate: line 101 allocates a Tag object (it escapes: stored in a field at line 101)
 Tag.__init__: noraise; noalloc
 Mark.same: noraise; noalloc
