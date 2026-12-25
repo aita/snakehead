@@ -303,11 +303,11 @@ void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
 {
     const auto* const d = static_cast<const Descriptor*>(o->type->extension);
     char text[320];
-    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)"
+    message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)"
 #if defined(SNAKEHEAD_HOST_KEEPS)
-                  ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+            ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
 #endif
-                  , d != nullptr ? d->name : "?");
+    );
     fatal(Fatal::host_contract, text);
 }
 void detail::new_holder_shared()

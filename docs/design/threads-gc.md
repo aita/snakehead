@@ -860,8 +860,22 @@ Under a C++ host at 60 frames a second, three threads at work on the same table 
 frame (`bench/threads/frames.py`), 600 frames: `frame()` took 3.1 ms in the middle and 6.2 at the longest, 3.4 and 6.7 in the
 default mode; `collect_within()` 0.8 ms at the longest, and 0.3.
 
+**Again on 2026-12-25**, with sections 9 and 10 as they are now, the same program with 4 threads on 4 cores, 35 runs of each mode in turn (each has 16 stops):
+all threads were held for longer than SPEC.md 5.3 T5's 0.1 ms in 2 runs of racy (0.11 and 0.16 ms) and in 1 of the default (0.19), and for 0.04 to
+0.05 ms as the longest of a run on average, in both. So racy is no worse, and with a thread for every core the bound holds for nearly every stop, not for each. With 3 threads
+no run of either (2 each) passed 0.05. Of the safe points 99.9% were over within 0.24 to 0.6 ms in most runs; 3 of the 70 took 1.0 to 2.1.
+
 **Tested:** `tests/cases/threads_racefree_marks.py` changes each kind of container and of field under the program's own locks
 while cycles mark. `corpus_test --racy` runs it and the other programs without races under ThreadSanitizer and
 AddressSanitizer, with a cycle at every safe point too, where the concurrent mark is compared with a full stop's;
 `--racy --all-threads` runs the programs of one thread as well. With the lock left out the test fails. With the shading of what goes
 out left out it does **not**; the rule is the default mode's code, which `test_gc_concurrent.cpp` tests (mutants).
+
+## 13. What T8 would still win
+
+SPEC.md 5.3 T8 (proposed) lets a program give up a part of T7 for single objects. With sections 9 and 10 built:
+
+- **Confined** has little speed left to win: `Thread_types` proves most such classes by itself, and data that no other thread reaches costs 0 to 4% of
+  the time. Its worth is the promise that the program checks, and the classes that the walk cannot follow.
+- **Sealed** is for safety mostly: reads of a list or a dict take no lock and scale already. Elements of several words and sets still take it, and would gain.
+- **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `--threads=racy`.
