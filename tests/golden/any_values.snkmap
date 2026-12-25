@@ -1,97 +1,97 @@
 snakehead-sourcemap 1
 file any_values.cppm any_values.py
 0 114 main()
-21 6 class Shape:
-36 14 class Square(Shape):
-51 23 class Slot:
+28 6 class Shape:
+43 14 class Square(Shape):
+58 23 class Slot:
 file any_values.impl.cpp any_values.py
 0 114 main()
-21 7 def __init__(self, name: str) -> None:
-23 8 self.name = name
-27 10 def area(self) -> float:
-29 11 return 0.0
-45 15 def __init__(self, side: float) -> None:
-50 16 super().__init__("square")
-51 17 self.side = side
-f 46 52 15 __init__
-55 19 def area(self) -> float:
-57 20 return self.side * self.side
-75 24 def __init__(self, value: Any) -> None:
-77 25 self.value = value
-93 28 def describe(v: Any) -> str:
-104 29 if v is None:
-105 30 return "none"
-108 31 if isinstance(v, bool):
-111 32 return f"bool {v}"
-120 33 if isinstance(v, int):
-123 34 return f"int {v + 1}"
-137 35 if isinstance(v, float):
-140 36 return f"float {v * 2.0}"
-149 37 if isinstance(v, str):
-152 38 return "str " + v.upper()
-162 39 if isinstance(v, list):
-165 40 return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
-201 41 if isinstance(v, dict):
-204 42 return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
-238 43 if isinstance(v, Shape):
-241 44 return f"{v.name} {v.area()}"
-262 45 return "other"
-f 94 263 28 describe
-266 48 def first(xs: list[Any]) -> Any:
-271 49 return xs[0]
-f 267 274 48 first
-277 52 def total(xs: list[Any]) -> int:
-282 53 n = 0
-286 54 for x in xs:
-290 55 if isinstance(x, int) and not isinstance(x, bool):
-293 56 n += x
-301 57 return n
-f 278 302 52 total
-305 60 def bump(v: Any) -> Any:
-310 61 if isinstance(v, int):
-312 62 v += 10
-316 63 return v
-f 306 317 60 bump
-320 66 def main() -> None:
-334 67 sq = Square(3.0)
-337 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
-344 69 for x in xs:
-349 70 print(describe(x))
-354 71 xs.append({"k": 1, "j": [None]})
-358 72 print(describe(xs[-1]))
-364 73 print(len(xs), total(xs))
-372 75 config: dict[str, Any] = {"width": 640, "title": "game", "scale": 1.5, "fullscreen": False}
-378 76 config["shape"] = Shape("circle")
-381 77 w = config["width"]
-385 78 if isinstance(w, int):
-388 79 print("width", w * 2)
-401 80 title = config.get("title", "untitled")
-404 81 if isinstance(title, str):
-407 82 print("title", title)
-422 83 missing = config.get("depth", None)
-425 84 print("depth missing", missing is None)
-428 85 for key, value in config.items():
-438 86 print(key, describe(value))
-444 85 for key, value in config.items():
-445 88 s = Slot(5)
-448 89 if isinstance(s.value, int):
-450 90 print("slot", s.value + 1)
-459 91 s.value = "text"
-461 92 if isinstance(s.value, str):
-463 93 print("slot", s.value)
-474 94 s.value = sq
-477 95 print("same object", s.value is sq, s.value is not sq)
-482 96 if isinstance(s.value, Square):
-484 97 print("side", s.value.side)
-494 99 a = first(xs)
-498 100 if isinstance(a, int):
-501 101 print("first", a)
-516 102 print(describe(bump(5)), describe(bump("x")))
-536 104 nested: list[Any] = [[1, [2, [3]]]]
-540 105 depth = 0
-542 106 cur: Any = nested
-550 107 while isinstance(cur, list) and len(cur) > 0:
-563 108 depth += 1
-565 109 cur = cur[-1]
-573 110 print("depth", depth, describe(cur))
-f 321 580 66 main
+25 7 def __init__(self, name: str) -> None:
+27 8 self.name = name
+31 10 def area(self) -> float:
+33 11 return 0.0
+37 15 def __init__(self, side: float) -> None:
+41 16 super().__init__("square")
+42 17 self.side = side
+f 38 43 15 __init__
+46 19 def area(self) -> float:
+48 20 return self.side * self.side
+52 24 def __init__(self, value: Any) -> None:
+54 25 self.value = value
+58 28 def describe(v: Any) -> str:
+66 29 if v is None:
+67 30 return "none"
+70 31 if isinstance(v, bool):
+72 32 return f"bool {v}"
+77 33 if isinstance(v, int):
+79 34 return f"int {v + 1}"
+85 35 if isinstance(v, float):
+87 36 return f"float {v * 2.0}"
+92 37 if isinstance(v, str):
+94 38 return "str " + v.upper()
+99 39 if isinstance(v, list):
+101 40 return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
+117 41 if isinstance(v, dict):
+119 42 return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
+136 43 if isinstance(v, Shape):
+138 44 return f"{v.name} {v.area()}"
+146 45 return "other"
+f 59 147 28 describe
+150 48 def first(xs: list[Any]) -> Any:
+155 49 return xs[0]
+f 151 158 48 first
+161 52 def total(xs: list[Any]) -> int:
+165 53 n = 0
+166 54 for x in xs:
+167 55 if isinstance(x, int) and not isinstance(x, bool):
+169 56 n += x
+174 57 return n
+f 162 175 52 total
+178 60 def bump(v: Any) -> Any:
+182 61 if isinstance(v, int):
+184 62 v += 10
+187 63 return v
+f 179 188 60 bump
+191 66 def main() -> None:
+201 67 sq = Square(3.0)
+202 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
+205 69 for x in xs:
+207 70 print(describe(x))
+210 71 xs.append({"k": 1, "j": [None]})
+213 72 print(describe(xs[-1]))
+216 73 print(len(xs), total(xs))
+220 75 config: dict[str, Any] = {"width": 640, "title": "game", "scale": 1.5, "fullscreen": False}
+223 76 config["shape"] = Shape("circle")
+225 77 w = config["width"]
+228 78 if isinstance(w, int):
+230 79 print("width", w * 2)
+235 80 title = config.get("title", "untitled")
+236 81 if isinstance(title, str):
+238 82 print("title", title)
+243 83 missing = config.get("depth", None)
+244 84 print("depth missing", missing is None)
+245 85 for key, value in config.items():
+250 86 print(key, describe(value))
+254 85 for key, value in config.items():
+256 88 s = Slot(5)
+257 89 if isinstance(s.value, int):
+259 90 print("slot", s.value + 1)
+264 91 s.value = "text"
+265 92 if isinstance(s.value, str):
+267 93 print("slot", s.value)
+272 94 s.value = sq
+273 95 print("same object", s.value is sq, s.value is not sq)
+275 96 if isinstance(s.value, Square):
+277 97 print("side", s.value.side)
+283 99 a = first(xs)
+284 100 if isinstance(a, int):
+286 101 print("first", a)
+292 102 print(describe(bump(5)), describe(bump("x")))
+300 104 nested: list[Any] = [[1, [2, [3]]]]
+304 105 depth = 0
+305 106 cur: Any = nested
+309 107 while isinstance(cur, list) and len(cur) > 0:
+317 108 depth += 1
+319 109 cur = cur[-1]
+325 110 print("depth", depth, describe(cur))
+f 192 327 66 main

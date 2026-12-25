@@ -19,39 +19,38 @@ import counter_b;
 
 namespace snk::copied {
 
+constexpr const char* snk_file_ = "copied.py";
+
 // L8: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "copied.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
-    SNK_CHECK(9);
+    SNK_DEF("main", 8, void);
+
+    py::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
+            SNK_CHECK(9);
 }
 
 // copied.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "copied.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::counter_a::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::counter_b::snk_h_init();
-    SNK_CHECK(5);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::counter_a::snk_h_init();  SNK_CHECK(4);
+    ::snk::counter_b::snk_h_init();  SNK_CHECK(5);
 }
 
-// The module's initialisation (copied.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (copied.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -59,10 +58,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::copied::snk_h_init();
-    SNK_CHECK(8);
-    ::snk::copied::main();
-    SNK_CHECK(13);
+
+    copied::snk_h_init();  SNK_CHECK(8);
+    copied::main();  SNK_CHECK(13);
 }
 
 }  // namespace snk::copied

@@ -15,22 +15,29 @@ export module id_identity;
 
 import snakehead;
 
+namespace snk::id_identity {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::id_identity
+
 export namespace snk::id_identity {
 
 // L5: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def fill(into: list[Node], n: int) -> None:
-void fill(snakehead::list<Node*> into, snakehead::Int n);
+void fill(list<Node*> into, Int n);
 
 // L15: def main() -> None:
 void main();
@@ -38,7 +45,8 @@ void main();
 // id_identity.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (id_identity.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (id_identity.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L55: main()

@@ -9,7 +9,8 @@
 // a relative import inside the package. Functions, classes (subclassed here: the base's
 // method becomes virtual in its own module), module constants, Enums, a user exception
 // raised in one module and caught in another, generators (one closed early, its finally
-// running), a generic function and @noalloc code cross module boundaries. The last line raises StockError in inventory.py,
+// running), a generic function and @noalloc code cross module boundaries. The last line raises
+//         StockError in inventory.py,
 // uncaught.
 module;
 
@@ -26,12 +27,15 @@ import inventory;
 
 namespace snk::zoo {
 
+using py::str;
+
+constexpr const char* snk_file_ = "zoo.py";
+
 // L21: def __init__(self, at: Vec, radius: float) -> None:
 SNK_SMALL void Circle::init_(const ::snk::geometry::vec::Vec& at, double radius)
 {
-    static constexpr snakehead::Function fn_{"__init__", "zoo.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 21, void);
+
     ::snk::geometry::shapes::Shape::init_("circle", at);
     this->radius = radius;
 }
@@ -39,36 +43,20 @@ SNK_SMALL void Circle::init_(const ::snk::geometry::vec::Vec& at, double radius)
 // L25: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * radius * radius;
+    return 3.0 * this->radius * this->radius;
 }
 
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::geometry::shapes::Shape::trace_fields(t);
-    snakehead::trace(t, this->radius);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        ::snk::geometry::shapes::Shape::gc_type.finalize, false, 0,
-                                        &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle",
-                                               &::snk::geometry::shapes::Shape::descriptor,
-                                               &Circle::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<::snk::geometry::shapes::Shape>};
-
-guarded::guarded(snakehead::list<::snk::inventory::Stock*> stocks) : stocks(stocks) {}
+guarded::guarded(list<::snk::inventory::Stock*> stocks) : stocks(stocks) {}
 
 // L74: for: the body, to its next yield (false when it ends)
-bool guarded::body_1(snakehead::Int& out)
+bool guarded::body_1(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 71};
+    SNK_PART_OF("guarded", 71);
+
     switch (tstate_1) {
     case 0:
         while (guarded_1->snk_h_next(c)) {
-            if (!SNK_POLL()) {
+            if (!SNK_POLLED()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -77,14 +65,14 @@ bool guarded::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 75);
+            if (py::raised()) {
+                py::tb_here(&fn_, 75);
                 tstate_1 = 0;
                 return false;
             }
         }
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 74);
+        if (py::raised()) {
+            py::tb_here(&fn_, 74);
             tstate_1 = 0;
             return false;
         }
@@ -94,58 +82,51 @@ bool guarded::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool guarded::snk_h_step(snakehead::Int& out)
+bool guarded::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 71};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("guarded", 71);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L74: for c in inventory.guarded(stocks):
-        guarded_1 = snakehead::make<::snk::inventory::guarded>(stocks);
+        guarded_1 = py::make<::snk::inventory::guarded>(stocks);
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
-        snakehead::close_generator(guarded_1);
-        snakehead::shadow::safe_point();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
+                SNK_GC();
+        py::close_generator(guarded_1);  SNK_GC(); SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool guarded::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool guarded::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool guarded::next(snakehead::Int& out)
+bool guarded::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -156,279 +137,180 @@ void guarded::snk_h_release()
     hexc_1 = nullptr;
 }
 
-void guarded::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->stocks);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->guarded_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-}
-
-const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor, nullptr, false,
-                                         nullptr, &snakehead::keep_suspended<guarded>};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<guarded>};
-
 // L29: @noalloc
 // L30: def capped(n: int) -> int:
-SNK_SMALL snakehead::Int capped(snakehead::Int n)
+SNK_SMALL Int capped(Int n)
 {
-    static constexpr snakehead::Function fn_{"capped", "zoo.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("capped", 30, Int);
+
     if (n < 1 || n > 1000) {
         return 0;
     }
     // L33: return max(clamp(n), inventory.clamp(n - 1))
-    snakehead::Int clamp_1 = ::snk::inventory::clamp(n);
-    SNK_CHECK(33);
-    snakehead::Int clamp_2 = ::snk::inventory::clamp(snakehead::small(n.value() - 1));
-    SNK_CHECK(33);
-    return snakehead::max_of<snakehead::Int>(clamp_1, clamp_2);
+    Int clamp_1 = ::snk::inventory::clamp(n);  SNK_CHECK(33);
+    Int clamp_2 = ::snk::inventory::clamp(py::small(n.value() - 1));  SNK_CHECK(33);
+    return py::max_of<Int>(clamp_1, clamp_2);
 }
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n)
+Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
 {
-    static constexpr snakehead::Function fn_{"take_all", "zoo.py", 36};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    std::int64_t failures = 0;
-    SNK_ROOTS(depth_.context(), decltype(stocks), decltype(n), ::snk::inventory::Stock*);
-    snakehead::shadow::root<0>(snk_roots_, stocks);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    for (::snk::inventory::Stock* s : stocks) {
-        snakehead::shadow::root<2>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(38);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                s->take(n);
-                SNK_CHECK(40);
-            },
-            snakehead::except<::snk::inventory::StockError>([&](::snk::inventory::StockError*) {
-                failures += 1;
-            }));
-        SNK_PASS
+    SNK_DEF("take_all", 36, Int);
+
+    std::int64_t failures = 0;  SNK_ROOTS(stocks, n, (::snk::inventory::Stock*) s);
+    for (::snk::inventory::Stock* s : stocks) {  SNK_KEEP(s); SNK_GC_POLL(38);
+        SNK_TRY {
+            s->take(n);  SNK_CHECK(40);
+        } SNK_EXCEPT(::snk::inventory::StockError) {
+            failures += 1;
+        } SNK_END_TRY
     }
-    return snakehead::small(failures);
+    return py::small(failures);
 }
 
 // L46: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "zoo.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::inventory::Stock>,
-              ::snk::geometry::vec::Vec, ::snk::geometry::vec::Vec,
-              snakehead::list<::snk::geometry::shapes::Shape*>, ::snk::geometry::shapes::Shape*,
-              snakehead::list<::snk::inventory::Stock*>, snakehead::list<snakehead::Int>,
-              snakehead::Int, ::snk::inventory::counts*, snakehead::list<snakehead::Int>,
-              snakehead::str, snakehead::Int, ::snk::inventory::guarded*,
-              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::inventory::guarded*,
-              snakehead::list<snakehead::Int>, ::snk::zoo::guarded*);
-    snakehead::stack<::snk::inventory::Stock> stock_obj;
-    snakehead::shadow::root<0>(snk_roots_, stock_obj);
-    ::snk::geometry::vec::Vec a{1.0, 2.0};
-    snakehead::shadow::root<1>(snk_roots_, a);
-    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x() + a.scaled(2.0);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
-    snakehead::print(b.x, b.y, ::snk::geometry::vec::dot(a, b),
-                     ::snk::geometry::vec::is_zero(::snk::geometry::vec::Vec{0.0, 0.0}),
-                     ::snk::geometry::vec::DIMENSIONS);
-    snakehead::shadow::safe_point();
-    // L50: shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-    ::snk::geometry::shapes::Square* square_1 = snakehead::init(snakehead::make<::snk::geometry::shapes::Square>(),
-                                                                a, 2.0);
-    SNK_CHECK(50);
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), b, 1.0);
-    SNK_CHECK(50);
-    ::snk::geometry::shapes::Square* square_2 = snakehead::init(snakehead::make<::snk::geometry::shapes::Square>(),
-                                                                ::snk::geometry::vec::Vec{0.0, 0.0},
-                                                                0.5);
-    SNK_CHECK(50);
-    snakehead::list<::snk::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};
-    snakehead::shadow::root<3>(snk_roots_, shapes);
-    for (::snk::geometry::shapes::Shape* s : shapes) {
-        snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(51);
+    SNK_DEF("main", 46, void);
+    SNK_ROOTS((py::stack<::snk::inventory::Stock>) stock_obj, (::snk::geometry::vec::Vec) a,
+            (::snk::geometry::vec::Vec) b, (list<::snk::geometry::shapes::Shape*>) shapes,
+            (::snk::geometry::shapes::Shape*) s, (list<::snk::inventory::Stock*>) stocks,
+            (list<Int>) comp, (Int) c_2, (::snk::inventory::counts*) counts_1, (list<Int>) left,
+            (str) Kind_label_1, (Int) c, (::snk::inventory::guarded*) guarded_1, (list<Int>) comp_2,
+            (Int) c_3, (::snk::inventory::guarded*) guarded_2, (list<Int>) seen,
+            (zoo::guarded*) guarded_3);
+
+    py::stack<::snk::inventory::Stock> stock_obj;  SNK_KEEP(stock_obj);
+    ::snk::geometry::vec::Vec a{1.0, 2.0};  SNK_KEEP(a);
+    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x() + a.scaled(2.0);  SNK_KEEP(b); SNK_GC();
+    py::print(b.x, b.y, ::snk::geometry::vec::dot(a, b),
+            ::snk::geometry::vec::is_zero(::snk::geometry::vec::Vec{0.0, 0.0}),
+            ::snk::geometry::vec::DIMENSIONS);  SNK_GC();
+    // L50: shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0,
+    //         0.0), 0.5)]
+    ::snk::geometry::shapes::Square* square_1 =
+            py::init(py::make<::snk::geometry::shapes::Square>(), a, 2.0);  SNK_CHECK(50);
+    Circle* circle_1 = py::init(py::make<Circle>(), b, 1.0);  SNK_CHECK(50);
+    ::snk::geometry::shapes::Square* square_2 =
+            py::init(py::make<::snk::geometry::shapes::Square>(),
+            ::snk::geometry::vec::Vec{0.0, 0.0}, 0.5);  SNK_CHECK(50);
+    list<::snk::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};  SNK_KEEP(shapes);
+    for (::snk::geometry::shapes::Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(51);
         // L52: print(s.describe())
-        snakehead::str describe_1 = s->describe();
-        SNK_CHECK(52);
-        snakehead::print(describe_1);
-        SNK_CHECK(52);
+        str describe_1 = s->describe();  SNK_CHECK(52);
+        py::print(describe_1);  SNK_CHECK(52);
     }
     // L53: print(total_area(shapes), geometry.shapes.spread(shapes))
-    double total_area_1 = ::snk::geometry::shapes::total_area(shapes);
-    SNK_CHECK(53);
-    double spread_1 = ::snk::geometry::shapes::spread(shapes);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::print(total_area_1, spread_1);
-    snakehead::shadow::safe_point();
-    snakehead::list<::snk::inventory::Stock*> stocks{snakehead::init(snakehead::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::FOOD, 3),
-                                                     snakehead::init(snakehead::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::TOY, 1)};
-    snakehead::shadow::root<5>(snk_roots_, stocks);
-    snakehead::list<snakehead::Int> snk_h_comp_55_11;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_55_11);
-    snakehead::Int snk_h_v_c_55_11;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_55_11);
-    ::snk::inventory::counts* counts_1 = snakehead::make<::snk::inventory::counts>(stocks);
-    snakehead::shadow::root<8>(snk_roots_, counts_1);
-    while (counts_1->snk_h_next(snk_h_v_c_55_11)) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_55_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(55);
-        snk_h_comp_55_11.append(snk_h_v_c_55_11);
+    double total_area_1 = ::snk::geometry::shapes::total_area(shapes);  SNK_CHECK(53);
+    double spread_1 = ::snk::geometry::shapes::spread(shapes);  SNK_DROP(shapes); SNK_CHECK(53);
+    py::print(total_area_1, spread_1);  SNK_GC();
+    list<::snk::inventory::Stock*> stocks{
+            py::init(py::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::FOOD, 3),
+            py::init(py::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::TOY, 1)};
+            SNK_KEEP(stocks);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int c_2;  SNK_KEEP(c_2);
+    ::snk::inventory::counts* counts_1 = py::make<::snk::inventory::counts>(stocks);
+            SNK_KEEP(counts_1);
+    while (counts_1->snk_h_next(c_2)) {  SNK_KEEP(c_2); SNK_GC_POLL(55);
+        comp.append(c_2);
     }
-    snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_55_11);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(55);
-    snakehead::list<snakehead::Int> left = snk_h_comp_55_11;
-    snakehead::shadow::root<9>(snk_roots_, left);
-    snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_KEEP(c_2); SNK_DROP(counts_1); SNK_CHECK(55);
+    list<Int> left = comp;  SNK_KEEP(left); SNK_DROP(comp);
     // L56: print(take_all(stocks, 2), left)
-    snakehead::Int take_all_1 = ::snk::zoo::take_all(stocks, 2);
-    SNK_CHECK(56);
-    snakehead::print(take_all_1, left);
-    snakehead::shadow::root<9>(snk_roots_, left);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-    snakehead::str Kind_label_1 = ::snk::inventory::Kind_label(::snk::inventory::Kind::FOOD);
-    snakehead::shadow::root<10>(snk_roots_, Kind_label_1);
-    SNK_CHECK(57);
-    int member_1 = enum_index_(::snk::inventory::Kind{}, 2);
-    snakehead::shadow::safe_point();
+    Int take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
+    py::print(take_all_1, left);  SNK_KEEP(left); SNK_DROP(left); SNK_CHECK_GC(56);
+    // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW <
+    //         Priority.HIGH)
+    str Kind_label_1 = ::snk::inventory::Kind_label(::snk::inventory::Kind::FOOD);
+            SNK_KEEP(Kind_label_1); SNK_CHECK(57);
+    int member_1 = enum_index_(::snk::inventory::Kind{}, 2);  SNK_GC();
     if (member_1 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
-                              enum_missing_(::snk::inventory::Kind{}, 2, 57));
-        SNK_CHECK(57);
-        snakehead::shadow::safe_point();
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(::snk::inventory::Kind{}, 2, 57));
+                SNK_CHECK_GC(57);
     }
-    snakehead::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
-                     enum_value_(::snk::inventory::Priority::HIGH).value() + 1,
-                     enum_value_(::snk::inventory::Priority::LOW) < enum_value_(::snk::inventory::Priority::HIGH));
-    snakehead::shadow::root<10>(snk_roots_, Kind_label_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-    snakehead::Int pick_1 = ::snk::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
-                                                                   4);
-    SNK_CHECK(58);
-    snakehead::str pick_2 = ::snk::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
-                                                                   3);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(58);
-    snakehead::print(pick_1, pick_2, ::snk::inventory::LIMIT, ::snk::inventory::LIMIT);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+    py::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
+            enum_value_(::snk::inventory::Priority::HIGH).value() + 1,
+            enum_value_(::snk::inventory::Priority::LOW) <
+            enum_value_(::snk::inventory::Priority::HIGH));
+            SNK_KEEP(Kind_label_1); SNK_DROP(Kind_label_1); SNK_CHECK_GC(57);
+    // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT,
+    //         inventory.LIMIT)
+    Int pick_1 = ::snk::inventory::pick<Int>(list<Int>{10, 20, 30}, 4);  SNK_CHECK(58);
+    str pick_2 = ::snk::inventory::pick<str>(list<str>{"a", "b"}, 3);
+            SNK_DROP(a, b); SNK_CHECK(58);
+    py::print(pick_1, pick_2, ::snk::inventory::LIMIT, ::snk::inventory::LIMIT);  SNK_CHECK_GC(58);
     // L59: print(capped(9), capped(2))
-    snakehead::Int capped_1 = ::snk::zoo::capped(9);
-    SNK_CHECK(59);
-    snakehead::Int capped_2 = ::snk::zoo::capped(2);
-    SNK_CHECK(59);
-    snakehead::print(capped_1, capped_2);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    snakehead::Int c;
-    snakehead::shadow::root<11>(snk_roots_, c);
-    ::snk::inventory::guarded* guarded_1 = snakehead::make<::snk::inventory::guarded>(stocks);
-    snakehead::shadow::root<12>(snk_roots_, guarded_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (guarded_1->snk_h_next(c)) {
-                snakehead::shadow::root<11>(snk_roots_, c);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(60);
-                snakehead::print("first", c);
-                snakehead::shadow::root<11>(snk_roots_, c);
-                SNK_CHECK(61);
-                break;
-            }
-            snakehead::shadow::root<11>(snk_roots_, c);
-            SNK_CHECK(60);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_1);
-            snakehead::shadow::root<12>(snk_roots_, guarded_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::Int> snk_h_comp_63_11;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_63_11);
-    snakehead::Int snk_h_v_c_63_11;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_v_c_63_11);
-    ::snk::inventory::guarded* guarded_2 = snakehead::make<::snk::inventory::guarded>(stocks);
-    snakehead::shadow::root<15>(snk_roots_, guarded_2);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (guarded_2->snk_h_next(snk_h_v_c_63_11)) {
-                snakehead::shadow::root<14>(snk_roots_, snk_h_v_c_63_11);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(63);
-                snk_h_comp_63_11.append(snk_h_v_c_63_11);
-            }
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_c_63_11);
-            SNK_CHECK(63);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_2);
-            snakehead::shadow::root<15>(snk_roots_, guarded_2);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_PASS
-    snakehead::list<snakehead::Int> seen = snk_h_comp_63_11;
-    snakehead::shadow::root<16>(snk_roots_, seen);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::print(snakehead::list_sum(seen));
-    snakehead::shadow::root<16>(snk_roots_, seen);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    ::snk::zoo::guarded* guarded_3 = snakehead::make<::snk::zoo::guarded>(stocks);
-    snakehead::shadow::root<17>(snk_roots_, guarded_3);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (guarded_3->snk_h_next(c)) {
-                snakehead::shadow::root<11>(snk_roots_, c);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(65);
-                snakehead::print("wrapped", c);
-                snakehead::shadow::root<11>(snk_roots_, c);
-                SNK_CHECK(66);
-                break;
-            }
-            snakehead::shadow::root<11>(snk_roots_, c);
-            SNK_CHECK(65);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(guarded_3);
-            snakehead::shadow::root<17>(snk_roots_, guarded_3);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_PASS
-    snakehead::init(stock_obj.make(), ::snk::inventory::Kind::TOY, 0)->take(1);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
+    Int capped_1 = zoo::capped(9);  SNK_CHECK(59);
+    Int capped_2 = zoo::capped(2);  SNK_CHECK(59);
+    py::print(capped_1, capped_2);  SNK_CHECK_GC(59);
+    Int c;  SNK_KEEP(c);
+    ::snk::inventory::guarded* guarded_1 = py::make<::snk::inventory::guarded>(stocks);
+            SNK_KEEP(guarded_1);
+    SNK_TRY {
+        while (guarded_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(60);
+            py::print("first", c);  SNK_KEEP(c); SNK_CHECK(61);
+            break;
+        }
+                SNK_KEEP(c); SNK_CHECK(60);
+    } SNK_FINALLY {
+        py::close_generator(guarded_1);  SNK_KEEP(guarded_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(guarded_1); SNK_PASS();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Int c_3;  SNK_KEEP(c_3);
+    ::snk::inventory::guarded* guarded_2 = py::make<::snk::inventory::guarded>(stocks);
+            SNK_KEEP(guarded_2);
+    SNK_TRY {
+        while (guarded_2->snk_h_next(c_3)) {  SNK_KEEP(c_3); SNK_GC_POLL(63);
+            comp_2.append(c_3);
+        }
+                SNK_KEEP(c_3); SNK_CHECK(63);
+    } SNK_FINALLY {
+        py::close_generator(guarded_2);  SNK_KEEP(guarded_2); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(guarded_2); SNK_PASS();
+    list<Int> seen = comp_2;  SNK_KEEP(seen); SNK_DROP(comp_2);
+    py::print(py::list_sum(seen));  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(64);
+    zoo::guarded* guarded_3 = py::make<zoo::guarded>(stocks);
+            SNK_KEEP(guarded_3); SNK_DROP(stocks);
+    SNK_TRY {
+        while (guarded_3->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(65);
+            py::print("wrapped", c);  SNK_KEEP(c); SNK_CHECK(66);
+            break;
+        }
+                SNK_KEEP(c); SNK_CHECK(65);
+    } SNK_FINALLY {
+        py::close_generator(guarded_3);  SNK_KEEP(guarded_3); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(guarded_3); SNK_PASS();
+    py::init(stock_obj.make(), ::snk::inventory::Kind::TOY, 0)->take(1);  SNK_CHECK_GC(68);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    ::snk::geometry::shapes::Shape::trace_fields(t);
+    py::trace(t, this->radius);
+}
+
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>,
+        ::snk::geometry::shapes::Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &::snk::geometry::shapes::Shape::descriptor,
+        &Circle::gc_type, "__main__", py::type_id("__main__", "Circle"), py::Kind::Class, 0,
+        py::object_offset_of<Circle>, 1, py::ancestors<::snk::geometry::shapes::Shape>};
+
+void guarded::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->stocks);
+    py::trace(t, this->c);
+    py::trace(t, this->guarded_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+}
+
+const py::GcType guarded::gc_type{sizeof(guarded), &py::trace_object<guarded>, nullptr, true, 0,
+        &guarded::descriptor, nullptr, false, nullptr, &py::keep_suspended<guarded>};
+const py::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<guarded>};
 
 }  // namespace snk::zoo

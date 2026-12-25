@@ -16,69 +16,76 @@ export module narrow_unions;
 
 import snakehead;
 
+namespace snk::narrow_unions {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::narrow_unions
+
 export namespace snk::narrow_unions {
 
 // L7: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L8: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class A(Base):
 struct A : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L13: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class B(Base):
 struct B : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L18: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class C(A):
 struct C : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def pick_a(x: A | B) -> str:
-SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x);
+SNK_SMALL str pick_a(std::variant<A*, B*> x);
 
 // L30: def pick_a3(x: A | int | None) -> str:
-SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x);
+SNK_SMALL str pick_a3(std::variant<A*, Int, std::monostate> x);
 
 // L34: def up(x: C) -> str:
-SNK_SMALL snakehead::str up(C* x);
+SNK_SMALL str up(C* x);
 
 // L38: def to_base(x: A | None) -> str:
-SNK_SMALL snakehead::str to_base(A* x);
+SNK_SMALL str to_base(A* x);
 
 // L42: def down(x: Base | int) -> str:
-SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x);
+SNK_SMALL str down(std::variant<Base*, Int> x);
 
 // L46: def widen(x: A | int) -> str:
-SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x);
+SNK_SMALL str widen(std::variant<A*, Int> x);
 
 // L50: def report(f: str) -> None:
-SNK_SMALL void report(snakehead::str f);
+SNK_SMALL void report(str f);
 
 // L54: def main() -> None:
 void main();
@@ -86,7 +93,8 @@ void main();
 // narrow_unions.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L89: main()

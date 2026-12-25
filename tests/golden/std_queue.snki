@@ -8,4 +8,4 @@ def worker() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, As
 def threads() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface c0af07de273eb24be28859f5b860d429
+cpp-interface 0f9775f3b5dfc667afa755f3fc6e93b0

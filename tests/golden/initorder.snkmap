@@ -3,117 +3,116 @@ file sizes.cppm sizes.py
 file sizes.impl.cpp sizes.py
 19 3 SIZE: int = 2
 file state_.cppm state.py
-19 4 class Flaky(Exception):
+26 4 class Flaky(Exception):
 file state_.impl.cpp state.py
-31 8 TRIES: list[int] = []
-f 32 38 1 <module>
+23 8 TRIES: list[int] = []
+f 24 28 1 <module>
 file flaky.cppm flaky.py
 file flaky.impl.cpp flaky.py
-21 6 def check() -> int:
-26 7 state.TRIES.append(1)
-27 8 if len(state.TRIES) == 1:
-29 9 raise state.Flaky()
-31 10 return len(state.TRIES)
-f 22 32 6 check
-35 3 import state
-44 13 VALUE = check()
-f 36 48 1 <module>
-51 3 import state
+23 6 def check() -> int:
+27 7 state.TRIES.append(1)
+28 8 if len(state.TRIES) == 1:
+30 9 raise state.Flaky()
+32 10 return len(state.TRIES)
+f 24 33 6 check
+36 3 import state
+43 13 VALUE = check()
+f 37 45 1 <module>
+49 3 import state
 file late.cppm late.py
 file late.impl.cpp late.py
-22 8 def longest() -> int:
-28 9 return max(len(w) for w in WORDS) + sizes.SIZE
-f 23 52 8 longest
-55 12 def count() -> int:
-61 13 return len(WORDS) + longest()
-f 56 69 12 count
-72 3 import sizes
-78 5 WORDS: list[str] = ["one", "two"]
-f 73 80 1 <module>
-83 3 import sizes
+24 8 def longest() -> int:
+29 9 return max(len(w) for w in WORDS) + sizes.SIZE
+f 25 48 8 longest
+51 12 def count() -> int:
+56 13 return len(WORDS) + longest()
+f 52 59 12 count
+62 3 import sizes
+68 5 WORDS: list[str] = ["one", "two"]
+f 63 69 1 <module>
+73 3 import sizes
 file initorder.cppm initorder.py
 0 114 main()
-60 29 class Box:
-75 40 class Point:
-92 75 class Later:
-141 22 PICK: Callable[[int], int] = lambda n: n * 2
-148 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-155 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+63 29 class Box:
+78 40 class Point:
+95 75 class Later:
+144 22 PICK: Callable[[int], int] = lambda n: n * 2
+151 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+158 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
 file initorder.impl.cpp initorder.py
 0 114 main()
-69 30 def __init__(self, name: str) -> None:
-71 31 self.name = name
-75 33 def show(self) -> str:
-82 34 return name + "/" + self.name
-f 76 83 33 show
-86 36 def count(self) -> int:
-88 37 return len(count)
-92 41 def __init__(self, v: int) -> None:
-94 42 self.v = v
-98 44 def __eq__(self, other: object) -> bool:
-100 45 return isinstance(other, Point) and self.v + len(ORIGIN) == other.v + len(ORIGIN)
-105 47 def __hash__(self) -> int:
-107 48 return self.v
-111 51 def helper() -> int:
-113 52 return len(LATE)
-117 67 def no_later() -> int:
-119 68 found: Later | None = None
-120 69 return 0 if found is None else 1
-124 79 def load() -> int:
-129 80 import flaky
-132 82 return flaky.VALUE
-f 125 133 79 load
-136 85 def late_count() -> int:
-141 86 import late
-145 88 return late.count()
-f 137 148 85 late_count
-151 94 def log(what: str) -> int:
-156 95 print("top:", what)
-158 96 return len(what)
-f 152 159 94 log
-162 99 def main() -> None:
-172 100 box = Box("field")
-176 101 print(box.show(), box.count())
-185 102 print(NEXT, PICK(NEXT))
-188 103 print(DOUBLE, TRIPLE, NOTHING, sorted(KINDS))
-194 104 print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
-217 105 try:
-220 106 load()
-l 218 222
-224 108 print("the first import failed")
-l 223 226
-227 105 try:
-229 109 print(load(), load())
-239 110 print(LATE_COUNT, late_count())
-f 163 244 99 main
-246 22 PICK: Callable[[int], int] = lambda n: n * 2
-253 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-260 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-268 14 import sizes
-276 16 from state import Flaky
-279 18 name = "module"
-280 19 count: list[int] = [1, 2, 3]
-283 20 BASE: int = 3
-284 21 NEXT: Final = BASE + 1
-285 22 PICK: Callable[[int], int] = lambda n: n * 2
-286 23 DOUBLE: Final = SIZE * 2
-287 24 TRIPLE: Final = sizes.SIZE * 3
-288 25 NOTHING: list[int] | None = None
-291 26 KINDS: frozenset[str] = frozenset(["a", "b"])
-298 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-300 56 CALLBACKS: list[Callable[[], int]] = [helper]
-302 57 ONE = Point(1)
-304 58 BY_NAME = {"one": ONE}
-307 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-317 60 STATE: list[int] = [1, 2]
-319 61 LATE: list[int] = [3, 4, 5]
-322 62 ORIGIN: list[int] = [0]
-324 63 FROM_HANDLER: int = HANDLERS["a"]()
-331 64 FROM_CALLBACK: int = CALLBACKS[0]()
-337 72 NO_LATER = no_later()
-339 91 LATE_COUNT = late_count()
-343 113 if __name__ == "__main__":
-346 115 AFTER = log("after the main guard")
-f 269 350 1 <module>
-353 14 import sizes
-372 99 def main() -> None:
+40 30 def __init__(self, name: str) -> None:
+42 31 self.name = name
+46 33 def show(self) -> str:
+50 34 return name + "/" + self.name
+f 47 51 33 show
+54 36 def count(self) -> int:
+56 37 return len(count)
+60 41 def __init__(self, v: int) -> None:
+62 42 self.v = v
+66 44 def __eq__(self, other: object) -> bool:
+68 45 return isinstance(other, Point) and self.v + len(ORIGIN) == other.v + len(ORIGIN)
+72 47 def __hash__(self) -> int:
+74 48 return self.v
+78 51 def helper() -> int:
+80 52 return len(LATE)
+84 67 def no_later() -> int:
+86 68 found: Later | None = None
+87 69 return 0 if found is None else 1
+91 79 def load() -> int:
+95 80 import flaky
+97 82 return flaky.VALUE
+f 92 98 79 load
+101 85 def late_count() -> int:
+105 86 import late
+108 88 return late.count()
+f 102 110 85 late_count
+113 94 def log(what: str) -> int:
+117 95 print("top:", what)
+118 96 return len(what)
+f 114 119 94 log
+122 99 def main() -> None:
+129 100 box = Box("field")
+131 101 print(box.show(), box.count())
+133 102 print(NEXT, PICK(NEXT))
+134 103 print(DOUBLE, TRIPLE, NOTHING, sorted(KINDS))
+138 104 print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
+150 105 try:
+151 106 load()
+l 151 152
+153 108 print("the first import failed")
+l 153 154
+156 109 print(load(), load())
+160 110 print(LATE_COUNT, late_count())
+f 123 162 99 main
+164 22 PICK: Callable[[int], int] = lambda n: n * 2
+169 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+174 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+180 14 import sizes
+187 16 from state import Flaky
+189 18 name = "module"
+190 19 count: list[int] = [1, 2, 3]
+191 20 BASE: int = 3
+192 21 NEXT: Final = BASE + 1
+193 22 PICK: Callable[[int], int] = lambda n: n * 2
+194 23 DOUBLE: Final = SIZE * 2
+195 24 TRIPLE: Final = sizes.SIZE * 3
+196 25 NOTHING: list[int] | None = None
+198 26 KINDS: frozenset[str] = frozenset(["a", "b"])
+202 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+204 56 CALLBACKS: list[Callable[[], int]] = [helper]
+206 57 ONE = Point(1)
+207 58 BY_NAME = {"one": ONE}
+210 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+214 60 STATE: list[int] = [1, 2]
+215 61 LATE: list[int] = [3, 4, 5]
+216 62 ORIGIN: list[int] = [0]
+218 63 FROM_HANDLER: int = HANDLERS["a"]()
+222 64 FROM_CALLBACK: int = CALLBACKS[0]()
+226 72 NO_LATER = no_later()
+229 91 LATE_COUNT = late_count()
+232 113 if __name__ == "__main__":
+234 115 AFTER = log("after the main guard")
+f 181 236 1 <module>
+240 14 import sizes
+259 99 def main() -> None:

@@ -11,4 +11,4 @@ def replace(src: PathLike | str, dst: PathLike | str) -> None: may raise Excepti
 def symlink(src: PathLike | str, dst: PathLike | str, target_is_directory: bool) -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
 def strerror(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 3607a877868a7df17a920eb7996c8dca
+cpp-interface 3d9ad55fb750dbe9f4a8ed1addf2b338

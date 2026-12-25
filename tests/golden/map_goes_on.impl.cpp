@@ -14,12 +14,17 @@ import snakehead;
 
 namespace snk::map_goes_on {
 
+using py::StopIteration, py::ValueError, py::ZeroDivisionError, py::fn, py::str;
+
+constexpr const char* snk_file_ = "map_goes_on.py";
+
 g::g() {}
 
 // L44: try (finally): the body, to its next yield (false when it ends)
-bool g::body_1(snakehead::Int& out)
+bool g::body_1(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"g", "map_goes_on.py", 43};
+    SNK_PART_OF("g", 43);
+
     switch (tstate_1) {
     case 0:
         // L45: yield 1
@@ -27,8 +32,8 @@ bool g::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 45);
+        if (py::raised()) {
+            py::tb_here(&fn_, 45);
             tstate_1 = 0;
             return false;
         }
@@ -37,8 +42,8 @@ bool g::body_1(snakehead::Int& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);
+        if (py::raised()) {
+            py::tb_here(&fn_, 46);
             tstate_1 = 0;
             return false;
         }
@@ -48,65 +53,59 @@ bool g::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool g::snk_h_step(snakehead::Int& out)
+bool g::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"g", "map_goes_on.py", 43};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("g", 43);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L44: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
-        held_1 = snakehead::take_raised();
-        snakehead::shadow::safe_point();
-        snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::safe_point();
+                SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("closed");
-        snakehead::shadow::safe_point();
-        snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::safe_point();
-        if (snakehead::after_finally(held_1)) {
+        py::print("closed");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool g::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool g::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool g::next(snakehead::Int& out)
+bool g::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -119,28 +118,13 @@ void g::snk_h_release()
     fprev_1 = nullptr;
 }
 
-void g::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-}
-
-const snakehead::GcType g::gc_type{sizeof(g), &snakehead::trace_object<g>, nullptr, true, 0,
-                                   &g::descriptor, nullptr, false, nullptr,
-                                   &snakehead::keep_suspended<g>};
-const snakehead::Descriptor g::descriptor{"g", nullptr, &g::gc_type, nullptr, 0,
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<g>};
-
 held::held() {}
 
 // L61: try (finally): the body, to its next yield (false when it ends)
-bool held::body_1(snakehead::Int& out)
+bool held::body_1(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "map_goes_on.py", 60};
+    SNK_PART_OF("held", 60);
+
     switch (tstate_1) {
     case 0:
         // L62: yield 1
@@ -148,8 +132,8 @@ bool held::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 62);
+        if (py::raised()) {
+            py::tb_here(&fn_, 62);
             tstate_1 = 0;
             return false;
         }
@@ -158,8 +142,8 @@ bool held::body_1(snakehead::Int& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 63);
+        if (py::raised()) {
+            py::tb_here(&fn_, 63);
             tstate_1 = 0;
             return false;
         }
@@ -168,8 +152,8 @@ bool held::body_1(snakehead::Int& out)
         tstate_1 = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 64);
+        if (py::raised()) {
+            py::tb_here(&fn_, 64);
             tstate_1 = 0;
             return false;
         }
@@ -179,65 +163,59 @@ bool held::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool held::snk_h_step(snakehead::Int& out)
+bool held::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "map_goes_on.py", 60};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("held", 60);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L61: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
-        held_1 = snakehead::take_raised();
-        snakehead::shadow::safe_point();
-        snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::safe_point();
+                SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("closed");
-        snakehead::shadow::safe_point();
-        snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::safe_point();
-        if (snakehead::after_finally(held_1)) {
+        py::print("closed");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool held::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool held::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool held::next(snakehead::Int& out)
+bool held::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -250,565 +228,367 @@ void held::snk_h_release()
     fprev_1 = nullptr;
 }
 
-void held::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-}
-
-const snakehead::GcType held::gc_type{sizeof(held), &snakehead::trace_object<held>, nullptr, true,
-                                      0, &held::descriptor, nullptr, false, nullptr,
-                                      &snakehead::keep_suspended<held>};
-const snakehead::Descriptor held::descriptor{"held", nullptr, &held::gc_type, nullptr, 0,
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<held>};
-
 // L6: def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x)
+Int f(Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "map_goes_on.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("f", 6, Int);
+
     if (x == 2) {
         // L8: raise StopIteration
-        SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 8);
+        SNK_RAISE(py::exception_with<StopIteration>(), 8);
     }
     if (x == 4) {
         // L10: raise ValueError("four")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("four"))),
-                  10);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("four"))), 10);
     }
     return x;
 }
 
 // L14: def big(x: int) -> bool:
-bool big(snakehead::Int x)
+bool big(Int x)
 {
-    static constexpr snakehead::Function fn_{"big", "map_goes_on.py", 14};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("big", 14, bool);
+
     if (x == 3) {
         // L16: raise ValueError("three")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("three"))),
-                  16);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("three"))), 16);
     }
     return x > 1;
 }
 
 // L20: def drain(it: Iterator[int]) -> list[int]:
-snakehead::list<snakehead::Int> drain(snakehead::Iterator<snakehead::Int>* it)
+list<Int> drain(Iterator<Int>* it)
 {
-    static constexpr snakehead::Function fn_{"drain", "map_goes_on.py", 20};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> out_;
-    SNK_ROOTS(depth_.context(), decltype(it), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, it);
-    snakehead::shadow::root<1>(snk_roots_, out_);
-    while (snakehead::len(out_) < 9) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(22);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L24: out.append(next(it))
-                snakehead::Int tmp_1 = snakehead::next_or_stop(it);
-                snakehead::shadow::root<0>(snk_roots_, it);
-                SNK_CHECK(24);
-                out_.append(tmp_1);
-            },
-            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                out_.append(-1);
-            }),
-            snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
-                out_.append(-2);
-            }));
-        SNK_PASS
+    SNK_DEF("drain", 20, list<Int>);
+
+    list<Int> out_;  SNK_ROOTS(it, out_);
+    while (py::len(out_) < 9) {  SNK_GC_POLL(22);
+        SNK_TRY {
+            // L24: out.append(next(it))
+            Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(it); SNK_CHECK(24);
+            out_.append(tmp_1);
+        } SNK_EXCEPT(ValueError) {
+            out_.append(-1);
+        } SNK_EXCEPT(StopIteration) {
+            out_.append(-2);
+        } SNK_END_TRY
     }
     return out_;
 }
 
 // L69: def inv(x: int) -> float:
-SNK_SMALL double inv(snakehead::Int x)
+SNK_SMALL double inv(Int x)
 {
-    static constexpr snakehead::Function fn_{"inv", "map_goes_on.py", 69};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("inv", 69, double);
+
     // L70: return 1 / x
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(1, x, truediv_1), 70);
+    SNK_REQUIRE(py::truediv(1, x, truediv_1), 70);
     return truediv_1;
 }
 
 // L100: def run() -> None:
 void run()
 {
-    static constexpr snakehead::Function fn_{"run", "map_goes_on.py", 100};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("run", 100, void);
+
     // L101: m = map(inv, held())
-    snakehead::fn<double(snakehead::Int)> snk_u = ::snk::map_goes_on::inv;
-    snakehead::Iterator<snakehead::Int>* snk_u_1 = snakehead::make<::snk::map_goes_on::held>();
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<double>*, snakehead::Iterator<double>*);
-    snakehead::Iterator<double>* m = snakehead::map_iter(snk_u, snk_u_1);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    SNK_CHECK(101);
-    snakehead::shadow::safe_point();
+    fn<double(Int)> snk_u = map_goes_on::inv;
+    Iterator<Int>* snk_u_1 = py::make<map_goes_on::held>();
+            SNK_ROOTS((Iterator<double>*) m, (Iterator<double>*) generator_1);
+    Iterator<double>* m = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(m); SNK_CHECK_GC(101);
     double y;
     // L102: for y in m:
     //           print(y)
     //           break
-    snakehead::Iterator<double>* generator_1 = m;
-    snakehead::shadow::root<1>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    while (generator_1->next(y)) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(102);
-        snakehead::print(y);
+    Iterator<double>* generator_1 = m;  SNK_KEEP(generator_1); SNK_DROP(m);
+    while (generator_1->next(y)) {  SNK_GC_POLL(102);
+        py::print(y);
         break;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(102);
-    snakehead::print("left");
-    snakehead::shadow::safe_point();
+            SNK_DROP(generator_1); SNK_CHECK(102);
+    py::print("left");  SNK_GC();
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int snk_h_key)
+Int lambda_closure_0::operator()(Int key)
 {
-    return snk_h_key;
+    return key;
 }
-
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // map_goes_on.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "map_goes_on.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Iterator<Int>*) tmp_1, (Iterator<Int>*) tmp_2, (Iterator<Int>*) tmp_3,
+            (Iterator<Int>*) generator_1, (Iterator<Int>*) tmp_4, (Iterator<Int>*) generator_2,
+            (Int) tmp_5, (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_6,
+            (Iterator<Int>*) generator_3, (Iterator<Int>*) tmp_7, (Int) tmp_8, (Int) tmp_9,
+            (Iterator<double>*) tmp_10, (Iterator<double>*) generator_4, (list<double>) comp_2,
+            (Iterator<double>*) tmp_11, (Iterator<double>*) generator_5, (fn<double(Int)>) snk_u_6,
+            (Iterator<Int>*) tmp_12, (Iterator<double>*) tmp_13, (Iterator<double>*) generator_6,
+            (Int) count87_16, (Iterator<double>*) tmp_14, (Iterator<double>*) generator_7,
+            (Iterator<double>*) tmp_15, (Iterator<double>*) generator_8);
+
     // L32: print(drain(map(f, [1, 2, 3, 4, 5])))
-    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int, snakehead::Int, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*, snakehead::list<double>, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*, snakehead::fn<double(snakehead::Int)>,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*, snakehead::Int, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*, snakehead::Iterator<double>*,
-              snakehead::Iterator<double>*);
-    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::map_iter(::snk::map_goes_on::f,
-                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}));
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> drain_1 = ::snk::map_goes_on::drain(tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(32);
-    snakehead::print(drain_1);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
+
+    Iterator<Int>* tmp_1 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3, 4, 5}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+    list<Int> drain_1 = map_goes_on::drain(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(32);
+    py::print(drain_1);  SNK_CHECK_GC(32);
     // L33: print(drain(filter(big, [1, 2, 3, 4, 5])))
-    snakehead::Iterator<snakehead::Int>* tmp_2 = snakehead::filter_iter(::snk::map_goes_on::big,
-                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}));
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> drain_2 = ::snk::map_goes_on::drain(tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(33);
-    snakehead::print(drain_2);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+    Iterator<Int>* tmp_2 = py::filter_iter(map_goes_on::big,
+            py::iter_list(list<Int>{1, 2, 3, 4, 5}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    list<Int> drain_2 = map_goes_on::drain(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(33);
+    py::print(drain_2);  SNK_CHECK_GC(33);
     // L34: for x in map(f, [1, 2, 3]):
     //          print(x)
-    snakehead::Iterator<snakehead::Int>* tmp_3 = snakehead::map_iter(::snk::map_goes_on::f,
-                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}));
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_3;
-    snakehead::shadow::root<3>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    while (generator_1->next(x)) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(34);
-        ::snk::map_goes_on::snk_h_set_x = true;
+    Iterator<Int>* tmp_3 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    Iterator<Int>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+    while (generator_1->next(x)) {  SNK_GC_POLL(34);
+        map_goes_on::snk_h_set_x = true;
         // L35: print(x)
-        snakehead::Int x_1 = ::snk::map_goes_on::x;
-        snakehead::print(x_1);
-        SNK_CHECK(35);
+        Int x_1 = map_goes_on::x;
+        py::print(x_1);  SNK_CHECK(35);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(34);
+            SNK_DROP(generator_1); SNK_CHECK(34);
     // L36: it = map(f, [1, 2, 3])
-    snakehead::Iterator<snakehead::Int>* tmp_4 = snakehead::map_iter(::snk::map_goes_on::f,
-                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}));
-    snakehead::shadow::root<4>(snk_roots_, tmp_4);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    ::snk::map_goes_on::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(tmp_4);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(36);
+    Iterator<Int>* tmp_4 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3}));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+    map_goes_on::it = py::stored_global<Iterator<Int>*>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(36);
     // L37: for x in it:
     //          print(x)
-    snakehead::Iterator<snakehead::Int>* generator_2 = ::snk::map_goes_on::it;
-    snakehead::shadow::root<5>(snk_roots_, generator_2);
-    while (generator_2->next(x)) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(37);
-        ::snk::map_goes_on::snk_h_set_x = true;
+    Iterator<Int>* generator_2 = map_goes_on::it;  SNK_KEEP(generator_2);
+    while (generator_2->next(x)) {  SNK_GC_POLL(37);
+        map_goes_on::snk_h_set_x = true;
         // L38: print(x)
-        snakehead::Int x_2 = ::snk::map_goes_on::x;
-        snakehead::print(x_2);
-        SNK_CHECK(38);
+        Int x_2 = map_goes_on::x;
+        py::print(x_2);  SNK_CHECK(38);
     }
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(37);
+            SNK_DROP(generator_2); SNK_CHECK(37);
     // L39: print(next(it))
-    snakehead::Int tmp_5 = snakehead::next_or_stop(::snk::map_goes_on::it);
-    snakehead::shadow::root<6>(snk_roots_, tmp_5);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_5);
-    snakehead::shadow::root<6>(snk_roots_, tmp_5);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+    Int tmp_5 = py::next_or_stop(map_goes_on::it);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
+    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
     // L40: print(list(map(f, [1, 2, 3])))
-    snakehead::list<snakehead::Int> snk_h_comp_40_11;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_40_11);
-    snakehead::Int snk_h_elt_40_11;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_elt_40_11);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
     // L40: map(f, [1, 2, 3])))
-    snakehead::Iterator<snakehead::Int>* tmp_6 = snakehead::map_iter(::snk::map_goes_on::f,
-                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}));
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_3 = tmp_6;
-    snakehead::shadow::root<10>(snk_roots_, generator_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    while (generator_3->next(snk_h_elt_40_11)) {
-        snakehead::shadow::root<8>(snk_roots_, snk_h_elt_40_11);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(40);
-        snk_h_comp_40_11.append(snk_h_elt_40_11);
+    Iterator<Int>* tmp_6 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
+    Iterator<Int>* generator_3 = tmp_6;  SNK_KEEP(generator_3); SNK_DROP(tmp_6);
+    while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(40);
+        comp.append(elt);
     }
-    snakehead::shadow::root<8>(snk_roots_, snk_h_elt_40_11);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::print(snk_h_comp_40_11);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_40_11);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(elt); SNK_DROP(generator_3); SNK_CHECK(40);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(40);
+
     // L51: m = map(f, g())
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_u = ::snk::map_goes_on::f;
-    snakehead::Iterator<snakehead::Int>* snk_u_1 = snakehead::make<::snk::map_goes_on::g>();
-    snakehead::Iterator<snakehead::Int>* tmp_7 = snakehead::map_iter(snk_u, snk_u_1);
-    snakehead::shadow::root<11>(snk_roots_, tmp_7);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    ::snk::map_goes_on::m = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(tmp_7);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(51);
+    fn<Int(Int)> snk_u = map_goes_on::f;
+    Iterator<Int>* snk_u_1 = py::make<map_goes_on::g>();
+    Iterator<Int>* tmp_7 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(51);
+    map_goes_on::m = py::stored_global<Iterator<Int>*>(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(51);
     // L52: print(next(m))
-    snakehead::Int tmp_8 = snakehead::next_or_stop(::snk::map_goes_on::m);
-    snakehead::shadow::root<12>(snk_roots_, tmp_8);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_8);
-    snakehead::shadow::root<12>(snk_roots_, tmp_8);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::next_or_stop(::snk::map_goes_on::m);
-            SNK_CHECK(54);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-            snakehead::print("v");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    Int tmp_8 = py::next_or_stop(map_goes_on::m);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
+    py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
+    SNK_TRY {
+        py::next_or_stop(map_goes_on::m);  SNK_CHECK_GC(54);
+    } SNK_EXCEPT(ValueError) {
+        py::print("v");  SNK_GC();
+    } SNK_END_TRY
     // L57: print(next(m, 77))
-    snakehead::Int tmp_9 = snakehead::next_or(::snk::map_goes_on::m, 77);
-    snakehead::shadow::root<13>(snk_roots_, tmp_9);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_9);
-    snakehead::shadow::root<13>(snk_roots_, tmp_9);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L74: for y in map(inv, held()):
-            //          print(y)
-            snakehead::fn<double(snakehead::Int)> snk_u_2 = ::snk::map_goes_on::inv;
-            snakehead::Iterator<snakehead::Int>* snk_u_3 = snakehead::make<::snk::map_goes_on::held>();
-            snakehead::Iterator<double>* tmp_10 = snakehead::map_iter(snk_u_2, snk_u_3);
-            snakehead::shadow::root<14>(snk_roots_, tmp_10);
-            SNK_CHECK(74);
-            snakehead::shadow::safe_point();
-            snakehead::Iterator<double>* generator_4 = tmp_10;
-            snakehead::shadow::root<15>(snk_roots_, generator_4);
-            snakehead::shadow::unroot<14>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_4->next(y)) {
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(74);
-                        ::snk::map_goes_on::snk_h_set_y = true;
-                        // L75: print(y)
-                        double y_1 = ::snk::map_goes_on::y;
-                        snakehead::print(y_1);
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_4);
-                    snakehead::shadow::root<15>(snk_roots_, generator_4);
-                    snakehead::shadow::safe_point();
-                }));
-            snakehead::shadow::unroot<15>(snk_roots_);
-            SNK_CHECK(74);
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L79: print(list(map(inv, held())))
-            snakehead::list<double> snk_h_comp_79_15;
-            snakehead::shadow::root<16>(snk_roots_, snk_h_comp_79_15);
-            double snk_h_elt_79_15;
-            // L79: map(inv, held())))
-            snakehead::fn<double(snakehead::Int)> snk_u_4 = ::snk::map_goes_on::inv;
-            snakehead::Iterator<snakehead::Int>* snk_u_5 = snakehead::make<::snk::map_goes_on::held>();
-            snakehead::Iterator<double>* tmp_11 = snakehead::map_iter(snk_u_4, snk_u_5);
-            snakehead::shadow::root<17>(snk_roots_, tmp_11);
-            SNK_CHECK(79);
-            snakehead::shadow::safe_point();
-            snakehead::Iterator<double>* generator_5 = tmp_11;
-            snakehead::shadow::root<18>(snk_roots_, generator_5);
-            snakehead::shadow::unroot<17>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_5->next(snk_h_elt_79_15)) {
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(79);
-                        snk_h_comp_79_15.append(snk_h_elt_79_15);
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_5);
-                    snakehead::shadow::root<18>(snk_roots_, generator_5);
-                    snakehead::shadow::safe_point();
-                }));
-            snakehead::shadow::unroot<18>(snk_roots_);
-            SNK_CHECK(79);
-            snakehead::print(snk_h_comp_79_15);
-            snakehead::shadow::root<16>(snk_roots_, snk_h_comp_79_15);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L83: print(sum(map(inv, map(int, held())), 0.0))
-            double snk_h_sum_of_comp_83_14 = 0.0;
-            double snk_h_low_of_comp_83_14 = 0.0;
-            double snk_h_elt_83_14;
-            // L83: map(inv, map(int, held())), 0.0))
-            snakehead::fn<double(snakehead::Int)> snk_u_6 = ::snk::map_goes_on::inv;
-            snakehead::shadow::root<19>(snk_roots_, snk_u_6);
-            snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_7 = lambda_closure_0{};
-            snakehead::Iterator<snakehead::Int>* snk_u_8 = snakehead::make<::snk::map_goes_on::held>();
-            snakehead::Iterator<snakehead::Int>* tmp_12 = snakehead::map_iter(snk_u_7, snk_u_8);
-            snakehead::shadow::root<20>(snk_roots_, tmp_12);
-            SNK_CHECK(83);
-            snakehead::shadow::safe_point();
-            snakehead::Iterator<double>* tmp_13 = snakehead::map_iter(snk_u_6, tmp_12);
-            snakehead::shadow::root<21>(snk_roots_, tmp_13);
-            snakehead::shadow::root<19>(snk_roots_, snk_u_6);
-            snakehead::shadow::root<20>(snk_roots_, tmp_12);
-            snakehead::shadow::unroot<19>(snk_roots_);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            SNK_CHECK(83);
-            snakehead::shadow::safe_point();
-            snakehead::Iterator<double>* generator_6 = tmp_13;
-            snakehead::shadow::root<22>(snk_roots_, generator_6);
-            snakehead::shadow::unroot<21>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_6->next(snk_h_elt_83_14)) {
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(83);
-                        double snk_h_next_of_comp_83_14 = snk_h_sum_of_comp_83_14 + snk_h_elt_83_14;
-                        if (snakehead::abs(snk_h_sum_of_comp_83_14) >= snakehead::abs(snk_h_elt_83_14)) {
-                            snk_h_low_of_comp_83_14 += snk_h_sum_of_comp_83_14 -
-                            snk_h_next_of_comp_83_14 +
-                            snk_h_elt_83_14;
-                        } else {
-                            snk_h_low_of_comp_83_14 += snk_h_elt_83_14 - snk_h_next_of_comp_83_14 +
-                            snk_h_sum_of_comp_83_14;
-                        }
-                        snk_h_sum_of_comp_83_14 = snk_h_next_of_comp_83_14;
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_6);
-                    snakehead::shadow::root<22>(snk_roots_, generator_6);
-                    snakehead::shadow::safe_point();
-                }));
-            snakehead::shadow::unroot<22>(snk_roots_);
-            SNK_CHECK(83);
-            if (snk_h_low_of_comp_83_14 != 0.0 && snk_h_low_of_comp_83_14 - snk_h_low_of_comp_83_14 == 0.0) {
-                snk_h_sum_of_comp_83_14 += snk_h_low_of_comp_83_14;
+    Int tmp_9 = py::next_or(map_goes_on::m, 77);  SNK_KEEP(tmp_9); SNK_CHECK_GC(57);
+    py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(57);
+
+    SNK_TRY {
+        // L74: for y in map(inv, held()):
+        //          print(y)
+        fn<double(Int)> snk_u_2 = map_goes_on::inv;
+        Iterator<Int>* snk_u_3 = py::make<map_goes_on::held>();
+        Iterator<double>* tmp_10 = py::map_iter(snk_u_2, snk_u_3);
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(74);
+        Iterator<double>* generator_4 = tmp_10;  SNK_KEEP(generator_4); SNK_DROP(tmp_10);
+        SNK_TRY {
+            while (generator_4->next(y)) {  SNK_GC_POLL(74);
+                map_goes_on::snk_h_set_y = true;
+                // L75: print(y)
+                double y_1 = map_goes_on::y;
+                py::print(y_1);
             }
-            snakehead::print(snk_h_sum_of_comp_83_14);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::Int snk_h_count87_16 = 0;
-            snakehead::shadow::root<23>(snk_roots_, snk_h_count87_16);
-            double snk_h_counted87_16;
-            // L87: for i, y in enumerate(map(inv, held())):
-            //          print(y)
-            snakehead::fn<double(snakehead::Int)> snk_u_9 = ::snk::map_goes_on::inv;
-            snakehead::Iterator<snakehead::Int>* snk_u_10 = snakehead::make<::snk::map_goes_on::held>();
-            snakehead::Iterator<double>* tmp_14 = snakehead::map_iter(snk_u_9, snk_u_10);
-            snakehead::shadow::root<24>(snk_roots_, tmp_14);
-            SNK_CHECK(87);
-            snakehead::shadow::safe_point();
-            snakehead::Iterator<double>* generator_7 = tmp_14;
-            snakehead::shadow::root<25>(snk_roots_, generator_7);
-            snakehead::shadow::unroot<24>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_7->next(snk_h_counted87_16)) {
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(87);
-                        // L87: for i, y in enumerate(map(inv, held())):
-                        std::pair<snakehead::Int, double> values_1 = std::pair<snakehead::Int, double>{snk_h_count87_16,
-                                                                                                       snk_h_counted87_16};
-                        ::snk::map_goes_on::i = snakehead::stored_global<snakehead::Int>(values_1.first);
-                        ::snk::map_goes_on::y = values_1.second;
-                        ::snk::map_goes_on::snk_h_set_i = true;
-                        ::snk::map_goes_on::snk_h_set_y = true;
-                        snakehead::shadow::root<23>(snk_roots_, snk_h_count87_16 += 1);
-                        // L88: print(y)
-                        double y_2 = ::snk::map_goes_on::y;
-                        snakehead::print(y_2);
-                    }
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_7);
-                    snakehead::shadow::root<25>(snk_roots_, generator_7);
-                    snakehead::shadow::safe_point();
-                }));
-            snakehead::shadow::unroot<25>(snk_roots_);
-            SNK_CHECK(87);
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+        } SNK_FINALLY {
+            py::close_generator(generator_4);  SNK_KEEP(generator_4); SNK_GC();
+        } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(74);
+    } SNK_EXCEPT(ZeroDivisionError) {
+        py::print("caught");  SNK_GC();
+    } SNK_END_TRY
+    SNK_TRY {
+        // L79: print(list(map(inv, held())))
+        list<double> comp_2;  SNK_KEEP(comp_2);
+        double elt_2;
+        // L79: map(inv, held())))
+        fn<double(Int)> snk_u_4 = map_goes_on::inv;
+        Iterator<Int>* snk_u_5 = py::make<map_goes_on::held>();
+        Iterator<double>* tmp_11 = py::map_iter(snk_u_4, snk_u_5);
+                SNK_KEEP(tmp_11); SNK_CHECK_GC(79);
+        Iterator<double>* generator_5 = tmp_11;  SNK_KEEP(generator_5); SNK_DROP(tmp_11);
+        SNK_TRY {
+            while (generator_5->next(elt_2)) {  SNK_GC_POLL(79);
+                comp_2.append(elt_2);
+            }
+        } SNK_FINALLY {
+            py::close_generator(generator_5);  SNK_KEEP(generator_5); SNK_GC();
+        } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(79);
+        py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError) {
+        py::print("caught");  SNK_GC();
+    } SNK_END_TRY
+    SNK_TRY {
+        // L83: print(sum(map(inv, map(int, held())), 0.0))
+        double sum_of_comp = 0.0;
+        double low_of_comp = 0.0;
+        double elt_3;
+        // L83: map(inv, map(int, held())), 0.0))
+        fn<double(Int)> snk_u_6 = map_goes_on::inv;  SNK_KEEP(snk_u_6);
+        fn<Int(Int)> snk_u_7 = lambda_closure_0{};
+        Iterator<Int>* snk_u_8 = py::make<map_goes_on::held>();
+        Iterator<Int>* tmp_12 = py::map_iter(snk_u_7, snk_u_8);  SNK_KEEP(tmp_12); SNK_CHECK_GC(83);
+        Iterator<double>* tmp_13 = py::map_iter(snk_u_6, tmp_12);
+                SNK_KEEP(tmp_13, snk_u_6, tmp_12); SNK_DROP(snk_u_6, tmp_12); SNK_CHECK_GC(83);
+        Iterator<double>* generator_6 = tmp_13;  SNK_KEEP(generator_6); SNK_DROP(tmp_13);
+        SNK_TRY {
+            while (generator_6->next(elt_3)) {  SNK_GC_POLL(83);
+                double next_of_comp = sum_of_comp + elt_3;
+                if (py::abs(sum_of_comp) >= py::abs(elt_3)) {
+                    low_of_comp += sum_of_comp - next_of_comp + elt_3;
+                } else {
+                    low_of_comp += elt_3 - next_of_comp + sum_of_comp;
+                }
+                sum_of_comp = next_of_comp;
+            }
+        } SNK_FINALLY {
+            py::close_generator(generator_6);  SNK_KEEP(generator_6); SNK_GC();
+        } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(83);
+        if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+            sum_of_comp += low_of_comp;
+        }
+        py::print(sum_of_comp);  SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError) {
+        py::print("caught");  SNK_GC();
+    } SNK_END_TRY
+    SNK_TRY {
+        Int count87_16 = 0;  SNK_KEEP(count87_16);
+        double counted87_16;
+        // L87: for i, y in enumerate(map(inv, held())):
+        //          print(y)
+        fn<double(Int)> snk_u_9 = map_goes_on::inv;
+        Iterator<Int>* snk_u_10 = py::make<map_goes_on::held>();
+        Iterator<double>* tmp_14 = py::map_iter(snk_u_9, snk_u_10);
+                SNK_KEEP(tmp_14); SNK_CHECK_GC(87);
+        Iterator<double>* generator_7 = tmp_14;  SNK_KEEP(generator_7); SNK_DROP(tmp_14);
+        SNK_TRY {
+            while (generator_7->next(counted87_16)) {  SNK_GC_POLL(87);
+                // L87: for i, y in enumerate(map(inv, held())):
+                std::pair<Int, double> values_1 = std::pair<Int, double>{count87_16, counted87_16};
+                map_goes_on::i = py::stored_global<Int>(values_1.first);
+                map_goes_on::y = values_1.second;
+                map_goes_on::snk_h_set_i = true;
+                map_goes_on::snk_h_set_y = true;
+                count87_16 += 1;  SNK_KEEP(count87_16);
+                // L88: print(y)
+                double y_2 = map_goes_on::y;
+                py::print(y_2);
+            }
+        } SNK_FINALLY {
+            py::close_generator(generator_7);  SNK_KEEP(generator_7); SNK_GC();
+        } SNK_END_GUARD  SNK_DROP(generator_7); SNK_CHECK(87);
+    } SNK_EXCEPT(ZeroDivisionError) {
+        py::print("caught");  SNK_GC();
+    } SNK_END_TRY
     // L91: n = map(inv, held())
-    snakehead::fn<double(snakehead::Int)> snk_u_11 = ::snk::map_goes_on::inv;
-    snakehead::Iterator<snakehead::Int>* snk_u_12 = snakehead::make<::snk::map_goes_on::held>();
-    snakehead::Iterator<double>* tmp_15 = snakehead::map_iter(snk_u_11, snk_u_12);
-    snakehead::shadow::root<26>(snk_roots_, tmp_15);
-    SNK_CHECK(91);
-    snakehead::shadow::safe_point();
-    ::snk::map_goes_on::n = snakehead::stored_global<snakehead::Iterator<double>*>(tmp_15);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(91);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L93: for y in n:
-            //          print(y)
-            snakehead::Iterator<double>* generator_8 = ::snk::map_goes_on::n;
-            snakehead::shadow::root<27>(snk_roots_, generator_8);
-            while (generator_8->next(y)) {
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(93);
-                ::snk::map_goes_on::snk_h_set_y = true;
-                // L94: print(y)
-                double y_3 = ::snk::map_goes_on::y;
-                snakehead::print(y_3);
-            }
-            snakehead::shadow::unroot<27>(snk_roots_);
-            SNK_CHECK(93);
-        },
-        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            snakehead::print("caught");
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    fn<double(Int)> snk_u_11 = map_goes_on::inv;
+    Iterator<Int>* snk_u_12 = py::make<map_goes_on::held>();
+    Iterator<double>* tmp_15 = py::map_iter(snk_u_11, snk_u_12);
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(91);
+    map_goes_on::n = py::stored_global<Iterator<double>*>(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK(91);
+    SNK_TRY {
+        // L93: for y in n:
+        //          print(y)
+        Iterator<double>* generator_8 = map_goes_on::n;  SNK_KEEP(generator_8);
+        while (generator_8->next(y)) {  SNK_GC_POLL(93);
+            map_goes_on::snk_h_set_y = true;
+            // L94: print(y)
+            double y_3 = map_goes_on::y;
+            py::print(y_3);
+        }
+                SNK_DROP(generator_8); SNK_CHECK(93);
+    } SNK_EXCEPT(ZeroDivisionError) {
+        py::print("caught");  SNK_GC();
+    } SNK_END_TRY
     // L97: print(next(n))
-    double tmp_16 = snakehead::next_or_stop(::snk::map_goes_on::n);
-    SNK_CHECK(97);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_16);
-    snakehead::shadow::safe_point();
-    ::snk::map_goes_on::run();
-    SNK_CHECK(108);
+    double tmp_16 = py::next_or_stop(map_goes_on::n);  SNK_CHECK_GC(97);
+    py::print(tmp_16);  SNK_GC();
+
+    map_goes_on::run();  SNK_CHECK(108);
 }
 
-// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in map(f, [1, 2, 3]):
+// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in
+//         map(f, [1, 2, 3]):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::map_goes_on::snk_h_init();
-    SNK_CHECK(32);
+
+    map_goes_on::snk_h_init();  SNK_CHECK(32);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void g::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+}
+
+const py::GcType g::gc_type{sizeof(g), &py::trace_object<g>, nullptr, true, 0, &g::descriptor,
+        nullptr, false, nullptr, &py::keep_suspended<g>};
+const py::Descriptor g::descriptor{"g", nullptr, &g::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<g>};
+
+void held::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+}
+
+const py::GcType held::gc_type{sizeof(held), &py::trace_object<held>, nullptr, true, 0,
+        &held::descriptor, nullptr, false, nullptr, &py::keep_suspended<held>};
+const py::Descriptor held::descriptor{"held", nullptr, &held::gc_type, nullptr, 0, py::Kind::Class,
+        0, py::object_offset_of<held>};
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::map_goes_on

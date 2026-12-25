@@ -16,73 +16,57 @@ import snakehead;
 
 namespace snk::typing_self {
 
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->scale);
-    snakehead::trace(t, this->parent);
-}
+using py::none;
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
+constexpr const char* snk_file_ = "typing_self.py";
 
 // L59: def __init__(self, name: str = "circle") -> None:
-SNK_SMALL void Circle::init_(snakehead::str name)
+SNK_SMALL void Circle::init_(str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "typing_self.py", 59};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 59, void);
+
     Shape::init_(name);
-    radius = 1;
+    this->radius = 1;
 }
 
 // L63: def set_radius(self, r: int) -> Self:
-SNK_SMALL Circle* Circle::set_radius(snakehead::Int r)
+SNK_SMALL Circle* Circle::set_radius(Int r)
 {
-    radius = snakehead::stored<snakehead::Int>(this, r);
+    this->radius = py::stored<Int>(this, r);
     return this;
 }
 
 // L67: def set_scale(self, scale: float) -> Self:
 SNK_SMALL Circle* Circle::set_scale(double scale)
 {
-    static constexpr snakehead::Function fn_{"set_scale", "typing_self.py", 67};
-    SNK_FRAME(Circle*);
-    SNK_ENTER();
+    SNK_DEF("set_scale", 67, Circle*);
+
     // L68: super().set_scale(scale + 1)
     Shape* set_scale_1 = Shape::set_scale(scale + 1.0);
-    snakehead::narrow_object<Circle, Shape>(set_scale_1);
-    SNK_CHECK(68);
-    radius += 1;
+    py::narrow_object<Circle, Shape>(set_scale_1);  SNK_CHECK(68);
+    this->radius += 1;
     return this;
 }
 
 // L72: def grow(self) -> Self:
 Circle* Circle::grow()
 {
-    static constexpr snakehead::Function fn_{"grow", "typing_self.py", 72};
-    SNK_FRAME(Circle*);
-    SNK_ENTER();
-    // L73: return self.set_radius(self.radius + 1).set_scale(3.0).renamed("grown").set_radius(self.radius * 2)
-    Circle* set_radius_1 = set_radius(radius + 1);
-    Circle* set_scale_1 = set_radius_1->set_scale(3.0);
-    SNK_CHECK(73);
-    Shape* renamed_1 = set_scale_1->renamed("grown");
-    SNK_CHECK(73);
-    Circle* tmp_1 = snakehead::narrow_object<Circle, Shape>(renamed_1);
-    SNK_CHECK(73);
-    return tmp_1->set_radius(radius * 2);
+    SNK_DEF("grow", 72, Circle*);
+
+    // L73: return self.set_radius(self.radius +
+    //         1).set_scale(3.0).renamed("grown").set_radius(self.radius * 2)
+    Circle* set_radius_1 = set_radius(this->radius + 1);
+    Circle* set_scale_1 = set_radius_1->set_scale(3.0);  SNK_CHECK(73);
+    Shape* renamed_1 = set_scale_1->renamed("grown");  SNK_CHECK(73);
+    Circle* tmp_1 = py::narrow_object<Circle, Shape>(renamed_1);  SNK_CHECK(73);
+    return tmp_1->set_radius(this->radius * 2);
 }
 
 // L58: class Circle(Shape):
-Shape* Circle::snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0)
+Shape* Circle::snk_h_new_0_Shape_1(str maker_arg0)
 {
-    SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_LIB_DEF(Shape*);
+
     // L58: class Circle(Shape):
     //          def __init__(self, name: str = "circle") -> None:
     //              super().__init__(name)
@@ -98,116 +82,58 @@ Shape* Circle::snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0)
     //              return self
     //
     //          def grow(self) -> Self:
-    //              return self.set_radius(self.radius + 1).set_scale(3.0).renamed("grown").set_radius(self.radius * 2)
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), snk_h_maker_arg0);
-    SNK_CHECK(58);
+    //              return self.set_radius(self.radius +
+    //         1).set_scale(3.0).renamed("grown").set_radius(self.radius * 2)
+    Circle* circle_1 = py::init(py::make<Circle>(), maker_arg0);  SNK_CHECK(58);
     return circle_1;
 }
 
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->radius);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
-
 // L76: class Dot(Circle):
-SNK_SMALL Shape* Dot::snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0)
+SNK_SMALL Shape* Dot::snk_h_new_0_Shape_1(str maker_arg0)
 {
-    SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_LIB_DEF(Shape*);
+
     // L76: class Dot(Circle):
     //          pass
-    Dot* dot_1 = snakehead::init(snakehead::make<Dot>(), snk_h_maker_arg0);
-    SNK_CHECK(76);
+    Dot* dot_1 = py::init(py::make<Dot>(), maker_arg0);  SNK_CHECK(76);
     return dot_1;
 }
-
-void Dot::trace_fields(snakehead::Tracer& t) const
-{
-    Circle::trace_fields(t);
-}
-
-const snakehead::GcType Dot::gc_type{sizeof(Dot), &snakehead::trace_object<Dot>,
-                                     Circle::gc_type.finalize, false, 0, &Dot::descriptor};
-const snakehead::Descriptor Dot::descriptor{"Dot", &Circle::descriptor, &Dot::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Dot"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Dot>, 2,
-                                            snakehead::ancestors<Shape, Circle>};
 
 // L81: def __init__(self) -> None:
 SNK_SMALL void Resource::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "typing_self.py", 81};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
-                                                             snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 81, void);  SNK_ROOTS(this);
+
+    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
 }
 
 // L84: def __enter__(self) -> Self:
 SNK_SMALL Resource* Resource::enter_()
 {
-    snakehead::Unrooted unrooted_;
-    log.append("enter");
+    py::Unrooted unrooted_;
+    this->log.append("enter");
     return this;
 }
 
-// L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-SNK_SMALL bool Resource::exit_(snakehead::BaseException*)
+// L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType
+//         | None) -> None:
+SNK_SMALL bool Resource::exit_(BaseException*)
 {
-    snakehead::Unrooted unrooted_;
-    log.append("exit");
+    py::Unrooted unrooted_;
+    this->log.append("exit");
     return false;
 }
 
-void Resource::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->log);
-}
-
-const snakehead::GcType Resource::gc_type{sizeof(Resource), &snakehead::trace_object<Resource>,
-                                          nullptr, false, 0, &Resource::descriptor};
-const snakehead::Descriptor Resource::descriptor{"Resource", nullptr, &Resource::gc_type,
-                                                 "__main__",
-                                                 snakehead::type_id("__main__", "Resource"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Resource>};
-
-void File::trace_fields(snakehead::Tracer& t) const
-{
-    Resource::trace_fields(t);
-}
-
-const snakehead::GcType File::gc_type{sizeof(File), &snakehead::trace_object<File>,
-                                      Resource::gc_type.finalize, false, 0, &File::descriptor};
-const snakehead::Descriptor File::descriptor{"File", &Resource::descriptor, &File::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "File"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<File>, 1,
-                                             snakehead::ancestors<Resource>};
-
 // (the __repr__ @dataclass generates)
-snakehead::str Vec::repr_() const
+str Vec::repr_() const
 {
-    return snakehead::format("Vec(x=", x, ", y=", y, ")");
+    return py::format("Vec(x=", x, ", y=", y, ")");
 }
 
 // L109: def __add__(self, other: Self) -> Self:
 SNK_SMALL Vec Vec::operator+(const Vec& other) const
 {
-    return {x + other.x, y + other.y};
+    return {this->x + other.x, this->y + other.y};
 }
 
 // L113: def unit(cls) -> Self:
@@ -217,81 +143,61 @@ SNK_SMALL Vec Vec::unit() const
 }
 
 // L116: def times(self, k: int) -> Self:
-SNK_SMALL Vec Vec::times(snakehead::Int k) const
+SNK_SMALL Vec Vec::times(Int k) const
 {
-    return {x * k, y};
+    return {this->x * k, this->y};
 }
-
-void Vec::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Value};
 
 // (the __init__ @dataclass generates)
-void Tree::init_(snakehead::Int value, Tree* left, Tree* right)
+void Tree::init_(Int value, Tree* left, Tree* right)
 {
-    this->value = snakehead::stored<snakehead::Int>(this, value);
+    this->value = py::stored<Int>(this, value);
     this->left = left;
     this->right = right;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Tree::repr_() const
+str Tree::repr_() const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return snakehead::str();
-    snakehead::repr_guard repr_running_{this};
+        return str();
+    py::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return snakehead::str("...");
+        return str("...");
     }
-    const auto snk_h_text_left = left ? left->repr_() : snakehead::str("None");
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = right ? right->repr_() : snakehead::str("None");
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Tree(value=", value, ", left=", snk_h_text_left, ", right=",
-                             snk_h_text_right, ")");
+    const auto text_left = left ? left->repr_() : str("None");
+    if (py::raised())
+        return str();
+    const auto text_right = right ? right->repr_() : str("None");
+    if (py::raised())
+        return str();
+    return py::format("Tree(value=", value, ", left=", text_left, ", right=", text_right, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Tree::str_()
+str Tree::str_()
 {
     return repr_();
 }
 
 // L126: def total(self) -> int:
-snakehead::Int Tree::total()
+Int Tree::total()
 {
-    static constexpr snakehead::Function fn_{"total", "typing_self.py", 126};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
-    snakehead::Int n = value;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    if (left != nullptr) {
+    SNK_DEF_RECURSIVE("total", 126, Int);
+
+    Int n = this->value;  SNK_ROOTS(this, n, (Int) total_1, (Int) total_2);
+    if (this->left != none) {
         // L129: n += self.left.total()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 129);
-        snakehead::Int total_1 = snakehead::not_none(left)->total();
-        snakehead::shadow::root<2>(snk_roots_, total_1);
-        SNK_CHECK(129);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, n += total_1);
+        SNK_REQUIRE(py::not_none_attr_ok(this->left, "total"), 129);
+        Int total_1 = py::not_none(this->left)->total();  SNK_KEEP(total_1); SNK_CHECK_GC(129);
+        n += total_1;  SNK_KEEP(n);
     }
-    if (right != nullptr) {
+    if (this->right != none) {
         // L131: n += self.right.total()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 131);
-        snakehead::Int total_2 = snakehead::not_none(right)->total();
-        snakehead::shadow::root<3>(snk_roots_, total_2);
-        SNK_CHECK(131);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, n += total_2);
+        SNK_REQUIRE(py::not_none_attr_ok(this->right, "total"), 131);
+        Int total_2 = py::not_none(this->right)->total();  SNK_KEEP(total_2); SNK_CHECK_GC(131);
+        n += total_2;  SNK_KEEP(n);
     }
     return n;
 }
@@ -299,73 +205,39 @@ snakehead::Int Tree::total()
 // L134: def copy(self) -> Self:
 SNK_SMALL Tree* Tree::copy()
 {
-    static constexpr snakehead::Function fn_{"copy", "typing_self.py", 134};
-    SNK_FRAME(Tree*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    return snk_h_new_0_Tree_3(value, left, right);
+    SNK_DEF("copy", 134, Tree*);  SNK_ROOTS(this);
+
+    return snk_h_new_0_Tree_3(this->value, this->left, this->right);
 }
 
 // L134: def copy(self) -> Self:
-SNK_SMALL Tree* Tree::snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
-                                         Tree* snk_h_maker_arg2)
+SNK_SMALL Tree* Tree::snk_h_new_0_Tree_3(Int maker_arg0, Tree* maker_arg1, Tree* maker_arg2)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(snk_h_maker_arg0), decltype(snk_h_maker_arg1),
-              decltype(snk_h_maker_arg2));
-    snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_maker_arg2);
-    return snakehead::init_rooted(snakehead::make<Tree>(), snk_h_maker_arg0, snk_h_maker_arg1,
-                                  snk_h_maker_arg2);
-}
+    SNK_ROOTS_IN(py::ctx(), maker_arg0, maker_arg1, maker_arg2);
 
-void Tree::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->value);
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    return py::init_rooted(py::make<Tree>(), maker_arg0, maker_arg1, maker_arg2);
 }
-
-const snakehead::GcType Tree::gc_type{sizeof(Tree), &snakehead::trace_object<Tree>, nullptr, false,
-                                      0, &Tree::descriptor};
-const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Tree"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Tree>};
 
 Shape_chain::Shape_chain(Shape* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Shape_chain::snk_h_step(Shape*& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_chain", "typing_self.py", 45};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("Shape_chain", 45);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         node = self;
-        while (node != nullptr) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        while (node != none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L48: yield node
-            snakehead::shadow::root<1>(snk_roots_, out = node);
+            out = node;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 48);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(48);
             node = node->parent;
         }
     }
@@ -376,62 +248,49 @@ bool Shape_chain::snk_h_step(Shape*& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool Shape_chain::snk_h_next(Shape*& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool Shape_chain::next(Shape*& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
-
-void Shape_chain::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<Shape*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->node);
-}
-
-const snakehead::GcType Shape_chain::gc_type{sizeof(Shape_chain),
-                                             &snakehead::trace_object<Shape_chain>, nullptr, true,
-                                             0, &Shape_chain::descriptor};
-const snakehead::Descriptor Shape_chain::descriptor{"Shape_chain", nullptr, &Shape_chain::gc_type,
-                                                    nullptr, 0, snakehead::Kind::Class, 0,
-                                                    snakehead::object_offset_of<Shape_chain>};
 
 File_lines::File_lines(File* self) : self(self) {}
 
 // L94: with: the body, to its next yield (false when it ends)
-bool File_lines::body_1(snakehead::str& out)
+bool File_lines::body_1(str& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"File_lines", "typing_self.py", 93};
+    SNK_PART_OF("File_lines", 93);
+
     switch (tstate_1) {
     case 0:
         // L94: inner:
-        tmp_1 = snakehead::narrow_object<File, Resource>(snk_h_self_result_94_23);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 94);
+        tmp_1 = py::narrow_object<File, Resource>(snk_h_self_result_94_23);
+        if (py::raised()) {
+            py::tb_here(&fn_, 94);
             tstate_1 = 0;
             return false;
         }
         inner = tmp_1;
         inner->write("in");
         // L96: yield inner.log[-1]
-        item_1 = snakehead::str{};
+        item_1 = str{};
         if (!inner->log.item(-1, item_1)) {
-            snakehead::tb_here(&fn_, 96);
+            py::tb_here(&fn_, 96);
             tstate_1 = 0;
             return false;
         }
@@ -439,18 +298,18 @@ bool File_lines::body_1(snakehead::str& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 96);
+        if (py::raised()) {
+            py::tb_here(&fn_, 96);
             tstate_1 = 0;
             return false;
         }
         // L97: yield str(len(inner.log))
-        out = snakehead::to_str(snakehead::len(inner->log));
+        out = py::to_str(py::len(inner->log));
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 97);
+        if (py::raised()) {
+            py::tb_here(&fn_, 97);
             tstate_1 = 0;
             return false;
         }
@@ -460,67 +319,62 @@ bool File_lines::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool File_lines::snk_h_step(snakehead::str& out)
+bool File_lines::snk_h_step(str& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"File_lines", "typing_self.py", 93};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("File_lines", 93);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L94: with File() as inner:
-        file_1 = snakehead::init_rooted(snakehead::make<File>());
-        snakehead::shadow::safe_point();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 94);
-            snakehead::shadow::safe_point();
+        file_1 = py::init_rooted(py::make<File>());  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 94);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         with_1 = file_1;
-        snk_h_self_result_94_23 = with_1->enter_();
-        snakehead::shadow::safe_point();
+        snk_h_self_result_94_23 = with_1->enter_();  SNK_GC();
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
-        if (snakehead::exit_with(with_1)) {
+                SNK_GC();
+        if (py::exit_with(with_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool File_lines::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool File_lines::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool File_lines::next(snakehead::str& out)
+bool File_lines::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -531,34 +385,12 @@ void File_lines::snk_h_release()
     hexc_1 = nullptr;
 }
 
-void File_lines::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->snk_h_self_result_94_23);
-    snakehead::trace(t, this->inner);
-    snakehead::trace(t, this->file_1);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->item_1);
-    snakehead::trace(t, this->with_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-}
-
-const snakehead::GcType File_lines::gc_type{sizeof(File_lines),
-                                            &snakehead::trace_object<File_lines>, nullptr, true, 0,
-                                            &File_lines::descriptor, nullptr, false, nullptr,
-                                            &snakehead::keep_suspended<File_lines>};
-const snakehead::Descriptor File_lines::descriptor{"File_lines", nullptr, &File_lines::gc_type,
-                                                   nullptr, 0, snakehead::Kind::Class, 0,
-                                                   snakehead::object_offset_of<File_lines>};
-
 // L10: def __init__(self, name: str = "shape") -> None:
-void Shape::init_(snakehead::str name)
+void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    scale = 1.0;
-    parent = nullptr;
+    this->name = py::stored<str>(this, name);
+    this->scale = 1.0;
+    this->parent = nullptr;
 }
 
 // L15: def set_scale(self, scale: float) -> Self:
@@ -569,30 +401,22 @@ Shape* Shape::set_scale(double scale)
 }
 
 // L19: def renamed(self, name: str) -> Self:
-Shape* Shape::renamed(snakehead::str name)
+Shape* Shape::renamed(str name)
 {
-    static constexpr snakehead::Function fn_{"renamed", "typing_self.py", 19};
-    SNK_FRAME(Shape*);
-    SNK_ENTER();
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    SNK_DEF("renamed", 19, Shape*);
+
+    this->name = py::stored<str>(this, name);
     // L21: return self.set_scale(self.scale * 2)
-    Shape* set_scale_1 = set_scale(scale * 2.0);
-    SNK_CHECK(21);
+    Shape* set_scale_1 = set_scale(this->scale * 2.0);  SNK_CHECK(21);
     return set_scale_1;
 }
 
 // L24: def make(cls, name: str) -> Self:
-Shape* Shape::make(snakehead::str name)
+Shape* Shape::make(str name)
 {
-    static constexpr snakehead::Function fn_{"make", "typing_self.py", 24};
-    SNK_FRAME(Shape*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), Shape*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Shape* made = snk_h_new_0_Shape_1(name);
-    snakehead::shadow::root<1>(snk_roots_, made);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+    SNK_DEF("make", 24, Shape*);  SNK_ROOTS(this, (Shape*) made);
+
+    Shape* made = snk_h_new_0_Shape_1(name);  SNK_KEEP(made); SNK_CHECK_GC(25);
     made->scale = 0.5;
     return made;
 }
@@ -600,14 +424,14 @@ Shape* Shape::make(snakehead::str name)
 // L29: def bigger(self, other: Self) -> Self:
 Shape* Shape::bigger(Shape* other)
 {
-    if (other->scale > scale) {
+    if (other->scale > this->scale) {
         return other;
     }
     return this;
 }
 
 // L34: def find(self, name: str) -> Self | None:
-Shape* Shape::find(snakehead::str name)
+Shape* Shape::find(str name)
 {
     return this->name == name ? this : nullptr;
 }
@@ -626,409 +450,331 @@ Shape* Shape::under(Shape* parent)
 }
 
 // L45: def chain(self) -> Iterator[Self]:
-snakehead::Iterator<Shape*>* Shape::chain()
+Iterator<Shape*>* Shape::chain()
 {
-    static constexpr snakehead::Function fn_{"chain", "typing_self.py", 45};
-    SNK_FRAME(snakehead::Iterator<Shape*>*);
-    SNK_ENTER();
-    return snakehead::make<::snk::typing_self::Shape_chain>(this);
+    SNK_DEF("chain", 45, Iterator<Shape*>*);
+
+    return py::make<typing_self::Shape_chain>(this);
 }
 
 // L51: def twins(self) -> list[Self]:
-snakehead::list<Shape*> Shape::twins()
+list<Shape*> Shape::twins()
 {
-    static constexpr snakehead::Function fn_{"twins", "typing_self.py", 51};
-    SNK_FRAME(snakehead::list<Shape*>);
-    SNK_ENTER();
-    return snakehead::list<Shape*>{this, this};
+    SNK_DEF("twins", 51, list<Shape*>);
+
+    return list<Shape*>{this, this};
 }
 
 // L54: def show(self) -> str:
-snakehead::str Shape::show()
+str Shape::show()
 {
-    static constexpr snakehead::Function fn_{"show", "typing_self.py", 54};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format(snakehead::type_attr_name(snakehead::type_of(this)), "(", name, ", ",
-                             scale, ")");
+    SNK_DEF("show", 54, str);  SNK_ROOTS(this);
+
+    return py::format(py::type_attr_name(py::type_of(this)), "(", this->name, ", ", this->scale,
+            ")");
 }
 
 // L24: def make(cls, name: str) -> Self:
-Shape* Shape::snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0)
+Shape* Shape::snk_h_new_0_Shape_1(str maker_arg0)
 {
-    SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
-    return snakehead::init(snakehead::make<Shape>(), snk_h_maker_arg0);
+    SNK_LIB_DEF(Shape*);
+
+    return py::init(py::make<Shape>(), maker_arg0);
 }
 
 // L93: def lines(self) -> Iterator[str]:
-snakehead::Iterator<snakehead::str>* File::lines()
+Iterator<str>* File::lines()
 {
-    static constexpr snakehead::Function fn_{"lines", "typing_self.py", 93};
-    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
-    SNK_ENTER();
-    return snakehead::make<::snk::typing_self::File_lines>(this);
+    SNK_DEF("lines", 93, Iterator<str>*);
+
+    return py::make<typing_self::File_lines>(this);
 }
 
 // L99: def write(self, s: str) -> int:
-snakehead::Int File::write(snakehead::str s)
+Int File::write(str s)
 {
-    log.append(s);
-    return snakehead::len(s);
+    this->log.append(s);
+    return py::len(s);
 }
 
 // L138: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "typing_self.py", 138};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tree>, Circle*, snakehead::str, snakehead::Int,
-              snakehead::Int, Shape*, Dot*, Dot*, snakehead::str, snakehead::Int, Dot*,
-              snakehead::Int, Dot*, snakehead::str, Shape*, Dot*, Dot*, snakehead::Int, Shape*,
-              Dot*, Dot*, Dot*, Shape*, Shape*, snakehead::str, snakehead::str, Shape*, Shape*,
-              Shape*, snakehead::list<snakehead::str>, Shape*, ::snk::typing_self::Shape_chain*,
-              snakehead::list<Shape*>, File*, File*, Resource*, File*, File*, Resource*, File*,
-              Resource*, File*, Resource*, Resource*, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::typing_self::File_lines*, Tree*, snakehead::Int);
-    snakehead::stack<Tree> tree_obj;
-    snakehead::shadow::root<0>(snk_roots_, tree_obj);
+    SNK_DEF("main", 138, void);
+    SNK_ROOTS((py::stack<Tree>) tree_obj, (Circle*) c, (str) show_1, (Int) snk_u, (Int) snk_u_1,
+            (Shape*) make_1, (Dot*) tmp_1, (Dot*) d, (str) show_3, (Int) snk_u_2, (Dot*) tmp_2,
+            (Int) snk_u_3, (Dot*) tmp_3, (str) snk_u_4, (Shape*) self_result, (Dot*) self_narrowed,
+            (Dot*) found, (Int) snk_u_5, (Shape*) self_result_2, (Dot*) self_narrowed_2,
+            (Dot*) tmp_4, (Dot*) tmp_5, (Shape*) s, (Shape*) set_scale_3, (str) show_5,
+            (str) show_6, (Shape*) make_2, (Shape*) set_scale_4, (Shape*) a, (list<str>) comp,
+            (Shape*) n, (typing_self::Shape_chain*) Shape_chain_1, (list<Shape*>) twins_1,
+            (File*) f, (File*) file_1, (Resource*) self_result_3, (File*) tmp_6, (File*) g,
+            (Resource*) h, (File*) file_2, (Resource*) self_result_4, (File*) tmp_7,
+            (Resource*) resource_1, (Resource*) h_1, (list<str>) snk_u_8, (list<str>) snk_u_9,
+            (list<str>) comp_2, (str) x, (typing_self::File_lines*) File_lines_1, (Tree*) t,
+            (Int) total_1);
+
+    py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
     // L139: c = Circle().set_scale(2.0).set_radius(5)
-    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), "circle");
-    SNK_CHECK(139);
-    Circle* set_scale_1 = circle_1->set_scale(2.0);
-    SNK_CHECK(139);
-    Circle* c = set_scale_1->set_radius(5);
-    snakehead::shadow::root<1>(snk_roots_, c);
+    Circle* circle_1 = py::init(py::make<Circle>(), "circle");  SNK_CHECK(139);
+    Circle* set_scale_1 = circle_1->set_scale(2.0);  SNK_CHECK(139);
+    Circle* c = set_scale_1->set_radius(5);  SNK_KEEP(c);
     // L140: print(c.show(), c.radius, c.grow().radius, c.show())
-    snakehead::str show_1 = c->show();
-    snakehead::shadow::root<2>(snk_roots_, show_1);
-    SNK_CHECK(140);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u = c->radius;
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    Circle* grow_1 = c->grow();
-    SNK_CHECK(140);
-    snakehead::Int snk_u_1 = grow_1->radius;
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::str show_2 = c->show();
-    SNK_CHECK(140);
-    snakehead::print(show_1, snk_u, snk_u_1, show_2);
-    snakehead::shadow::root<2>(snk_roots_, show_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(140);
-    snakehead::shadow::safe_point();
+    str show_1 = c->show();  SNK_KEEP(show_1); SNK_CHECK_GC(140);
+    Int snk_u = c->radius;  SNK_KEEP(snk_u);
+    Circle* grow_1 = c->grow();  SNK_CHECK(140);
+    Int snk_u_1 = grow_1->radius;  SNK_KEEP(snk_u_1);
+    str show_2 = c->show();  SNK_CHECK(140);
+    py::print(show_1, snk_u, snk_u_1, show_2);
+            SNK_KEEP(show_1, snk_u, snk_u_1); SNK_DROP(show_1); SNK_CHECK_GC(140);
     // L141: d = Dot.make("dot").set_radius(9)
-    Shape* make_1 = snakehead::class_object<Dot>()->make("dot");
-    snakehead::shadow::root<5>(snk_roots_, make_1);
-    SNK_CHECK(141);
-    snakehead::shadow::safe_point();
-    Dot* tmp_1 = snakehead::narrow_object<Dot, Shape>(make_1);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<5>(snk_roots_, make_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(141);
-    snakehead::shadow::safe_point();
-    Circle* set_radius_1 = tmp_1->set_radius(9);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    Dot* d = snakehead::narrow_object<Dot, Circle>(set_radius_1);
-    snakehead::shadow::root<7>(snk_roots_, d);
-    SNK_CHECK(141);
-    snakehead::shadow::safe_point();
+    Shape* make_1 = py::class_object<Dot>()->make("dot");  SNK_KEEP(make_1); SNK_CHECK_GC(141);
+    Dot* tmp_1 = py::narrow_object<Dot, Shape>(make_1);
+            SNK_KEEP(tmp_1, make_1); SNK_DROP(make_1); SNK_CHECK_GC(141);
+    Circle* set_radius_1 = tmp_1->set_radius(9);  SNK_DROP(tmp_1);
+    Dot* d = py::narrow_object<Dot, Circle>(set_radius_1);  SNK_KEEP(d); SNK_CHECK_GC(141);
     // L142: print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
-    snakehead::str show_3 = d->show();
-    snakehead::shadow::root<8>(snk_roots_, show_3);
-    SNK_CHECK(142);
-    snakehead::Int snk_u_2 = d->radius;
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
-    Dot* tmp_2 = snakehead::narrow_object<Dot, Shape>(d->me());
-    snakehead::shadow::root<10>(snk_roots_, tmp_2);
-    SNK_CHECK(142);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_3 = tmp_2->radius;
-    snakehead::shadow::root<11>(snk_roots_, snk_u_3);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    Shape* renamed_1 = d->renamed("x");
-    SNK_CHECK(142);
-    Dot* tmp_3 = snakehead::narrow_object<Dot, Shape>(renamed_1);
-    snakehead::shadow::root<12>(snk_roots_, tmp_3);
-    SNK_CHECK(142);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_u_4 = snakehead::type_attr_name(snakehead::type_of(tmp_3));
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(show_3, snk_u_2, snk_u_3, snk_u_4);
-    snakehead::shadow::root<8>(snk_roots_, show_3);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(142);
-    snakehead::shadow::safe_point();
+    str show_3 = d->show();  SNK_KEEP(show_3); SNK_CHECK(142);
+    Int snk_u_2 = d->radius;  SNK_KEEP(snk_u_2);
+    Dot* tmp_2 = py::narrow_object<Dot, Shape>(d->me());  SNK_KEEP(tmp_2); SNK_CHECK_GC(142);
+    Int snk_u_3 = tmp_2->radius;  SNK_KEEP(snk_u_3); SNK_DROP(tmp_2);
+    Shape* renamed_1 = d->renamed("x");  SNK_CHECK(142);
+    Dot* tmp_3 = py::narrow_object<Dot, Shape>(renamed_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(142);
+    str snk_u_4 = py::type_attr_name(py::type_of(tmp_3));
+            SNK_KEEP(snk_u_4); SNK_DROP(tmp_3); SNK_GC();
+    py::print(show_3, snk_u_2, snk_u_3, snk_u_4);
+            SNK_KEEP(show_3, snk_u_2, snk_u_3, snk_u_4); SNK_DROP(show_3, snk_u_4);
+            SNK_CHECK_GC(142);
     // L143: found = d.find("x")
-    Shape* snk_h_self_result_143_12 = d->find("x");
-    snakehead::shadow::root<14>(snk_roots_, snk_h_self_result_143_12);
-    Dot* snk_h_self_narrowed_143_12;
-    if (snk_h_self_result_143_12 == nullptr) {
-        snakehead::shadow::root<15>(snk_roots_, snk_h_self_narrowed_143_12 = nullptr);
+    Shape* self_result = d->find("x");  SNK_KEEP(self_result);
+    Dot* self_narrowed;
+    if (self_result == none) {
+        self_narrowed = none;  SNK_KEEP(self_narrowed);
     } else {
-        snakehead::shadow::root<15>(snk_roots_,
-                                    snk_h_self_narrowed_143_12 = snakehead::narrow_object<Dot,
-                                    Shape>(snk_h_self_result_143_12));
-        snakehead::shadow::root<14>(snk_roots_, snk_h_self_result_143_12);
-        SNK_CHECK(143);
-        snakehead::shadow::safe_point();
+        self_narrowed = py::narrow_object<Dot, Shape>(self_result);
+                SNK_KEEP(self_narrowed, self_result); SNK_CHECK_GC(143);
     }
-    snakehead::shadow::unroot<14>(snk_roots_);
-    Dot* found = snk_h_self_narrowed_143_12;
-    snakehead::shadow::root<16>(snk_roots_, found);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    if (found != nullptr) {
+            SNK_DROP(self_result);
+    Dot* found = self_narrowed;  SNK_KEEP(found); SNK_DROP(self_narrowed);
+    if (found != none) {
         // L145: print(found.radius, found.show())
-        snakehead::Int snk_u_5 = found->radius;
-        snakehead::shadow::root<17>(snk_roots_, snk_u_5);
-        snakehead::str show_4 = found->show();
-        SNK_CHECK(145);
-        snakehead::print(snk_u_5, show_4);
-        snakehead::shadow::root<17>(snk_roots_, snk_u_5);
-        SNK_CHECK(145);
-        snakehead::shadow::safe_point();
+        Int snk_u_5 = found->radius;  SNK_KEEP(snk_u_5);
+        str show_4 = found->show();  SNK_CHECK(145);
+        py::print(snk_u_5, show_4);  SNK_KEEP(snk_u_5); SNK_CHECK_GC(145);
     }
-    snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_DROP(found);
     // L146: print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
-    Shape* snk_h_self_result_146_10 = d->find("nope");
-    snakehead::shadow::root<18>(snk_roots_, snk_h_self_result_146_10);
-    Dot* snk_h_self_narrowed_146_10;
-    if (snk_h_self_result_146_10 == nullptr) {
-        snakehead::shadow::root<19>(snk_roots_, snk_h_self_narrowed_146_10 = nullptr);
+    Shape* self_result_2 = d->find("nope");  SNK_KEEP(self_result_2);
+    Dot* self_narrowed_2;
+    if (self_result_2 == none) {
+        self_narrowed_2 = none;  SNK_KEEP(self_narrowed_2);
     } else {
-        snakehead::shadow::root<19>(snk_roots_,
-                                    snk_h_self_narrowed_146_10 = snakehead::narrow_object<Dot,
-                                    Shape>(snk_h_self_result_146_10));
-        snakehead::shadow::root<18>(snk_roots_, snk_h_self_result_146_10);
-        SNK_CHECK(146);
-        snakehead::shadow::safe_point();
+        self_narrowed_2 = py::narrow_object<Dot, Shape>(self_result_2);
+                SNK_KEEP(self_narrowed_2, self_result_2); SNK_CHECK_GC(146);
     }
-    snakehead::shadow::unroot<18>(snk_roots_);
-    bool snk_u_6 = snk_h_self_narrowed_146_10 == nullptr;
-    snakehead::shadow::unroot<19>(snk_roots_);
-    Dot* dot_1 = snakehead::init(snakehead::make<Dot>(), "big");
-    SNK_CHECK(146);
-    Circle* set_scale_2 = dot_1->set_scale(50.0);
-    SNK_CHECK(146);
-    Dot* tmp_4 = snakehead::narrow_object<Dot, Circle>(set_scale_2);
-    snakehead::shadow::root<20>(snk_roots_, tmp_4);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
-    Dot* tmp_5 = snakehead::narrow_object<Dot, Shape>(d->bigger(tmp_4));
-    snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_7 = tmp_5->radius;
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::print(snk_u_6, snk_u_7);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
-    Shape* s = d;
-    snakehead::shadow::root<22>(snk_roots_, s);
-    snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_DROP(self_result_2);
+    bool snk_u_6 = self_narrowed_2 == none;  SNK_DROP(self_narrowed_2);
+    Dot* dot_1 = py::init(py::make<Dot>(), "big");  SNK_CHECK(146);
+    Circle* set_scale_2 = dot_1->set_scale(50.0);  SNK_CHECK(146);
+    Dot* tmp_4 = py::narrow_object<Dot, Circle>(set_scale_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(146);
+    Dot* tmp_5 = py::narrow_object<Dot, Shape>(d->bigger(tmp_4));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(146);
+    Int snk_u_7 = tmp_5->radius;  SNK_DROP(tmp_5);
+    py::print(snk_u_6, snk_u_7);  SNK_CHECK_GC(146);
+    Shape* s = d;  SNK_KEEP(s); SNK_DROP(d);
     // L148: print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
-    Shape* set_scale_3 = s->set_scale(1.0);
-    snakehead::shadow::root<23>(snk_roots_, set_scale_3);
-    SNK_CHECK(148);
-    snakehead::str show_5 = set_scale_3->show();
-    snakehead::shadow::root<24>(snk_roots_, show_5);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::str show_6 = s->me()->show();
-    snakehead::shadow::root<25>(snk_roots_, show_6);
-    SNK_CHECK(148);
-    Shape* make_2 = snakehead::class_object<Shape>()->make("s");
-    snakehead::shadow::root<26>(snk_roots_, make_2);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::shadow::safe_point();
+    Shape* set_scale_3 = s->set_scale(1.0);  SNK_KEEP(set_scale_3); SNK_CHECK(148);
+    str show_5 = set_scale_3->show();  SNK_KEEP(show_5); SNK_DROP(set_scale_3); SNK_CHECK(148);
+    str show_6 = s->me()->show();  SNK_KEEP(show_6); SNK_CHECK(148);
+    Shape* make_2 = py::class_object<Shape>()->make("s");
+            SNK_KEEP(make_2); SNK_DROP(s); SNK_CHECK_GC(148);
     Shape* set_scale_4 = make_2->set_scale(4.0);
-    snakehead::shadow::root<27>(snk_roots_, set_scale_4);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::str show_7 = set_scale_4->show();
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::print(show_5, show_6, show_7);
-    snakehead::shadow::root<24>(snk_roots_, show_5);
-    snakehead::shadow::root<25>(snk_roots_, show_6);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(148);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(set_scale_4); SNK_DROP(make_2); SNK_CHECK(148);
+    str show_7 = set_scale_4->show();  SNK_DROP(set_scale_4); SNK_CHECK(148);
+    py::print(show_5, show_6, show_7);
+            SNK_KEEP(show_5, show_6); SNK_DROP(show_5, show_6); SNK_CHECK_GC(148);
     // L149: a = Shape("a").under(Shape("b").under(Shape("c")))
-    Shape* self_1 = snakehead::init(snakehead::make<Shape>(), "a");
-    Shape* under_1 = snakehead::init(snakehead::make<Shape>(),
-                                     "b")->under(snakehead::init(snakehead::make<Shape>(), "c"));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    Shape* a = self_1->under(under_1);
-    snakehead::shadow::root<28>(snk_roots_, a);
+    Shape* self_1 = py::init(py::make<Shape>(), "a");
+    Shape* under_1 = py::init(py::make<Shape>(), "b")->under(py::init(py::make<Shape>(), "c"));
+            SNK_DROP(c);
+    Shape* a = self_1->under(under_1);  SNK_KEEP(a);
     // L150: print([n.name for n in a.chain()], len(a.twins()))
-    snakehead::list<snakehead::str> snk_h_comp_150_10;
-    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_150_10);
-    Shape* snk_h_v_n_150_10 = nullptr;
-    ::snk::typing_self::Shape_chain* Shape_chain_1 = snakehead::make<::snk::typing_self::Shape_chain>(a);
-    snakehead::shadow::root<31>(snk_roots_, Shape_chain_1);
-    while (Shape_chain_1->snk_h_next(snk_h_v_n_150_10)) {
-        snakehead::shadow::root<30>(snk_roots_, snk_h_v_n_150_10);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(150);
-        snk_h_comp_150_10.append(snk_h_v_n_150_10->name);
+    list<str> comp;  SNK_KEEP(comp);
+    Shape* n = nullptr;
+    typing_self::Shape_chain* Shape_chain_1 = py::make<typing_self::Shape_chain>(a);
+            SNK_KEEP(Shape_chain_1);
+    while (Shape_chain_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(150);
+        comp.append(n->name);
     }
-    snakehead::shadow::root<30>(snk_roots_, snk_h_v_n_150_10);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    SNK_CHECK(150);
-    snakehead::list<Shape*> twins_1 = a->twins();
-    snakehead::shadow::root<32>(snk_roots_, twins_1);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_CHECK(150);
-    snakehead::print(snk_h_comp_150_10, snakehead::len(twins_1));
-    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_150_10);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(150);
-    snakehead::shadow::safe_point();
+            SNK_KEEP(n); SNK_DROP(Shape_chain_1, n); SNK_CHECK(150);
+    list<Shape*> twins_1 = a->twins();  SNK_KEEP(twins_1); SNK_DROP(a); SNK_CHECK(150);
+    py::print(comp, py::len(twins_1));  SNK_KEEP(comp); SNK_DROP(comp, twins_1); SNK_CHECK_GC(150);
     File* f;
     // L151: with File() as f:
     //           print(f.write("hello"))
-    File* file_1 = snakehead::init_rooted(snakehead::make<File>());
-    snakehead::shadow::root<34>(snk_roots_, file_1);
-    SNK_CHECK(151);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 151, file_1, [&](Resource* snk_h_self_result_151_19) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<35>(snk_roots_, snk_h_self_result_151_19);
+    File* file_1 = py::init_rooted(py::make<File>());  SNK_KEEP(file_1); SNK_CHECK_GC(151);
+    SNK_WITH(file_1, 151, Resource* self_result_3) {
+                SNK_KEEP(self_result_3);
         // L151: f:
-        File* tmp_6 = snakehead::narrow_object<File, Resource>(snk_h_self_result_151_19);
-        snakehead::shadow::root<36>(snk_roots_, tmp_6);
-        SNK_CHECK(151);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<33>(snk_roots_, f = tmp_6);
-        snakehead::shadow::unroot<36>(snk_roots_);
+        File* tmp_6 = py::narrow_object<File, Resource>(self_result_3);
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
+        f = tmp_6;  SNK_KEEP(f); SNK_DROP(tmp_6);
         // L152: print(f.write("hello"))
-        snakehead::Int write_1 = f->write("hello");
-        snakehead::print(write_1);
-        SNK_CHECK(152);
-        snakehead::shadow::safe_point();
-    });
-    SNK_PASS
-    snakehead::print(f->log);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    SNK_CHECK(153);
-    snakehead::shadow::safe_point();
+        Int write_1 = f->write("hello");
+        py::print(write_1);  SNK_CHECK_GC(152);
+    } SNK_END_WITH  SNK_PASS();
+    py::print(f->log);  SNK_DROP(f); SNK_CHECK_GC(153);
     File* g;
     Resource* h;
     // L154: with File() as g, Resource() as h:
     //           g.write("x")
     //           h.log.append("y")
-    File* file_2 = snakehead::init_rooted(snakehead::make<File>());
-    snakehead::shadow::root<39>(snk_roots_, file_2);
-    SNK_CHECK(154);
-    snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 154, file_2, [&](Resource* snk_h_self_result_154_19) {
-        SNK_FRAME(void);
-        snakehead::shadow::root<40>(snk_roots_, snk_h_self_result_154_19);
+    File* file_2 = py::init_rooted(py::make<File>());  SNK_KEEP(file_2); SNK_CHECK_GC(154);
+    SNK_WITH(file_2, 154, Resource* self_result_4) {
+                SNK_KEEP(self_result_4);
         // L154: g, Resource() as h:
-        File* tmp_7 = snakehead::narrow_object<File, Resource>(snk_h_self_result_154_19);
-        snakehead::shadow::root<41>(snk_roots_, tmp_7);
-        SNK_CHECK(154);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<37>(snk_roots_, g = tmp_7);
-        snakehead::shadow::unroot<41>(snk_roots_);
+        File* tmp_7 = py::narrow_object<File, Resource>(self_result_4);
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(154);
+        g = tmp_7;  SNK_KEEP(g); SNK_DROP(tmp_7);
         // L154: with File() as g, Resource() as h:
         //           g.write("x")
         //           h.log.append("y")
-        Resource* resource_1 = snakehead::init_rooted(snakehead::make<Resource>());
-        snakehead::shadow::root<42>(snk_roots_, resource_1);
-        SNK_CHECK(154);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 154, resource_1, [&](Resource* h_1) {
-            snakehead::shadow::root<43>(snk_roots_, h_1);
-            snakehead::shadow::root<38>(snk_roots_, h = h_1);
+        Resource* resource_1 = py::init_rooted(py::make<Resource>());
+                SNK_KEEP(resource_1); SNK_CHECK_GC(154);
+        SNK_WITH(resource_1, 154, Resource* h_1) {
+                    SNK_KEEP(h_1);
+            h = h_1;  SNK_KEEP(h);
             g->write("x");
             h->log.append("y");
-        });
-        SNK_PASS
-    });
-    SNK_PASS
+        } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS();
     // L157: print(g.log, h.log, [x for x in g.lines()])
-    snakehead::list<snakehead::str> snk_u_8 = g->log;
-    snakehead::shadow::root<44>(snk_roots_, snk_u_8);
-    snakehead::list<snakehead::str> snk_u_9 = h->log;
-    snakehead::shadow::root<45>(snk_roots_, snk_u_9);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::list<snakehead::str> snk_h_comp_157_24;
-    snakehead::shadow::root<46>(snk_roots_, snk_h_comp_157_24);
-    snakehead::str snk_h_v_x_157_24;
-    snakehead::shadow::root<47>(snk_roots_, snk_h_v_x_157_24);
-    ::snk::typing_self::File_lines* File_lines_1 = snakehead::make<::snk::typing_self::File_lines>(g);
-    snakehead::shadow::root<48>(snk_roots_, File_lines_1);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (File_lines_1->snk_h_next(snk_h_v_x_157_24)) {
-                snakehead::shadow::root<47>(snk_roots_, snk_h_v_x_157_24);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(157);
-                snk_h_comp_157_24.append(snk_h_v_x_157_24);
-            }
-            snakehead::shadow::root<47>(snk_roots_, snk_h_v_x_157_24);
-            SNK_CHECK(157);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(File_lines_1);
-            snakehead::shadow::root<48>(snk_roots_, File_lines_1);
-            snakehead::shadow::safe_point();
-        }));
-    snakehead::shadow::unroot<48>(snk_roots_);
-    snakehead::shadow::unroot<47>(snk_roots_);
-    SNK_PASS
-    snakehead::print(snk_u_8, snk_u_9, snk_h_comp_157_24);
-    snakehead::shadow::root<46>(snk_roots_, snk_h_comp_157_24);
-    snakehead::shadow::root<44>(snk_roots_, snk_u_8);
-    snakehead::shadow::root<45>(snk_roots_, snk_u_9);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<44>(snk_roots_);
-    snakehead::shadow::unroot<45>(snk_roots_);
-    SNK_CHECK(157);
-    snakehead::shadow::safe_point();
-    snakehead::print(Vec{}.unit() + Vec{2, 3}, Vec{1, 2}.times(3));
-    SNK_CHECK(158);
-    snakehead::shadow::safe_point();
-    Tree* t = snakehead::init_rooted(tree_obj.make(), 1,
-                                     snakehead::init_rooted(snakehead::make<Tree>(), 2, nullptr, nullptr),
-                                     snakehead::init_rooted(snakehead::make<Tree>(), 3, snakehead::init_rooted(snakehead::make<Tree>(), 4, nullptr, nullptr), nullptr));
-    snakehead::shadow::root<49>(snk_roots_, t);
-    snakehead::shadow::safe_point();
+    list<str> snk_u_8 = g->log;  SNK_KEEP(snk_u_8);
+    list<str> snk_u_9 = h->log;  SNK_KEEP(snk_u_9); SNK_DROP(h);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    str x;  SNK_KEEP(x);
+    typing_self::File_lines* File_lines_1 = py::make<typing_self::File_lines>(g);
+            SNK_KEEP(File_lines_1); SNK_DROP(g);
+    SNK_TRY {
+        while (File_lines_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(157);
+            comp_2.append(x);
+        }
+                SNK_KEEP(x); SNK_CHECK(157);
+    } SNK_FINALLY {
+        py::close_generator(File_lines_1);  SNK_KEEP(File_lines_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(File_lines_1, x); SNK_PASS();
+    py::print(snk_u_8, snk_u_9, comp_2);
+            SNK_KEEP(comp_2, snk_u_8, snk_u_9); SNK_DROP(comp_2, snk_u_8, snk_u_9);
+            SNK_CHECK_GC(157);
+    py::print(Vec{}.unit() + Vec{2, 3}, Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
+    Tree* t = py::init_rooted(tree_obj.make(), 1,
+            py::init_rooted(py::make<Tree>(), 2, nullptr, nullptr),
+            py::init_rooted(py::make<Tree>(), 3,
+            py::init_rooted(py::make<Tree>(), 4, nullptr, nullptr), nullptr));
+            SNK_KEEP(t); SNK_GC();
     // L160: print(t.total(), t.copy())
-    snakehead::Int total_1 = t->total();
-    snakehead::shadow::root<50>(snk_roots_, total_1);
-    SNK_CHECK(160);
-    Tree* copy_1 = t->copy();
-    snakehead::shadow::unroot<49>(snk_roots_);
-    SNK_CHECK(160);
-    snakehead::str _str_1 = copy_1->str_();
-    SNK_CHECK(160);
-    snakehead::print(total_1, _str_1);
-    snakehead::shadow::root<50>(snk_roots_, total_1);
-    SNK_CHECK(160);
-    snakehead::shadow::safe_point();
+    Int total_1 = t->total();  SNK_KEEP(total_1); SNK_CHECK(160);
+    Tree* copy_1 = t->copy();  SNK_DROP(t); SNK_CHECK(160);
+    str _str_1 = copy_1->str_();  SNK_CHECK(160);
+    py::print(total_1, _str_1);  SNK_KEEP(total_1); SNK_CHECK_GC(160);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->scale);
+    py::trace(t, this->parent);
+}
+
+SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->radius);
+}
+
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
+        false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
+
+void Dot::trace_fields(py::Tracer& t) const
+{
+    Circle::trace_fields(t);
+}
+
+const py::GcType Dot::gc_type{sizeof(Dot), &py::trace_object<Dot>, Circle::gc_type.finalize, false,
+        0, &Dot::descriptor};
+const py::Descriptor Dot::descriptor{"Dot", &Circle::descriptor, &Dot::gc_type, "__main__",
+        py::type_id("__main__", "Dot"), py::Kind::Class, 0, py::object_offset_of<Dot>, 2,
+        py::ancestors<Shape, Circle>};
+
+void Resource::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->log);
+}
+
+SNK_CLASS_TABLES(Resource, "Resource", "__main__");
+
+void File::trace_fields(py::Tracer& t) const
+{
+    Resource::trace_fields(t);
+}
+
+const py::GcType File::gc_type{sizeof(File), &py::trace_object<File>, Resource::gc_type.finalize,
+        false, 0, &File::descriptor};
+const py::Descriptor File::descriptor{"File", &Resource::descriptor, &File::gc_type, "__main__",
+        py::type_id("__main__", "File"), py::Kind::Class, 0, py::object_offset_of<File>, 1,
+        py::ancestors<Resource>};
+
+void Vec::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
+
+void Tree::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->value);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
+}
+
+SNK_CLASS_TABLES(Tree, "Tree", "__main__");
+
+void Shape_chain::trace_fields(py::Tracer& t) const
+{
+    Generator<Shape*, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->node);
+}
+
+SNK_GENERATOR_TABLES(Shape_chain, "Shape_chain");
+
+void File_lines::trace_fields(py::Tracer& t) const
+{
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->snk_h_self_result_94_23);
+    py::trace(t, this->inner);
+    py::trace(t, this->file_1);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->item_1);
+    py::trace(t, this->with_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+}
+
+const py::GcType File_lines::gc_type{sizeof(File_lines), &py::trace_object<File_lines>, nullptr,
+        true, 0, &File_lines::descriptor, nullptr, false, nullptr, &py::keep_suspended<File_lines>};
+const py::Descriptor File_lines::descriptor{"File_lines", nullptr, &File_lines::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<File_lines>};
 
 }  // namespace snk::typing_self

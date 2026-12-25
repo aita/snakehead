@@ -19,6 +19,12 @@ export module tuple_concat;
 
 import snakehead;
 
+namespace snk::tuple_concat {
+
+namespace py = snakehead;
+
+}  // namespace snk::tuple_concat
+
 export namespace snk::tuple_concat {
 
 // L8: def main() -> None:

@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file value_aug_operator.cppm value_aug_operator.py
 0 51 main()
-21 9 class Vec:
-42 23 class Body:
+30 9 class Vec:
+51 23 class Body:
 file value_aug_operator.impl.cpp value_aug_operator.py
 0 51 main()
-g 21
-27 13 def __add__(self, o: "Vec") -> "Vec":
-29 14 return Vec(self.x + o.x, self.y + o.y)
-33 16 def __sub__(self, o: "Vec") -> "Vec":
-35 17 return Vec(self.x - o.x, self.y - o.y)
-39 19 def __mul__(self, k: float) -> "Vec":
-41 20 return Vec(self.x * k, self.y * k)
-54 24 def __init__(self) -> None:
-56 25 self.pos = Vec(0.0, 1.0)
-57 26 self.vel = Vec(0.5, -0.25)
-61 28 def step(self) -> None:
-66 29 self.pos += self.vel * 2.0
-69 30 self.vel *= 0.5
-f 62 72 28 step
-87 33 def main() -> None:
-95 34 a = Vec(1.0, 2.0)
-97 35 same = a
-99 36 a += Vec(3.0, 4.0)
-101 37 a -= Vec(0.5, 0.5)
-103 38 a *= 2.0
-105 39 print(a, same)
-112 40 b = Body()
-115 41 for _ in range(3):
-119 42 b.step()
-123 43 print(b.pos, b.vel)
-127 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-129 45 vs[1] += vs[0]
-136 46 print(vs)
-141 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 88 146 33 main
+g 27
+33 13 def __add__(self, o: "Vec") -> "Vec":
+35 14 return Vec(self.x + o.x, self.y + o.y)
+39 16 def __sub__(self, o: "Vec") -> "Vec":
+41 17 return Vec(self.x - o.x, self.y - o.y)
+45 19 def __mul__(self, k: float) -> "Vec":
+47 20 return Vec(self.x * k, self.y * k)
+51 24 def __init__(self) -> None:
+53 25 self.pos = Vec(0.0, 1.0)
+54 26 self.vel = Vec(0.5, -0.25)
+58 28 def step(self) -> None:
+62 29 self.pos += self.vel * 2.0
+65 30 self.vel *= 0.5
+f 59 68 28 step
+71 33 def main() -> None:
+78 34 a = Vec(1.0, 2.0)
+79 35 same = a
+80 36 a += Vec(3.0, 4.0)
+81 37 a -= Vec(0.5, 0.5)
+82 38 a *= 2.0
+83 39 print(a, same)
+84 40 b = Body()
+85 41 for _ in range(3):
+88 42 b.step()
+91 43 print(b.pos, b.vel)
+92 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+93 45 vs[1] += vs[0]
+96 46 print(vs)
+97 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 72 101 33 main

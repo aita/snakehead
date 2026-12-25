@@ -18,60 +18,44 @@ import snakehead;
 
 namespace snk::frozenset_keys {
 
+using py::Int, py::dict, py::frozenset, py::list, py::str;
+
+constexpr const char* snk_file_ = "frozenset_keys.py";
+
 // L6: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "frozenset_keys.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::frozenset<std::pair<std::pair<snakehead::Int,
-              snakehead::Int>, snakehead::Int>>,
-              snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::Int>>, snakehead::dict<std::int32_t, snakehead::str>, snakehead::str,
-              snakehead::frozenset<std::int32_t>, snakehead::frozenset<std::int32_t>);
-    snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> a = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
-                                                                                                                           snakehead::Int>,
-                                                                                                                           snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}});
-    snakehead::shadow::root<0>(snk_roots_, a);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> b = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
-                                                                                                                           snakehead::Int>,
-                                                                                                                           snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}});
-    snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    snakehead::print(a == b,
-                     snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
-                     snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
-                     snakehead::len(a));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
-                                                                                                       {static_cast<std::int32_t>(-1), "y"}};
-    snakehead::shadow::root<2>(snk_roots_, keys);
+    SNK_DEF("main", 6, void);
+    SNK_ROOTS((frozenset<std::pair<std::pair<Int, Int>, Int>>) a,
+            (frozenset<std::pair<std::pair<Int, Int>, Int>>) b, (dict<std::int32_t, str>) keys,
+            (str) item_1, (frozenset<std::int32_t>) tmp_1, (frozenset<std::int32_t>) tmp_2);
+
+    frozenset<std::pair<std::pair<Int, Int>, Int>> a =
+            py::frozenset_of(list<std::pair<std::pair<Int, Int>, Int>>{
+            std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{1, 2}, 3},
+            std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{0, 1}, 2}});
+            SNK_KEEP(a); SNK_CHECK_GC(7);
+    frozenset<std::pair<std::pair<Int, Int>, Int>> b =
+            py::frozenset_of(list<std::pair<std::pair<Int, Int>, Int>>{
+            std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{0, 1}, 2},
+            std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{1, 2}, 3}});
+            SNK_KEEP(b); SNK_CHECK_GC(8);
+    py::print(a == b, py::py_eq(list<frozenset<std::pair<std::pair<Int, Int>, Int>>>{a},
+            list<frozenset<std::pair<std::pair<Int, Int>, Int>>>{b}),
+            py::py_eq(dict<frozenset<std::pair<std::pair<Int, Int>, Int>>, Int>{{a, 1}},
+            dict<frozenset<std::pair<std::pair<Int, Int>, Int>>, Int>{{b, 1}}), py::len(a));
+            SNK_DROP(a, b); SNK_GC();
+    dict<std::int32_t, str> keys = dict<std::int32_t, str>{{static_cast<std::int32_t>(3), "x"},
+            {static_cast<std::int32_t>(-1), "y"}};  SNK_KEEP(keys);
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
-    snakehead::str item_1{};
-    SNK_REQUIRE(keys.item(static_cast<std::int32_t>(3), item_1), 11);
-    snakehead::shadow::root<3>(snk_roots_, item_1);
-    snakehead::frozenset<std::int32_t> tmp_1 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<std::int32_t> tmp_2 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::print(keys, item_1, tmp_1 == tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, item_1);
-    snakehead::shadow::root<2>(snk_roots_, keys);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
+    str item_1{};
+    SNK_REQUIRE(keys.item(static_cast<std::int32_t>(3), item_1), 11);  SNK_KEEP(item_1);
+    frozenset<std::int32_t> tmp_1 = py::frozenset_of(
+            list<std::int32_t>{static_cast<std::int32_t>(1)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    frozenset<std::int32_t> tmp_2 = py::frozenset_of(
+            list<std::int32_t>{static_cast<std::int32_t>(1)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+    py::print(keys, item_1, tmp_1 == tmp_2);
+            SNK_KEEP(item_1, keys); SNK_DROP(item_1, keys, tmp_1, tmp_2); SNK_CHECK_GC(11);
 }
 
 }  // namespace snk::frozenset_keys

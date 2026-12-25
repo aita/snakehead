@@ -16,30 +16,22 @@ import heapq;
 
 namespace snk::snakehead_types {
 
+using py::ValueError, py::none;
+
 // L13: def __enter__(self) -> i32:
 SNK_SMALL std::int32_t Quiet::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "snakehead_types.py", 13};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER();
+    SNK_DEF("__enter__", 13, std::int32_t);
+
     return static_cast<std::int32_t>(7);
 }
 
-// L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
-                            snakehead::Traceback* tb)
+// L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb:
+//         TracebackType | None) -> bool:
+SNK_SMALL bool Quiet::exit_(const py::Descriptor*, BaseException* value, py::Traceback* tb)
 {
-    return value != nullptr && tb != nullptr;
+    return value != none && tb != none;
 }
-
-void Quiet::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
-                                       &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Quiet"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Quiet>};
 
 // L28: def same(x: i32) -> i32:
 SNK_SMALL std::int32_t same(std::int32_t x)
@@ -48,108 +40,76 @@ SNK_SMALL std::int32_t same(std::int32_t x)
 }
 
 // L32: def pick(n: int) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> pick(snakehead::Int n)
+SNK_SMALL std::variant<Int, str> pick(Int n)
 {
-    return n != 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                                                                 "text"} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4};
+    return n != 0 ? std::variant<Int, str>{std::in_place_index<1>, "text"}
+            : std::variant<Int, str>{std::in_place_index<0>, 4};
 }
 
 // L36: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "snakehead_types.py", 36};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, snakehead::Int, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
-              snakehead::list<std::int32_t>);
-    snakehead::stack<Quiet> quiet_obj;
-    snakehead::shadow::root<0>(snk_roots_, quiet_obj);
+    SNK_DEF("main", 36, void);
+    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) largest_1, (str) largest_2,
+            (py::shadow::ErasedWide) held, (str) tmp_1, (Int) tmp_2, (list<std::int32_t>) heap);
+
+    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     // L37: print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-    snakehead::Int largest_1 = ::snk::snakehead_types::largest<snakehead::Int>(snakehead::list<snakehead::Int>{3,
-                                                                                                               9,
-                                                                                                               4});
-    snakehead::shadow::root<1>(snk_roots_, largest_1);
-    SNK_CHECK(37);
-    snakehead::str largest_2 = ::snk::snakehead_types::largest<snakehead::str>(snakehead::list<snakehead::str>{"b",
-                                                                                                               "a"});
-    snakehead::shadow::root<2>(snk_roots_, largest_2);
-    SNK_CHECK(37);
-    snakehead::print(largest_1, largest_2, static_cast<double>(static_cast<float>(0.1)) + 1.0);
-    snakehead::shadow::root<1>(snk_roots_, largest_1);
-    snakehead::shadow::root<2>(snk_roots_, largest_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    snakehead::print(static_cast<std::int64_t>(::snk::snakehead_types::same(static_cast<std::int32_t>(-2147483648))),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(static_cast<std::int32_t>(5), static_cast<std::int32_t>(1))),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(255), static_cast<std::uint8_t>(1))));
-    snakehead::shadow::safe_point();
+    Int largest_1 = snakehead_types::largest<Int>(list<Int>{3, 9, 4});
+            SNK_KEEP(largest_1); SNK_CHECK(37);
+    str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});
+            SNK_KEEP(largest_2); SNK_CHECK(37);
+    py::print(largest_1, largest_2, static_cast<double>(static_cast<float>(0.1)) + 1.0);
+            SNK_KEEP(largest_1, largest_2); SNK_DROP(largest_2); SNK_CHECK_GC(37);
+    py::print(static_cast<std::int64_t>(
+            snakehead_types::same(static_cast<std::int32_t>(-2147483648))),
+            static_cast<std::int64_t>(py::fixed_add<std::int32_t>(static_cast<std::int32_t>(5),
+            static_cast<std::int32_t>(1))),
+            static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(255),
+            static_cast<std::uint8_t>(1))));  SNK_GC();
     {
-        auto&& snk_held_1 = quiet_obj.make();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 39, snk_held_1, [&](std::int32_t n) {
-            SNK_FRAME(void);
-            snakehead::print(static_cast<std::int64_t>(n));
-            snakehead::shadow::safe_point();
+        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 39, std::int32_t n) {
+            py::print(static_cast<std::int64_t>(n));  SNK_GC();
             // L41: raise ValueError("kept")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("kept"))),
-                      41);
-        });
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("kept"))), 41);
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
     // L42: print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
-    bool snk_u = snakehead::len(snakehead::third_party_notices()) > 0;
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::narrow_member<1>(::snk::snakehead_types::pick(1));
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_2 = snakehead::narrow_member<0>(::snk::snakehead_types::pick(0));
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_1, tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    snakehead::list<std::int32_t> heap{static_cast<std::int32_t>(3), static_cast<std::int32_t>(1)};
-    snakehead::shadow::root<6>(snk_roots_, heap);
-    ::snk::heapq::heapify<std::int32_t>(heap);
-    SNK_CHECK(44);
+    bool snk_u = py::len(py::third_party_notices()) > 0;  SNK_GC();
+    str tmp_1 = py::narrow_member<1>(snakehead_types::pick(1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    Int tmp_2 = py::narrow_member<0>(snakehead_types::pick(0));  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+    py::print(snk_u, tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+    list<std::int32_t> heap{static_cast<std::int32_t>(3), static_cast<std::int32_t>(1)};
+            SNK_KEEP(heap);
+    ::snk::heapq::heapify<std::int32_t>(heap);  SNK_CHECK(44);
     // L45: print(heapq.heappop(heap))
     std::int32_t heappop_1 = ::snk::heapq::heappop<std::int32_t>(heap);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::print(static_cast<std::int64_t>(heappop_1));
-    snakehead::shadow::safe_point();
+            SNK_DROP(heap); SNK_CHECK(45);
+    py::print(static_cast<std::int64_t>(heappop_1));  SNK_GC();
 }
 
 // snakehead_types.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "snakehead_types.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::snakehead_types::main();
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    snakehead_types::main();  SNK_CHECK_GC(48);
 }
 
-// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -157,8 +117,16 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::snakehead_types::snk_h_init();
-    SNK_CHECK(4);
+
+    snakehead_types::snk_h_init();  SNK_CHECK(4);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Quiet::trace_fields(py::Tracer&) const {}
+
+const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
 
 }  // namespace snk::snakehead_types

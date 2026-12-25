@@ -8090,7 +8090,9 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     | TDict (_, v), "pop", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("pop_or_none", [ k ])
     | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny && not (Builtins.pointer_reference v) -> (attr, [ k; A.mk (A.Constant A.None_) loc ])
     | _ -> (attr, args) in
-  let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
+  (* (a tuple written out, ",".join((a, b)): the strs in order, as a list's) *)
+  let joined (a : A.expr) = match a.desc with A.Tuple xs -> { a with desc = A.List xs } | _ -> as_list_arg fs a in
+  let xs = if t = TStr && attr = "join" then List.map joined args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method ~loc t attr (List.length xs) with
   | None when (match t with TList (TClass c) -> is_frame_summary c | _ -> false) && List.mem attr [ "format"; "format_frame_summary" ] ->
@@ -8119,6 +8121,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
         let x = if t = TStr && attr = "join" then (match x.ty with
             | TDictView _ -> view_list x
+            | TTupleOf TStr -> as_seq x
             | TStr -> call_rt_ (method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ]
             | _ -> x) else x in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
@@ -9930,6 +9933,9 @@ and find_fields menv (c : cls) ~reader =
               | _ -> ());
           check_slots c);
       Hashtbl.remove mctx.in_progress c.cname;
+      (* a field its body declares that a base's __init__ makes: the base's *)
+      if List.exists (fun (f : field) -> f.fdefault = None && Decl.declared_above c f) c.fields then
+        c.fields <- List.filter (fun f -> not (Decl.declared_above c f)) c.fields;
       Implicit.note_done c;
       c.fields_done <- true
     end
@@ -11030,6 +11036,11 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   let ty = ann_ty fs.menv ann in
   let written = written_ann ann in
   match (target.desc, value) with
+  (* `x: T` alone: the variable's type; what assigns it comes later (a read before that is Defassign's error) *)
+  | A.Name n, None ->
+    let var = declare_var fs loc n ty in
+    if written then note_var var;
+    []
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)

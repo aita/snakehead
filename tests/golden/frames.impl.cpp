@@ -18,6 +18,10 @@ import snakehead;
 
 namespace snk::frames {
 
+using py::list;
+
+constexpr const char* snk_file_ = "frames.py";
+
 // (the __init__ @dataclass generates)
 void Vec::init_(double x, double y)
 {
@@ -28,20 +32,8 @@ void Vec::init_(double x, double y)
 // L14: def length2(self) -> float:
 SNK_SMALL double Vec::length2()
 {
-    return x * x + y * y;
+    return this->x * this->x + this->y * this->y;
 }
-
-void Vec::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-
-const snakehead::GcType Vec::gc_type{sizeof(Vec), nullptr, nullptr, false, 0, &Vec::descriptor};
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Vec"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Vec>};
 
 // L19: def __init__(self, w: float) -> None:
 SNK_SMALL void Shape::init_(double w)
@@ -52,39 +44,14 @@ SNK_SMALL void Shape::init_(double w)
 // L22: def area(self) -> float:
 double Shape::area()
 {
-    return w * w;
+    return this->w * this->w;
 }
-
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->w);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
-                                       &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L27: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * w * w;
+    return 3.0 * this->w * this->w;
 }
-
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
-                                        &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L31: def scale(v: Vec, k: float) -> None:
 SNK_SMALL void scale(Vec* v, double k)
@@ -96,9 +63,8 @@ SNK_SMALL void scale(Vec* v, double k)
 // L36: def total_area(s: Shape) -> float:
 SNK_SMALL double total_area(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"total_area", "frames.py", 36};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("total_area", 36, double);
+
     return s->area();
 }
 
@@ -106,135 +72,121 @@ SNK_SMALL double total_area(Shape* s)
 // L41: def dist2(ax: float, ay: float, bx: float, by: float) -> float:
 SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 {
-    static constexpr snakehead::Function fn_{"dist2", "frames.py", 41};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    snakehead::stack<Vec> vec_obj;
-    Vec* d = snakehead::init_rooted(vec_obj.make(), bx - ax, by - ay);
+    SNK_DEF("dist2", 41, double);
+
+    py::stack<Vec> vec_obj;
+    Vec* d = py::init_rooted(vec_obj.make(), bx - ax, by - ay);
     return d->length2();
 }
 
 // L46: def depth(n: int) -> int:
-snakehead::Int depth(snakehead::Int n)
+Int depth(Int n)
 {
-    static constexpr snakehead::Function fn_{"depth", "frames.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Vec>, Vec*);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::stack<Vec> vec_obj;
-    snakehead::shadow::root<1>(snk_roots_, vec_obj);
+    SNK_DEF_RECURSIVE("depth", 46, Int);  SNK_ROOTS(n, (py::stack<Vec>) vec_obj, (Vec*) v);
+
+    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
     // L47: v = Vec(float(n), 1.0)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 47);
-    Vec* v = snakehead::init_rooted(vec_obj.make(), value_1, 1.0);
-    snakehead::shadow::root<2>(snk_roots_, v);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::to_float(n, value_1), 47);
+    Vec* v = py::init_rooted(vec_obj.make(), value_1, 1.0);  SNK_KEEP(v); SNK_GC();
     if (n == 0) {
         // L49: return int(v.x)
-        snakehead::Int tmp_1 = snakehead::to_int(v->x);
-        SNK_CHECK(49);
+        Int tmp_1 = py::to_int(v->x);  SNK_CHECK(49);
         return tmp_1;
     }
     // L50: return depth(n - 1) + int(v.y)
-    snakehead::Int depth_1 = ::snk::frames::depth(n - 1);
-    SNK_CHECK(50);
-    snakehead::Int tmp_2 = snakehead::to_int(v->y);
-    SNK_CHECK(50);
+    Int depth_1 = frames::depth(n - 1);  SNK_CHECK(50);
+    Int tmp_2 = py::to_int(v->y);  SNK_CHECK(50);
     return depth_1 + tmp_2;
 }
 
 // L53: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "frames.py", 53};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Vec>, snakehead::stack<Vec>,
-              snakehead::stack<Shape>, snakehead::stack<Circle>, snakehead::stack<Vec>, Vec*, Vec*,
-              Shape*, snakehead::list<snakehead::Int>, Vec*);
-    snakehead::stack<Vec> vec_obj;
-    snakehead::shadow::root<0>(snk_roots_, vec_obj);
-    snakehead::stack<Vec> vec_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, vec_obj_1);
-    snakehead::stack<Shape> shape_obj;
-    snakehead::shadow::root<2>(snk_roots_, shape_obj);
-    snakehead::stack<Circle> circle_obj;
-    snakehead::shadow::root<3>(snk_roots_, circle_obj);
-    snakehead::stack<Vec> vec_obj_2;
-    snakehead::shadow::root<4>(snk_roots_, vec_obj_2);
+    SNK_DEF("main", 53, void);
+    SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Shape>) shape_obj,
+            (py::stack<Circle>) circle_obj, (py::stack<Vec>) vec_obj_2, (Vec*) a, (Vec*) b,
+            (Shape*) s, (list<Int>) xs, (Vec*) w);
+
+    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
+    py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
+    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<Vec> vec_obj_2;  SNK_KEEP(vec_obj_2);
     double acc = 0.0;
-    for (std::int64_t i = 0; i < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(55);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
-            Vec* v = snakehead::init_rooted(vec_obj.make(), static_cast<double>(i), 2.0);
-            ::snk::frames::scale(v, 0.5);
+    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(55);
+        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            Vec* v = py::init_rooted(vec_obj.make(), static_cast<double>(i), 2.0);
+            frames::scale(v, 0.5);
             acc += v->length2();
         }
     }
-    snakehead::print(acc);
-    snakehead::shadow::safe_point();
-    Vec* a = snakehead::init_rooted(vec_obj_1.make(), 1.0, 1.0);
-    snakehead::shadow::root<5>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    Vec* b = a;
-    snakehead::shadow::root<6>(snk_roots_, b);
-    ::snk::frames::scale(b, 3.0);
-    snakehead::print(a->x, b->y);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
+    py::print(acc);  SNK_GC();
+    Vec* a = py::init_rooted(vec_obj_1.make(), 1.0, 1.0);  SNK_KEEP(a); SNK_GC();
+    Vec* b = a;  SNK_KEEP(b);
+    frames::scale(b, 3.0);
+    py::print(a->x, b->y);  SNK_DROP(a, b); SNK_GC();
     double shapes = 0.0;
-    for (std::int64_t k = 0; k < 3; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(65);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 3, 1);
-        for (; k < k_end_1; k++) {
-            snakehead::shadow::safe_point();
-            Shape* s = snakehead::init(shape_obj.make(), static_cast<double>(k));
-            snakehead::shadow::root<7>(snk_roots_, s);
-            if (snakehead::mod64(k, 2) == 0) {
-                snakehead::shadow::root<7>(snk_roots_,
-                                           s = snakehead::init(circle_obj.make(), static_cast<double>(k)));
+    for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(65);
+        const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            Shape* s = py::init(shape_obj.make(), static_cast<double>(k));  SNK_KEEP(s);
+            if (py::mod64(k, 2) == 0) {
+                s = py::init(circle_obj.make(), static_cast<double>(k));  SNK_KEEP(s);
             }
             // L69: shapes += total_area(s)
-            double total_area_1 = ::snk::frames::total_area(s);
-            SNK_CHECK(69);
+            double total_area_1 = frames::total_area(s);  SNK_CHECK(69);
             shapes += total_area_1;
             // L70: print(k, s.area())
-            double area_1 = s->area();
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::print(k, area_1);
+            double area_1 = s->area();  SNK_DROP(s);
+            py::print(k, area_1);
         }
     }
     // L71: print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-    double dist2_1 = ::snk::frames::dist2(0.0, 0.0, 3.0, 4.0);
-    SNK_CHECK(71);
-    snakehead::Int depth_1 = ::snk::frames::depth(5);
-    SNK_CHECK(71);
-    snakehead::print(shapes, dist2_1, depth_1);
-    SNK_CHECK(71);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::shadow::root<8>(snk_roots_, xs);
-    Vec* w = snakehead::init_rooted(vec_obj_2.make(), 7.0, 8.0);
-    snakehead::shadow::root<9>(snk_roots_, w);
-    snakehead::shadow::safe_point();
-    snakehead::print(w->x, w->length2());
-    snakehead::shadow::safe_point();
+    double dist2_1 = frames::dist2(0.0, 0.0, 3.0, 4.0);  SNK_CHECK(71);
+    Int depth_1 = frames::depth(5);  SNK_CHECK(71);
+    py::print(shapes, dist2_1, depth_1);  SNK_CHECK_GC(71);
+    list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
+    Vec* w = py::init_rooted(vec_obj_2.make(), 7.0, 8.0);  SNK_KEEP(w); SNK_GC();
+    py::print(w->x, w->length2());  SNK_GC();
     // L75: print(xs[int(w.y)])
-    snakehead::Int tmp_1 = snakehead::to_int(w->y);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(75);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(xs.item(tmp_1, item_1), 75);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::print(item_1);
-    SNK_CHECK(75);
-    snakehead::shadow::safe_point();
+    Int tmp_1 = py::to_int(w->y);  SNK_DROP(w); SNK_CHECK(75);
+    Int item_1{};
+    SNK_REQUIRE(xs.item(tmp_1, item_1), 75);  SNK_DROP(xs);
+    py::print(item_1);  SNK_CHECK_GC(75);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Vec::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::GcType Vec::gc_type{sizeof(Vec), nullptr, nullptr, false, 0, &Vec::descriptor};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Class, 0, py::object_offset_of<Vec>};
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->w);
+}
+
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+        &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::frames

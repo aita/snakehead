@@ -1,123 +1,122 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment_tests.cppm narrowed_by_assignment_tests.py
-20 5 class P:
-32 10 class T:
+28 5 class P:
+40 10 class T:
 file narrowed_by_assignment_tests.impl.cpp narrowed_by_assignment_tests.py
-21 6 def __init__(self, v: int) -> None:
-23 7 self.v = v
-39 11 def __init__(self, v: int) -> None:
-41 12 self.v = v
-45 14 def __bool__(self) -> bool:
-47 15 return self.v > 0
-63 18 def truth(p: P | None) -> int:
-69 19 p = P(1)
-70 20 if p:
-71 21 return p.v
-73 22 return 0
-f 64 74 18 truth
-77 25 def truth2(p: T | None) -> int:
-83 26 p = T(0)
-84 27 if p:
-85 28 return p.v
-87 29 return 5 if not p else 6
-f 78 88 25 truth2
-91 32 def inst(v: int | str) -> int:
-93 33 v = 5
-94 34 if isinstance(v, str):
-95 35 return len(v)
-97 36 return v + 1
-101 39 def inst2(v: int | str | float) -> int:
-103 40 v = 5
-104 41 if isinstance(v, (str, float)):
-105 42 return 1
-107 43 return v + 1
-111 46 def mat(v: int | str | None) -> int:
-113 47 v = "abc"
-114 49 case int():
-115 50 return 1
-116 51 case str():
-117 52 return len(v)
-119 54 return 2
-124 57 def eq(v: int | str, p: P | None) -> int:
-130 58 v = 5
-131 59 p = P(3)
-132 60 q: P | None = p
-133 61 a: int | None = 3
-135 62 if v == 5 and p is q and p == q and a is not None:
-136 63 return a + v
-138 64 return 0
-f 125 139 57 eq
-142 67 def tr(x: P | None) -> int:
-156 68 x = P(1)
-158 69 try:
-161 70 x = None
-163 71 raise ValueError("a")
-l 159 165
-167 73 if x is None:
-168 74 return 7
-171 75 return x.v
-l 166 172
-175 77 x = P(4)
-177 78 print(x.v)
-l 173 180
-181 69 try:
-f 143 183 67 tr
-186 81 def loop() -> int:
-191 82 best: int | None = None
-192 83 for i in [3, 1, 2]:
-197 84 if best is None or i < best:
-198 85 best = i
-202 86 last: str | None = None
-203 87 last = "z"
-204 88 n = len(last)
-206 89 while last is not None:
-209 90 n += 1
-210 91 last = None
-212 92 return n if best is None else best * 10 + n
-f 187 213 81 loop
-216 95 def lam() -> int:
-221 96 x: int | None = 4
-223 97 f = [x]
-224 98 x = None
-225 99 f.append(8)
-226 100 return len(f)
-f 217 227 95 lam
-230 116 def k(v: int | str | None) -> int:
-232 117 v = 5
-233 118 if isinstance(v, int):
-234 119 return v
-236 120 return 0
-240 123 def m(v: int | None) -> int:
-242 124 v = 5
-243 125 if v is not None:
-244 126 return v
-246 127 if v is None:
-247 128 v = 6
-249 129 return v
-253 132 def n(v: int | None) -> int:
-258 133 v = 5
-259 134 for i in range(3):
-260 135 if v is None:
-261 136 return 1
-263 137 v = None if i else 3
-266 138 return 2
-f 254 267 132 n
+27 6 def __init__(self, v: int) -> None:
+29 7 self.v = v
+33 11 def __init__(self, v: int) -> None:
+35 12 self.v = v
+39 14 def __bool__(self) -> bool:
+41 15 return self.v > 0
+45 18 def truth(p: P | None) -> int:
+50 19 p = P(1)
+51 20 if p:
+52 21 return p.v
+54 22 return 0
+f 46 55 18 truth
+58 25 def truth2(p: T | None) -> int:
+63 26 p = T(0)
+64 27 if p:
+65 28 return p.v
+67 29 return 5 if not p else 6
+f 59 68 25 truth2
+71 32 def inst(v: int | str) -> int:
+73 33 v = 5
+74 34 if isinstance(v, str):
+75 35 return len(v)
+77 36 return v + 1
+81 39 def inst2(v: int | str | float) -> int:
+83 40 v = 5
+84 41 if isinstance(v, (str, float)):
+85 42 return 1
+87 43 return v + 1
+91 46 def mat(v: int | str | None) -> int:
+93 47 v = "abc"
+94 49 case int():
+95 50 return 1
+96 51 case str():
+97 52 return len(v)
+99 54 return 2
+104 57 def eq(v: int | str, p: P | None) -> int:
+109 58 v = 5
+110 59 p = P(3)
+111 60 q: P | None = p
+112 61 a: int | None = 3
+113 62 if v == 5 and p is q and p == q and a is not None:
+114 63 return a + v
+116 64 return 0
+f 105 117 57 eq
+120 67 def tr(x: P | None) -> int:
+128 68 x = P(1)
+129 69 try:
+130 70 x = None
+132 71 raise ValueError("a")
+l 130 133
+134 73 if x is None:
+135 74 return 7
+138 75 return x.v
+l 134 139
+140 77 x = P(4)
+141 78 print(x.v)
+l 140 142
+143 69 try:
+f 121 144 67 tr
+147 81 def loop() -> int:
+151 82 best: int | None = None
+152 83 for i in [3, 1, 2]:
+155 84 if best is None or i < best:
+156 85 best = i
+160 86 last: str | None = None
+161 87 last = "z"
+162 88 n = len(last)
+163 89 while last is not None:
+164 90 n += 1
+165 91 last = None
+167 92 return n if best is None else best * 10 + n
+f 148 168 81 loop
+171 95 def lam() -> int:
+175 96 x: int | None = 4
+176 97 f = [x]
+177 98 x = None
+178 99 f.append(8)
+179 100 return len(f)
+f 172 180 95 lam
+183 116 def k(v: int | str | None) -> int:
+185 117 v = 5
+186 118 if isinstance(v, int):
+187 119 return v
+189 120 return 0
+193 123 def m(v: int | None) -> int:
+195 124 v = 5
+196 125 if v is not None:
+197 126 return v
+199 127 if v is None:
+200 128 v = 6
+202 129 return v
+206 132 def n(v: int | None) -> int:
+210 133 v = 5
+211 134 for i in range(3):
+212 135 if v is None:
+213 136 return 1
+215 137 v = None if i else 3
+217 138 return 2
+f 207 218 132 n
+221 103 print(
+236 104 truth(None),
+237 105 truth2(None),
+239 103 print(
+245 109 eq("a", None),
+249 110 tr(None),
+250 111 loop(),
+251 112 lam(),
+252 103 print(
+253 104 truth(None),
+254 105 truth2(None),
+255 109 eq("a", None),
+256 110 tr(None),
+257 111 loop(),
+258 112 lam(),
+261 141 print(k(1), m(2), n(3))
+f 222 266 1 <module>
 270 103 print(
-286 104 truth(None),
-288 105 truth2(None),
-290 103 print(
-298 109 eq("a", None),
-310 110 tr(None),
-314 111 loop(),
-317 112 lam(),
-320 103 print(
-321 104 truth(None),
-322 105 truth2(None),
-323 109 eq("a", None),
-324 110 tr(None),
-325 111 loop(),
-326 112 lam(),
-330 103 print(
-333 141 print(k(1), m(2), n(3))
-f 271 344 1 <module>
-347 103 print(

@@ -11,6 +11,12 @@ export module number_text;
 
 import snakehead;
 
+namespace snk::number_text {
+
+namespace py = snakehead;
+
+}  // namespace snk::number_text
+
 export namespace snk::number_text {
 
 // L5: def show(x: float) -> None:
@@ -37,7 +43,8 @@ void rounds();
 // number_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (number_text.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (number_text.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L76: edges() powers() some() long_ones() texts() rounds()

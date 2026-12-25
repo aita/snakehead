@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file parts.cppm parts.py
-21 5 class Part:
+28 5 class Part:
 file parts.impl.cpp parts.py
-21 6 def __init__(self, n: int) -> None:
-26 7 self.n = n
+23 6 def __init__(self, n: int) -> None:
+27 7 self.n = n
 28 8 self.label = ""
-33 9 self.label = self.describe()
-f 22 39 6 __init__
-42 11 def describe(self) -> str:
-48 12 return "part " + str(self.n)
-f 43 57 11 describe
-73 15 def show(p: Part) -> str:
-79 16 return p.label + " / " + str(p.n)
-f 74 94 15 show
+31 9 self.label = self.describe()
+f 24 33 6 __init__
+36 11 def describe(self) -> str:
+41 12 return "part " + str(self.n)
+f 37 46 11 describe
+49 15 def show(p: Part) -> str:
+54 16 return p.label + " / " + str(p.n)
+f 50 61 15 show
 file skipped.cppm skipped.py
 0 37 main()
-24 9 class Maybe(Part):
-39 19 class Own(Part):
+31 9 class Maybe(Part):
+46 19 class Own(Part):
 file skipped.impl.cpp skipped.py
 0 37 main()
-24 10 def __init__(self, n: int, ready: bool) -> None:
-29 11 self.ready = ready
-33 12 if ready:
-34 13 super().__init__(n)
-f 25 38 10 __init__
-41 15 def describe(self) -> str:
-47 16 return "maybe " + str(self.n)
-f 42 56 15 describe
-75 20 def __init__(self) -> None:
-77 21 self.n = 3
-95 24 def main() -> None:
-112 25 print(show(Maybe(2, True)), show(Part(1)))
-132 26 m = Maybe(5, False)
-136 27 print(m.ready)
-138 28 m.label = "set later"
-140 29 m.n = 6
-142 30 print(show(m))
-148 31 o = Own()
-152 32 print(o.n)
-158 33 print(show(o))
-f 96 164 24 main
+26 10 def __init__(self, n: int, ready: bool) -> None:
+30 11 self.ready = ready
+31 12 if ready:
+32 13 super().__init__(n)
+f 27 34 10 __init__
+37 15 def describe(self) -> str:
+42 16 return "maybe " + str(self.n)
+f 38 48 15 describe
+51 20 def __init__(self) -> None:
+53 21 self.n = 3
+57 24 def main() -> None:
+69 25 print(show(Maybe(2, True)), show(Part(1)))
+76 26 m = Maybe(5, False)
+77 27 print(m.ready)
+78 28 m.label = "set later"
+80 29 m.n = 6
+82 30 print(show(m))
+84 31 o = Own()
+86 32 print(o.n)
+90 33 print(show(o))
+f 58 92 24 main

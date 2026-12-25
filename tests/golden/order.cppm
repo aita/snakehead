@@ -20,39 +20,46 @@ export module order;
 
 import snakehead;
 
+namespace snk::order {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::str;
+
+}  // namespace snk::order
+
 export namespace snk::order {
 
 // L12: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L13: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L16: def bump(self, by: int) -> int:
-    SNK_SMALL snakehead::Int bump(snakehead::Int by);
+    SNK_SMALL Int bump(Int by);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class Empty(Exception):
-struct Empty : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Empty : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: def trace(label: str, v: int) -> int:
-SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v);
+SNK_SMALL Int trace(str label, Int v);
 
 // L30: def pair(first: int, second: int) -> int:
-SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second);
+SNK_SMALL Int pair(Int first, Int second);
 
 // L34: def must(v: int) -> int:
-snakehead::Int must(snakehead::Int v);
+Int must(Int v);
 
 // L40: def main() -> None:
 void main();

@@ -209,9 +209,10 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 ## 10. What a program compiled to C++ would need to load modules
 
-**[Proposed]**: B as built is a first stage, for programs that run on the VM. In a program compiled to C++,
-`importlib.import_module` says that it is not supported yet. This section is what the second stage takes, for
-the owner to decide.
+**[Decided]** (2026-12-25; SPEC.md section 10, item 5 of 0.4): a program compiled to C++ will hold the VM, on the desktop's
+collector, and the two meet at an `Any`, converted at the border. B as built is the first stage, for programs that run on the
+VM; in a compiled one `importlib.import_module` says that it is not supported yet. This section is what the
+second stage takes. Its steps and its estimate are **[Proposed]**.
 
 The verifier (`runtime/vm/verify.cpp`), the checks of the image's head and the search on `sys.path` assume nothing that only a
 VM program has: the verifier includes no header of the runtime's and is told what the program exports by names. They
@@ -237,7 +238,8 @@ serve both. What is missing is on the VM's side of the border:
    Two ways. **(a) A border:** each side keeps its own and an object of the other is an opaque reference with a descriptor, whose
    attributes, items and calls go through the runtime's dynamic operations (`dyn::`). A loaded module is dynamic code, so all it does with the program's objects is such an
    operation already, and no layout is shared. **(b) One layout:** the VM takes the C++ program's. Every typed instruction
-   on a list, a dict or a field changes, and with them the JIT and the images of programs that run on the VM. (a) is the proposal.
+   on a list, a dict or a field changes, and with them the JIT and the images of programs that run on the VM. (a) is what is
+   decided; one form of `Any` for both is a question of speed, for later.
 4. **What crosses the border**, with (a):
    - *Program to module*: reading a variable of the module, calling its function, making its object, all on an `Any`. The
      module's functions and classes need descriptors that `dyn::` calls, with a trampoline that runs the VM's loop on
@@ -267,8 +269,8 @@ serve both. What is missing is on the VM's side of the border:
 | Subclasses of the program's classes | 500–1,000 | middle; can come later |
 
 That is 4,500 to 7,300 lines without the last row, the size of B as built or twice it. The program that loads grows by the VM's code (`vm.cpp` and `verify.cpp` are 1.2 MB of machine code on x86-64 today, the JIT apart);
-others not at all. The first step alone decides whether the rest is worth it, so it should be done and measured first:
+others not at all. The first step comes first and alone:
 the VM's tests on the threaded collector, with no C++ program yet.
 
-**A smaller answer** is to stay with B: a program that wants plug-ins is built with `--kind=bundle`, and what must be fast in it is
-a C library (A) or a native module that its VM is linked with.
+Until then a program that wants plug-ins is built with `--kind=bundle`, and what must be fast in it is a C library (A) or a native
+module that its VM is linked with.

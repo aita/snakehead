@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share.
+// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they
+//         share.
 module;
 
 #include <cstdint>
@@ -20,184 +21,145 @@ import threading;
 
 namespace snk::gc_threads {
 
+using py::Optional, py::fn, py::str;
+
+constexpr const char* snk_file_ = "gc_threads.py";
+
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
-
-void Node::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L21: def work() -> None:
 void work()
 {
-    static constexpr snakehead::Function fn_{"work", "gc_threads.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int before = ::snk::_snakehead_heap::heap_info().collections;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, before);
-    for (std::int64_t i = 0; i < 30000; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(23);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 30000, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
+    SNK_DEF("work", 21, void);
+
+    Int before = ::snk::_snakehead_heap::heap_info().collections;
+            SNK_ROOTS(before, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    for (std::int64_t i = 0; i < 30000; ) {  SNK_GC_POLL(23);
+        const std::int64_t i_end_1 = py::range_block_end(i, 30000, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             {
-                auto snk_held_2 = snakehead::load_global(::snk::gc_threads::lock);
-                snakehead::shadow::root<1>(snk_roots_, snk_held_2);
-                snakehead::with_(snk_fn_, 24, snk_held_2, [&](bool) {
-                    snakehead::load_global(::snk::gc_threads::shared).append(snakehead::init(snakehead::make<Node>(),
-                                                                                             snakehead::small(i)));
-                    if (snakehead::len(snakehead::load_global(::snk::gc_threads::shared)) > 50) {
-                        snakehead::load_global(::snk::gc_threads::shared).clear();
+                auto held = py::load_global(gc_threads::lock);  SNK_KEEP(held);
+                SNK_WITH(held, 24, bool) {
+                    py::load_global(gc_threads::shared).append(
+                            py::init(py::make<Node>(), py::small(i)));
+                    if (py::len(py::load_global(gc_threads::shared)) > 50) {
+                        py::load_global(gc_threads::shared).clear();
                     }
-                });
+                } SNK_END_WITH
             }
-            SNK_PASS
+                    SNK_PASS();
         }
     }
     {
-        auto snk_held_3 = snakehead::load_global(::snk::gc_threads::lock);
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
-        snakehead::with_(snk_fn_, 28, snk_held_3, [&](bool) {
-            snakehead::load_global(::snk::gc_threads::seen).append(::snk::gc::isenabled());
-            snakehead::load_global(::snk::gc_threads::seen).append(::snk::_snakehead_heap::heap_info().collections == before);
-        });
-        snakehead::shadow::safe_point();
+        auto held_2 = py::load_global(gc_threads::lock);  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 28, bool) {
+            py::load_global(gc_threads::seen).append(::snk::gc::isenabled());
+            py::load_global(gc_threads::seen).append(
+                    ::snk::_snakehead_heap::heap_info().collections == before);
+        } SNK_END_WITH  SNK_GC();
     }
-    SNK_PASS
+            SNK_PASS();
 }
 
 // L33: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "gc_threads.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 33, void);
+
     ::snk::gc::disable();
-    snakehead::Int cycles = ::snk::_snakehead_heap::heap_info().shared_collections;
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_36_14;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<::snk::threading::Thread*>,
-              snakehead::fn<void()>, snakehead::list<::snk::threading::Thread*>,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, cycles);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_36_14);
-    for (std::int64_t snk_h_v_ZuZu36_14 = 0; snk_h_v_ZuZu36_14 < 3; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(36);
-        const std::int64_t snk_h_v_ZuZu36_14_end_1 = snakehead::range_block_end(snk_h_v_ZuZu36_14,
-                                                                                3, 1);
-        for (; snk_h_v_ZuZu36_14 < snk_h_v_ZuZu36_14_end_1; snk_h_v_ZuZu36_14++) {
-            snakehead::shadow::safe_point();
+    Int cycles = ::snk::_snakehead_heap::heap_info().shared_collections;
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS(cycles, comp, (fn<void()>) _call0_1,
+                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (Int) before);
+    for (std::int64_t ZuZu36_14 = 0; ZuZu36_14 < 3; ) {  SNK_GC_POLL(36);
+        const std::int64_t ZuZu36_14_end_1 = py::range_block_end(ZuZu36_14, 3, 1);
+        for (; ZuZu36_14 < ZuZu36_14_end_1; ZuZu36_14++) {  SNK_GC();
             // L36: [threading.Thread(target=work) for _ in range(3)]
-            snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::gc_threads::work,
-                                                                            false);
-            snakehead::shadow::root<2>(snk_roots_, _call0_1);
-            ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        _call0_1,
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>},
-                                                                        "work");
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(36);
-            snk_h_comp_36_14.append(thread_1);
+            fn<void()> _call0_1 = ::snk::threading::_call0<bool>(gc_threads::work, false);
+                    SNK_KEEP(_call0_1);
+            ::snk::threading::Thread* thread_1 =
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+                    Optional<str>{py::nothing}, "work");  SNK_DROP(_call0_1); SNK_CHECK(36);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> threads = snk_h_comp_36_14;
-    snakehead::shadow::root<3>(snk_roots_, threads);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {
-        snakehead::shadow::root<5>(snk_roots_, t_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(37);
-        t->start();
-        SNK_CHECK(38);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+        t = t_item_1;  SNK_KEEP(t); SNK_POLL(37);
+        t->start();  SNK_CHECK(38);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_2);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, t = t_item_2);
-        SNK_SAFEPOINT(39);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(40);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+        t = t_item_2;  SNK_KEEP(t); SNK_POLL(39);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(40);
     }
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::print(snakehead::load_global(::snk::gc_threads::seen),
-                     ::snk::_snakehead_heap::heap_info().shared_collections == cycles);
-    snakehead::shadow::safe_point();
-    snakehead::Int before = ::snk::_snakehead_heap::heap_info().collections;
-    snakehead::shadow::root<7>(snk_roots_, before);
-    ::snk::gc::collect(2);
-    SNK_CHECK(43);
+            SNK_DROP(t, threads);
+    py::print(py::load_global(gc_threads::seen),
+            ::snk::_snakehead_heap::heap_info().shared_collections == cycles);  SNK_GC();
+    Int before = ::snk::_snakehead_heap::heap_info().collections;  SNK_KEEP(before);
+    ::snk::gc::collect(2);  SNK_CHECK(43);
     // L44: print(heap_info().collections > before, len(shared) <= 50, gc.isenabled())
     bool snk_u = ::snk::_snakehead_heap::heap_info().collections > before;
-    bool snk_u_1 = snakehead::len(snakehead::load_global(::snk::gc_threads::shared)) <= 50;
+    bool snk_u_1 = py::len(py::load_global(gc_threads::shared)) <= 50;
     bool snk_u_2 = ::snk::gc::isenabled();
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::safe_point();
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
     ::snk::gc::enable();
-    snakehead::print(::snk::gc::isenabled());
-    snakehead::shadow::safe_point();
+    py::print(::snk::gc::isenabled());  SNK_GC();
 }
 
 // gc_threads.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "gc_threads.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::threading::snk_h_init();
-    snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::gc_threads::shared,
-                            snakehead::stored_global<snakehead::list<Node*>>(snakehead::list<Node*>()));
-    snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::gc_threads::lock,
-                            snakehead::stored_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
-    snakehead::store_global(::snk::gc_threads::seen,
-                            snakehead::stored_global<snakehead::list<bool>>(snakehead::list<bool>()));
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::threading::snk_h_init();  SNK_GC();
+
+    py::store_global(gc_threads::shared, py::stored_global<list<Node*>>(list<Node*>()));  SNK_GC();
+    py::store_global(gc_threads::lock,
+            py::stored_global<::snk::threading::Lock*>(
+            py::init(py::make<::snk::threading::Lock>())));
+    py::store_global(gc_threads::seen, py::stored_global<list<bool>>(list<bool>()));  SNK_GC();
 }
 
-// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L33: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::gc_threads::snk_h_init();
-    SNK_CHECK(33);
-    ::snk::gc_threads::main();
-    SNK_CHECK(50);
+
+    gc_threads::snk_h_init();  SNK_CHECK(33);
+    gc_threads::main();  SNK_CHECK(50);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Node::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Node, "Node", "__main__");
 
 }  // namespace snk::gc_threads

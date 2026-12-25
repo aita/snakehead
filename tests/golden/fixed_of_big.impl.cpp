@@ -17,143 +17,146 @@ import snakehead;
 
 namespace snk::fixed_of_big {
 
+using py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "fixed_of_big.py";
+
 // L6: def big(n: int) -> int:
-SNK_SMALL snakehead::Int big(snakehead::Int n)
+SNK_SMALL Int big(Int n)
 {
-    return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                              3, 3,
-                                                                              {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n;
+    return (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
 }
 
 // L10: def low(n: int) -> int:
-SNK_SMALL snakehead::Int low(snakehead::Int n)
+SNK_SMALL Int low(Int n)
 {
-    return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                              3, -3,
-                                                                              {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) - n;
+    return (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) - n;
 }
 
 // fixed_of_big.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "fixed_of_big.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::print(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()),
-                     static_cast<std::uint64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())),
-                     static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())))),
-                     static_cast<std::int64_t>(static_cast<std::uint8_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()))),
-                     static_cast<std::int64_t>(static_cast<std::int8_t>(static_cast<std::uint8_t>(static_cast<std::int64_t>(::snk::fixed_of_big::low(5).low_bits())))),
-                     static_cast<std::int64_t>(::snk::fixed_of_big::low(5).low_bits()),
-                     static_cast<std::uint64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::low(5).low_bits())),
-                     static_cast<std::int64_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::low(5).low_bits()))));
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::fixed_mul<std::int64_t>(static_cast<std::int64_t>(5), static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())),
-                     snakehead::fixed_add<std::int64_t>(static_cast<std::int64_t>(5), static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits())),
-                     snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(5), static_cast<std::uint64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()))),
-                     static_cast<std::int64_t>(snakehead::fixed_xor<std::int32_t>(static_cast<std::int32_t>(5), static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(1).low_bits()))))),
-                     snakehead::fixed_xor<std::int64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), static_cast<std::int64_t>(200)));
-    snakehead::shadow::safe_point();
-    snakehead::print(static_cast<std::int64_t>(5) == ::snk::fixed_of_big::big(5),
-                     static_cast<std::int64_t>(5) < ::snk::fixed_of_big::big(5),
-                     snakehead::cmp_eq(static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())),
-                     snakehead::to_str(static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL))));
-    snakehead::shadow::safe_point();
-    // L17: print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) << big(0), i64(5) // big(5), big(5) % i64(3))
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+
+    py::print(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()),
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits())),
+            static_cast<std::int64_t>(static_cast<std::int32_t>(
+            static_cast<std::uint32_t>(static_cast<std::int64_t>(
+            fixed_of_big::big(5).low_bits())))),
+            static_cast<std::int64_t>(static_cast<std::uint8_t>(
+            static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()))),
+            static_cast<std::int64_t>(static_cast<std::int8_t>(
+            static_cast<std::uint8_t>(static_cast<std::int64_t>(fixed_of_big::low(5).low_bits())))),
+            static_cast<std::int64_t>(fixed_of_big::low(5).low_bits()),
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(fixed_of_big::low(5).low_bits())),
+            static_cast<std::int64_t>(static_cast<std::uint32_t>(
+            static_cast<std::int64_t>(fixed_of_big::low(5).low_bits()))));  SNK_GC();
+    py::print(py::fixed_mul<std::int64_t>(static_cast<std::int64_t>(5),
+            static_cast<std::int64_t>(fixed_of_big::big(5).low_bits())),
+            py::fixed_add<std::int64_t>(static_cast<std::int64_t>(5),
+            static_cast<std::int64_t>(fixed_of_big::big(5).low_bits())),
+            py::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(5),
+            static_cast<std::uint64_t>(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()))),
+            static_cast<std::int64_t>(py::fixed_xor<std::int32_t>(static_cast<std::int32_t>(5),
+            static_cast<std::int32_t>(static_cast<std::uint32_t>(
+            static_cast<std::int64_t>(fixed_of_big::big(1).low_bits()))))),
+            py::fixed_xor<std::int64_t>(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()),
+            static_cast<std::int64_t>(200)));  SNK_GC();
+    py::print(static_cast<std::int64_t>(5) == fixed_of_big::big(5),
+            static_cast<std::int64_t>(5) < fixed_of_big::big(5),
+            py::cmp_eq(static_cast<std::uint64_t>(
+            static_cast<std::int64_t>(18446744073709551615ULL)),
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())),
+            py::to_str(static_cast<std::uint64_t>(
+            static_cast<std::int64_t>(18446744073709551615ULL))));  SNK_GC();
+    // L17: print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) << big(0), i64(5) // big(5), big(5) %
+    //         i64(3))
     std::int32_t fixed_rshift_1{};
-    SNK_REQUIRE(snakehead::fixed_rshift<std::int32_t>(static_cast<std::int32_t>(5), ::snk::fixed_of_big::big(0).clamped(), fixed_rshift_1),
-                17);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fixed_rshift<std::int32_t>(static_cast<std::int32_t>(5),
+            fixed_of_big::big(0).clamped(), fixed_rshift_1), 17);  SNK_GC();
     std::int32_t fixed_rshift_2{};
-    SNK_REQUIRE(snakehead::fixed_rshift<std::int32_t>(static_cast<std::int32_t>(-5), ::snk::fixed_of_big::big(0).clamped(), fixed_rshift_2),
-                17);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fixed_rshift<std::int32_t>(static_cast<std::int32_t>(-5),
+            fixed_of_big::big(0).clamped(), fixed_rshift_2), 17);  SNK_GC();
     std::int32_t fixed_lshift_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(static_cast<std::int32_t>(5), ::snk::fixed_of_big::big(0).clamped(), fixed_lshift_1),
-                17);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fixed_lshift<std::int32_t>(static_cast<std::int32_t>(5),
+            fixed_of_big::big(0).clamped(), fixed_lshift_1), 17);  SNK_GC();
     std::int64_t fixed_floordiv_1{};
-    SNK_REQUIRE(snakehead::fixed_floordiv<std::int64_t>(static_cast<std::int64_t>(5), static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), fixed_floordiv_1),
-                17);
-    snakehead::print(static_cast<std::int64_t>(fixed_rshift_1),
-                     static_cast<std::int64_t>(fixed_rshift_2),
-                     static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1,
-                     snakehead::fixed_mod<std::int64_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()), static_cast<std::int64_t>(3)));
-    snakehead::shadow::safe_point();
-    ::snk::fixed_of_big::z = static_cast<std::int64_t>(5);
-    ::snk::fixed_of_big::z = snakehead::fixed_mul<std::int64_t>(::snk::fixed_of_big::z,
-                                                                static_cast<std::int64_t>(::snk::fixed_of_big::big(5).low_bits()));
-    ::snk::fixed_of_big::xs = snakehead::stored_global<snakehead::list<std::int32_t>>(snakehead::list<std::int32_t>{static_cast<std::int32_t>(5),
-                                                                                                                    static_cast<std::int32_t>(6)});
+    SNK_REQUIRE(py::fixed_floordiv<std::int64_t>(static_cast<std::int64_t>(5),
+            static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()), fixed_floordiv_1), 17);
+    py::print(static_cast<std::int64_t>(fixed_rshift_1), static_cast<std::int64_t>(fixed_rshift_2),
+            static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1,
+            py::fixed_mod<std::int64_t>(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()),
+            static_cast<std::int64_t>(3)));  SNK_GC();
+    fixed_of_big::z = static_cast<std::int64_t>(5);
+    fixed_of_big::z = py::fixed_mul<std::int64_t>(fixed_of_big::z,
+            static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()));
+    fixed_of_big::xs = py::stored_global<list<std::int32_t>>(
+            list<std::int32_t>{static_cast<std::int32_t>(5), static_cast<std::int32_t>(6)});
     std::int32_t r_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(::snk::fixed_of_big::xs.unchecked(0), snakehead::Int(::snk::fixed_of_big::big(0)).clamped(), r_1),
-                21);
-    snakehead::shadow::safe_point();
-    ::snk::fixed_of_big::xs.set_unchecked(0, r_1);
-    ::snk::fixed_of_big::xs.set_unchecked(1,
-                                          snakehead::fixed_add<std::int32_t>(::snk::fixed_of_big::xs.unchecked(1), static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(::snk::fixed_of_big::big(1).low_bits())))));
-    ::snk::fixed_of_big::y = static_cast<std::uint8_t>(5);
+    SNK_REQUIRE(py::fixed_lshift<std::int32_t>(fixed_of_big::xs.unchecked(0),
+            Int(fixed_of_big::big(0)).clamped(), r_1), 21);  SNK_GC();
+    fixed_of_big::xs.set_unchecked(0, r_1);
+    fixed_of_big::xs.set_unchecked(1,
+            py::fixed_add<std::int32_t>(fixed_of_big::xs.unchecked(1),
+            static_cast<std::int32_t>(static_cast<std::uint32_t>(
+            static_cast<std::int64_t>(fixed_of_big::big(1).low_bits())))));
+    fixed_of_big::y = static_cast<std::uint8_t>(5);
     std::uint8_t r_2{};
-    SNK_REQUIRE(snakehead::fixed_rshift<std::uint8_t>(::snk::fixed_of_big::y, snakehead::Int(::snk::fixed_of_big::big(0)).clamped(), r_2),
-                24);
-    snakehead::shadow::safe_point();
-    ::snk::fixed_of_big::y = r_2;
-    snakehead::print(::snk::fixed_of_big::z, ::snk::fixed_of_big::xs,
-                     static_cast<std::int64_t>(::snk::fixed_of_big::y));
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L27: print(i32(5) << low(0))
-            std::int32_t fixed_lshift_2{};
-            SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(static_cast<std::int32_t>(5), ::snk::fixed_of_big::low(0).clamped(), fixed_lshift_2),
-                        27);
-            snakehead::shadow::safe_point();
-            snakehead::print(static_cast<std::int64_t>(fixed_lshift_2));
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            SNK_FRAME(void);
-            // L29: print(e)
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-            snakehead::print(tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<0>(snk_roots_);
-            SNK_CHECK(29);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_REQUIRE(py::fixed_rshift<std::uint8_t>(fixed_of_big::y, Int(fixed_of_big::big(0)).clamped(),
+            r_2), 24);  SNK_GC();
+    fixed_of_big::y = r_2;
+    py::print(fixed_of_big::z, fixed_of_big::xs, static_cast<std::int64_t>(fixed_of_big::y));
+            SNK_GC();
+    SNK_TRY {
+        // L27: print(i32(5) << low(0))
+        std::int32_t fixed_lshift_2{};
+        SNK_REQUIRE(py::fixed_lshift<std::int32_t>(static_cast<std::int32_t>(5),
+                fixed_of_big::low(0).clamped(), fixed_lshift_2), 27);  SNK_GC();
+        py::print(static_cast<std::int64_t>(fixed_lshift_2));  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
+        // L29: print(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+    } SNK_END_TRY
 }
 
-// The module's initialisation (fixed_of_big.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (fixed_of_big.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L14: print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5))) print(i64(5) * big(5), i64(5) + big(5), u64(5) - big(5), i32(5) ^ big(1), i64(big(5)) ^ i64(200)) print(i64(5) == big(5), i64(5) < big(5), u64(2**64 - 1) == 2**64 - 1, str(u64(2**64 - 1))) print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) << big(0), i64(5) // big(5), big(5) % i64(3)) z = i64(5) z *= big(5) xs = [i32(5), i32(6)] xs[0] <<= big(0) xs[1] += big(1) y = u8(5) y >>= big(0) print(z, xs, y) try:
+// L14: print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)),
+//         u64(low(5)), u32(low(5))) print(i64(5) * big(5), i64(5) + big(5), u64(5) - big(5), i32(5)
+//         ^ big(1), i64(big(5)) ^ i64(200)) print(i64(5) == big(5), i64(5) < big(5), u64(2**64 - 1)
+//         == 2**64 - 1, str(u64(2**64 - 1))) print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) <<
+//         big(0), i64(5) // big(5), big(5) % i64(3)) z = i64(5) z *= big(5) xs = [i32(5), i32(6)]
+//         xs[0] <<= big(0) xs[1] += big(1) y = u8(5) y >>= big(0) print(z, xs, y) try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::fixed_of_big::snk_h_init();
-    SNK_CHECK(14);
+
+    fixed_of_big::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::fixed_of_big

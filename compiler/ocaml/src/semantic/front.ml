@@ -836,6 +836,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let dynamic = whole || some in
       if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path);
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
+      (* `import typing as t` and the like (Syntax.Module_forms) *)
+      let ast = if dynamic then ast else Syntax.Module_forms.module_ ast in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path ast else ast in

@@ -21,4 +21,4 @@ def k(n: int) -> None: may raise RecursionError; noalloc
 def more() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, OverflowError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, OverflowError; may allocate
-cpp-interface 1721f2aad3168900982fb3e2bcd453cf
+cpp-interface cc7b3290e2fd724b099e5e771513921c

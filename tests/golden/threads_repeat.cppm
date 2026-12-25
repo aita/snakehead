@@ -15,15 +15,20 @@ export module threads_repeat;
 import snakehead;
 import threading;
 
+namespace snk::threads_repeat {
+
+namespace py = snakehead;
+using py::Int, py::bytearray, py::list;
+
+}  // namespace snk::threads_repeat
+
 export namespace snk::threads_repeat {
 
 // L6: def add(start: Event, ba: bytearray, xs: list[int]) -> None:
-void add(::snk::threading::Event* start, snakehead::bytearray ba,
-         snakehead::list<snakehead::Int> xs);
+void add(::snk::threading::Event* start, bytearray ba, list<Int> xs);
 
 // L13: def repeat(start: Event, ba: bytearray, xs: list[int]) -> None:
-void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
-            snakehead::list<snakehead::Int> xs);
+void repeat(::snk::threading::Event* start, bytearray ba, list<Int> xs);
 
 // L20: def main() -> None:
 void main();
@@ -31,7 +36,8 @@ void main();
 // threads_repeat.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L20: def main() -> None:

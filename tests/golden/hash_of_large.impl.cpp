@@ -15,183 +15,150 @@ import snakehead;
 
 namespace snk::hash_of_large {
 
+using py::dict, py::list, py::set;
+
+constexpr const char* snk_file_ = "hash_of_large.py";
+
 // L3: def __init__(self, a: int, b: int) -> None:
-SNK_SMALL void U::init_(snakehead::Int a, snakehead::Int b)
+SNK_SMALL void U::init_(Int a, Int b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<Int>(this, b);
 }
 
 // L7: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int U::hash_()
+SNK_SMALL Int U::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "hash_of_large.py", 7};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{a, b});
+    SNK_DEF("__hash__", 7, Int);
+
+    return py::hash_tuple(std::pair<Int, Int>{this->a, this->b});
 }
 
 // L10: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool U::eq_(U* o)
 {
-    return a == o->a && b == o->b;
+    return this->a == o->a && this->b == o->b;
 }
-
-void U::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, nullptr, false, 0,
-                                   &U::descriptor};
-const snakehead::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "U"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<U>};
 
 // L15: def __init__(self, h: int) -> None:
-SNK_SMALL void W::init_(snakehead::Int h)
+SNK_SMALL void W::init_(Int h)
 {
-    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->h = py::stored<Int>(this, h);
 }
 
 // L18: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int W::hash_()
+SNK_SMALL Int W::hash_()
 {
-    return h;
+    return this->h;
 }
 
 // L21: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool W::eq_(W* o)
 {
-    return h == o->h;
+    return this->h == o->h;
 }
-
-void W::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->h);
-}
-
-const snakehead::GcType W::gc_type{sizeof(W), &snakehead::trace_object<W>, nullptr, false, 0,
-                                   &W::descriptor};
-const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "W"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<W>};
 
 // L25: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "hash_of_large.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<U>, snakehead::stack<W>, snakehead::stack<W>,
-              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::dict<W*,
-              snakehead::Int>, snakehead::Int, snakehead::dict<W*, snakehead::Int>, snakehead::Int,
-              snakehead::Int);
-    snakehead::stack<U> u_obj;
-    snakehead::shadow::root<0>(snk_roots_, u_obj);
-    snakehead::stack<W> w_obj;
-    snakehead::shadow::root<1>(snk_roots_, w_obj);
-    snakehead::stack<W> w_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, w_obj_1);
+    SNK_DEF("main", 25, void);
+    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (Int) _hash_1,
+            (py::shadow::ErasedWide) held, (Int) h, (dict<W*, Int>) comp, (Int) ipow_1,
+            (dict<W*, Int>) d, (Int) item_1, (Int) item_2);
+
+    py::stack<U> u_obj;  SNK_KEEP(u_obj);
+    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
     // L26: print(hash(U(1, 2)))
-    snakehead::Int _hash_1 = snakehead::init(u_obj.make(), 1, 2)->hash_();
-    snakehead::shadow::root<3>(snk_roots_, _hash_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::hash_result(_hash_1));
-    snakehead::shadow::root<3>(snk_roots_, _hash_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
+    Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
+    py::print(py::hash_result(_hash_1));  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{std::int64_t{2305843009213693952},
-                                                            std::int64_t{2305843009213693951},
-                                                            std::int64_t{9223372036854775807},
-                                                            (-std::int64_t{9223372036854775807} - 1),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            -1, -2};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (snakehead::Int h : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, h);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(27);
-            snakehead::print(snakehead::hash_result(snakehead::init(w_obj.make(), h)->hash_()));
-            SNK_CHECK(28);
+        auto&& held = list<Int>{std::int64_t{2305843009213693952},
+                std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
+                (-std::int64_t{9223372036854775807} - 1),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }()),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {5u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }()),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
+                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held); SNK_GC();
+        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27);
+            py::print(py::hash_result(py::init(w_obj.make(), h)->hash_()));  SNK_CHECK(28);
         }
     }
-    snakehead::dict<W*, snakehead::Int> snk_h_comp_30_8;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_30_8);
-    for (std::int64_t snk_h_v_i_30_8 = 50; snk_h_v_i_30_8 < 80; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(30);
-        const std::int64_t snk_h_v_i_30_8_end_1 = snakehead::range_block_end(snk_h_v_i_30_8, 80, 1);
-        for (; snk_h_v_i_30_8 < snk_h_v_i_30_8_end_1; snk_h_v_i_30_8++) {
-            snakehead::shadow::safe_point();
+
+    dict<W*, Int> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t i = 50; i < 80; ) {  SNK_GC_POLL(30);
+
+        const std::int64_t i_end_1 = py::range_block_end(i, 80, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+
             // L30: {W(2**i): i for i in range(50, 80)}
-            snakehead::Int ipow_1{};
-            SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(snk_h_v_i_30_8), ipow_1),
-                        30);
-            snakehead::shadow::root<7>(snk_roots_, ipow_1);
-            snk_h_comp_30_8.set(snakehead::init(snakehead::make<W>(), ipow_1), snk_h_v_i_30_8);
+            Int ipow_1{};
+            SNK_REQUIRE(py::ipow(Int(2), py::small(i), ipow_1), 30);  SNK_KEEP(ipow_1);
+            comp.set(py::init(py::make<W>(), ipow_1), i);
         }
     }
-    snakehead::dict<W*, snakehead::Int> d = snk_h_comp_30_8;
-    snakehead::shadow::root<8>(snk_roots_, d);
-    // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2), U(1, 2)}))
-    snakehead::Int item_1{};
-    SNK_REQUIRE(d.item(snakehead::init(snakehead::make<W>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())), item_1),
-                31);
-    snakehead::shadow::root<9>(snk_roots_, item_1);
-    snakehead::shadow::safe_point();
-    snakehead::Int item_2{};
-    SNK_REQUIRE(d.item(snakehead::init(snakehead::make<W>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())), item_2),
-                31);
-    snakehead::shadow::root<10>(snk_roots_, item_2);
-    snakehead::shadow::safe_point();
-    bool snk_u = d.contains(snakehead::init(w_obj_1.make(),
-                                            snakehead::int_constant<std::int64_t{4611686018427387904}>()));
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = snakehead::len(snakehead::set<W*>{snakehead::init(snakehead::make<W>(), -1),
-                                                               snakehead::init(snakehead::make<W>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()))});
-    snakehead::set<U*> tmp_1 = snakehead::set<U*>{snakehead::init(snakehead::make<U>(), 1, 2),
-                                                  snakehead::init(snakehead::make<U>(), 1, 2)};
-    SNK_CHECK(31);
-    snakehead::Int tmp_2 = snakehead::len(tmp_1);
-    SNK_CHECK(31);
-    snakehead::print(item_1, item_2, snk_u, snk_u_1, tmp_2);
-    snakehead::shadow::root<9>(snk_roots_, item_1);
-    snakehead::shadow::root<10>(snk_roots_, item_2);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
+
+    dict<W*, Int> d = comp;  SNK_KEEP(d);
+    // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2),
+    //         U(1, 2)}))
+    Int item_1{};
+    SNK_REQUIRE(
+            d.item(py::init(py::make<W>(),
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())), item_1), 31);
+            SNK_KEEP(item_1); SNK_GC();
+    Int item_2{};
+    SNK_REQUIRE(
+            d.item(py::init(py::make<W>(),
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())), item_2), 31);
+            SNK_KEEP(item_2); SNK_GC();
+    bool snk_u =
+            d.contains(py::init(w_obj_1.make(),
+            py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_GC();
+    Int snk_u_1 =
+            py::len(set<W*>{py::init(py::make<W>(), -1),
+            py::init(py::make<W>(),
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()))});
+    set<U*> tmp_1 = set<U*>{py::init(py::make<U>(), 1, 2), py::init(py::make<U>(), 1, 2)};
+            SNK_CHECK(31);
+    Int tmp_2 = py::len(tmp_1);  SNK_CHECK(31);
+    py::print(item_1, item_2, snk_u, snk_u_1, tmp_2);  SNK_KEEP(item_1, item_2); SNK_CHECK_GC(31);
 }
 
 // hash_of_large.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "hash_of_large.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::hash_of_large::main();
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    hash_of_large::main();  SNK_CHECK_GC(34);
 }
 
-// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -199,8 +166,25 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::hash_of_large::snk_h_init();
-    SNK_CHECK(34);
+
+    hash_of_large::snk_h_init();  SNK_CHECK(34);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void U::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(U, "U", "__main__");
+
+void W::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->h);
+}
+
+SNK_CLASS_TABLES(W, "W", "__main__");
 
 }  // namespace snk::hash_of_large

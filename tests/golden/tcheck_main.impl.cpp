@@ -19,81 +19,59 @@ import tcheck_shapes;
 
 namespace snk::tcheck_main {
 
+using py::str;
+
+constexpr const char* snk_file_ = "tcheck_main.py";
+
 // L10: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "tcheck_main.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tcheck_shapes::Shape>,
-              snakehead::stack<::snk::tcheck_b::B>, snakehead::stack<::snk::tcheck_b::B>,
-              snakehead::str, ::snk::tcheck_b::B*, ::snk::tcheck_b::B*);
-    snakehead::stack<::snk::tcheck_shapes::Shape> shape_obj;
-    snakehead::shadow::root<0>(snk_roots_, shape_obj);
-    snakehead::stack<::snk::tcheck_b::B> b_obj;
-    snakehead::shadow::root<1>(snk_roots_, b_obj);
-    snakehead::stack<::snk::tcheck_b::B> b_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, b_obj_1);
+    SNK_DEF("main", 10, void);
+    SNK_ROOTS((py::stack<::snk::tcheck_shapes::Shape>) shape_obj,
+            (py::stack<::snk::tcheck_b::B>) b_obj, (py::stack<::snk::tcheck_b::B>) b_obj_1,
+            (str) describe_1, (::snk::tcheck_b::B*) b_1, (::snk::tcheck_b::B*) b_2);
+
+    py::stack<::snk::tcheck_shapes::Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<::snk::tcheck_b::B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<::snk::tcheck_b::B> b_obj_1;  SNK_KEEP(b_obj_1);
     // L11: print(tcheck_a.describe(Shape(3)))
-    snakehead::str describe_1 = ::snk::tcheck_a::describe(snakehead::init(shape_obj.make(), 3));
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::print(describe_1);
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
+    str describe_1 = ::snk::tcheck_a::describe(py::init(shape_obj.make(), 3));
+            SNK_KEEP(describe_1); SNK_CHECK_GC(11);
+    py::print(describe_1);  SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(11);
     // L12: print(tcheck_b.B(7).text())
-    ::snk::tcheck_b::B* b_1 = snakehead::init(b_obj.make(), 7);
-    snakehead::shadow::root<4>(snk_roots_, b_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::str text_1 = b_1->text();
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::print(text_1);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    ::snk::tcheck_b::B* b_1 = py::init(b_obj.make(), 7);  SNK_KEEP(b_1); SNK_CHECK_GC(12);
+    str text_1 = b_1->text();  SNK_DROP(b_1); SNK_CHECK(12);
+    py::print(text_1);  SNK_CHECK_GC(12);
     // L13: print(tcheck_a.named(tcheck_b.B(5)))
-    ::snk::tcheck_b::B* b_2 = snakehead::init(b_obj_1.make(), 5);
-    snakehead::shadow::root<5>(snk_roots_, b_2);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::str named_1 = ::snk::tcheck_a::named(b_2);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::print(named_1);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    ::snk::tcheck_b::B* b_2 = py::init(b_obj_1.make(), 5);  SNK_KEEP(b_2); SNK_CHECK_GC(13);
+    str named_1 = ::snk::tcheck_a::named(b_2);  SNK_DROP(b_2); SNK_CHECK(13);
+    py::print(named_1);  SNK_CHECK_GC(13);
 }
 
 // tcheck_main.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "tcheck_main.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::tcheck_a::snk_h_init();
-    SNK_CHECK(3);
-    ::snk::tcheck_b::snk_h_init();
-    SNK_CHECK(4);
-    ::snk::tcheck_shapes::snk_h_init();
-    SNK_CHECK(5);
-    snakehead::print("main top");
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::tcheck_a::snk_h_init();  SNK_CHECK(3);
+    ::snk::tcheck_b::snk_h_init();  SNK_CHECK(4);
+    ::snk::tcheck_shapes::snk_h_init();  SNK_CHECK(5);
+
+    py::print("main top");
 }
 
-// The module's initialisation (tcheck_main.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tcheck_main.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -101,10 +79,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::tcheck_main::snk_h_init();
-    SNK_CHECK(10);
-    ::snk::tcheck_main::main();
-    SNK_CHECK(17);
+
+    tcheck_main::snk_h_init();  SNK_CHECK(10);
+    tcheck_main::main();  SNK_CHECK(17);
 }
 
 }  // namespace snk::tcheck_main

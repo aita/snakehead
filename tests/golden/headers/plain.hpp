@@ -18,13 +18,16 @@
 
 namespace snk::plain {
 
+namespace py = snakehead;
+
 // L7: def main() -> None:
 void main();
 
 // plain.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (plain.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (plain.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L7: def main() -> None:

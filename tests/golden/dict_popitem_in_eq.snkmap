@@ -1,50 +1,48 @@
 snakehead-sourcemap 1
 file dict_popitem_in_eq.cppm dict_popitem_in_eq.py
-19 8 class K:
+27 8 class K:
 file dict_popitem_in_eq.impl.cpp dict_popitem_in_eq.py
-33 9 def __init__(self, n: int, h: int, pops: int) -> None:
-35 10 self.n = n
-36 11 self.h = h
-37 12 self.pops = pops
-41 14 def __hash__(self) -> int:
-50 15 LOG.append(f"hash {self.n}")
-55 16 return self.h
-f 42 56 14 __hash__
-59 18 def __eq__(self, other: object) -> bool:
-70 21 LOG.append(f"{self.n} == {other.n}")
-76 22 if self.pops > 0:
-77 23 self.pops -= 1
-78 24 key, value = D.popitem()
-84 25 LOG.append(f"popped {key.n} {value}")
-90 26 return self.n == other.n
-f 60 91 18 __eq__
-94 29 def fill(n: int, pops: int) -> None:
-103 30 D.clear()
-107 31 for i in range(n):
-132 32 D[K(i, i // 3, 0)] = "v" * i
-142 31 for i in range(n):
-147 32 D[K(i, i // 3, 0)] = "v" * i
-155 33 for key in D:
-160 34 key.pops = pops
-164 35 LOG.clear()
-f 95 166 29 fill
-169 38 def main() -> None:
-178 39 for pops in range(4):
-184 40 for wanted in (0, 2, 3, 5, 7):
-191 41 fill(6, pops)
-193 42 found = D.get(K(wanted, wanted // 3, 0), "none")
-197 43 print(pops, wanted, found, len(D), LOG)
-202 44 fill(6, pops)
-204 45 D[K(wanted, wanted // 3, 0)] = "new"
-208 46 print([k.n for k in D], list(D.values()), LOG)
-230 48 e: dict[tuple[str, int], int] = {}
-232 49 for step in range(200):
-234 50 e[(str(step % 17), step % 5)] = step
-237 51 if step % 3 == 0:
-239 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-f 170 249 38 main
-252 4 D: dict["K", str] = {}
-260 5 LOG: list[str] = []
-262 55 main()
-f 253 264 1 <module>
-267 4 D: dict["K", str] = {}
+22 9 def __init__(self, n: int, h: int, pops: int) -> None:
+24 10 self.n = n
+25 11 self.h = h
+26 12 self.pops = pops
+30 14 def __hash__(self) -> int:
+36 15 LOG.append(f"hash {self.n}")
+38 16 return self.h
+f 31 39 14 __hash__
+42 18 def __eq__(self, other: object) -> bool:
+49 21 LOG.append(f"{self.n} == {other.n}")
+51 22 if self.pops > 0:
+52 23 self.pops -= 1
+53 24 key, value = D.popitem()
+56 25 LOG.append(f"popped {key.n} {value}")
+60 26 return self.n == other.n
+f 43 61 18 __eq__
+64 29 def fill(n: int, pops: int) -> None:
+70 30 D.clear()
+73 31 for i in range(n):
+87 32 D[K(i, i // 3, 0)] = "v" * i
+103 33 for key in D:
+106 34 key.pops = pops
+110 35 LOG.clear()
+f 65 111 29 fill
+114 38 def main() -> None:
+121 39 for pops in range(4):
+124 40 for wanted in (0, 2, 3, 5, 7):
+127 41 fill(6, pops)
+128 42 found = D.get(K(wanted, wanted // 3, 0), "none")
+132 43 print(pops, wanted, found, len(D), LOG)
+135 44 fill(6, pops)
+136 45 D[K(wanted, wanted // 3, 0)] = "new"
+139 46 print([k.n for k in D], list(D.values()), LOG)
+153 48 e: dict[tuple[str, int], int] = {}
+154 49 for step in range(200):
+155 50 e[(str(step % 17), step % 5)] = step
+156 51 if step % 3 == 0:
+158 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
+f 115 165 38 main
+168 4 D: dict["K", str] = {}
+173 5 LOG: list[str] = []
+175 55 main()
+f 169 176 1 <module>
+180 4 D: dict["K", str] = {}

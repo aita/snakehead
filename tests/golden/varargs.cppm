@@ -21,157 +21,165 @@ export module varargs;
 
 import snakehead;
 
+namespace snk::varargs {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::varargs
+
 export namespace snk::varargs {
+
+inline constexpr const char* snk_file_ = "varargs.py";
 
 struct Logger;
 
 // L63: class Part:
-struct Part : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Part : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L64: def __init__(self, text: str) -> None:
-    SNK_SMALL void init_(snakehead::str text);
+    SNK_SMALL void init_(str text);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: class Logger:
-struct Logger : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str prefix{};
-    snakehead::tuple_of<snakehead::str> tags{};
+struct Logger : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str prefix{};
+    tuple_of<str> tags{};
 
-    SNK_SMALL void init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags);
+    SNK_SMALL void init_(str prefix, tuple_of<str> tags);
 
-    void log(snakehead::tuple_of<Part*> parts, snakehead::Int level = 0);
+    void log(tuple_of<Part*> parts, Int level = 0);
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* numbers(snakehead::tuple_of<snakehead::Int> ns);
+    SNK_SMALL Iterator<str>* numbers(tuple_of<Int> ns);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L106: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L107: def area(self, *, scale: int = 1) -> int:
-    virtual snakehead::Int area(snakehead::Int scale = 1);
+    virtual Int area(Int scale = 1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L111: class Child(Base):
 struct Child : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L112: def area(self, *, scale: int = 1) -> int:
-    SNK_SMALL snakehead::Int area(snakehead::Int scale = 1) override;
+    SNK_SMALL Int area(Int scale = 1) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L81: def squares(*ns: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct squares final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::tuple_of<snakehead::Int> ns;
-    snakehead::Int n;
-    snakehead::list<snakehead::Int> n_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> n_it_1;
+    tuple_of<Int> ns;
+    Int n;
+    list<Int> n_seq_1;
+    py::iterator_of<list<Int>> n_it_1;
 
-    explicit squares(snakehead::tuple_of<snakehead::Int> ns);
+    explicit squares(tuple_of<Int> ns);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Logger_numbers final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Logger* self = nullptr;
-    snakehead::tuple_of<snakehead::Int> ns;
-    snakehead::Int n;
-    snakehead::list<snakehead::Int> n_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> n_it_1;
-    snakehead::str value_1;
+    tuple_of<Int> ns;
+    Int n;
+    list<Int> n_seq_1;
+    py::iterator_of<list<Int>> n_it_1;
+    str value_1;
 
-    Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int> ns);
+    Logger_numbers(Logger* self, tuple_of<Int> ns);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def total(*xs: int) -> int:
-snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs);
+Int total(tuple_of<Int> xs);
 
 // L18: def describe(label: str, *values: float, sep: str = ", ", scale: float = 1.0) -> str:
-snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values,
-                        snakehead::str sep = ", ", double scale = 1.0);
+str describe(str label, tuple_of<double> values, str sep = ", ", double scale = 1.0);
 
 // L22: def show(*args: str) -> None:
-void show(snakehead::tuple_of<snakehead::str> args);
+void show(tuple_of<str> args);
 
 // L30: def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
-SNK_SMALL snakehead::Int clamp(snakehead::Int x, snakehead::Int lo = 0, snakehead::Int hi = 10);
+SNK_SMALL Int clamp(Int x, Int lo = 0, Int hi = 10);
 
 // L34: def window(*, width: int, height: int = 2) -> int:
-SNK_SMALL snakehead::Int window(snakehead::Int width, snakehead::Int height = 2);
+SNK_SMALL Int window(Int width, Int height = 2);
 
 // L38: def stats(*xs: int) -> tuple[int, int, int]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL std::tuple<Int, Int, Int> stats(tuple_of<Int> xs);
 
 // L42: def rest(*xs: int) -> tuple[int, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL tuple_of<Int> rest(tuple_of<Int> xs);
 
 // L46: def every_other(*xs: str) -> tuple[str, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::str> every_other(snakehead::tuple_of<snakehead::str> xs);
+SNK_SMALL tuple_of<str> every_other(tuple_of<str> xs);
 
 // L50: def forward(*xs: int) -> int:
-SNK_SMALL snakehead::Int forward(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL Int forward(tuple_of<Int> xs);
 
 // L55: def counts(*words: str) -> list[str]:
-snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words);
+list<str> counts(tuple_of<str> words);
 
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
-SNK_SMALL snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL Int pick(tuple_of<Int> xs, Int i);
 
 // L86: def biggest[T: (int, str)](first: T, *more: T) -> T:
-template <class T> T biggest(T first, snakehead::tuple_of<T> more)
+template <class T> T biggest(T first, tuple_of<T> more)
 {
-    static constexpr snakehead::Function fn_{"biggest", "varargs.py", 86};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("biggest", 86, T);
+
     T best = first;
-    for (T m : more) {
-        SNK_SAFEPOINT(88);
+    for (T m : more) {  SNK_POLL(88);
         if (m > best) {
             best = m;
         }
@@ -180,27 +188,26 @@ template <class T> T biggest(T first, snakehead::tuple_of<T> more)
 }
 
 // L94: def count_all[T](*items: T) -> int:
-template <class T> snakehead::Int count_all(snakehead::tuple_of<T> items)
+template <class T> Int count_all(tuple_of<T> items)
 {
-    return snakehead::len(items);
+    return py::len(items);
 }
 
 // L98: def point(x: int, y: int, z: int = 0) -> str:
-SNK_SMALL snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::Int z = 0);
+SNK_SMALL str point(Int x, Int y, Int z = 0);
 
 // L102: def head_tail(first: int, *others: int) -> str:
-SNK_SMALL snakehead::str head_tail(snakehead::Int first,
-                                   snakehead::tuple_of<snakehead::Int> others);
+SNK_SMALL str head_tail(Int first, tuple_of<Int> others);
 
 // L116: def order(tag: str) -> int:
-SNK_SMALL snakehead::Int order(snakehead::str tag);
+SNK_SMALL Int order(str tag);
 
 // L124: def add(*xs: int, extra: int = 0) -> int:
 struct add_closure_0 {
-    snakehead::Int base;
-    snakehead::Int operator()(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int extra = 0);
+    Int base;
+    Int operator()(tuple_of<Int> xs, Int extra = 0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L121: def nested() -> None:

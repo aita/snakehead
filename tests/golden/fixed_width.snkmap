@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file fixed_width.cppm fixed_width.py
 0 87 main()
-27 16 class Pixel:
-50 24 class Cell:
-59 29 class Unit:
+34 16 class Pixel:
+57 24 class Cell:
+66 29 class Unit:
 file fixed_width.impl.cpp fixed_width.py
 0 87 main()
-g 33
-g 39
-69 30 def __init__(self, hp: int) -> None:
-74 31 self.hp = i32(hp)
-75 32 self.speed: f32 = f32(0.1)
-76 33 self.mass = f64(2.5)
-f 70 77 30 __init__
-80 35 def hit(self, damage: int) -> None:
-85 36 left = self.hp - damage
-87 37 self.hp = i32(left) if left > 0 else i32(0)
-f 81 88 35 hit
-104 40 def channel(v: u8, by: int) -> u8:
-109 41 s = int(v) + by   # a plain int, clamped below (v + by would wrap)
-110 42 return u8(s if s < 255 else 255)
-f 105 111 40 channel
-114 45 def brighter(p: Pixel, by: int) -> Pixel:
-120 46 return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
-f 115 130 45 brighter
-133 49 def total(xs: list[i32]) -> int:
-138 50 s = 0
-139 51 for x in xs:
-142 52 s += int(x)
-144 53 return s
-f 134 145 49 total
-148 56 def halve(v: u16) -> u16:
-153 57 return u16(v // 2)
-f 149 154 56 halve
-157 60 def big(n: int) -> i64:
-162 61 return i64(n * 1000000)
-f 158 163 60 big
-166 64 def main() -> None:
-177 65 u = Unit(10)
-181 66 u.hit(3)
-183 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
-188 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
-194 69 print(p, p.r + p.g, p.alpha)
-202 70 c = Cell(i16(-3), i16(4))
-204 71 print(c.x * c.y, c.x, c.y)
-208 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
-211 73 xs.append(i32(len(xs)))
-212 74 xs[0] = i32(xs[0] + 100)
-215 75 print(xs, total(xs), len(xs))
-225 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-233 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
-238 78 h: i32 = u.hp
-240 79 h = i32(h + 1)
-241 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
-245 81 floats = [f32(0.5), f32(1.0 / 3.0)]
-247 82 print(floats, floats[1] * 3.0)
-251 83 print(i32(2147483647 + len(sys.argv)))
-f 167 253 64 main
+g 35
+g 41
+47 30 def __init__(self, hp: int) -> None:
+51 31 self.hp = i32(hp)
+53 32 self.speed: f32 = f32(0.1)
+54 33 self.mass = f64(2.5)
+f 48 55 30 __init__
+58 35 def hit(self, damage: int) -> None:
+62 36 left = self.hp - damage
+65 37 self.hp = i32(left) if left > 0 else i32(0)
+f 59 66 35 hit
+69 40 def channel(v: u8, by: int) -> u8:
+73 41 s = int(v) + by   # a plain int, clamped below (v + by would wrap)
+74 42 return u8(s if s < 255 else 255)
+f 70 76 40 channel
+79 45 def brighter(p: Pixel, by: int) -> Pixel:
+84 46 return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
+f 80 88 45 brighter
+91 49 def total(xs: list[i32]) -> int:
+95 50 s = 0
+96 51 for x in xs:
+97 52 s += int(x)
+99 53 return s
+f 92 100 49 total
+103 56 def halve(v: u16) -> u16:
+107 57 return u16(v // 2)
+f 104 108 56 halve
+111 60 def big(n: int) -> i64:
+115 61 return i64(n * 1000000)
+f 112 116 60 big
+119 64 def main() -> None:
+127 65 u = Unit(10)
+128 66 u.hit(3)
+129 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
+134 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
+139 69 print(p, p.r + p.g, p.alpha)
+143 70 c = Cell(i16(-3), i16(4))
+144 71 print(c.x * c.y, c.x, c.y)
+146 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
+148 73 xs.append(i32(len(xs)))
+150 74 xs[0] = i32(xs[0] + 100)
+153 75 print(xs, total(xs), len(xs))
+156 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
+162 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
+166 78 h: i32 = u.hp
+167 79 h = i32(h + 1)
+168 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
+171 81 floats = [f32(0.5), f32(1.0 / 3.0)]
+173 82 print(floats, floats[1] * 3.0)
+175 83 print(i32(2147483647 + len(sys.argv)))
+f 120 178 64 main

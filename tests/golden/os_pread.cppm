@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their
+//         errors. (POSIX: on
 // Windows neither CPython nor Snakehead has them, and the program says so.)
 module;
 
@@ -21,11 +22,14 @@ import snakehead;
 
 namespace snk::os_pread {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::fn, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,132 +53,136 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_pread {
 
-inline snakehead::str PATH{};
+inline str PATH{};
 
 // L14: def shown(name: str, call: Callable[[], bytes | int]) -> None:
-void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
-           snakehead::Int>()> call);
+void shown(str name, fn<std::variant<bytes, Int>()> call);
 
 // L25: lambda:
 struct lambda_closure_0 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: lambda:
 struct lambda_closure_1 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: lambda:
 struct lambda_closure_2 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: lambda:
 struct lambda_closure_3 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: lambda:
 struct lambda_closure_4 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: lambda:
 struct lambda_closure_5 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: lambda:
 struct lambda_closure_6 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: lambda:
 struct lambda_closure_7 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: lambda:
 struct lambda_closure_8 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: lambda:
 struct lambda_closure_9 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: lambda:
 struct lambda_closure_10 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: lambda:
 struct lambda_closure_11 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: lambda:
 struct lambda_closure_12 {
-    snakehead::Int fd;
-    std::variant<snakehead::bytes, snakehead::Int> operator()();
+    Int fd;
+    std::variant<bytes, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATH);
+    py::trace(tracer, PATH);
 }
 
 // os_pread.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
-// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program says so.)""" from __future__ import annotations import errno import os import sys from collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def shown(name: str, call: Callable[[], bytes | int]) -> None:
+// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is;
+//         their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program
+//         says so.)""" from __future__ import annotations import errno import os import sys from
+//         collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def
+//         shown(name: str, call: Callable[[], bytes | int]) -> None:
 void snk_h_start();
 
 }  // namespace snk::os_pread

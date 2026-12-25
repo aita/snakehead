@@ -6,4 +6,4 @@ def _safe_str(exc: BaseException) -> str: may allocate
 def format_exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
 def _exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface b273ca9c82d13fcff1df139ff34d787f
+cpp-interface ecd0080f5ed92a03f140b5fba4739058

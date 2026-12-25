@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-65 26 class CacheInfo(NamedTuple):
+70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 47
+g 48
 file functools_cache_names.cppm functools_cache_names.py
-25 31 class C:
+33 31 class C:
 file functools_cache_names.impl.cpp functools_cache_names.py
-23 32 def __init__(self, cache: int) -> None:
-25 33 self.cache = cache
-45 7 @lru_cache(maxsize=2)
-47 9 return len * 2
-55 7 @lru_cache(maxsize=2)
-f 112 124 7 f
-150 12 @cache
-155 14 return len(x)
-f 151 156 12 h
-163 12 @cache
-f 202 213 12 h
-235 17 def len(x: str) -> int:
-237 18 return -1
-241 21 def g(cache: dict[int, int], k: int) -> int:
-247 22 return cache[k]
-f 242 250 21 g
-253 25 def local() -> int:
-258 26 lru_cache = [1, 2, 3]
-259 27 wraps = [cache for cache in lru_cache]
-267 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
-f 254 276 25 local
-279 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
-289 7 @lru_cache(maxsize=2)
-296 12 @cache
-303 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
-334 37 print(g({1: 5}, 1), C(4).cache, local())
-348 38 print(f.cache_info().currsize)
-f 280 351 1 <module>
-354 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+28 32 def __init__(self, cache: int) -> None:
+30 33 self.cache = cache
+38 7 @lru_cache(maxsize=2)
+40 9 return len * 2
+48 7 @lru_cache(maxsize=2)
+f 102 110 7 f
+135 12 @cache
+139 14 return len(x)
+f 136 140 12 h
+147 12 @cache
+f 189 197 12 h
+218 17 def len(x: str) -> int:
+220 18 return -1
+224 21 def g(cache: dict[int, int], k: int) -> int:
+229 22 return cache[k]
+f 225 232 21 g
+235 25 def local() -> int:
+239 26 lru_cache = [1, 2, 3]
+240 27 wraps = [cache for cache in lru_cache]
+246 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
+f 236 251 25 local
+254 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+263 7 @lru_cache(maxsize=2)
+271 12 @cache
+280 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
+296 37 print(g({1: 5}, 1), C(4).cache, local())
+300 38 print(f.cache_info().currsize)
+f 255 301 1 <module>
+305 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

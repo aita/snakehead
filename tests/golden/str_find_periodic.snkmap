@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file str_find_periodic.cppm str_find_periodic.py
 file str_find_periodic.impl.cpp str_find_periodic.py
-18 4 s = "abcab" * 200000 + "da"
-28 5 n = "abcab" * 100000 + "da"
-30 6 r = "ad" + "bacba" * 100000
+23 4 s = "abcab" * 200000 + "da"
+30 5 n = "abcab" * 100000 + "da"
+31 6 r = "ad" + "bacba" * 100000
 32 7 print(s.find(n), s[:-1].find(n), s.rfind(n), s.count(n), n in s, n in s[:-1])
-41 8 print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000), s.rfind(n, 5))
-66 9 print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
-f 19 84 1 <module>
-87 4 s = "abcab" * 200000 + "da"
+40 8 print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000), s.rfind(n, 5))
+53 9 print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
+f 24 61 1 <module>
+65 4 s = "abcab" * 200000 + "da"

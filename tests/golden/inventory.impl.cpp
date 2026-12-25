@@ -19,142 +19,87 @@ import snakehead;
 
 namespace snk::inventory {
 
-void StockError::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType StockError::gc_type{sizeof(StockError),
-                                            &snakehead::trace_object<StockError>, nullptr, false, 0,
-                                            &StockError::descriptor};
-const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
-                                                   &snakehead::Exception::descriptor,
-                                                   &StockError::gc_type, "inventory",
-                                                   snakehead::type_id("inventory", "StockError"),
-                                                   snakehead::Kind::Class, 0,
-                                                   snakehead::object_offset_of<StockError>, 2,
-                                                   snakehead::ancestors<snakehead::BaseException,
-                                                   snakehead::Exception>};
-
 // L30: def __init__(self, kind: Kind, count: int) -> None:
-SNK_SMALL void Stock::init_(Kind kind, snakehead::Int count)
+SNK_SMALL void Stock::init_(Kind kind, Int count)
 {
     this->kind = kind;
-    this->count = snakehead::stored<snakehead::Int>(this, count);
+    this->count = py::stored<Int>(this, count);
 }
 
 // L34: def take(self, n: int) -> int:
-snakehead::Int Stock::take(snakehead::Int n)
+Int Stock::take(Int n)
 {
-    static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    if (n > count) {
+    SNK_DEF("take", 34, Int);
+
+    if (n > this->count) {
         // L36: raise StockError()
-        SNK_RAISE(snakehead::make<StockError>(), 36);
+        SNK_RAISE(py::make<StockError>(), 36);
     }
-    count -= n;
-    return count;
+    this->count -= n;
+    return this->count;
 }
 
-void Stock::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->count);
-}
-
-const snakehead::GcType Stock::gc_type{sizeof(Stock), &snakehead::trace_object<Stock>, nullptr,
-                                       false, 0, &Stock::descriptor};
-const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type,
-                                              "inventory", snakehead::type_id("inventory", "Stock"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Stock>};
-
-counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+counts::counts(list<Stock*> stocks) : stocks(stocks) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool counts::snk_h_step(snakehead::Int& out)
+bool counts::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"counts", "inventory.py", 41};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("counts", 41);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         s_seq_1 = stocks;
-        s_it_1 = s_seq_1.begin();
-        snakehead::shadow::safe_point();
-        while (s_it_1 != s_seq_1.end()) {
-            snakehead::shadow::safe_point();
+        s_it_1 = s_seq_1.begin();  SNK_GC();
+        while (s_it_1 != s_seq_1.end()) {  SNK_GC();
             s = *s_it_1;
-            ++s_it_1;
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+            ++s_it_1;  SNK_LEAVE_POLL();
             // L43: yield s.count
-            snakehead::shadow::root<1>(snk_roots_, out = s->count);
+            out = s->count;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 43);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(43);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool counts::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool counts::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool counts::next(snakehead::Int& out)
+bool counts::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-void counts::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->stocks);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->s_seq_1);
-    snakehead::trace(t, this->s_it_1);
-}
-
-const snakehead::GcType counts::gc_type{sizeof(counts), &snakehead::trace_object<counts>, nullptr,
-                                        true, 0, &counts::descriptor};
-const snakehead::Descriptor counts::descriptor{"counts", nullptr, &counts::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<counts>};
-
-guarded::guarded(snakehead::list<Stock*> stocks) : stocks(stocks) {}
+guarded::guarded(list<Stock*> stocks) : stocks(stocks) {}
 
 // L48: try (finally): the body, to its next yield (false when it ends)
-bool guarded::body_1(snakehead::Int& out)
+bool guarded::body_1(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
+    SNK_PART_OF("guarded", 46);
+
     switch (tstate_1) {
     case 0:
         s_seq_1 = stocks;
@@ -162,7 +107,7 @@ bool guarded::body_1(snakehead::Int& out)
         while (s_it_1 != s_seq_1.end()) {
             s = *s_it_1;
             ++s_it_1;
-            if (!SNK_POLL()) {
+            if (!SNK_POLLED()) {
                 tstate_1 = 0;
                 return false;
             }
@@ -171,8 +116,8 @@ bool guarded::body_1(snakehead::Int& out)
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 50);
+            if (py::raised()) {
+                py::tb_here(&fn_, 50);
                 tstate_1 = 0;
                 return false;
             }
@@ -183,65 +128,59 @@ bool guarded::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool guarded::snk_h_step(snakehead::Int& out)
+bool guarded::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("guarded", 46);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L48: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-        snakehead::shadow::safe_point();
-        held_1 = snakehead::take_raised();
-        snakehead::shadow::safe_point();
-        snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::safe_point();
+                SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("guarded done");
-        snakehead::shadow::safe_point();
-        snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::safe_point();
-        if (snakehead::after_finally(held_1)) {
+        py::print("guarded done");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool guarded::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool guarded::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool guarded::next(snakehead::Int& out)
+bool guarded::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -254,43 +193,71 @@ void guarded::snk_h_release()
     fprev_1 = nullptr;
 }
 
-void guarded::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->stocks);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->s_seq_1);
-    snakehead::trace(t, this->s_it_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-}
-
-const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor, nullptr, false,
-                                         nullptr, &snakehead::keep_suspended<guarded>};
-const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<guarded>};
-
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-SNK_SMALL snakehead::Int clamp(snakehead::Int n)
+SNK_SMALL Int clamp(Int n)
 {
-    static constexpr snakehead::Function fn_{"clamp", "inventory.py", 60};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return snakehead::min_of<snakehead::Int>(n, LIMIT);
+    SNK_DEF("clamp", 60, Int);
+
+    return py::min_of<Int>(n, LIMIT);
 }
 
 // L16: def label(self) -> str:
-SNK_SMALL snakehead::str Kind_label(Kind self)
+SNK_SMALL str Kind_label(Kind self)
 {
-    static constexpr snakehead::Function fn_{"Kind_label", "inventory.py", 16};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    return snakehead::str(enum_name_(self)).lower();
+    SNK_DEF("Kind_label", 16, str);
+
+    return str(enum_name_(self)).lower();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void StockError::trace_fields(py::Tracer&) const {}
+
+const py::GcType StockError::gc_type{sizeof(StockError), &py::trace_object<StockError>, nullptr,
+        false, 0, &StockError::descriptor};
+const py::Descriptor StockError::descriptor{"inventory.StockError", &Exception::descriptor,
+        &StockError::gc_type, "inventory", py::type_id("inventory", "StockError"), py::Kind::Class,
+        0, py::object_offset_of<StockError>, 2, py::ancestors<BaseException, Exception>};
+
+void Stock::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->kind);
+    py::trace(t, this->count);
+}
+
+const py::GcType Stock::gc_type{sizeof(Stock), &py::trace_object<Stock>, nullptr, false, 0,
+        &Stock::descriptor};
+const py::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type, "inventory",
+        py::type_id("inventory", "Stock"), py::Kind::Class, 0, py::object_offset_of<Stock>};
+
+void counts::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->stocks);
+    py::trace(t, this->s);
+    py::trace(t, this->s_seq_1);
+    py::trace(t, this->s_it_1);
+}
+
+SNK_GENERATOR_TABLES(counts, "counts");
+
+void guarded::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->stocks);
+    py::trace(t, this->s);
+    py::trace(t, this->s_seq_1);
+    py::trace(t, this->s_it_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+}
+
+const py::GcType guarded::gc_type{sizeof(guarded), &py::trace_object<guarded>, nullptr, true, 0,
+        &guarded::descriptor, nullptr, false, nullptr, &py::keep_suspended<guarded>};
+const py::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<guarded>};
 
 }  // namespace snk::inventory

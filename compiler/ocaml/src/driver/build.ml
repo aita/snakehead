@@ -234,6 +234,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let interface_imports_of : (string, string list) Hashtbl.t = Hashtbl.create 64 in
   let record_interface_imports unit imports =
     Hashtbl.replace interface_imports_of unit (List.filter (fun n -> List.mem n names) imports) in
+  (* each module's short names, in its header and in its source (Cppgen.Spelling) *)
+  let spelled = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
+      (m.mod_name, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.cppm)) lowered in
+  let named (m : Hir.module_) files = Cppgen.Spelling.give (List.map snd spelled) (List.assoc m.mod_name spelled) files in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
@@ -243,7 +247,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None when modules ->
           (* the interface unit (the declarations) and the implementation unit (the bodies): an
              edit of a body changes the implementation unit alone, which no importer reads *)
-          let i, c = Cppgen.Split.split_module ~templates:split_members out.cppm in
+          let i, c = named m (Cppgen.Split.split_module ~templates:split_members out.cppm) in
           let it0, ir0 = Cppgen.Emit.file i in
           let needed = interface_imports ~unit:m.mod_name ~text:it0 i.imports in
           let slim = interface_cstdint { i with imports = needed } it0 in
@@ -256,6 +260,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
+          let h, c = named m (h, c) in
           let h = with_cstdint h in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
@@ -263,7 +268,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           (* a module of an import cycle: its declarations go to the cycle's unit, its
              implementation unit belongs to that unit *)
           let ms = members_of u in
-          let i, c = Cppgen.Split.split_module ~templates:true out.cppm in
+          let i, c = named m (Cppgen.Split.split_module ~templates:true out.cppm) in
           let c = { c with module_name = Some u; imports = List.filter (fun x -> not (List.mem x ms) && x <> u) c.imports } in
           let ct, cr = Cppgen.Emit.file ~implementation:true c in
           ([ (impl_file m.mod_name, ct, cr) ], Some i)
@@ -271,6 +276,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           let ms = members_of u in
           let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
+          let h, c = named m (h, c) in
           let h = with_cstdint h in
           let ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in

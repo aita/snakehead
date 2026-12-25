@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// collections.deque from snakehead's standard modules (stdlib/collections.py), against CPython's: the
+// collections.deque from snakehead's standard modules (stdlib/collections.py), against CPython's:
+//         the
 // methods, what changing one while it is iterated does, and the errors.
 module;
 
@@ -17,13 +18,20 @@ export module std_deque;
 import snakehead;
 import collections;
 
+namespace snk::std_deque {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::std_deque
+
 export namespace snk::std_deque {
 
 // L8: class E:
-struct E : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::collections::deque<E*>> d{};
+struct E : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::collections::deque<E*>> d{};
 
     // L9: def __init__(self, d: "deque[E]") -> None:
     SNK_SMALL void init_(::snk::collections::deque<E*>* d);
@@ -31,43 +39,43 @@ struct E : snakehead::Object {
     // L12: def __eq__(self, o: object) -> bool:
     bool eq_(E* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: @dataclass
 // L20: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y);
+    void init_(Int x, str y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def show(what: str, d: deque[int]) -> None:
-void show(snakehead::str what, ::snk::collections::deque<snakehead::Int>* d);
+void show(str what, ::snk::collections::deque<Int>* d);
 
 // L29: def mutate(how: int) -> None:
-void mutate(snakehead::Int how);
+void mutate(Int how);
 
 // L61: def errors() -> None:
 void errors();
 
 // L179: str
 struct lambda_closure_0 {
-    snakehead::str operator()(double snk_h_key);
+    str operator()(double snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L121: def main() -> None:
@@ -76,7 +84,8 @@ void main();
 // std_deque.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_deque.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_deque.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L4: from collections import deque from dataclasses import dataclass class E:

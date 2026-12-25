@@ -1,90 +1,89 @@
 snakehead-sourcemap 1
 file exception_args_objects.cppm exception_args_objects.py
-18 7 class K:
-42 21 class SK(K):
-53 26 class T:
-72 38 class P:
-88 43 class MyErr(Exception):
-96 47 class Bad:
-109 61 class Deep(T):
-120 66 class Own(Exception):
+26 7 class K:
+51 21 class SK(K):
+62 26 class T:
+81 38 class P:
+97 43 class MyErr(Exception):
+105 47 class Bad:
+118 61 class Deep(T):
+129 66 class Own(Exception):
 file exception_args_objects.impl.cpp exception_args_objects.py
-18 8 def __init__(self, n: int) -> None:
-20 9 self.n = n
-24 11 def __repr__(self) -> str:
-33 12 return f"K<{self.n}>"
-f 25 38 11 __repr__
+24 8 def __init__(self, n: int) -> None:
+26 9 self.n = n
+30 11 def __repr__(self) -> str:
+36 12 return f"K<{self.n}>"
+f 31 38 11 __repr__
 41 14 def __hash__(self) -> int:
 43 15 return self.n
 47 17 def __eq__(self, o: object) -> bool:
 49 18 return isinstance(o, K) and o.n == self.n
-67 22 def __repr__(self) -> str:
-76 23 return f"SK<{self.n}>"
-f 68 81 22 __repr__
-99 27 def __init__(self, n: int) -> None:
-101 28 self.n = n
-105 30 def __str__(self) -> str:
-114 31 return f"T:{self.n}"
-f 106 119 30 __str__
-122 33 def __repr__(self) -> str:
-131 34 return f"T<{self.n}>"
-f 123 136 33 __repr__
-g 162
-212 62 def __repr__(self) -> str:
-214 63 return "Deep"
-233 67 def __init__(self, k: K, m: int) -> None:
-235 68 self.m = m
-253 48 def __init__(self, n: int) -> None:
-255 49 self.n = n
-259 51 def __repr__(self) -> str:
-267 52 if self.n > 1:
-269 53 raise LookupError("no text")
-272 54 KEPT.append(self)
-274 55 return f"Bad{self.n}"
-f 260 279 51 __repr__
-282 71 def bad(n: int, how: int) -> str:
-293 72 e: Exception = ValueError(Bad(n))
-297 73 if how >= 3:
-298 74 e = RuntimeError("a", Bad(n))
-303 75 try:
-306 76 if how == 0 or how == 3:
-308 77 return str(e)
-317 78 if how == 1 or how == 4:
-319 79 return repr(e)
-329 80 return f"{e} {e!r}"
-l 304 345
-349 82 return f"raised {x}"
-l 346 357
-358 75 try:
-f 283 360 71 bad
-363 85 def maybe(k: K | None) -> Exception:
-368 86 return MyErr(k, "end")
-f 364 370 85 maybe
-373 89 def held(xs: list[int]) -> list[MyErr]:
-378 90 return [MyErr(T(x)) for x in xs]
-f 374 386 89 held
-389 93 def main() -> None:
-406 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
-474 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
-477 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
-481 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
-499 97 for e in es:
-504 98 print(str(e), "|", repr(e), "|", f"{e} {e!r}")
-534 99 for h in held([1, 2]):
-543 100 print(h, repr(h))
-556 101 try:
-559 102 d: dict[K, int] = {}
-562 103 print(d[K(4)])
-l 557 571
-575 105 print(e2, repr(e2))
-l 572 590
-591 101 try:
-592 106 for n in range(1, 3):
-598 107 for how in range(5):
-605 108 print(n, how, bad(n, how))
-615 109 print([b.n for b in KEPT])
-f 390 632 93 main
-635 58 KEPT: list[Bad] = []
-642 112 main()
-f 636 644 1 <module>
-647 58 KEPT: list[Bad] = []
+53 22 def __repr__(self) -> str:
+59 23 return f"SK<{self.n}>"
+f 54 61 22 __repr__
+64 27 def __init__(self, n: int) -> None:
+66 28 self.n = n
+70 30 def __str__(self) -> str:
+76 31 return f"T:{self.n}"
+f 71 78 30 __str__
+81 33 def __repr__(self) -> str:
+87 34 return f"T<{self.n}>"
+f 82 89 33 __repr__
+g 99
+108 62 def __repr__(self) -> str:
+110 63 return "Deep"
+114 67 def __init__(self, k: K, m: int) -> None:
+116 68 self.m = m
+120 48 def __init__(self, n: int) -> None:
+122 49 self.n = n
+126 51 def __repr__(self) -> str:
+131 52 if self.n > 1:
+133 53 raise LookupError("no text")
+135 54 KEPT.append(self)
+137 55 return f"Bad{self.n}"
+f 127 139 51 __repr__
+142 71 def bad(n: int, how: int) -> str:
+149 72 e: Exception = ValueError(Bad(n))
+151 73 if how >= 3:
+152 74 e = RuntimeError("a", Bad(n))
+156 75 try:
+157 76 if how == 0 or how == 3:
+159 77 return str(e)
+163 78 if how == 1 or how == 4:
+165 79 return repr(e)
+170 80 return f"{e} {e!r}"
+l 157 174
+176 82 return f"raised {x}"
+l 175 178
+179 75 try:
+f 143 180 71 bad
+183 85 def maybe(k: K | None) -> Exception:
+187 86 return MyErr(k, "end")
+f 184 188 85 maybe
+191 89 def held(xs: list[int]) -> list[MyErr]:
+195 90 return [MyErr(T(x)) for x in xs]
+f 192 200 89 held
+203 93 def main() -> None:
+221 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
+257 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
+258 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
+262 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
+266 97 for e in es:
+268 98 print(str(e), "|", repr(e), "|", f"{e} {e!r}")
+279 99 for h in held([1, 2]):
+283 100 print(h, repr(h))
+289 101 try:
+290 102 d: dict[K, int] = {}
+292 103 print(d[K(4)])
+l 290 296
+298 105 print(e2, repr(e2))
+l 297 303
+304 106 for n in range(1, 3):
+307 107 for how in range(5):
+311 108 print(n, how, bad(n, how))
+319 109 print([b.n for b in KEPT])
+f 204 327 93 main
+330 58 KEPT: list[Bad] = []
+336 112 main()
+f 331 337 1 <module>
+341 58 KEPT: list[Bad] = []

@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file unpack_changed_twice.cppm unpack_changed_twice.py
 file unpack_changed_twice.impl.cpp unpack_changed_twice.py
-22 5 def main() -> None:
-27 6 sets = [{1, 2}, {3}]
-29 7 n = len(sets)
+27 5 def main() -> None:
+31 6 sets = [{1, 2}, {3}]
+32 7 n = len(sets)
 34 8 for i in range(n * 3):
-40 9 a, b = sets[i % n], sets[(i + 1) % n]
-44 10 a |= b
-46 11 b -= {i}
-51 12 print([sorted(s) for s in sets])
-f 23 65 5 main
-68 15 main()
-f 69 76 1 <module>
+37 9 a, b = sets[i % n], sets[(i + 1) % n]
+40 10 a |= b
+41 11 b -= {i}
+45 12 print([sorted(s) for s in sets])
+f 28 51 5 main
+54 15 main()
+f 55 59 1 <module>

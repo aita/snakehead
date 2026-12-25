@@ -15,39 +15,35 @@ import snakehead;
 
 namespace snk::module_var_t {
 
+constexpr const char* snk_file_ = "module_var_t.py";
+
 // module_var_t.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "module_var_t.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::module_var_t::t = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                       2,
-                                                                                                                       3});
-    snakehead::print(::snk::module_var_t::t);
-    SNK_CHECK(4);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::module_var_t::t.unchecked(0) + ::snk::module_var_t::t.unchecked(2));
-    SNK_CHECK(5);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    module_var_t::t = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
+    py::print(module_var_t::t);  SNK_CHECK_GC(4);
+    py::print(module_var_t::t.unchecked(0) + module_var_t::t.unchecked(2));  SNK_CHECK_GC(5);
 }
 
-// The module's initialisation (module_var_t.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (module_var_t.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -55,8 +51,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::module_var_t::snk_h_init();
-    SNK_CHECK(3);
+
+    module_var_t::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::module_var_t

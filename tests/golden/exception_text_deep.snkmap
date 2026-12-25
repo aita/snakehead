@@ -1,42 +1,37 @@
 snakehead-sourcemap 1
 file exception_text_deep.cppm exception_text_deep.py
 file exception_text_deep.impl.cpp exception_text_deep.py
-22 7 def nest(k: int) -> ValueError:
-27 8 e = ValueError("x")
-31 9 for _ in range(k):
-44 10 e = ValueError(e)
-50 9 for _ in range(k):
-54 10 e = ValueError(e)
-58 11 return e
-f 23 59 7 nest
-62 14 def nd(k: int) -> ValueError:
-67 15 e = ValueError("x")
-72 16 for _ in range(k):
-85 17 d: dict[str, Any] = {"a": e}
-87 18 e = ValueError(d, 2)
-94 16 for _ in range(k):
-98 17 d: dict[str, Any] = {"a": e}
-100 18 e = ValueError(d, 2)
-105 19 return e
-f 63 106 14 nd
-109 22 for k in [10, 150, 400, 900, 1300]:
-128 23 a, b = nest(k), nd(min(k, 600))
-144 24 try:
-148 25 print(k, len(repr(a)), len(str(a)))
-165 26 print(len(repr(b)), len(str(b)))
-l 145 177
-181 28 print(k, "rec")
-l 178 184
-185 24 try:
-188 29 for k in [60000]:
-197 30 for w in range(2):
-205 31 try:
-212 32 if w == 0:
-216 33 print(len(repr(nest(k))))
-226 35 print(len(repr(nd(k))))
-l 206 235
-237 37 print("rec")
-l 236 238
-239 31 try:
-f 110 244 1 <module>
-247 22 for k in [10, 150, 400, 900, 1300]:
+28 7 def nest(k: int) -> ValueError:
+32 8 e = ValueError("x")
+35 9 for _ in range(k):
+46 10 e = ValueError(e)
+57 11 return e
+f 29 58 7 nest
+61 14 def nd(k: int) -> ValueError:
+65 15 e = ValueError("x")
+69 16 for _ in range(k):
+80 17 d: dict[str, Any] = {"a": e}
+81 18 e = ValueError(d, 2)
+88 17 d: dict[str, Any] = {"a": e}
+89 18 e = ValueError(d, 2)
+93 19 return e
+f 62 94 14 nd
+97 22 for k in [10, 150, 400, 900, 1300]:
+113 23 a, b = nest(k), nd(min(k, 600))
+123 24 try:
+125 25 print(k, len(repr(a)), len(str(a)))
+134 26 print(len(repr(b)), len(str(b)))
+l 124 140
+142 28 print(k, "rec")
+l 141 144
+147 29 for k in [60000]:
+152 30 for w in range(2):
+157 31 try:
+162 32 if w == 0:
+165 33 print(len(repr(nest(k))))
+171 35 print(len(repr(nd(k))))
+l 158 176
+177 37 print("rec")
+l 177 178
+f 98 183 1 <module>
+187 22 for k in [10, 150, 400, 900, 1300]:

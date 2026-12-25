@@ -1,152 +1,153 @@
 snakehead-sourcemap 1
 file dynamic_lists_by_reference.cppm dynamic_lists_by_reference.py
-22 7 class C:
-38 15 class T:
-55 123 class Q:
-84 72 l.sort(key=lambda v: -v)
-91 70 def srt(l):
-98 77 def walk(l):
-105 87 def back(l):
-112 103 def clear(l):
-g 150
-g 151
-152 103 def clear(l):
-g 166
-167 103 def clear(l):
-g 178
-g 179
-180 103 def clear(l):
+30 7 class C:
+46 15 class T:
+63 123 class Q:
+92 72 l.sort(key=lambda v: -v)
+99 70 def srt(l):
+106 77 def walk(l):
+113 87 def back(l):
+120 103 def clear(l):
+g 163
+164 103 def clear(l):
+g 167
+168 103 def clear(l):
+g 224
+225 103 def clear(l):
+g 245
+246 103 def clear(l):
+g 249
+250 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
-23 8 def __init__(self, n):
-25 9 self.n = n
-29 11 def __repr__(self):
-38 12 return "C%r" % self.n
-f 30 46 11 __repr__
-62 16 def __init__(self):
-67 17 self.xs: list[int] = [3, 1, 2]
-69 18 self.fs: list[float] = [0.5]
-70 19 self.ss: list[str] = ["a"]
-72 20 self.cs: list[C] = [C(1)]
-74 21 self.os: list[C | None] = [None]
-f 63 75 16 __init__
-95 124 def __init__(self, a):
-100 125 self.items = [(a, i) for i in range(2)]
-f 96 108 124 __init__
-111 127 def add(self, x):
-116 128 self.items.append(x)
-f 112 119 127 add
-135 24 def grow(l, v):
-143 25 l.append(v)
-146 26 return l
-f 136 147 24 grow
-150 29 def all_ways(l, v):
-166 30 l[0] = v
-169 31 l.insert(1, v)
-172 32 l.extend([v, v])
-176 33 l += [v]
-180 34 l[1:2] = [v, v]
-184 35 del l[0]
-187 36 l.pop()
-189 37 l.pop(0)
-192 38 l.reverse()
-195 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 151 237 29 all_ways
-240 42 def bad(f, *a):
-253 43 try:
-257 44 f(*a)
-270 45 print("no error")
-l 254 272
-274 47 print("TypeError")
-l 273 276
-277 43 try:
-f 241 278 42 bad
-280 72 l.sort(key=lambda v: -v)
-287 70 def srt(l):
-294 71 l.sort()
-300 72 l.sort(key=lambda v: -v)
-f 288 304 70 srt
-308 77 def walk(l):
-313 78 n = 0
-318 79 for v in l:
-325 80 n += v
-326 81 if len(l) < 9:
-327 82 l.append(1)
-334 83 return n
-f 309 335 77 walk
-339 87 def back(l):
-356 89 [v for v in reversed(l)],
-357 88 return (
-368 89 [v for v in reversed(l)],
-389 88 return (
-393 90 sum(l),
-397 91 max(l),
-401 92 sorted(l),
-405 93 l + [1],
-412 94 [0] + l,
-419 95 l * 2,
-423 96 l[1:3],
-428 97 tuple(l),
-432 98 list(enumerate(l))[:2],
-455 88 return (
-456 90 sum(l),
-457 91 max(l),
-458 92 sorted(l),
-459 93 l + [1],
-460 94 [0] + l,
-461 95 l * 2,
-462 96 l[1:3],
-463 97 tuple(l),
-464 98 list(enumerate(l))[:2],
-f 340 465 87 back
-469 103 def clear(l):
-476 104 l.clear()
-482 105 l *= 2
-f 470 486 103 clear
-491 50 def main():
-506 51 t = T()
-513 52 xs: list[int] = [1, 2]
-516 53 r = grow(xs, 7)
-525 54 print(xs, r, r is xs, id(r) == id(xs))
-552 55 xs.append(8)
-554 56 print(r, len(r))
-563 57 grow(t.xs, 9)
-570 58 print(t.xs)
-574 59 all_ways(t.xs, 5)
-581 60 print(t.xs)
-585 61 all_ways(t.fs, 1.5)
-593 62 all_ways(t.ss, "q")
-600 63 c = C(3)
-603 64 all_ways(t.cs, c)
-612 65 print(t.cs, t.cs[0] is c)
-622 66 grow(t.os, None)
-630 67 grow(t.os, c)
-638 68 print(t.os)
-641 70 def srt(l):
-643 74 srt(t.xs)
-646 75 print(t.xs)
-649 77 def walk(l):
-652 85 print(walk(t.xs), t.xs)
-660 87 def back(l):
-663 101 print(back(xs))
-698 103 def clear(l):
-700 107 clear(xs)
-705 108 print(xs)
-f 492 710 50 main
-713 115 def pairs(xs):
-718 116 return [(i, x) for i, x in enumerate(xs)]
-f 714 757 115 pairs
-760 119 def ints(n):
-765 120 return [i for i in range(n)]
-f 761 825 119 ints
-828 0 
-840 111 main()
-843 131 p = pairs("ab")
-850 132 p.append(3)
-855 133 n = ints(3)
-862 134 n.append("x")
-867 135 q = Q(1)
-874 136 q.add(7)
-876 137 q.items[0] = None
-879 138 print(p, n, q.items)
-f 829 883 1 <module>
-886 0 
+28 8 def __init__(self, n):
+30 9 self.n = n
+34 11 def __repr__(self):
+40 12 return "C%r" % self.n
+f 35 44 11 __repr__
+47 16 def __init__(self):
+51 17 self.xs: list[int] = [3, 1, 2]
+52 18 self.fs: list[float] = [0.5]
+53 19 self.ss: list[str] = ["a"]
+54 20 self.cs: list[C] = [C(1)]
+55 21 self.os: list[C | None] = [None]
+f 48 56 16 __init__
+59 124 def __init__(self, a):
+63 125 self.items = [(a, i) for i in range(2)]
+f 60 68 124 __init__
+71 127 def add(self, x):
+75 128 self.items.append(x)
+f 72 76 127 add
+79 24 def grow(l, v):
+84 25 l.append(v)
+85 26 return l
+f 80 86 24 grow
+89 29 def all_ways(l, v):
+102 30 l[0] = v
+103 31 l.insert(1, v)
+104 32 l.extend([v, v])
+105 33 l += [v]
+106 34 l[1:2] = [v, v]
+109 35 del l[0]
+110 36 l.pop()
+111 37 l.pop(0)
+112 38 l.reverse()
+114 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 90 126 29 all_ways
+129 42 def bad(f, *a):
+134 43 try:
+136 44 f(*a)
+142 45 print("no error")
+l 135 143
+144 47 print("TypeError")
+l 144 145
+f 130 146 42 bad
+148 72 l.sort(key=lambda v: -v)
+153 70 def srt(l):
+157 71 l.sort()
+159 72 l.sort(key=lambda v: -v)
+f 154 160 70 srt
+162 77 def walk(l):
+166 78 n = 0
+167 79 for v in l:
+170 80 n += v
+171 81 if len(l) < 9:
+172 82 l.append(1)
+177 83 return n
+f 163 178 77 walk
+180 87 def back(l):
+196 89 [v for v in reversed(l)],
+197 88 return (
+203 89 [v for v in reversed(l)],
+211 88 return (
+212 90 sum(l),
+213 91 max(l),
+214 92 sorted(l),
+215 93 l + [1],
+217 94 [0] + l,
+219 95 l * 2,
+220 96 l[1:3],
+222 97 tuple(l),
+223 98 list(enumerate(l))[:2],
+230 88 return (
+231 90 sum(l),
+232 91 max(l),
+233 92 sorted(l),
+234 93 l + [1],
+235 94 [0] + l,
+236 95 l * 2,
+237 96 l[1:3],
+238 97 tuple(l),
+239 98 list(enumerate(l))[:2],
+f 181 240 87 back
+242 103 def clear(l):
+246 104 l.clear()
+248 105 l *= 2
+f 243 249 103 clear
+252 50 def main():
+263 51 t = T()
+265 52 xs: list[int] = [1, 2]
+267 53 r = grow(xs, 7)
+270 54 print(xs, r, r is xs, id(r) == id(xs))
+277 55 xs.append(8)
+279 56 print(r, len(r))
+282 57 grow(t.xs, 9)
+284 58 print(t.xs)
+286 59 all_ways(t.xs, 5)
+288 60 print(t.xs)
+290 61 all_ways(t.fs, 1.5)
+293 62 all_ways(t.ss, "q")
+295 63 c = C(3)
+297 64 all_ways(t.cs, c)
+300 65 print(t.cs, t.cs[0] is c)
+305 66 grow(t.os, None)
+309 67 grow(t.os, c)
+312 68 print(t.os)
+314 70 def srt(l):
+316 74 srt(t.xs)
+317 75 print(t.xs)
+319 77 def walk(l):
+322 85 print(walk(t.xs), t.xs)
+325 87 def back(l):
+328 101 print(back(xs))
+336 103 def clear(l):
+338 107 clear(xs)
+339 108 print(xs)
+f 253 340 50 main
+343 115 def pairs(xs):
+347 116 return [(i, x) for i, x in enumerate(xs)]
+f 344 364 115 pairs
+367 119 def ints(n):
+371 120 return [i for i in range(n)]
+f 368 402 119 ints
+405 0 
+415 111 main()
+418 131 p = pairs("ab")
+422 132 p.append(3)
+425 133 n = ints(3)
+429 134 n.append("x")
+432 135 q = Q(1)
+434 136 q.add(7)
+435 137 q.items[0] = None
+436 138 print(p, n, q.items)
+f 406 438 1 <module>
+442 0 

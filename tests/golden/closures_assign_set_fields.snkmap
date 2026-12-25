@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file closures_assign_set_fields.cppm closures_assign_set_fields.py
-18 7 class K:
-32 12 class H:
-48 25 def act() -> None:
-60 36 def act() -> None:
+26 7 class K:
+41 12 class H:
+57 25 def act() -> None:
+69 36 def act() -> None:
 file closures_assign_set_fields.impl.cpp closures_assign_set_fields.py
-18 8 def __init__(self, x: int) -> None:
-20 9 self.x = x
-36 13 def __init__(self) -> None:
-41 14 self.s = {K(1), K(2), K(3)}
-43 15 self.d = {K(1): 1, K(2): 2}
-f 37 45 13 __init__
-60 25 def act() -> None:
-65 26 h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
-68 27 G[0] ^= o
-f 61 77 25 act
-86 21 def f(op: int) -> None:
-94 22 h = H()
-98 23 o = {K(3), K(4)}
-100 25 def act() -> None:
-102 29 act()
-107 30 print(op, len(h.s), len(G[0]))
-f 87 120 21 f
-122 36 def act() -> None:
-127 37 h.d = {K(8): 8}
-f 123 129 36 act
-137 33 def j() -> None:
-143 34 h = H()
-147 36 def act() -> None:
-149 39 act()
-153 40 print(len(h.d))
-f 138 156 33 j
-159 4 ACT: list[Callable[[], None]] = []
-166 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
-169 43 f(1)
-171 44 j()
-f 160 173 1 <module>
-176 4 ACT: list[Callable[[], None]] = []
+21 8 def __init__(self, x: int) -> None:
+23 9 self.x = x
+27 13 def __init__(self) -> None:
+31 14 self.s = {K(1), K(2), K(3)}
+34 15 self.d = {K(1): 1, K(2): 2}
+f 28 36 13 __init__
+38 25 def act() -> None:
+42 26 h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
+47 27 G[0] ^= o
+f 39 52 25 act
+55 21 def f(op: int) -> None:
+59 22 h = H()
+60 23 o = {K(3), K(4)}
+62 25 def act() -> None:
+64 29 act()
+66 30 print(op, len(h.s), len(G[0]))
+f 56 71 21 f
+73 36 def act() -> None:
+77 37 h.d = {K(8): 8}
+f 74 78 36 act
+81 33 def j() -> None:
+85 34 h = H()
+87 36 def act() -> None:
+89 39 act()
+90 40 print(len(h.d))
+f 82 91 33 j
+94 4 ACT: list[Callable[[], None]] = []
+101 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
+105 43 f(1)
+106 44 j()
+f 95 107 1 <module>
+111 4 ACT: list[Callable[[], None]] = []

@@ -436,37 +436,30 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 ### 4.7 How an exception propagates
 
 - **[Decided]** **The specification fixes one observable semantics, not the mechanism.** An implementation may choose another, as long as no program can tell which. Built: the exception is left pending and each caller tests it (docs/design/exceptions.md); a `longjmp` is a fatal error's alone.
-- **[Decided]** No C++ exceptions anywhere, and **no `goto` and no `setjmp` in generated code**: `try` / `except` / `else` / `finally` is the guard `snakehead::try_(body, snakehead::except<T>(handler), snakehead::otherwise(body), snakehead::finally(cleanup))`, and `with` is `snakehead::with_(manager, body)`. The body is a lambda that returns early after a call that raised, and the guard dispatches. A `setjmp` is in the host entries alone, for a fatal error.
+- **[Decided]** No C++ exceptions anywhere, and **no `goto` and no `setjmp` in generated code**: `try` / `except` / `else` / `finally` is the guard `snakehead::try_(body, snakehead::except<T>(handler), snakehead::otherwise(body), snakehead::finally(cleanup))`, and `with` is `snakehead::with_(manager, body)`, both written as blocks (`SNK_TRY { } SNK_EXCEPT(T, e) { } SNK_END_TRY`, `SNK_WITH(manager, line, T v) { } SNK_END_WITH`). The body is a lambda that returns early after a call that raised, and the guard dispatches. A `setjmp` is in the host entries alone, for a fatal error.
 - `break`, `continue` or `return` out of the enclosing function from inside a `try` set a flow variable acted on after the guard.
 - **[Decided]** **Across the host:** an exception crosses host frames as the same object, with its traceback and chain: never by a `longjmp` over a host frame, and never as a C++ exception (5.2 I3, B4). A host function can raise any exception class.
 - A generator's `finally` that yields while an exception passes through it suspends there, as in CPython (7.4).
 
-A test of the pending exception is one line, a macro of `snakehead/check.hpp`: the frame says once what a failed test returns, and a test adds the frame's traceback entry at its Python line (COMPILER.md, "Exceptions", question 7). `try_cast` of `app.py`:
+A test of the pending exception is one word behind its statement, a macro of `snakehead/check.hpp`: the function's head says once what a failed test returns, and a test adds the frame's traceback entry at its Python line (COMPILER.md, "Exceptions", question 7). `try_cast` of `app.py`:
 
 ```cpp
 // L53: def try_cast(self, cost: int) -> bool:
-bool Mage::try_cast(snakehead::Int cost)
+bool Mage::try_cast(Int cost)
 {
-    static constexpr snakehead::Function fn_{"try_cast", "app.py", 53};
-    SNK_FRAME(bool);                     // a failed test here returns bool()
-    SNK_ENTER();                         // the depth (4.3): RecursionError past the limit
+    SNK_DEF("try_cast", 53, bool);  // a failed test here returns bool(); the depth (4.3): RecursionError past the limit
+
     bool result = false;
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);             // a failed test in this lambda returns void
-            pay(cost);                   // may raise NotEnoughMana
-            SNK_CHECK(55);               // leave the body; the clauses decide
-            casts += 1;
-            result = true;
-        },
-        snakehead::except<NotEnoughMana>([&](NotEnoughMana* e) {
-            snakehead::print("  short by", e->need - e->have);
-            result = false;
-        }),
-        snakehead::finally([&] {
-            snakehead::print("  mana left", mana);
-        }));
-    SNK_PASS                             // a RecursionError of pay() escapes the clauses
+    SNK_TRY {
+        pay(cost);  SNK_CHECK(55);  // it may raise NotEnoughMana: leave the block; the clauses decide
+        this->casts += 1;
+        result = true;
+    } SNK_EXCEPT(NotEnoughMana, e) {
+        py::print("  short by", e->need - e->have);
+        result = false;
+    } SNK_FINALLY {
+        py::print("  mana left", this->mana);
+    } SNK_END_TRY  // a RecursionError of pay() escapes the clauses
     return result;
 }
 ```
@@ -1050,9 +1043,13 @@ Each is tested against a mock host first (`tests/hosts`).
   2. Speed that needs no new analysis of the program: `memoryview`, `mmap` and words of bytes ([docs/design/memoryview.md](docs/design/memoryview.md)); an operation of two machine ints done in 64 bits with an overflow test, and in more only where that fails ([docs/design/program-ranges.md](docs/design/program-ranges.md)); an ordinary class whose objects are never changed after they are made, nor compared by identity, held by value as a frozen dataclass is.
   3. Loading while a program runs.
   4. The VM: its exceptions made faster, then its JIT on by default on x86-64 Linux.
-  5. Inline caches for the operations on `Any` in compiled code.
-  6. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
-  7. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
+  5. **A program compiled to C++ holds the VM and loads bytecode** (decided, 2026-12-25; [docs/design/loading.md](docs/design/loading.md), section 1):
+     - the VM on the desktop's collector as well as on the mini collector, which boards keep;
+     - compiled code and the VM in one program: the lists, strs and ints are the runtime's in both already, an `Any` is converted at the border, and a loaded module, which is dynamic code, uses the program's objects through it. One form of `Any` for both is a question of speed, for later;
+     - then `importlib.import_module` in a compiled program.
+  6. Inline caches for the operations on `Any` in compiled code.
+  7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
+  8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
   - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
 - **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; and the VM's JIT on arm64 and macOS.
 - **0.4 where there is room: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.

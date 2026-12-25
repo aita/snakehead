@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file numeric_listed.cppm numeric_listed.py
-18 10 class Vec[T: Numeric]:
-55 6 def poly[T: Numeric](x: T) -> T:
-60 7 return x * x + 1
-f 56 61 6 poly
-63 6 def poly[T: Numeric](x: T) -> T:
-68 7 return x * x + 1
-f 64 69 6 poly
-71 6 def poly[T: Numeric](x: T) -> T:
-76 7 return x * x + 1
-f 72 78 6 poly
-81 18 def both[T: (int, float)](x: T) -> T:
-87 19 return poly(x)
-f 82 90 18 both
-93 22 def made[T: (int, float)](x: T) -> T:
+27 10 class Vec[T: Numeric]:
+61 6 def poly[T: Numeric](x: T) -> T:
+65 7 return x * x + 1
+f 62 66 6 poly
+68 6 def poly[T: Numeric](x: T) -> T:
+72 7 return x * x + 1
+f 69 73 6 poly
+75 6 def poly[T: Numeric](x: T) -> T:
+79 7 return x * x + 1
+f 76 81 6 poly
+84 18 def both[T: (int, float)](x: T) -> T:
+89 19 return poly(x)
+f 85 91 18 both
+94 22 def made[T: (int, float)](x: T) -> T:
 98 23 return Vec(x).twice()
-f 94 99 22 made
+f 95 99 22 made
 file numeric_listed.impl.cpp numeric_listed.py
 18 11 def __init__(self, x: T) -> None:
 20 12 self.x = x
@@ -26,4 +26,4 @@ file numeric_listed.impl.cpp numeric_listed.py
 36 14 def twice(self) -> T:
 38 15 return self.x * 2
 42 26 print(both(3), both(1.5), poly(i32(4)), made(4), made(2.5))
-f 43 67 1 <module>
+f 43 55 1 <module>

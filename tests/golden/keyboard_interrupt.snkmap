@@ -1,44 +1,41 @@
 snakehead-sourcemap 1
 file keyboard_interrupt.cppm keyboard_interrupt.py
-21 6 class Stop(KeyboardInterrupt):
+29 6 class Stop(KeyboardInterrupt):
 file keyboard_interrupt.impl.cpp keyboard_interrupt.py
-34 10 def work(n: int) -> int:
-39 11 total = 0
-44 12 for i in range(n):
-57 13 if i == 3:
-59 14 raise Stop("at", i)
+27 10 def work(n: int) -> int:
+31 11 total = 0
+36 12 for i in range(n):
+47 13 if i == 3:
+49 14 raise Stop("at", i)
+51 15 total += i
+58 13 if i == 3:
+60 14 raise Stop("at", i)
 62 15 total += i
-68 12 for i in range(n):
-72 13 if i == 3:
-74 14 raise Stop("at", i)
-77 15 total += i
-81 16 return total
-f 35 82 10 work
-85 19 def guarded(n: int) -> str:
-94 20 try:
-98 21 return str(work(n))
-l 95 108
-110 23 return "caught by except Exception"
-l 109 111
-113 25 print("finally ran")
-l 112 115
-116 20 try:
-f 86 118 19 guarded
-121 28 def main() -> None:
-128 29 try:
-132 30 print(guarded(10))
-l 129 141
-145 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
-l 142 163
-164 29 try:
-166 33 print(guarded(2))
-175 34 try:
-179 35 raise KeyboardInterrupt
-l 176 180
-184 37 print(repr(e), str(e) == "")
-l 181 198
-199 34 try:
-201 38 print(work(5))
-f 122 206 28 main
-209 41 main()
-f 210 217 1 <module>
+66 16 return total
+f 28 67 10 work
+70 19 def guarded(n: int) -> str:
+75 20 try:
+77 21 return str(work(n))
+l 76 80
+81 23 return "caught by except Exception"
+l 81 82
+83 25 print("finally ran")
+l 83 84
+85 20 try:
+f 71 86 19 guarded
+89 28 def main() -> None:
+95 29 try:
+97 30 print(guarded(10))
+l 96 99
+102 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 100 107
+109 33 print(guarded(2))
+111 34 try:
+113 35 raise KeyboardInterrupt
+l 112 114
+116 37 print(repr(e), str(e) == "")
+l 115 119
+121 38 print(work(5))
+f 90 123 28 main
+126 41 main()
+f 127 131 1 <module>

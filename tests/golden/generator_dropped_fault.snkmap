@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file generator_dropped_fault.cppm generator_dropped_fault.py
 0 47 main()
-24 9 def indexing(xs: list[int]) -> Iterator[int]:
-60 18 def dividing(d: int) -> Iterator[int]:
-95 27 def calm(name: str) -> Iterator[int]:
+32 9 def indexing(xs: list[int]) -> Iterator[int]:
+69 18 def dividing(d: int) -> Iterator[int]:
+105 27 def calm(name: str) -> Iterator[int]:
 file generator_dropped_fault.impl.cpp generator_dropped_fault.py
 0 47 main()
-32 11 yield xs[0]
-c 26 50 9 indexing
-68 10 try:
+37 11 yield xs[0]
+c 31 55 9 indexing
+70 10 try:
 78 13 print("indexing finally")
-81 14 print(xs[3])
-96 15 print("never")
-98 10 try:
-c 54 108 9 indexing
-172 20 yield d
-c 166 184 18 dividing
-202 19 try:
-212 22 print("dividing finally")
-215 23 print(10 // d)
-224 24 print("never")
-226 19 try:
-c 188 236 18 dividing
-299 29 yield 1
-c 293 311 27 calm
-329 28 try:
-339 31 print("calm finally", name)
-347 28 try:
-c 315 357 27 calm
-410 34 def main() -> None:
-415 35 a = calm("first")
-418 36 print(next(a))
-426 37 d = dividing(0)
-428 38 print(next(d))
-436 39 c = calm("between")
-438 40 print(next(c))
-446 41 i = indexing([1, 2])
-449 42 print(next(i))
-457 43 print("main ends")
-f 411 459 34 main
+80 14 print(xs[3])
+92 15 print("never")
+93 10 try:
+c 59 102 9 indexing
+147 20 yield d
+c 141 159 18 dividing
+174 19 try:
+182 22 print("dividing finally")
+184 23 print(10 // d)
+191 24 print("never")
+192 19 try:
+c 163 201 18 dividing
+246 29 yield 1
+c 240 258 27 calm
+273 28 try:
+281 31 print("calm finally", name)
+287 28 try:
+c 262 296 27 calm
+332 34 def main() -> None:
+336 35 a = calm("first")
+339 36 print(next(a))
+341 37 d = dividing(0)
+343 38 print(next(d))
+345 39 c = calm("between")
+347 40 print(next(c))
+349 41 i = indexing([1, 2])
+351 42 print(next(i))
+353 43 print("main ends")
+f 333 354 34 main

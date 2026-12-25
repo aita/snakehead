@@ -11,4 +11,4 @@ class Vec: value dataclass frozen
   def scaled(k: float) -> Vec: noalloc
 def dot(a: Vec, b: Vec) -> float: noalloc
 def is_zero(v: Vec) -> bool: noalloc
-cpp-interface 1e0ce864457858120952eb94646d0474
+cpp-interface 2413b436002977069041aef3db416e36

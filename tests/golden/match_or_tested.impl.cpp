@@ -18,310 +18,245 @@ import snakehead;
 
 namespace snk::match_or_tested {
 
-// (the __init__ @dataclass generates)
-void Neg::init_(snakehead::Int of)
-{
-    this->of = snakehead::stored<snakehead::Int>(this, of);
-}
+using py::none;
 
-void Neg::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->of);
-}
-
-const snakehead::GcType Neg::gc_type{sizeof(Neg), &snakehead::trace_object<Neg>, nullptr, false, 0,
-                                     &Neg::descriptor};
-const snakehead::Descriptor Neg::descriptor{"Neg", nullptr, &Neg::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Neg"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Neg>};
+constexpr const char* snk_file_ = "match_or_tested.py";
 
 // (the __init__ @dataclass generates)
-void Test::init_(snakehead::str kind, snakehead::Int of)
+void Neg::init_(Int of)
 {
-    this->kind = snakehead::stored<snakehead::str>(this, kind);
-    this->of = snakehead::stored<snakehead::Int>(this, of);
+    this->of = py::stored<Int>(this, of);
 }
-
-void Test::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->of);
-}
-
-const snakehead::GcType Test::gc_type{sizeof(Test), &snakehead::trace_object<Test>, nullptr, false,
-                                      0, &Test::descriptor};
-const snakehead::Descriptor Test::descriptor{"Test", nullptr, &Test::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Test"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Test>};
 
 // (the __init__ @dataclass generates)
-void Leaf::init_(snakehead::Int n)
+void Test::init_(str kind, Int of)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->kind = py::stored<str>(this, kind);
+    this->of = py::stored<Int>(this, of);
 }
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+// (the __init__ @dataclass generates)
+void Leaf::init_(Int n)
 {
-    snakehead::trace(t, this->n);
+    this->n = py::stored<Int>(this, n);
 }
-
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>, nullptr, false,
-                                      0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Leaf"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Leaf>};
 
 // (the __init__ @dataclass generates)
 void Holder::init_(std::variant<Leaf*, Neg*, Test*> e)
 {
-    this->e = snakehead::stored<std::variant<Leaf*, Neg*, Test*>>(this, e);
+    this->e = py::stored<std::variant<Leaf*, Neg*, Test*>>(this, e);
 }
-
-void Holder::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->e);
-}
-
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
 
 // L30: def last(h: Holder) -> int:
-snakehead::Int last(Holder* h)
+Int last(Holder* h)
 {
-    static constexpr snakehead::Function fn_{"last", "match_or_tested.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    std::variant<Leaf*, Neg*, Test*> snk_h_subject_31_4 = h->e;
-    bool snk_h_matched_31_4 = false;
-    bool snk_h_matched_alt_32_13 = false;
-    snakehead::Int snk_h_part_capture_a_32_13;
-    if (snk_h_subject_31_4.index() == 1) {
-        snk_h_part_capture_a_32_13 = (*std::get_if<1>(&snk_h_subject_31_4))->of;
-        snk_h_matched_alt_32_13 = true;
+    SNK_DEF("last", 30, Int);
+
+    std::variant<Leaf*, Neg*, Test*> subject = h->e;
+    bool matched = false;
+    bool matched_alt = false;
+    Int part_capture_a;
+    if (subject.index() == 1) {
+        part_capture_a = (*std::get_if<1>(&subject))->of;
+        matched_alt = true;
     }
-    if (!snk_h_matched_alt_32_13) {
-        if (snk_h_subject_31_4.index() == 2 && (*std::get_if<2>(&snk_h_subject_31_4))->kind == "none") {
-            snk_h_part_capture_a_32_13 = (*std::get_if<2>(&snk_h_subject_31_4))->of;
-            snk_h_matched_alt_32_13 = true;
+    if (!matched_alt) {
+        if (subject.index() == 2 && (*std::get_if<2>(&subject))->kind == "none") {
+            part_capture_a = (*std::get_if<2>(&subject))->of;
+            matched_alt = true;
         }
     }
-    snakehead::Int a;
-    if (snk_h_matched_alt_32_13) {
-        a = snk_h_part_capture_a_32_13;
-        snk_h_matched_31_4 = true;
+    Int a;
+    if (matched_alt) {
+        a = part_capture_a;
+        matched = true;
         return a;
     }
-    if (!snk_h_matched_31_4) {
-        if (snk_h_subject_31_4.index() == 2) {
-            a = (*std::get_if<2>(&snk_h_subject_31_4))->of;
+    if (!matched) {
+        if (subject.index() == 2) {
+            a = (*std::get_if<2>(&subject))->of;
             return -a;
         } else {
             return 0;
         }
     }
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // L40: def first(e: Node) -> int:
-snakehead::Int first(std::variant<Leaf*, Neg*, Test*> e)
+Int first(std::variant<Leaf*, Neg*, Test*> e)
 {
-    static constexpr snakehead::Function fn_{"first", "match_or_tested.py", 40};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    bool snk_h_matched_41_4 = false;
-    bool snk_h_matched_alt_42_13 = false;
-    snakehead::Int snk_h_part_capture_a_42_13;
+    SNK_DEF("first", 40, Int);
+
+    bool matched = false;
+    bool matched_alt = false;
+    Int part_capture_a;
     if (e.index() == 2 && (*std::get_if<2>(&e))->kind == "none") {
-        snk_h_part_capture_a_42_13 = (*std::get_if<2>(&e))->of;
-        snk_h_matched_alt_42_13 = true;
+        part_capture_a = (*std::get_if<2>(&e))->of;
+        matched_alt = true;
     }
-    if (!snk_h_matched_alt_42_13) {
+    if (!matched_alt) {
         if (e.index() == 1) {
-            snk_h_part_capture_a_42_13 = (*std::get_if<1>(&e))->of;
-            snk_h_matched_alt_42_13 = true;
+            part_capture_a = (*std::get_if<1>(&e))->of;
+            matched_alt = true;
         }
     }
-    if (snk_h_matched_alt_42_13) {
-        snakehead::Int a = snk_h_part_capture_a_42_13;
-        snk_h_matched_41_4 = true;
+    if (matched_alt) {
+        Int a = part_capture_a;
+        matched = true;
         return a;
     }
-    if (!snk_h_matched_41_4) {
-        bool snk_h_matched_alt_44_13 = false;
-        snakehead::Int snk_h_part_capture_n_44_13;
+    if (!matched) {
+        bool matched_alt_2 = false;
+        Int part_capture_n;
         if (e.index() == 0) {
-            snk_h_part_capture_n_44_13 = (*std::get_if<0>(&e))->n;
-            snk_h_matched_alt_44_13 = true;
+            part_capture_n = (*std::get_if<0>(&e))->n;
+            matched_alt_2 = true;
         }
-        if (!snk_h_matched_alt_44_13) {
+        if (!matched_alt_2) {
             if (e.index() == 2 && (*std::get_if<2>(&e))->kind == "leaf") {
-                snk_h_part_capture_n_44_13 = (*std::get_if<2>(&e))->of;
-                snk_h_matched_alt_44_13 = true;
+                part_capture_n = (*std::get_if<2>(&e))->of;
+                matched_alt_2 = true;
             }
         }
-        if (snk_h_matched_alt_44_13) {
-            snakehead::Int n = snk_h_part_capture_n_44_13;
-            snk_h_matched_41_4 = true;
+        if (matched_alt_2) {
+            Int n = part_capture_n;
+            matched = true;
             return n * 100;
         }
-        if (!snk_h_matched_41_4) {
+        if (!matched) {
             return 0;
         }
     }
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // L50: def three(e: Node | None) -> int:
-snakehead::Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e)
+Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e)
 {
-    static constexpr snakehead::Function fn_{"three", "match_or_tested.py", 50};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    bool snk_h_matched_51_4 = false;
-    bool snk_h_matched_alt_52_13 = false;
-    snakehead::Int snk_h_part_capture_a_52_13;
+    SNK_DEF("three", 50, Int);
+
+    bool matched = false;
+    bool matched_alt = false;
+    Int part_capture_a;
     if (e.index() == 1) {
-        snk_h_part_capture_a_52_13 = (*std::get_if<1>(&e))->of;
-        snk_h_matched_alt_52_13 = true;
+        part_capture_a = (*std::get_if<1>(&e))->of;
+        matched_alt = true;
     }
-    if (!snk_h_matched_alt_52_13) {
+    if (!matched_alt) {
         if (e.index() == 0) {
-            snk_h_part_capture_a_52_13 = (*std::get_if<0>(&e))->n;
-            snk_h_matched_alt_52_13 = true;
+            part_capture_a = (*std::get_if<0>(&e))->n;
+            matched_alt = true;
         }
     }
-    if (!snk_h_matched_alt_52_13) {
-        if (e.index() == 2 && ((*std::get_if<2>(&e))->kind == "x" || (*std::get_if<2>(&e))->kind == "y")) {
-            snk_h_part_capture_a_52_13 = (*std::get_if<2>(&e))->of;
-            snk_h_matched_alt_52_13 = true;
+    if (!matched_alt) {
+        if (e.index() == 2 && ((*std::get_if<2>(&e))->kind == "x" ||
+                (*std::get_if<2>(&e))->kind == "y")) {
+            part_capture_a = (*std::get_if<2>(&e))->of;
+            matched_alt = true;
         }
     }
-    if (snk_h_matched_alt_52_13) {
-        snakehead::Int a = snk_h_part_capture_a_52_13;
+    if (matched_alt) {
+        Int a = part_capture_a;
         if (a > 1) {
-            snk_h_matched_51_4 = true;
+            matched = true;
             return a;
         }
     }
-    if (!snk_h_matched_51_4) {
-        if (e.index() == 3) {
+    if (!matched) {
+        if (e == none) {
             return -1;
         } else {
             return 0;
         }
     }
-    snakehead::unreachable();
+    py::unreachable();
 }
 
 // match_or_tested.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "match_or_tested.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              std::variant<Leaf*, Neg*, Test*>, snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, std::variant<Leaf*, Neg*, Test*>,
-              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, std::variant<Leaf*,
-              Neg*, Test*>);
-    ::snk::match_or_tested::nodes = snakehead::stored_global<snakehead::list<std::variant<Leaf*, Neg*, Test*>>>(snakehead::list<std::variant<Leaf*,
-                                                                                                                Neg*,
-                                                                                                                Test*>>{std::variant<Leaf*, Neg*, Test*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Neg>(), 1)}, std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Test>(), "none", 2)}, std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Test>(), "leaf", 3)}, std::variant<Leaf*, Neg*, Test*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<Leaf>(), 4)}, std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Test>(), "y", 5)}, std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Test>(), "z", 6)}});
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((list<Int>) comp, (py::shadow::ErasedWide) held, (std::variant<Leaf*, Neg*, Test*>) e,
+            (list<Int>) comp_2, (py::shadow::ErasedWide) held_2,
+            (std::variant<Leaf*, Neg*, Test*>) e_2, (list<Int>) comp_3,
+            (py::shadow::ErasedWide) held_3, (std::variant<Leaf*, Neg*, Test*>) e_3);
+
+    match_or_tested::nodes = py::stored_global<list<std::variant<Leaf*, Neg*, Test*>>>(
+            list<std::variant<Leaf*, Neg*, Test*>>{
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<1>,
+            py::init_rooted(py::make<Neg>(), 1)},
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Test>(), "none", 2)},
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Test>(), "leaf", 3)},
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<0>,
+            py::init_rooted(py::make<Leaf>(), 4)},
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Test>(), "y", 5)},
+            std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
+            py::init_rooted(py::make<Test>(), "z", 6)}});  SNK_GC();
     // L61: print([last(Holder(e)) for e in nodes])
-    snakehead::list<snakehead::Int> snk_h_comp_61_6;
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_61_6);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::match_or_tested::nodes;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (std::variant<Leaf*, Neg*, Test*> snk_h_v_e_61_6 : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_e_61_6);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(61);
+        auto&& held = match_or_tested::nodes;  SNK_KEEP(held);
+        for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_KEEP(e); SNK_GC_POLL(61);
             // L61: [last(Holder(e)) for e in nodes])
-            snakehead::Int last_1 = ::snk::match_or_tested::last(snakehead::init_rooted(snakehead::make<Holder>(),
-                                                                                        snk_h_v_e_61_6));
-            SNK_CHECK(61);
-            snk_h_comp_61_6.append(last_1);
+            Int last_1 = match_or_tested::last(py::init_rooted(py::make<Holder>(), e));
+                    SNK_CHECK(61);
+            comp.append(last_1);
         }
     }
-    snakehead::print(snk_h_comp_61_6);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_61_6);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
+    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(61);
     // L62: print([first(e) for e in nodes])
-    snakehead::list<snakehead::Int> snk_h_comp_62_6;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_62_6);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_2 = ::snk::match_or_tested::nodes;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
-        for (std::variant<Leaf*, Neg*, Test*> snk_h_v_e_62_6 : snk_held_2) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_e_62_6);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(62);
+        auto&& held_2 = match_or_tested::nodes;  SNK_KEEP(held_2);
+        for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {  SNK_KEEP(e_2); SNK_GC_POLL(62);
             // L62: [first(e) for e in nodes])
-            snakehead::Int first_1 = ::snk::match_or_tested::first(snk_h_v_e_62_6);
-            SNK_CHECK(62);
-            snk_h_comp_62_6.append(first_1);
+            Int first_1 = match_or_tested::first(e_2);  SNK_CHECK(62);
+            comp_2.append(first_1);
         }
     }
-    snakehead::print(snk_h_comp_62_6);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_62_6);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(62);
     // L63: print([three(e) for e in nodes], three(None))
-    snakehead::list<snakehead::Int> snk_h_comp_63_6;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_63_6);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& snk_held_3 = ::snk::match_or_tested::nodes;
-        snakehead::shadow::root<7>(snk_roots_, snk_held_3);
-        for (std::variant<Leaf*, Neg*, Test*> snk_h_v_e_63_6 : snk_held_3) {
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_e_63_6);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(63);
+        auto&& held_3 = match_or_tested::nodes;  SNK_KEEP(held_3);
+        for (std::variant<Leaf*, Neg*, Test*> e_3 : held_3) {  SNK_KEEP(e_3); SNK_GC_POLL(63);
             // L63: [three(e) for e in nodes], three(None))
-            snakehead::Int three_1 = ::snk::match_or_tested::three(std::visit([](const auto& x) { return std::variant<Leaf*, Neg*, Test*, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                              snk_h_v_e_63_6));
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_e_63_6);
-            SNK_CHECK(63);
-            snk_h_comp_63_6.append(three_1);
+            Int three_1 = match_or_tested::three(
+                    std::visit([](const auto& x) {
+                     return std::variant<Leaf*, Neg*, Test*, std::monostate>{
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e_3));
+                    SNK_KEEP(e_3); SNK_CHECK(63);
+            comp_3.append(three_1);
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::Int three_2 = ::snk::match_or_tested::three(std::variant<Leaf*, Neg*, Test*,
-                                                           std::monostate>{std::in_place_index<3>});
-    SNK_CHECK(63);
-    snakehead::print(snk_h_comp_63_6, three_2);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_63_6);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+            SNK_DROP(comp, comp_2);
+    Int three_2 = match_or_tested::three(
+            std::variant<Leaf*, Neg*, Test*, std::monostate>{std::in_place_index<3>});
+            SNK_CHECK(63);
+    py::print(comp_3, three_2);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(63);
 }
 
-// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -329,8 +264,39 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::match_or_tested::snk_h_init();
-    SNK_CHECK(60);
+
+    match_or_tested::snk_h_init();  SNK_CHECK(60);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Neg::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->of);
+}
+
+SNK_CLASS_TABLES(Neg, "Neg", "__main__");
+
+void Test::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->kind);
+    py::trace(t, this->of);
+}
+
+SNK_CLASS_TABLES(Test, "Test", "__main__");
+
+void Leaf::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Leaf, "Leaf", "__main__");
+
+void Holder::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->e);
+}
+
+SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
 }  // namespace snk::match_or_tested

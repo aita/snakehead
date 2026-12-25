@@ -1,68 +1,66 @@
 snakehead-sourcemap 1
 file init_raises_midway.cppm init_raises_midway.py
 0 74 main()
-25 9 class Refused(Exception):
-37 15 class Part:
-54 31 class Strict(Part):
+33 9 class Refused(Exception):
+45 15 class Part:
+62 31 class Strict(Part):
 file init_raises_midway.impl.cpp init_raises_midway.py
 0 74 main()
-26 10 def __init__(self, why: str) -> None:
-31 11 super().__init__()
-32 12 self.why = why
-f 27 33 10 __init__
-51 16 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-56 17 self.name = name
-57 18 self.size = 0
-63 19 self.parts: list[int] = []
-66 20 seen.append(self)
-68 21 self.parts.append(size)
-70 22 self.size = self.check(size)
-74 23 self.name = name + "!"
-f 52 77 16 __init__
-80 25 def check(self, size: int) -> int:
-85 26 if size < 0:
-87 27 raise Refused("negative " + self.name)
-91 28 return size
-f 81 92 25 check
-109 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-114 33 self.limit = 10
-117 34 super().__init__(name, size, seen)
-120 35 self.limit = 20
-f 110 121 32 __init__
-124 37 def check(self, size: int) -> int:
-129 38 if size > self.limit:
-131 39 raise Refused("too big " + self.name)
-135 40 return size * 2
-f 125 136 37 check
-153 43 def build(name: str, size: int, seen: list[Part]) -> Part:
-162 44 if name.startswith("s"):
-164 45 return Strict(name, size, seen)
-172 46 return Part(name, size, seen)
-f 154 180 43 build
-183 49 def main() -> None:
-188 50 seen: list[Part] = []
-195 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
-212 52 try:
-216 53 p = build(name, size, seen)
-219 54 print("made", p.name, p.size, p.parts)
-l 213 221
-224 56 print("refused", e.why)
-l 222 226
-227 52 try:
-230 57 for p in seen:
-235 58 print(p.name, p.size, p.parts)
-239 59 strict = [p for p in seen if isinstance(p, Strict)]
-253 60 print([s.limit for s in strict])
-267 61 seen.clear()
-269 62 refused = 0
-270 63 for i in range(20000):
-276 64 try:
-279 65 build("s" + str(i), i % 40, seen)
-l 277 283
-285 67 refused += 1
-l 284 286
-287 64 try:
-288 68 if i % 100 != 0:
-289 69 seen.pop()
-295 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 184 323 49 main
+31 10 def __init__(self, why: str) -> None:
+35 11 super().__init__()
+36 12 self.why = why
+f 32 37 10 __init__
+40 16 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
+44 17 self.name = name
+45 18 self.size = 0
+46 19 self.parts: list[int] = []
+47 20 seen.append(self)
+48 21 self.parts.append(size)
+50 22 self.size = self.check(size)
+52 23 self.name = name + "!"
+f 41 53 16 __init__
+56 25 def check(self, size: int) -> int:
+60 26 if size < 0:
+62 27 raise Refused("negative " + self.name)
+66 28 return size
+f 57 67 25 check
+70 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
+74 33 self.limit = 10
+75 34 super().__init__(name, size, seen)
+76 35 self.limit = 20
+f 71 77 32 __init__
+80 37 def check(self, size: int) -> int:
+84 38 if size > self.limit:
+86 39 raise Refused("too big " + self.name)
+89 40 return size * 2
+f 81 90 37 check
+93 43 def build(name: str, size: int, seen: list[Part]) -> Part:
+97 44 if name.startswith("s"):
+99 45 return Strict(name, size, seen)
+105 46 return Part(name, size, seen)
+f 94 108 43 build
+111 49 def main() -> None:
+115 50 seen: list[Part] = []
+121 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
+127 52 try:
+129 53 p = build(name, size, seen)
+131 54 print("made", p.name, p.size, p.parts)
+l 128 132
+133 56 print("refused", e.why)
+l 133 134
+137 57 for p in seen:
+139 58 print(p.name, p.size, p.parts)
+142 59 strict = [p for p in seen if isinstance(p, Strict)]
+150 60 print([s.limit for s in strict])
+156 61 seen.clear()
+157 62 refused = 0
+158 63 for i in range(20000):
+161 64 try:
+162 65 build("s" + str(i), i % 40, seen)
+l 162 164
+165 67 refused += 1
+l 165 166
+167 68 if i % 100 != 0:
+168 69 seen.pop()
+173 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 112 187 49 main

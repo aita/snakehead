@@ -14,50 +14,57 @@ export module uncaught;
 
 import snakehead;
 
+namespace snk::uncaught {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::str;
+
+}  // namespace snk::uncaught
+
 export namespace snk::uncaught {
 
 // L5: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int sides{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int sides{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int size{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int size{};
 
     // L12: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(snakehead::Int size);
+    SNK_SMALL void init_(Int size);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Boom(Exception):
-struct Boom : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int code{};
+struct Boom : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int code{};
 
     // L20: def __init__(self, code: int) -> None:
-    SNK_SMALL void init_(snakehead::Int code);
+    SNK_SMALL void init_(Int code);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def inner(n: int) -> int:
-snakehead::Int inner(snakehead::Int n);
+Int inner(Int n);
 
 // L31: def middle(n: int) -> int:
-snakehead::Int middle(snakehead::Int n);
+Int middle(Int n);
 
 // L39: def main() -> None:
 void main();

@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file system_exit_zero.cppm system_exit_zero.py
 file system_exit_zero.impl.cpp system_exit_zero.py
-19 5 def check(xs: list[int]) -> int:
-24 6 if not xs:
-26 7 sys.exit()
-28 8 return xs[0]
-f 20 29 5 check
-32 11 print(check([4]))
-45 12 print(check([]))
-53 13 print("not reached")
-f 33 55 1 <module>
-58 11 print(check([4]))
+24 5 def check(xs: list[int]) -> int:
+28 6 if not xs:
+30 7 sys.exit()
+32 8 return xs[0]
+f 25 33 5 check
+36 11 print(check([4]))
+44 12 print(check([]))
+46 13 print("not reached")
+f 37 47 1 <module>
+51 11 print(check([4]))

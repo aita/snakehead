@@ -3,11 +3,11 @@ file fault_order.cppm fault_order.py
 0 16 main()
 file fault_order.impl.cpp fault_order.py
 0 16 main()
-20 5 def say(v: int) -> int:
-25 6 print("say", v)
-27 7 return v
-f 21 28 5 say
-31 10 def main() -> None:
-36 11 ys = [1, 2]
-38 12 print(say(1) + ys[5])
-f 32 48 10 main
+24 5 def say(v: int) -> int:
+28 6 print("say", v)
+29 7 return v
+f 25 30 5 say
+33 10 def main() -> None:
+37 11 ys = [1, 2]
+39 12 print(say(1) + ys[5])
+f 34 43 10 main
