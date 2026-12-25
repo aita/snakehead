@@ -987,16 +987,28 @@ public:
         return put_back() ? "list modified during sort" : nullptr;
     }
 
-    // xs + ys and xs * n (n < 0 gives an empty list)
-    friend list operator+(const list& a, const list& b)
+    // xs + ys and xs * n (n < 0 gives an empty list): the operators are after the class for MSVC, whose module form
+    // loses the class of a friend that another module's template is the first to need (error C2028, then a crash)
+    SNAKEHEAD_INLINE list joined(const list& b) const
     {
         list out;
-        const LockedPair hold(a.o_, b.o_);
-        out.o_->items.reserve(a.o_->items.size() + b.o_->items.size());
-        out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
+        const LockedPair hold(o_, b.o_);
+        out.o_->items.reserve(o_->items.size() + b.o_->items.size());
+        out.o_->items.insert(out.o_->items.end(), o_->items.begin(), o_->items.end());
         out.o_->items.insert(out.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return out;
     }
+    SNAKEHEAD_INLINE list times(Int n) const
+    {
+        const list from = stable();
+        const std::uint64_t count = checked_repeat(from.o_->items.size(), n);
+        return repeated(from, n.repeat_count(), count);
+    }
+#if !defined(_MSC_VER) || defined(__clang__)
+    friend list operator+(const list& a, const list& b) { return a.joined(b); }
+    friend SNAKEHEAD_INLINE list operator*(const list& a, Int n) { return a.times(n); }
+    friend list operator*(Int n, const list& a) { return a.times(n); }
+#endif
     // SPEC.md 4.3: above 2**60 bytes as CPython asks for them (8 per element) a MemoryError (also
     // CPython's past 2**63 - 1 elements), beyond the heap's range the fatal error; checked here,
     // at the program's line, before anything is allocated
@@ -1006,12 +1018,6 @@ public:
         const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(request_bytes(count, 8), request_bytes(count, sizeof(Slot)));
         return count;
-    }
-    friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
-    {
-        const list from = a.stable();
-        const std::uint64_t count = checked_repeat(from.o_->items.size(), n);
-        return repeated(from, n.repeat_count(), count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -1027,7 +1033,6 @@ public:
             out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
         return out;
     }
-    friend list operator*(Int n, const list& a) { return a * n; }
 
     // xs += ys and xs *= n change the list itself, as in Python (other names for it see the
     // change); xs += xs doubles it
@@ -1374,6 +1379,24 @@ private:
     list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };
+
+#if defined(_MSC_VER) && !defined(__clang__)
+template <class T>
+list<T> operator+(const list<T>& a, const std::type_identity_t<list<T>>& b)
+{
+    return a.joined(b);
+}
+template <class T>
+list<T> operator*(const list<T>& a, Int n)
+{
+    return a.times(n);
+}
+template <class T>
+list<T> operator*(Int n, const list<T>& a)
+{
+    return a.times(n);
+}
+#endif
 
 // len(xs)
 template <class T>
