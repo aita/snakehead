@@ -1737,7 +1737,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let compare ca cb =
       if (match b.ty with TOptional _ -> true | _ -> false) then
         (* b may be None, which no eq_ takes *)
-        let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+        let eq = C.Call (C.Id "snakehead::objects_eq", [ ca; cb ]) in
         if op = NotEq then C.Un ("!", eq) else eq
       else
       match find_method c "__eq__" with

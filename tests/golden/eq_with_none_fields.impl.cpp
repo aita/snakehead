@@ -42,7 +42,7 @@ bool A::eq_(const A* other) const
     if (!recursion_depth_)
         return false;
     return this == other || type == other->type &&
-            (x == other->x && py::py_eq(v, other->v) && py::py_eq(a, other->a));
+            (x == other->x && py::py_eq(v, other->v) && py::objects_eq(a, other->a));
 }
 
 // (the __init__ @dataclass generates)
@@ -106,14 +106,14 @@ void snk_h_top()
             // L33: print(E(1) == e, e == E(1), E(1) != e, e == None)
             E* e_1 = py::init_rooted(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
             E* e_2 = eq_with_none_fields::e;
-            bool eq_1 = py::py_eq(e_1, e_2);  SNK_CHECK(33);
+            bool eq_1 = py::objects_eq(e_1, e_2);  SNK_CHECK(33);
             E* e_3 = eq_with_none_fields::e;  SNK_KEEP(e_3);
             bool value_1 =
                     py::py_eq(e_3, py::init_rooted(py::make<E>(), 1, Optional<V>{py::nothing},
                     nullptr));  SNK_DROP(e_3); SNK_CHECK(33);
             E* e_4 = py::init_rooted(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
             E* e_5 = eq_with_none_fields::e;
-            bool ne_1 = !py::py_eq(e_4, e_5);  SNK_CHECK(33);
+            bool ne_1 = !py::objects_eq(e_4, e_5);  SNK_CHECK(33);
             E* e_6 = eq_with_none_fields::e;
             bool value_2 = e_6 == none;  SNK_CHECK(33);
             py::print(eq_1, value_1, ne_1, value_2);
