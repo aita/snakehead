@@ -266,8 +266,17 @@ let module_of ~ns (f : file) =
 
 let contains s sub =
   let n = String.length s and k = String.length sub in
-  let rec go i = i + k <= n && (String.sub s i k = sub || go (i + 1)) in
+  let rec go i = i + k <= n && ((k = 0 || s.[i] = sub.[0]) && String.sub s i k = sub || go (i + 1)) in
   go 0
+
+(* Does the [text] of a unit whose modules' namespaces are [within] name something of the namespace [ns]: in full, or by
+   the short name of a package's own (::snk::re::_engine:: is re::_engine:: in snk::re; [respell])? *)
+let mentions ~within text ns =
+  contains text ("::" ^ ns ^ "::")
+  || List.exists (fun own ->
+      starts (own ^ "::") ns
+      && let k = match String.rindex_opt own ':' with Some k -> k + 1 | None -> 0 in
+      contains text (String.sub ns k (String.length ns - k) ^ "::")) within
 
 (* The names that hide a type of the runtime's in module [m]: its own, those of the modules whose classes it derives from, and
    those of the modules inside its namespace. *)

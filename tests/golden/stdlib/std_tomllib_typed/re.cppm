@@ -136,6 +136,9 @@ module;
 export module re;
 
 import snakehead;
+import re._compiler;
+import re._engine;
+import re._parser;
 
 namespace snk::re {
 

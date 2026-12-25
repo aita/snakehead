@@ -32,6 +32,7 @@ module;
 export module csv;
 
 import snakehead;
+import csv._core;
 
 namespace snk::csv {
 
