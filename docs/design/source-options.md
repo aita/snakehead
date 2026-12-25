@@ -7,13 +7,13 @@ rules below are the proposal it is built by.
 
 ```python
 # snakehead: dynamic, pedantic
-# snakehead: no-bigint, release
+# snakehead: no-bigint, gc=mini
 
 import struct
 ...
 ```
 
-`snakehead run game.py` then does what `snakehead run --no-bigint --release game.py` did, and one file carries how it is meant to
+`snakehead run game.py` then does what `snakehead run --no-bigint --gc mini game.py` did, and one file carries how it is meant to
 be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any other word is passed over in silence.
 
 ## 1. How it is written
@@ -34,11 +34,14 @@ be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any 
 |---|---|---|
 | **Of a module** | `dynamic`, `pedantic`, each tag's `...-warnings=` | in any module, for that module |
 | **Of the program, changing what it does** | `no-bigint`, `int=`, `threads=racy` | in the main file; in an imported module a **demand**: an error where the program is compiled otherwise |
-| **Of the program, changing only how it is built** | `release`, `dev`, `size=`, `gc=`, `debug-checks`, `no-debug`, `kind=`, `libs=`, `static-cxx`, `modules`, `no-eager-free`, `assert-ranges`, `host-threads`, `host-shares` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
-| **Never** | paths and tools (`cc`, `runtime`, `project`, `shvm`, `-o`, `cpu`), what a command prints (`effects`, `ranges`, `show-inferred`) | an error that says to give it on the command line or in the project file |
+| **Of the program, changing only how it is built** | `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `no-eager-free`, `assert-ranges`, `host-threads`, `host-shares` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
+| **Never: the profile** | `release`, `dev`, `size=`, `debug-checks`, `no-debug` | an error that says to give it on the command line or in the project file |
+| **Never: the machine** | paths and tools (`cc`, `runtime`, `project`, `shvm`, `-o`, `cpu`), what a command prints (`effects`, `ranges`, `show-inferred`) | an error that says to give it on the command line or in the project file |
 
 - **Why an imported module may demand.** A module written for ints of 64 bits that wrap gives other results with ints of any
   size, and the reverse. Such a mismatch must not pass in silence.
+- **Why no profile** (`release` decided, 2026-12-25; the others with it are proposed). The same program is built both ways, for
+  development and to be given away: that is chosen at each build and is no property of the source.
 - **Why no paths or tools.** They belong to a machine and not to a program, and opening someone's file must not choose
   which program is started.
 - Installed packages and `stdlib/`: the rules of an imported module.
@@ -46,7 +49,7 @@ be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any 
 
 ## 3. Which one wins
 
-The command line, then the comment, then the project file (`build(...)`), then the default. So `--int big` or `--dev` tries a
+The command line, then the comment, then the project file (`build(...)`), then the default. So `--int big` tries a
 file another way with no edit. For `dynamic`, which only adds modules, all three add up; the opposite is not written, as
 today.
 
