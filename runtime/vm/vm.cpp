@@ -31,6 +31,9 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#if SNAKEHEAD_VM_BORDER
+#include <unordered_set>
+#endif
 #include <vector>
 #if SNAKEHEAD_VM_JIT
 // (jit/jit.inc's, here before the module form's import)
@@ -422,15 +425,22 @@ inline Word to_w(const snakehead::Any& a) { return back(a); }
 template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
 inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
-// A list, a dict or a set of the VM's that C++ walks while code of the program may run (an element's __eq__ or __repr__)
-// keeps its form: it does not go over then (border.inc, settled)
-int walking = 0;
-struct Walking {
-    Walking() { walking++; }
-    ~Walking() { walking--; }
+// A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
+// element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
+struct Holding {
+    const Object* const o;
+    const Holding* const outer = innermost;
+    static inline const Holding* innermost = nullptr;
+    explicit Holding(const Object* o_) : o(o_) { innermost = this; }
+    ~Holding() { innermost = outer; }
+    Holding(const Holding&) = delete;
+    Holding& operator=(const Holding&) = delete;
 };
-#define SNAKEHEAD_VM_WALK() const Walking walking_here
+// While a key is hashed or compared for a table, which the function that does it does not know, none goes over
+#define SNAKEHEAD_VM_HOLD(o) const Holding holding_here(o)
+#define SNAKEHEAD_VM_WALK() const Holding holding_all(nullptr)
 #else
+#define SNAKEHEAD_VM_HOLD(o) static_cast<void>(0)
 #define SNAKEHEAD_VM_WALK() static_cast<void>(0)
 #endif
 
@@ -483,7 +493,7 @@ again:
         t = plain_type(o);   // (no call here: the callers stay leaves)
         goto again;
     }
-    SNAKEHEAD_VM_WALK();
+    SNAKEHEAD_VM_HOLD(o);
     return f(list_at<Word>(o));
 }
 // ... of any list
@@ -4710,7 +4720,7 @@ std::string any_text(Word w, bool as_str_)
             return "{...}";
         std::string s = "{";
         bool first = true;
-        SNAKEHEAD_VM_WALK();
+        SNAKEHEAD_VM_HOLD(o);
         for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
             if (!first)
                 s += ", ";
@@ -4725,7 +4735,7 @@ std::string any_text(Word w, bool as_str_)
             return "{...}";
         std::string s = "{";
         bool first = true;
-        SNAKEHEAD_VM_WALK();
+        SNAKEHEAD_VM_HOLD(o);
         for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
             if (!first)
                 s += ", ";

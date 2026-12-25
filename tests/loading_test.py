@@ -40,7 +40,7 @@ from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py")
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -290,10 +290,12 @@ class Suite:
             if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):
                 self.fail(f"through.py {what}", f"CPython ({w.returncode}):\n{w.stdout}{plain(w.stderr)}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # functions of a module that typed code of the program calls
-        w = subprocess.run([sys.executable, "-B", "callbacks.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-        g = subprocess.run([*self.program(HERE, "callbacks", "typed.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
-        if (w.returncode, w.stdout) != (g.returncode, g.stdout):
-            self.fail("callbacks.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # and containers that go to the program while an operation on them is under way
+        for name, project in (("callbacks", "typed.build"), ("holding", "sides.build")):
+            w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            g = subprocess.run([*self.program(HERE, name, project), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            if (w.returncode, w.stdout) != (g.returncode, g.stdout):
+                self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
