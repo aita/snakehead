@@ -246,7 +246,7 @@ template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
     SNK_DEF("grow", 84, Shape*);
 
     s->scale(2.0);  SNK_CHECK(85);  SNK_ROOTS(s);
-    s->name = py::stored<str>(s, s->name.upper());  SNK_GC();
+    s->name = py::stored<str>(&s->name, s->name.upper());  SNK_GC();
     return py::make<Shape_of<Shape_s>>(s);
 }
 
