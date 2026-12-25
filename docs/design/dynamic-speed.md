@@ -315,3 +315,34 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
 Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s (open: at most three times that).
+
+## 10. What the classes' tables hold in the program (open)
+
+A program with a dynamic module has a table for each class of **every** module it imports, typed ones too
+(`Dyn_tables.reached`): an `Any` may hold an object of any of them, and is asked for a method by name. The tables
+are filed by a static initialiser, so the linker keeps each, and with it every method, property, operator and
+constructor, called or not. A program without a dynamic module has no tables.
+
+`tests/cases/std_calendar.py` shows it: calendar is dynamic and takes `datetime.date` alone from datetime, whose seven classes
+are typed. Clang 18, x86-64, `--release --no-debug`; the tables were cut from the generated C++ by hand, and the output
+stayed the same:
+
+| datetime's tables | the program |
+|---|---|
+| all, as today | 1,457 KB |
+| all, without the methods that have no double underscores | 1,376 KB |
+| of `date`, `timedelta` and `IsoCalendarDate` alone: `date`, and what its methods give | 1,321 KB |
+| both | 1,298 KB |
+| none (not possible: calendar has dates in `Any`s) | 1,220 KB |
+
+With all of them datetime has 225 KB of code in the program, without any 39 KB. Two rules would take most of it away:
+
+1. **Which classes**: a table only for a class whose objects can come into an `Any`: those of a type that is converted to one,
+   their subclasses, and the types of what a class with a table gives (fields, properties, results). 9% here.
+2. **Which methods**: of a typed module's class, an entry's function only where the program names the method on an `Any`,
+   and all of them where a name is computed (`getattr(o, name)`), or a host or the runtime may ask. 6% here, 2% after the first.
+
+Neither is a small change, as an entry that is missing by mistake is an AttributeError at run time, which no compiler
+reports. The first needs every place where an object becomes an `Any`: a conversion, an element of a list that does, an
+exception that is caught, a class used as a value, an argument a host gives. It should be tried with a check that ends the
+program when an object of a class without a table comes into an `Any`, run over the corpus and CPython's own tests.
