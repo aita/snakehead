@@ -123,8 +123,23 @@ object, so any address within a taken cell or a large object counts, one past it
 container's block, which only its owner traces, the elements are marked as well. With an entry of the runtime's or a host's in between, whose frames
 keep to the collector's contract and say nothing of what they hold, no collection runs, and so on the web, whose stack nobody can scan.
 
-*The rest.* The mini collector finds the VM's globals, an image's constants and the arguments of a call in a `std::vector` by scanning
-the program's data and its C heap. Here they are roots of their own (`trace_statics`, `HeldWords`).
+*The rest.* The mini collector scans the program's data and its C heap, and finds there whatever the VM keeps outside its objects. Here each
+such place needs a root of its own, or a reason why it needs none:
+
+| what holds a reference | what keeps the object |
+|---|---|
+| registers of the frames, and the generator that a frame runs | `trace_register_file` |
+| a module's variables, a class's attributes, the list of an enum's members | `trace_statics`: they are all the linker's globals |
+| an image's constants; a class's defaults and an enum member's values, which are the same objects | `trace_statics` |
+| a function as a value (`Func::value`) | `trace_functions` |
+| the exception raised, the one handled, those that an `except` put aside | the runtime's own trace of exceptions |
+| a loaded module's object, `sys.path` | `trace_modules` (`loading.inc`) |
+| a native's locals beneath a nested loop (41 places) | the scan of the C stack |
+| a native's `std::vector` of words: a sort's, a call's arguments | nothing: no code of the program runs between its filling and its last use |
+| the caches of instructions, method tables, the JIT's cells and targets | nothing: they name classes and functions, which are no objects of the heap |
+
+A call's result is written to a register of the caller's frame. Of a call without arguments that register could be the one after the frame's
+last, where the return, a safe point, no longer saw it: the compiler now counts it as the frame's.
 
 ### The barrier
 
@@ -132,7 +147,8 @@ A reference stored into an object while a mark is under way is told to the colle
 the roots are traced again at the mark's end.
 
 - *C++ of the VM*: lists and dicts are the runtime's and do it already. Every other store into the heap is written
-  `shade_word(slot = value)`, which is the plain store on the mini collector.
+  `shade_word(slot = value)`, which is the plain store on the mini collector. An object that was just made needs it too, unless nothing between its
+  allocation and the store can run code of the program: `zip()` and `map()` make their tuple and then call each `__iter__`.
 - *The JIT*: a stencil that stores what may be a reference tests the collector's flag, a compare with memory and a jump not taken. While a mark
   is under way the store is a call of the VM's (`STORE`). Stores of floats and bools have no test.
 - *Generators* copy their registers without the barrier: their type is traced again at the end (`rescan`), as before.
@@ -181,7 +197,11 @@ checked` runs the VM's tests so.
 
 The corpus alone did not show that the barrier was needed: with it taken out, one program of 1,365 failed. `tests/vm/cases/moved_references.py` and
 `moved_references_dynamic.py` move the only reference to old objects about; they found two stores that had been missed, and fail with the VM's
-barrier taken out, and with the JIT's. Without the scan of the C stack, or with one for exact addresses alone, programs of the corpus fail.
+barrier taken out, and with the JIT's. `collected_beneath.py` and `collected_beneath_dynamic.py` collect beneath `__eq__` and `__hash__` in dicts and
+sets, beneath the `finally` of a dropped generator, in typed code with big ints and `Optional[int]`s. Without the scan of the C stack, or with one for
+exact addresses alone, programs of the corpus fail; so does a test for each of the VM's roots above taken out, but for a generator's, which is a second root
+of the same object. `tests/loading_test.py --gc checked` does the same for the modules that are loaded. Addresses within objects and one past their
+end have unit tests (`runtime/tests/gc/test_gc_conservative.cpp`).
 
 ## 5. Later: one form of an `Any`
 
