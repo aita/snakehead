@@ -132,7 +132,8 @@ struct Queue : Object {
     // is ignored in that case).
     //
     // Raises ShutDown if the queue has been shut down.
-    void put(T item, bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    void put(T item, bool block = true,
+            Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L139: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -147,7 +148,8 @@ struct Queue : Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, Optional<double> timeout = Optional<double>{py::nothing});
+    T get(bool block = true, Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L179: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.

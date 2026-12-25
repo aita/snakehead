@@ -82,7 +82,8 @@ struct deque : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(Iterator<T>* iterable = nullptr, Optional<Int> maxlen = Optional<Int>{py::nothing});
+    void init_(Iterator<T>* iterable = nullptr,
+            Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Optional<Int> maxlen();
 
@@ -136,7 +137,8 @@ struct deque : Object {
 
     Int count(T x);
 
-    Int index(T x, Int start = 0, Optional<Int> stop = Optional<Int>{py::nothing});
+    Int index(T x, Int start = 0, Optional<Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void remove(T value);
 
@@ -199,7 +201,8 @@ struct Counter : Object {
     str str_();
 
     void init_(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     dict<K, Int> _dict();
 
@@ -221,15 +224,18 @@ struct Counter : Object {
 
     Int total();
 
-    list<std::pair<K, Int>> most_common(Optional<Int> n = Optional<Int>{py::nothing});
+    list<std::pair<K, Int>> most_common(
+            Optional<Int> n = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Iterator<K>* elements();
 
     void update(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     void subtract(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     std::pair<K, Int> popitem();
 
@@ -309,7 +315,7 @@ struct _deque_items final : Generator<T, py::NoneType, py::NoneType> {
     deque<T>* d = nullptr;
     Int state_;
     Int i;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items(deque<T>* d, Int state_);
 
@@ -410,7 +416,7 @@ struct _deque_items_reversed final : Generator<T, py::NoneType, py::NoneType> {
     deque<T>* d = nullptr;
     Int state_;
     Int i;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items_reversed(deque<T>* d, Int state_);
 
@@ -520,7 +526,7 @@ struct Counter_elements final : Generator<K, py::NoneType, py::NoneType> {
     using py::Generator<K, py::NoneType, py::NoneType>::returned;
     Counter<K>* self = nullptr;
     std::pair<K, Int> snk_h_item816_12;
-    K elem = py::unset<K>();
+    K elem = snakehead::unset<K>();
     Int count;
     Int _;
     typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item816_12_seq_1;

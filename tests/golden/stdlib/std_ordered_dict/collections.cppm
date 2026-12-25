@@ -251,7 +251,8 @@ struct OrderedDict : Object {
     str str_();
 
     void init_(Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing});
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     dict<K, V> _dict();
 
@@ -284,7 +285,8 @@ struct OrderedDict : Object {
     odict_items<K, V>* items();
 
     void update(Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing});
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     void clear();
 
@@ -560,8 +562,8 @@ struct _values_of final : Generator<V, py::NoneType, py::NoneType> {
     using py::Generator<V, py::NoneType, py::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -703,8 +705,8 @@ struct _items_of final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> 
     using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::returned;
     OrderedDict<K, V>* od = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

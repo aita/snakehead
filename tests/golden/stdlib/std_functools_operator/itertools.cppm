@@ -70,16 +70,16 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     fn<T(T, T)> func;
     Optional<T> initial;
     Iterator<T>* it = nullptr;
-    T total = py::unset<T>();
+    T total = snakehead::unset<T>();
     list<T> first;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     list<T> _take_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
     accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
-            Optional<T> initial = Optional<T>{py::nothing});
+            Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
 
     // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);

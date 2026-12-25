@@ -1804,6 +1804,11 @@ const Descriptor BoundObj::descriptor = detail::runtime_descriptor<BoundObj>("me
 
 bool is_bound(const Any& a) { return a.type() == &BoundObj::descriptor; }
 BoundObj* bound_obj(const Any& a) { return static_cast<BoundObj*>(a.object()); }
+// (a method's attributes are its function's, as CPython's error says)
+void no_method_attribute(std::string_view name)
+{
+    return raise_built(FaultKind::AttributeError, [&] { return "'function' object has no attribute '" + std::string(name) + "'"; });
+}
 
 // The class a method is in, by its table: for its name in CPython's errors (Point.moved())
 const char* method_class(const Any& self, const Method* m)
@@ -5262,6 +5267,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
             return raised() ? Any() : r;
         return type_error(std::string(name) + "() of " + (name == "send" ? "this" : "a") + " generator by dynamic code is not supported yet"), Any();
     }
+    if (is_bound(self) && !name.starts_with("__"))
+        return no_method_attribute(name), Any();
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         return not_yet(std::string("a method of a '") + type_name(self) + "'"), Any();
     return attribute_error(self, name), Any();
@@ -7201,12 +7208,18 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const RangeObj* rg = range_obj(x[0]);
             return Any::of_int(name == "start" ? rg->start : name == "stop" ? rg->stop : rg->step);
         }
+        if (is_bound(x[0]) && !name.starts_with("__"))
+            return no_method_attribute(name), Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]) || (is_func(x[0]) && !name.starts_with("__")))
             return attribute_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
             return Any();
+        if (is_bound(x[0]))
+            return raise_built(FaultKind::AttributeError, [&] {
+                return "'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
+            }), Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
             return attribute_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();

@@ -72,7 +72,8 @@ struct defaultdict : Object {
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,
     //         _shown: str = "<function>") -> None:
     void init_(fn<V()> default_factory = nullptr, Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing},
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing},
             str _shown = "<function>");
 
     // L383: def _dict(self) -> dict[K, V]:

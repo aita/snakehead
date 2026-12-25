@@ -181,9 +181,10 @@ struct Future : Object {
 
     void _wait(Optional<double> timeout);
 
-    T result(Optional<double> timeout = Optional<double>{py::nothing});
+    T result(Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
-    BaseException* exception(Optional<double> timeout = Optional<double>{py::nothing});
+    BaseException* exception(Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     bool set_running_or_notify_cancel();
 
@@ -309,7 +310,7 @@ struct as_completed final : Generator<Future<T>*, py::NoneType, py::NoneType> {
     BaseException* fprev_1 = nullptr;
 
     as_completed(Iterator<Future<T>*>* fs,
-            Optional<double> timeout = Optional<double>{py::nothing});
+            Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L315: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Future<T>*& out);
