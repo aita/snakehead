@@ -79,7 +79,9 @@ void main()
             std::pair<Int, str>{1, "b"} > std::pair<Int, str>{1, "a"});  SNK_GC();
     std::pair<double, double> f = std::pair<double, double>{1.5, 2.5};  SNK_KEEP(f);
     std::pair<double, double> g = std::pair<double, double>{1.5, 3.5};  SNK_KEEP(g);
-    py::print(f < g, f <= f, g > f);  SNK_DROP(f, g); SNK_GC();
+    py::print(py::py_lt<std::pair<double, double>>(f, g),
+            py::py_le<std::pair<double, double>>(f, f), py::py_gt<std::pair<double, double>>(g, f));
+            SNK_DROP(f, g); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

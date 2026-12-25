@@ -4,6 +4,6 @@ imports _snakehead_log
 class Out: heap
   def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; may allocate
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt; may allocate
 cpp-interface d496058acd72e9ffcc30700a6edf5c0c

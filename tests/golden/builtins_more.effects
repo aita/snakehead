@@ -11,7 +11,7 @@ text: may raise ValueError; may allocate: line 92 allocates a str
 hashing: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 102 makes an int that has no range (`hash((1, 2))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 classes: noraise; noalloc
 iterators: may raise ValueError, StopIteration, IndexError, KeyError; may allocate: line 114 allocates a list
-frozensets: may raise ValueError, KeyError; may allocate: line 172 allocates a list
+frozensets: may raise KeyError, ValueError; may allocate: line 172 allocates a list
 main: may raise ValueError, OverflowError, ZeroDivisionError, StopIteration, IndexError, KeyError; may allocate: line 189 calls rounding, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 73)
 lambda (line 65): noraise; may allocate: line 65 allocates a str
 lambda (line 132): noraise; may allocate: line 132 allocates a str

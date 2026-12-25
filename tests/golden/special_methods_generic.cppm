@@ -161,14 +161,12 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
 {
     SNK_DEF("__getitem__", 62, V);  SNK_ROOTS(this, k, (V) result_1, (V) item_1);
 
-    // L63: if k not in self.d:
-    //          self.d[k] = self.make()
-    bool tmp_1 = !this->d.contains(k);  SNK_CHECK_GC(63);
-    if (tmp_1) {
+    if (!this->d.contains(k)) {
         // L64: self.d[k] = self.make()
         V result_1 = this->make();  SNK_KEEP(result_1); SNK_CHECK_GC(64);
-        this->d.set(k, result_1);  SNK_DROP(result_1); SNK_CHECK(64);
+        this->d.set(k, result_1);  SNK_DROP(result_1);
     }
+            SNK_GC();
     // L65: return self.d[k]
     V item_1 = py::unfilled<V>();
     SNK_REQUIRE(this->d.item(k, item_1), 65);  SNK_KEEP(item_1); SNK_DROP(k); SNK_GC();
@@ -180,7 +178,7 @@ template <class K, class V> void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
 {
     SNK_DEF("__setitem__", 67, void);
 
-    this->d.set(k, v);  SNK_CHECK(68);
+    this->d.set(k, v);
 }
 
 // L70: def __repr__(self) -> str:

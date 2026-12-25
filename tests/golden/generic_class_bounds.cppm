@@ -193,7 +193,7 @@ template <class N> bool Tally<N>::over(N limit)
 {
     SNK_DEF("over", 54, bool);
 
-    return this->total > limit;
+    return py::py_gt<N>(this->total, limit);
 }
 
 template <class N> void Tally<N>::trace_fields(py::Tracer& t) const

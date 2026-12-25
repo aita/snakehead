@@ -102,7 +102,7 @@ template <class T> T heappushpop_max(list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
-    if (py::len(heap) != 0 && item < heap.unchecked(0)) {
+    if (py::len(heap) != 0 && py::py_lt<T>(item, heap.unchecked(0))) {
         // L272: returnitem = heap[0]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(0, item_1), 272);
@@ -152,7 +152,7 @@ template <class T> void _siftdown_max(list<T> heap, Int startpos, Int pos)
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(parentpos, item_2), 322);
         T parent = item_2;
-        if (parent < newitem) {
+        if (py::py_lt<T>(parent, newitem)) {
             SNK_REQUIRE(heap.put(pos, parent), 324);
             pos = py::small(parentpos);
             continue;
@@ -183,7 +183,7 @@ template <class T> void _siftup_max(list<T> heap, Int pos)
             SNK_REQUIRE(heap.item(rightpos, item_2), 338);
             T item_3 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_3), 338);
-            if (!(item_2 < item_3)) {
+            if (!py::py_lt<T>(item_2, item_3)) {
                 childpos = rightpos;
             }
         }

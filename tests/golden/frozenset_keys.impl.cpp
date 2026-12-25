@@ -29,18 +29,18 @@ void main()
     SNK_DEF("main", 6, void);
     SNK_ROOTS((frozenset<std::pair<std::pair<Int, Int>, Int>>) a,
             (frozenset<std::pair<std::pair<Int, Int>, Int>>) b, (dict<std::int32_t, str>) keys,
-            (str) item_1, (frozenset<std::int32_t>) tmp_1, (frozenset<std::int32_t>) tmp_2);
+            (str) item_1);
 
     frozenset<std::pair<std::pair<Int, Int>, Int>> a =
             py::frozenset_of(list<std::pair<std::pair<Int, Int>, Int>>{
             std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{1, 2}, 3},
             std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{0, 1}, 2}});
-            SNK_KEEP(a); SNK_CHECK_GC(7);
+            SNK_KEEP(a); SNK_GC();
     frozenset<std::pair<std::pair<Int, Int>, Int>> b =
             py::frozenset_of(list<std::pair<std::pair<Int, Int>, Int>>{
             std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{0, 1}, 2},
             std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{1, 2}, 3}});
-            SNK_KEEP(b); SNK_CHECK_GC(8);
+            SNK_KEEP(b); SNK_GC();
     py::print(a == b, py::py_eq(list<frozenset<std::pair<std::pair<Int, Int>, Int>>>{a},
             list<frozenset<std::pair<std::pair<Int, Int>, Int>>>{b}),
             py::py_eq(dict<frozenset<std::pair<std::pair<Int, Int>, Int>>, Int>{{a, 1}},
@@ -51,12 +51,9 @@ void main()
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
     str item_1{};
     SNK_REQUIRE(keys.item(static_cast<std::int32_t>(3), item_1), 11);  SNK_KEEP(item_1);
-    frozenset<std::int32_t> tmp_1 = py::frozenset_of(
-            list<std::int32_t>{static_cast<std::int32_t>(1)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    frozenset<std::int32_t> tmp_2 = py::frozenset_of(
-            list<std::int32_t>{static_cast<std::int32_t>(1)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    py::print(keys, item_1, tmp_1 == tmp_2);
-            SNK_DROP(item_1, keys, tmp_1, tmp_2); SNK_CHECK_GC(11);
+    py::print(keys, item_1, py::frozenset_of(list<std::int32_t>{static_cast<std::int32_t>(1)}) ==
+            py::frozenset_of(list<std::int32_t>{static_cast<std::int32_t>(1)}));
+            SNK_DROP(item_1, keys); SNK_CHECK_GC(11);
 }
 
 }  // namespace snk::frozenset_keys

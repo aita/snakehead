@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file typing_forms.cppm typing_forms.py
 69 6 Point = NamedTuple("Point", [("x", int), ("y", "float")])
-87 7 Empty = NamedTuple("Empty", [])
-102 8 Movie = TypedDict("Movie", {"title": str, "year": int})
-120 9 Partial = TypedDict("Partial", {"name": str, "size": int}, total=False)
-138 12 class Base(TypedDict):
-152 19 class More(Base, total=False):
-171 24 class Most(More):
-191 28 class Both(Movie, Partial):
-211 48 class Scale:
-224 52 def of(self, x: SupportsInt, *, times: int = 1) -> float:
-229 53 return self.by * int(x) * times
-f 225 235 52 of
-237 52 def of(self, x: SupportsInt, *, times: int = 1) -> float:
-242 53 return self.by * int(x) * times
-f 238 249 52 of
-253 32 def whole(x: SupportsInt) -> int:
-257 33 return int(x)
-f 254 258 32 whole
-260 32 def whole(x: SupportsInt) -> int:
-265 33 return int(x)
-f 261 267 32 whole
-272 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
-277 37 return float(a) / float(b)
-f 273 284 36 ratio
-286 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
-291 37 return float(a) / float(b)
-f 287 296 36 ratio
-298 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
-303 37 return float(a) / float(b)
-f 299 306 36 ratio
+90 7 Empty = NamedTuple("Empty", [])
+105 8 Movie = TypedDict("Movie", {"title": str, "year": int})
+123 9 Partial = TypedDict("Partial", {"name": str, "size": int}, total=False)
+141 12 class Base(TypedDict):
+155 19 class More(Base, total=False):
+174 24 class Most(More):
+194 28 class Both(Movie, Partial):
+214 48 class Scale:
+227 52 def of(self, x: SupportsInt, *, times: int = 1) -> float:
+232 53 return self.by * int(x) * times
+f 228 238 52 of
+240 52 def of(self, x: SupportsInt, *, times: int = 1) -> float:
+245 53 return self.by * int(x) * times
+f 241 252 52 of
+256 32 def whole(x: SupportsInt) -> int:
+260 33 return int(x)
+f 257 261 32 whole
+263 32 def whole(x: SupportsInt) -> int:
+268 33 return int(x)
+f 264 270 32 whole
+275 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
+280 37 return float(a) / float(b)
+f 276 287 36 ratio
+289 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
+294 37 return float(a) / float(b)
+f 290 299 36 ratio
+301 36 def ratio(a: SupportsFloat, b: SupportsFloat) -> float:
+306 37 return float(a) / float(b)
+f 302 309 36 ratio
 file typing_forms.impl.cpp typing_forms.py
 g 29
 g 35

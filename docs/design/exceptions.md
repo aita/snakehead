@@ -287,7 +287,7 @@ is narrowed), and OSError's `[Errno n]` text.
   bytearray, an array or a dict, read by an index or a key that is not proven to be there, is read into
   a temporary by `item(i, out)`, tested at once (`snakehead::Int item{}; SNK_REQUIRE(xs.item(i, item),
   13);`), and stored by `put(i, value)`, tested too; `d[k] += x` in one lookup by `update()`. An index
-  past 64 bits, a byte out of range and a nan as a key leave their errors the same way. `s[i]` compared
+  past 64 bits and a byte out of range leave their errors the same way. `s[i]` compared
   with a character reads its code point (`code(i, out)`), and an index proven in range keeps
   `unchecked`, with no test. The temporary of a container is declared by `snakehead::unfilled<T>()`, no
   object, as `T{}` would make one. `xs[i][0]` of a list of tuples reads the one value
@@ -1135,7 +1135,7 @@ which came first): indexing and slicing with their stores; dict and set lookups,
 `popitem`, `remove`; `/`, `//`, `%`, `divmod`, `**`, shifts; the conversions `int()`,
 `float()`, `chr()`, `ord()` and a store into a fixed-width type; a field read through a set
 bit; a read of a narrowed field, `Any` or union member, and an overload's result (4.3, rows 10
-to 12: `TypeError`, `AttributeError`); a nan as a key or hashed (row 7); the count of an
+to 12: `TypeError`, `AttributeError`); the count of an
 unpacking; the step of a loop over a dict or set that changed (after the loop statement,
 question 1); `next()`, `send()`, `throw()`, `close()`; `assert`; the entry of every user
 function (the depth); the size checks of 4.3 (`OverflowError`, `MemoryError`). The interrupt

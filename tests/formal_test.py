@@ -150,6 +150,9 @@ INTERP_GAPS = {
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
     "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
     "tests/cases/places_in_lists.py": "the text of the error of an index past 64 bits",
+    "tests/cases/shift_past_memory.py": "a shift by a count that no memory has room for: the interpreter's own big ints stop there",
+    # not the interpreter's gap: what Snakehead does where CPython does otherwise (SPEC.md 4.3 row 8a)
+    "tests/cases/nan_tuples_by_value.py": "two nans made apart are the same in containers, as in the compiled program",
     "tests/cases/lines_of_operations.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/opt_lines.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
@@ -195,7 +198,7 @@ UNTYPED = {
     ("tests/cases/sum_objects.py", "$init"): "locals of the compiler's own for a sum() of objects",
     ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
     **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
-       for f in ("some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_types", "threads_children")},
+       for f in ("some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_timeout", "std_subprocess_types", "threads_children")},
     **{(f"tests/cases/{f}.py", f"{c}._make"): "iterable, a parameter no call of the program gives"
        for f, c in (("dynamic_namedtuple", "Q"), ("dynamic_namedtuple", "M"), ("dynamic_namedtuple_values", "P"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",

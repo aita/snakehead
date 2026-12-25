@@ -67,7 +67,7 @@ $init: may raise ValueError; noalloc
 Box.__init__: noraise; may allocate: line 12 allocates a list
 Key.__init__: noraise; noalloc
 Key.__hash__: noraise; noalloc
-Key.__eq__: may raise IndexError, KeyError, ValueError; may allocate: line 29 appends to a list, which can allocate
+Key.__eq__: may raise IndexError, KeyError; may allocate: line 29 appends to a list, which can allocate
 Value.__init__: noraise; noalloc
 change: may raise MemoryError, IndexError, KeyError, ValueError, OverflowError, AssertionError, RuntimeError; may allocate: line 48 makes an int that has no range (`k` has no range), which may be a big int, which allocates
 key_of: noraise; may allocate: line 63 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::varargs_builtins {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::fn, py::frozenset, py::list, py::tuple_of;
+using py::Int, py::Iterator, py::fn, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "varargs_builtins.py";
 
@@ -45,8 +45,7 @@ void describe(tuple_of<Int> xs)
                     (Iterator<Int>*) generator_1, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
                     (Int) sum_of_comp, (Int) elt_2, (fn<Int(Int)>) snk_u_2, (Iterator<Int>*) tmp_3,
                     (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
-                    (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3, (frozenset<Int>) tmp_4,
-                    (frozenset<Int>) tmp_5, (frozenset<Int>) tmp_6);
+                    (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -82,12 +81,8 @@ void describe(tuple_of<Int> xs)
     }
             SNK_KEEP(elt_3); SNK_DROP(generator_3); SNK_CHECK(9);
     py::print(sum_of_comp, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(9);
-    // L10: print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-    frozenset<Int> tmp_4 = py::frozenset_of(xs);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-    frozenset<Int> tmp_5 = py::frozenset_of(py::sorted(xs, false));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
-    frozenset<Int> tmp_6 = py::frozenset_of(xs);  SNK_KEEP(tmp_6); SNK_DROP(xs); SNK_CHECK_GC(10);
-    py::print(tmp_4 == tmp_5, tmp_6.sorted());  SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(10);
+    py::print(py::frozenset_of(xs) == py::frozenset_of(py::sorted(xs, false)),
+            py::frozenset_of(xs).sorted());  SNK_DROP(xs); SNK_CHECK_GC(10);
 }
 
 // L13: def main() -> None:

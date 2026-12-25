@@ -34,7 +34,7 @@ void main()
             {std::pair<Int, std::pair<str, double>>{2, std::pair<str, double>{"a", 1.0}},
             std::pair<Int, std::pair<str, double>>{1, std::pair<str, double>{"b", 2.0}},
             std::pair<Int, std::pair<str, double>>{1, std::pair<str, double>{"a", 0.5}}});
-            SNK_KEEP(b); SNK_CHECK_GC(9);
+            SNK_KEEP(b); SNK_GC();
     set<std::uint8_t> c = set<std::uint8_t>{static_cast<std::uint8_t>(4),
             static_cast<std::uint8_t>(2)};  SNK_KEEP(c);
     set<bool> d = set<bool>{true, false};  SNK_KEEP(d);

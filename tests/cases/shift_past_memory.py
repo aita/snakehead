@@ -11,8 +11,8 @@ def f(n: int, k: int) -> int:
     if k == 3:
         return -5 << n
     if k == 4:
-        r: int = 2**n
-        return r
+        power: int = 2 ** n
+        return power
     return 5 >> n
 
 

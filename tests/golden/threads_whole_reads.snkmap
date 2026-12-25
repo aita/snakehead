@@ -295,32 +295,29 @@ f 33 85 13 change
 198 61 ("set", len(set(KEYS))),
 199 43 sizes = [
 200 61 ("set", len(set(KEYS))),
-201 62 ("frozenset", len(frozenset(KEYS))),
-203 43 sizes = [
-204 62 ("frozenset", len(frozenset(KEYS))),
-205 43 sizes = [
-221 69 for name, n in sizes:
-225 70 if name == "repr":
-226 71 n = n // 3
-228 72 if n % 64 != 0:
-229 73 torn.append(name)
-f 95 234 35 look
-237 76 def main() -> None:
-246 77 done = Event()
-248 78 torn: list[str] = []
-251 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-272 80 for t in ts:
-274 81 t.start()
-276 82 for t in ts:
-278 83 t.join()
-282 84 print(sorted(set(torn)))
-f 238 284 76 main
-287 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
-293 6 ONES: list[int] = []
-295 7 WORDS: list[str] = []
-297 8 BYTES: list[bytes] = []
-299 9 KEYS: set[int] = set()
-300 10 TABLE: dict[int, int] = {}
-303 87 main()
-f 288 304 1 <module>
-308 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+201 43 sizes = [
+219 69 for name, n in sizes:
+223 70 if name == "repr":
+224 71 n = n // 3
+226 72 if n % 64 != 0:
+227 73 torn.append(name)
+f 95 232 35 look
+235 76 def main() -> None:
+244 77 done = Event()
+246 78 torn: list[str] = []
+249 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+270 80 for t in ts:
+272 81 t.start()
+274 82 for t in ts:
+276 83 t.join()
+280 84 print(sorted(set(torn)))
+f 236 282 76 main
+285 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+291 6 ONES: list[int] = []
+293 7 WORDS: list[str] = []
+295 8 BYTES: list[bytes] = []
+297 9 KEYS: set[int] = set()
+298 10 TABLE: dict[int, int] = {}
+301 87 main()
+f 286 302 1 <module>
+306 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment

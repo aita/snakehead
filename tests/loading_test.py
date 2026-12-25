@@ -77,7 +77,7 @@ importlib.import_module(sys.argv[2])
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
     "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args",
     "functools_cache", "generator_throw_context", "global_narrowed_again", "heapq_raising", "int_big_containers", "int_huge_positions",
-    "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "nan_elements_dynamic", "narrow_unions",
+    "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "narrow_unions",
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
     "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",

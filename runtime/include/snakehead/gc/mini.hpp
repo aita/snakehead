@@ -32,7 +32,8 @@
  *   collect() or collect_step() is called. It stops the world for the whole
  *   collection (the port's stop_world; FreeRTOS: the scheduler suspended, with
  *   the program's tasks on one core). There is no write barrier: marking() is
- *   always false.
+ *   always false. (With SNAKEHEAD_GC_MINI_STEPS, a trial, it marks and sweeps in
+ *   short steps at safe points, with a barrier: docs/design/mini-steps.md.)
  */
 #ifndef SNAKEHEAD_GC_MINI_HPP
 #define SNAKEHEAD_GC_MINI_HPP

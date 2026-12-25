@@ -25,7 +25,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) word_item_1, (str) word_1, (str) word_3);
 
-    ::snk::keyword::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::keyword::snk_h_init();  SNK_GC();
 
     py::print(::snk::keyword::kwlist);  SNK_CHECK_GC(4);
     py::print(::snk::keyword::softkwlist);  SNK_CHECK_GC(5);
