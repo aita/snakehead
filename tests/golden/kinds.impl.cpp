@@ -226,8 +226,9 @@ void tags()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::creatures::Badge>,
               snakehead::list<::snk::creatures::Tag*>, ::snk::creatures::Tag*,
-              const snakehead::Descriptor*, snakehead::str, snakehead::Int, ::snk::creatures::Spot,
-              snakehead::Int, snakehead::str);
+              const snakehead::Descriptor*, snakehead::str, snakehead::Int,
+              const snakehead::Descriptor*, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::stack<::snk::creatures::Badge> badge_obj;
     snakehead::shadow::root<0>(snk_roots_, badge_obj);
     snakehead::list<::snk::creatures::Tag*> all_tags{snakehead::init_rooted(snakehead::make<::snk::creatures::Tag>(), "a"),
@@ -281,23 +282,33 @@ void tags()
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::creatures::Spot s{1, 2};
-    snakehead::shadow::root<6>(snk_roots_, s);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
     const snakehead::Descriptor* snk_h_print_arg1_68_4 = &::snk::creatures::Spot::descriptor;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_68_4);
     bool snk_h_print_arg2_68_4 = &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
     bool snk_h_print_arg3_68_4 = true;
     snakehead::Int snk_h_print_arg4_68_4 = s.x;
     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
-    snakehead::str snk_h_print_text1_68_4 = snakehead::type_repr(snk_h_print_arg1_68_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_68_4);
+    // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+    snakehead::str value_2 = snakehead::format(s);
+    snakehead::shadow::root<8>(snk_roots_, value_2);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
-    snakehead::print(s, snk_h_print_text1_68_4, snk_h_print_arg2_68_4, snk_h_print_arg3_68_4,
-                     snk_h_print_arg4_68_4, "creatures");
-    snakehead::shadow::root<6>(snk_roots_, s);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_68_4);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::str snk_h_print_text0_68_4 = value_2;
+    snakehead::shadow::root<9>(snk_roots_, snk_h_print_text0_68_4);
     snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::str snk_h_print_text1_68_4 = snakehead::type_repr(snk_h_print_arg1_68_4);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_text1_68_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_68_4);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_print_text0_68_4, snk_h_print_text1_68_4, snk_h_print_arg2_68_4,
+                     snk_h_print_arg3_68_4, snk_h_print_arg4_68_4, "creatures");
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg4_68_4);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_print_text0_68_4);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_text1_68_4);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
 }

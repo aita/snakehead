@@ -47,12 +47,12 @@ f 265 275 58 __init__
 408 73 print(c.__name__, args, kw, "ok")
 l 391 414
 418 75 print(c.__name__, args, kw, e)
-l 415 429
-430 71 try:
-f 305 437 67 main
-440 0 
-449 25 z = 1
-451 52 class N(NamedTuple):
-454 78 main()
-f 441 456 1 <module>
+l 415 448
+449 71 try:
+f 305 456 67 main
 459 0 
+468 25 z = 1
+470 52 class N(NamedTuple):
+473 78 main()
+f 460 475 1 <module>
+478 0 

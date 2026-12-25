@@ -2394,7 +2394,7 @@ template <class T> snakehead::str deque<T>::repr_()
     }
     _in_repr = true;
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::list<T>, snakehead::str,
-              snakehead::list<T>, snakehead::str);
+              snakehead::list<T>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -2421,14 +2421,19 @@ template <class T> snakehead::str deque<T>::repr_()
             snakehead::shadow::root<4>(snk_roots_, _items_2);
             SNK_CHECK(216);
             snakehead::shadow::safe_point();
-            snakehead::str value_2 = snakehead::format("deque(", _items_2, ", maxlen=", _limit,
-                                                       ")");
+            snakehead::str value_2 = snakehead::format(_items_2);
             snakehead::shadow::root<5>(snk_roots_, value_2);
             snakehead::shadow::root<4>(snk_roots_, _items_2);
-            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(216);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = value_2);
+            snakehead::str value_3 = snakehead::format("deque(", value_2, ", maxlen=", _limit, ")");
+            snakehead::shadow::root<6>(snk_roots_, value_3);
+            snakehead::shadow::root<5>(snk_roots_, value_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(216);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = value_3);
         },
         snakehead::finally([&] {
             _in_repr = false;

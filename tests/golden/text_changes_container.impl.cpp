@@ -360,7 +360,9 @@ snakehead::str attempt(snakehead::Int k)
         return tmp_4;
     }
     if (k == 5) {
-        snakehead::print(xs, ::snk::text_changes_container::W->d, xs);
+        // L66: print(xs, W.d, xs)
+        snakehead::dict<snakehead::Int, Item*> snk_h_held66_18_1 = ::snk::text_changes_container::W->d;
+        snakehead::print(xs, snk_h_held66_18_1, xs);
         snakehead::shadow::root<1>(snk_roots_, xs);
         SNK_CHECK(66);
         snakehead::shadow::safe_point();

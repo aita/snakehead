@@ -74,9 +74,9 @@ l 387 393
 397 81 r = f"error {e}"
 l 394 401
 402 78 try:
-404 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 330 421 71 main
-424 11 W = World()
-438 85 main()
-f 425 440 1 <module>
-443 11 W = World()
+405 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 330 425 71 main
+428 11 W = World()
+442 85 main()
+f 429 444 1 <module>
+447 11 W = World()

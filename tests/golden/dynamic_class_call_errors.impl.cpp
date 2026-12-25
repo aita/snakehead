@@ -318,7 +318,7 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, args);
     snakehead::shadow::root<2>(snk_roots_, kw);
@@ -415,16 +415,35 @@ void main()
                                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                                     SNK_FRAME(void);
                                     // L75: print(c.__name__, args, kw, e)
-                                    snakehead::Any tmp_9 = snakehead::dyn::getattr(site_name_2, c);
-                                    snakehead::shadow::root<16>(snk_roots_, tmp_9);
+                                    snakehead::Any snk_h_print_arg0_75_20 = snakehead::dyn::getattr(site_name_2,
+                                                                                                    c);
                                     SNK_CHECK(75);
-                                    snakehead::str tmp_10 = snakehead::exception_own_str(e);
-                                    SNK_CHECK(75);
-                                    snakehead::print(tmp_9, args, kw, tmp_10);
+                                    snakehead::str snk_h_print_text0_75_20 = snakehead::format(snk_h_print_arg0_75_20);
+                                    snakehead::shadow::root<16>(snk_roots_,
+                                                                snk_h_print_text0_75_20);
+                                    snakehead::str snk_h_print_text1_75_20 = snakehead::format(args);
+                                    snakehead::shadow::root<17>(snk_roots_,
+                                                                snk_h_print_text1_75_20);
                                     snakehead::shadow::root<1>(snk_roots_, args);
+                                    snakehead::str snk_h_print_text2_75_20 = snakehead::format(kw);
+                                    snakehead::shadow::root<18>(snk_roots_,
+                                                                snk_h_print_text2_75_20);
                                     snakehead::shadow::root<2>(snk_roots_, kw);
-                                    snakehead::shadow::root<16>(snk_roots_, tmp_9);
+                                    snakehead::str snk_h_print_text3_75_20 = snakehead::exception_own_str(e);
+                                    SNK_CHECK(75);
+                                    snakehead::print(snk_h_print_text0_75_20,
+                                                     snk_h_print_text1_75_20,
+                                                     snk_h_print_text2_75_20,
+                                                     snk_h_print_text3_75_20);
+                                    snakehead::shadow::root<16>(snk_roots_,
+                                                                snk_h_print_text0_75_20);
+                                    snakehead::shadow::root<17>(snk_roots_,
+                                                                snk_h_print_text1_75_20);
+                                    snakehead::shadow::root<18>(snk_roots_,
+                                                                snk_h_print_text2_75_20);
                                     snakehead::shadow::unroot<16>(snk_roots_);
+                                    snakehead::shadow::unroot<17>(snk_roots_);
+                                    snakehead::shadow::unroot<18>(snk_roots_);
                                     SNK_CHECK(75);
                                 }));
                             SNK_PASS

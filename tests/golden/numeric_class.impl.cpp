@@ -741,12 +741,13 @@ void snk_h_top()
     snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg0_88_0);
     Vec<double>* snk_h_print_arg1_88_0 = ::snk::numeric_class::p->push();
     SNK_CHECK(88);
+    Body<double>* snk_h_print_arg2_88_0 = ::snk::numeric_class::p;
     snakehead::str snk_h_print_text0_88_0 = snk_h_print_arg0_88_0->str_();
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(88);
     snakehead::str snk_h_print_text1_88_0 = snk_h_print_arg1_88_0->str_();
     SNK_CHECK(88);
-    snakehead::str snk_h_print_text2_88_0 = ::snk::numeric_class::p->str_();
+    snakehead::str snk_h_print_text2_88_0 = snk_h_print_arg2_88_0->str_();
     SNK_CHECK(88);
     snakehead::print(snk_h_print_text0_88_0, snk_h_print_text1_88_0, snk_h_print_text2_88_0);
     SNK_CHECK(88);

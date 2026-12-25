@@ -436,45 +436,51 @@ void objects()
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(57);
     // L58: print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
-    snakehead::Int tmp_4 = snakehead::dyn::len(d);
-    snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    snakehead::Int snk_h_held58_10_13 = snakehead::dyn::len(d);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_held58_10_13);
     SNK_CHECK(58);
-    snakehead::Any tmp_5 = snakehead::dyn::getitem(d, snakehead::box(snakehead::str("a")));
-    snakehead::shadow::root<8>(snk_roots_, tmp_5);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::getitem(d, snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
+    snakehead::Any snk_h_held58_18_14 = snakehead::dyn::getitem(d,
+                                                                snakehead::box(snakehead::str("a")));
+    snakehead::shadow::root<8>(snk_roots_, snk_h_held58_18_14);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_7 = snakehead::dyn::getitem(d, snakehead::box(snakehead::str("own")));
-    snakehead::shadow::root<10>(snk_roots_, tmp_7);
+    snakehead::Any snk_h_held58_26_15 = snakehead::dyn::getitem(d,
+                                                                snakehead::box(snakehead::Int(5)));
+    snakehead::shadow::root<9>(snk_roots_, snk_h_held58_26_15);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_8 = snakehead::box(snakehead::init(snakehead::make<Key>(),
+    snakehead::Any snk_h_held58_32_16 = snakehead::dyn::getitem(d,
+                                                                snakehead::box(snakehead::str("own")));
+    snakehead::shadow::root<10>(snk_roots_, snk_h_held58_32_16);
+    SNK_CHECK(58);
+    snakehead::shadow::safe_point();
+    // L58: d[Key("a")], d[Key("own")], Key.calls)
+    snakehead::Any tmp_4 = snakehead::box(snakehead::init(snakehead::make<Key>(),
                                                           snakehead::box(snakehead::str("a"))));
-    snakehead::shadow::root<11>(snk_roots_, tmp_8);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::dyn::getitem(d, tmp_8);
-    snakehead::shadow::root<12>(snk_roots_, tmp_9);
+    snakehead::Any snk_h_held58_42_17 = snakehead::dyn::getitem(d, tmp_4);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_held58_42_17);
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(58);
-    snakehead::Any tmp_10 = snakehead::box(snakehead::init(snakehead::make<Key>(),
-                                                           snakehead::box(snakehead::str("own"))));
-    snakehead::shadow::root<13>(snk_roots_, tmp_10);
+    // L58: d[Key("own")], Key.calls)
+    snakehead::Any tmp_5 = snakehead::box(snakehead::init(snakehead::make<Key>(),
+                                                          snakehead::box(snakehead::str("own"))));
+    snakehead::shadow::root<13>(snk_roots_, tmp_5);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_11 = snakehead::dyn::getitem(d, tmp_10);
+    snakehead::Any snk_h_held58_55_18 = snakehead::dyn::getitem(d, tmp_5);
     snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(58);
-    snakehead::print(tmp_4, tmp_5, tmp_6, tmp_7, tmp_9, tmp_11,
-                     ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls);
-    snakehead::shadow::root<7>(snk_roots_, tmp_4);
-    snakehead::shadow::root<8>(snk_roots_, tmp_5);
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
-    snakehead::shadow::root<10>(snk_roots_, tmp_7);
-    snakehead::shadow::root<12>(snk_roots_, tmp_9);
+    snakehead::Any snk_h_held58_70_19 = ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;
+    snakehead::print(snk_h_held58_10_13, snk_h_held58_18_14, snk_h_held58_26_15, snk_h_held58_32_16,
+                     snk_h_held58_42_17, snk_h_held58_55_18, snk_h_held58_70_19);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_held58_10_13);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_held58_18_14);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_held58_26_15);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_held58_32_16);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_held58_42_17);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -494,28 +500,30 @@ void objects()
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(len(d), d["own"], d[None], d["a", 1], Key.calls)
-    snakehead::Int tmp_12 = snakehead::dyn::len(d);
-    snakehead::shadow::root<14>(snk_roots_, tmp_12);
+    snakehead::Int snk_h_held62_10_20 = snakehead::dyn::len(d);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_held62_10_20);
     SNK_CHECK(62);
-    snakehead::Any tmp_13 = snakehead::dyn::getitem(d, snakehead::box(snakehead::str("own")));
-    snakehead::shadow::root<15>(snk_roots_, tmp_13);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_14 = snakehead::dyn::getitem(d, snakehead::Any());
-    snakehead::shadow::root<16>(snk_roots_, tmp_14);
+    snakehead::Any snk_h_held62_18_21 = snakehead::dyn::getitem(d,
+                                                                snakehead::box(snakehead::str("own")));
+    snakehead::shadow::root<15>(snk_roots_, snk_h_held62_18_21);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_15 = snakehead::dyn::getitem(d,
-                                                    snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))}));
-    snakehead::shadow::root<17>(snk_roots_, tmp_15);
+    snakehead::Any snk_h_held62_28_22 = snakehead::dyn::getitem(d, snakehead::Any());
+    snakehead::shadow::root<16>(snk_roots_, snk_h_held62_28_22);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15,
-                     ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls);
-    snakehead::shadow::root<14>(snk_roots_, tmp_12);
-    snakehead::shadow::root<15>(snk_roots_, tmp_13);
-    snakehead::shadow::root<16>(snk_roots_, tmp_14);
-    snakehead::shadow::root<17>(snk_roots_, tmp_15);
+    snakehead::Any snk_h_held62_37_23 = snakehead::dyn::getitem(d,
+                                                                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))}));
+    snakehead::shadow::root<17>(snk_roots_, snk_h_held62_37_23);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_h_held62_48_24 = ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;
+    snakehead::print(snk_h_held62_10_20, snk_h_held62_18_21, snk_h_held62_28_22, snk_h_held62_37_23,
+                     snk_h_held62_48_24);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_held62_10_20);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_held62_18_21);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_held62_28_22);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_held62_37_23);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
@@ -525,11 +533,11 @@ void objects()
     snakehead::Any snk_u_3 = snakehead::box(snakehead::Int(0));
     snakehead::shadow::root<18>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_16 = snakehead::box(snakehead::make<Bad>());
-    snakehead::shadow::root<19>(snk_roots_, tmp_16);
+    snakehead::Any tmp_6 = snakehead::box(snakehead::make<Bad>());
+    snakehead::shadow::root<19>(snk_roots_, tmp_6);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
-    snakehead::dyn::setitem(d, tmp_16, snk_u_3);
+    snakehead::dyn::setitem(d, tmp_6, snk_u_3);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(63);

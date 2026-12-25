@@ -102,7 +102,7 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
-              snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::shadow::root<2>(snk_roots_, args);
@@ -278,11 +278,25 @@ void main()
                                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                                     SNK_FRAME(void);
                                     // L53: print(args, kw, e)
-                                    snakehead::str tmp_25 = snakehead::exception_str(e);
-                                    SNK_CHECK(53);
-                                    snakehead::print(args, kw, tmp_25);
+                                    snakehead::str snk_h_print_text0_53_20 = snakehead::format(args);
+                                    snakehead::shadow::root<35>(snk_roots_,
+                                                                snk_h_print_text0_53_20);
                                     snakehead::shadow::root<2>(snk_roots_, args);
+                                    snakehead::str snk_h_print_text1_53_20 = snakehead::format(kw);
+                                    snakehead::shadow::root<36>(snk_roots_,
+                                                                snk_h_print_text1_53_20);
                                     snakehead::shadow::root<3>(snk_roots_, kw);
+                                    snakehead::str snk_h_print_text2_53_20 = snakehead::exception_str(e);
+                                    SNK_CHECK(53);
+                                    snakehead::print(snk_h_print_text0_53_20,
+                                                     snk_h_print_text1_53_20,
+                                                     snk_h_print_text2_53_20);
+                                    snakehead::shadow::root<35>(snk_roots_,
+                                                                snk_h_print_text0_53_20);
+                                    snakehead::shadow::root<36>(snk_roots_,
+                                                                snk_h_print_text1_53_20);
+                                    snakehead::shadow::unroot<35>(snk_roots_);
+                                    snakehead::shadow::unroot<36>(snk_roots_);
                                     SNK_CHECK(53);
                                 }));
                             SNK_PASS

@@ -236,467 +236,467 @@ g 821
 2394 214 if self._limit < 0:
 2396 215 return f"deque({self._items()!r})"
 2411 216 return f"deque({self._items()!r}, maxlen={self._limit})"
-l 2392 2423
-2425 218 self._in_repr = False
-l 2424 2426
-2427 213 try:
-2433 220 def clear(self) -> None:
-2438 222 if len(self) == 0:
-2441 223 return
-2443 224 self._left.clear()
-2444 225 self._right.clear()
-2445 226 self._state += 1
-2450 228 def copy(self) -> "deque[T]":
-2456 230 return deque(self._items(), self.maxlen)
-2468 232 def __copy__(self) -> "deque[T]":
-2474 234 return self.copy()
-2481 236 def reverse(self) -> None:
-2483 238 self._left, self._right = self._right, self._left
-2491 240 def rotate(self, n: int = 1, /) -> None:
-2494 242 size = len(self)
-2496 243 if size <= 1:
-2497 244 return
-2499 245 n %= size
-2500 246 right = n <= size // 2
-2501 247 if not right:
-2502 248 n = size - n
-2507 249 while n > 0:   # as many items at a time as one end's list has
-2510 250 if right:
-2511 251 if not self._right:
-2512 252 self._fill_right()
-2516 253 k = min(n, len(self._right))
-2519 254 _move(self._right, self._left, k)
-2522 256 if not self._left:
-2523 257 self._fill_left()
-2527 258 k = min(n, len(self._left))
-2530 259 _move(self._left, self._right, k)
-2533 260 n -= k
-2535 261 self._state += 1
-2540 263 def insert(self, i: int, x: T, /) -> None:
-2544 265 n = len(self._left)
-2548 266 size = n + len(self._right)
-2555 267 if size == self._limit:
-2557 268 raise IndexError("deque already at its maximum size")
-2560 269 if i < 0:
-2561 270 i = max(i + size, 0)
-2563 271 elif i > size:
-2564 272 i = size
-2566 273 if i <= n:
-2567 274 self._left.insert(n - i, x)
-2571 276 self._right.insert(i - n, x)
-2575 277 self._state += 1
-2580 279 def count(self, x: T, /) -> int:
-2583 281 state = self._state
-2584 282 n = 0
-2591 283 for i in range(len(self)):
-2618 284 item = (self[i],)
-2623 285 if x in item:
-2627 286 n += 1
-2630 287 if self._state != state:
-2632 288 raise RuntimeError("deque mutated during iteration")
-2639 284 item = (self[i],)
-2644 285 if x in item:
-2648 286 n += 1
-2651 287 if self._state != state:
-2653 288 raise RuntimeError("deque mutated during iteration")
-2658 289 return n
-2665 291 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
-2669 296 size = len(self)
-2671 297 if start < 0:
-2672 298 start = max(start + size, 0)
-2682 299 end = size if stop is None else stop
-2685 300 if end < 0:
-2686 301 end += size
-2688 302 state = self._state
-2690 303 for i in range(start, min(end, size)):
-2705 304 item = (self[i],)
-2708 305 found = x in item
-2711 306 if self._state != state:
-2713 307 raise RuntimeError("deque mutated during iteration")
-2716 308 if found:
-2717 309 return i
-2722 310 raise ValueError("deque.index(x): x not in deque")
-2728 312 def remove(self, value: T, /) -> None:
-2731 314 state = self._state
-2740 315 for i in range(len(self)):
-2767 316 item = (self[i],)
-2770 317 found = value in item
-2773 318 if self._state != state:
-2775 319 raise IndexError("deque mutated during iteration")
-2778 320 if found:
-2779 321 del self[i]
-2781 322 return
-2787 316 item = (self[i],)
-2790 317 found = value in item
-2793 318 if self._state != state:
-2795 319 raise IndexError("deque mutated during iteration")
-2798 320 if found:
-2799 321 del self[i]
-2801 322 return
-2806 323 raise ValueError("deque.remove(x): x not in deque")
-2811 325 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
-2816 326 self.extend(value)
-2818 327 return self
-2822 329 def __add__(self, value: "deque[T]", /) -> "deque[T]":
-2829 330 d = self.copy()
-2834 331 for x in value._items():
-2840 332 d.append(x)
-2843 333 return d
-2847 335 def __mul__(self, value: int, /) -> "deque[T]":
-2854 336 d = self.copy()
-2857 337 d *= value
-2859 338 return d
-2863 340 def __imul__(self, value: int, /) -> "deque[T]":
-2866 341 if value <= 0:
-2867 342 self.clear()
-2869 343 return self
-2875 344 items = self._items()
-2881 345 for _ in range(value - 1):
-2902 346 for x in items:
-2904 347 self.append(x)
-2910 346 for x in items:
-2912 347 self.append(x)
-2917 348 return self
-2921 350 def __eq__(self, other: object) -> bool:
-2930 353 return self._items() == other._items()
-2946 496 def __init__(self, od: "OrderedDict[K, V]") -> None:
-2948 497 self._od = od
-2952 499 def __len__(self) -> int:
-2956 500 return len(self._od)
-2962 502 def __iter__(self) -> Iterator[K]:
-2964 503 return _links(self._od, self._od._first, self._od._state)
-2968 505 def __reversed__(self) -> Iterator[K]:
-2970 506 return _links_reversed(self._od, self._od._last, self._od._state)
-2974 508 def __contains__(self, key: K, /) -> bool:
-2980 509 return key in self._od
-2986 511 def __repr__(self) -> str:
-2993 512 return f"odict_keys({list(self._od._as_dict())!r})"
-3006 518 def __init__(self, od: "OrderedDict[K, V]") -> None:
-3008 519 self._od = od
-3012 521 def __len__(self) -> int:
-3016 522 return len(self._od)
-3022 524 def __iter__(self) -> Iterator[V]:
-3025 525 return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
-3033 527 def __reversed__(self) -> Iterator[V]:
-3036 528 return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
-3044 530 def __contains__(self, value: V, /) -> bool:
-3051 531 return value in list(self._od._as_dict().values())
-3064 533 def __repr__(self) -> str:
-3071 534 return f"odict_values({list(self._od._as_dict().values())!r})"
-3084 540 def __init__(self, od: "OrderedDict[K, V]") -> None:
-3086 541 self._od = od
-3090 543 def __len__(self) -> int:
-3094 544 return len(self._od)
-3100 546 def __iter__(self) -> Iterator[tuple[K, V]]:
-3103 547 return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
-3111 549 def __reversed__(self) -> Iterator[tuple[K, V]]:
-3114 550 return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
-3122 552 def __repr__(self) -> str:
-3130 553 return f"odict_items({list(self._od._as_dict().items())!r})"
-3143 563 def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
-3153 564 self._d: dict[K, V] = {}
-3154 565 self._map: dict[K, _Link[K]] = {}
-3155 566 self._first: _Link[K] | None = None
-3156 567 self._last: _Link[K] | None = None
-3157 568 self._state = 0
-3158 569 self._in_repr = False
-3159 570 self.update(iterable, _mapping=_mapping)
-3164 572 def _dict(self) -> dict[K, V]:
-3166 573 return self._d
-3170 575 def _as_dict(self) -> dict[K, V]:
-3173 576 return {key: self._d[key] for key in _links(self, self._first, self._state)}
-3200 578 def _append(self, link: _Link[K]) -> None:
-3202 579 last = self._last
-3203 580 link.prev = last
-3204 581 link.next = None
-3205 582 if last is None:
-3206 583 self._first = link
-3208 585 last.next = link
-3210 586 self._last = link
-3211 587 self._state += 1
-3215 589 def _unlink(self, link: _Link[K]) -> None:
-3217 590 before = link.prev
-3218 591 after = link.next
-3219 592 if before is None:
-3220 593 self._first = after
-3222 595 before.next = after
-3224 596 if after is None:
-3225 597 self._last = before
-3227 599 after.prev = before
-3229 600 self._state += 1
-3233 602 def __len__(self) -> int:
-3237 603 return len(self._d)
-3243 605 def __iter__(self) -> Iterator[K]:
-3245 606 return _links(self, self._first, self._state)
-3249 608 def __reversed__(self) -> Iterator[K]:
-3251 609 return _links_reversed(self, self._last, self._state)
-3255 611 def __contains__(self, key: K, /) -> bool:
-3261 612 return key in self._d
-3267 614 def __getitem__(self, key: K, /) -> V:
-3271 615 return self._d[key]
-3281 617 def __setitem__(self, key: K, value: V, /) -> None:
-3292 618 if key not in self._d:
-3296 619 link = _Link(key)
-3297 620 self._map[key] = link
-3299 621 self._append(link)
-3301 622 self._d[key] = value
-3306 624 def __delitem__(self, key: K, /) -> None:
-3312 625 del self._d[key]
-3316 626 self._unlink(self._map.pop(key))
-3323 628 def __repr__(self) -> str:
-3328 629 if self._in_repr:   # it holds itself, as a value whose repr shows it
-3329 630 return "..."
-3334 631 if not self._d:
-3335 632 return "OrderedDict()"
-3337 633 self._in_repr = True
-3338 634 try:
-3342 635 return f"OrderedDict({self._as_dict()!r})"
-l 3339 3349
-3351 637 self._in_repr = False
-l 3350 3352
-3353 634 try:
-3359 639 def keys(self) -> odict_keys[K, V]:
-3361 641 return odict_keys(self)
-3366 643 def values(self) -> odict_values[K, V]:
-3368 645 return odict_values(self)
-3373 647 def items(self) -> odict_items[K, V]:
-3375 649 return odict_items(self)
-3380 651 def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
-3396 653 if iterable is not None:
-3401 654 for key, value in iterable:
-3409 655 self[key] = value
-3415 654 for key, value in iterable:
-3418 656 if _mapping is not None:
-3419 657 for key, value in _mapping.items():
-3429 658 self[key] = value
-3433 657 for key, value in _mapping.items():
-3439 660 def clear(self) -> None:
-3441 662 self._d.clear()
-3442 663 self._map.clear()
-3443 664 self._first = None
-3444 665 self._last = None
-3445 666 self._state += 1
-3453 668 def pop(self, key: K, /, *default: V) -> V:
-3462 674 if key not in self._d and default:
-3466 675 return default[0]
-3469 676 value = self._d.pop(key)
-3474 677 self._unlink(self._map.pop(key))
-3478 678 return value
-3482 680 def _taken(self, key: K, /) -> dict[int, V]:
-3490 683 if key not in self._d:
-3494 684 return {}
-3496 685 value = self._d.pop(key)
-3501 686 self._unlink(self._map.pop(key))
-3506 687 return {0: value}
-3515 689 def popitem(self, last: bool = True) -> tuple[K, V]:
-3518 694 link = self._last if last else self._first
-3522 695 if link is None:
-3524 696 raise KeyError("dictionary is empty")
-3527 697 self._unlink(link)
-3528 698 del self._map[link.key]
-3531 699 return (link.key, self._d.pop(link.key))
-3542 701 def move_to_end(self, key: K, last: bool = True) -> None:
-3546 706 link = self._map[key]
-3555 707 if link is (self._last if last else self._first):
-3559 708 return
-3561 709 self._unlink(link)
-3562 710 if last:
-3563 711 self._append(link)
-3564 712 return
-3566 713 first = self._first
-3567 714 link.prev = None
-3568 715 link.next = first
-3569 716 if first is None:
-3570 717 self._last = link
-3572 719 first.prev = link
-3574 720 self._first = link
-3575 721 self._state += 1
-3582 723 def setdefault(self, key: K, default: V) -> V:
-3591 728 if key not in self._d:
-3595 729 self[key] = default
-3600 730 return self._d[key]
-3608 732 def copy(self) -> "OrderedDict[K, V]":
-3614 734 return OrderedDict(_mapping=self._as_dict())
-3627 736 def __copy__(self) -> "OrderedDict[K, V]":
-3633 738 return self.copy()
-3639 740 def __eq__(self, other: object) -> bool:
-3648 743 return self._d == other._d and list(self) == list(other)
-l 3661 3669
-l 3670 3673
-l 3686 3694
-l 3695 3698
-3712 745 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-3719 746 d = self.copy()
-3722 747 d.update(_mapping=value)
-3725 748 return d
-3729 750 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-3736 751 self.update(_mapping=value)
-3739 752 return self
-3746 763 def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-3755 768 self._d: dict[K, int] = {}
-3757 769 self.update(iterable, _mapping=_mapping)
-3762 771 def _dict(self) -> dict[K, int]:
-3764 772 return self._d
-3768 774 def _as_dict(self) -> dict[K, int]:
-3770 775 return self._d
-3774 777 def __len__(self) -> int:
-3778 778 return len(self._d)
-3784 780 def __iter__(self) -> Iterator[K]:
-3790 781 return iter(self._d.keys())
-3796 783 def __reversed__(self) -> Iterator[K]:
-3802 784 return reversed(self._d.keys())
-3808 786 def __contains__(self, key: K, /) -> bool:
-3814 787 return key in self._d
-3821 789 def __getitem__(self, key: K, /) -> int:
-3828 791 return self._d.get(key, 0)
-3836 793 def __setitem__(self, key: K, value: int, /) -> None:
-3839 794 self._d[key] = value
-3845 796 def __delitem__(self, elem: K, /) -> None:
-3853 798 if elem in self._d:
-3857 799 del self._d[elem]
-3865 801 def total(self) -> int:
-3871 803 return sum(self._d.values())
-3879 805 def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
-3888 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-3895 810 if n is None:
-3896 811 return items
-3899 812 return items[:max(n, 0)]
-3908 814 def elements(self) -> Iterator[K]:
-3917 820 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-3930 825 if iterable is not None:
-3933 826 for elem in iterable:
-3938 827 self._d[elem] = self._d.get(elem, 0) + 1
-3946 826 for elem in iterable:
-3949 828 if _mapping is not None:
-3950 829 for elem, count in _mapping.items():
-3962 830 self._d[elem] = count + self._d.get(elem, 0)
-3970 829 for elem, count in _mapping.items():
-3980 832 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-3993 839 if iterable is not None:
-3996 840 for elem in iterable:
-4001 841 self._d[elem] = self._d.get(elem, 0) - 1
-4009 840 for elem in iterable:
-4012 842 if _mapping is not None:
-4013 843 for elem, count in _mapping.items():
-4025 844 self._d[elem] = self._d.get(elem, 0) - count
-4033 843 for elem, count in _mapping.items():
-4042 846 def popitem(self) -> tuple[K, int]:
-4046 852 return self._d.popitem()
-4053 854 def copy(self) -> "Counter[K]":
-4059 856 return Counter(_mapping=self._d)
-4068 858 def __copy__(self) -> "Counter[K]":
-4074 860 return self.copy()
-4080 862 def __repr__(self) -> str:
-4089 863 if not self._d:
-4090 864 return "Counter()"
-4092 865 shown = {elem: count for elem, count in self.most_common()}
-4111 866 return f"Counter({shown!r})"
-4124 868 def __eq__(self, other: object) -> bool:
-4133 872 return self <= other and other <= self
-4147 874 def __le__(self, other: "Counter[K]", /) -> bool:
-4157 876 for elem in self._d:
-4164 877 if self[elem] > other[elem]:
-4170 878 return False
-4173 876 for elem in self._d:
-4174 879 for elem in other._d:
-4184 880 if self[elem] > other[elem]:
-4190 881 return False
-4194 879 for elem in other._d:
-4195 882 return True
-4200 884 def __lt__(self, other: "Counter[K]", /) -> bool:
-4208 886 return self <= other and self != other
-4222 888 def __ge__(self, other: "Counter[K]", /) -> bool:
-4228 890 return other <= self
-4235 892 def __gt__(self, other: "Counter[K]", /) -> bool:
-4242 894 return self >= other and self != other
-4256 896 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
-4265 898 result: Counter[K] = Counter()
-4274 899 for elem, count in self._d.items():
-4284 900 newcount = count + other[elem]
-4288 901 if newcount > 0:
-4289 902 result[elem] = newcount
-4294 899 for elem, count in self._d.items():
-4295 903 for elem, count in other._d.items():
-4306 904 if elem not in self._d and count > 0:
-4310 905 result[elem] = count
-4315 903 for elem, count in other._d.items():
-4316 906 return result
-4321 908 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
-4330 910 result: Counter[K] = Counter()
-4339 911 for elem, count in self._d.items():
-4349 912 newcount = count - other[elem]
-4353 913 if newcount > 0:
-4354 914 result[elem] = newcount
-4359 911 for elem, count in self._d.items():
-4360 915 for elem, count in other._d.items():
-4371 916 if elem not in self._d and count < 0:
-4375 917 result[elem] = 0 - count
-4380 915 for elem, count in other._d.items():
-4381 918 return result
-4386 920 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
-4394 922 result: Counter[K] = Counter()
-4403 923 for elem, count in self._d.items():
-4413 924 newcount = max(count, other[elem])
-4417 925 if newcount > 0:
-4418 926 result[elem] = newcount
-4423 923 for elem, count in self._d.items():
-4424 927 for elem, count in other._d.items():
-4435 928 if elem not in self._d and count > 0:
-4439 929 result[elem] = count
-4444 927 for elem, count in other._d.items():
-4445 930 return result
-4450 932 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
-4457 934 result: Counter[K] = Counter()
-4462 935 for elem, count in self._d.items():
-4469 936 newcount = min(count, other[elem])
-4473 937 if newcount > 0:
-4474 938 result[elem] = newcount
-4479 935 for elem, count in self._d.items():
-4480 939 return result
-4485 941 def __pos__(self) -> "Counter[K]":
-4491 943 result: Counter[K] = Counter()
-4496 944 for elem, count in self._d.items():
-4502 945 if count > 0:
-4503 946 result[elem] = count
-4508 944 for elem, count in self._d.items():
-4509 947 return result
-4515 949 def __neg__(self) -> "Counter[K]":
-4521 953 result: Counter[K] = Counter()
-4526 954 for elem, count in self._d.items():
-4532 955 if count < 0:
-4533 956 result[elem] = 0 - count
-4538 954 for elem, count in self._d.items():
-4539 957 return result
-4544 959 def _keep_positive(self) -> "Counter[K]":
-4549 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-4568 962 del self._d[elem]
-4572 963 return self
-4577 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-4584 967 for elem, count in other._d.items():
-4590 968 self[elem] += count
-4597 967 for elem, count in other._d.items():
-4599 969 return self._keep_positive()
-4606 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-4613 973 for elem, count in other._d.items():
-4619 974 self[elem] -= count
-4626 973 for elem, count in other._d.items():
-4628 975 return self._keep_positive()
-4635 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-4642 979 for elem, other_count in other._d.items():
-4650 980 if other_count > self[elem]:
-4654 981 self[elem] = other_count
-4659 979 for elem, other_count in other._d.items():
-4661 982 return self._keep_positive()
-4668 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-4675 986 for elem, count in self._d.items():
-4683 987 if other[elem] < count:
-4688 988 self[elem] = other[elem]
-4696 986 for elem, count in self._d.items():
-4698 989 return self._keep_positive()
-4703 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-4718 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
-4723 60 for _ in range(n):
-4746 61 b.append(a.pop())
+l 2392 2428
+2430 218 self._in_repr = False
+l 2429 2431
+2432 213 try:
+2438 220 def clear(self) -> None:
+2443 222 if len(self) == 0:
+2446 223 return
+2448 224 self._left.clear()
+2449 225 self._right.clear()
+2450 226 self._state += 1
+2455 228 def copy(self) -> "deque[T]":
+2461 230 return deque(self._items(), self.maxlen)
+2473 232 def __copy__(self) -> "deque[T]":
+2479 234 return self.copy()
+2486 236 def reverse(self) -> None:
+2488 238 self._left, self._right = self._right, self._left
+2496 240 def rotate(self, n: int = 1, /) -> None:
+2499 242 size = len(self)
+2501 243 if size <= 1:
+2502 244 return
+2504 245 n %= size
+2505 246 right = n <= size // 2
+2506 247 if not right:
+2507 248 n = size - n
+2512 249 while n > 0:   # as many items at a time as one end's list has
+2515 250 if right:
+2516 251 if not self._right:
+2517 252 self._fill_right()
+2521 253 k = min(n, len(self._right))
+2524 254 _move(self._right, self._left, k)
+2527 256 if not self._left:
+2528 257 self._fill_left()
+2532 258 k = min(n, len(self._left))
+2535 259 _move(self._left, self._right, k)
+2538 260 n -= k
+2540 261 self._state += 1
+2545 263 def insert(self, i: int, x: T, /) -> None:
+2549 265 n = len(self._left)
+2553 266 size = n + len(self._right)
+2560 267 if size == self._limit:
+2562 268 raise IndexError("deque already at its maximum size")
+2565 269 if i < 0:
+2566 270 i = max(i + size, 0)
+2568 271 elif i > size:
+2569 272 i = size
+2571 273 if i <= n:
+2572 274 self._left.insert(n - i, x)
+2576 276 self._right.insert(i - n, x)
+2580 277 self._state += 1
+2585 279 def count(self, x: T, /) -> int:
+2588 281 state = self._state
+2589 282 n = 0
+2596 283 for i in range(len(self)):
+2623 284 item = (self[i],)
+2628 285 if x in item:
+2632 286 n += 1
+2635 287 if self._state != state:
+2637 288 raise RuntimeError("deque mutated during iteration")
+2644 284 item = (self[i],)
+2649 285 if x in item:
+2653 286 n += 1
+2656 287 if self._state != state:
+2658 288 raise RuntimeError("deque mutated during iteration")
+2663 289 return n
+2670 291 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
+2674 296 size = len(self)
+2676 297 if start < 0:
+2677 298 start = max(start + size, 0)
+2687 299 end = size if stop is None else stop
+2690 300 if end < 0:
+2691 301 end += size
+2693 302 state = self._state
+2695 303 for i in range(start, min(end, size)):
+2710 304 item = (self[i],)
+2713 305 found = x in item
+2716 306 if self._state != state:
+2718 307 raise RuntimeError("deque mutated during iteration")
+2721 308 if found:
+2722 309 return i
+2727 310 raise ValueError("deque.index(x): x not in deque")
+2733 312 def remove(self, value: T, /) -> None:
+2736 314 state = self._state
+2745 315 for i in range(len(self)):
+2772 316 item = (self[i],)
+2775 317 found = value in item
+2778 318 if self._state != state:
+2780 319 raise IndexError("deque mutated during iteration")
+2783 320 if found:
+2784 321 del self[i]
+2786 322 return
+2792 316 item = (self[i],)
+2795 317 found = value in item
+2798 318 if self._state != state:
+2800 319 raise IndexError("deque mutated during iteration")
+2803 320 if found:
+2804 321 del self[i]
+2806 322 return
+2811 323 raise ValueError("deque.remove(x): x not in deque")
+2816 325 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
+2821 326 self.extend(value)
+2823 327 return self
+2827 329 def __add__(self, value: "deque[T]", /) -> "deque[T]":
+2834 330 d = self.copy()
+2839 331 for x in value._items():
+2845 332 d.append(x)
+2848 333 return d
+2852 335 def __mul__(self, value: int, /) -> "deque[T]":
+2859 336 d = self.copy()
+2862 337 d *= value
+2864 338 return d
+2868 340 def __imul__(self, value: int, /) -> "deque[T]":
+2871 341 if value <= 0:
+2872 342 self.clear()
+2874 343 return self
+2880 344 items = self._items()
+2886 345 for _ in range(value - 1):
+2907 346 for x in items:
+2909 347 self.append(x)
+2915 346 for x in items:
+2917 347 self.append(x)
+2922 348 return self
+2926 350 def __eq__(self, other: object) -> bool:
+2935 353 return self._items() == other._items()
+2951 496 def __init__(self, od: "OrderedDict[K, V]") -> None:
+2953 497 self._od = od
+2957 499 def __len__(self) -> int:
+2961 500 return len(self._od)
+2967 502 def __iter__(self) -> Iterator[K]:
+2969 503 return _links(self._od, self._od._first, self._od._state)
+2973 505 def __reversed__(self) -> Iterator[K]:
+2975 506 return _links_reversed(self._od, self._od._last, self._od._state)
+2979 508 def __contains__(self, key: K, /) -> bool:
+2985 509 return key in self._od
+2991 511 def __repr__(self) -> str:
+2998 512 return f"odict_keys({list(self._od._as_dict())!r})"
+3011 518 def __init__(self, od: "OrderedDict[K, V]") -> None:
+3013 519 self._od = od
+3017 521 def __len__(self) -> int:
+3021 522 return len(self._od)
+3027 524 def __iter__(self) -> Iterator[V]:
+3030 525 return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
+3038 527 def __reversed__(self) -> Iterator[V]:
+3041 528 return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+3049 530 def __contains__(self, value: V, /) -> bool:
+3056 531 return value in list(self._od._as_dict().values())
+3069 533 def __repr__(self) -> str:
+3076 534 return f"odict_values({list(self._od._as_dict().values())!r})"
+3089 540 def __init__(self, od: "OrderedDict[K, V]") -> None:
+3091 541 self._od = od
+3095 543 def __len__(self) -> int:
+3099 544 return len(self._od)
+3105 546 def __iter__(self) -> Iterator[tuple[K, V]]:
+3108 547 return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
+3116 549 def __reversed__(self) -> Iterator[tuple[K, V]]:
+3119 550 return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+3127 552 def __repr__(self) -> str:
+3135 553 return f"odict_items({list(self._od._as_dict().items())!r})"
+3148 563 def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+3158 564 self._d: dict[K, V] = {}
+3159 565 self._map: dict[K, _Link[K]] = {}
+3160 566 self._first: _Link[K] | None = None
+3161 567 self._last: _Link[K] | None = None
+3162 568 self._state = 0
+3163 569 self._in_repr = False
+3164 570 self.update(iterable, _mapping=_mapping)
+3169 572 def _dict(self) -> dict[K, V]:
+3171 573 return self._d
+3175 575 def _as_dict(self) -> dict[K, V]:
+3178 576 return {key: self._d[key] for key in _links(self, self._first, self._state)}
+3205 578 def _append(self, link: _Link[K]) -> None:
+3207 579 last = self._last
+3208 580 link.prev = last
+3209 581 link.next = None
+3210 582 if last is None:
+3211 583 self._first = link
+3213 585 last.next = link
+3215 586 self._last = link
+3216 587 self._state += 1
+3220 589 def _unlink(self, link: _Link[K]) -> None:
+3222 590 before = link.prev
+3223 591 after = link.next
+3224 592 if before is None:
+3225 593 self._first = after
+3227 595 before.next = after
+3229 596 if after is None:
+3230 597 self._last = before
+3232 599 after.prev = before
+3234 600 self._state += 1
+3238 602 def __len__(self) -> int:
+3242 603 return len(self._d)
+3248 605 def __iter__(self) -> Iterator[K]:
+3250 606 return _links(self, self._first, self._state)
+3254 608 def __reversed__(self) -> Iterator[K]:
+3256 609 return _links_reversed(self, self._last, self._state)
+3260 611 def __contains__(self, key: K, /) -> bool:
+3266 612 return key in self._d
+3272 614 def __getitem__(self, key: K, /) -> V:
+3276 615 return self._d[key]
+3286 617 def __setitem__(self, key: K, value: V, /) -> None:
+3297 618 if key not in self._d:
+3301 619 link = _Link(key)
+3302 620 self._map[key] = link
+3304 621 self._append(link)
+3306 622 self._d[key] = value
+3311 624 def __delitem__(self, key: K, /) -> None:
+3317 625 del self._d[key]
+3321 626 self._unlink(self._map.pop(key))
+3328 628 def __repr__(self) -> str:
+3333 629 if self._in_repr:   # it holds itself, as a value whose repr shows it
+3334 630 return "..."
+3339 631 if not self._d:
+3340 632 return "OrderedDict()"
+3342 633 self._in_repr = True
+3343 634 try:
+3347 635 return f"OrderedDict({self._as_dict()!r})"
+l 3344 3354
+3356 637 self._in_repr = False
+l 3355 3357
+3358 634 try:
+3364 639 def keys(self) -> odict_keys[K, V]:
+3366 641 return odict_keys(self)
+3371 643 def values(self) -> odict_values[K, V]:
+3373 645 return odict_values(self)
+3378 647 def items(self) -> odict_items[K, V]:
+3380 649 return odict_items(self)
+3385 651 def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+3401 653 if iterable is not None:
+3406 654 for key, value in iterable:
+3414 655 self[key] = value
+3420 654 for key, value in iterable:
+3423 656 if _mapping is not None:
+3424 657 for key, value in _mapping.items():
+3434 658 self[key] = value
+3438 657 for key, value in _mapping.items():
+3444 660 def clear(self) -> None:
+3446 662 self._d.clear()
+3447 663 self._map.clear()
+3448 664 self._first = None
+3449 665 self._last = None
+3450 666 self._state += 1
+3458 668 def pop(self, key: K, /, *default: V) -> V:
+3467 674 if key not in self._d and default:
+3471 675 return default[0]
+3474 676 value = self._d.pop(key)
+3479 677 self._unlink(self._map.pop(key))
+3483 678 return value
+3487 680 def _taken(self, key: K, /) -> dict[int, V]:
+3495 683 if key not in self._d:
+3499 684 return {}
+3501 685 value = self._d.pop(key)
+3506 686 self._unlink(self._map.pop(key))
+3511 687 return {0: value}
+3520 689 def popitem(self, last: bool = True) -> tuple[K, V]:
+3523 694 link = self._last if last else self._first
+3527 695 if link is None:
+3529 696 raise KeyError("dictionary is empty")
+3532 697 self._unlink(link)
+3533 698 del self._map[link.key]
+3536 699 return (link.key, self._d.pop(link.key))
+3547 701 def move_to_end(self, key: K, last: bool = True) -> None:
+3551 706 link = self._map[key]
+3560 707 if link is (self._last if last else self._first):
+3564 708 return
+3566 709 self._unlink(link)
+3567 710 if last:
+3568 711 self._append(link)
+3569 712 return
+3571 713 first = self._first
+3572 714 link.prev = None
+3573 715 link.next = first
+3574 716 if first is None:
+3575 717 self._last = link
+3577 719 first.prev = link
+3579 720 self._first = link
+3580 721 self._state += 1
+3587 723 def setdefault(self, key: K, default: V) -> V:
+3596 728 if key not in self._d:
+3600 729 self[key] = default
+3605 730 return self._d[key]
+3613 732 def copy(self) -> "OrderedDict[K, V]":
+3619 734 return OrderedDict(_mapping=self._as_dict())
+3632 736 def __copy__(self) -> "OrderedDict[K, V]":
+3638 738 return self.copy()
+3644 740 def __eq__(self, other: object) -> bool:
+3653 743 return self._d == other._d and list(self) == list(other)
+l 3666 3674
+l 3675 3678
+l 3691 3699
+l 3700 3703
+3717 745 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+3724 746 d = self.copy()
+3727 747 d.update(_mapping=value)
+3730 748 return d
+3734 750 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+3741 751 self.update(_mapping=value)
+3744 752 return self
+3751 763 def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+3760 768 self._d: dict[K, int] = {}
+3762 769 self.update(iterable, _mapping=_mapping)
+3767 771 def _dict(self) -> dict[K, int]:
+3769 772 return self._d
+3773 774 def _as_dict(self) -> dict[K, int]:
+3775 775 return self._d
+3779 777 def __len__(self) -> int:
+3783 778 return len(self._d)
+3789 780 def __iter__(self) -> Iterator[K]:
+3795 781 return iter(self._d.keys())
+3801 783 def __reversed__(self) -> Iterator[K]:
+3807 784 return reversed(self._d.keys())
+3813 786 def __contains__(self, key: K, /) -> bool:
+3819 787 return key in self._d
+3826 789 def __getitem__(self, key: K, /) -> int:
+3833 791 return self._d.get(key, 0)
+3841 793 def __setitem__(self, key: K, value: int, /) -> None:
+3844 794 self._d[key] = value
+3850 796 def __delitem__(self, elem: K, /) -> None:
+3858 798 if elem in self._d:
+3862 799 del self._d[elem]
+3870 801 def total(self) -> int:
+3876 803 return sum(self._d.values())
+3884 805 def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
+3893 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+3900 810 if n is None:
+3901 811 return items
+3904 812 return items[:max(n, 0)]
+3913 814 def elements(self) -> Iterator[K]:
+3922 820 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+3935 825 if iterable is not None:
+3938 826 for elem in iterable:
+3943 827 self._d[elem] = self._d.get(elem, 0) + 1
+3951 826 for elem in iterable:
+3954 828 if _mapping is not None:
+3955 829 for elem, count in _mapping.items():
+3967 830 self._d[elem] = count + self._d.get(elem, 0)
+3975 829 for elem, count in _mapping.items():
+3985 832 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+3998 839 if iterable is not None:
+4001 840 for elem in iterable:
+4006 841 self._d[elem] = self._d.get(elem, 0) - 1
+4014 840 for elem in iterable:
+4017 842 if _mapping is not None:
+4018 843 for elem, count in _mapping.items():
+4030 844 self._d[elem] = self._d.get(elem, 0) - count
+4038 843 for elem, count in _mapping.items():
+4047 846 def popitem(self) -> tuple[K, int]:
+4051 852 return self._d.popitem()
+4058 854 def copy(self) -> "Counter[K]":
+4064 856 return Counter(_mapping=self._d)
+4073 858 def __copy__(self) -> "Counter[K]":
+4079 860 return self.copy()
+4085 862 def __repr__(self) -> str:
+4094 863 if not self._d:
+4095 864 return "Counter()"
+4097 865 shown = {elem: count for elem, count in self.most_common()}
+4116 866 return f"Counter({shown!r})"
+4129 868 def __eq__(self, other: object) -> bool:
+4138 872 return self <= other and other <= self
+4152 874 def __le__(self, other: "Counter[K]", /) -> bool:
+4162 876 for elem in self._d:
+4169 877 if self[elem] > other[elem]:
+4175 878 return False
+4178 876 for elem in self._d:
+4179 879 for elem in other._d:
+4189 880 if self[elem] > other[elem]:
+4195 881 return False
+4199 879 for elem in other._d:
+4200 882 return True
+4205 884 def __lt__(self, other: "Counter[K]", /) -> bool:
+4213 886 return self <= other and self != other
+4227 888 def __ge__(self, other: "Counter[K]", /) -> bool:
+4233 890 return other <= self
+4240 892 def __gt__(self, other: "Counter[K]", /) -> bool:
+4247 894 return self >= other and self != other
+4261 896 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
+4270 898 result: Counter[K] = Counter()
+4279 899 for elem, count in self._d.items():
+4289 900 newcount = count + other[elem]
+4293 901 if newcount > 0:
+4294 902 result[elem] = newcount
+4299 899 for elem, count in self._d.items():
+4300 903 for elem, count in other._d.items():
+4311 904 if elem not in self._d and count > 0:
+4315 905 result[elem] = count
+4320 903 for elem, count in other._d.items():
+4321 906 return result
+4326 908 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
+4335 910 result: Counter[K] = Counter()
+4344 911 for elem, count in self._d.items():
+4354 912 newcount = count - other[elem]
+4358 913 if newcount > 0:
+4359 914 result[elem] = newcount
+4364 911 for elem, count in self._d.items():
+4365 915 for elem, count in other._d.items():
+4376 916 if elem not in self._d and count < 0:
+4380 917 result[elem] = 0 - count
+4385 915 for elem, count in other._d.items():
+4386 918 return result
+4391 920 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
+4399 922 result: Counter[K] = Counter()
+4408 923 for elem, count in self._d.items():
+4418 924 newcount = max(count, other[elem])
+4422 925 if newcount > 0:
+4423 926 result[elem] = newcount
+4428 923 for elem, count in self._d.items():
+4429 927 for elem, count in other._d.items():
+4440 928 if elem not in self._d and count > 0:
+4444 929 result[elem] = count
+4449 927 for elem, count in other._d.items():
+4450 930 return result
+4455 932 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
+4462 934 result: Counter[K] = Counter()
+4467 935 for elem, count in self._d.items():
+4474 936 newcount = min(count, other[elem])
+4478 937 if newcount > 0:
+4479 938 result[elem] = newcount
+4484 935 for elem, count in self._d.items():
+4485 939 return result
+4490 941 def __pos__(self) -> "Counter[K]":
+4496 943 result: Counter[K] = Counter()
+4501 944 for elem, count in self._d.items():
+4507 945 if count > 0:
+4508 946 result[elem] = count
+4513 944 for elem, count in self._d.items():
+4514 947 return result
+4520 949 def __neg__(self) -> "Counter[K]":
+4526 953 result: Counter[K] = Counter()
+4531 954 for elem, count in self._d.items():
+4537 955 if count < 0:
+4538 956 result[elem] = 0 - count
+4543 954 for elem, count in self._d.items():
+4544 957 return result
+4549 959 def _keep_positive(self) -> "Counter[K]":
+4554 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
+4573 962 del self._d[elem]
+4577 963 return self
+4582 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+4589 967 for elem, count in other._d.items():
+4595 968 self[elem] += count
+4602 967 for elem, count in other._d.items():
+4604 969 return self._keep_positive()
+4611 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+4618 973 for elem, count in other._d.items():
+4624 974 self[elem] -= count
+4631 973 for elem, count in other._d.items():
+4633 975 return self._keep_positive()
+4640 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+4647 979 for elem, other_count in other._d.items():
+4655 980 if other_count > self[elem]:
+4659 981 self[elem] = other_count
+4664 979 for elem, other_count in other._d.items():
+4666 982 return self._keep_positive()
+4673 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+4680 986 for elem, count in self._d.items():
+4688 987 if other[elem] < count:
+4693 988 self[elem] = other[elem]
+4701 986 for elem, count in self._d.items():
+4703 989 return self._keep_positive()
+4708 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+4723 58 def _move[T](a: list[T], b: list[T], n: int) -> None:
+4728 60 for _ in range(n):
+4751 61 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file std_collections.cppm std_collections.py
 53 9 class Node:

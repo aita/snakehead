@@ -179,15 +179,18 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::list<::snk::datetime::snk_h_type_date*>,
               snakehead::list<::snk::datetime::snk_h_type_date*>, ::snk::datetime::snk_h_type_date*,
               ::snk::datetime::snk_h_type_date*, ::snk::datetime::snk_h_type_date*, snakehead::str,
-              snakehead::str, snakehead::list<::snk::datetime::datetime*>,
+              snakehead::str, snakehead::str, snakehead::str,
+              snakehead::list<::snk::datetime::datetime*>,
               snakehead::list<::snk::datetime::datetime*>, ::snk::datetime::datetime*,
-              snakehead::list<::snk::datetime::snk_h_type_time*>,
+              snakehead::str, snakehead::str, snakehead::list<::snk::datetime::snk_h_type_time*>,
               snakehead::list<::snk::datetime::snk_h_type_time*>, ::snk::datetime::snk_h_type_time*,
-              ::snk::datetime::timedelta*, ::snk::datetime::timedelta*, ::snk::datetime::timedelta*,
+              snakehead::str, snakehead::str, ::snk::datetime::timedelta*,
+              ::snk::datetime::timedelta*, ::snk::datetime::timedelta*,
               snakehead::list<::snk::datetime::timedelta*>,
               snakehead::list<::snk::datetime::timedelta*>, ::snk::datetime::timedelta*,
               ::snk::datetime::timedelta*, ::snk::datetime::timedelta*, ::snk::datetime::timedelta*,
-              ::snk::datetime::timedelta*, snakehead::str, snakehead::str);
+              ::snk::datetime::timedelta*, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, ds);
     snakehead::list<::snk::datetime::snk_h_type_date*> snk_h_print_arg0_8_4 = snakehead::sorted_less(ds,
                                                                                                      lambda_closure_0{},
@@ -222,25 +225,35 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_8_4);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
+    // L8: print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
+    snakehead::str value_1 = snakehead::format(snk_h_print_arg0_8_4);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_8_4);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text0_8_4 = value_1;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_text0_8_4);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text1_8_4 = snk_h_print_arg1_8_4->str_();
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_text1_8_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_8_4);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(8);
     snakehead::str snk_h_print_text2_8_4 = snk_h_print_arg2_8_4->str_();
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_text2_8_4);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text2_8_4);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(8);
     snakehead::str snk_h_print_text3_8_4 = snk_h_print_arg3_8_4->str_();
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(8);
-    snakehead::print(snk_h_print_arg0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4,
+    snakehead::print(snk_h_print_text0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4,
                      snk_h_print_text3_8_4);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_8_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_text1_8_4);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_text2_8_4);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_text0_8_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_8_4);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text2_8_4);
     snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     ds.sort_less(lambda_closure_4{}, true);
@@ -261,27 +274,38 @@ void main()
                                                             ::snk::datetime::UTC, 0);
     SNK_CHECK(11);
     snakehead::list<::snk::datetime::datetime*> ts{datetime_1, datetime_2};
-    snakehead::shadow::root<7>(snk_roots_, ts);
+    snakehead::shadow::root<9>(snk_roots_, ts);
     // L12: print(sorted(ts), max(ts))
-    snakehead::list<::snk::datetime::datetime*> tmp_1 = snakehead::sorted_less(ts,
-                                                                               lambda_closure_5{},
-                                                                               false);
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
-    snakehead::shadow::root<7>(snk_roots_, ts);
+    snakehead::list<::snk::datetime::datetime*> snk_h_print_arg0_12_4 = snakehead::sorted_less(ts,
+                                                                                               lambda_closure_5{},
+                                                                                               false);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_12_4);
+    snakehead::shadow::root<9>(snk_roots_, ts);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
-    ::snk::datetime::datetime* tmp_2 = snakehead::list_max_less(ts, lambda_closure_6{});
-    snakehead::shadow::root<9>(snk_roots_, tmp_2);
-    snakehead::shadow::root<7>(snk_roots_, ts);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::str _str_1 = tmp_2->str_();
+    ::snk::datetime::datetime* snk_h_print_arg1_12_4 = snakehead::list_max_less(ts,
+                                                                                lambda_closure_6{});
+    snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg1_12_4);
+    snakehead::shadow::root<9>(snk_roots_, ts);
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(12);
-    snakehead::print(tmp_1, _str_1);
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::safe_point();
+    // L12: print(sorted(ts), max(ts))
+    snakehead::str value_2 = snakehead::format(snk_h_print_arg0_12_4);
+    snakehead::shadow::root<12>(snk_roots_, value_2);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_12_4);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text0_12_4 = value_2;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_12_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::str snk_h_print_text1_12_4 = snk_h_print_arg1_12_4->str_();
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(12);
+    snakehead::print(snk_h_print_text0_12_4, snk_h_print_text1_12_4);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_12_4);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: ms = [time(4, 5), time(1, 2, 3)]
@@ -292,27 +316,38 @@ void main()
                                                                1, 2, 3, 0, nullptr, 0);
     SNK_CHECK(13);
     snakehead::list<::snk::datetime::snk_h_type_time*> ms{time_1, time_2};
-    snakehead::shadow::root<10>(snk_roots_, ms);
+    snakehead::shadow::root<14>(snk_roots_, ms);
     // L14: print(sorted(ms), min(ms))
-    snakehead::list<::snk::datetime::snk_h_type_time*> tmp_3 = snakehead::sorted_less(ms,
-                                                                                      lambda_closure_7{},
-                                                                                      false);
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
-    snakehead::shadow::root<10>(snk_roots_, ms);
+    snakehead::list<::snk::datetime::snk_h_type_time*> snk_h_print_arg0_14_4 = snakehead::sorted_less(ms,
+                                                                                                      lambda_closure_7{},
+                                                                                                      false);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_14_4);
+    snakehead::shadow::root<14>(snk_roots_, ms);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    ::snk::datetime::snk_h_type_time* tmp_4 = snakehead::list_min_less(ms, lambda_closure_8{});
-    snakehead::shadow::root<12>(snk_roots_, tmp_4);
-    snakehead::shadow::root<10>(snk_roots_, ms);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    ::snk::datetime::snk_h_type_time* snk_h_print_arg1_14_4 = snakehead::list_min_less(ms,
+                                                                                       lambda_closure_8{});
+    snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_14_4);
+    snakehead::shadow::root<14>(snk_roots_, ms);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    snakehead::str _str_2 = tmp_4->str_();
-    snakehead::shadow::unroot<12>(snk_roots_);
+    // L14: print(sorted(ms), min(ms))
+    snakehead::str value_3 = snakehead::format(snk_h_print_arg0_14_4);
+    snakehead::shadow::root<17>(snk_roots_, value_3);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_14_4);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(14);
-    snakehead::print(tmp_3, _str_2);
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text0_14_4 = value_3;
+    snakehead::shadow::root<18>(snk_roots_, snk_h_print_text0_14_4);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::str snk_h_print_text1_14_4 = snk_h_print_arg1_14_4->str_();
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(14);
+    snakehead::print(snk_h_print_text0_14_4, snk_h_print_text1_14_4);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_print_text0_14_4);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: es = [timedelta(days=-1, seconds=4), timedelta(hours=5), timedelta(0)]
@@ -331,7 +366,7 @@ void main()
                                                                      snakehead::Int>{std::in_place_index<1>, 0},
                                                                      std::variant<double,
                                                                      snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<13>(snk_roots_, timedelta_1);
+    snakehead::shadow::root<19>(snk_roots_, timedelta_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* timedelta_2 = snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
@@ -349,7 +384,7 @@ void main()
                                                                      snakehead::Int>{std::in_place_index<1>, 5},
                                                                      std::variant<double,
                                                                      snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<14>(snk_roots_, timedelta_2);
+    snakehead::shadow::root<20>(snk_roots_, timedelta_2);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* timedelta_3 = snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
@@ -367,36 +402,36 @@ void main()
                                                                      snakehead::Int>{std::in_place_index<1>, 0},
                                                                      std::variant<double,
                                                                      snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<15>(snk_roots_, timedelta_3);
+    snakehead::shadow::root<21>(snk_roots_, timedelta_3);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     snakehead::list<::snk::datetime::timedelta*> es{timedelta_1, timedelta_2, timedelta_3};
-    snakehead::shadow::root<16>(snk_roots_, es);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, es);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     snakehead::list<::snk::datetime::timedelta*> snk_h_print_arg0_16_4 = snakehead::sorted_less(es,
                                                                                                 lambda_closure_9{},
                                                                                                 false);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_16_4);
-    snakehead::shadow::root<16>(snk_roots_, es);
+    snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg0_16_4);
+    snakehead::shadow::root<22>(snk_roots_, es);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* snk_h_print_arg1_16_4 = snakehead::list_max_less(es,
                                                                                  lambda_closure_10{});
-    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg1_16_4);
-    snakehead::shadow::root<16>(snk_roots_, es);
+    snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_16_4);
+    snakehead::shadow::root<22>(snk_roots_, es);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* item_3 = nullptr;
     SNK_REQUIRE(es.item(0, item_3), 16);
-    snakehead::shadow::root<19>(snk_roots_, item_3);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<25>(snk_roots_, item_3);
+    snakehead::shadow::unroot<22>(snk_roots_);
     ::snk::datetime::timedelta* snk_h_print_arg2_16_4 = item_3->snk_u_ZuZuabs_Zu();
-    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg2_16_4);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg2_16_4);
+    snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(16);
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* timedelta_4 = snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
@@ -414,32 +449,42 @@ void main()
                                                                      snakehead::Int>{std::in_place_index<1>, 0},
                                                                      std::variant<double,
                                                                      snakehead::Int>{std::in_place_index<1>, 0});
-    snakehead::shadow::root<21>(snk_roots_, timedelta_4);
+    snakehead::shadow::root<27>(snk_roots_, timedelta_4);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     ::snk::datetime::timedelta* snk_h_print_arg3_16_4 = timedelta_4->snk_u_ZuZuabs_Zu();
-    snakehead::shadow::root<22>(snk_roots_, snk_h_print_arg3_16_4);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg3_16_4);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(16);
+    // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
+    snakehead::str value_4 = snakehead::format(snk_h_print_arg0_16_4);
+    snakehead::shadow::root<29>(snk_roots_, value_4);
+    snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg0_16_4);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text0_16_4 = value_4;
+    snakehead::shadow::root<30>(snk_roots_, snk_h_print_text0_16_4);
+    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::str snk_h_print_text1_16_4 = snk_h_print_arg1_16_4->str_();
-    snakehead::shadow::root<23>(snk_roots_, snk_h_print_text1_16_4);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_print_text1_16_4);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(16);
     snakehead::str snk_h_print_text2_16_4 = snk_h_print_arg2_16_4->str_();
-    snakehead::shadow::root<24>(snk_roots_, snk_h_print_text2_16_4);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_print_text2_16_4);
+    snakehead::shadow::unroot<26>(snk_roots_);
     SNK_CHECK(16);
     snakehead::str snk_h_print_text3_16_4 = snk_h_print_arg3_16_4->str_();
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(16);
-    snakehead::print(snk_h_print_arg0_16_4, snk_h_print_text1_16_4, snk_h_print_text2_16_4,
+    snakehead::print(snk_h_print_text0_16_4, snk_h_print_text1_16_4, snk_h_print_text2_16_4,
                      snk_h_print_text3_16_4);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_16_4);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_print_text1_16_4);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_print_text2_16_4);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::root<30>(snk_roots_, snk_h_print_text0_16_4);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_print_text1_16_4);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_print_text2_16_4);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
 }

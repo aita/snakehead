@@ -198,8 +198,7 @@ void snk_h_top()
     ::snk::type_statement::type_ = 3;
     ::snk::type_statement::type_ += 1;
     ::snk::type_statement::type_ = snakehead::stored_global<snakehead::Int>(::snk::type_statement::type_);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::list<std::variant<Circle*, Rect*>>);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::print(::snk::type_statement::type_);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
@@ -235,16 +234,16 @@ void snk_h_top()
                                                                                std::pair<snakehead::Int,
                                                                                snakehead::str>>{{"a", std::pair<snakehead::Int, snakehead::str>{1, "x"}}}));
     // L75: print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-    snakehead::list<std::variant<Circle*, Rect*>> put_1 = ::snk::type_statement::h->put("b",
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{2, "y"});
-    snakehead::shadow::root<3>(snk_roots_, put_1);
+    snakehead::list<std::variant<Circle*, Rect*>> snk_h_held75_6_1 = ::snk::type_statement::h->put("b",
+                                                                                                   std::pair<snakehead::Int,
+                                                                                                   snakehead::str>{2, "y"});
     SNK_CHECK(75);
-    snakehead::print(put_1, ::snk::type_statement::h->t,
-                     ::snk::type_statement::size(std::variant<double, snakehead::Int>{std::in_place_index<1>, 1}),
-                     ::snk::type_statement::size(std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5}));
-    snakehead::shadow::root<3>(snk_roots_, put_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>> snk_h_held75_28_2 = ::snk::type_statement::h->t;
+    snakehead::str snk_h_held75_33_3 = ::snk::type_statement::size(std::variant<double,
+                                                                   snakehead::Int>{std::in_place_index<1>, 1});
+    snakehead::str snk_h_held75_42_4 = ::snk::type_statement::size(std::variant<double,
+                                                                   snakehead::Int>{std::in_place_index<0>, 1.5});
+    snakehead::print(snk_h_held75_6_1, snk_h_held75_28_2, snk_h_held75_33_3, snk_h_held75_42_4);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
 }

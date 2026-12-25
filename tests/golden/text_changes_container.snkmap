@@ -72,58 +72,58 @@ f 274 287 79 <lambda>
 352 63 if k == 4:
 354 64 return str((1, xs, "a"))
 362 65 if k == 5:
-363 66 print(xs, W.d, xs)
-367 67 return "printed"
-369 68 if k == 6:
-371 69 return str([x.n for x in sorted(xs, key=lambda x: x.key())])
-394 70 if k == 7:
-396 71 return str(max(xs, key=lambda x: x.key()).n)
-408 72 if k == 8:
-410 73 return str([y for y in map(lambda x: x.key(), xs)])
-445 74 if k == 9:
-447 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
-482 76 if k == 10:
-484 77 return ",".join([str(x) for x in xs])
-497 78 if k == 11:
-498 79 xs.sort(key=lambda x: x.key())
-501 80 return str(len(xs))
-503 81 if k == 12:
-505 82 return str({x.key(): x.n for x in xs})
-524 83 if k == 13:
-526 84 return str(any(x.key() == -3 for x in xs))
-541 85 if k == 14:
-543 86 return "%s %r" % (xs, xs)
-555 87 if k == 15:
-557 88 return str(W.k)
-563 89 if k == 16:
-565 90 return str(sum([x.key() for x in xs]))
-583 91 if k == 17:
-585 92 return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])
-644 93 if k == 18:
-646 94 ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
-688 95 return str(ys)
-696 96 return "?"
-f 293 697 53 attempt
-700 99 def main() -> None:
-708 100 for how in range(7):
-714 101 for k in range(19):
-720 102 if (how == 5 and k == 2) or (how == 6 and k == 15):
-721 103 continue   # (a dict's repr: "changed size during iteration" here, CPython goes on)
-723 104 W.xs = [Item(i + 1) for i in range(5)]
-740 105 W.d = {i: Item(i) for i in range(5)}
-758 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
-784 107 W.how = how
-785 108 W.calls = 0
-788 109 try:
-792 110 r = attempt(k)
-l 789 795
-799 112 r = f"{type(e).__name__} {e}"
-l 796 807
-808 109 try:
-809 113 W.calls = 99
-810 114 print(how, k, r[:300], len(W.xs), len(W.d))
-f 701 819 99 main
-822 31 W = World()
-836 117 main()
-f 823 838 1 <module>
-841 31 W = World()
+364 66 print(xs, W.d, xs)
+369 67 return "printed"
+371 68 if k == 6:
+373 69 return str([x.n for x in sorted(xs, key=lambda x: x.key())])
+396 70 if k == 7:
+398 71 return str(max(xs, key=lambda x: x.key()).n)
+410 72 if k == 8:
+412 73 return str([y for y in map(lambda x: x.key(), xs)])
+447 74 if k == 9:
+449 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
+484 76 if k == 10:
+486 77 return ",".join([str(x) for x in xs])
+499 78 if k == 11:
+500 79 xs.sort(key=lambda x: x.key())
+503 80 return str(len(xs))
+505 81 if k == 12:
+507 82 return str({x.key(): x.n for x in xs})
+526 83 if k == 13:
+528 84 return str(any(x.key() == -3 for x in xs))
+543 85 if k == 14:
+545 86 return "%s %r" % (xs, xs)
+557 87 if k == 15:
+559 88 return str(W.k)
+565 89 if k == 16:
+567 90 return str(sum([x.key() for x in xs]))
+585 91 if k == 17:
+587 92 return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])
+646 93 if k == 18:
+648 94 ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
+690 95 return str(ys)
+698 96 return "?"
+f 293 699 53 attempt
+702 99 def main() -> None:
+710 100 for how in range(7):
+716 101 for k in range(19):
+722 102 if (how == 5 and k == 2) or (how == 6 and k == 15):
+723 103 continue   # (a dict's repr: "changed size during iteration" here, CPython goes on)
+725 104 W.xs = [Item(i + 1) for i in range(5)]
+742 105 W.d = {i: Item(i) for i in range(5)}
+760 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
+786 107 W.how = how
+787 108 W.calls = 0
+790 109 try:
+794 110 r = attempt(k)
+l 791 797
+801 112 r = f"{type(e).__name__} {e}"
+l 798 809
+810 109 try:
+811 113 W.calls = 99
+812 114 print(how, k, r[:300], len(W.xs), len(W.d))
+f 703 821 99 main
+824 31 W = World()
+838 117 main()
+f 825 840 1 <module>
+843 31 W = World()

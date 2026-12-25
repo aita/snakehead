@@ -4372,8 +4372,8 @@ void by_nonlocal()
     snakehead::Any h = genexpr_46_8;
     snakehead::shadow::root<19>(snk_roots_, h);
     // L47: print(list(h), n)
-    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {h});
-    snakehead::shadow::root<20>(snk_roots_, tmp_9);
+    snakehead::Any snk_h_held47_10_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {h});
+    snakehead::shadow::root<20>(snk_roots_, snk_h_held47_10_3);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -4393,9 +4393,10 @@ void by_nonlocal()
     snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_9, n->value);
-    snakehead::shadow::root<20>(snk_roots_, tmp_9);
+    snakehead::Int snk_h_held47_19_4 = n->value;
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(snk_h_held47_10_3, snk_h_held47_19_4);
+    snakehead::shadow::root<20>(snk_roots_, snk_h_held47_10_3);
     snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();

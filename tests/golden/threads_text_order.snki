@@ -1,0 +1,29 @@
+snakehead-interface 1
+module threads_text_order (threads_text_order.py)
+imports threading
+class Shown: heap
+  field x: int
+  field n: int
+  def __init__(x: int) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+  def text() -> str: may raise ValueError, RecursionError; may allocate
+class Pair: heap dataclass
+  field a: Shown
+  field b: int
+  dataclass eq repr; init(a: Shown, b: int)
+class Holder: heap
+  field s: Shown
+  field o: Shown | None
+  field u: Shown | int
+  field n: int
+  def __init__() -> None: may raise RecursionError; may allocate
+class Swap: heap
+  field h: Holder
+  def __init__(h: Holder) -> None: noalloc; escapes h
+  def __str__() -> str: may raise RecursionError; may allocate
+class Pop: heap
+  def __str__() -> str: may allocate
+def go() -> None: may raise RecursionError; noalloc
+def $init() -> None: may raise UnicodeEncodeError, RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+cpp-interface 346a77fa7fe7c07a0911b3623b06db60

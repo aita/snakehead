@@ -38,7 +38,7 @@ void attempt(snakehead::Any what, snakehead::Any call)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(what), decltype(call), snakehead::Any, snakehead::str,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, call);
     snakehead::try_(
@@ -59,19 +59,24 @@ void attempt(snakehead::Any what, snakehead::Any call)
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
             // L17: print(what, type(e).__name__, e)
-            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::str snk_h_print_arg1_17_8 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_17_8);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::str snk_h_print_text0_17_8 = snakehead::format(what);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_17_8);
+            snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::safe_point();
+            snakehead::str snk_h_print_text2_17_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_print_text2_17_8);
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
-            snakehead::print(what, snk_u, tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
-            snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::print(snk_h_print_text0_17_8, snk_h_print_arg1_17_8, snk_h_print_text2_17_8);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_17_8);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_17_8);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_print_text2_17_8);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));

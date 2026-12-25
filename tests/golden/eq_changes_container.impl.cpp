@@ -332,7 +332,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::dict<snakehead::Int, Item*>,
-              snakehead::str, snakehead::Int);
+              snakehead::str);
     for (std::int64_t how = 0; how < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(72);
@@ -401,17 +401,21 @@ void main()
                         }));
                     SNK_PASS
                     // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+                    // L82: len(W.xs), W.xs[:6], len(W.d), W.calls)
                     snakehead::Int tmp_2 = snakehead::len(::snk::eq_changes_container::W->xs);
-                    snakehead::shadow::root<3>(snk_roots_, tmp_2);
                     SNK_CHECK(82);
-                    snakehead::list<Item*> tmp_3 = ::snk::eq_changes_container::W->xs.slice(0, 6);
+                    std::int64_t snk_h_held82_29_1 = tmp_2.value();
+                    snakehead::list<Item*> snk_h_held82_40_2 = ::snk::eq_changes_container::W->xs.slice(0,
+                                                                                                        6);
                     SNK_CHECK(82);
-                    snakehead::Int tmp_4 = snakehead::len(::snk::eq_changes_container::W->d);
+                    // L82: len(W.d), W.calls)
+                    snakehead::Int tmp_3 = snakehead::len(::snk::eq_changes_container::W->d);
                     SNK_CHECK(82);
-                    snakehead::print(how, k, r, tmp_2, tmp_3, tmp_4,
-                                     ::snk::eq_changes_container::W->calls);
+                    std::int64_t snk_h_held82_50_3 = tmp_3.value();
+                    snakehead::Int snk_h_held82_60_4 = ::snk::eq_changes_container::W->calls;
+                    snakehead::print(how, k, r, snk_h_held82_29_1, snk_h_held82_40_2,
+                                     snk_h_held82_50_3, snk_h_held82_60_4);
                     snakehead::shadow::root<2>(snk_roots_, r);
-                    snakehead::shadow::root<3>(snk_roots_, tmp_2);
                     snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(82);
                 }

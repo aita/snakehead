@@ -48,7 +48,7 @@ struct Out : snakehead::Object {
 };
 
 // L22: def keep(r: log.Record) -> None:
-SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
+void keep(::snk::_snakehead_log::Record* r);
 
 // L26: def work(a, b):
 snakehead::Any work(snakehead::Any a, snakehead::Any b);

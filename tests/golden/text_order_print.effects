@@ -1,0 +1,5 @@
+A.__init__: noraise; noalloc
+A.__repr__: noraise; may allocate: line 8 appends to a list, which can allocate
+H.__init__: noraise; may allocate: line 16 allocates a A object (it escapes: stored in a field at line 16)
+$init: may raise IndexError; may allocate: line 21 allocates a list
+$start: may raise IndexError; may allocate: line 21 calls $init, which allocates a list (line 21)

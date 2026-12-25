@@ -304,7 +304,7 @@ def texts(x: int) -> None:
     print(shown)
     shown = Shown(new(x))
     # (not twice in one f-string: with threads the second would be read before the first is shown: docs/differences.md)
-    print(f"{shown}", f"{shown}", str(shown), repr(shown))
+    print(f"{shown} {shown}", str(shown), repr(shown))
     shown = Shown(new(x))
     print(shown, shown)
     shown = Shown(new(x))

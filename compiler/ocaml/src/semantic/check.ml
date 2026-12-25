@@ -1542,7 +1542,9 @@ and fstring fs loc (parts : A.expr list) =
       FValue v :: ordered rest
     | p :: rest -> p :: ordered rest
     | [] -> [] in
-  mk (Format (ordered (List.map part parts))) TStr loc
+  let parts = ordered (List.map part parts) in
+  if List.exists (function FValue v -> Runtime_calls.runs_text v.ty | FLit _ | FFixed _ -> false) parts then Hold.any_text := true;
+  mk (Format parts) TStr loc
 
 (* {k: v, ...}: of the types expected, or of the first item's *)
 and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
@@ -3024,7 +3026,7 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
   | TStr, _ when op = A.Mod -> (
     match a.e with
-    | Str s when not (dyn_boxable [ a; b ]) -> percent_format loc s b
+    | Str s when not (dyn_boxable [ a; b ]) -> percent_format fs loc s b
     | _ when dyn_boxable [ a; b ] -> dyn "mod" TAny loc [ a; b ]   (* dynamic code: formatted when it runs *)
     | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
@@ -4998,6 +5000,17 @@ and builtin_print fs loc args (kws : A.keyword list) =
      keep the direct call. *)
   let va = Array.of_list vals and ta = Array.of_list texts in
   let needs_pre = ref false in
+  (* a text that the runtime makes may run the program's code too (a __repr__): a value after it that C++
+     is given by its place (a module variable, a field, an item) is read before: Hold.values_first *)
+  let placed (x : expr) = match (unwiden x).e with Local v -> module_var fs v || v.boxed | Field _ | Index _ -> true | _ -> false in
+  let runs (x : expr) = Runtime_calls.runs_text x.ty in
+  ignore (List.fold_left (fun before x -> if before && placed x then Hold.any_text := true; before || runs x) false vals);
+  (* ... and one whose text is made before the call (a class's __str__, a union) comes after those before it:
+     up to the last of these, all are made here *)
+  let made_first = Array.mapi (fun i (x : expr) -> not (ta.(i) == va.(i)) || (runs x && match x.ty with TUnion _ -> true | _ -> false)) va in
+  let texts_to = ref (-1) in
+  Array.iteri (fun j first -> if first && List.exists (fun i -> i < j && runs va.(i)) (List.init n Fun.id) then texts_to := j) made_first;
+  if !texts_to >= 0 then needs_pre := true;
   for i = 0 to n - 1 do
     if not (ta.(i) == va.(i)) then begin
       for j = i + 1 to n - 1 do
@@ -5016,10 +5029,11 @@ and builtin_print fs loc args (kws : A.keyword list) =
       call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: texts) order
     end
   end else begin
-    let pre = ref [] in
+    let pre = ref [] and res = ref None in
     let hold name cname (x : expr) =
       let v = new_var name x.ty in
       v.cname_ <- cname;
+      res := Some v;
       pre := !pre @ [ mk_stmt (Assign (v, x)) loc ];
       mk (Local v) x.ty x.loc in
     (* every value first, in order; a module variable too where a later argument (or sep=,
@@ -5030,20 +5044,17 @@ and builtin_print fs loc args (kws : A.keyword list) =
       || List.exists (fun (_, x) -> not (simple x)) checked in
     let held = List.mapi (fun k (x : expr) ->
         let local = match x.e with Local v -> module_var fs v | _ -> false in
-        if simple x && not (local && later_held k) then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
+        let after_text = List.exists (fun (j, (y : expr)) -> j < k && Runtime_calls.runs_text y.ty) (List.mapi (fun j y -> (j, y)) vals) in
+        if simple x && not (local && (after_text || later_held k)) then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
         (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
     (* then each text, in order *)
-    let res = ref None in
     let held_texts = List.mapi (fun k (v : expr) ->
         let c = via_str v in
+        let c = if c == v && k <= !texts_to && runs v then Hold.text_of v else c in
         if c == v then c
-        else begin
-          let t = hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c in
-          (match t.e with Local tv -> res := Some tv | _ -> assert false);
-          t
-        end) held in
+        else hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c) held in
     let call =
       if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc held_texts
       else begin
@@ -5053,7 +5064,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
           (List.init (n + 2) Fun.id)
       end in
     pre := !pre @ [ mk_stmt (ExprStmt call) loc ];
-    (* print is no value: the Comp's own (a text just made) is never read, but a Comp is how
+    (* print is no value: the Comp's own (the last one held) is never read, but a Comp is how
        statements before an expression are held (as with "...".format's arguments) *)
     let v = match !res with Some v -> v | None -> assert false in
     mk (Comp (!pre, v)) TNone loc
@@ -8926,7 +8937,7 @@ and str_format fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword list
   let simple (x : expr) = match x.e with Local _ | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> true | _ -> false in
   let pre = ref [] in
   let bind k (x : expr) =
-    if simple x then x
+    if simple x && not (match x.e with Local v -> module_var fs v | _ -> false) then x
     else begin
       let v = new_var (Hidden.arg k) x.ty in
       v.cname_ <- Hidden.arg_cpp k loc;
@@ -8993,7 +9004,7 @@ and str_format_map fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword 
   let v = match d.ty with
     | TDict (TStr, v) -> v
     | t -> error d.loc "format_map() takes a dict[str, ...] here, not a %s" (ty_name t) in
-  let pre, d = bind_once loc 0 d in
+  let pre, d = bind_once fs loc 0 d in
   let positional _ = error loc "Format string contains positional fields" in
   let named name = widen (mk (Index (d, mk (Str name) TStr loc)) v loc) in
   let parts =
@@ -9003,9 +9014,10 @@ and str_format_map fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword 
 
 (* A value read more than once by a format: a hidden local where reading it again could differ
    (the statements that set it, and the value to read). *)
-and bind_once loc k (x : expr) =
+and bind_once fs loc k (x : expr) =
   match x.e with
-  | Local _ | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> ([], x)
+  | Local v when not (module_var fs v) -> ([], x)
+  | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> ([], x)
   | _ ->
     let v = new_var (Hidden.arg k) x.ty in
     v.cname_ <- Hidden.arg_cpp k loc;
@@ -9014,7 +9026,7 @@ and bind_once loc k (x : expr) =
 (* fmt % args with a literal fmt: each conversion as the f-string field it amounts to, the
    arguments in order (a tuple literal, or one value). CPython's TypeErrors for a wrong count
    or type are errors here. *)
-and percent_format loc (fmt : string) (b : expr) : expr =
+and percent_format fs loc (fmt : string) (b : expr) : expr =
   (* the arguments: a tuple's items (written out, or read from a tuple value evaluated once), a
      dict's for %(name) conversions, or the one value *)
   let keyed = ref false and positional = ref false in
@@ -9024,13 +9036,13 @@ and percent_format loc (fmt : string) (b : expr) : expr =
   let pre = ref [] in
   let mapping, args = match (b.e, b.ty) with
     | _, TDict (TStr, v) when !keyed ->
-      let p, d = bind_once loc 0 b in
+      let p, d = bind_once fs loc 0 b in
       pre := p;
       (Some (d, v), [])
     | _ when !keyed -> error b.loc "format requires a mapping (a dict[str, ...] here)"
     | TupleLit xs, _ -> (None, xs)
     | _, TTuple ts ->
-      let p, t = bind_once loc 0 b in
+      let p, t = bind_once fs loc 0 b in
       pre := p;
       (None, List.mapi (fun k _ -> tuple_item b.loc t k) ts)
     | _ -> (None, [ b ]) in
@@ -9039,9 +9051,11 @@ and percent_format loc (fmt : string) (b : expr) : expr =
   let stars = ref false in
   ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
       if c.star_width || c.star_precision then stars := true));
+  (* so are they where the text of one that is not the last may run the program's code *)
+  (match List.rev args with _ :: before when List.exists (fun (x : expr) -> Runtime_calls.runs_text x.ty) before -> stars := true | _ -> ());
   let args =
     if not !stars then args
-    else List.mapi (fun k x -> let p, x = bind_once loc (k + 1) x in pre := !pre @ p; x) args in
+    else List.mapi (fun k x -> let p, x = bind_once fs loc (k + 1) x in pre := !pre @ p; x) args in
   let rest = ref args in
   let next () = match !rest with x :: r -> rest := r; x | [] -> error loc "not enough arguments for format string" in
   let conversion (cv : Format_parse.conversion) =

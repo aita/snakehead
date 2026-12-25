@@ -92,32 +92,34 @@ const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__ma
                                             snakehead::object_offset_of<Out>};
 
 // L22: def keep(r: log.Record) -> None:
-SNK_SMALL void keep(::snk::_snakehead_log::Record* r)
+void keep(::snk::_snakehead_log::Record* r)
 {
     static constexpr snakehead::Function fn_{"keep", "log_dynamic.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
     // L23: print(r.level, r.logger, r.msg, sorted(r.values), r.line)
-    snakehead::Int snk_u = r->level;
-    snakehead::str snk_u_1 = r->logger;
-    snakehead::str snk_u_2 = r->msg;
+    snakehead::Int snk_h_held23_10_1 = r->level;
+    snakehead::str snk_h_held23_19_2 = r->logger;
+    snakehead::str snk_h_held23_29_3 = r->msg;
     SNK_ROOTS(depth_.context(), decltype(r), snakehead::Int, snakehead::str, snakehead::str,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
-                                               {snakehead::box(r->values)});
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_held23_10_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_held23_19_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_held23_29_3);
+    snakehead::Any snk_h_held23_36_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
+                                                           {snakehead::box(r->values)});
+    snakehead::shadow::root<4>(snk_roots_, snk_h_held23_36_4);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1, r->line);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::Int snk_h_held23_54_5 = r->line;
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(snk_h_held23_10_1, snk_h_held23_19_2, snk_h_held23_29_3, snk_h_held23_36_4,
+                     snk_h_held23_54_5);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_held23_10_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_held23_19_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_held23_29_3);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_held23_36_4);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);

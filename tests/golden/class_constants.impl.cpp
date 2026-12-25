@@ -527,12 +527,12 @@ void main()
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_print_arg4_130_4 = i->snk_h_get0_names();
+    snakehead::tuple_of<snakehead::str> snk_h_print_arg5_130_4 = ::snk::class_constants::snk_h_class_ItemZd_KINDS;
     snakehead::str snk_h_print_text0_130_4 = i->str_();
     snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(130);
     snakehead::print(snk_h_print_text0_130_4, snk_h_print_arg1_130_4, snk_h_print_arg2_130_4,
-                     Item::rate, snk_h_print_arg4_130_4,
-                     ::snk::class_constants::snk_h_class_ItemZd_KINDS);
+                     Item::rate, snk_h_print_arg4_130_4, snk_h_print_arg5_130_4);
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
     Stack<snakehead::Int>* st = snakehead::init_rooted(stack_obj.make());

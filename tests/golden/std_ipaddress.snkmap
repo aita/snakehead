@@ -389,33 +389,33 @@ f 24 122 11 flags
 368 21 six = IPv6Address(text)
 381 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
 433 23 flags(six)
-440 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-471 25 if six.scope_id is None:
-475 26 print(six.exploded, six.reverse_pointer)
-495 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-577 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
-608 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
-654 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
-672 32 for text in bad:
-681 33 for which in [4, 6]:
-690 34 try:
-694 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
-l 691 731
-735 37 print(e)
-l 732 739
-740 34 try:
-743 38 try:
-747 39 print(ip_address(text))
-l 744 758
-762 41 print(e)
-l 759 766
-767 38 try:
-770 42 for n in [-1, 2**32, 2**128]:
-780 43 try:
-784 44 print(IPv4Address(n))
-l 781 797
-801 46 print(e)
-l 798 805
-806 43 try:
-f 126 809 1 <module>
-812 2 import ipaddress
+441 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
+492 25 if six.scope_id is None:
+496 26 print(six.exploded, six.reverse_pointer)
+516 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
+598 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
+629 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
+675 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
+693 32 for text in bad:
+702 33 for which in [4, 6]:
+711 34 try:
+715 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
+l 712 752
+756 37 print(e)
+l 753 760
+761 34 try:
+764 38 try:
+768 39 print(ip_address(text))
+l 765 779
+783 41 print(e)
+l 780 787
+788 38 try:
+791 42 for n in [-1, 2**32, 2**128]:
+801 43 try:
+805 44 print(IPv4Address(n))
+l 802 818
+822 46 print(e)
+l 819 826
+827 43 try:
+f 126 830 1 <module>
+833 2 import ipaddress

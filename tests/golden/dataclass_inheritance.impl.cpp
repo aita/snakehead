@@ -519,7 +519,7 @@ void main()
               snakehead::stack<Polygon>, snakehead::stack<Leaf>, Shape*, Polygon*, Square*, Tagged*,
               Labeled*, snakehead::shadow::ErasedWide, Shape*, Plain*, Custom*, snakehead::Int,
               snakehead::str, Shape*, Polygon*, snakehead::list<Shape*>, Shape*, Shape*, Shape*,
-              Shape*, Shape*, Node*, Leaf*, Node*, Leaf*);
+              Shape*, Shape*, Node*, Leaf*, Node*, Leaf*, snakehead::str, snakehead::str);
     snakehead::stack<Plain> plain_obj;
     snakehead::shadow::root<0>(snk_roots_, plain_obj);
     snakehead::stack<Custom> custom_obj;
@@ -684,14 +684,24 @@ void main()
     snakehead::shadow::root<32>(snk_roots_, snk_h_print_arg2_114_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_114_4 = leaf->str_();
+    snakehead::shadow::root<33>(snk_roots_, snk_h_print_text0_114_4);
     snakehead::shadow::unroot<30>(snk_roots_);
     SNK_CHECK(114);
+    // L114: print(leaf, leaf.parent, Leaf(3, leaf))
+    snakehead::str value_1 = snakehead::format(snk_h_print_arg1_114_4);
+    snakehead::shadow::root<34>(snk_roots_, value_1);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_print_arg1_114_4);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(114);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text1_114_4 = value_1;
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::str snk_h_print_text2_114_4 = snk_h_print_arg2_114_4->str_();
     snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(114);
-    snakehead::print(snk_h_print_text0_114_4, snk_h_print_arg1_114_4, snk_h_print_text2_114_4);
-    snakehead::shadow::root<31>(snk_roots_, snk_h_print_arg1_114_4);
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::print(snk_h_print_text0_114_4, snk_h_print_text1_114_4, snk_h_print_text2_114_4);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_print_text0_114_4);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(114);
     snakehead::shadow::safe_point();
 }

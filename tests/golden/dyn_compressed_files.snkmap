@@ -4081,96 +4081,96 @@ file dyn_compressed_files.impl.cpp dyn_compressed_files.py
 48 15 print(what, call())
 l 45 58
 62 17 print(what, type(e).__name__, e)
-l 59 77
-78 14 try:
-f 36 79 13 attempt
-81 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
-f 82 94 40 <lambda>
-102 41 attempt("newline", lambda: open_(path, "rb", newline=""))
-f 103 115 41 <lambda>
-123 42 attempt("mode", lambda: open_(path, "wbt"))
-f 124 136 42 <lambda>
-144 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
-f 145 188 50 <lambda>
-196 20 def main():
-264 21 files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
-305 22 print(bz2.BZ2File(files[0]).read())
-335 23 files[0].seek(0)
-343 24 print(bz2.open(files[0]).readlines())
-385 25 files[0].seek(0)
-393 26 print(bz2.open(files[0], "rt").readlines())
-435 27 for mode in ("rb", "rt"):
-445 28 files[0].seek(0)
-452 29 print(mode, bz2.open(files[0], mode).read())
-525 31 with tempfile.TemporaryDirectory() as folder:
-543 32 path = os.path.join(folder, "x")
-559 33 for open_ in (gzip.open, bz2.open, lzma.open):
-g 564
-565 33 for open_ in (gzip.open, bz2.open, lzma.open):
-g 573
-574 33 for open_ in (gzip.open, bz2.open, lzma.open):
-g 585
-586 33 for open_ in (gzip.open, bz2.open, lzma.open):
-597 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
-615 35 f.write("\xe9\n")
-l 612 618
-621 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
-l 619 636
-l 609 638
-l 639 646
-648 36 with open_(path) as f:
-666 37 print(f.read())
-l 662 671
-674 36 with open_(path) as f:
-l 672 689
-l 659 691
-l 692 699
-701 38 with open_(path, "rt", encoding="latin-1") as f:
-720 39 print(f.read() == "\xe9\n")
-l 716 729
-732 38 with open_(path, "rt", encoding="latin-1") as f:
-l 730 747
-l 713 749
-l 750 757
-760 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
-g 764
+l 59 82
+83 14 try:
+f 36 84 13 attempt
+86 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
+f 87 99 40 <lambda>
+107 41 attempt("newline", lambda: open_(path, "rb", newline=""))
+f 108 120 41 <lambda>
+128 42 attempt("mode", lambda: open_(path, "wbt"))
+f 129 141 42 <lambda>
+149 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
+f 150 193 50 <lambda>
+201 20 def main():
+269 21 files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
+310 22 print(bz2.BZ2File(files[0]).read())
+340 23 files[0].seek(0)
+348 24 print(bz2.open(files[0]).readlines())
+390 25 files[0].seek(0)
+398 26 print(bz2.open(files[0], "rt").readlines())
+440 27 for mode in ("rb", "rt"):
+450 28 files[0].seek(0)
+457 29 print(mode, bz2.open(files[0], mode).read())
+530 31 with tempfile.TemporaryDirectory() as folder:
+548 32 path = os.path.join(folder, "x")
+564 33 for open_ in (gzip.open, bz2.open, lzma.open):
+g 569
+570 33 for open_ in (gzip.open, bz2.open, lzma.open):
+g 578
+579 33 for open_ in (gzip.open, bz2.open, lzma.open):
+g 590
+591 33 for open_ in (gzip.open, bz2.open, lzma.open):
+602 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
+620 35 f.write("\xe9\n")
+l 617 623
+626 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
+l 624 641
+l 614 643
+l 644 651
+653 36 with open_(path) as f:
+671 37 print(f.read())
+l 667 676
+679 36 with open_(path) as f:
+l 677 694
+l 664 696
+l 697 704
+706 38 with open_(path, "rt", encoding="latin-1") as f:
+725 39 print(f.read() == "\xe9\n")
+l 721 734
+737 38 with open_(path, "rt", encoding="latin-1") as f:
+l 735 752
+l 718 754
+l 755 762
 765 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
-770 41 attempt("newline", lambda: open_(path, "rb", newline=""))
-g 774
+g 769
+770 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
 775 41 attempt("newline", lambda: open_(path, "rb", newline=""))
-780 42 attempt("mode", lambda: open_(path, "wbt"))
-g 784
+g 779
+780 41 attempt("newline", lambda: open_(path, "rb", newline=""))
 785 42 attempt("mode", lambda: open_(path, "wbt"))
-795 44 for mode in ("wt", "at", "rt"):   # (zstd.open() by its name: its options are no value of dynamic code)
-809 45 with zstd.open(path, mode, encoding="latin-1") as f:
-867 46 if mode == "rt":
-872 47 print(f.read() == "\xe9\n" * 2)
-882 49 f.write("\xe9\n")
-l 860 886
-889 45 with zstd.open(path, mode, encoding="latin-1") as f:
-l 887 910
-l 857 912
-l 913 920
-925 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
-g 930
-931 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
-936 52 for name in (path, None):
-947 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
-984 54 f.write(b"z" * 100)
-l 980 987
-988 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
-995 55 print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-l 537 1013
-1014 31 with tempfile.TemporaryDirectory() as folder:
-f 197 1015 20 main
-1022 33 for open_ in (gzip.open, bz2.open, lzma.open):
-1310 4 import bz2
-1316 5 import gzip
-1319 6 import io
-1320 7 import lzma
-1321 8 import os
-1323 9 import tempfile
-1325 10 from compression import zstd
-1326 58 main()
-f 1311 1328 1 <module>
-1331 4 import bz2
+g 789
+790 42 attempt("mode", lambda: open_(path, "wbt"))
+800 44 for mode in ("wt", "at", "rt"):   # (zstd.open() by its name: its options are no value of dynamic code)
+814 45 with zstd.open(path, mode, encoding="latin-1") as f:
+872 46 if mode == "rt":
+877 47 print(f.read() == "\xe9\n" * 2)
+887 49 f.write("\xe9\n")
+l 865 891
+894 45 with zstd.open(path, mode, encoding="latin-1") as f:
+l 892 915
+l 862 917
+l 918 925
+930 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
+g 935
+936 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
+941 52 for name in (path, None):
+952 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
+989 54 f.write(b"z" * 100)
+l 985 992
+993 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
+1000 55 print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
+l 542 1018
+1019 31 with tempfile.TemporaryDirectory() as folder:
+f 202 1020 20 main
+1027 33 for open_ in (gzip.open, bz2.open, lzma.open):
+1315 4 import bz2
+1321 5 import gzip
+1324 6 import io
+1325 7 import lzma
+1326 8 import os
+1328 9 import tempfile
+1330 10 from compression import zstd
+1331 58 main()
+f 1316 1333 1 <module>
+1336 4 import bz2

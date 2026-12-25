@@ -78,6 +78,9 @@ let held_in held x = if List.memq x held then hold x else x
 (* Whether the checker made a *args of a spread list (Check.pack_args): then the walk looks for them *)
 let any_spread = ref false
 
+(* ... an f-string with a value whose text may run the program's code (Check.fstring) *)
+let any_text = ref false
+
 (* The arguments [xs] of a call evaluated in [order], where one after a list spread into *args may
    change that list (its level is Heap: Levels.compute ran), as CPython 3.14 takes them:
 
@@ -132,7 +135,58 @@ let spreads ~before (xs : expr list) order =
       (put i pack xs, order)
 
 (* Whether every expression is looked at, not only those with a `:=` inside *)
-let whole () = !any_spread || !Dunders.any_reflected
+let whole () = !any_spread || !Dunders.any_reflected || !any_text
+
+(* An f-string makes the text of each value before it reads the next, as CPython does: where a value's text
+   runs code of the program's that may store, and what follows may read it, the text is a value of its own
+   here (f"{x}"), which the lowering puts before. (The arguments of `%` and str.format(), all read
+   first, are locals by then: Check.percent_format, str_format.) *)
+let rec fixed (x : expr) = match x.e with
+  | Int _ | BigInt _ | Str _ | Float _ | Bool _ | None_ | Const _ | Self | EnumMember _ -> true
+  | Local v -> v.vglobal = None && not v.boxed
+  | Widen y | ToFloat y -> fixed y
+  | _ -> false
+
+let text_of (y : expr) = mk (Format [ FValue y ]) TStr y.loc
+
+let text_stores (y : expr) = y.ty <> TStr && Runtime_calls.runs_text y.ty && Levels.expr_level (text_of y) = Heap
+
+let texts_in_order (parts : fpart list) =
+  let rec go = function
+    | FValue y :: rest when List.exists (function FValue z | FFixed (z, _) -> not (fixed z) | FLit _ -> false) rest && text_stores y ->
+      FValue (text_of y) :: go rest
+    | p :: rest -> p :: go rest
+    | [] -> [] in
+  go parts
+
+(* print(a, b): every value is read before the first text is made. The runtime makes the texts of what it is given, in
+   order, and is given a module variable, a field or an item by its place: where a text before it may store,
+   the values are held first. (Of texts made before the call, as a union's: Check.) *)
+let values_first (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = Print (_, sep_end); _ } as c, xs, order) ->
+    let first = if sep_end then 2 else 0 in
+    let rec placed (y : expr) = match y.e with
+      | Local v -> v.vglobal <> None || v.boxed
+      | Field _ | Index _ -> true
+      | Widen y | NarrowedAs (y, _, _, _) -> placed y
+      | _ -> false in
+    let _, _, late = List.fold_left (fun (k, stores, late) y ->
+        if k < first then (k + 1, stores, late) else (k + 1, stores || text_stores y, late || (stores && placed y))) (0, false, false) xs in
+    if not late then x
+    else begin
+      let arr = Array.of_list xs and before = ref [] and last = ref None in
+      let keep i (y : expr) =
+        let t = fresh "held" y.ty y.loc in
+        before := mk_stmt (Assign (t, y)) y.loc :: !before;
+        last := Some t;
+        arr.(i) <- mk (Local t) y.ty y.loc in
+      List.iter (fun i -> if not (fixed arr.(i)) then keep i arr.(i)) order;
+      match !last with
+      | None -> x
+      | Some t -> { x with e = Comp (List.rev (mk_stmt (ExprStmt { x with e = Call (c, Array.to_list arr, order) }) x.loc :: !before), t) }
+    end
+  | _ -> x
 
 let asks_nothing (x : expr) =
   match x.e with
@@ -147,7 +201,9 @@ let rec expr (x : expr) : expr =
       let before = match c with Method _ | GenericMethod _ | Super _ -> 1 | _ -> 0 in
       let xs, order = spreads ~before xs order in
       { x with e = Call (c, xs, order) }
+    | Format parts when !any_text -> { x with e = Format (texts_in_order parts) }
     | _ -> x in
+  let x = if !any_text then values_first x else x in
   if comp_blocks x = [] then x
   else
     let x = if whole () then x else Guards.map_children expr block x in
@@ -305,7 +361,7 @@ let program (p : program) =
     let b = if holds then body b else b in
     if declines then declining me b else b in
   let seen = ref [] in   (* a function may be found in two of the lists *)
-  if !any_spread then Levels.compute p;
+  if !any_spread || !any_text then Levels.compute p;
   if holds || declines then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
