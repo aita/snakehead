@@ -2345,7 +2345,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   match callee with
   | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
-  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
+  (* (not where it is tested, as Cpp_shape.needs_pre has it: a loop's body lowered again for bounds past 64 bits has a counter of any size) *)
+  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }
+    when machine64 fx.place (List.hd args) && Semantic.Effects.call_raises e = [] -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
