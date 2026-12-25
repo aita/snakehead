@@ -124,9 +124,11 @@ void Appends::run()
             snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{snakehead::load(who)});
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(40);
-            self_1->write(tmp_1 * 9);
-            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::bytes value_1 = tmp_1 * 9;
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(40);
+            self_1->write(value_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(40);
         }
     }
@@ -251,7 +253,7 @@ void main()
               ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*, snakehead::list<Appends*>,
               snakehead::list<Appends*>, Appends*, Appends*, Appends*,
               snakehead::list<snakehead::bytes>, snakehead::list<snakehead::bytes>,
-              snakehead::bytes, snakehead::list<snakehead::Int>, snakehead::bytes,
+              snakehead::bytes, snakehead::list<snakehead::Int>, snakehead::bytes, snakehead::bytes,
               snakehead::shadow::ErasedWide, Waits*, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*, snakehead::bytes, ::snk::io::BufferedWriter*,
               ::snk::io::BufferedWriter*);
@@ -559,9 +561,14 @@ void main()
             snakehead::bytes tmp_7 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{snk_h_v_who_76_24});
             snakehead::shadow::root<33>(snk_roots_, tmp_7);
             SNK_CHECK(76);
-            snk_h_comp_76_24.append(records.count(tmp_7 * 9),
-                                    snakehead::Asked{snk_h_comp_76_24_own_1});
+            snakehead::bytes value_1 = tmp_7 * 9;
+            snakehead::shadow::root<34>(snk_roots_, value_1);
             snakehead::shadow::unroot<33>(snk_roots_);
+            SNK_CHECK(76);
+            snk_h_comp_76_24.append(records.count(value_1),
+                                    snakehead::Asked{snk_h_comp_76_24_own_1});
+            snakehead::shadow::root<34>(snk_roots_, value_1);
+            snakehead::shadow::unroot<34>(snk_roots_);
         }
         snakehead::shadow::unroot<30>(snk_roots_);
         snakehead::print(read_3, snk_h_comp_76_24);
@@ -569,15 +576,16 @@ void main()
         snakehead::shadow::root<32>(snk_roots_, snk_h_comp_76_24);
         snakehead::shadow::unroot<31>(snk_roots_);
         snakehead::shadow::unroot<32>(snk_roots_);
+        SNK_CHECK(76);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
     auto snk_held_25 = ::snk::os::pipe();
-    snakehead::shadow::root<34>(snk_roots_, snk_held_25);
+    snakehead::shadow::root<35>(snk_roots_, snk_held_25);
     auto& [out_, into] = snk_held_25;
     SNK_CHECK(79);
     Waits* first = snakehead::init_rooted(snakehead::make<Waits>(), out_);
-    snakehead::shadow::root<35>(snk_roots_, first);
+    snakehead::shadow::root<36>(snk_roots_, first);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     first->start();
@@ -600,20 +608,20 @@ void main()
     ::snk::io::BufferedReader* tmp_8 = snakehead::overload_member<1>(open_4, "open",
                                                                      "BufferedReader",
                                                                      "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<36>(snk_roots_, tmp_8);
+    snakehead::shadow::root<37>(snk_roots_, tmp_8);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 82, tmp_8, [&](::snk::io::BufferedReader* f_2) {
         SNK_FRAME(void);
-        snakehead::shadow::root<37>(snk_roots_, f_2);
+        snakehead::shadow::root<38>(snk_roots_, f_2);
         snakehead::shadow::root<4>(snk_roots_, f = f_2);
         // L83: print(len(f.read()))
         snakehead::bytes read_4 = f->read(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, -1});
-        snakehead::shadow::root<38>(snk_roots_, read_4);
+        snakehead::shadow::root<39>(snk_roots_, read_4);
         SNK_CHECK(83);
         snakehead::print(snakehead::len(read_4));
-        snakehead::shadow::unroot<38>(snk_roots_);
+        snakehead::shadow::unroot<39>(snk_roots_);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
@@ -638,12 +646,12 @@ void main()
     ::snk::io::BufferedWriter* tmp_9 = snakehead::overload_member<2>(open_5, "open",
                                                                      "BufferedWriter",
                                                                      "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<39>(snk_roots_, tmp_9);
+    snakehead::shadow::root<40>(snk_roots_, tmp_9);
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 84, tmp_9, [&](::snk::io::BufferedWriter* end) {
         SNK_FRAME(void);
-        snakehead::shadow::root<40>(snk_roots_, end);
+        snakehead::shadow::root<41>(snk_roots_, end);
         for (std::int64_t i = 0; i < 300; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
@@ -669,6 +677,7 @@ void main()
     snakehead::load(first->file)->close();
     SNK_CHECK(90);
     snakehead::print(snakehead::load(first->lines));
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, snakehead::load_global(::snk::threads_reading::PATH)});
@@ -685,7 +694,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::io::BufferedWriter*, ::snk::io::BufferedWriter*,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     ::snk::io::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::os::snk_h_init();
@@ -767,12 +777,20 @@ void snk_h_top()
                                         snakehead::stored_global<snakehead::Int>(i_value_big_1));
                 snakehead::store_global(::snk::threads_reading::snk_h_set_i, true);
                 // L16: w.write(f"{i} {'x' * (i % 70)}\n".encode())
-                snakehead::bytes tmp_2 = snakehead::encode_utf8(snakehead::format(snakehead::int_text(snakehead::load_global(::snk::threads_reading::i)),
-                                                                                  " ",
-                                                                                  snakehead::str("x") * (snakehead::load_global(::snk::threads_reading::i) % 70),
-                                                                                  "\n"));
+                snakehead::Int i_1 = snakehead::load_global(::snk::threads_reading::i);
+                snakehead::Int tmp_2 = snakehead::int_text(i_1);
+                snakehead::shadow::root<6>(snk_roots_, tmp_2);
                 SNK_CHECK(16);
-                snakehead::load_global(::snk::threads_reading::w)->write(tmp_2);
+                snakehead::Int i_2 = snakehead::load_global(::snk::threads_reading::i);
+                snakehead::shadow::root<7>(snk_roots_, i_2);
+                snakehead::str value_1 = snakehead::str("x") * (i_2 % 70);
+                SNK_CHECK(16);
+                snakehead::str value_2 = snakehead::format(tmp_2, " ", value_1, "\n");
+                snakehead::shadow::root<6>(snk_roots_, tmp_2);
+                SNK_CHECK(16);
+                snakehead::bytes tmp_3 = snakehead::encode_utf8(value_2);
+                SNK_CHECK(16);
+                snakehead::load_global(::snk::threads_reading::w)->write(tmp_3);
                 SNK_CHECK(16);
             }
             snakehead::shadow::safe_point();
@@ -788,12 +806,20 @@ void snk_h_top()
                                             snakehead::stored_global<snakehead::Int>(i_value));
                     snakehead::store_global(::snk::threads_reading::snk_h_set_i, true);
                     // L16: w.write(f"{i} {'x' * (i % 70)}\n".encode())
-                    snakehead::bytes tmp_3 = snakehead::encode_utf8(snakehead::format(snakehead::int_text(snakehead::load_global(::snk::threads_reading::i)),
-                                                                                      " ",
-                                                                                      snakehead::str("x") * (snakehead::load_global(::snk::threads_reading::i) % 70),
-                                                                                      "\n"));
+                    snakehead::Int i_3 = snakehead::load_global(::snk::threads_reading::i);
+                    snakehead::Int tmp_4 = snakehead::int_text(i_3);
+                    snakehead::shadow::root<8>(snk_roots_, tmp_4);
                     SNK_CHECK(16);
-                    snakehead::load_global(::snk::threads_reading::w)->write(tmp_3);
+                    snakehead::Int i_4 = snakehead::load_global(::snk::threads_reading::i);
+                    snakehead::shadow::root<9>(snk_roots_, i_4);
+                    snakehead::str value_3 = snakehead::str("x") * (i_4 % 70);
+                    SNK_CHECK(16);
+                    snakehead::str value_4 = snakehead::format(tmp_4, " ", value_3, "\n");
+                    snakehead::shadow::root<8>(snk_roots_, tmp_4);
+                    SNK_CHECK(16);
+                    snakehead::bytes tmp_5 = snakehead::encode_utf8(value_4);
+                    SNK_CHECK(16);
+                    snakehead::load_global(::snk::threads_reading::w)->write(tmp_5);
                     SNK_CHECK(16);
                 }
             }

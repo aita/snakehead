@@ -369,6 +369,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(w);
     snakehead::shadow::root<11>(snk_roots_, w);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     Words* v = words_obj_1.make(snakehead::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);
     snakehead::shadow::root<12>(snk_roots_, v);
@@ -377,6 +378,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, v);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(pair_obj.make(), 1, 2)->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, 3)),
                      snakehead::init_rooted(pair_obj_2.make(), 1, 2)->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, 2)),
@@ -414,6 +416,7 @@ void main()
     snakehead::print(snk_h_comp_58_15);
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_58_15);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

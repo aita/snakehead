@@ -33,24 +33,24 @@ f 53 69 19 kind
 f 73 87 29 first
 90 37 def pick(d: dict[str, int], k: str) -> int:
 95 38 if k in d:
-96 39 return d[k]
-99 40 raise KeyError(k)
-f 91 100 37 pick
-103 43 def main() -> None:
-109 44 print(checked_sqrt(16.0))
-115 45 print(kind(3), kind(0), kind(-2))
-124 46 print(pick({"a": 1, "b": 2}, "b"))
-129 47 for xs in [[4, 5], []]:
-138 48 try:
-142 49 print(first(xs))
-l 139 145
-147 51 print("empty")
-l 146 148
-150 53 print("checked", len(xs))
-l 149 151
-152 48 try:
-f 104 155 43 main
-158 6 import math
-f 159 165 1 <module>
-182 43 def main() -> None:
-187 57 main()
+97 39 return d[k]
+102 40 raise KeyError(k)
+f 91 103 37 pick
+106 43 def main() -> None:
+112 44 print(checked_sqrt(16.0))
+118 45 print(kind(3), kind(0), kind(-2))
+128 46 print(pick({"a": 1, "b": 2}, "b"))
+134 47 for xs in [[4, 5], []]:
+143 48 try:
+147 49 print(first(xs))
+l 144 151
+153 51 print("empty")
+l 152 154
+156 53 print("checked", len(xs))
+l 155 157
+158 48 try:
+f 107 161 43 main
+164 6 import math
+f 165 171 1 <module>
+188 43 def main() -> None:
+193 57 main()

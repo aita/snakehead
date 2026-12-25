@@ -2,5 +2,5 @@
 copysign: noraise; noalloc
 $init: may raise ValueError; noalloc
 [nan_sign_formats.py]
-$init: may raise ValueError, OverflowError; may allocate: line 11 allocates a list
-$start: may raise ValueError, OverflowError; may allocate: line 4 calls $init, which allocates a list (line 11)
+$init: may raise ValueError, NameError, OverflowError; may allocate: line 11 allocates a list
+$start: may raise ValueError, NameError, OverflowError; may allocate: line 4 calls $init, which allocates a list (line 11)

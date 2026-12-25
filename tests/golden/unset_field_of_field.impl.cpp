@@ -229,7 +229,7 @@ snakehead::str Holder::change()
     // L42: self.a.y = self.a.y + "u"
     SNK_REQUIRE(snakehead::field_set_ok(a, &Late::fields_set_, 2, "y"), 42);
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_attribute_value_0);
     snakehead::set_field(a, &Late::y, &Late::fields_set_,
@@ -286,7 +286,12 @@ snakehead::str Holder::change()
             snakehead::shadow::root<4>(snk_roots_,
                                        snk_h_attribute_value_4 = ::snk::unset_field_of_field::snk_h_class_LateZd_d);
         }
-        return snakehead::format(tmp_4, tmp_5, snk_h_attribute_value_4);
+        snakehead::str value_2 = snakehead::format(tmp_4, tmp_5, snk_h_attribute_value_4);
+        snakehead::shadow::root<5>(snk_roots_, value_2);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_attribute_value_4);
+        SNK_CHECK(46);
+        snakehead::shadow::safe_point();
+        return value_2;
     }
     // L47: return self.a.y
     SNK_REQUIRE(snakehead::field_set_ok(a, &Late::fields_set_, 2, "y"), 47);
@@ -350,6 +355,7 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(Holder(Late(1), None).change())
     Late* late_3 = snakehead::init(snakehead::make<Late>(), 1);
@@ -363,6 +369,7 @@ void snk_h_top()
     snakehead::print(change_2);
     snakehead::shadow::root<9>(snk_roots_, change_2);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
     Reader* reader_1 = snakehead::init(snakehead::make<Reader>(), 3);
@@ -393,6 +400,7 @@ void snk_h_top()
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }
 

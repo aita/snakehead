@@ -40,9 +40,9 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("done"))),
                       11);
         },
-        snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-        })));
-    snakehead::onward_if_raised();
+        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+        }));
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     ::snk::reraise_nothing::rethrow();
     SNK_CHECK(14);

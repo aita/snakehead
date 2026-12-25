@@ -171,7 +171,12 @@ template <Goes_protocol Goes_o, Named_protocol Named_n> snakehead::str both(Goes
     SNK_CHECK(19);
     snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes_o>(o);
     SNK_CHECK(19);
-    return snakehead::format(label_1, distance_1);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(label_1, distance_1);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L36: def main() -> None:

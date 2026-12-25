@@ -14,57 +14,57 @@ file super_init_late_nested.impl.cpp super_init_late_nested.py
 f 23 30 8 __init__
 33 12 def show(self) -> None:
 39 13 print("Base", self.a)
-f 34 41 12 show
-56 17 def __init__(self, k: int) -> None:
-64 18 if k > 0:
-65 19 super().__init__()
-69 20 self.c = [5]
-f 57 71 17 __init__
-74 22 def show(self) -> None:
-80 23 print("Under", len(self.c))
-f 75 83 22 show
-100 27 def __init__(self) -> None:
-107 28 try:
-110 29 super().__init__()
-l 108 113
-115 31 print("caught", e)
-l 114 117
-118 28 try:
-119 32 self.c = "x" * 40
-f 101 122 27 __init__
-125 34 def show(self) -> None:
-131 35 print("Tried", self.c)
-f 126 133 34 show
-158 42 def __post_init__(self) -> None:
-163 43 self.show()
-f 159 165 42 __post_init__
-168 45 def show(self) -> None:
-174 46 print("Point", self.x)
-f 169 176 45 show
-191 50 def __init__(self) -> None:
-196 51 for i in range(2):
-197 52 if i == 1:
-198 53 super().__init__(3)
-201 54 self.name = "named"
-f 192 203 50 __init__
-206 56 def show(self) -> None:
-212 57 print("Named", self.name)
-f 207 215 56 show
-232 60 def main() -> None:
-242 61 for k in range(2):
-248 62 try:
-251 63 u = Under(k)
-254 64 u.show()
-l 249 256
-258 66 print(k, e)
-l 257 259
-260 62 try:
-263 67 t = Tried()
-267 68 t.show()
-270 69 try:
-273 70 Named()
-l 271 276
-278 72 print(e)
-l 277 280
-281 69 try:
-f 233 282 60 main
+f 34 42 12 show
+57 17 def __init__(self, k: int) -> None:
+65 18 if k > 0:
+66 19 super().__init__()
+70 20 self.c = [5]
+f 58 72 17 __init__
+75 22 def show(self) -> None:
+81 23 print("Under", len(self.c))
+f 76 84 22 show
+101 27 def __init__(self) -> None:
+108 28 try:
+111 29 super().__init__()
+l 109 114
+118 31 print("caught", e)
+l 115 127
+128 28 try:
+129 32 self.c = "x" * 40
+f 102 132 27 __init__
+135 34 def show(self) -> None:
+141 35 print("Tried", self.c)
+f 136 144 34 show
+169 42 def __post_init__(self) -> None:
+174 43 self.show()
+f 170 176 42 __post_init__
+179 45 def show(self) -> None:
+185 46 print("Point", self.x)
+f 180 188 45 show
+203 50 def __init__(self) -> None:
+208 51 for i in range(2):
+209 52 if i == 1:
+210 53 super().__init__(3)
+213 54 self.name = "named"
+f 204 215 50 __init__
+218 56 def show(self) -> None:
+224 57 print("Named", self.name)
+f 219 228 56 show
+245 60 def main() -> None:
+256 61 for k in range(2):
+262 62 try:
+265 63 u = Under(k)
+268 64 u.show()
+l 263 270
+274 66 print(k, e)
+l 271 278
+279 62 try:
+282 67 t = Tried()
+286 68 t.show()
+289 69 try:
+292 70 Named()
+l 290 295
+299 72 print(e)
+l 296 308
+309 69 try:
+f 246 310 60 main

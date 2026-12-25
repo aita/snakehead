@@ -40,8 +40,13 @@ void show(snakehead::bytes data)
                     snakehead::shadow::root<0>(snk_roots_, data);
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    snakehead::print(data, snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L10: print(data, e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(10);
+                    snakehead::print(data, tmp_1);
                     snakehead::shadow::root<0>(snk_roots_, data);
+                    SNK_CHECK(10);
                 }));
             SNK_PASS
         }
@@ -58,11 +63,12 @@ void snk_h_top()
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::list<snakehead::Int>,
               snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::Int,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::bytes,
               snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::shadow::ErasedWide,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::Int,
-              snakehead::Int);
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
+              snakehead::bytes, snakehead::Int, snakehead::Int);
     ::snk::binascii::snk_h_init();
     snakehead::shadow::safe_point();
     // L13: samples = [b"", b"a", b"ab", b"abc", b"abcd", b"hello, world", bytes(range(256))]
@@ -112,74 +118,89 @@ void snk_h_top()
             SNK_SAFEPOINT(14);
             ::snk::std_binascii::snk_h_set_data = true;
             // L15: coded = binascii.b2a_base64(data)
-            snakehead::bytes b2a_base64_1 = ::snk::binascii::b2a_base64(::snk::std_binascii::data,
-                                                                        true);
+            snakehead::bytes data_1 = ::snk::std_binascii::data;
+            snakehead::bytes b2a_base64_1 = ::snk::binascii::b2a_base64(data_1, true);
             SNK_CHECK(15);
             ::snk::std_binascii::coded = snakehead::stored_global<snakehead::bytes>(b2a_base64_1);
             SNK_CHECK(15);
             ::snk::std_binascii::snk_h_set_coded = true;
             // L16: print(coded, binascii.b2a_base64(data, newline=False), binascii.a2b_base64(coded) == data)
-            snakehead::bytes b2a_base64_2 = ::snk::binascii::b2a_base64(::snk::std_binascii::data,
-                                                                        false);
-            snakehead::shadow::root<10>(snk_roots_, b2a_base64_2);
+            snakehead::bytes coded_1 = ::snk::std_binascii::coded;
+            snakehead::shadow::root<10>(snk_roots_, coded_1);
+            snakehead::bytes data_2 = ::snk::std_binascii::data;
+            snakehead::bytes b2a_base64_2 = ::snk::binascii::b2a_base64(data_2, false);
+            snakehead::shadow::root<11>(snk_roots_, b2a_base64_2);
             SNK_CHECK(16);
-            snakehead::bytes a2b_base64_1 = ::snk::binascii::a2b_base64(::snk::std_binascii::coded,
-                                                                        false);
-            snakehead::shadow::root<11>(snk_roots_, a2b_base64_1);
+            snakehead::bytes coded_2 = ::snk::std_binascii::coded;
+            snakehead::bytes a2b_base64_1 = ::snk::binascii::a2b_base64(coded_2, false);
+            snakehead::shadow::root<12>(snk_roots_, a2b_base64_1);
             SNK_CHECK(16);
-            snakehead::print(::snk::std_binascii::coded, b2a_base64_2,
-                             a2b_base64_1 == ::snk::std_binascii::data);
-            snakehead::shadow::root<10>(snk_roots_, b2a_base64_2);
+            snakehead::bytes data_3 = ::snk::std_binascii::data;
+            snakehead::shadow::root<13>(snk_roots_, data_3);
+            snakehead::print(coded_1, b2a_base64_2, a2b_base64_1 == data_3);
+            snakehead::shadow::root<11>(snk_roots_, b2a_base64_2);
+            snakehead::shadow::root<10>(snk_roots_, coded_1);
             // L17: print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
             //            binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
-            snakehead::bytes hexlify_1 = ::snk::binascii::hexlify(::snk::std_binascii::data, "", 1);
-            snakehead::shadow::root<12>(snk_roots_, hexlify_1);
+            snakehead::bytes data_4 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_1 = ::snk::binascii::hexlify(data_4, "", 1);
+            snakehead::shadow::root<14>(snk_roots_, hexlify_1);
             SNK_CHECK(17);
-            snakehead::bytes b2a_hex_1 = ::snk::binascii::b2a_hex(::snk::std_binascii::data, ":",
-                                                                  1);
-            snakehead::shadow::root<13>(snk_roots_, b2a_hex_1);
+            snakehead::bytes data_5 = ::snk::std_binascii::data;
+            snakehead::bytes b2a_hex_1 = ::snk::binascii::b2a_hex(data_5, ":", 1);
+            snakehead::shadow::root<15>(snk_roots_, b2a_hex_1);
             SNK_CHECK(17);
-            snakehead::bytes hexlify_2 = ::snk::binascii::hexlify(::snk::std_binascii::data, "-",
-                                                                  4);
-            snakehead::shadow::root<14>(snk_roots_, hexlify_2);
+            snakehead::bytes data_6 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_2 = ::snk::binascii::hexlify(data_6, "-", 4);
+            snakehead::shadow::root<16>(snk_roots_, hexlify_2);
             SNK_CHECK(17);
-            snakehead::bytes hexlify_3 = ::snk::binascii::hexlify(::snk::std_binascii::data, "_",
-                                                                  -3);
-            snakehead::shadow::root<15>(snk_roots_, hexlify_3);
+            snakehead::bytes data_7 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_3 = ::snk::binascii::hexlify(data_7, "_", -3);
+            snakehead::shadow::root<17>(snk_roots_, hexlify_3);
             SNK_CHECK(18);
-            snakehead::bytes hexlify_4 = ::snk::binascii::hexlify(::snk::std_binascii::data, ".",
-                                                                  0);
+            snakehead::bytes data_8 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);
             SNK_CHECK(18);
             snakehead::print(hexlify_1, b2a_hex_1, hexlify_2,
                     snakehead::line_arg(hexlify_3), hexlify_4);
-            snakehead::shadow::root<13>(snk_roots_, b2a_hex_1);
-            snakehead::shadow::root<12>(snk_roots_, hexlify_1);
-            snakehead::shadow::root<14>(snk_roots_, hexlify_2);
+            snakehead::shadow::root<15>(snk_roots_, b2a_hex_1);
+            snakehead::shadow::root<14>(snk_roots_, hexlify_1);
+            snakehead::shadow::root<16>(snk_roots_, hexlify_2);
             // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data, binascii.unhexlify(binascii.hexlify(data).upper()) == data)
-            snakehead::bytes hexlify_5 = ::snk::binascii::hexlify(::snk::std_binascii::data, "", 1);
+            snakehead::bytes data_9 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_5 = ::snk::binascii::hexlify(data_9, "", 1);
             SNK_CHECK(19);
             snakehead::bytes a2b_hex_1 = ::snk::binascii::a2b_hex(hexlify_5);
+            snakehead::shadow::root<18>(snk_roots_, a2b_hex_1);
             SNK_CHECK(19);
-            bool snk_u = a2b_hex_1 == ::snk::std_binascii::data;
-            snakehead::bytes hexlify_6 = ::snk::binascii::hexlify(::snk::std_binascii::data, "", 1);
-            snakehead::shadow::root<16>(snk_roots_, hexlify_6);
+            snakehead::bytes data_10 = ::snk::std_binascii::data;
+            snakehead::shadow::root<19>(snk_roots_, data_10);
+            snakehead::bytes data_11 = ::snk::std_binascii::data;
+            snakehead::bytes hexlify_6 = ::snk::binascii::hexlify(data_11, "", 1);
+            snakehead::shadow::root<20>(snk_roots_, hexlify_6);
             SNK_CHECK(19);
             snakehead::bytes unhexlify_1 = ::snk::binascii::unhexlify(hexlify_6.upper());
+            snakehead::shadow::root<21>(snk_roots_, unhexlify_1);
             SNK_CHECK(19);
-            bool snk_u_1 = unhexlify_1 == ::snk::std_binascii::data;
-            snakehead::print(snk_u, snk_u_1);
+            snakehead::bytes data_12 = ::snk::std_binascii::data;
+            snakehead::shadow::root<22>(snk_roots_, data_12);
+            snakehead::print(a2b_hex_1 == data_10, unhexlify_1 == data_12);
             // L20: print(binascii.crc32(data), binascii.crc32(data, 12345), binascii.crc32(data, -1))
-            snakehead::Int crc32_1 = ::snk::binascii::crc32(::snk::std_binascii::data, 0);
-            snakehead::shadow::root<17>(snk_roots_, crc32_1);
+            snakehead::bytes data_13 = ::snk::std_binascii::data;
+            snakehead::Int crc32_1 = ::snk::binascii::crc32(data_13, 0);
+            snakehead::shadow::root<23>(snk_roots_, crc32_1);
             SNK_CHECK(20);
-            snakehead::Int crc32_2 = ::snk::binascii::crc32(::snk::std_binascii::data, 12345);
-            snakehead::shadow::root<18>(snk_roots_, crc32_2);
+            snakehead::bytes data_14 = ::snk::std_binascii::data;
+            snakehead::Int crc32_2 = ::snk::binascii::crc32(data_14, 12345);
+            snakehead::shadow::root<24>(snk_roots_, crc32_2);
             SNK_CHECK(20);
-            snakehead::Int crc32_3 = ::snk::binascii::crc32(::snk::std_binascii::data, -1);
+            snakehead::bytes data_15 = ::snk::std_binascii::data;
+            snakehead::Int crc32_3 = ::snk::binascii::crc32(data_15, -1);
             SNK_CHECK(20);
             snakehead::print(crc32_1, crc32_2, crc32_3);
-            snakehead::shadow::root<17>(snk_roots_, crc32_1);
-            snakehead::shadow::root<18>(snk_roots_, crc32_2);
+            snakehead::shadow::root<23>(snk_roots_, crc32_1);
+            snakehead::shadow::root<24>(snk_roots_, crc32_2);
+            SNK_CHECK(20);
         }
     }
     {
@@ -200,15 +221,17 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"Q=">(),
                                                               snakehead::bytes_literal<"QUJDQ">(),
                                                               snakehead::bytes_literal<"QUJDQ==">()};
-        snakehead::shadow::root<19>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<25>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_1 : snk_held_3) {
-            snakehead::shadow::root<20>(snk_roots_, text_item_1);
+            snakehead::shadow::root<26>(snk_roots_, text_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_binascii::text = text_item_1;
             SNK_SAFEPOINT(21);
             ::snk::std_binascii::snk_h_set_text = true;
-            ::snk::std_binascii::show(::snk::std_binascii::text);
+            // L23: show(text)
+            snakehead::bytes text_1 = ::snk::std_binascii::text;
+            ::snk::std_binascii::show(text_1);
             SNK_CHECK(23);
         }
     }
@@ -216,10 +239,10 @@ void snk_h_top()
         auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"a">(),
                                                               snakehead::bytes_literal<"zz">(),
                                                               snakehead::bytes_literal<"0g">()};
-        snakehead::shadow::root<21>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<27>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (snakehead::bytes bad_item_1 : snk_held_4) {
-            snakehead::shadow::root<22>(snk_roots_, bad_item_1);
+            snakehead::shadow::root<28>(snk_roots_, bad_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_binascii::bad = bad_item_1;
             SNK_SAFEPOINT(24);
@@ -228,16 +251,22 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L26: print(binascii.unhexlify(bad))
-                    snakehead::bytes unhexlify_2 = ::snk::binascii::unhexlify(::snk::std_binascii::bad);
+                    snakehead::bytes bad_1 = ::snk::std_binascii::bad;
+                    snakehead::bytes unhexlify_2 = ::snk::binascii::unhexlify(bad_1);
                     SNK_CHECK(26);
                     snakehead::print(unhexlify_2);
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L28: print(e)
+                    snakehead::str tmp_8 = snakehead::exception_str(e);
+                    SNK_CHECK(28);
+                    snakehead::print(tmp_8);
+                    SNK_CHECK(28);
                 }),
-                snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                     snakehead::print("not an Error");
-                })));
+                }));
             SNK_PASS
         }
     }
@@ -286,15 +315,17 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"a">() * 5,
                                                               snakehead::bytes_literal<"a">() * (4 * 87 + 1),
                                                               snakehead::bytes_literal<"A\011B\012C \?\?DE">()};
-        snakehead::shadow::root<23>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<29>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_2 : snk_held_5) {
-            snakehead::shadow::root<24>(snk_roots_, text_item_2);
+            snakehead::shadow::root<30>(snk_roots_, text_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_binascii::text = text_item_2;
             SNK_SAFEPOINT(34);
             ::snk::std_binascii::snk_h_set_text = true;
-            ::snk::std_binascii::show(::snk::std_binascii::text);
+            // L39: show(text)
+            snakehead::bytes text_2 = ::snk::std_binascii::text;
+            ::snk::std_binascii::show(text_2);
             SNK_CHECK(39);
         }
     }
@@ -307,18 +338,18 @@ void snk_h_top()
     SNK_CHECK(41);
     // L42: print(hexed, binascii.a2b_hex(hexed) == packed)
     snakehead::bytes a2b_hex_2 = ::snk::binascii::a2b_hex(::snk::std_binascii::hexed);
-    snakehead::shadow::root<25>(snk_roots_, a2b_hex_2);
+    snakehead::shadow::root<31>(snk_roots_, a2b_hex_2);
     SNK_CHECK(42);
     snakehead::print(::snk::std_binascii::hexed, a2b_hex_2 == ::snk::std_binascii::packed);
     snakehead::shadow::safe_point();
     // L43: print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
     snakehead::bytes hexlify_7 = ::snk::binascii::hexlify(::snk::std_binascii::packed, ".", 8);
-    snakehead::shadow::root<26>(snk_roots_, hexlify_7);
+    snakehead::shadow::root<32>(snk_roots_, hexlify_7);
     SNK_CHECK(43);
     snakehead::bytes b2a_hex_3 = ::snk::binascii::b2a_hex(::snk::std_binascii::packed, ":", 1);
     SNK_CHECK(43);
     snakehead::print(hexlify_7, b2a_hex_3);
-    snakehead::shadow::root<26>(snk_roots_, hexlify_7);
+    snakehead::shadow::root<32>(snk_roots_, hexlify_7);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_6 = snakehead::list<snakehead::bytes>{::snk::std_binascii::hexed.slice(0, -1),
@@ -328,10 +359,10 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"0g">(),
                                                               snakehead::bytes_literal<"G0">(),
                                                               snakehead::bytes_literal<"g0">()};
-        snakehead::shadow::root<27>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<33>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
         for (snakehead::bytes bad_item_2 : snk_held_6) {
-            snakehead::shadow::root<28>(snk_roots_, bad_item_2);
+            snakehead::shadow::root<34>(snk_roots_, bad_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_binascii::bad = bad_item_2;
             SNK_SAFEPOINT(44);
@@ -340,12 +371,18 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L46: print(binascii.a2b_hex(bad))
-                    snakehead::bytes a2b_hex_3 = ::snk::binascii::a2b_hex(::snk::std_binascii::bad);
+                    snakehead::bytes bad_2 = ::snk::std_binascii::bad;
+                    snakehead::bytes a2b_hex_3 = ::snk::binascii::a2b_hex(bad_2);
                     SNK_CHECK(46);
                     snakehead::print(a2b_hex_3);
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L48: print(e)
+                    snakehead::str tmp_9 = snakehead::exception_str(e);
+                    SNK_CHECK(48);
+                    snakehead::print(tmp_9);
+                    SNK_CHECK(48);
                 }));
             SNK_PASS
         }
@@ -353,7 +390,7 @@ void snk_h_top()
     // L49: crc = binascii.crc32(b"Test the CRC-32 of")
     snakehead::Int crc32_4 = ::snk::binascii::crc32(snakehead::bytes_literal<"Test the CRC-32 of">(),
                                                     0);
-    snakehead::shadow::root<29>(snk_roots_, crc32_4);
+    snakehead::shadow::root<35>(snk_roots_, crc32_4);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     ::snk::std_binascii::crc = snakehead::stored_global<snakehead::Int>(crc32_4);
@@ -361,11 +398,12 @@ void snk_h_top()
     // L50: print(binascii.crc32(b" this string.", crc))
     snakehead::Int crc32_5 = ::snk::binascii::crc32(snakehead::bytes_literal<" this string.">(),
                                                     ::snk::std_binascii::crc);
-    snakehead::shadow::root<30>(snk_roots_, crc32_5);
+    snakehead::shadow::root<36>(snk_roots_, crc32_5);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     snakehead::print(crc32_5);
-    snakehead::shadow::root<30>(snk_roots_, crc32_5);
+    snakehead::shadow::root<36>(snk_roots_, crc32_5);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
 }
 

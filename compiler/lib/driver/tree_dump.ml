@@ -71,7 +71,7 @@ and sdesc = function
   | Switch (c, b) -> node "Switch" [ expr c; stmts b ]
   | Case l -> node "Case" [ str l ]
   | TryGuard (b, excepts, otherwise, finally) ->
-    let clause (classes, name, quiet, body) : json = `List [ strs classes; opt str name; `Bool quiet; stmts body ] in
+    let clause (classes, name, body) : json = `List [ strs classes; opt str name; stmts body ] in
     node "TryGuard" [ stmts b; list clause excepts; opt stmts otherwise; opt stmts finally ]
   | WithGuard (m, t, v, b, suppressed, l) ->
     node "WithGuard" [ expr m; str t; opt str v; stmts b; stmts suppressed; int l ]

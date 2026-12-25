@@ -106,10 +106,10 @@ std::variant<snakehead::bytes, std::monostate> Bz2Decoder_::follows(snakehead::b
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, decompress_1});
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<1>});
-        })));
+        }));
     SNK_PASS
     return result;
 }

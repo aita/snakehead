@@ -108,7 +108,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, snakehead::shadow::ErasedWide,
-              snakehead::str, Box*, snakehead::shadow::ErasedWide);
+              snakehead::str, Box*, snakehead::str, snakehead::shadow::ErasedWide);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     double nan = snakehead::parse_float("nan");
@@ -146,6 +146,7 @@ void main()
             snakehead::print(x, snk_u, steps_1);
             snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(54);
             Box* b = snakehead::init(box_obj.make(), x);
             snakehead::shadow::root<3>(snk_roots_, b);
             if (b->x != b->x) {
@@ -159,13 +160,21 @@ void main()
                     SNK_CHECK(59);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L61: print(type(e).__name__, e)
+                    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+                    snakehead::str tmp_3 = snakehead::exception_str(e);
+                    SNK_CHECK(61);
+                    snakehead::print(snk_u_1, tmp_3);
+                    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+                    snakehead::shadow::unroot<4>(snk_roots_);
+                    SNK_CHECK(61);
                 }));
             SNK_PASS
             {
                 auto&& snk_held_2 = snakehead::list<double>{0.0, nan};
-                snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<5>(snk_roots_, snk_held_2);
                 for (double y : snk_held_2) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(62);

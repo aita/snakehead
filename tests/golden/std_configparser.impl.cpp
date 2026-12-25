@@ -63,8 +63,8 @@ void basics()
               snakehead::list<snakehead::str>, snakehead::str,
               ::snk::configparser::SectionProxy_ZuZuiter_Zu*, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::configparser::SectionProxy_keys*, snakehead::str,
-              ::snk::configparser::RawConfigParser_ZuZuiter_Zu*,
+              ::snk::configparser::SectionProxy_keys*, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, ::snk::configparser::RawConfigParser_ZuZuiter_Zu*,
               ::snk::configparser::SectionProxy*);
     ::snk::configparser::ConfigParser* c = snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
                                                                   std::variant<snakehead::dict<snakehead::str,
@@ -104,7 +104,7 @@ void basics()
     snakehead::shadow::root<4>(snk_roots_, snk_h_elt_37_65);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_h_comp_37_65);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_37_65);
@@ -112,6 +112,7 @@ void basics()
     snakehead::shadow::root<2>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     ::snk::configparser::SectionProxy* s = c->snk_u_ZuZugetitem_Zu("server");
     snakehead::shadow::root<6>(snk_roots_, s);
@@ -150,6 +151,7 @@ void basics()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     // L40: print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server", "debug"), s.getint("port"),
     //            s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"), c.getfloat("server", "port"))
@@ -238,6 +240,7 @@ void basics()
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"), c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
@@ -309,6 +312,7 @@ void basics()
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"), c.has_section("paths"))
     snakehead::list<snakehead::str> options_1 = c->options("server");
@@ -323,6 +327,7 @@ void basics()
     snakehead::print(options_1, has_option_1, has_option_2, c->has_section("paths"));
     snakehead::shadow::root<23>(snk_roots_, options_1);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(c.items("paths"))
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 = c->items("paths", false,
@@ -331,6 +336,7 @@ void basics()
                                                                                   std::monostate>{std::in_place_index<1>});
     SNK_CHECK(45);
     snakehead::print(items_1);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::str> snk_h_item46_8;
     snakehead::shadow::root<24>(snk_roots_, snk_h_item46_8);
@@ -340,10 +346,11 @@ void basics()
         snakehead::shadow::root<24>(snk_roots_, snk_h_item46_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
-        auto snk_held_89 = snk_h_item46_8;
-        snakehead::shadow::root<26>(snk_roots_, snk_held_89);
-        auto& [name, value] = snk_held_89;
+        auto snk_held_87 = snk_h_item46_8;
+        snakehead::shadow::root<26>(snk_roots_, snk_held_87);
+        auto& [name, value] = snk_held_87;
         snakehead::print(name, snakehead::repr(value));
+        SNK_CHECK(47);
     }
     snakehead::shadow::root<24>(snk_roots_, snk_h_item46_8);
     snakehead::shadow::unroot<25>(snk_roots_);
@@ -387,34 +394,40 @@ void basics()
     snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(48);
+    std::variant<snakehead::str, std::monostate> item_1{};
+    SNK_REQUIRE(c->defaults().item("base", item_1), 48);
+    snakehead::shadow::root<34>(snk_roots_, item_1);
     snakehead::print(snk_h_comp_48_10, _contains_1, _len_1, snk_h_comp_48_52,
-                     ::snk::std_configparser::union_text_(c->defaults()["base"]));
+                     ::snk::std_configparser::union_text_(item_1));
     snakehead::shadow::root<30>(snk_roots_, _len_1);
     snakehead::shadow::root<27>(snk_roots_, snk_h_comp_48_10);
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_48_52);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::str section;
-    snakehead::shadow::root<34>(snk_roots_, section);
+    snakehead::shadow::root<35>(snk_roots_, section);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_2 = snakehead::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
-    snakehead::shadow::root<35>(snk_roots_, RawConfigParser_iter_2);
+    snakehead::shadow::root<36>(snk_roots_, RawConfigParser_iter_2);
     while (RawConfigParser_iter_2->snk_h_next(section)) {
-        snakehead::shadow::root<34>(snk_roots_, section);
+        snakehead::shadow::root<35>(snk_roots_, section);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(49);
         // L50: print(section, c[section])
         ::snk::configparser::SectionProxy* _getitem_2 = c->snk_u_ZuZugetitem_Zu(section);
-        snakehead::shadow::root<36>(snk_roots_, _getitem_2);
+        snakehead::shadow::root<37>(snk_roots_, _getitem_2);
         SNK_CHECK(50);
         snakehead::print(section, _getitem_2->str_());
-        snakehead::shadow::root<34>(snk_roots_, section);
-        snakehead::shadow::unroot<36>(snk_roots_);
+        snakehead::shadow::root<35>(snk_roots_, section);
+        snakehead::shadow::unroot<37>(snk_roots_);
+        SNK_CHECK(50);
     }
-    snakehead::shadow::root<34>(snk_roots_, section);
+    snakehead::shadow::root<35>(snk_roots_, section);
+    snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     for (std::int64_t k = 0; k < 4; ) {
         snakehead::shadow::safe_point();
@@ -459,10 +472,17 @@ void basics()
                     }
                 },
                 snakehead::except<::snk::configparser::Error>([&](::snk::configparser::Error* e) {
+                    SNK_FRAME(void);
                     snakehead::print(e->str_());
+                    SNK_CHECK(62);
                 }),
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-                    snakehead::print("KeyError", snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L64: print("KeyError", e)
+                    snakehead::str tmp_10 = snakehead::exception_str(e);
+                    SNK_CHECK(64);
+                    snakehead::print("KeyError", tmp_10);
+                    SNK_CHECK(64);
                 }));
             SNK_PASS
         }
@@ -533,6 +553,7 @@ void edit()
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: del c["b"]["z"]
     ::snk::configparser::SectionProxy* _getitem_4 = c->snk_u_ZuZugetitem_Zu("b");
@@ -551,6 +572,7 @@ void edit()
     snakehead::list<snakehead::str> options_1 = c->options("a");
     SNK_CHECK(76);
     snakehead::print(remove_option_1, remove_option_2, remove_section_1, options_1);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: c.write(sys.stdout)
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
@@ -575,6 +597,7 @@ void edit()
     snakehead::shadow::root<6>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     for (std::int64_t k = 0; k < 4; ) {
         snakehead::shadow::safe_point();
@@ -621,14 +644,16 @@ void edit()
                                                    value_1 = snakehead::narrowed_cast<::snk::configparser::Error,
                                                    snakehead::Exception>(e)->str_());
                     } else {
-                        snakehead::shadow::root<9>(snk_roots_,
-                                                   value_1 = snakehead::exception_own_str(e));
+                        snakehead::str tmp_1 = snakehead::exception_own_str(e);
+                        SNK_CHECK(93);
+                        snakehead::shadow::root<9>(snk_roots_, value_1 = tmp_1);
                     }
                     snakehead::print(snk_u_2, value_1);
                     snakehead::shadow::root<8>(snk_roots_, snk_u_2);
                     snakehead::shadow::root<9>(snk_roots_, value_1);
                     snakehead::shadow::unroot<8>(snk_roots_);
                     snakehead::shadow::unroot<9>(snk_roots_);
+                    SNK_CHECK(93);
                 }));
             SNK_PASS
         }
@@ -644,7 +669,7 @@ void errors()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
               ::snk::configparser::ConfigParser*, ::snk::configparser::SectionProxy*);
     {
-        auto&& snk_held_90 = [] {
+        auto&& snk_held_88 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "x = 1\n",
                 "[a]\nnovalue\nother\n",
@@ -658,8 +683,8 @@ void errors()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_90);
-        for (snakehead::str text : snk_held_90) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_88);
+        for (snakehead::str text : snk_held_88) {
             snakehead::shadow::root<1>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(97);
@@ -689,9 +714,12 @@ void errors()
                     snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(102);
                     snakehead::print(_getitem_2);
+                    SNK_CHECK(102);
                 },
                 snakehead::except<::snk::configparser::Error>([&](::snk::configparser::Error* e) {
+                    SNK_FRAME(void);
                     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)), e->str_());
+                    SNK_CHECK(104);
                 }));
             SNK_PASS
         }
@@ -759,6 +787,7 @@ void options()
     snakehead::shadow::root<2>(snk_roots_, _getitem_2);
     snakehead::shadow::root<4>(snk_roots_, _getitem_4);
     snakehead::shadow::root<6>(snk_roots_, _getitem_6);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -772,7 +801,9 @@ void options()
             SNK_CHECK(117);
         },
         snakehead::except<::snk::configparser::Error>([&](::snk::configparser::Error* err) {
+            SNK_FRAME(void);
             snakehead::print(err->str_());
+            SNK_CHECK(119);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -829,6 +860,7 @@ void options()
     snakehead::shadow::root<11>(snk_roots_, _getitem_9);
     snakehead::shadow::root<9>(snk_roots_, options_1);
     snakehead::shadow::root<13>(snk_roots_, tmp_1);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
     // L124: r.write(sys.stdout)
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
@@ -894,7 +926,7 @@ void options()
     snakehead::shadow::root<22>(snk_roots_, snk_h_elt_127_41);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     snakehead::print(_getitem_12, _getitem_14, snk_h_comp_127_41);
     snakehead::shadow::root<18>(snk_roots_, _getitem_12);
@@ -903,6 +935,7 @@ void options()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     KeepCase* k = snakehead::init_rooted(snakehead::make<KeepCase>(),
                                          std::variant<snakehead::dict<snakehead::str,
@@ -936,6 +969,7 @@ void options()
     snakehead::shadow::root<25>(snk_roots_, options_2);
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(130);
     snakehead::shadow::safe_point();
     ::snk::configparser::ConfigParser* d = snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
                                                                   std::variant<snakehead::dict<snakehead::str,
@@ -968,6 +1002,7 @@ void options()
     snakehead::print(items_1, items_2);
     snakehead::shadow::root<29>(snk_roots_, items_1);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(133);
     snakehead::shadow::safe_point();
 }
 
@@ -1048,6 +1083,7 @@ void files()
     snakehead::print(read_1, _getitem_2);
     snakehead::shadow::root<5>(snk_roots_, read_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(140);
     snakehead::shadow::safe_point();
     ::snk::configparser::ConfigParser* d = snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
                                                                   std::variant<snakehead::dict<snakehead::str,
@@ -1094,6 +1130,7 @@ void files()
     });
     SNK_PASS
     snakehead::print(d->sections());
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
     // L145: with open(OUT, "w") as f:
     //           d.write(f)
@@ -1155,6 +1192,7 @@ void files()
         snakehead::print(snakehead::repr(read_2));
         snakehead::shadow::root<14>(snk_roots_, read_2);
         snakehead::shadow::unroot<14>(snk_roots_);
+        SNK_CHECK(148);
         snakehead::shadow::safe_point();
     });
     SNK_PASS

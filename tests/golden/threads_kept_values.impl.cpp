@@ -459,6 +459,7 @@ void main()
             snakehead::line_arg(through_calls_1), big_1, chain_1);
     snakehead::shadow::root<3>(snk_roots_, two_names_1);
     snakehead::shadow::root<4>(snk_roots_, two_names_2);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
     snakehead::list<snakehead::Int> snk_h_comp_160_10;
@@ -480,6 +481,7 @@ void main()
     snakehead::print(snk_h_comp_160_10);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_160_10);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(160);
     snakehead::shadow::safe_point();
     Shared* s = snakehead::load_own_global(::snk::threads_kept_values::ALL);
     snakehead::shadow::root<7>(snk_roots_, s);
@@ -501,6 +503,7 @@ void main()
     snakehead::Int poll_1 = ::snk::threads_kept_values::poll(s);
     SNK_CHECK(164);
     snakehead::print(poll_1);
+    SNK_CHECK(164);
     snakehead::shadow::safe_point();
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(165);
@@ -590,6 +593,7 @@ void main()
     snakehead::print(snakehead::load(s->count), snakehead::load(s->total),
                      snakehead::load(snakehead::load(s->last)->n) == snakehead::load(s->count));
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(181);
     snakehead::shadow::safe_point();
 }
 

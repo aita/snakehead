@@ -12,7 +12,7 @@ a: may raise ValueError; may allocate: line 13 allocates the tuple of *args
 b: may raise ValueError; may allocate: line 23 allocates the tuple of *args
 _contextmanager_logged: may raise RuntimeError, BaseException; may allocate: line 32 is a generator, whose call allocates its frame
 logged: noraise; may allocate: line 33 creates a generator, which allocates its frame
-c: may raise ValueError, RuntimeError, BaseException; may allocate: line 46 calls logged, which creates a generator, which allocates its frame (line 33)
-d: may raise ValueError, RuntimeError, BaseException; may allocate: line 51 calls logged, which creates a generator, which allocates its frame (line 33)
-$init: may raise ValueError, RuntimeError, BaseException; may allocate: line 56 calls a, which allocates the tuple of *args (line 13)
-$start: may raise ValueError, RuntimeError, BaseException; may allocate: line 1 calls $init, which calls a, which allocates the tuple of *args (line 13)
+c: may raise RuntimeError, BaseException, ValueError; may allocate: line 46 calls logged, which creates a generator, which allocates its frame (line 33)
+d: may raise RuntimeError, BaseException, ValueError; may allocate: line 51 calls logged, which creates a generator, which allocates its frame (line 33)
+$init: may raise ValueError, RuntimeError, BaseException, NameError; may allocate: line 56 calls a, which allocates the tuple of *args (line 13)
+$start: may raise ValueError, RuntimeError, BaseException, NameError; may allocate: line 1 calls $init, which calls a, which allocates the tuple of *args (line 13)

@@ -58,7 +58,7 @@ class Barrier: heap
   field _state: int
   field _count: int
   def __init__(parties: int, action: Callable[[], None] | None, timeout: float | None) -> None: may raise ValueError; may allocate; escapes parties, action, timeout
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
   def wait(timeout: float | None) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate; escapes self
   def _enter() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError; may allocate
   def _release() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError, BaseException, RecursionError; may allocate
@@ -70,14 +70,14 @@ class Barrier: heap
   def parties() -> int: noalloc
   def n_waiting() -> int: noalloc
   def broken() -> bool: noalloc
-def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
+def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
   field name: str
   field _ident: int
   field _started: int
   field _done: int
-  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
+  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate; escapes target, name
   def start() -> None: may raise RecursionError, KeyboardInterrupt, KeyError, IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, KeyError, IndexError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout

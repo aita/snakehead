@@ -2,7 +2,7 @@ snakehead-interface 1
 module log_values (log_values.py)
 imports datetime _snakehead_log
 class Out: heap
-  def write(s: str) -> int: may raise ValueError, RecursionError; may allocate; escapes s
+  def write(s: str) -> int: may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes s
 enum Color(Enum): RED = 1, BLUE = 2
 enum Level(IntEnum): LOW = 1
 enum Kind(StrEnum): A = "a:b"
@@ -23,14 +23,14 @@ def optional(n: int) -> int | None: noalloc; escapes n
 def either(n: int) -> int | str: noalloc; escapes n
 def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def scalars() -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
-def containers() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def objects() -> None: may raise ValueError, KeyboardInterrupt, IndexError, OverflowError, ZeroDivisionError, RecursionError; may allocate
-def held(x: Any) -> None: may raise KeyboardInterrupt, RecursionError; may allocate; escapes x
-def anys() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def exceptions() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-def cycles() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def containers() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
+def objects() -> None: may raise ValueError, KeyboardInterrupt, TypeError, IndexError, OverflowError, ZeroDivisionError, RecursionError; may allocate
+def held(x: Any) -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes x
+def anys() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
+def exceptions() -> None: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate
+def cycles() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; noalloc; escapes e, cause
-def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
 cpp-interface bb23aad731472b3331f7b7e8d25614c6

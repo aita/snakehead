@@ -56,7 +56,13 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        if (x < a[mid]) {
+        // L43: if x < a[mid]:
+        //          end = mid
+        //      else:
+        //          lo = mid + 1
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 43);
+        if (x < item_1) {
             end = mid;
         } else {
             lo = snakehead::small(mid.value() + 1);
@@ -93,7 +99,13 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        if (a[mid] < x) {
+        // L69: if a[mid] < x:
+        //          lo = mid + 1
+        //      else:
+        //          end = mid
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        if (item_1 < x) {
             lo = snakehead::small(mid.value() + 1);
         } else {
             end = mid;
@@ -127,6 +139,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
     SNK_CHECK(88);
     a.insert(bisect_right_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(88);
 }
 
 // L91: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -154,6 +167,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
     SNK_CHECK(103);
     a.insert(bisect_left_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(103);
 }
 
 // L106: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:

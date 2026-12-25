@@ -6,5 +6,5 @@ Counter.__init__: noraise; may allocate: line 31 allocates a list
 Counter.total: noraise; may allocate: line 35 makes an int that has no range (`sum(self.items)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Counter.first: noraise; noalloc
 Counter.last: may raise IndexError; noalloc
-$init: may raise IndexError; may allocate: line 46 allocates a Rect object (it escapes: stored in a literal at line 46)
-$start: may raise IndexError; may allocate: line 46 calls $init, which allocates a Rect object (it escapes: stored in a literal at line 46) (line 46)
+$init: may raise NameError, IndexError; may allocate: line 46 allocates a Rect object (it escapes: stored in a literal at line 46)
+$start: may raise NameError, IndexError; may allocate: line 46 calls $init, which allocates a Rect object (it escapes: stored in a literal at line 46) (line 46)

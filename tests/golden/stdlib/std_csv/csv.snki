@@ -11,9 +11,9 @@ class _Parser: heap
   field state: int
   def __init__(dialect: Dialect) -> None: may allocate; escapes dialect
   def reset() -> None: may allocate
-  def _add(c: str) -> None: may raise IndexError, csv._core.Error; may allocate; escapes c
+  def _add(c: str) -> None: may raise IndexError, ValueError, csv._core.Error; may allocate; escapes c
   def save() -> None: may allocate
-  def process(c: str) -> None: may raise AttributeError, IndexError, csv._core.Error; may allocate; escapes c
+  def process(c: str) -> None: may raise AttributeError, IndexError, ValueError, csv._core.Error; may allocate; escapes c
 def _whole_line(line: str, d: Dialect) -> list[str] | None: may raise AttributeError, IndexError, ValueError; may allocate; escapes line
 class Reader: heap
   field _lines: Iterator[str]
@@ -49,4 +49,4 @@ class DictWriter: heap
 def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def DictReader__snk_iterate(self: DictReader) -> Iterator[dict[str, str]]: generator; may raise RecursionError, KeyboardInterrupt, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 5425fb22e19e588d2e7f0c4d0e02e084
+cpp-interface 3baea83f9bfc165c47de57aecd71f419

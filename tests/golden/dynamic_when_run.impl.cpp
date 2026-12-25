@@ -203,6 +203,7 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(code(a), code(b), code(c), code(d))
     snakehead::Any code_1 = ::snk::dynamic_when_run::code(::snk::dynamic_when_run::a);
@@ -223,6 +224,7 @@ void snk_h_top()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

@@ -9,16 +9,16 @@ file registry.cpp registry.py
 34 11 EVENTS.append(what)
 35 12 return len(EVENTS)
 39 23 def bump() -> None:
-42 24 items.append(len(items) + LEVELS[2])
-f 40 43 23 bump
-46 15 EVENTS: list[str] = []
-53 16 REGISTRY: list[Player] = []
-55 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-58 18 items: list[int] = [1, 2]
-60 19 HERO = Player("hero")
-64 20 FIRST = log("registry")
-f 47 66 1 <module>
-69 15 EVENTS: list[str] = []
+44 24 items.append(len(items) + LEVELS[2])
+f 40 48 23 bump
+51 15 EVENTS: list[str] = []
+58 16 REGISTRY: list[Player] = []
+60 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+63 18 items: list[int] = [1, 2]
+65 19 HERO = Player("hero")
+69 20 FIRST = log("registry")
+f 52 71 1 <module>
+74 15 EVENTS: list[str] = []
 file rules.hpp rules.py
 file rules.cpp rules.py
 14 8 def rule_count() -> int:
@@ -47,38 +47,38 @@ file tables.cpp tables.py
 41 30 def __init__(self) -> None:
 43 31 self.at = ORIGIN
 47 33 def where(self) -> str:
-54 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-f 48 56 33 where
-59 37 def area() -> int:
-64 38 return SIZES[0] * SIZES[1] + _hidden[0]
-f 60 66 37 area
-69 41 def counted() -> int:
-74 42 import lazy
-77 43 lazy.calls.append(len(lazy.calls))
-78 44 return len(lazy.calls)
-f 70 79 41 counted
-82 47 def main() -> None:
-91 48 print(registry.EVENTS)
-93 49 registry.items.append(3)
-94 50 bump()
-96 51 print(registry.items, len(registry.items), LEVELS)
-100 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-118 53 NAMES.append("c")
-120 54 print(NAMES, LOOKUP, area(), START)
-124 55 print(RULES, rule_count())
-127 56 print(counted(), counted())
-135 57 print(registry.EVENTS)
-f 83 137 47 main
-140 9 import registry
-150 11 from rules import RULES, rule_count
-152 20 ORIGIN = Vec(1, 2)
-153 21 NAMES: list[str] = ["a", "b"]
-155 22 SIZES: Final = (3, 4)
-157 23 SCALE = 2.5
-158 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-172 25 _hidden = [10]
-174 26 START = log("tables")
-f 141 176 1 <module>
-179 9 import registry
-198 47 def main() -> None:
-203 61 main()
+55 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+f 48 73 33 where
+76 37 def area() -> int:
+82 38 return SIZES[0] * SIZES[1] + _hidden[0]
+f 77 86 37 area
+89 41 def counted() -> int:
+94 42 import lazy
+97 43 lazy.calls.append(len(lazy.calls))
+98 44 return len(lazy.calls)
+f 90 99 41 counted
+102 47 def main() -> None:
+111 48 print(registry.EVENTS)
+114 49 registry.items.append(3)
+115 50 bump()
+117 51 print(registry.items, len(registry.items), LEVELS)
+122 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+141 53 NAMES.append("c")
+143 54 print(NAMES, LOOKUP, area(), START)
+148 55 print(RULES, rule_count())
+152 56 print(counted(), counted())
+161 57 print(registry.EVENTS)
+f 103 164 47 main
+167 9 import registry
+177 11 from rules import RULES, rule_count
+179 20 ORIGIN = Vec(1, 2)
+180 21 NAMES: list[str] = ["a", "b"]
+182 22 SIZES: Final = (3, 4)
+184 23 SCALE = 2.5
+185 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+199 25 _hidden = [10]
+201 26 START = log("tables")
+f 168 203 1 <module>
+206 9 import registry
+225 47 def main() -> None:
+230 61 main()

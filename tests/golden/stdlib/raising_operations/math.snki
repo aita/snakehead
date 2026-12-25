@@ -23,7 +23,7 @@ def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
 def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
-def factorial(n: int) -> int: may raise ValueError; may allocate
+def factorial(n: int) -> int: may raise ValueError, OverflowError; may allocate
 def _gcd2(a: int, b: int) -> int: may allocate
 def gcd(integers: tuple[int, ...]) -> int: may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n

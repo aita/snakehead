@@ -56,7 +56,7 @@ every heap class
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
-  count them, and a fault's unwind puts the count back.
+  count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
@@ -200,13 +200,14 @@ code and the runtime have nothing of what follows. How the threads' side works:
   region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
-  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
+  until `share()` promoted what it holds.
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
   thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
-  bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
+  bits; under it no user code, no raise and no other lock
   but the second of a two-object operation, in address order. Reads take it too in 0.3. The
   containers and iterators give values instead of references into their storage (built: Lists,
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
@@ -434,11 +435,9 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
   included (334,510 frames at depth 12: +5.36M instructions live, +4.36M ctx). Instructions
   +4.6% instead of +5.7%; the time does not move (+2.7% against +2.8% in that run): the
   program waits on memory, not on these instructions. The other programs stay at +0.6% or
-  less. A fault's or a fatal error's jump puts the head back: the frames it jumps past
-  run no destructor, so each record (`Recovery`) keeps the head when it is pushed, as it keeps
-  the depth, and the jump restores it (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`,
-  `shadow_frames_after_jumps`, which fails without it). That costs a store at each `try` and
-  host entry, and nothing in the frames.
+  less. A fatal error's jump puts the head back: the frames it jumps past
+  run no destructor, so each host entry's record (`Recovery`) keeps the head, as it keeps
+  the depth (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`, `shadow_frames`).
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go
@@ -500,7 +499,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   not take for megabytes.) When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
-  `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
+  `run_main`'s and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
   outside any entry, it lowers the flag alone (`decline_step()`): the next
   allocation raises it again, and so does the end of an unrooted frame, where the step may be taken. Where
@@ -620,7 +619,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
-  lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
+  lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a
   host entry. On: the iterators of `map`,
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the

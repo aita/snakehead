@@ -64,7 +64,10 @@ snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_calls::snk_h_hits_deep += 1;
         ::snk::functools_cache_calls::snk_h_hits_deep = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_calls::snk_h_hits_deep);
-        return ::snk::functools_cache_calls::snk_h_cache_deep[snk_h_key];
+        // L13: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_deep.item(snk_h_key, item_1), 13);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -135,6 +138,7 @@ SNK_SMALL snakehead::list<snakehead::Int> _decorated_pick(Color c, std::pair<sna
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::print("pick", snakehead::str(enum_name_(c)), xs, flag);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     return snakehead::list<snakehead::Int>{std::get<0>(xs)};
 }
@@ -161,7 +165,10 @@ snakehead::list<snakehead::Int> snk_h_cached_pick(snakehead::Int snk_h_how, Colo
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_calls::snk_h_hits_pick += 1;
         ::snk::functools_cache_calls::snk_h_hits_pick = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_calls::snk_h_hits_pick);
-        return ::snk::functools_cache_calls::snk_h_cache_pick[snk_h_key];
+        // L18: lru_cache(None)
+        snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_pick.item(snk_h_key, item_1), 18);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -241,6 +248,7 @@ snakehead::Int _decorated_again(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("again", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: return n if n == 0 else again(n - 1) + 1
     snakehead::Int value_1;
@@ -366,6 +374,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(std::var
     snakehead::print("maybe", ::snk::functools_cache_calls::union_text_(s),
                      ::snk::functools_cache_calls::union_text_(k));
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     return s;
 }
@@ -395,7 +404,10 @@ std::variant<snakehead::str, std::monostate> snk_h_cached_maybe(snakehead::Int s
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::functools_cache_calls::snk_h_hits_maybe += 1;
         ::snk::functools_cache_calls::snk_h_hits_maybe = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_calls::snk_h_hits_maybe);
-        return ::snk::functools_cache_calls::snk_h_cache_maybe[snk_h_key];
+        // L30: cache
+        std::variant<snakehead::str, std::monostate> item_1{};
+        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_maybe.item(snk_h_key, item_1), 30);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
@@ -491,7 +503,10 @@ snakehead::Int snk_h_cached_now(snakehead::Int snk_h_how)
         snakehead::shadow::root<0>(snk_roots_, snk_h_key);
         ::snk::functools_cache_calls::snk_h_hits_now += 1;
         ::snk::functools_cache_calls::snk_h_hits_now = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_calls::snk_h_hits_now);
-        return ::snk::functools_cache_calls::snk_h_cache_now[snk_h_key];
+        // L36: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_now.item(snk_h_key, item_1), 36);
+        return item_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, snk_h_key);
     }
@@ -592,6 +607,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_cached_deep_1);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_deep_1);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> a = ::snk::functools_cache_calls::snk_h_cached_pick(3,
                                                                                         Color::RED,
@@ -634,6 +650,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L55: print(again(3), again(3), again.cache_info())
     snakehead::Int snk_h_cached_again_1 = ::snk::functools_cache_calls::snk_h_cached_again(2, 3);
@@ -646,6 +663,7 @@ void main()
                      ::snk::functools_cache_calls::snk_h_info_again());
     snakehead::shadow::root<5>(snk_roots_, snk_h_cached_again_1);
     snakehead::shadow::root<6>(snk_roots_, snk_h_cached_again_2);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
     std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_1 = ::snk::functools_cache_calls::snk_h_cached_maybe(2,
@@ -694,6 +712,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(now(), now(), now.cache_info())
     snakehead::Int snk_h_cached_now_1 = ::snk::functools_cache_calls::snk_h_cached_now(1);
@@ -706,6 +725,7 @@ void main()
                      ::snk::functools_cache_calls::snk_h_info_now());
     snakehead::shadow::root<12>(snk_roots_, snk_h_cached_now_1);
     snakehead::shadow::root<13>(snk_roots_, snk_h_cached_now_2);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(apply(again, 2), again.cache_info())
     snakehead::Int apply_1 = ::snk::functools_cache_calls::apply(::snk::functools_cache_calls::snk_h_value_again,
@@ -714,9 +734,11 @@ void main()
     SNK_CHECK(58);
     snakehead::print(apply_1, ::snk::functools_cache_calls::snk_h_info_again());
     snakehead::shadow::root<14>(snk_roots_, apply_1);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     ::snk::functools_cache_calls::snk_h_clear_again();
     snakehead::print(::snk::functools_cache_calls::snk_h_info_again());
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }
 
@@ -763,7 +785,10 @@ snakehead::Int snk_h_cached_fail(snakehead::Int snk_h_how, snakehead::Int n)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         ::snk::functools_cache_calls::snk_h_hits_fail += 1;
         ::snk::functools_cache_calls::snk_h_hits_fail = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_calls::snk_h_hits_fail);
-        return ::snk::functools_cache_calls::snk_h_cache_fail[snk_h_key];
+        // L63: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_fail.item(snk_h_key, item_1), 63);
+        return item_1;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -825,6 +850,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "functools_cache_calls.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::functools_cache_calls::snk_h_cache_deep = snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>(snakehead::dict<std::pair<snakehead::Int,
                                                                                                                                                           snakehead::Int>,
                                                                                                                                                           snakehead::Int>());
@@ -877,7 +903,16 @@ void snk_h_top()
             SNK_CHECK(73);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
-            snakehead::print("RecursionError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L75: print("RecursionError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(75);
+            snakehead::shadow::safe_point();
+            snakehead::print("RecursionError", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(75);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

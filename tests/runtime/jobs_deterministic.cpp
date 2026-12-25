@@ -42,12 +42,12 @@ list<Int> chatter(Int job, Int n)
     return l;
 }
 
-// a job that faults half way
+// a job that raises half way
 list<Int> faulty(Int job, Int n)
 {
     print(str("faulty"), Int(job), str("starts"));
     if (n.value() > 2)
-        fault_message(FaultKind::ValueError, "too many", 8);
+        raise_kind(FaultKind::ValueError, "too many");
     return list<Int>();
 }
 
@@ -78,7 +78,7 @@ std::vector<std::string> scenario()
         list<Int> l;
         const bool faulted = guarded_call([&] { l = j->result(); });
         if (faulted) {
-            print(str("job"), Int(k), str("faulted:"), str(fault_name()), str(ctx().fault.message));
+            print(str("job"), Int(k), str("faulted:"), str(fault_name()), exception_str(fault_exception()));
             continue;
         }
         std::string line = "job " + std::to_string(k) + " gave";

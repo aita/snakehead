@@ -28,8 +28,7 @@ SNK_SMALL snakehead::str P::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "print_argument_order.py", 10};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::print("str");
     return "P";
 }
@@ -92,6 +91,7 @@ void main()
     snakehead::print(_str_1);
     snakehead::shadow::root<7>(snk_roots_, _str_1);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(P(1), g())
     P* snk_h_print_arg0_25_4 = snakehead::init(p_obj_2.make(), 1);
@@ -103,6 +103,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(25);
     snakehead::print(snk_h_print_text0_25_4, snk_h_print_arg1_25_4);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(P(2), q.n)
     P* snk_h_print_arg0_26_4 = snakehead::init(p_obj_3.make(), 2);
@@ -114,6 +115,7 @@ void main()
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(26);
     snakehead::print(snk_h_print_text0_26_4, snk_h_print_arg1_26_4);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: print(P(3), g(), sep="-")
     P* snk_h_print_arg0_27_4 = snakehead::init(p_obj_4.make(), 3);
@@ -125,6 +127,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(27);
     snakehead::print_with("-", "\n", snk_h_print_text0_27_4, snk_h_print_arg1_27_4);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(P(4), g(), end="!")
     P* snk_h_print_arg0_28_4 = snakehead::init(p_obj_5.make(), 4);
@@ -136,6 +139,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(28);
     snakehead::print_with(" ", "!", snk_h_print_text0_28_4, snk_h_print_arg1_28_4);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print();
     snakehead::shadow::safe_point();

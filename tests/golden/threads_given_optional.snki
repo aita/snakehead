@@ -3,7 +3,7 @@ module threads_given_optional (threads_given_optional.py)
 imports threading
 def touch() -> None: may allocate
 def other() -> None: may allocate
-def make() -> Thread: may raise TypeError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
-def $init() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-def $start() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def make() -> Thread: may raise TypeError, KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
 cpp-interface cb810cb8ee7c3a58559810bf7476e23f

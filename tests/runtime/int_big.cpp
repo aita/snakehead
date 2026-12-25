@@ -57,9 +57,9 @@ std::string text_of(BaseException* e)
 // The pending exception, taken; "" when nothing is pending.
 std::string taken() { return raised() ? text_of(take_raised()) : ""; }
 
-// The operations whose errors are faults (to_double, truediv, to_decimal): f's text, or the fault's
+// f's text, or the exception's
 template <class F>
-std::string or_fault(F f)
+std::string or_raised(F f)
 {
     std::string out;
     try_([&] { f(out); }, except<BaseException>([&](BaseException* e) { out = text_of(e); }));
@@ -78,7 +78,7 @@ std::string result(bi::word w)
 template <class F>
 std::string float_result(F f)
 {
-    return or_fault([&](std::string& out) {
+    return or_raised([&](std::string& out) {
         const double x = f();
         char buf[64];
         std::snprintf(buf, sizeof buf, "%a", x);
@@ -168,7 +168,7 @@ void run_line(const std::string& line)
         got = result(bi::from_digits(f[2].substr(1), base, f[2][0] == '-'));
     } else if (op == "str") {
         const bi::word a = hex_word(f[1]);
-        got = or_fault([&](std::string& out) { out = bi::to_decimal(a); });
+        got = or_raised([&](std::string& out) { out = bi::to_decimal(a); });
     } else {
         const bi::word a = hex_word(f[1]);
         if (op == "neg")
@@ -182,7 +182,7 @@ void run_line(const std::string& line)
         else if (op == "bitlen")
             got = text_of_int(bi::bit_length(a));
         else if (op == "float") {
-            got = float_result([&] { return bi::to_double(a); });
+            got = float_result([&] { return to_float(Int::of_word(a)); });
             expect(got == float_of_repr(want), line + " (got " + got + ")");
             return;
         } else if (op == "hex")

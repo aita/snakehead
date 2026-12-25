@@ -25,5 +25,5 @@ Problem.$new_2_Problem_1: noraise; may allocate: line 57 allocates a Problem obj
 Named.__init__: noraise; may allocate: line 63 allocates a str
 Named.$new_2_Problem_1: may raise TypeError, AttributeError; may allocate: line 61 allocates a Named object (an exception)
 tried: may raise AttributeError; may allocate: line 68 calls Tag.of, which calls Tag.$new_0_Tag_1, which allocates a Tag object (its field value is a int | str | None) (line 23)
-$init: may raise AttributeError, IndexError, TypeError; may allocate: line 73 allocates a Tag object (its field value is a int | str | None)
-$start: may raise AttributeError, IndexError, TypeError; may allocate: line 73 calls $init, which allocates a Tag object (its field value is a int | str | None) (line 73)
+$init: may raise NameError, AttributeError, IndexError, TypeError; may allocate: line 73 allocates a Tag object (its field value is a int | str | None)
+$start: may raise NameError, AttributeError, IndexError, TypeError; may allocate: line 73 calls $init, which allocates a Tag object (its field value is a int | str | None) (line 73)

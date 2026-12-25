@@ -34,11 +34,13 @@ void main()
                      snakehead::own::neg(n + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())),
                      snakehead::own::neg(snakehead::own::sub<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()) * n, snakehead::Int(1))),
                      snakehead::own::neg((-std::int64_t{9223372036854775807} - 1) - n));
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::floordiv<1>(snakehead::own::neg(n - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }())), snakehead::Int(3)),
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) + n,
                      snakehead::own::neg(std::int64_t{9223372036854775807} + n),
                      snakehead::list<snakehead::Int>{snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {166199296u, 723291154u, 8u}}; return snakehead::bigint::constant_int(k); }()) - ::snk::neg_of_big_part::two(3)), n});
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }
 

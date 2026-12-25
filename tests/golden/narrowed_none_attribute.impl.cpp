@@ -79,7 +79,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "narrowed_none_attribute.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*, snakehead::str, snakehead::str);
     snakehead::stack<Holder> holder_obj;
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Holder* h = snakehead::init_rooted(holder_obj.make());
@@ -103,7 +103,16 @@ void main()
                 snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                snakehead::print("AttributeError:", snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L31: print("AttributeError:", e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                SNK_CHECK(31);
+                snakehead::shadow::safe_point();
+                snakehead::print("AttributeError:", tmp_1);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(31);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS
@@ -128,7 +137,16 @@ void main()
                 snakehead::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                snakehead::print("AttributeError:", snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L38: print("AttributeError:", e)
+                snakehead::str tmp_2 = snakehead::exception_str(e);
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                SNK_CHECK(38);
+                snakehead::shadow::safe_point();
+                snakehead::print("AttributeError:", tmp_2);
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<3>(snk_roots_);
+                SNK_CHECK(38);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS

@@ -183,6 +183,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_23_10);
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     xs.sort_less(lambda_closure_3{}, true);
     SNK_CHECK(24);
@@ -200,6 +201,7 @@ void main()
     snakehead::print(snk_h_comp_25_10);
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_25_10);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
     snakehead::list<snakehead::str> snk_h_comp_26_10;
@@ -227,6 +229,7 @@ void main()
     snakehead::print(snk_h_comp_26_10);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_26_10);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
     B* b_4 = snakehead::init(snakehead::make<B>(), 4, "four");
@@ -251,6 +254,7 @@ void main()
     snakehead::print(snk_h_comp_28_10);
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_28_10);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

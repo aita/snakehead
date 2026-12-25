@@ -31,13 +31,20 @@ void snk_u_TreeZpNode::init_(snakehead::Int value, snk_u_TreeZpNode* left, snk_u
 snakehead::str snk_u_TreeZpNode::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return snakehead::str();
     snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("Tree.Node(value=", value, ", left=",
-                             left ? left->repr_() : snakehead::str("None"), ", right=",
-                             right ? right->repr_() : snakehead::str("None"), ")");
+    const auto snk_h_text_left = left ? left->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_right = right ? right->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Tree.Node(value=", value, ", left=", snk_h_text_left, ", right=",
+                             snk_h_text_right, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -50,6 +57,8 @@ snakehead::str snk_u_TreeZpNode::str_()
 bool snk_u_TreeZpNode::eq_(const snk_u_TreeZpNode* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return false;
     return this == snk_h_other || value == snk_h_other->value && snakehead::py_eq(left,
                                                                                   snk_h_other->left) && snakehead::py_eq(right, snk_h_other->right);
 }
@@ -107,11 +116,18 @@ SNK_SMALL void snk_u_TreeZpError::init_(snakehead::Int at)
     static constexpr snakehead::Function fn_{"__init__", "nested_classes.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(at));
+    // L30: super().__init__(f"at {at}")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(at), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, at);
-    snakehead::set_exception_args(this, snakehead::box(snakehead::format("at ", at)));
+    snakehead::str value_1 = snakehead::format("at ", at);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, at);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    snakehead::set_exception_args(this, snakehead::box(value_1));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     this->at = snakehead::stored<snakehead::Int>(this, at);
 }
@@ -184,9 +200,14 @@ SNK_SMALL snakehead::str snk_u_ShapeZpPoint::label()
     static constexpr snakehead::Function fn_{"label", "nested_classes.py", 78};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L79: return f"at {self.x}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("at ", x);
+    snakehead::str value_1 = snakehead::format("at ", x);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void snk_u_ShapeZpPoint::trace_fields(snakehead::Tracer& t) const
@@ -381,7 +402,10 @@ void Conf::init_(snakehead::str name, snk_u_ConfZpDb* db, snakehead::dict<snakeh
 // (the __repr__ @dataclass generates)
 snakehead::str Conf::repr_() const
 {
-    return snakehead::format("Conf(name=", snakehead::repr(name), ", db=", db->repr_(), ", more=",
+    const auto snk_h_text_db = db->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Conf(name=", snakehead::repr(name), ", db=", snk_h_text_db, ", more=",
                              more, ")");
 }
 
@@ -567,7 +591,7 @@ void main()
               const snakehead::Descriptor*, snakehead::list<snakehead::Int>,
               snakehead::list<snk_u_ShapeZpKind>, snakehead::shadow::ErasedWide, snk_u_ShapeZpKind,
               snakehead::list<snk_u_ShapeZpKind>, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snk_u_ShapeZpKind, snk_u_ShapeZpRow*,
+              snakehead::str, snakehead::str, snk_u_ShapeZpKind, snk_u_ShapeZpRow*,
               snk_u_ShapeZpBox<snakehead::Int>*, snakehead::str, snakehead::str, Conf*,
               snakehead::Int);
     snakehead::stack<snk_u_TreeZpNode> tree_node_obj;
@@ -636,8 +660,10 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::str snk_h_print_text1_136_4 = snk_h_print_arg1_136_4->str_();
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(136);
     snakehead::print(snk_h_print_arg0_136_4, snk_h_print_text1_136_4, snk_h_print_arg2_136_4);
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg0_136_4);
+    SNK_CHECK(136);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -646,11 +672,13 @@ void main()
             SNK_CHECK(138);
         },
         snakehead::except<snk_u_TreeZpError>([&](snk_u_TreeZpError* e) {
+            SNK_FRAME(void);
             // L140: print("error", e, e.at, repr(e), type(e).__name__, type(e).__qualname__)
             snakehead::Int snk_h_print_arg2_140_8 = e->at;
             snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg2_140_8);
             snakehead::str snk_h_print_arg3_140_8 = snakehead::exception_repr(e);
             snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg3_140_8);
+            SNK_CHECK(140);
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_arg4_140_8 = snakehead::type_attr_name(snakehead::type_of(e));
             snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg4_140_8);
@@ -660,6 +688,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_140_8 = snakehead::exception_str(e);
             snakehead::shadow::root<18>(snk_roots_, snk_h_print_text1_140_8);
+            SNK_CHECK(140);
             snakehead::shadow::safe_point();
             snakehead::print("error", snk_h_print_text1_140_8, snk_h_print_arg2_140_8,
                              snk_h_print_arg3_140_8, snk_h_print_arg4_140_8,
@@ -673,6 +702,7 @@ void main()
             snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::shadow::unroot<17>(snk_roots_);
             snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(140);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -694,10 +724,13 @@ void main()
     snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_142_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_142_4 = n->str_();
+    SNK_CHECK(142);
     snakehead::str snk_h_print_text3_142_4 = snk_h_print_arg3_142_4->str_();
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(142);
     snakehead::print(snk_h_print_text0_142_4, true, snk_h_print_arg2_142_4,
                      snk_h_print_text3_142_4);
+    SNK_CHECK(142);
     snakehead::shadow::safe_point();
     // L143: print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__, Tree.Node.__module__)
     const snakehead::Descriptor* snk_h_print_arg0_143_4 = &snk_u_TreeZpNode::descriptor;
@@ -717,6 +750,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, snk_h_print_text1_143_4);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snk_u_TreeZpNode* snk_h_part_left_145_37 = n->left;
     snakehead::shadow::root<24>(snk_roots_, snk_h_part_left_145_37);
@@ -724,6 +758,7 @@ void main()
         snakehead::Int v = n->value;
         snakehead::Int w = snk_h_part_left_145_37->value;
         snakehead::print(v, w);
+        SNK_CHECK(146);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<19>(snk_roots_);
@@ -747,6 +782,7 @@ void main()
     snakehead::shadow::root<26>(snk_roots_, snk_u_1);
     snakehead::shadow::root<27>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<28>(snk_roots_);
+    SNK_CHECK(148);
     snakehead::shadow::safe_point();
     // L149: print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH + 1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
     snk_u_ShapeZpKind snk_u_4 = snk_u_ShapeZpKind::ROUND;
@@ -766,6 +802,7 @@ void main()
                      snakehead::str(repr_text(snk_u_ShapeZpOpt::A)));
     snakehead::shadow::root<29>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(149);
     snakehead::shadow::safe_point();
     // L150: print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT, Shape.sizes, [k for k in Shape.Kind])
     const snakehead::Descriptor* snk_h_print_arg0_150_4 = &snk_u_ShapeZpKind_type_;
@@ -830,6 +867,7 @@ void main()
     snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -847,13 +885,21 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L154: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<43>(snk_roots_, tmp_1);
+            SNK_CHECK(154);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<43>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<43>(snk_roots_);
+            SNK_CHECK(154);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snk_u_ShapeZpKind snk_h_subject_155_4 = c->kind;
-    snakehead::shadow::root<43>(snk_roots_, snk_h_subject_155_4);
+    snakehead::shadow::root<44>(snk_roots_, snk_h_subject_155_4);
     if (snk_h_subject_155_4 == snk_u_ShapeZpKind::ROUND) {
         snakehead::print("round");
         snakehead::shadow::safe_point();
@@ -861,49 +907,54 @@ void main()
         snakehead::print("square");
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
     snk_u_ShapeZpRow* row = shape_row_obj.make(snakehead::KeyOrder<1>{0}, 1);
-    snakehead::shadow::root<44>(snk_roots_, row);
+    snakehead::shadow::root<45>(snk_roots_, row);
     snakehead::shadow::safe_point();
     snk_u_ShapeZpBox<snakehead::Int>* box = snakehead::init(shape_box_obj.make(), 3);
-    snakehead::shadow::root<45>(snk_roots_, box);
+    snakehead::shadow::root<46>(snk_roots_, box);
     snakehead::shadow::safe_point();
     // L162: print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
     snakehead::str label_1 = ::snk::nested_classes::label<snk_u_ShapeZpPoint*>(c->at);
-    snakehead::shadow::root<46>(snk_roots_, label_1);
+    snakehead::shadow::root<47>(snk_roots_, label_1);
     snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(162);
     snakehead::str Shape_Kind_label_1 = ::snk::nested_classes::snk_u_ShapeZpKind_label(snk_u_ShapeZpKind::ROUND);
-    snakehead::shadow::root<47>(snk_roots_, Shape_Kind_label_1);
+    snakehead::shadow::root<48>(snk_roots_, Shape_Kind_label_1);
     SNK_CHECK(162);
     snakehead::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != nullptr,
                      snakehead::type_attr_name(snakehead::type_of(box)));
-    snakehead::shadow::root<47>(snk_roots_, Shape_Kind_label_1);
-    snakehead::shadow::root<46>(snk_roots_, label_1);
-    snakehead::shadow::root<44>(snk_roots_, row);
+    snakehead::shadow::root<48>(snk_roots_, Shape_Kind_label_1);
+    snakehead::shadow::root<47>(snk_roots_, label_1);
+    snakehead::shadow::root<45>(snk_roots_, row);
+    snakehead::shadow::unroot<48>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::unroot<47>(snk_roots_);
     snakehead::shadow::unroot<45>(snk_roots_);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<44>(snk_roots_);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     Conf* conf = snakehead::init_rooted(conf_obj.make(), "a",
                                         snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 3),
                                         snakehead::dict<snakehead::str, snk_u_ConfZpDb*>());
-    snakehead::shadow::root<48>(snk_roots_, conf);
+    snakehead::shadow::root<49>(snk_roots_, conf);
     snakehead::shadow::safe_point();
     conf->more.set("x", snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 1));
     snakehead::shadow::safe_point();
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
     bool snk_h_print_arg1_165_4 = conf->db->eq_(snakehead::init_rooted(conf_db_obj.make(), "h", 3));
     snakehead::shadow::safe_point();
-    snakehead::Int snk_h_print_arg2_165_4 = snakehead::dict<snk_u_ConfZpDb*, snakehead::Int>{{conf->db,
-                                                                                              1}}[snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 3)];
-    snakehead::shadow::root<49>(snk_roots_, snk_h_print_arg2_165_4);
+    // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
+    snakehead::Int item_1{};
+    SNK_REQUIRE((snakehead::dict<snk_u_ConfZpDb*, snakehead::Int>{{conf->db, 1}}.item(snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 3), item_1)),
+                165);
+    snakehead::shadow::root<50>(snk_roots_, item_1);
     snakehead::shadow::safe_point();
+    snakehead::Int snk_h_print_arg2_165_4 = item_1;
     snakehead::str snk_h_print_text0_165_4 = conf->str_();
-    snakehead::shadow::unroot<48>(snk_roots_);
+    snakehead::shadow::unroot<49>(snk_roots_);
+    SNK_CHECK(165);
     snakehead::print(snk_h_print_text0_165_4, snk_h_print_arg1_165_4, snk_h_print_arg2_165_4);
-    snakehead::shadow::root<49>(snk_roots_, snk_h_print_arg2_165_4);
+    SNK_CHECK(165);
     snakehead::shadow::safe_point();
 }
 

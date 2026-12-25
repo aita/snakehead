@@ -23,7 +23,7 @@ CPP_KEYWORDS = [
     # functions it calls unqualified, which a member would hide
     "repr_text", "to_text",
     # the test macros (snakehead/check.hpp)
-    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL", "SNK_ENTER_CALLED", "SNK_ENTER_POLL_CALLED",
+    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL",
     "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
     "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has
@@ -49,7 +49,7 @@ MEMBER_STEMS = [
     "init", "repr", "str", "format", "eq", "ne", "hash", "lt", "le", "gt", "ge", "enter", "exit", "post_init", "keys",
     "self",
     # the locals a frame of the test macros declares
-    "fn", "snk_ret", "snk_fn", "depth", "snk_onward",
+    "fn", "snk_ret", "snk_fn", "depth",
     # a generator's members of the runtime's base (generators.hpp)
     "exc", "caller_exc",
     # the locals a generated dunder declares

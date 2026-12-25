@@ -35,31 +35,32 @@ file noalloc_generic_local.impl.cpp noalloc_generic_local.py
 64 57 y = [2]
 65 58 n = 0
 82 59 for i in range(1000):
-87 60 n += pick(x, y, i % 2 == 0)[0]
-93 61 print(n, x, y)
-98 62 print(
-103 67 print(
-108 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
-112 74 print(longer(x, y), longer([1, 2], y))
-119 75 print(
-122 76 swapped({"a": 1}, frozenset([4]), y, True),
-126 75 print(
-127 76 swapped({"a": 1}, frozenset([4]), y, True),
-131 75 print(
-134 77 swapped({"b": 1}, frozenset([5]), "k", False),
-138 75 print(
-139 77 swapped({"b": 1}, frozenset([5]), "k", False),
-145 79 u: list[int] | str = [3]
-148 80 v: list[int] | str = "w"
-151 81 print(pick(u, v, True), pick(u, v, False))
-159 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-161 82 print(
-163 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-180 82 print(
-182 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-197 82 print(
-198 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-211 82 print(
-f 59 219 55 main
-222 87 main()
-f 223 230 1 <module>
+88 60 n += pick(x, y, i % 2 == 0)[0]
+96 61 print(n, x, y)
+102 62 print(
+108 67 print(
+114 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
+119 74 print(longer(x, y), longer([1, 2], y))
+127 75 print(
+130 76 swapped({"a": 1}, frozenset([4]), y, True),
+134 75 print(
+135 76 swapped({"a": 1}, frozenset([4]), y, True),
+139 75 print(
+142 77 swapped({"b": 1}, frozenset([5]), "k", False),
+146 75 print(
+147 77 swapped({"b": 1}, frozenset([5]), "k", False),
+152 75 print(
+154 79 u: list[int] | str = [3]
+157 80 v: list[int] | str = "w"
+160 81 print(pick(u, v, True), pick(u, v, False))
+169 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+171 82 print(
+173 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+190 82 print(
+192 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+207 82 print(
+208 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+221 82 print(
+f 59 230 55 main
+233 87 main()
+f 234 241 1 <module>

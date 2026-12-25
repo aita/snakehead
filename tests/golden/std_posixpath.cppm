@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

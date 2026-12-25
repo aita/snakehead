@@ -66,6 +66,6 @@ kept_text: noraise; may allocate: line 545 allocates a N object (it escapes: sto
 Mode_rank: noraise; noalloc
 Mode_str_: noraise; noalloc
 Mode_repr_: noraise; noalloc
-$init: may raise ValueError, AssertionError; may allocate: line 118 allocates a Bag object (it escapes: stored in a module variable at line 118)
-$start: may raise ValueError, AssertionError; may allocate: line 117 calls $init, which allocates a Bag object (it escapes: stored in a module variable at line 118) (line 118)
+$init: may raise NameError, ValueError, AssertionError; may allocate: line 118 allocates a Bag object (it escapes: stored in a module variable at line 118)
+$start: may raise NameError, ValueError, AssertionError; may allocate: line 117 calls $init, which allocates a Bag object (it escapes: stored in a module variable at line 118) (line 118)
 lambda (line 442): may raise AttributeError; noalloc

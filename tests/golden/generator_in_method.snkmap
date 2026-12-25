@@ -37,4 +37,4 @@ c 259 297 16 g_gen2
 345 23 def main() -> None:
 350 24 b = Box(5)
 354 25 print(b.items(), b.below(), b.n)
-f 346 365 23 main
+f 346 366 23 main

@@ -44,7 +44,7 @@ class Range: heap
   field hi: T
   def __init__(lo: T, hi: T) -> None: noalloc; escapes lo, hi
   def has(x: T) -> bool: may raise ValueError, RecursionError; noalloc
-def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-cpp-interface 8b99d60e37b0507456acfed225718cfe
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+cpp-interface 99b75bc1232fc99816ff73ab0b93d612

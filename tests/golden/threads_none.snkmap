@@ -78,12 +78,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_none.cppm threads_none.py
 0 62 main()
 21 6 class Node:
@@ -115,29 +115,29 @@ f 48 98 18 flips
 137 37 if cur is not None:
 139 38 cur.n = 7
 l 117 146
-148 40 kinds.add(str(e))
-l 147 149
-150 30 try:
-f 102 152 25 reads
-155 43 def main() -> None:
-160 45 kinds: set[str] = set()
-161 46 wrong: list[int] = []
-169 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
-174 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
-202 50 writer = Thread(target=flips, args=(20000,))
-214 51 for t in readers:
-219 52 t.start()
-222 53 writer.start()
-224 54 writer.join()
-227 55 stop = True
-228 56 for t in readers:
-233 57 t.join()
-238 58 print(len(wrong), len(kinds - known))
-f 156 243 43 main
-246 1 """A module variable tested not None, and set to None by another thread before it is read again:
-253 14 cur: Node | None = None
-254 15 stop = False
-f 247 255 1 <module>
-258 1 """A module variable tested not None, and set to None by another thread before it is read again:
-274 43 def main() -> None:
-279 62 main()
+150 40 kinds.add(str(e))
+l 147 153
+154 30 try:
+f 102 156 25 reads
+159 43 def main() -> None:
+164 45 kinds: set[str] = set()
+165 46 wrong: list[int] = []
+173 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
+178 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
+206 50 writer = Thread(target=flips, args=(20000,))
+218 51 for t in readers:
+223 52 t.start()
+226 53 writer.start()
+228 54 writer.join()
+231 55 stop = True
+232 56 for t in readers:
+237 57 t.join()
+242 58 print(len(wrong), len(kinds - known))
+f 160 247 43 main
+250 1 """A module variable tested not None, and set to None by another thread before it is read again:
+257 14 cur: Node | None = None
+258 15 stop = False
+f 251 259 1 <module>
+262 1 """A module variable tested not None, and set to None by another thread before it is read again:
+278 43 def main() -> None:
+283 62 main()

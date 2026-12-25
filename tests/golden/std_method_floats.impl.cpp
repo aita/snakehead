@@ -107,6 +107,7 @@ void snk_h_top()
             snakehead::line_arg(triangular_1),
             snakehead::line_arg(choices_1));
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* snk_h_print_arg0_21_0 = snakehead::init_rooted(timedelta_obj.make(),
@@ -204,6 +205,7 @@ void snk_h_top()
     snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_21_0);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: print(R(3).twice())
     R* r_1 = snakehead::init_rooted(snakehead::make<R>(), std::variant<snakehead::Int,

@@ -1582,8 +1582,7 @@ tasks:
   machine arithmetic (measured: a nested loop of `(i ^ j) & 3`, 3.16 ms raw against 6.53 ms as
   a `RangeLoop`), and the values past the edge are CPython's (`tests/cases/int_range_edge.py`).
   In a generator, whose body cannot be lowered twice (its resumption points), a counter is
-  raw only for a stop proven 64-bit; the cut flag stays there as a fault that cannot be
-  reached.
+  raw too, and ends with an OverflowError where its values pass 64 bits (`range_cut`).
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and

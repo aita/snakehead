@@ -76,6 +76,7 @@ namespace snk::binascii {
 // Compute CRC-32 incrementally.
 snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int crc = snakehead::small(static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{4294967295});
     // L189: for i in range(len(data)):
     //           crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
@@ -89,13 +90,21 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
+            // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+            snakehead::Int item_1{};
+            SNK_REQUIRE(::snk::binascii::CRC_.item(static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL), item_1),
+                        190);
             snakehead::replace(crc,
-                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
+                               snakehead::own::xor_<2>(item_1, snakehead::rshift(crc, snakehead::Int(8))));
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+            snakehead::Int item_2{};
+            SNK_REQUIRE(::snk::binascii::CRC_.item(static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL), item_2),
+                        190);
             snakehead::replace(crc,
-                               snakehead::own::xor_<2>(::snk::binascii::CRC_[static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL)], snakehead::rshift(crc, snakehead::Int(8))));
+                               snakehead::own::xor_<2>(item_2, snakehead::rshift(crc, snakehead::Int(8))));
         }
     }
     return crc ^ std::int64_t{4294967295};

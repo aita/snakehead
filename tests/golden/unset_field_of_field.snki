@@ -16,7 +16,7 @@ class Holder: heap
   field b: Late | None
   def __init__(a: Late, b: Late | None) -> None: noalloc; escapes a, b
   def get() -> tuple[int, int, bool, bool]: may raise AttributeError, RecursionError; noalloc
-  def change() -> str: may raise AttributeError, TypeError, RecursionError; may allocate
+  def change() -> str: may raise AttributeError, TypeError, ValueError, RecursionError; may allocate
 class Reader(io.BufferedIOBase): heap
   field k: int
   def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
@@ -25,6 +25,6 @@ class Outer: heap
   field r: Reader
   def __init__(r: Reader) -> None: noalloc; escapes r
   def state() -> tuple[bool, bool, int]: may raise AttributeError, RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
-def $init() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
-def $start() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+def $init() -> None: may raise RecursionError, AttributeError, TypeError, UnicodeEncodeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, AttributeError, TypeError, UnicodeEncodeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException; may allocate
 cpp-interface adfd8d59ead51606d40fe9c63a42f2e3

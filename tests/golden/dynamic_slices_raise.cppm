@@ -117,7 +117,7 @@ inline const bool snk_dyn_Bad_registered_ = snakehead::dyn::register_class(&snk_
 
 // the names of class Bad2 for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Bad2_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Bad2*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Bad2*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Bad2*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Bad2*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Method snk_dyn_Bad2_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Bad2*>(o)->init_(); return snakehead::Any(); }},

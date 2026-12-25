@@ -113,6 +113,7 @@ void main()
             SNK_CHECK(30);
             snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1);
             snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+            SNK_CHECK(30);
         }
     }
 }

@@ -501,6 +501,7 @@ void main()
     snakehead::print(out_);
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

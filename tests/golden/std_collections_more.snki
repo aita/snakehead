@@ -17,7 +17,7 @@ class Tree: heap
   def __init__(v: T, kids: list[Tree[T]]) -> None: noalloc; escapes v, kids
   def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
 def one() -> int: noalloc
-def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, IndexError; may allocate
-cpp-interface a440fc8e7f723872f65f1711508c7340
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+cpp-interface f620c7226f7b0c01e351405943f53134

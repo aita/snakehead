@@ -12,21 +12,21 @@ c 36 62 22 gen
 c 103 140 10 C_gen
 194 15 for i in range(self.n):
 205 16 yield str(i)
-c 182 219 14 C_it
-262 7 def __init__(self) -> None:
-264 8 self.n = 3
-268 10 def gen(self) -> Generator[int, None, None]:
-f 269 274 10 gen
-277 14 def it(self) -> Iterator[str]:
-f 278 283 14 it
-286 18 def both(self) -> list[int]:
-292 19 return list(self.gen()) + [len(set(self.it()))]
-f 287 330 18 both
-333 26 def local() -> list[str]:
-338 27 c = C()
-340 28 return list(c.it())
-f 334 360 26 local
-363 31 obj = C()
-370 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
-f 364 442 1 <module>
-445 31 obj = C()
+c 182 225 14 C_it
+269 7 def __init__(self) -> None:
+271 8 self.n = 3
+275 10 def gen(self) -> Generator[int, None, None]:
+f 276 281 10 gen
+284 14 def it(self) -> Iterator[str]:
+f 285 290 14 it
+293 18 def both(self) -> list[int]:
+299 19 return list(self.gen()) + [len(set(self.it()))]
+f 294 337 18 both
+340 26 def local() -> list[str]:
+345 27 c = C()
+347 28 return list(c.it())
+f 341 367 26 local
+370 31 obj = C()
+377 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
+f 371 450 1 <module>
+453 31 obj = C()

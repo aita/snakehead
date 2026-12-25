@@ -25,6 +25,7 @@ SNK_SMALL void main()
     double scaled_2 = ::snk::fault_constrained_generic_line::scaled<double>(1.5, 2);
     SNK_CHECK(12);
     snakehead::print(scaled_1, scaled_2);
+    SNK_CHECK(12);
     // L13: print(scaled(2.5, -1))
     double scaled_3 = ::snk::fault_constrained_generic_line::scaled<double>(2.5, -1);
     SNK_CHECK(13);

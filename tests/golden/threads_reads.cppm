@@ -82,7 +82,9 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
     // L41: x = make[r.below(len(make))]
     snakehead::Int below_1 = r->below(snakehead::len(make));
     SNK_CHECK(41);
-    T x = make[below_1];
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(make.item(below_1, item_1), 41);
+    T x = item_1;
     std::int64_t n = snakehead::len(xs).value();
     SNK_ROOTS(depth_.context(), decltype(xs), decltype(make), decltype(r), snakehead::Int, T,
               snakehead::Int);
@@ -118,6 +120,7 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         SNK_CHECK(54);
         xs.insert(below_3, x);
         snakehead::shadow::root<4>(snk_roots_, x);
+        SNK_CHECK(54);
         snakehead::shadow::safe_point();
     } else if (k == 4) {
         // L56: del xs[r.below(n)]
@@ -130,7 +133,7 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         // L58: xs[r.below(n)] = x
         snakehead::Int below_5 = r->below(snakehead::small(n));
         SNK_CHECK(58);
-        xs.set(below_5, x);
+        SNK_REQUIRE(xs.put(below_5, x), 58);
     } else if (k == 6) {
         xs.reverse();
         snakehead::shadow::safe_point();
@@ -163,6 +166,7 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         snakehead::shadow::safe_point();
     } else if (k == 12) {
         snakehead::shadow::root<0>(snk_roots_, xs *= 2);
+        SNK_CHECK(74);
         snakehead::shadow::safe_point();
     } else if (k == 13) {
         snakehead::shadow::root<0>(snk_roots_, xs += make.slice(0, 5));
@@ -171,10 +175,11 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         // L78: xs[r.below(n)] = xs[r.below(n)]
         snakehead::Int below_6 = r->below(snakehead::small(n));
         SNK_CHECK(78);
-        T tmp_1 = xs[below_6];
+        T item_2 = snakehead::unfilled<T>();
+        SNK_REQUIRE(xs.item(below_6, item_2), 78);
         snakehead::Int below_7 = r->below(snakehead::small(n));
         SNK_CHECK(78);
-        xs.set(below_7, tmp_1);
+        SNK_REQUIRE(xs.put(below_7, item_2), 78);
     }
 }
 

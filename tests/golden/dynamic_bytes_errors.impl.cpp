@@ -27,7 +27,8 @@ void show(snakehead::Any what, snakehead::Any f)
     static constexpr snakehead::Function fn_{"show", "dynamic_bytes_errors.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::Any, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(f), snakehead::Any, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::try_(
@@ -48,18 +49,29 @@ void show(snakehead::Any what, snakehead::Any f)
             snakehead::shadow::root<3>(snk_roots_, tmp_2);
             snakehead::shadow::root<0>(snk_roots_, what);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-            snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L17: print(what, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, snk_u, tmp_3);
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 snakehead::Any lambda_closure_0::operator()()
@@ -3683,6 +3695,7 @@ snakehead::Any lambda_closure_188::operator()()
                                                         {::snk::dynamic_bytes_errors::AA});
             SNK_CHECK(211);
             snk_h_comp_211_18.append(tmp_6);
+            SNK_CHECK(211);
         }
     }
     return snakehead::box(snk_h_comp_211_18);
@@ -3788,2092 +3801,2280 @@ void snk_h_top()
     snakehead::Any what = snakehead::box(snakehead::Int(1));
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::safe_point();
-    snakehead::Any f = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{}),
-                                                []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<1>(snk_roots_, f);
+    snakehead::Any tmp_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what, f);
+    ::snk::dynamic_bytes_errors::show(what, tmp_1);
     SNK_CHECK(20);
     // L21: show(2, lambda: v(b"a")+1)
     snakehead::Any what_1 = snakehead::box(snakehead::Int(2));
     snakehead::shadow::root<2>(snk_roots_, what_1);
     snakehead::shadow::safe_point();
-    snakehead::Any f_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<3>(snk_roots_, f_1);
+    snakehead::Any tmp_2 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_1, f_1);
+    ::snk::dynamic_bytes_errors::show(what_1, tmp_2);
     SNK_CHECK(21);
     // L22: show(3, lambda: bytearray(v(b"a"))+v(("s")))
     snakehead::Any what_2 = snakehead::box(snakehead::Int(3));
     snakehead::shadow::root<4>(snk_roots_, what_2);
     snakehead::shadow::safe_point();
-    snakehead::Any f_2 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<5>(snk_roots_, f_2);
+    snakehead::Any tmp_3 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_2, f_2);
+    ::snk::dynamic_bytes_errors::show(what_2, tmp_3);
     SNK_CHECK(22);
     // L23: show(4, lambda: bytearray(v(b"a"))+1)
     snakehead::Any what_3 = snakehead::box(snakehead::Int(4));
     snakehead::shadow::root<6>(snk_roots_, what_3);
     snakehead::shadow::safe_point();
-    snakehead::Any f_3 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<7>(snk_roots_, f_3);
+    snakehead::Any tmp_4 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_3, f_3);
+    ::snk::dynamic_bytes_errors::show(what_3, tmp_4);
     SNK_CHECK(23);
     // L24: show(5, lambda: 1+v(b"a"))
     snakehead::Any what_4 = snakehead::box(snakehead::Int(5));
     snakehead::shadow::root<8>(snk_roots_, what_4);
     snakehead::shadow::safe_point();
-    snakehead::Any f_4 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_4{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<9>(snk_roots_, f_4);
+    snakehead::Any tmp_5 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_4{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<9>(snk_roots_, tmp_5);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_4, f_4);
+    ::snk::dynamic_bytes_errors::show(what_4, tmp_5);
     SNK_CHECK(24);
     // L25: show(6, lambda: v(("s"))+v(b"a"))
     snakehead::Any what_5 = snakehead::box(snakehead::Int(6));
     snakehead::shadow::root<10>(snk_roots_, what_5);
     snakehead::shadow::safe_point();
-    snakehead::Any f_5 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_5{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<11>(snk_roots_, f_5);
+    snakehead::Any tmp_6 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_5{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<11>(snk_roots_, tmp_6);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_5, f_5);
+    ::snk::dynamic_bytes_errors::show(what_5, tmp_6);
     SNK_CHECK(25);
     // L26: show(7, lambda: v(b"a")+bytearray(v(b"b")))
     snakehead::Any what_6 = snakehead::box(snakehead::Int(7));
     snakehead::shadow::root<12>(snk_roots_, what_6);
     snakehead::shadow::safe_point();
-    snakehead::Any f_6 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_6{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<13>(snk_roots_, f_6);
+    snakehead::Any tmp_7 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_6{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<13>(snk_roots_, tmp_7);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_6, f_6);
+    ::snk::dynamic_bytes_errors::show(what_6, tmp_7);
     SNK_CHECK(26);
     // L27: show(8, lambda: bytearray(v(b"b"))+v(b"a"))
     snakehead::Any what_7 = snakehead::box(snakehead::Int(8));
     snakehead::shadow::root<14>(snk_roots_, what_7);
     snakehead::shadow::safe_point();
-    snakehead::Any f_7 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_7{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<15>(snk_roots_, f_7);
+    snakehead::Any tmp_8 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_7{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<15>(snk_roots_, tmp_8);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_7, f_7);
+    ::snk::dynamic_bytes_errors::show(what_7, tmp_8);
     SNK_CHECK(27);
     // L28: show(9, lambda: v(b"a")*v(("x")))
     snakehead::Any what_8 = snakehead::box(snakehead::Int(9));
     snakehead::shadow::root<16>(snk_roots_, what_8);
     snakehead::shadow::safe_point();
-    snakehead::Any f_8 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_8{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<17>(snk_roots_, f_8);
+    snakehead::Any tmp_9 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_8{}),
+                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<17>(snk_roots_, tmp_9);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_8, f_8);
+    ::snk::dynamic_bytes_errors::show(what_8, tmp_9);
     SNK_CHECK(28);
     // L29: show(10, lambda: v(b"a")*1.5)
     snakehead::Any what_9 = snakehead::box(snakehead::Int(10));
     snakehead::shadow::root<18>(snk_roots_, what_9);
     snakehead::shadow::safe_point();
-    snakehead::Any f_9 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_9{}),
-                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<19>(snk_roots_, f_9);
+    snakehead::Any tmp_10 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_9{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<19>(snk_roots_, tmp_10);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_9, f_9);
+    ::snk::dynamic_bytes_errors::show(what_9, tmp_10);
     SNK_CHECK(29);
     // L30: show(11, lambda: v(b"a")*-1)
     snakehead::Any what_10 = snakehead::box(snakehead::Int(11));
     snakehead::shadow::root<20>(snk_roots_, what_10);
     snakehead::shadow::safe_point();
-    snakehead::Any f_10 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_10{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<21>(snk_roots_, f_10);
+    snakehead::Any tmp_11 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_10{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<21>(snk_roots_, tmp_11);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_10, f_10);
+    ::snk::dynamic_bytes_errors::show(what_10, tmp_11);
     SNK_CHECK(30);
     // L31: show(12, lambda: v(b"a")-v(b"b"))
     snakehead::Any what_11 = snakehead::box(snakehead::Int(12));
     snakehead::shadow::root<22>(snk_roots_, what_11);
     snakehead::shadow::safe_point();
-    snakehead::Any f_11 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_11{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<23>(snk_roots_, f_11);
+    snakehead::Any tmp_12 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_11{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<23>(snk_roots_, tmp_12);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_11, f_11);
+    ::snk::dynamic_bytes_errors::show(what_11, tmp_12);
     SNK_CHECK(31);
     // L32: show(13, lambda: A[v(("a"))])
     snakehead::Any what_12 = snakehead::box(snakehead::Int(13));
     snakehead::shadow::root<24>(snk_roots_, what_12);
     snakehead::shadow::safe_point();
-    snakehead::Any f_12 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_12{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<25>(snk_roots_, f_12);
+    snakehead::Any tmp_13 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_12{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<25>(snk_roots_, tmp_13);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_12, f_12);
+    ::snk::dynamic_bytes_errors::show(what_12, tmp_13);
     SNK_CHECK(32);
     // L33: show(14, lambda: bytearray(A)[v(("a"))])
     snakehead::Any what_13 = snakehead::box(snakehead::Int(14));
     snakehead::shadow::root<26>(snk_roots_, what_13);
     snakehead::shadow::safe_point();
-    snakehead::Any f_13 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_13{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<27>(snk_roots_, f_13);
+    snakehead::Any tmp_14 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_13{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<27>(snk_roots_, tmp_14);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_13, f_13);
+    ::snk::dynamic_bytes_errors::show(what_13, tmp_14);
     SNK_CHECK(33);
     // L34: show(15, lambda: A[9])
     snakehead::Any what_14 = snakehead::box(snakehead::Int(15));
     snakehead::shadow::root<28>(snk_roots_, what_14);
     snakehead::shadow::safe_point();
-    snakehead::Any f_14 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_14{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<29>(snk_roots_, f_14);
+    snakehead::Any tmp_15 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_14{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<29>(snk_roots_, tmp_15);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_14, f_14);
+    ::snk::dynamic_bytes_errors::show(what_14, tmp_15);
     SNK_CHECK(34);
     // L35: show(16, lambda: bytearray(A)[9])
     snakehead::Any what_15 = snakehead::box(snakehead::Int(16));
     snakehead::shadow::root<30>(snk_roots_, what_15);
     snakehead::shadow::safe_point();
-    snakehead::Any f_15 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_15{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<31>(snk_roots_, f_15);
+    snakehead::Any tmp_16 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_15{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<31>(snk_roots_, tmp_16);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_15, f_15);
+    ::snk::dynamic_bytes_errors::show(what_15, tmp_16);
     SNK_CHECK(35);
     // L36: show(17, lambda: A[2**70])
     snakehead::Any what_16 = snakehead::box(snakehead::Int(17));
     snakehead::shadow::root<32>(snk_roots_, what_16);
     snakehead::shadow::safe_point();
-    snakehead::Any f_16 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_16{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<33>(snk_roots_, f_16);
+    snakehead::Any tmp_17 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_16{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<33>(snk_roots_, tmp_17);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_16, f_16);
+    ::snk::dynamic_bytes_errors::show(what_16, tmp_17);
     SNK_CHECK(36);
     // L37: show(18, lambda: v(("s")) in A)
     snakehead::Any what_17 = snakehead::box(snakehead::Int(18));
     snakehead::shadow::root<34>(snk_roots_, what_17);
     snakehead::shadow::safe_point();
-    snakehead::Any f_17 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_17{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<35>(snk_roots_, f_17);
+    snakehead::Any tmp_18 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_17{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<35>(snk_roots_, tmp_18);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_17, f_17);
+    ::snk::dynamic_bytes_errors::show(what_17, tmp_18);
     SNK_CHECK(37);
     // L38: show(19, lambda: 300 in A)
     snakehead::Any what_18 = snakehead::box(snakehead::Int(19));
     snakehead::shadow::root<36>(snk_roots_, what_18);
     snakehead::shadow::safe_point();
-    snakehead::Any f_18 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_18{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<37>(snk_roots_, f_18);
+    snakehead::Any tmp_19 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_18{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<37>(snk_roots_, tmp_19);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_18, f_18);
+    ::snk::dynamic_bytes_errors::show(what_18, tmp_19);
     SNK_CHECK(38);
     // L39: show(20, lambda: 98 in A)
     snakehead::Any what_19 = snakehead::box(snakehead::Int(20));
     snakehead::shadow::root<38>(snk_roots_, what_19);
     snakehead::shadow::safe_point();
-    snakehead::Any f_19 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_19{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<39>(snk_roots_, f_19);
+    snakehead::Any tmp_20 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_19{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<39>(snk_roots_, tmp_20);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_19, f_19);
+    ::snk::dynamic_bytes_errors::show(what_19, tmp_20);
     SNK_CHECK(39);
     // L40: show(21, lambda: 1.5 in A)
     snakehead::Any what_20 = snakehead::box(snakehead::Int(21));
     snakehead::shadow::root<40>(snk_roots_, what_20);
     snakehead::shadow::safe_point();
-    snakehead::Any f_20 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_20{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<41>(snk_roots_, f_20);
+    snakehead::Any tmp_21 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_20{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<41>(snk_roots_, tmp_21);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_20, f_20);
+    ::snk::dynamic_bytes_errors::show(what_20, tmp_21);
     SNK_CHECK(40);
     // L41: show(22, lambda: None in A)
     snakehead::Any what_21 = snakehead::box(snakehead::Int(22));
     snakehead::shadow::root<42>(snk_roots_, what_21);
     snakehead::shadow::safe_point();
-    snakehead::Any f_21 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_21{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<43>(snk_roots_, f_21);
+    snakehead::Any tmp_22 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_21{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<43>(snk_roots_, tmp_22);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_21, f_21);
+    ::snk::dynamic_bytes_errors::show(what_21, tmp_22);
     SNK_CHECK(41);
     // L42: show(23, lambda: v(b"a")<v(("s")))
     snakehead::Any what_22 = snakehead::box(snakehead::Int(23));
     snakehead::shadow::root<44>(snk_roots_, what_22);
     snakehead::shadow::safe_point();
-    snakehead::Any f_22 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_22{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<45>(snk_roots_, f_22);
+    snakehead::Any tmp_23 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_22{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<45>(snk_roots_, tmp_23);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_22, f_22);
+    ::snk::dynamic_bytes_errors::show(what_22, tmp_23);
     SNK_CHECK(42);
     // L43: show(24, lambda: v(b"a")<bytearray(v(b"b")))
     snakehead::Any what_23 = snakehead::box(snakehead::Int(24));
     snakehead::shadow::root<46>(snk_roots_, what_23);
     snakehead::shadow::safe_point();
-    snakehead::Any f_23 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_23{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<47>(snk_roots_, f_23);
+    snakehead::Any tmp_24 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_23{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<47>(snk_roots_, tmp_24);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_23, f_23);
+    ::snk::dynamic_bytes_errors::show(what_23, tmp_24);
     SNK_CHECK(43);
     // L44: show(25, lambda: v(b"a")==v(("a")))
     snakehead::Any what_24 = snakehead::box(snakehead::Int(25));
     snakehead::shadow::root<48>(snk_roots_, what_24);
     snakehead::shadow::safe_point();
-    snakehead::Any f_24 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_24{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<49>(snk_roots_, f_24);
+    snakehead::Any tmp_25 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_24{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<49>(snk_roots_, tmp_25);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_24, f_24);
+    ::snk::dynamic_bytes_errors::show(what_24, tmp_25);
     SNK_CHECK(44);
     // L45: show(26, lambda: int(v(b"12")))
     snakehead::Any what_25 = snakehead::box(snakehead::Int(26));
     snakehead::shadow::root<50>(snk_roots_, what_25);
     snakehead::shadow::safe_point();
-    snakehead::Any f_25 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_25{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<51>(snk_roots_, f_25);
+    snakehead::Any tmp_26 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_25{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<51>(snk_roots_, tmp_26);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_25, f_25);
+    ::snk::dynamic_bytes_errors::show(what_25, tmp_26);
     SNK_CHECK(45);
     // L46: show(27, lambda: int(v(b"x")))
     snakehead::Any what_26 = snakehead::box(snakehead::Int(27));
     snakehead::shadow::root<52>(snk_roots_, what_26);
     snakehead::shadow::safe_point();
-    snakehead::Any f_26 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_26{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<53>(snk_roots_, f_26);
+    snakehead::Any tmp_27 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_26{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<53>(snk_roots_, tmp_27);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_26, f_26);
+    ::snk::dynamic_bytes_errors::show(what_26, tmp_27);
     SNK_CHECK(46);
     // L47: show(28, lambda: int(bytearray(v(b"x"))))
     snakehead::Any what_27 = snakehead::box(snakehead::Int(28));
     snakehead::shadow::root<54>(snk_roots_, what_27);
     snakehead::shadow::safe_point();
-    snakehead::Any f_27 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_27{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<55>(snk_roots_, f_27);
+    snakehead::Any tmp_28 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_27{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<55>(snk_roots_, tmp_28);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_27, f_27);
+    ::snk::dynamic_bytes_errors::show(what_27, tmp_28);
     SNK_CHECK(47);
     // L48: show(29, lambda: float(v(b"1.5")))
     snakehead::Any what_28 = snakehead::box(snakehead::Int(29));
     snakehead::shadow::root<56>(snk_roots_, what_28);
     snakehead::shadow::safe_point();
-    snakehead::Any f_28 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_28{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<57>(snk_roots_, f_28);
+    snakehead::Any tmp_29 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_28{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<57>(snk_roots_, tmp_29);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_28, f_28);
+    ::snk::dynamic_bytes_errors::show(what_28, tmp_29);
     SNK_CHECK(48);
     // L49: show(30, lambda: float(v(b"x")))
     snakehead::Any what_29 = snakehead::box(snakehead::Int(30));
     snakehead::shadow::root<58>(snk_roots_, what_29);
     snakehead::shadow::safe_point();
-    snakehead::Any f_29 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_29{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<59>(snk_roots_, f_29);
+    snakehead::Any tmp_30 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_29{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<59>(snk_roots_, tmp_30);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_29, f_29);
+    ::snk::dynamic_bytes_errors::show(what_29, tmp_30);
     SNK_CHECK(49);
     // L50: show(31, lambda: float(bytearray(v(b"x"))))
     snakehead::Any what_30 = snakehead::box(snakehead::Int(31));
     snakehead::shadow::root<60>(snk_roots_, what_30);
     snakehead::shadow::safe_point();
-    snakehead::Any f_30 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_30{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<61>(snk_roots_, f_30);
+    snakehead::Any tmp_31 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_30{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<61>(snk_roots_, tmp_31);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_30, f_30);
+    ::snk::dynamic_bytes_errors::show(what_30, tmp_31);
     SNK_CHECK(50);
     // L51: show(32, lambda: A.find(v("a")))
     snakehead::Any what_31 = snakehead::box(snakehead::Int(32));
     snakehead::shadow::root<62>(snk_roots_, what_31);
     snakehead::shadow::safe_point();
-    snakehead::Any f_31 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_31{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<63>(snk_roots_, f_31);
+    snakehead::Any tmp_32 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_31{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<63>(snk_roots_, tmp_32);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_31, f_31);
+    ::snk::dynamic_bytes_errors::show(what_31, tmp_32);
     SNK_CHECK(51);
     // L52: show(33, lambda: A.find(300))
     snakehead::Any what_32 = snakehead::box(snakehead::Int(33));
     snakehead::shadow::root<64>(snk_roots_, what_32);
     snakehead::shadow::safe_point();
-    snakehead::Any f_32 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_32{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<65>(snk_roots_, f_32);
+    snakehead::Any tmp_33 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_32{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<65>(snk_roots_, tmp_33);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_32, f_32);
+    ::snk::dynamic_bytes_errors::show(what_32, tmp_33);
     SNK_CHECK(52);
     // L53: show(34, lambda: A.find(1.5))
     snakehead::Any what_33 = snakehead::box(snakehead::Int(34));
     snakehead::shadow::root<66>(snk_roots_, what_33);
     snakehead::shadow::safe_point();
-    snakehead::Any f_33 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_33{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<67>(snk_roots_, f_33);
+    snakehead::Any tmp_34 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_33{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<67>(snk_roots_, tmp_34);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_33, f_33);
+    ::snk::dynamic_bytes_errors::show(what_33, tmp_34);
     SNK_CHECK(53);
     // L54: show(35, lambda: A.index(v(b"z")))
     snakehead::Any what_34 = snakehead::box(snakehead::Int(35));
     snakehead::shadow::root<68>(snk_roots_, what_34);
     snakehead::shadow::safe_point();
-    snakehead::Any f_34 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_34{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<69>(snk_roots_, f_34);
+    snakehead::Any tmp_35 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_34{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<69>(snk_roots_, tmp_35);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_34, f_34);
+    ::snk::dynamic_bytes_errors::show(what_34, tmp_35);
     SNK_CHECK(54);
     // L55: show(36, lambda: A.rindex(v(b"z")))
     snakehead::Any what_35 = snakehead::box(snakehead::Int(36));
     snakehead::shadow::root<70>(snk_roots_, what_35);
     snakehead::shadow::safe_point();
-    snakehead::Any f_35 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_35{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<71>(snk_roots_, f_35);
+    snakehead::Any tmp_36 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_35{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<71>(snk_roots_, tmp_36);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_35, f_35);
+    ::snk::dynamic_bytes_errors::show(what_35, tmp_36);
     SNK_CHECK(55);
     // L56: show(37, lambda: A.count(None))
     snakehead::Any what_36 = snakehead::box(snakehead::Int(37));
     snakehead::shadow::root<72>(snk_roots_, what_36);
     snakehead::shadow::safe_point();
-    snakehead::Any f_36 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_36{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<73>(snk_roots_, f_36);
+    snakehead::Any tmp_37 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_36{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<73>(snk_roots_, tmp_37);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_36, f_36);
+    ::snk::dynamic_bytes_errors::show(what_36, tmp_37);
     SNK_CHECK(56);
     // L57: show(38, lambda: A.startswith(v("a")))
     snakehead::Any what_37 = snakehead::box(snakehead::Int(38));
     snakehead::shadow::root<74>(snk_roots_, what_37);
     snakehead::shadow::safe_point();
-    snakehead::Any f_37 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_37{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<75>(snk_roots_, f_37);
+    snakehead::Any tmp_38 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_37{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<75>(snk_roots_, tmp_38);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_37, f_37);
+    ::snk::dynamic_bytes_errors::show(what_37, tmp_38);
     SNK_CHECK(57);
     // L58: show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
     snakehead::Any what_38 = snakehead::box(snakehead::Int(39));
     snakehead::shadow::root<76>(snk_roots_, what_38);
     snakehead::shadow::safe_point();
-    snakehead::Any f_38 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_38{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<77>(snk_roots_, f_38);
+    snakehead::Any tmp_39 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_38{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<77>(snk_roots_, tmp_39);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_38, f_38);
+    ::snk::dynamic_bytes_errors::show(what_38, tmp_39);
     SNK_CHECK(58);
     // L59: show(40, lambda: A.startswith((v(b"x"),v(("a")))))
     snakehead::Any what_39 = snakehead::box(snakehead::Int(40));
     snakehead::shadow::root<78>(snk_roots_, what_39);
     snakehead::shadow::safe_point();
-    snakehead::Any f_39 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_39{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<79>(snk_roots_, f_39);
+    snakehead::Any tmp_40 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_39{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<79>(snk_roots_, tmp_40);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_39, f_39);
+    ::snk::dynamic_bytes_errors::show(what_39, tmp_40);
     SNK_CHECK(59);
     // L60: show(41, lambda: A.startswith(97))
     snakehead::Any what_40 = snakehead::box(snakehead::Int(41));
     snakehead::shadow::root<80>(snk_roots_, what_40);
     snakehead::shadow::safe_point();
-    snakehead::Any f_40 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_40{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<81>(snk_roots_, f_40);
+    snakehead::Any tmp_41 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_40{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<81>(snk_roots_, tmp_41);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_40, f_40);
+    ::snk::dynamic_bytes_errors::show(what_40, tmp_41);
     SNK_CHECK(60);
     // L61: show(42, lambda: A.strip(v("a")))
     snakehead::Any what_41 = snakehead::box(snakehead::Int(42));
     snakehead::shadow::root<82>(snk_roots_, what_41);
     snakehead::shadow::safe_point();
-    snakehead::Any f_41 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_41{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<83>(snk_roots_, f_41);
+    snakehead::Any tmp_42 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_41{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<83>(snk_roots_, tmp_42);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_41, f_41);
+    ::snk::dynamic_bytes_errors::show(what_41, tmp_42);
     SNK_CHECK(61);
     // L62: show(43, lambda: A.strip(1))
     snakehead::Any what_42 = snakehead::box(snakehead::Int(43));
     snakehead::shadow::root<84>(snk_roots_, what_42);
     snakehead::shadow::safe_point();
-    snakehead::Any f_42 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_42{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<85>(snk_roots_, f_42);
+    snakehead::Any tmp_43 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_42{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<85>(snk_roots_, tmp_43);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_42, f_42);
+    ::snk::dynamic_bytes_errors::show(what_42, tmp_43);
     SNK_CHECK(62);
     // L63: show(44, lambda: A.split(v("a")))
     snakehead::Any what_43 = snakehead::box(snakehead::Int(44));
     snakehead::shadow::root<86>(snk_roots_, what_43);
     snakehead::shadow::safe_point();
-    snakehead::Any f_43 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_43{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<87>(snk_roots_, f_43);
+    snakehead::Any tmp_44 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_43{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<87>(snk_roots_, tmp_44);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_43, f_43);
+    ::snk::dynamic_bytes_errors::show(what_43, tmp_44);
     SNK_CHECK(63);
     // L64: show(45, lambda: A.split(v(b"")))
     snakehead::Any what_44 = snakehead::box(snakehead::Int(45));
     snakehead::shadow::root<88>(snk_roots_, what_44);
     snakehead::shadow::safe_point();
-    snakehead::Any f_44 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_44{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<89>(snk_roots_, f_44);
+    snakehead::Any tmp_45 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_44{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<89>(snk_roots_, tmp_45);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_44, f_44);
+    ::snk::dynamic_bytes_errors::show(what_44, tmp_45);
     SNK_CHECK(64);
     // L65: show(46, lambda: A.split(None,1.5))
     snakehead::Any what_45 = snakehead::box(snakehead::Int(46));
     snakehead::shadow::root<90>(snk_roots_, what_45);
     snakehead::shadow::safe_point();
-    snakehead::Any f_45 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_45{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<91>(snk_roots_, f_45);
+    snakehead::Any tmp_46 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_45{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<91>(snk_roots_, tmp_46);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_45, f_45);
+    ::snk::dynamic_bytes_errors::show(what_45, tmp_46);
     SNK_CHECK(65);
     // L66: show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
     snakehead::Any what_46 = snakehead::box(snakehead::Int(47));
     snakehead::shadow::root<92>(snk_roots_, what_46);
     snakehead::shadow::safe_point();
-    snakehead::Any f_46 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_46{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<93>(snk_roots_, f_46);
+    snakehead::Any tmp_47 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_46{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<93>(snk_roots_, tmp_47);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_46, f_46);
+    ::snk::dynamic_bytes_errors::show(what_46, tmp_47);
     SNK_CHECK(66);
     // L67: show(48, lambda: A.split(foo=1))
     snakehead::Any what_47 = snakehead::box(snakehead::Int(48));
     snakehead::shadow::root<94>(snk_roots_, what_47);
     snakehead::shadow::safe_point();
-    snakehead::Any f_47 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_47{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<95>(snk_roots_, f_47);
+    snakehead::Any tmp_48 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_47{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<95>(snk_roots_, tmp_48);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_47, f_47);
+    ::snk::dynamic_bytes_errors::show(what_47, tmp_48);
     SNK_CHECK(67);
     // L68: show(49, lambda: A.rsplit(v(b"b")))
     snakehead::Any what_48 = snakehead::box(snakehead::Int(49));
     snakehead::shadow::root<96>(snk_roots_, what_48);
     snakehead::shadow::safe_point();
-    snakehead::Any f_48 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_48{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<97>(snk_roots_, f_48);
+    snakehead::Any tmp_49 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_48{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<97>(snk_roots_, tmp_49);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_48, f_48);
+    ::snk::dynamic_bytes_errors::show(what_48, tmp_49);
     SNK_CHECK(68);
     // L69: show(50, lambda: A.replace(v("a"),v(b"b")))
     snakehead::Any what_49 = snakehead::box(snakehead::Int(50));
     snakehead::shadow::root<98>(snk_roots_, what_49);
     snakehead::shadow::safe_point();
-    snakehead::Any f_49 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_49{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<99>(snk_roots_, f_49);
+    snakehead::Any tmp_50 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_49{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<99>(snk_roots_, tmp_50);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_49, f_49);
+    ::snk::dynamic_bytes_errors::show(what_49, tmp_50);
     SNK_CHECK(69);
     // L70: show(51, lambda: A.replace(v(b"a"),1))
     snakehead::Any what_50 = snakehead::box(snakehead::Int(51));
     snakehead::shadow::root<100>(snk_roots_, what_50);
     snakehead::shadow::safe_point();
-    snakehead::Any f_50 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_50{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<101>(snk_roots_, f_50);
+    snakehead::Any tmp_51 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_50{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<101>(snk_roots_, tmp_51);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_50, f_50);
+    ::snk::dynamic_bytes_errors::show(what_50, tmp_51);
     SNK_CHECK(70);
     // L71: show(52, lambda: A.replace(v(b"a")))
     snakehead::Any what_51 = snakehead::box(snakehead::Int(52));
     snakehead::shadow::root<102>(snk_roots_, what_51);
     snakehead::shadow::safe_point();
-    snakehead::Any f_51 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_51{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<103>(snk_roots_, f_51);
+    snakehead::Any tmp_52 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_51{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<103>(snk_roots_, tmp_52);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_51, f_51);
+    ::snk::dynamic_bytes_errors::show(what_51, tmp_52);
     SNK_CHECK(71);
     // L72: show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
     snakehead::Any what_52 = snakehead::box(snakehead::Int(53));
     snakehead::shadow::root<104>(snk_roots_, what_52);
     snakehead::shadow::safe_point();
-    snakehead::Any f_52 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_52{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<105>(snk_roots_, f_52);
+    snakehead::Any tmp_53 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_52{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<105>(snk_roots_, tmp_53);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_52, f_52);
+    ::snk::dynamic_bytes_errors::show(what_52, tmp_53);
     SNK_CHECK(72);
     // L73: show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
     snakehead::Any what_53 = snakehead::box(snakehead::Int(54));
     snakehead::shadow::root<106>(snk_roots_, what_53);
     snakehead::shadow::safe_point();
-    snakehead::Any f_53 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_53{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<107>(snk_roots_, f_53);
+    snakehead::Any tmp_54 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_53{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<107>(snk_roots_, tmp_54);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_53, f_53);
+    ::snk::dynamic_bytes_errors::show(what_53, tmp_54);
     SNK_CHECK(73);
     // L74: show(55, lambda: v(b",").join(5))
     snakehead::Any what_54 = snakehead::box(snakehead::Int(55));
     snakehead::shadow::root<108>(snk_roots_, what_54);
     snakehead::shadow::safe_point();
-    snakehead::Any f_54 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_54{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<109>(snk_roots_, f_54);
+    snakehead::Any tmp_55 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_54{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<109>(snk_roots_, tmp_55);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_54, f_54);
+    ::snk::dynamic_bytes_errors::show(what_54, tmp_55);
     SNK_CHECK(74);
     // L75: show(56, lambda: v(b",").join([1]))
     snakehead::Any what_55 = snakehead::box(snakehead::Int(56));
     snakehead::shadow::root<110>(snk_roots_, what_55);
     snakehead::shadow::safe_point();
-    snakehead::Any f_55 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_55{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<111>(snk_roots_, f_55);
+    snakehead::Any tmp_56 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_55{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<111>(snk_roots_, tmp_56);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_55, f_55);
+    ::snk::dynamic_bytes_errors::show(what_55, tmp_56);
     SNK_CHECK(75);
     // L76: show(57, lambda: v(b",v((").join("))ab"))
     snakehead::Any what_56 = snakehead::box(snakehead::Int(57));
     snakehead::shadow::root<112>(snk_roots_, what_56);
     snakehead::shadow::safe_point();
-    snakehead::Any f_56 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_56{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<113>(snk_roots_, f_56);
+    snakehead::Any tmp_57 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_56{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<113>(snk_roots_, tmp_57);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_56, f_56);
+    ::snk::dynamic_bytes_errors::show(what_56, tmp_57);
     SNK_CHECK(76);
     // L77: show(58, lambda: A.partition(v("a")))
     snakehead::Any what_57 = snakehead::box(snakehead::Int(58));
     snakehead::shadow::root<114>(snk_roots_, what_57);
     snakehead::shadow::safe_point();
-    snakehead::Any f_57 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_57{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<115>(snk_roots_, f_57);
+    snakehead::Any tmp_58 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_57{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<115>(snk_roots_, tmp_58);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_57, f_57);
+    ::snk::dynamic_bytes_errors::show(what_57, tmp_58);
     SNK_CHECK(77);
     // L78: show(59, lambda: A.partition(v(b"")))
     snakehead::Any what_58 = snakehead::box(snakehead::Int(59));
     snakehead::shadow::root<116>(snk_roots_, what_58);
     snakehead::shadow::safe_point();
-    snakehead::Any f_58 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_58{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<117>(snk_roots_, f_58);
+    snakehead::Any tmp_59 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_58{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<117>(snk_roots_, tmp_59);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_58, f_58);
+    ::snk::dynamic_bytes_errors::show(what_58, tmp_59);
     SNK_CHECK(78);
     // L79: show(60, lambda: A.partition(v(b"b")))
     snakehead::Any what_59 = snakehead::box(snakehead::Int(60));
     snakehead::shadow::root<118>(snk_roots_, what_59);
     snakehead::shadow::safe_point();
-    snakehead::Any f_59 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_59{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<119>(snk_roots_, f_59);
+    snakehead::Any tmp_60 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_59{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<119>(snk_roots_, tmp_60);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_59, f_59);
+    ::snk::dynamic_bytes_errors::show(what_59, tmp_60);
     SNK_CHECK(79);
     // L80: show(61, lambda: A.removeprefix(v("a")))
     snakehead::Any what_60 = snakehead::box(snakehead::Int(61));
     snakehead::shadow::root<120>(snk_roots_, what_60);
     snakehead::shadow::safe_point();
-    snakehead::Any f_60 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_60{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<121>(snk_roots_, f_60);
+    snakehead::Any tmp_61 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_60{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<121>(snk_roots_, tmp_61);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_60, f_60);
+    ::snk::dynamic_bytes_errors::show(what_60, tmp_61);
     SNK_CHECK(80);
     // L81: show(62, lambda: A.center(v("a")))
     snakehead::Any what_61 = snakehead::box(snakehead::Int(62));
     snakehead::shadow::root<122>(snk_roots_, what_61);
     snakehead::shadow::safe_point();
-    snakehead::Any f_61 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_61{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<123>(snk_roots_, f_61);
+    snakehead::Any tmp_62 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_61{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<123>(snk_roots_, tmp_62);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_61, f_61);
+    ::snk::dynamic_bytes_errors::show(what_61, tmp_62);
     SNK_CHECK(81);
     // L82: show(63, lambda: A.center(6,v(("x"))))
     snakehead::Any what_62 = snakehead::box(snakehead::Int(63));
     snakehead::shadow::root<124>(snk_roots_, what_62);
     snakehead::shadow::safe_point();
-    snakehead::Any f_62 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_62{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<125>(snk_roots_, f_62);
+    snakehead::Any tmp_63 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_62{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<125>(snk_roots_, tmp_63);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_62, f_62);
+    ::snk::dynamic_bytes_errors::show(what_62, tmp_63);
     SNK_CHECK(82);
     // L83: show(64, lambda: A.center(6,v(b"xy")))
     snakehead::Any what_63 = snakehead::box(snakehead::Int(64));
     snakehead::shadow::root<126>(snk_roots_, what_63);
     snakehead::shadow::safe_point();
-    snakehead::Any f_63 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_63{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<127>(snk_roots_, f_63);
+    snakehead::Any tmp_64 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_63{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<127>(snk_roots_, tmp_64);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_63, f_63);
+    ::snk::dynamic_bytes_errors::show(what_63, tmp_64);
     SNK_CHECK(83);
     // L84: show(65, lambda: A.center(7,v(b"x")))
     snakehead::Any what_64 = snakehead::box(snakehead::Int(65));
     snakehead::shadow::root<128>(snk_roots_, what_64);
     snakehead::shadow::safe_point();
-    snakehead::Any f_64 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_64{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<129>(snk_roots_, f_64);
+    snakehead::Any tmp_65 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_64{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<129>(snk_roots_, tmp_65);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_64, f_64);
+    ::snk::dynamic_bytes_errors::show(what_64, tmp_65);
     SNK_CHECK(84);
     // L85: show(66, lambda: A.center(6))
     snakehead::Any what_65 = snakehead::box(snakehead::Int(66));
     snakehead::shadow::root<130>(snk_roots_, what_65);
     snakehead::shadow::safe_point();
-    snakehead::Any f_65 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_65{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<131>(snk_roots_, f_65);
+    snakehead::Any tmp_66 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_65{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<131>(snk_roots_, tmp_66);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_65, f_65);
+    ::snk::dynamic_bytes_errors::show(what_65, tmp_66);
     SNK_CHECK(85);
     // L86: show(67, lambda: v(b"ab").center(5,v(b".")))
     snakehead::Any what_66 = snakehead::box(snakehead::Int(67));
     snakehead::shadow::root<132>(snk_roots_, what_66);
     snakehead::shadow::safe_point();
-    snakehead::Any f_66 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_66{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<133>(snk_roots_, f_66);
+    snakehead::Any tmp_67 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_66{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<133>(snk_roots_, tmp_67);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_66, f_66);
+    ::snk::dynamic_bytes_errors::show(what_66, tmp_67);
     SNK_CHECK(86);
     // L87: show(68, lambda: A.zfill(v("a")))
     snakehead::Any what_67 = snakehead::box(snakehead::Int(68));
     snakehead::shadow::root<134>(snk_roots_, what_67);
     snakehead::shadow::safe_point();
-    snakehead::Any f_67 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_67{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<135>(snk_roots_, f_67);
+    snakehead::Any tmp_68 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_67{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<135>(snk_roots_, tmp_68);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_67, f_67);
+    ::snk::dynamic_bytes_errors::show(what_67, tmp_68);
     SNK_CHECK(87);
     // L88: show(69, lambda: v(b"-5").zfill(5))
     snakehead::Any what_68 = snakehead::box(snakehead::Int(69));
     snakehead::shadow::root<136>(snk_roots_, what_68);
     snakehead::shadow::safe_point();
-    snakehead::Any f_68 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_68{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<137>(snk_roots_, f_68);
+    snakehead::Any tmp_69 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_68{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<137>(snk_roots_, tmp_69);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_68, f_68);
+    ::snk::dynamic_bytes_errors::show(what_68, tmp_69);
     SNK_CHECK(88);
     // L89: show(70, lambda: A.hex(v(":")))
     snakehead::Any what_69 = snakehead::box(snakehead::Int(70));
     snakehead::shadow::root<138>(snk_roots_, what_69);
     snakehead::shadow::safe_point();
-    snakehead::Any f_69 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_69{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<139>(snk_roots_, f_69);
+    snakehead::Any tmp_70 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_69{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<139>(snk_roots_, tmp_70);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_69, f_69);
+    ::snk::dynamic_bytes_errors::show(what_69, tmp_70);
     SNK_CHECK(89);
     // L90: show(71, lambda: v(b"abcde").hex(v(":"),2))
     snakehead::Any what_70 = snakehead::box(snakehead::Int(71));
     snakehead::shadow::root<140>(snk_roots_, what_70);
     snakehead::shadow::safe_point();
-    snakehead::Any f_70 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_70{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<141>(snk_roots_, f_70);
+    snakehead::Any tmp_71 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_70{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<141>(snk_roots_, tmp_71);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_70, f_70);
+    ::snk::dynamic_bytes_errors::show(what_70, tmp_71);
     SNK_CHECK(90);
     // L91: show(72, lambda: v(b"abcde").hex(v(b":"),-2))
     snakehead::Any what_71 = snakehead::box(snakehead::Int(72));
     snakehead::shadow::root<142>(snk_roots_, what_71);
     snakehead::shadow::safe_point();
-    snakehead::Any f_71 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_71{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<143>(snk_roots_, f_71);
+    snakehead::Any tmp_72 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_71{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<143>(snk_roots_, tmp_72);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_71, f_71);
+    ::snk::dynamic_bytes_errors::show(what_71, tmp_72);
     SNK_CHECK(91);
     // L92: show(73, lambda: A.hex(v("ab")))
     snakehead::Any what_72 = snakehead::box(snakehead::Int(73));
     snakehead::shadow::root<144>(snk_roots_, what_72);
     snakehead::shadow::safe_point();
-    snakehead::Any f_72 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_72{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<145>(snk_roots_, f_72);
+    snakehead::Any tmp_73 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_72{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<145>(snk_roots_, tmp_73);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_72, f_72);
+    ::snk::dynamic_bytes_errors::show(what_72, tmp_73);
     SNK_CHECK(92);
     // L93: show(74, lambda: A.hex(1))
     snakehead::Any what_73 = snakehead::box(snakehead::Int(74));
     snakehead::shadow::root<146>(snk_roots_, what_73);
     snakehead::shadow::safe_point();
-    snakehead::Any f_73 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_73{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<147>(snk_roots_, f_73);
+    snakehead::Any tmp_74 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_73{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<147>(snk_roots_, tmp_74);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_73, f_73);
+    ::snk::dynamic_bytes_errors::show(what_73, tmp_74);
     SNK_CHECK(93);
     // L94: show(75, lambda: A.decode())
     snakehead::Any what_74 = snakehead::box(snakehead::Int(75));
     snakehead::shadow::root<148>(snk_roots_, what_74);
     snakehead::shadow::safe_point();
-    snakehead::Any f_74 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_74{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<149>(snk_roots_, f_74);
+    snakehead::Any tmp_75 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_74{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<149>(snk_roots_, tmp_75);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_74, f_74);
+    ::snk::dynamic_bytes_errors::show(what_74, tmp_75);
     SNK_CHECK(94);
     // L95: show(76, lambda: A.decode(v("ascii"),v(("strict"))))
     snakehead::Any what_75 = snakehead::box(snakehead::Int(76));
     snakehead::shadow::root<150>(snk_roots_, what_75);
     snakehead::shadow::safe_point();
-    snakehead::Any f_75 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_75{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<151>(snk_roots_, f_75);
+    snakehead::Any tmp_76 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_75{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<151>(snk_roots_, tmp_76);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_75, f_75);
+    ::snk::dynamic_bytes_errors::show(what_75, tmp_76);
     SNK_CHECK(95);
     // L96: show(77, lambda: A.decode(encoding=v(("latin-1"))))
     snakehead::Any what_76 = snakehead::box(snakehead::Int(77));
     snakehead::shadow::root<152>(snk_roots_, what_76);
     snakehead::shadow::safe_point();
-    snakehead::Any f_76 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_76{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<153>(snk_roots_, f_76);
+    snakehead::Any tmp_77 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_76{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<153>(snk_roots_, tmp_77);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_76, f_76);
+    ::snk::dynamic_bytes_errors::show(what_76, tmp_77);
     SNK_CHECK(96);
     // L97: show(78, lambda: A.decode(1))
     snakehead::Any what_77 = snakehead::box(snakehead::Int(78));
     snakehead::shadow::root<154>(snk_roots_, what_77);
     snakehead::shadow::safe_point();
-    snakehead::Any f_77 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_77{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<155>(snk_roots_, f_77);
+    snakehead::Any tmp_78 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_77{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<155>(snk_roots_, tmp_78);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_77, f_77);
+    ::snk::dynamic_bytes_errors::show(what_77, tmp_78);
     SNK_CHECK(97);
     // L98: show(79, lambda: A.decode(v("nope")))
     snakehead::Any what_78 = snakehead::box(snakehead::Int(79));
     snakehead::shadow::root<156>(snk_roots_, what_78);
     snakehead::shadow::safe_point();
-    snakehead::Any f_78 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_78{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<157>(snk_roots_, f_78);
+    snakehead::Any tmp_79 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_78{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<157>(snk_roots_, tmp_79);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_78, f_78);
+    ::snk::dynamic_bytes_errors::show(what_78, tmp_79);
     SNK_CHECK(98);
     // L99: show(80, lambda: A.upper(1))
     snakehead::Any what_79 = snakehead::box(snakehead::Int(80));
     snakehead::shadow::root<158>(snk_roots_, what_79);
     snakehead::shadow::safe_point();
-    snakehead::Any f_79 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_79{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<159>(snk_roots_, f_79);
+    snakehead::Any tmp_80 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_79{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<159>(snk_roots_, tmp_80);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_79, f_79);
+    ::snk::dynamic_bytes_errors::show(what_79, tmp_80);
     SNK_CHECK(99);
     // L100: show(81, lambda: A.foo())
     snakehead::Any what_80 = snakehead::box(snakehead::Int(81));
     snakehead::shadow::root<160>(snk_roots_, what_80);
     snakehead::shadow::safe_point();
-    snakehead::Any f_80 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_80{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<161>(snk_roots_, f_80);
+    snakehead::Any tmp_81 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_80{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<161>(snk_roots_, tmp_81);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_80, f_80);
+    ::snk::dynamic_bytes_errors::show(what_80, tmp_81);
     SNK_CHECK(100);
     // L101: show(82, lambda: A.append(1))
     snakehead::Any what_81 = snakehead::box(snakehead::Int(82));
     snakehead::shadow::root<162>(snk_roots_, what_81);
     snakehead::shadow::safe_point();
-    snakehead::Any f_81 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_81{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<163>(snk_roots_, f_81);
+    snakehead::Any tmp_82 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_81{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<163>(snk_roots_, tmp_82);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_81, f_81);
+    ::snk::dynamic_bytes_errors::show(what_81, tmp_82);
     SNK_CHECK(101);
     // L102: show(83, lambda: bytes(v(3)))
     snakehead::Any what_82 = snakehead::box(snakehead::Int(83));
     snakehead::shadow::root<164>(snk_roots_, what_82);
     snakehead::shadow::safe_point();
-    snakehead::Any f_82 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_82{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<165>(snk_roots_, f_82);
+    snakehead::Any tmp_83 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_82{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<165>(snk_roots_, tmp_83);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_82, f_82);
+    ::snk::dynamic_bytes_errors::show(what_82, tmp_83);
     SNK_CHECK(102);
     // L103: show(84, lambda: bytes(v(-1)))
     snakehead::Any what_83 = snakehead::box(snakehead::Int(84));
     snakehead::shadow::root<166>(snk_roots_, what_83);
     snakehead::shadow::safe_point();
-    snakehead::Any f_83 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_83{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<167>(snk_roots_, f_83);
+    snakehead::Any tmp_84 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_83{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<167>(snk_roots_, tmp_84);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_83, f_83);
+    ::snk::dynamic_bytes_errors::show(what_83, tmp_84);
     SNK_CHECK(103);
     // L104: show(85, lambda: bytearray(v(-1)))
     snakehead::Any what_84 = snakehead::box(snakehead::Int(85));
     snakehead::shadow::root<168>(snk_roots_, what_84);
     snakehead::shadow::safe_point();
-    snakehead::Any f_84 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_84{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<169>(snk_roots_, f_84);
+    snakehead::Any tmp_85 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_84{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<169>(snk_roots_, tmp_85);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_84, f_84);
+    ::snk::dynamic_bytes_errors::show(what_84, tmp_85);
     SNK_CHECK(104);
     // L105: show(86, lambda: bytes(v("s")))
     snakehead::Any what_85 = snakehead::box(snakehead::Int(86));
     snakehead::shadow::root<170>(snk_roots_, what_85);
     snakehead::shadow::safe_point();
-    snakehead::Any f_85 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_85{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<171>(snk_roots_, f_85);
+    snakehead::Any tmp_86 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_85{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<171>(snk_roots_, tmp_86);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_85, f_85);
+    ::snk::dynamic_bytes_errors::show(what_85, tmp_86);
     SNK_CHECK(105);
     // L106: show(87, lambda: bytearray(v("s")))
     snakehead::Any what_86 = snakehead::box(snakehead::Int(87));
     snakehead::shadow::root<172>(snk_roots_, what_86);
     snakehead::shadow::safe_point();
-    snakehead::Any f_86 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_86{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<173>(snk_roots_, f_86);
+    snakehead::Any tmp_87 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_86{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<173>(snk_roots_, tmp_87);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_86, f_86);
+    ::snk::dynamic_bytes_errors::show(what_86, tmp_87);
     SNK_CHECK(106);
     // L107: show(88, lambda: bytes(v(1.5)))
     snakehead::Any what_87 = snakehead::box(snakehead::Int(88));
     snakehead::shadow::root<174>(snk_roots_, what_87);
     snakehead::shadow::safe_point();
-    snakehead::Any f_87 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_87{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<175>(snk_roots_, f_87);
+    snakehead::Any tmp_88 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_87{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<175>(snk_roots_, tmp_88);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_87, f_87);
+    ::snk::dynamic_bytes_errors::show(what_87, tmp_88);
     SNK_CHECK(107);
     // L108: show(89, lambda: bytearray(v(1.5)))
     snakehead::Any what_88 = snakehead::box(snakehead::Int(89));
     snakehead::shadow::root<176>(snk_roots_, what_88);
     snakehead::shadow::safe_point();
-    snakehead::Any f_88 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_88{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<177>(snk_roots_, f_88);
+    snakehead::Any tmp_89 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_88{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<177>(snk_roots_, tmp_89);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_88, f_88);
+    ::snk::dynamic_bytes_errors::show(what_88, tmp_89);
     SNK_CHECK(108);
     // L109: show(90, lambda: bytes(v(None)))
     snakehead::Any what_89 = snakehead::box(snakehead::Int(90));
     snakehead::shadow::root<178>(snk_roots_, what_89);
     snakehead::shadow::safe_point();
-    snakehead::Any f_89 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_89{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<179>(snk_roots_, f_89);
+    snakehead::Any tmp_90 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_89{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<179>(snk_roots_, tmp_90);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_89, f_89);
+    ::snk::dynamic_bytes_errors::show(what_89, tmp_90);
     SNK_CHECK(109);
     // L110: show(91, lambda: bytearray(v(None)))
     snakehead::Any what_90 = snakehead::box(snakehead::Int(91));
     snakehead::shadow::root<180>(snk_roots_, what_90);
     snakehead::shadow::safe_point();
-    snakehead::Any f_90 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_90{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<181>(snk_roots_, f_90);
+    snakehead::Any tmp_91 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_90{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<181>(snk_roots_, tmp_91);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_90, f_90);
+    ::snk::dynamic_bytes_errors::show(what_90, tmp_91);
     SNK_CHECK(110);
     // L111: show(92, lambda: bytes(v([1,v(("a"))])))
     snakehead::Any what_91 = snakehead::box(snakehead::Int(92));
     snakehead::shadow::root<182>(snk_roots_, what_91);
     snakehead::shadow::safe_point();
-    snakehead::Any f_91 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_91{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<183>(snk_roots_, f_91);
+    snakehead::Any tmp_92 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_91{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<183>(snk_roots_, tmp_92);
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_91, f_91);
+    ::snk::dynamic_bytes_errors::show(what_91, tmp_92);
     SNK_CHECK(111);
     // L112: show(93, lambda: bytearray(v([1,v(("a"))])))
     snakehead::Any what_92 = snakehead::box(snakehead::Int(93));
     snakehead::shadow::root<184>(snk_roots_, what_92);
     snakehead::shadow::safe_point();
-    snakehead::Any f_92 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_92{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<185>(snk_roots_, f_92);
+    snakehead::Any tmp_93 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_92{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<185>(snk_roots_, tmp_93);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_92, f_92);
+    ::snk::dynamic_bytes_errors::show(what_92, tmp_93);
     SNK_CHECK(112);
     // L113: show(94, lambda: bytes(v([1,300])))
     snakehead::Any what_93 = snakehead::box(snakehead::Int(94));
     snakehead::shadow::root<186>(snk_roots_, what_93);
     snakehead::shadow::safe_point();
-    snakehead::Any f_93 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_93{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<187>(snk_roots_, f_93);
+    snakehead::Any tmp_94 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_93{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<187>(snk_roots_, tmp_94);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_93, f_93);
+    ::snk::dynamic_bytes_errors::show(what_93, tmp_94);
     SNK_CHECK(113);
     // L114: show(95, lambda: bytearray(v([1,300])))
     snakehead::Any what_94 = snakehead::box(snakehead::Int(95));
     snakehead::shadow::root<188>(snk_roots_, what_94);
     snakehead::shadow::safe_point();
-    snakehead::Any f_94 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_94{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<189>(snk_roots_, f_94);
+    snakehead::Any tmp_95 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_94{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<189>(snk_roots_, tmp_95);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_94, f_94);
+    ::snk::dynamic_bytes_errors::show(what_94, tmp_95);
     SNK_CHECK(114);
     // L115: show(96, lambda: bytes(v("é"),v(("utf-8"))))
     snakehead::Any what_95 = snakehead::box(snakehead::Int(96));
     snakehead::shadow::root<190>(snk_roots_, what_95);
     snakehead::shadow::safe_point();
-    snakehead::Any f_95 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_95{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<191>(snk_roots_, f_95);
+    snakehead::Any tmp_96 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_95{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<191>(snk_roots_, tmp_96);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_95, f_95);
+    ::snk::dynamic_bytes_errors::show(what_95, tmp_96);
     SNK_CHECK(115);
     // L116: show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
     snakehead::Any what_96 = snakehead::box(snakehead::Int(97));
     snakehead::shadow::root<192>(snk_roots_, what_96);
     snakehead::shadow::safe_point();
-    snakehead::Any f_96 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_96{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<193>(snk_roots_, f_96);
+    snakehead::Any tmp_97 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_96{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<193>(snk_roots_, tmp_97);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_96, f_96);
+    ::snk::dynamic_bytes_errors::show(what_96, tmp_97);
     SNK_CHECK(116);
     // L117: show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
     snakehead::Any what_97 = snakehead::box(snakehead::Int(98));
     snakehead::shadow::root<194>(snk_roots_, what_97);
     snakehead::shadow::safe_point();
-    snakehead::Any f_97 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_97{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<195>(snk_roots_, f_97);
+    snakehead::Any tmp_98 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_97{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<195>(snk_roots_, tmp_98);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_97, f_97);
+    ::snk::dynamic_bytes_errors::show(what_97, tmp_98);
     SNK_CHECK(117);
     // L118: show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
     snakehead::Any what_98 = snakehead::box(snakehead::Int(99));
     snakehead::shadow::root<196>(snk_roots_, what_98);
     snakehead::shadow::safe_point();
-    snakehead::Any f_98 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_98{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<197>(snk_roots_, f_98);
+    snakehead::Any tmp_99 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_98{}),
+                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<197>(snk_roots_, tmp_99);
+    SNK_CHECK(118);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_98, f_98);
+    ::snk::dynamic_bytes_errors::show(what_98, tmp_99);
     SNK_CHECK(118);
     // L119: show(100, lambda: bytes(v(1),2,3,4))
     snakehead::Any what_99 = snakehead::box(snakehead::Int(100));
     snakehead::shadow::root<198>(snk_roots_, what_99);
     snakehead::shadow::safe_point();
-    snakehead::Any f_99 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_99{}),
-                                                   []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                   [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<199>(snk_roots_, f_99);
+    snakehead::Any tmp_100 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_99{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<199>(snk_roots_, tmp_100);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_99, f_99);
+    ::snk::dynamic_bytes_errors::show(what_99, tmp_100);
     SNK_CHECK(119);
     // L120: show(101, lambda: bytes(source=v(b"a")))
     snakehead::Any what_100 = snakehead::box(snakehead::Int(101));
     snakehead::shadow::root<200>(snk_roots_, what_100);
     snakehead::shadow::safe_point();
-    snakehead::Any f_100 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_100{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<201>(snk_roots_, f_100);
+    snakehead::Any tmp_101 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_100{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<201>(snk_roots_, tmp_101);
+    SNK_CHECK(120);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_100, f_100);
+    ::snk::dynamic_bytes_errors::show(what_100, tmp_101);
     SNK_CHECK(120);
     // L121: show(103, lambda: bytes(encoding=v(("utf-8"))))
     snakehead::Any what_101 = snakehead::box(snakehead::Int(103));
     snakehead::shadow::root<202>(snk_roots_, what_101);
     snakehead::shadow::safe_point();
-    snakehead::Any f_101 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_101{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<203>(snk_roots_, f_101);
+    snakehead::Any tmp_102 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_101{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<203>(snk_roots_, tmp_102);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_101, f_101);
+    ::snk::dynamic_bytes_errors::show(what_101, tmp_102);
     SNK_CHECK(121);
     // L122: show(104, lambda: bytes(v(True)))
     snakehead::Any what_102 = snakehead::box(snakehead::Int(104));
     snakehead::shadow::root<204>(snk_roots_, what_102);
     snakehead::shadow::safe_point();
-    snakehead::Any f_102 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_102{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<205>(snk_roots_, f_102);
+    snakehead::Any tmp_103 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_102{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<205>(snk_roots_, tmp_103);
+    SNK_CHECK(122);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_102, f_102);
+    ::snk::dynamic_bytes_errors::show(what_102, tmp_103);
     SNK_CHECK(122);
     // L123: show(105, lambda: bytes(v({1:2})))
     snakehead::Any what_103 = snakehead::box(snakehead::Int(105));
     snakehead::shadow::root<206>(snk_roots_, what_103);
     snakehead::shadow::safe_point();
-    snakehead::Any f_103 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_103{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<207>(snk_roots_, f_103);
+    snakehead::Any tmp_104 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_103{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<207>(snk_roots_, tmp_104);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_103, f_103);
+    ::snk::dynamic_bytes_errors::show(what_103, tmp_104);
     SNK_CHECK(123);
     // L124: show(106, lambda: bytearray(A).append(v("a")))
     snakehead::Any what_104 = snakehead::box(snakehead::Int(106));
     snakehead::shadow::root<208>(snk_roots_, what_104);
     snakehead::shadow::safe_point();
-    snakehead::Any f_104 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_104{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<209>(snk_roots_, f_104);
+    snakehead::Any tmp_105 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_104{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<209>(snk_roots_, tmp_105);
+    SNK_CHECK(124);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_104, f_104);
+    ::snk::dynamic_bytes_errors::show(what_104, tmp_105);
     SNK_CHECK(124);
     // L125: show(107, lambda: bytearray(A).append(300))
     snakehead::Any what_105 = snakehead::box(snakehead::Int(107));
     snakehead::shadow::root<210>(snk_roots_, what_105);
     snakehead::shadow::safe_point();
-    snakehead::Any f_105 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_105{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<211>(snk_roots_, f_105);
+    snakehead::Any tmp_106 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_105{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<211>(snk_roots_, tmp_106);
+    SNK_CHECK(125);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_105, f_105);
+    ::snk::dynamic_bytes_errors::show(what_105, tmp_106);
     SNK_CHECK(125);
     // L126: show(108, lambda: bytearray(A).append(v(b"a")))
     snakehead::Any what_106 = snakehead::box(snakehead::Int(108));
     snakehead::shadow::root<212>(snk_roots_, what_106);
     snakehead::shadow::safe_point();
-    snakehead::Any f_106 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_106{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<213>(snk_roots_, f_106);
+    snakehead::Any tmp_107 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_106{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<213>(snk_roots_, tmp_107);
+    SNK_CHECK(126);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_106, f_106);
+    ::snk::dynamic_bytes_errors::show(what_106, tmp_107);
     SNK_CHECK(126);
     // L127: show(109, lambda: bytearray(A).extend(v("ab")))
     snakehead::Any what_107 = snakehead::box(snakehead::Int(109));
     snakehead::shadow::root<214>(snk_roots_, what_107);
     snakehead::shadow::safe_point();
-    snakehead::Any f_107 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_107{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<215>(snk_roots_, f_107);
+    snakehead::Any tmp_108 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_107{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<215>(snk_roots_, tmp_108);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_107, f_107);
+    ::snk::dynamic_bytes_errors::show(what_107, tmp_108);
     SNK_CHECK(127);
     // L128: show(110, lambda: bytearray(A).extend(5))
     snakehead::Any what_108 = snakehead::box(snakehead::Int(110));
     snakehead::shadow::root<216>(snk_roots_, what_108);
     snakehead::shadow::safe_point();
-    snakehead::Any f_108 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_108{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<217>(snk_roots_, f_108);
+    snakehead::Any tmp_109 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_108{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<217>(snk_roots_, tmp_109);
+    SNK_CHECK(128);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_108, f_108);
+    ::snk::dynamic_bytes_errors::show(what_108, tmp_109);
     SNK_CHECK(128);
     // L129: show(111, lambda: bytearray(A).extend([1,v(("a"))]))
     snakehead::Any what_109 = snakehead::box(snakehead::Int(111));
     snakehead::shadow::root<218>(snk_roots_, what_109);
     snakehead::shadow::safe_point();
-    snakehead::Any f_109 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_109{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<219>(snk_roots_, f_109);
+    snakehead::Any tmp_110 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_109{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<219>(snk_roots_, tmp_110);
+    SNK_CHECK(129);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_109, f_109);
+    ::snk::dynamic_bytes_errors::show(what_109, tmp_110);
     SNK_CHECK(129);
     // L130: show(112, lambda: bytearray(A).extend([1,300]))
     snakehead::Any what_110 = snakehead::box(snakehead::Int(112));
     snakehead::shadow::root<220>(snk_roots_, what_110);
     snakehead::shadow::safe_point();
-    snakehead::Any f_110 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_110{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<221>(snk_roots_, f_110);
+    snakehead::Any tmp_111 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_110{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<221>(snk_roots_, tmp_111);
+    SNK_CHECK(130);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_110, f_110);
+    ::snk::dynamic_bytes_errors::show(what_110, tmp_111);
     SNK_CHECK(130);
     // L131: show(113, lambda: bytearray(A).insert(v("a"),1))
     snakehead::Any what_111 = snakehead::box(snakehead::Int(113));
     snakehead::shadow::root<222>(snk_roots_, what_111);
     snakehead::shadow::safe_point();
-    snakehead::Any f_111 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_111{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<223>(snk_roots_, f_111);
+    snakehead::Any tmp_112 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_111{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<223>(snk_roots_, tmp_112);
+    SNK_CHECK(131);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_111, f_111);
+    ::snk::dynamic_bytes_errors::show(what_111, tmp_112);
     SNK_CHECK(131);
     // L132: show(114, lambda: bytearray(A).insert(1))
     snakehead::Any what_112 = snakehead::box(snakehead::Int(114));
     snakehead::shadow::root<224>(snk_roots_, what_112);
     snakehead::shadow::safe_point();
-    snakehead::Any f_112 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_112{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<225>(snk_roots_, f_112);
+    snakehead::Any tmp_113 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_112{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<225>(snk_roots_, tmp_113);
+    SNK_CHECK(132);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_112, f_112);
+    ::snk::dynamic_bytes_errors::show(what_112, tmp_113);
     SNK_CHECK(132);
     // L133: show(115, lambda: bytearray(A).pop(9))
     snakehead::Any what_113 = snakehead::box(snakehead::Int(115));
     snakehead::shadow::root<226>(snk_roots_, what_113);
     snakehead::shadow::safe_point();
-    snakehead::Any f_113 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_113{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<227>(snk_roots_, f_113);
+    snakehead::Any tmp_114 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_113{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<227>(snk_roots_, tmp_114);
+    SNK_CHECK(133);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_113, f_113);
+    ::snk::dynamic_bytes_errors::show(what_113, tmp_114);
     SNK_CHECK(133);
     // L134: show(116, lambda: bytearray().pop())
     snakehead::Any what_114 = snakehead::box(snakehead::Int(116));
     snakehead::shadow::root<228>(snk_roots_, what_114);
     snakehead::shadow::safe_point();
-    snakehead::Any f_114 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_114{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<229>(snk_roots_, f_114);
+    snakehead::Any tmp_115 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_114{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<229>(snk_roots_, tmp_115);
+    SNK_CHECK(134);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_114, f_114);
+    ::snk::dynamic_bytes_errors::show(what_114, tmp_115);
     SNK_CHECK(134);
     // L135: show(117, lambda: bytearray(A).pop(v("a")))
     snakehead::Any what_115 = snakehead::box(snakehead::Int(117));
     snakehead::shadow::root<230>(snk_roots_, what_115);
     snakehead::shadow::safe_point();
-    snakehead::Any f_115 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_115{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<231>(snk_roots_, f_115);
+    snakehead::Any tmp_116 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_115{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<231>(snk_roots_, tmp_116);
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_115, f_115);
+    ::snk::dynamic_bytes_errors::show(what_115, tmp_116);
     SNK_CHECK(135);
     // L136: show(118, lambda: bytearray(A).remove(1))
     snakehead::Any what_116 = snakehead::box(snakehead::Int(118));
     snakehead::shadow::root<232>(snk_roots_, what_116);
     snakehead::shadow::safe_point();
-    snakehead::Any f_116 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_116{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<233>(snk_roots_, f_116);
+    snakehead::Any tmp_117 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_116{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<233>(snk_roots_, tmp_117);
+    SNK_CHECK(136);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_116, f_116);
+    ::snk::dynamic_bytes_errors::show(what_116, tmp_117);
     SNK_CHECK(136);
     // L137: show(119, lambda: bytearray(A).remove(v("a")))
     snakehead::Any what_117 = snakehead::box(snakehead::Int(119));
     snakehead::shadow::root<234>(snk_roots_, what_117);
     snakehead::shadow::safe_point();
-    snakehead::Any f_117 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_117{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<235>(snk_roots_, f_117);
+    snakehead::Any tmp_118 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_117{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<235>(snk_roots_, tmp_118);
+    SNK_CHECK(137);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_117, f_117);
+    ::snk::dynamic_bytes_errors::show(what_117, tmp_118);
     SNK_CHECK(137);
     // L138: show(120, lambda: bytearray(A).copy())
     snakehead::Any what_118 = snakehead::box(snakehead::Int(120));
     snakehead::shadow::root<236>(snk_roots_, what_118);
     snakehead::shadow::safe_point();
-    snakehead::Any f_118 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_118{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<237>(snk_roots_, f_118);
+    snakehead::Any tmp_119 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_118{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<237>(snk_roots_, tmp_119);
+    SNK_CHECK(138);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_118, f_118);
+    ::snk::dynamic_bytes_errors::show(what_118, tmp_119);
     SNK_CHECK(138);
     // L139: show(121, lambda: bytearray(A).reverse())
     snakehead::Any what_119 = snakehead::box(snakehead::Int(121));
     snakehead::shadow::root<238>(snk_roots_, what_119);
     snakehead::shadow::safe_point();
-    snakehead::Any f_119 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_119{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<239>(snk_roots_, f_119);
+    snakehead::Any tmp_120 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_119{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<239>(snk_roots_, tmp_120);
+    SNK_CHECK(139);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_119, f_119);
+    ::snk::dynamic_bytes_errors::show(what_119, tmp_120);
     SNK_CHECK(139);
     // L140: show(122, lambda: hash(bytearray(v(b"a"))))
     snakehead::Any what_120 = snakehead::box(snakehead::Int(122));
     snakehead::shadow::root<240>(snk_roots_, what_120);
     snakehead::shadow::safe_point();
-    snakehead::Any f_120 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_120{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<241>(snk_roots_, f_120);
+    snakehead::Any tmp_121 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_120{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<241>(snk_roots_, tmp_121);
+    SNK_CHECK(140);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_120, f_120);
+    ::snk::dynamic_bytes_errors::show(what_120, tmp_121);
     SNK_CHECK(140);
     // L141: show(123, lambda: {bytearray(v(b"a")):1})
     snakehead::Any what_121 = snakehead::box(snakehead::Int(123));
     snakehead::shadow::root<242>(snk_roots_, what_121);
     snakehead::shadow::safe_point();
-    snakehead::Any f_121 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_121{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<243>(snk_roots_, f_121);
+    snakehead::Any tmp_122 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_121{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<243>(snk_roots_, tmp_122);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_121, f_121);
+    ::snk::dynamic_bytes_errors::show(what_121, tmp_122);
     SNK_CHECK(141);
     // L142: show(124, lambda: {bytearray(v(b"a"))})
     snakehead::Any what_122 = snakehead::box(snakehead::Int(124));
     snakehead::shadow::root<244>(snk_roots_, what_122);
     snakehead::shadow::safe_point();
-    snakehead::Any f_122 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_122{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<245>(snk_roots_, f_122);
+    snakehead::Any tmp_123 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_122{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<245>(snk_roots_, tmp_123);
+    SNK_CHECK(142);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_122, f_122);
+    ::snk::dynamic_bytes_errors::show(what_122, tmp_123);
     SNK_CHECK(142);
     // L143: show(125, lambda: format(v(b"a"),v(("5"))))
     snakehead::Any what_123 = snakehead::box(snakehead::Int(125));
     snakehead::shadow::root<246>(snk_roots_, what_123);
     snakehead::shadow::safe_point();
-    snakehead::Any f_123 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_123{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<247>(snk_roots_, f_123);
+    snakehead::Any tmp_124 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_123{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<247>(snk_roots_, tmp_124);
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_123, f_123);
+    ::snk::dynamic_bytes_errors::show(what_123, tmp_124);
     SNK_CHECK(143);
     // L144: show(126, lambda: format(v(b"a"),v((""))))
     snakehead::Any what_124 = snakehead::box(snakehead::Int(126));
     snakehead::shadow::root<248>(snk_roots_, what_124);
     snakehead::shadow::safe_point();
-    snakehead::Any f_124 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_124{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<249>(snk_roots_, f_124);
+    snakehead::Any tmp_125 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_124{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<249>(snk_roots_, tmp_125);
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_124, f_124);
+    ::snk::dynamic_bytes_errors::show(what_124, tmp_125);
     SNK_CHECK(144);
     // L145: show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
     snakehead::Any what_125 = snakehead::box(snakehead::Int(127));
     snakehead::shadow::root<250>(snk_roots_, what_125);
     snakehead::shadow::safe_point();
-    snakehead::Any f_125 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_125{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<251>(snk_roots_, f_125);
+    snakehead::Any tmp_126 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_125{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<251>(snk_roots_, tmp_126);
+    SNK_CHECK(145);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_125, f_125);
+    ::snk::dynamic_bytes_errors::show(what_125, tmp_126);
     SNK_CHECK(145);
     // L146: show(128, lambda: v(("%d"))%v(b"a"))
     snakehead::Any what_126 = snakehead::box(snakehead::Int(128));
     snakehead::shadow::root<252>(snk_roots_, what_126);
     snakehead::shadow::safe_point();
-    snakehead::Any f_126 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_126{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<253>(snk_roots_, f_126);
+    snakehead::Any tmp_127 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_126{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<253>(snk_roots_, tmp_127);
+    SNK_CHECK(146);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_126, f_126);
+    ::snk::dynamic_bytes_errors::show(what_126, tmp_127);
     SNK_CHECK(146);
     // L147: show(129, lambda: -v(b"a"))
     snakehead::Any what_127 = snakehead::box(snakehead::Int(129));
     snakehead::shadow::root<254>(snk_roots_, what_127);
     snakehead::shadow::safe_point();
-    snakehead::Any f_127 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_127{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<255>(snk_roots_, f_127);
+    snakehead::Any tmp_128 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_127{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<255>(snk_roots_, tmp_128);
+    SNK_CHECK(147);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_127, f_127);
+    ::snk::dynamic_bytes_errors::show(what_127, tmp_128);
     SNK_CHECK(147);
     // L148: show(130, lambda: A.islower())
     snakehead::Any what_128 = snakehead::box(snakehead::Int(130));
     snakehead::shadow::root<256>(snk_roots_, what_128);
     snakehead::shadow::safe_point();
-    snakehead::Any f_128 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_128{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<257>(snk_roots_, f_128);
+    snakehead::Any tmp_129 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_128{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<257>(snk_roots_, tmp_129);
+    SNK_CHECK(148);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_128, f_128);
+    ::snk::dynamic_bytes_errors::show(what_128, tmp_129);
     SNK_CHECK(148);
     // L149: show(131, lambda: v(b"aBc").title())
     snakehead::Any what_129 = snakehead::box(snakehead::Int(131));
     snakehead::shadow::root<258>(snk_roots_, what_129);
     snakehead::shadow::safe_point();
-    snakehead::Any f_129 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_129{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<259>(snk_roots_, f_129);
+    snakehead::Any tmp_130 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_129{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<259>(snk_roots_, tmp_130);
+    SNK_CHECK(149);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_129, f_129);
+    ::snk::dynamic_bytes_errors::show(what_129, tmp_130);
     SNK_CHECK(149);
     // L150: show(132, lambda: v(b"aBc").swapcase())
     snakehead::Any what_130 = snakehead::box(snakehead::Int(132));
     snakehead::shadow::root<260>(snk_roots_, what_130);
     snakehead::shadow::safe_point();
-    snakehead::Any f_130 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_130{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<261>(snk_roots_, f_130);
+    snakehead::Any tmp_131 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_130{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<261>(snk_roots_, tmp_131);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_130, f_130);
+    ::snk::dynamic_bytes_errors::show(what_130, tmp_131);
     SNK_CHECK(150);
     // L151: show(133, lambda: v(b"aBc").capitalize())
     snakehead::Any what_131 = snakehead::box(snakehead::Int(133));
     snakehead::shadow::root<262>(snk_roots_, what_131);
     snakehead::shadow::safe_point();
-    snakehead::Any f_131 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_131{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<263>(snk_roots_, f_131);
+    snakehead::Any tmp_132 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_131{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<263>(snk_roots_, tmp_132);
+    SNK_CHECK(151);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_131, f_131);
+    ::snk::dynamic_bytes_errors::show(what_131, tmp_132);
     SNK_CHECK(151);
     // L152: show(134, lambda: v(b"a\tb").expandtabs())
     snakehead::Any what_132 = snakehead::box(snakehead::Int(134));
     snakehead::shadow::root<264>(snk_roots_, what_132);
     snakehead::shadow::safe_point();
-    snakehead::Any f_132 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_132{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<265>(snk_roots_, f_132);
+    snakehead::Any tmp_133 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_132{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<265>(snk_roots_, tmp_133);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_132, f_132);
+    ::snk::dynamic_bytes_errors::show(what_132, tmp_133);
     SNK_CHECK(152);
     // L153: show(135, lambda: v(b"a\nb\r\nc").splitlines())
     snakehead::Any what_133 = snakehead::box(snakehead::Int(135));
     snakehead::shadow::root<266>(snk_roots_, what_133);
     snakehead::shadow::safe_point();
-    snakehead::Any f_133 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_133{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<267>(snk_roots_, f_133);
+    snakehead::Any tmp_134 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_133{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<267>(snk_roots_, tmp_134);
+    SNK_CHECK(153);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_133, f_133);
+    ::snk::dynamic_bytes_errors::show(what_133, tmp_134);
     SNK_CHECK(153);
     // L154: show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
     snakehead::Any what_134 = snakehead::box(snakehead::Int(136));
     snakehead::shadow::root<268>(snk_roots_, what_134);
     snakehead::shadow::safe_point();
-    snakehead::Any f_134 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_134{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<269>(snk_roots_, f_134);
+    snakehead::Any tmp_135 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_134{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<269>(snk_roots_, tmp_135);
+    SNK_CHECK(154);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_134, f_134);
+    ::snk::dynamic_bytes_errors::show(what_134, tmp_135);
     SNK_CHECK(154);
     // L155: show(137, lambda: A.translate(None,v(b"a")))
     snakehead::Any what_135 = snakehead::box(snakehead::Int(137));
     snakehead::shadow::root<270>(snk_roots_, what_135);
     snakehead::shadow::safe_point();
-    snakehead::Any f_135 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_135{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<271>(snk_roots_, f_135);
+    snakehead::Any tmp_136 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_135{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<271>(snk_roots_, tmp_136);
+    SNK_CHECK(155);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_135, f_135);
+    ::snk::dynamic_bytes_errors::show(what_135, tmp_136);
     SNK_CHECK(155);
     // L156: show(138, lambda: A.translate(5))
     snakehead::Any what_136 = snakehead::box(snakehead::Int(138));
     snakehead::shadow::root<272>(snk_roots_, what_136);
     snakehead::shadow::safe_point();
-    snakehead::Any f_136 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_136{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<273>(snk_roots_, f_136);
+    snakehead::Any tmp_137 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_136{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<273>(snk_roots_, tmp_137);
+    SNK_CHECK(156);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_136, f_136);
+    ::snk::dynamic_bytes_errors::show(what_136, tmp_137);
     SNK_CHECK(156);
     // L157: show(139, lambda: ord(v(b"a")))
     snakehead::Any what_137 = snakehead::box(snakehead::Int(139));
     snakehead::shadow::root<274>(snk_roots_, what_137);
     snakehead::shadow::safe_point();
-    snakehead::Any f_137 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_137{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<275>(snk_roots_, f_137);
+    snakehead::Any tmp_138 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_137{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<275>(snk_roots_, tmp_138);
+    SNK_CHECK(157);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_137, f_137);
+    ::snk::dynamic_bytes_errors::show(what_137, tmp_138);
     SNK_CHECK(157);
     // L158: show(140, lambda: ord(v(b"ab")))
     snakehead::Any what_138 = snakehead::box(snakehead::Int(140));
     snakehead::shadow::root<276>(snk_roots_, what_138);
     snakehead::shadow::safe_point();
-    snakehead::Any f_138 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_138{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<277>(snk_roots_, f_138);
+    snakehead::Any tmp_139 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_138{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<277>(snk_roots_, tmp_139);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_138, f_138);
+    ::snk::dynamic_bytes_errors::show(what_138, tmp_139);
     SNK_CHECK(158);
     // L159: show(141, lambda: A.isdigit())
     snakehead::Any what_139 = snakehead::box(snakehead::Int(141));
     snakehead::shadow::root<278>(snk_roots_, what_139);
     snakehead::shadow::safe_point();
-    snakehead::Any f_139 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_139{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<279>(snk_roots_, f_139);
+    snakehead::Any tmp_140 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_139{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<279>(snk_roots_, tmp_140);
+    SNK_CHECK(159);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_139, f_139);
+    ::snk::dynamic_bytes_errors::show(what_139, tmp_140);
     SNK_CHECK(159);
     // L160: show(142, lambda: max(A))
     snakehead::Any what_140 = snakehead::box(snakehead::Int(142));
     snakehead::shadow::root<280>(snk_roots_, what_140);
     snakehead::shadow::safe_point();
-    snakehead::Any f_140 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_140{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<281>(snk_roots_, f_140);
+    snakehead::Any tmp_141 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_140{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<281>(snk_roots_, tmp_141);
+    SNK_CHECK(160);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_140, f_140);
+    ::snk::dynamic_bytes_errors::show(what_140, tmp_141);
     SNK_CHECK(160);
     // L161: show(143, lambda: sorted(v(b"cab")))
     snakehead::Any what_141 = snakehead::box(snakehead::Int(143));
     snakehead::shadow::root<282>(snk_roots_, what_141);
     snakehead::shadow::safe_point();
-    snakehead::Any f_141 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_141{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<283>(snk_roots_, f_141);
+    snakehead::Any tmp_142 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_141{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<283>(snk_roots_, tmp_142);
+    SNK_CHECK(161);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_141, f_141);
+    ::snk::dynamic_bytes_errors::show(what_141, tmp_142);
     SNK_CHECK(161);
     // L162: show(144, lambda: list(reversed(A)))
     snakehead::Any what_142 = snakehead::box(snakehead::Int(144));
     snakehead::shadow::root<284>(snk_roots_, what_142);
     snakehead::shadow::safe_point();
-    snakehead::Any f_142 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_142{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<285>(snk_roots_, f_142);
+    snakehead::Any tmp_143 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_142{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<285>(snk_roots_, tmp_143);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_142, f_142);
+    ::snk::dynamic_bytes_errors::show(what_142, tmp_143);
     SNK_CHECK(162);
     // L163: show(145, lambda: A.find(v(b"b"),None,1.5))
     snakehead::Any what_143 = snakehead::box(snakehead::Int(145));
     snakehead::shadow::root<286>(snk_roots_, what_143);
     snakehead::shadow::safe_point();
-    snakehead::Any f_143 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_143{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<287>(snk_roots_, f_143);
+    snakehead::Any tmp_144 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_143{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<287>(snk_roots_, tmp_144);
+    SNK_CHECK(163);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_143, f_143);
+    ::snk::dynamic_bytes_errors::show(what_143, tmp_144);
     SNK_CHECK(163);
     // L164: show(146, lambda: v(b"a").isalnum())
     snakehead::Any what_144 = snakehead::box(snakehead::Int(146));
     snakehead::shadow::root<288>(snk_roots_, what_144);
     snakehead::shadow::safe_point();
-    snakehead::Any f_144 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_144{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<289>(snk_roots_, f_144);
+    snakehead::Any tmp_145 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_144{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<289>(snk_roots_, tmp_145);
+    SNK_CHECK(164);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_144, f_144);
+    ::snk::dynamic_bytes_errors::show(what_144, tmp_145);
     SNK_CHECK(164);
     // L165: show(147, lambda: str(A,v(("utf-8"))))
     snakehead::Any what_145 = snakehead::box(snakehead::Int(147));
     snakehead::shadow::root<290>(snk_roots_, what_145);
     snakehead::shadow::safe_point();
-    snakehead::Any f_145 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_145{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<291>(snk_roots_, f_145);
+    snakehead::Any tmp_146 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_145{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<291>(snk_roots_, tmp_146);
+    SNK_CHECK(165);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_145, f_145);
+    ::snk::dynamic_bytes_errors::show(what_145, tmp_146);
     SNK_CHECK(165);
     // L166: show(148, lambda: str(A))
     snakehead::Any what_146 = snakehead::box(snakehead::Int(148));
     snakehead::shadow::root<292>(snk_roots_, what_146);
     snakehead::shadow::safe_point();
-    snakehead::Any f_146 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_146{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<293>(snk_roots_, f_146);
+    snakehead::Any tmp_147 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_146{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<293>(snk_roots_, tmp_147);
+    SNK_CHECK(166);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_146, f_146);
+    ::snk::dynamic_bytes_errors::show(what_146, tmp_147);
     SNK_CHECK(166);
     // L167: show(149, lambda: v(("é")).encode())
     snakehead::Any what_147 = snakehead::box(snakehead::Int(149));
     snakehead::shadow::root<294>(snk_roots_, what_147);
     snakehead::shadow::safe_point();
-    snakehead::Any f_147 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_147{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<295>(snk_roots_, f_147);
+    snakehead::Any tmp_148 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_147{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<295>(snk_roots_, tmp_148);
+    SNK_CHECK(167);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_147, f_147);
+    ::snk::dynamic_bytes_errors::show(what_147, tmp_148);
     SNK_CHECK(167);
     // L168: show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
     snakehead::Any what_148 = snakehead::box(snakehead::Int(150));
     snakehead::shadow::root<296>(snk_roots_, what_148);
     snakehead::shadow::safe_point();
-    snakehead::Any f_148 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_148{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<297>(snk_roots_, f_148);
+    snakehead::Any tmp_149 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_148{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<297>(snk_roots_, tmp_149);
+    SNK_CHECK(168);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_148, f_148);
+    ::snk::dynamic_bytes_errors::show(what_148, tmp_149);
     SNK_CHECK(168);
     // L169: show(151, lambda: v(("é")).encode(v("ascii")))
     snakehead::Any what_149 = snakehead::box(snakehead::Int(151));
     snakehead::shadow::root<298>(snk_roots_, what_149);
     snakehead::shadow::safe_point();
-    snakehead::Any f_149 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_149{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<299>(snk_roots_, f_149);
+    snakehead::Any tmp_150 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_149{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<299>(snk_roots_, tmp_150);
+    SNK_CHECK(169);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_149, f_149);
+    ::snk::dynamic_bytes_errors::show(what_149, tmp_150);
     SNK_CHECK(169);
     // L170: show(152, lambda: v(("é")).encode(1))
     snakehead::Any what_150 = snakehead::box(snakehead::Int(152));
     snakehead::shadow::root<300>(snk_roots_, what_150);
     snakehead::shadow::safe_point();
-    snakehead::Any f_150 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_150{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<301>(snk_roots_, f_150);
+    snakehead::Any tmp_151 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_150{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<301>(snk_roots_, tmp_151);
+    SNK_CHECK(170);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_150, f_150);
+    ::snk::dynamic_bytes_errors::show(what_150, tmp_151);
     SNK_CHECK(170);
     // L171: show(153, lambda: [*v(b"ab")])
     snakehead::Any what_151 = snakehead::box(snakehead::Int(153));
     snakehead::shadow::root<302>(snk_roots_, what_151);
     snakehead::shadow::safe_point();
-    snakehead::Any f_151 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_151{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<303>(snk_roots_, f_151);
+    snakehead::Any tmp_152 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_151{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<303>(snk_roots_, tmp_152);
+    SNK_CHECK(171);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_151, f_151);
+    ::snk::dynamic_bytes_errors::show(what_151, tmp_152);
     SNK_CHECK(171);
     // L172: show(154, lambda: A[v(("a")):])
     snakehead::Any what_152 = snakehead::box(snakehead::Int(154));
     snakehead::shadow::root<304>(snk_roots_, what_152);
     snakehead::shadow::safe_point();
-    snakehead::Any f_152 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_152{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<305>(snk_roots_, f_152);
+    snakehead::Any tmp_153 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_152{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<305>(snk_roots_, tmp_153);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_152, f_152);
+    ::snk::dynamic_bytes_errors::show(what_152, tmp_153);
     SNK_CHECK(172);
     ::snk::dynamic_bytes_errors::AA = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::N = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5))));
     snakehead::shadow::safe_point();
     // L175: I = v(int)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                                               {snakehead::box(snakehead::str("int"))});
-    snakehead::shadow::root<306>(snk_roots_, tmp_1);
+    snakehead::Any tmp_154 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
+                                                 {snakehead::box(snakehead::str("int"))});
+    snakehead::shadow::root<306>(snk_roots_, tmp_154);
     SNK_CHECK(175);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::I = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(tmp_1));
+    ::snk::dynamic_bytes_errors::I = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(tmp_154));
     // L176: show(201, lambda: N.to_bytes())
     snakehead::Any what_153 = snakehead::box(snakehead::Int(201));
     snakehead::shadow::root<307>(snk_roots_, what_153);
     snakehead::shadow::safe_point();
-    snakehead::Any f_153 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_153{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<308>(snk_roots_, f_153);
+    snakehead::Any tmp_155 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_153{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<308>(snk_roots_, tmp_155);
+    SNK_CHECK(176);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_153, f_153);
+    ::snk::dynamic_bytes_errors::show(what_153, tmp_155);
     SNK_CHECK(176);
     // L177: show(202, lambda: N.to_bytes(0))
     snakehead::Any what_154 = snakehead::box(snakehead::Int(202));
     snakehead::shadow::root<309>(snk_roots_, what_154);
     snakehead::shadow::safe_point();
-    snakehead::Any f_154 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_154{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<310>(snk_roots_, f_154);
+    snakehead::Any tmp_156 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_154{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<310>(snk_roots_, tmp_156);
+    SNK_CHECK(177);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_154, f_154);
+    ::snk::dynamic_bytes_errors::show(what_154, tmp_156);
     SNK_CHECK(177);
     // L178: show(203, lambda: N.to_bytes(-1))
     snakehead::Any what_155 = snakehead::box(snakehead::Int(203));
     snakehead::shadow::root<311>(snk_roots_, what_155);
     snakehead::shadow::safe_point();
-    snakehead::Any f_155 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_155{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<312>(snk_roots_, f_155);
+    snakehead::Any tmp_157 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_155{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<312>(snk_roots_, tmp_157);
+    SNK_CHECK(178);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_155, f_155);
+    ::snk::dynamic_bytes_errors::show(what_155, tmp_157);
     SNK_CHECK(178);
     // L179: show(204, lambda: v(300).to_bytes())
     snakehead::Any what_156 = snakehead::box(snakehead::Int(204));
     snakehead::shadow::root<313>(snk_roots_, what_156);
     snakehead::shadow::safe_point();
-    snakehead::Any f_156 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_156{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<314>(snk_roots_, f_156);
+    snakehead::Any tmp_158 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_156{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<314>(snk_roots_, tmp_158);
+    SNK_CHECK(179);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_156, f_156);
+    ::snk::dynamic_bytes_errors::show(what_156, tmp_158);
     SNK_CHECK(179);
     // L180: show(205, lambda: v(-1).to_bytes())
     snakehead::Any what_157 = snakehead::box(snakehead::Int(205));
     snakehead::shadow::root<315>(snk_roots_, what_157);
     snakehead::shadow::safe_point();
-    snakehead::Any f_157 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_157{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<316>(snk_roots_, f_157);
+    snakehead::Any tmp_159 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_157{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<316>(snk_roots_, tmp_159);
+    SNK_CHECK(180);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_157, f_157);
+    ::snk::dynamic_bytes_errors::show(what_157, tmp_159);
     SNK_CHECK(180);
     // L181: show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
     snakehead::Any what_158 = snakehead::box(snakehead::Int(206));
     snakehead::shadow::root<317>(snk_roots_, what_158);
     snakehead::shadow::safe_point();
-    snakehead::Any f_158 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_158{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<318>(snk_roots_, f_158);
+    snakehead::Any tmp_160 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_158{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<318>(snk_roots_, tmp_160);
+    SNK_CHECK(181);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_158, f_158);
+    ::snk::dynamic_bytes_errors::show(what_158, tmp_160);
     SNK_CHECK(181);
     // L182: show(207, lambda: N.to_bytes(v("a")))
     snakehead::Any what_159 = snakehead::box(snakehead::Int(207));
     snakehead::shadow::root<319>(snk_roots_, what_159);
     snakehead::shadow::safe_point();
-    snakehead::Any f_159 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_159{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<320>(snk_roots_, f_159);
+    snakehead::Any tmp_161 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_159{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<320>(snk_roots_, tmp_161);
+    SNK_CHECK(182);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_159, f_159);
+    ::snk::dynamic_bytes_errors::show(what_159, tmp_161);
     SNK_CHECK(182);
     // L183: show(208, lambda: N.to_bytes(1, v(5)))
     snakehead::Any what_160 = snakehead::box(snakehead::Int(208));
     snakehead::shadow::root<321>(snk_roots_, what_160);
     snakehead::shadow::safe_point();
-    snakehead::Any f_160 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_160{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<322>(snk_roots_, f_160);
+    snakehead::Any tmp_162 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_160{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<322>(snk_roots_, tmp_162);
+    SNK_CHECK(183);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_160, f_160);
+    ::snk::dynamic_bytes_errors::show(what_160, tmp_162);
     SNK_CHECK(183);
     // L184: show(209, lambda: N.to_bytes(1, "x"))
     snakehead::Any what_161 = snakehead::box(snakehead::Int(209));
     snakehead::shadow::root<323>(snk_roots_, what_161);
     snakehead::shadow::safe_point();
-    snakehead::Any f_161 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_161{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<324>(snk_roots_, f_161);
+    snakehead::Any tmp_163 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_161{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<324>(snk_roots_, tmp_163);
+    SNK_CHECK(184);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_161, f_161);
+    ::snk::dynamic_bytes_errors::show(what_161, tmp_163);
     SNK_CHECK(184);
     // L185: show(210, lambda: N.to_bytes(1, "big", True))
     snakehead::Any what_162 = snakehead::box(snakehead::Int(210));
     snakehead::shadow::root<325>(snk_roots_, what_162);
     snakehead::shadow::safe_point();
-    snakehead::Any f_162 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_162{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<326>(snk_roots_, f_162);
+    snakehead::Any tmp_164 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_162{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<326>(snk_roots_, tmp_164);
+    SNK_CHECK(185);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_162, f_162);
+    ::snk::dynamic_bytes_errors::show(what_162, tmp_164);
     SNK_CHECK(185);
     // L186: show(211, lambda: N.to_bytes(foo=1))
     snakehead::Any what_163 = snakehead::box(snakehead::Int(211));
     snakehead::shadow::root<327>(snk_roots_, what_163);
     snakehead::shadow::safe_point();
-    snakehead::Any f_163 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_163{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<328>(snk_roots_, f_163);
+    snakehead::Any tmp_165 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_163{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<328>(snk_roots_, tmp_165);
+    SNK_CHECK(186);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_163, f_163);
+    ::snk::dynamic_bytes_errors::show(what_163, tmp_165);
     SNK_CHECK(186);
     // L187: show(212, lambda: N.to_bytes(length=2, byteorder="little"))
     snakehead::Any what_164 = snakehead::box(snakehead::Int(212));
     snakehead::shadow::root<329>(snk_roots_, what_164);
     snakehead::shadow::safe_point();
-    snakehead::Any f_164 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_164{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<330>(snk_roots_, f_164);
+    snakehead::Any tmp_166 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_164{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<330>(snk_roots_, tmp_166);
+    SNK_CHECK(187);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_164, f_164);
+    ::snk::dynamic_bytes_errors::show(what_164, tmp_166);
     SNK_CHECK(187);
     // L188: show(213, lambda: v(True).to_bytes())
     snakehead::Any what_165 = snakehead::box(snakehead::Int(213));
     snakehead::shadow::root<331>(snk_roots_, what_165);
     snakehead::shadow::safe_point();
-    snakehead::Any f_165 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_165{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<332>(snk_roots_, f_165);
+    snakehead::Any tmp_167 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_165{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<332>(snk_roots_, tmp_167);
+    SNK_CHECK(188);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_165, f_165);
+    ::snk::dynamic_bytes_errors::show(what_165, tmp_167);
     SNK_CHECK(188);
     // L189: show(214, lambda: I.from_bytes(b""))
     snakehead::Any what_166 = snakehead::box(snakehead::Int(214));
     snakehead::shadow::root<333>(snk_roots_, what_166);
     snakehead::shadow::safe_point();
-    snakehead::Any f_166 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_166{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<334>(snk_roots_, f_166);
+    snakehead::Any tmp_168 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_166{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<334>(snk_roots_, tmp_168);
+    SNK_CHECK(189);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_166, f_166);
+    ::snk::dynamic_bytes_errors::show(what_166, tmp_168);
     SNK_CHECK(189);
     // L190: show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
     snakehead::Any what_167 = snakehead::box(snakehead::Int(215));
     snakehead::shadow::root<335>(snk_roots_, what_167);
     snakehead::shadow::safe_point();
-    snakehead::Any f_167 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_167{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<336>(snk_roots_, f_167);
+    snakehead::Any tmp_169 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_167{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<336>(snk_roots_, tmp_169);
+    SNK_CHECK(190);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_167, f_167);
+    ::snk::dynamic_bytes_errors::show(what_167, tmp_169);
     SNK_CHECK(190);
     // L191: show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
     snakehead::Any what_168 = snakehead::box(snakehead::Int(216));
     snakehead::shadow::root<337>(snk_roots_, what_168);
     snakehead::shadow::safe_point();
-    snakehead::Any f_168 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_168{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<338>(snk_roots_, f_168);
+    snakehead::Any tmp_170 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_168{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<338>(snk_roots_, tmp_170);
+    SNK_CHECK(191);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_168, f_168);
+    ::snk::dynamic_bytes_errors::show(what_168, tmp_170);
     SNK_CHECK(191);
     // L192: show(217, lambda: I.from_bytes(v("a")))
     snakehead::Any what_169 = snakehead::box(snakehead::Int(217));
     snakehead::shadow::root<339>(snk_roots_, what_169);
     snakehead::shadow::safe_point();
-    snakehead::Any f_169 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_169{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<340>(snk_roots_, f_169);
+    snakehead::Any tmp_171 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_169{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<340>(snk_roots_, tmp_171);
+    SNK_CHECK(192);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_169, f_169);
+    ::snk::dynamic_bytes_errors::show(what_169, tmp_171);
     SNK_CHECK(192);
     // L193: show(218, lambda: I.from_bytes(v(5)))
     snakehead::Any what_170 = snakehead::box(snakehead::Int(218));
     snakehead::shadow::root<341>(snk_roots_, what_170);
     snakehead::shadow::safe_point();
-    snakehead::Any f_170 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_170{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<342>(snk_roots_, f_170);
+    snakehead::Any tmp_172 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_170{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<342>(snk_roots_, tmp_172);
+    SNK_CHECK(193);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_170, f_170);
+    ::snk::dynamic_bytes_errors::show(what_170, tmp_172);
     SNK_CHECK(193);
     // L194: show(219, lambda: I.from_bytes(v([1, 2])))
     snakehead::Any what_171 = snakehead::box(snakehead::Int(219));
     snakehead::shadow::root<343>(snk_roots_, what_171);
     snakehead::shadow::safe_point();
-    snakehead::Any f_171 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_171{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<344>(snk_roots_, f_171);
+    snakehead::Any tmp_173 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_171{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<344>(snk_roots_, tmp_173);
+    SNK_CHECK(194);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_171, f_171);
+    ::snk::dynamic_bytes_errors::show(what_171, tmp_173);
     SNK_CHECK(194);
     // L195: show(220, lambda: I.from_bytes(v([1, 300])))
     snakehead::Any what_172 = snakehead::box(snakehead::Int(220));
     snakehead::shadow::root<345>(snk_roots_, what_172);
     snakehead::shadow::safe_point();
-    snakehead::Any f_172 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_172{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<346>(snk_roots_, f_172);
+    snakehead::Any tmp_174 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_172{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<346>(snk_roots_, tmp_174);
+    SNK_CHECK(195);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_172, f_172);
+    ::snk::dynamic_bytes_errors::show(what_172, tmp_174);
     SNK_CHECK(195);
     // L196: show(221, lambda: I.from_bytes(AA, "x"))
     snakehead::Any what_173 = snakehead::box(snakehead::Int(221));
     snakehead::shadow::root<347>(snk_roots_, what_173);
     snakehead::shadow::safe_point();
-    snakehead::Any f_173 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_173{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<348>(snk_roots_, f_173);
+    snakehead::Any tmp_175 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_173{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<348>(snk_roots_, tmp_175);
+    SNK_CHECK(196);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_173, f_173);
+    ::snk::dynamic_bytes_errors::show(what_173, tmp_175);
     SNK_CHECK(196);
     // L197: show(222, lambda: I.from_bytes(AA, 5))
     snakehead::Any what_174 = snakehead::box(snakehead::Int(222));
     snakehead::shadow::root<349>(snk_roots_, what_174);
     snakehead::shadow::safe_point();
-    snakehead::Any f_174 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_174{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<350>(snk_roots_, f_174);
+    snakehead::Any tmp_176 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_174{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<350>(snk_roots_, tmp_176);
+    SNK_CHECK(197);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_174, f_174);
+    ::snk::dynamic_bytes_errors::show(what_174, tmp_176);
     SNK_CHECK(197);
     // L198: show(223, lambda: I.from_bytes())
     snakehead::Any what_175 = snakehead::box(snakehead::Int(223));
     snakehead::shadow::root<351>(snk_roots_, what_175);
     snakehead::shadow::safe_point();
-    snakehead::Any f_175 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_175{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<352>(snk_roots_, f_175);
+    snakehead::Any tmp_177 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_175{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<352>(snk_roots_, tmp_177);
+    SNK_CHECK(198);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_175, f_175);
+    ::snk::dynamic_bytes_errors::show(what_175, tmp_177);
     SNK_CHECK(198);
     // L199: show(224, lambda: I.from_bytes(AA, "big", True))
     snakehead::Any what_176 = snakehead::box(snakehead::Int(224));
     snakehead::shadow::root<353>(snk_roots_, what_176);
     snakehead::shadow::safe_point();
-    snakehead::Any f_176 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_176{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<354>(snk_roots_, f_176);
+    snakehead::Any tmp_178 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_176{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<354>(snk_roots_, tmp_178);
+    SNK_CHECK(199);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_176, f_176);
+    ::snk::dynamic_bytes_errors::show(what_176, tmp_178);
     SNK_CHECK(199);
     // L200: show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
     snakehead::Any what_177 = snakehead::box(snakehead::Int(225));
     snakehead::shadow::root<355>(snk_roots_, what_177);
     snakehead::shadow::safe_point();
-    snakehead::Any f_177 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_177{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<356>(snk_roots_, f_177);
+    snakehead::Any tmp_179 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_177{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<356>(snk_roots_, tmp_179);
+    SNK_CHECK(200);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_177, f_177);
+    ::snk::dynamic_bytes_errors::show(what_177, tmp_179);
     SNK_CHECK(200);
     // L201: show(226, lambda: I.from_bytes(AA, foo=1))
     snakehead::Any what_178 = snakehead::box(snakehead::Int(226));
     snakehead::shadow::root<357>(snk_roots_, what_178);
     snakehead::shadow::safe_point();
-    snakehead::Any f_178 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_178{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<358>(snk_roots_, f_178);
+    snakehead::Any tmp_180 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_178{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<358>(snk_roots_, tmp_180);
+    SNK_CHECK(201);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_178, f_178);
+    ::snk::dynamic_bytes_errors::show(what_178, tmp_180);
     SNK_CHECK(201);
     // L202: show(227, lambda: I.from_bytes(None))
     snakehead::Any what_179 = snakehead::box(snakehead::Int(227));
     snakehead::shadow::root<359>(snk_roots_, what_179);
     snakehead::shadow::safe_point();
-    snakehead::Any f_179 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_179{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<360>(snk_roots_, f_179);
+    snakehead::Any tmp_181 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_179{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<360>(snk_roots_, tmp_181);
+    SNK_CHECK(202);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_179, f_179);
+    ::snk::dynamic_bytes_errors::show(what_179, tmp_181);
     SNK_CHECK(202);
     // L203: show(228, lambda: I.from_bytes(bytes(range(1, 30))))
     snakehead::Any what_180 = snakehead::box(snakehead::Int(228));
     snakehead::shadow::root<361>(snk_roots_, what_180);
     snakehead::shadow::safe_point();
-    snakehead::Any f_180 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_180{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<362>(snk_roots_, f_180);
+    snakehead::Any tmp_182 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_180{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<362>(snk_roots_, tmp_182);
+    SNK_CHECK(203);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_180, f_180);
+    ::snk::dynamic_bytes_errors::show(what_180, tmp_182);
     SNK_CHECK(203);
     // L204: show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
     snakehead::Any what_181 = snakehead::box(snakehead::Int(229));
     snakehead::shadow::root<363>(snk_roots_, what_181);
     snakehead::shadow::safe_point();
-    snakehead::Any f_181 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_181{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<364>(snk_roots_, f_181);
+    snakehead::Any tmp_183 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_181{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<364>(snk_roots_, tmp_183);
+    SNK_CHECK(204);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_181, f_181);
+    ::snk::dynamic_bytes_errors::show(what_181, tmp_183);
     SNK_CHECK(204);
     // L205: show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
     snakehead::Any what_182 = snakehead::box(snakehead::Int(230));
     snakehead::shadow::root<365>(snk_roots_, what_182);
     snakehead::shadow::safe_point();
-    snakehead::Any f_182 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_182{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<366>(snk_roots_, f_182);
+    snakehead::Any tmp_184 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_182{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<366>(snk_roots_, tmp_184);
+    SNK_CHECK(205);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_182, f_182);
+    ::snk::dynamic_bytes_errors::show(what_182, tmp_184);
     SNK_CHECK(205);
     // L206: show(231, lambda: v(bytes).fromhex("6162"))
     snakehead::Any what_183 = snakehead::box(snakehead::Int(231));
     snakehead::shadow::root<367>(snk_roots_, what_183);
     snakehead::shadow::safe_point();
-    snakehead::Any f_183 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_183{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<368>(snk_roots_, f_183);
+    snakehead::Any tmp_185 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_183{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<368>(snk_roots_, tmp_185);
+    SNK_CHECK(206);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_183, f_183);
+    ::snk::dynamic_bytes_errors::show(what_183, tmp_185);
     SNK_CHECK(206);
     // L207: show(232, lambda: v(bytearray).fromhex("61 62"))
     snakehead::Any what_184 = snakehead::box(snakehead::Int(232));
     snakehead::shadow::root<369>(snk_roots_, what_184);
     snakehead::shadow::safe_point();
-    snakehead::Any f_184 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_184{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<370>(snk_roots_, f_184);
+    snakehead::Any tmp_186 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_184{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<370>(snk_roots_, tmp_186);
+    SNK_CHECK(207);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_184, f_184);
+    ::snk::dynamic_bytes_errors::show(what_184, tmp_186);
     SNK_CHECK(207);
     // L208: show(233, lambda: v(bytes).fromhex("6"))
     snakehead::Any what_185 = snakehead::box(snakehead::Int(233));
     snakehead::shadow::root<371>(snk_roots_, what_185);
     snakehead::shadow::safe_point();
-    snakehead::Any f_185 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_185{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<372>(snk_roots_, f_185);
+    snakehead::Any tmp_187 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_185{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<372>(snk_roots_, tmp_187);
+    SNK_CHECK(208);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_185, f_185);
+    ::snk::dynamic_bytes_errors::show(what_185, tmp_187);
     SNK_CHECK(208);
     // L209: show(234, lambda: v(bytes).fromhex(5))
     snakehead::Any what_186 = snakehead::box(snakehead::Int(234));
     snakehead::shadow::root<373>(snk_roots_, what_186);
     snakehead::shadow::safe_point();
-    snakehead::Any f_186 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_186{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<374>(snk_roots_, f_186);
+    snakehead::Any tmp_188 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_186{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<374>(snk_roots_, tmp_188);
+    SNK_CHECK(209);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_186, f_186);
+    ::snk::dynamic_bytes_errors::show(what_186, tmp_188);
     SNK_CHECK(209);
     // L210: show(235, lambda: bytes.upper(AA))
     snakehead::Any what_187 = snakehead::box(snakehead::Int(235));
     snakehead::shadow::root<375>(snk_roots_, what_187);
     snakehead::shadow::safe_point();
-    snakehead::Any f_187 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_187{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<376>(snk_roots_, f_187);
+    snakehead::Any tmp_189 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_187{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<376>(snk_roots_, tmp_189);
+    SNK_CHECK(210);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_187, f_187);
+    ::snk::dynamic_bytes_errors::show(what_187, tmp_189);
     SNK_CHECK(210);
     // L211: show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
     snakehead::Any what_188 = snakehead::box(snakehead::Int(236));
     snakehead::shadow::root<377>(snk_roots_, what_188);
     snakehead::shadow::safe_point();
-    snakehead::Any f_188 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_188{}),
-                                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-                                                    [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<378>(snk_roots_, f_188);
+    snakehead::Any tmp_190 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_188{}),
+                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+    snakehead::shadow::root<378>(snk_roots_, tmp_190);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<199>(snk_roots_);
     snakehead::shadow::unroot<201>(snk_roots_);
     snakehead::shadow::unroot<203>(snk_roots_);
     snakehead::shadow::unroot<205>(snk_roots_);
@@ -5883,8 +6084,8 @@ void snk_h_top()
     snakehead::shadow::unroot<213>(snk_roots_);
     snakehead::shadow::unroot<215>(snk_roots_);
     snakehead::shadow::unroot<217>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<219>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<221>(snk_roots_);
     snakehead::shadow::unroot<223>(snk_roots_);
     snakehead::shadow::unroot<225>(snk_roots_);
@@ -5894,8 +6095,8 @@ void snk_h_top()
     snakehead::shadow::unroot<233>(snk_roots_);
     snakehead::shadow::unroot<235>(snk_roots_);
     snakehead::shadow::unroot<237>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<239>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<241>(snk_roots_);
     snakehead::shadow::unroot<243>(snk_roots_);
     snakehead::shadow::unroot<245>(snk_roots_);
@@ -5905,8 +6106,8 @@ void snk_h_top()
     snakehead::shadow::unroot<253>(snk_roots_);
     snakehead::shadow::unroot<255>(snk_roots_);
     snakehead::shadow::unroot<257>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<259>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<261>(snk_roots_);
     snakehead::shadow::unroot<263>(snk_roots_);
     snakehead::shadow::unroot<265>(snk_roots_);
@@ -5916,8 +6117,8 @@ void snk_h_top()
     snakehead::shadow::unroot<273>(snk_roots_);
     snakehead::shadow::unroot<275>(snk_roots_);
     snakehead::shadow::unroot<277>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<279>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<281>(snk_roots_);
     snakehead::shadow::unroot<283>(snk_roots_);
     snakehead::shadow::unroot<285>(snk_roots_);
@@ -5927,19 +6128,20 @@ void snk_h_top()
     snakehead::shadow::unroot<293>(snk_roots_);
     snakehead::shadow::unroot<295>(snk_roots_);
     snakehead::shadow::unroot<297>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<299>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<301>(snk_roots_);
     snakehead::shadow::unroot<303>(snk_roots_);
     snakehead::shadow::unroot<305>(snk_roots_);
+    snakehead::shadow::unroot<306>(snk_roots_);
     snakehead::shadow::unroot<308>(snk_roots_);
     snakehead::shadow::unroot<310>(snk_roots_);
     snakehead::shadow::unroot<312>(snk_roots_);
     snakehead::shadow::unroot<314>(snk_roots_);
     snakehead::shadow::unroot<316>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<318>(snk_roots_);
     snakehead::shadow::unroot<320>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<322>(snk_roots_);
     snakehead::shadow::unroot<324>(snk_roots_);
     snakehead::shadow::unroot<326>(snk_roots_);
@@ -5948,9 +6150,9 @@ void snk_h_top()
     snakehead::shadow::unroot<332>(snk_roots_);
     snakehead::shadow::unroot<334>(snk_roots_);
     snakehead::shadow::unroot<336>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<338>(snk_roots_);
     snakehead::shadow::unroot<340>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<342>(snk_roots_);
     snakehead::shadow::unroot<344>(snk_roots_);
     snakehead::shadow::unroot<346>(snk_roots_);
@@ -5959,9 +6161,9 @@ void snk_h_top()
     snakehead::shadow::unroot<352>(snk_roots_);
     snakehead::shadow::unroot<354>(snk_roots_);
     snakehead::shadow::unroot<356>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<358>(snk_roots_);
     snakehead::shadow::unroot<360>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<362>(snk_roots_);
     snakehead::shadow::unroot<364>(snk_roots_);
     snakehead::shadow::unroot<366>(snk_roots_);
@@ -5970,8 +6172,9 @@ void snk_h_top()
     snakehead::shadow::unroot<372>(snk_roots_);
     snakehead::shadow::unroot<374>(snk_roots_);
     snakehead::shadow::unroot<376>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<39>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::shadow::unroot<45>(snk_roots_);
@@ -5981,8 +6184,8 @@ void snk_h_top()
     snakehead::shadow::unroot<53>(snk_roots_);
     snakehead::shadow::unroot<55>(snk_roots_);
     snakehead::shadow::unroot<57>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<59>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<61>(snk_roots_);
     snakehead::shadow::unroot<63>(snk_roots_);
     snakehead::shadow::unroot<65>(snk_roots_);
@@ -5992,8 +6195,8 @@ void snk_h_top()
     snakehead::shadow::unroot<73>(snk_roots_);
     snakehead::shadow::unroot<75>(snk_roots_);
     snakehead::shadow::unroot<77>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<79>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<81>(snk_roots_);
     snakehead::shadow::unroot<83>(snk_roots_);
     snakehead::shadow::unroot<85>(snk_roots_);
@@ -6003,8 +6206,8 @@ void snk_h_top()
     snakehead::shadow::unroot<93>(snk_roots_);
     snakehead::shadow::unroot<95>(snk_roots_);
     snakehead::shadow::unroot<97>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<99>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<101>(snk_roots_);
     snakehead::shadow::unroot<103>(snk_roots_);
     snakehead::shadow::unroot<105>(snk_roots_);
@@ -6014,8 +6217,8 @@ void snk_h_top()
     snakehead::shadow::unroot<113>(snk_roots_);
     snakehead::shadow::unroot<115>(snk_roots_);
     snakehead::shadow::unroot<117>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<119>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<121>(snk_roots_);
     snakehead::shadow::unroot<123>(snk_roots_);
     snakehead::shadow::unroot<125>(snk_roots_);
@@ -6025,8 +6228,8 @@ void snk_h_top()
     snakehead::shadow::unroot<133>(snk_roots_);
     snakehead::shadow::unroot<135>(snk_roots_);
     snakehead::shadow::unroot<137>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<139>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<141>(snk_roots_);
     snakehead::shadow::unroot<143>(snk_roots_);
     snakehead::shadow::unroot<145>(snk_roots_);
@@ -6036,8 +6239,8 @@ void snk_h_top()
     snakehead::shadow::unroot<153>(snk_roots_);
     snakehead::shadow::unroot<155>(snk_roots_);
     snakehead::shadow::unroot<157>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<159>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<161>(snk_roots_);
     snakehead::shadow::unroot<163>(snk_roots_);
     snakehead::shadow::unroot<165>(snk_roots_);
@@ -6047,8 +6250,8 @@ void snk_h_top()
     snakehead::shadow::unroot<173>(snk_roots_);
     snakehead::shadow::unroot<175>(snk_roots_);
     snakehead::shadow::unroot<177>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<179>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<181>(snk_roots_);
     snakehead::shadow::unroot<183>(snk_roots_);
     snakehead::shadow::unroot<185>(snk_roots_);
@@ -6058,8 +6261,6 @@ void snk_h_top()
     snakehead::shadow::unroot<193>(snk_roots_);
     snakehead::shadow::unroot<195>(snk_roots_);
     snakehead::shadow::unroot<197>(snk_roots_);
-    snakehead::shadow::unroot<199>(snk_roots_);
-    snakehead::shadow::unroot<306>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
@@ -6248,8 +6449,9 @@ void snk_h_top()
     snakehead::shadow::unroot<194>(snk_roots_);
     snakehead::shadow::unroot<196>(snk_roots_);
     snakehead::shadow::unroot<198>(snk_roots_);
+    SNK_CHECK(211);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::show(what_188, f_188);
+    ::snk::dynamic_bytes_errors::show(what_188, tmp_190);
     SNK_CHECK(211);
 }
 

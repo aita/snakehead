@@ -20,4 +20,4 @@ f 65 80 26 tot
 91 31 return tot([Sq(Shape)])
 f 84 98 30 loc
 101 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-f 102 136 1 <module>
+f 102 137 1 <module>

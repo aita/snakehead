@@ -15,7 +15,7 @@ class float_info: heap
   field radix: int
   field rounds: int
   def __init__() -> None: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 def _sys_getdefaultencoding() -> str: noalloc
 def _sys_exit(status: int | str | None) -> None: may raise SystemExit; noalloc; escapes status
 def $init() -> None: may allocate

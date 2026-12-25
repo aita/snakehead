@@ -60,7 +60,7 @@ SNAKEHEAD_INLINE std::uint64_t int_bits_u64(Int value)
 const char* array_range_error(char code, Int value);
 
 // Why an operation on an array did nothing, or null: found under the array's lock, raised once that is
-// let go, by the inline function that asked (at the program's line)
+// let go
 struct ArrayFault {
     const char* why = nullptr;
     FaultKind kind = FaultKind::BufferError;
@@ -69,7 +69,7 @@ inline constexpr ArrayFault array_is_lent{"cannot resize an array that is export
 SNAKEHEAD_INLINE void raise_array_fault(const ArrayFault& f)
 {
     if (f.why != nullptr) [[unlikely]]
-        fault(f.kind, f.why);
+        raise_kind(f.kind, f.why);
 }
 
 // An element's bits: an int sign-extended or zero-extended to 64 bits, a float's or a double's own.
@@ -201,7 +201,16 @@ public:
     SNAKEHEAD_INLINE T unchecked(std::int64_t i) const { return detail::array_value<T>(o_->code, detail::array_load(o_, i)); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
-        const std::int64_t given = index.index();   // (before the lock: a fault past 64 bits)
+        T out{};
+        (void)item(index, out);
+        return out;
+    }
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, T& out) const   // (as list's, and put() below)
+    {
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
         bool there = false;
         std::uint64_t bits = 0;
         {
@@ -211,14 +220,19 @@ public:
             if (there) [[likely]]
                 bits = detail::array_load(o_, i);
         }
-        if (!there) [[unlikely]]
-            fault(FaultKind::IndexError, "array index out of range");
-        return detail::array_value<T>(o_->code, bits);
+        if (!there) [[unlikely]] {
+            raise_kind(FaultKind::IndexError, "array index out of range");
+            return false;
+        }
+        out = detail::array_value<T>(o_->code, bits);
+        return true;
     }
-    // a[i] = v: the index checked, then the value
-    SNAKEHEAD_INLINE void set(Int index, T value) const
+    template <class I>
+    SNAKEHEAD_INLINE bool put(I index, T value) const
     {
-        const std::int64_t given = index.index();
+        std::int64_t given;
+        if (!detail::index_fits(index, given)) [[unlikely]]
+            return false;
         detail::ArrayFault f;
         const std::uint64_t bits = detail::array_bits(o_->code, value, f);
         bool there = false;
@@ -230,8 +244,15 @@ public:
                 detail::array_save(o_->items.begin(), o_->shift, i, bits);
         }
         if (!there) [[unlikely]]
-            fault(FaultKind::IndexError, "array assignment index out of range");
-        detail::raise_array_fault(f);
+            f = {"array assignment index out of range", FaultKind::IndexError};
+        if (f.why != nullptr) [[unlikely]]
+            raise_kind(f.kind, f.why);
+        return f.why == nullptr;
+    }
+    // a[i] = v: the index checked, then the value
+    SNAKEHEAD_INLINE void set(Int index, T value) const
+    {
+        (void)put(index, value);
     }
 
     SNAKEHEAD_INLINE void append(T value) const
@@ -257,7 +278,7 @@ public:
     SNAKEHEAD_INLINE void frombytes(ByteView b) const
     {
         if (b.size % (std::size_t{1} << o_->shift) != 0) [[unlikely]]
-            fault(FaultKind::ValueError, "bytes length not a multiple of item size");
+            return raise_kind(FaultKind::ValueError, "bytes length not a multiple of item size");
         detail::raise_array_fault(detail::array_append_bytes(o_, b.data, b.size));
     }
     inline bytes tobytes() const { return bytes(view()); }
@@ -274,14 +295,19 @@ public:
     SNAKEHEAD_INLINE T pop() const { return pop(Int(-1)); }
     SNAKEHEAD_INLINE T pop(Int index) const
     {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return T{};
         std::uint64_t bits = 0;
-        detail::raise_array_fault(detail::array_take(o_, index.index(), bits));
+        detail::raise_array_fault(detail::array_take(o_, at, bits));
         return detail::array_value<T>(o_->code, bits);
     }
     SNAKEHEAD_INLINE void insert(Int index, T value) const
     {
+        std::int64_t at;
+        if (!detail::index_fits(index, at)) [[unlikely]]
+            return;
         detail::ArrayFault f;
-        const std::int64_t at = index.index();
         const std::uint64_t bits = detail::array_bits(o_->code, value, f);
         if (f.why == nullptr) [[likely]]
             f = detail::array_insert(o_, at, bits);
@@ -291,14 +317,14 @@ public:
     {
         const std::int64_t at = find(value, 0, INT64_MAX);
         if (at < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "array.remove(x): x not in array");
+            return raise_kind(FaultKind::ValueError, "array.remove(x): x not in array");
         detail::raise_array_fault(detail::array_erase(o_, at));
     }
     SNAKEHEAD_INLINE Int index(T value, Int start = Int(0), Int stop = Int(detail::word_max)) const
     {
         const std::int64_t at = find(value, start.clamped(), stop.clamped());
         if (at < 0) [[unlikely]]
-            fault(FaultKind::ValueError, "array.index(x): x not in array");
+            raise_kind(FaultKind::ValueError, "array.index(x): x not in array");
         return Int(at);
     }
     inline Int count(T value) const
@@ -319,43 +345,50 @@ public:
     inline array slice(Bound lo, Bound hi) const { return array(detail::array_slice(o_, lo, hi, 1), 0); }
     SNAKEHEAD_INLINE array slice(Bound lo, Bound hi, Int step) const
     {
-        check_step(step);
-        return array(detail::array_slice(o_, lo, hi, step), 0);
+        return step_ok(step) ? array(detail::array_slice(o_, lo, hi, step), 0) : array();
     }
     SNAKEHEAD_INLINE void set_slice(Bound lo, Bound hi, const array& values) const { set_slice(lo, hi, Int(1), values); }
     SNAKEHEAD_INLINE void set_slice(Bound lo, Bound hi, Int step, const array& values) const
     {
-        check_step(step);
+        if (!step_ok(step)) [[unlikely]]
+            return;
         std::int64_t given = 0, wanted = 0;
         const detail::ArrayFault f = detail::array_set_slice(o_, lo, hi, step, values.o_, given, wanted);
         if (f.why != nullptr) [[unlikely]] {
             if (f.kind == FaultKind::ValueError)
-                fault_built(FaultKind::ValueError, [&] { return detail::array_slice_message(given, wanted); });
-            fault(f.kind, f.why);
+                raise_built(FaultKind::ValueError, [&] { return detail::array_slice_message(given, wanted); });
+            else
+                raise_kind(f.kind, f.why);
         }
     }
-    SNAKEHEAD_INLINE void erase(Int index) const { detail::raise_array_fault(detail::array_erase(o_, index.index())); }
+    SNAKEHEAD_INLINE void erase(Int index) const
+    {
+        if (std::int64_t at; detail::index_fits(index, at)) [[likely]]
+            detail::raise_array_fault(detail::array_erase(o_, at));
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound lo, Bound hi) const { detail::raise_array_fault(detail::array_erase_slice(o_, lo, hi, 1)); }
     SNAKEHEAD_INLINE void erase_slice(Bound lo, Bound hi, Int step) const
     {
-        check_step(step);
-        detail::raise_array_fault(detail::array_erase_slice(o_, lo, hi, step));
+        if (step_ok(step)) [[likely]]
+            detail::raise_array_fault(detail::array_erase_slice(o_, lo, hi, step));
     }
 
     // a + b and a * n make a new array; a += b and a *= n change a itself (an alias sees it)
     friend SNAKEHEAD_INLINE array operator+(const array& a, const array& b)
     {
         if (a.o_->code != b.o_->code) [[unlikely]]
-            fault(FaultKind::TypeError, "bad argument type for built-in operation");
+            return raise_kind(FaultKind::TypeError, "bad argument type for built-in operation"), array();
         array out = a.copy();
         out.extend(b);
         return out;
     }
     friend SNAKEHEAD_INLINE array operator*(const array& a, Int n)
     {
-        a.check_repeat(n);
+        std::int64_t times;
+        if (!a.repeats(n, times)) [[unlikely]]
+            return array();
         array out = a.copy();
-        (void)detail::array_repeat(out.o_, n.repeat_count());
+        (void)detail::array_repeat(out.o_, times);
         return out;
     }
     friend SNAKEHEAD_INLINE array operator*(Int n, const array& a) { return a * n; }
@@ -366,8 +399,8 @@ public:
     }
     friend SNAKEHEAD_INLINE const array& operator*=(const array& a, Int n)
     {
-        a.check_repeat(n);
-        detail::raise_array_fault(detail::array_repeat(a.o_, n.repeat_count()));
+        if (std::int64_t times; a.repeats(n, times)) [[likely]]
+            detail::raise_array_fault(detail::array_repeat(a.o_, times));
         return a;
     }
 
@@ -494,11 +527,12 @@ private:
         return f;
     }
     // SPEC.md 4.3's memory rule, as a bytearray's *
-    SNAKEHEAD_INLINE void check_repeat(Int n) const
+    SNAKEHEAD_INLINE bool repeats(Int n, std::int64_t& times) const
     {
-        const std::int64_t times = n.repeat_count();
+        if (!detail::count_fits(n, times)) [[unlikely]]
+            return false;
         const std::uint64_t count = request_bytes(static_cast<std::size_t>(size().value()) << o_->shift, times > 0 ? static_cast<std::uint64_t>(times) : 0);
-        check_request(count, count);
+        return check_request(count, count);
     }
     template <class U, class ByLength, class ByItems>
     bool compared(const array<U>& other, bool ordered, ByLength lengths, ByItems items) const

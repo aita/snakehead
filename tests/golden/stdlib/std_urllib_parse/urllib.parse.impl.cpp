@@ -402,7 +402,8 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(snakehead::ctx(), decltype(bs), decltype(safe), snakehead::list<snakehead::str>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::str);
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, bs);
     snakehead::shadow::root<1>(snk_roots_, safe);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -430,9 +431,19 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
                 out_.append(c);
             } else {
                 snakehead::shadow::root<8>(snk_roots_, c);
-                out_.append(snakehead::format("%",
-                                              snakehead::str("0123456789ABCDEF")[snakehead::rshift64(b.value(), 4)],
-                                              snakehead::str("0123456789ABCDEF")[b.value() & 15]));
+                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
+                snakehead::str item_1{};
+                SNK_REQUIRE(snakehead::str("0123456789ABCDEF").item(snakehead::rshift64(b.value(), 4), item_1),
+                            87);
+                snakehead::shadow::root<9>(snk_roots_, item_1);
+                snakehead::str item_2{};
+                SNK_REQUIRE(snakehead::str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
+                snakehead::shadow::root<10>(snk_roots_, item_2);
+                out_.append(snakehead::format("%", item_1, item_2));
+                snakehead::shadow::root<9>(snk_roots_, item_1);
+                snakehead::shadow::root<10>(snk_roots_, item_2);
+                snakehead::shadow::unroot<9>(snk_roots_);
+                snakehead::shadow::unroot<10>(snk_roots_);
             }
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -450,9 +461,19 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
                 out_.append(c);
             } else {
                 snakehead::shadow::root<8>(snk_roots_, c);
-                out_.append(snakehead::format("%",
-                                              snakehead::str("0123456789ABCDEF")[snakehead::rshift64(b.value(), 4)],
-                                              snakehead::str("0123456789ABCDEF")[b.value() & 15]));
+                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
+                snakehead::str item_3{};
+                SNK_REQUIRE(snakehead::str("0123456789ABCDEF").item(snakehead::rshift64(b.value(), 4), item_3),
+                            87);
+                snakehead::shadow::root<11>(snk_roots_, item_3);
+                snakehead::str item_4{};
+                SNK_REQUIRE(snakehead::str("0123456789ABCDEF").item(b.value() & 15, item_4), 87);
+                snakehead::shadow::root<12>(snk_roots_, item_4);
+                out_.append(snakehead::format("%", item_3, item_4));
+                snakehead::shadow::root<11>(snk_roots_, item_3);
+                snakehead::shadow::root<12>(snk_roots_, item_4);
+                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::unroot<12>(snk_roots_);
             }
             snakehead::shadow::unroot<8>(snk_roots_);
         }
@@ -840,7 +861,10 @@ snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> parse_qs(snakeh
         snakehead::shadow::root<2>(snk_roots_, snk_held_11);
         auto& [name, value] = snk_held_11;
         if (result.contains(name)) {
-            result[name].append(value);
+            // L237: result[name].append(value)
+            snakehead::list<snakehead::str> item_1 = snakehead::unfilled<snakehead::list<snakehead::str>>();
+            SNK_REQUIRE(result.item(name, item_1), 237);
+            item_1.append(value);
         } else {
             result.set(name, snakehead::list<snakehead::str>{value});
         }
@@ -1252,10 +1276,11 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
     SNK_ROOTS(snakehead::ctx(), decltype(url), decltype(scheme), std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, snakehead::Int, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              std::tuple<snakehead::str, snakehead::str, snakehead::str>, std::tuple<snakehead::str,
-              snakehead::str, snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, std::tuple<snakehead::str, snakehead::str, snakehead::str>,
+              std::tuple<snakehead::str, snakehead::str, snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, url);
     snakehead::shadow::root<1>(snk_roots_, scheme);
     snakehead::shadow::root<0>(snk_roots_,
@@ -1277,11 +1302,30 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
     snakehead::shadow::root<5>(snk_roots_, i);
     snakehead::str c;
     snakehead::shadow::root<6>(snk_roots_, c);
-    if (i > 0 && url[0].isascii_() && url.unchecked(0).isalpha_()) {
+    // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
+    //           valid = True
+    //           for c in url[:i]:
+    //               if c not in _scheme_chars:
+    //                   valid = False
+    //                   break
+    //           if valid:
+    //               scheme, url = url[:i].lower(), url[i + 1:]
+    bool and_1 = i > 0;
+    if (and_1) {
+        snakehead::str item_1{};
+        SNK_REQUIRE(url.item(0, item_1), 453);
+        snakehead::shadow::root<7>(snk_roots_, item_1);
+        and_1 = item_1.isascii_();
+        snakehead::shadow::unroot<7>(snk_roots_);
+    }
+    if (and_1) {
+        and_1 = url.unchecked(0).isalpha_();
+    }
+    if (and_1) {
         bool valid = true;
         {
             auto&& snk_held_21 = url.slice(0, i).chars();
-            snakehead::shadow::root<7>(snk_roots_, snk_held_21);
+            snakehead::shadow::root<8>(snk_roots_, snk_held_21);
             snakehead::shadow::root<5>(snk_roots_, i);
             for (snakehead::str c_item_1 : snk_held_21) {
                 snakehead::shadow::root<6>(snk_roots_, c = c_item_1);
@@ -1305,17 +1349,17 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
     }
     if (url.slice(0, 2) == "//") {
         snakehead::Int delim = snakehead::len(url);
-        snakehead::shadow::root<8>(snk_roots_, delim);
+        snakehead::shadow::root<9>(snk_roots_, delim);
         {
             auto&& snk_held_22 = snakehead::str("/?#").chars();
-            snakehead::shadow::root<9>(snk_roots_, snk_held_22);
+            snakehead::shadow::root<10>(snk_roots_, snk_held_22);
             for (snakehead::str c_item_2 : snk_held_22) {
-                snakehead::shadow::root<10>(snk_roots_, c_item_2);
+                snakehead::shadow::root<11>(snk_roots_, c_item_2);
                 snakehead::shadow::root<6>(snk_roots_, c = c_item_2);
                 snakehead::Int found = url.find(c, 2);
                 snakehead::shadow::root<6>(snk_roots_, c);
                 if (found >= 0) {
-                    snakehead::shadow::root<8>(snk_roots_,
+                    snakehead::shadow::root<9>(snk_roots_,
                                                delim = snakehead::min_of<snakehead::Int>(delim, found));
                 }
             }
@@ -1323,9 +1367,9 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
         // L467: host, url = url[2:delim], url[delim:]
         std::pair<snakehead::str, snakehead::str> values_2 = std::pair<snakehead::str, snakehead::str>{url.slice(2, delim),
                                                                                                        url.slice(delim, snakehead::len(url))};
-        snakehead::shadow::root<8>(snk_roots_, delim);
+        snakehead::shadow::root<9>(snk_roots_, delim);
         snakehead::str host = values_2.first;
-        snakehead::shadow::root<11>(snk_roots_, host);
+        snakehead::shadow::root<12>(snk_roots_, host);
         snakehead::shadow::root<0>(snk_roots_, url = values_2.second);
         if (host.contains("[") && !host.contains("]") || host.contains("]") && !host.contains("[")) {
             // L469: raise ValueError("Invalid IPv6 URL")
@@ -1338,52 +1382,52 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
         }
         snakehead::shadow::root<2>(snk_roots_, netloc = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, host});
-        snakehead::shadow::unroot<11>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
     }
     snakehead::str _;
-    snakehead::shadow::root<12>(snk_roots_, _);
+    snakehead::shadow::root<13>(snk_roots_, _);
     snakehead::str rest;
-    snakehead::shadow::root<13>(snk_roots_, rest);
+    snakehead::shadow::root<14>(snk_roots_, rest);
     if (allow_fragments && url.contains("#")) {
         // L474: url, _, rest = url.partition("#")
         std::tuple<snakehead::str, snakehead::str, snakehead::str> values_3 = url.partition("#");
-        snakehead::shadow::root<14>(snk_roots_, values_3);
+        snakehead::shadow::root<15>(snk_roots_, values_3);
         SNK_CHECK(474);
         snakehead::shadow::root<0>(snk_roots_, url = std::get<0>(values_3));
-        snakehead::shadow::root<14>(snk_roots_, values_3);
-        snakehead::shadow::root<12>(snk_roots_, _ = std::get<1>(values_3));
-        snakehead::shadow::root<14>(snk_roots_, values_3);
-        snakehead::shadow::root<13>(snk_roots_, rest = std::get<2>(values_3));
-        snakehead::shadow::root<14>(snk_roots_, values_3);
-        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::root<15>(snk_roots_, values_3);
+        snakehead::shadow::root<13>(snk_roots_, _ = std::get<1>(values_3));
+        snakehead::shadow::root<15>(snk_roots_, values_3);
+        snakehead::shadow::root<14>(snk_roots_, rest = std::get<2>(values_3));
+        snakehead::shadow::root<15>(snk_roots_, values_3);
+        snakehead::shadow::unroot<15>(snk_roots_);
         snakehead::shadow::root<4>(snk_roots_, fragment = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, rest});
     }
     if (url.contains("?")) {
         // L477: url, _, rest = url.partition("?")
         std::tuple<snakehead::str, snakehead::str, snakehead::str> values_4 = url.partition("?");
-        snakehead::shadow::root<15>(snk_roots_, values_4);
+        snakehead::shadow::root<16>(snk_roots_, values_4);
         SNK_CHECK(477);
         snakehead::shadow::root<0>(snk_roots_, url = std::get<0>(values_4));
-        snakehead::shadow::root<15>(snk_roots_, values_4);
-        snakehead::shadow::root<12>(snk_roots_, _ = std::get<1>(values_4));
-        snakehead::shadow::root<15>(snk_roots_, values_4);
-        snakehead::shadow::root<13>(snk_roots_, rest = std::get<2>(values_4));
-        snakehead::shadow::root<15>(snk_roots_, values_4);
-        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::root<16>(snk_roots_, values_4);
+        snakehead::shadow::root<13>(snk_roots_, _ = std::get<1>(values_4));
+        snakehead::shadow::root<16>(snk_roots_, values_4);
+        snakehead::shadow::root<14>(snk_roots_, rest = std::get<2>(values_4));
+        snakehead::shadow::root<16>(snk_roots_, values_4);
+        snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::root<3>(snk_roots_, query = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, rest});
     }
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     if (netloc.index() != 1 && !(*std::get_if<0>(&netloc)).isascii_()) {
         snakehead::shadow::root<2>(snk_roots_, netloc);
         {
             auto&& snk_held_23 = (*std::get_if<0>(&netloc)).chars();
-            snakehead::shadow::root<16>(snk_roots_, snk_held_23);
+            snakehead::shadow::root<17>(snk_roots_, snk_held_23);
             snakehead::shadow::root<2>(snk_roots_, netloc);
             for (snakehead::str c_item_3 : snk_held_23) {
-                snakehead::shadow::root<17>(snk_roots_, c_item_3);
+                snakehead::shadow::root<18>(snk_roots_, c_item_3);
                 snakehead::shadow::root<6>(snk_roots_, c = c_item_3);
                 if (snakehead::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠",
                                         c)) {
@@ -1745,7 +1789,13 @@ snakehead::str urljoin(snakehead::str base, snakehead::str url, bool allow_fragm
             resolved.append(seg);
         }
     }
-    if (segments[-1] == "." || segments[-1] == "..") {
+    // L618: if segments[-1] == "." or segments[-1] == "..":
+    //           # do some post-processing here. if the last element is a relative dir,
+    //           # then we need to append the trailing '/'
+    //           resolved.append("")
+    snakehead::str item_1{};
+    SNK_REQUIRE(segments.item(-1, item_1), 618);
+    if (item_1 == "." || segments[-1] == "..") {
         resolved.append("");
     }
     snakehead::str joined = snakehead::str("/").join(resolved);

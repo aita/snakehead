@@ -37,6 +37,7 @@ void main()
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) > 5) {
         snakehead::print(::snk::int_constants_long::shifted(), ::snk::int_constants_long::raised());
+        SNK_CHECK(18);
     }
     snakehead::print(0, -1, 1, -1);
 }

@@ -30,8 +30,11 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(::snk::delete_::errno_::code());
+    SNK_CHECK(10);
     snakehead::print(::snk::default_::pick(), ::snk::template_::number());
+    SNK_CHECK(11);
     snakehead::print(::snk::snk_u_a_Zub::twice(4), ::snk::Up_::thrice(4));
+    SNK_CHECK(12);
 }
 
 // The module's initialisation (reservednames.py's top): it runs once, at the first import of the module (again after one that raised).

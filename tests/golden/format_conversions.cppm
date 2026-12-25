@@ -143,20 +143,27 @@ template <class T> snakehead::str g(T x)
     SNK_ENTER();
     // L55: return f"{x!s}|{x!r:>4}|{x}|{x:z}"
     snakehead::str _str_1 = x->str_();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, _str_1);
-    snakehead::str tmp_1 = snakehead::format_str(snakehead::str(repr_text(x)), ">4");
+    snakehead::str tmp_1 = snakehead::str(repr_text(x));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::format_str(tmp_1, ">4");
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str _format_1 = x->format_("");
-    snakehead::shadow::root<3>(snk_roots_, _format_1);
+    snakehead::shadow::root<4>(snk_roots_, _format_1);
     SNK_CHECK(55);
     snakehead::str _format_2 = x->format_("z");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(55);
-    return snakehead::format(_str_1, "|", tmp_1, "|", _format_1, "|", _format_2);
+    return snakehead::format(_str_1, "|", tmp_2, "|", _format_1, "|", _format_2);
 }
 
 // L58: def main() -> None:

@@ -15,6 +15,6 @@ class float_info: heap
   field radix: int
   field rounds: int
   def __init__() -> None: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
 def $init() -> None: may allocate
-cpp-interface 68a0807a9f6113844d64292d731b06e2
+cpp-interface 941c255471c25e013e5cb75e93a8f4df

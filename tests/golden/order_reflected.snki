@@ -4,8 +4,8 @@ imports bisect heapq
 class Version: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def __lt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in order_reflected.Dev
-  def __gt__(other: Version) -> bool: virtual; may raise RecursionError; noalloc; overridden in order_reflected.Dev
+  def __lt__(other: Version) -> bool: virtual; may raise ValueError, RecursionError; noalloc; overridden in order_reflected.Dev
+  def __gt__(other: Version) -> bool: virtual; may raise ValueError, RecursionError; noalloc; overridden in order_reflected.Dev
   def __le__(other: Version) -> bool: noalloc
   def __ge__(other: Version) -> bool: noalloc
 class Same(Version): heap
@@ -18,9 +18,9 @@ class Alone: heap
   def __init__(n: int) -> None: noalloc; escapes n
   def __lt__(other: Alone) -> bool: noalloc
   def __gt__(other: Alone) -> bool: noalloc
-def made(n: int, dev: bool) -> Version: may raise RecursionError; may allocate; escapes n
-def shown(vs: list[Version]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
-def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
-def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def made(n: int, dev: bool) -> Version: may raise ValueError, RecursionError; may allocate; escapes n
+def shown(vs: list[Version]) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
 cpp-interface 39afa990f50181de1a23f06908a62902

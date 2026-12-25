@@ -60,7 +60,10 @@ void work(snakehead::Int k)
             snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
-            snakehead::str pad_16_51_ = snakehead::str("x") * (i_big_1 % 40);
+            // L16: log.info("m", k=k, i=i, pad="x" * (i % 40))
+            snakehead::str value_1 = snakehead::str("x") * (i_big_1 % 40);
+            SNK_CHECK(16);
+            snakehead::str pad_16_51_ = value_1;
             snakehead::shadow::root<5>(snk_roots_, pad_16_51_);
             if (snakehead::log::on<"threads_log_file", 20>()) {
                 std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_16_51_ = snakehead::log::emit("threads_log_file",
@@ -95,7 +98,10 @@ void work(snakehead::Int k)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::str pad_16_51_ = snakehead::str("x") * (snakehead::Int(i) % 40);
+                // L16: log.info("m", k=k, i=i, pad="x" * (i % 40))
+                snakehead::str value_2 = snakehead::str("x") * (snakehead::Int(i) % 40);
+                SNK_CHECK(16);
+                snakehead::str pad_16_51_ = value_2;
                 snakehead::shadow::root<5>(snk_roots_, pad_16_51_);
                 if (snakehead::log::on<"threads_log_file", 20>()) {
                     std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_16_51_ = snakehead::log::emit("threads_log_file",
@@ -402,11 +408,17 @@ void main()
                                   39);
                     }
                     snakehead::shadow::unroot<29>(snk_roots_);
-                    snakehead::str k = snk_h_unpacked39_20[0];
+                    // L39: k, i = values.split(',"i":')
+                    snakehead::str item_1{};
+                    SNK_REQUIRE(snk_h_unpacked39_20.item(0, item_1), 39);
+                    snakehead::str k = item_1;
                     snakehead::shadow::root<31>(snk_roots_, k);
-                    snakehead::str i = snk_h_unpacked39_20[1];
-                    snakehead::shadow::root<32>(snk_roots_, i);
+                    // L39: k, i = values.split(',"i":')
+                    snakehead::str item_2{};
+                    SNK_REQUIRE(snk_h_unpacked39_20.item(1, item_2), 39);
                     snakehead::shadow::unroot<30>(snk_roots_);
+                    snakehead::str i = item_2;
+                    snakehead::shadow::root<32>(snk_roots_, i);
                     if (line.startswith("{\"time\":") && line.endswith("\"func\":\"work\"}\n")) {
                         // L41: seen.add((int(k), int(i)))
                         snakehead::Int tmp_4 = snakehead::parse_int(k);
@@ -447,6 +459,7 @@ void main()
         snakehead::print(lines, snk_u_1, large, snk_u_2);
         snakehead::shadow::root<18>(snk_roots_, lines);
         snakehead::shadow::root<35>(snk_roots_, snk_u_1);
+        SNK_CHECK(42);
         snakehead::shadow::safe_point();
     });
     SNK_PASS

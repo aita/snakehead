@@ -11,7 +11,7 @@ class Node: heap
   field xs: list[int]
   def __init__(v: Any) -> None: may raise RecursionError; may allocate; escapes v
 def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate; escapes o, k, bad
-def main() -> None: may raise IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def $init() -> None: may raise IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def $start() -> None: may raise IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 80160f983d778c0602589221161e5152
+def main() -> None: may raise RecursionError, IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, IndexError, TypeError, KeyboardInterrupt, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 66be0c3d77186abd0a1c2134f8e1fef0

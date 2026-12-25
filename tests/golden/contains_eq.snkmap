@@ -8,23 +8,23 @@ file contains_eq.impl.cpp contains_eq.py
 22 8 self.name = name
 23 9 self.log = log
 27 11 def __eq__(self, other: object) -> bool:
-37 14 self.log.append(self.name + "==" + other.name)
-39 15 return self.name.lower() == other.name.lower()
-f 28 40 11 __eq__
-56 18 def main() -> None:
-61 19 log: list[str] = []
-62 20 a = Tag("a", log)
-63 21 b = Tag("b", log)
-64 22 c = Tag("c", log)
-65 23 tags = [a, b, c]
+36 14 self.log.append(self.name + "==" + other.name)
+38 15 return self.name.lower() == other.name.lower()
+f 28 39 11 __eq__
+55 18 def main() -> None:
+60 19 log: list[str] = []
+61 20 a = Tag("a", log)
+62 21 b = Tag("b", log)
+63 22 c = Tag("c", log)
+64 23 tags = [a, b, c]
 71 24 print(Tag("B", log) in tags, log)
-76 25 log.clear()
-78 26 print(c in tags, log)
-84 27 log.clear()
-86 28 print(Tag("x", log) not in tags, log)
-91 29 log.clear()
-94 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-107 31 log.clear()
-109 32 tags.remove(Tag("B", log))
-114 33 print([t.name for t in tags], log)
-f 57 129 18 main
+79 25 log.clear()
+82 26 print(c in tags, log)
+92 27 log.clear()
+95 28 print(Tag("x", log) not in tags, log)
+103 29 log.clear()
+106 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
+124 31 log.clear()
+126 32 tags.remove(Tag("B", log))
+131 33 print([t.name for t in tags], log)
+f 56 147 18 main

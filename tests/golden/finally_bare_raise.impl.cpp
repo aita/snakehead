@@ -22,6 +22,7 @@ void in_flight()
     static constexpr snakehead::Function fn_{"in_flight", "finally_bare_raise.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -31,7 +32,15 @@ void in_flight()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print("handling", snakehead::exception_repr(e));
+            // L9: print("handling", repr(e))
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(9);
+            snakehead::shadow::safe_point();
+            snakehead::print("handling", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
@@ -58,6 +67,7 @@ void nothing_in_flight()
     static constexpr snakehead::Function fn_{"nothing_in_flight", "finally_bare_raise.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -67,7 +77,15 @@ void nothing_in_flight()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            snakehead::print("handling", snakehead::exception_repr(e));
+            // L20: print("handling", repr(e))
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::print("handling", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
@@ -92,6 +110,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "finally_bare_raise.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -100,8 +119,22 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
-            snakehead::print("caught", snakehead::exception_repr(v),
-                             snakehead::exception_repr_or_none(snakehead::exception_context(v)));
+            SNK_FRAME(void);
+            // L31: print("caught", repr(v), repr(v.__context__))
+            snakehead::str tmp_1 = snakehead::exception_repr(v);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_context(v));
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1, tmp_2);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -113,8 +146,22 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
-            snakehead::print("caught", snakehead::exception_repr(k),
-                             snakehead::exception_repr_or_none(snakehead::exception_context(k)));
+            SNK_FRAME(void);
+            // L35: print("caught", repr(k), repr(k.__context__))
+            snakehead::str tmp_3 = snakehead::exception_repr(k);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_4 = snakehead::exception_repr_or_none(snakehead::exception_context(k));
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_3, tmp_4);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

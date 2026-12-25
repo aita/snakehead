@@ -17,20 +17,20 @@ f 21 31 6 __init__
 56 18 self._n = value
 f 41 57 15 n
 60 21 def text(value: int) -> str:
-65 22 return "level " + str(value)
-f 61 66 21 text
-69 25 def parse(cls, s: str) -> "Level":
-77 26 return cls(int(s))
-f 70 84 25 parse
-87 25 def parse(cls, s: str) -> "Level":
-116 29 class Deep(Level):
-146 33 def main() -> None:
-153 34 print(Deep.parse("4").n)
-160 35 try:
-163 36 Level.parse("x")
-l 161 166
-168 38 print(e)
-l 167 170
-171 35 try:
-173 39 print(Deep.parse("12").n)
-f 147 180 33 main
+67 22 return "level " + str(value)
+f 61 72 21 text
+75 25 def parse(cls, s: str) -> "Level":
+83 26 return cls(int(s))
+f 76 90 25 parse
+93 25 def parse(cls, s: str) -> "Level":
+122 29 class Deep(Level):
+152 33 def main() -> None:
+159 34 print(Deep.parse("4").n)
+167 35 try:
+170 36 Level.parse("x")
+l 168 173
+177 38 print(e)
+l 174 186
+187 35 try:
+189 39 print(Deep.parse("12").n)
+f 153 197 33 main

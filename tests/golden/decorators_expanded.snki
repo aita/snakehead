@@ -8,8 +8,8 @@ def inc(x: int) -> int: may raise RecursionError; may allocate
 def _decorated_dec(x: int) -> int: may allocate
 def _decorated_dec$_2(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def dec(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def _decorated_area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
-def area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise RecursionError; may allocate; escapes more
+def _decorated_area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise ValueError, RecursionError; may allocate; escapes more
+def area(w: int, h: int, more: tuple[int, ...], unit: str) -> str: may raise ValueError, RecursionError; may allocate; escapes more
 def _decorated_greet(name: str) -> str: may allocate
 def _decorated_greet$_2(name: str) -> str: may raise RecursionError; may allocate
 def greet(name: str) -> str: may raise RecursionError; may allocate
@@ -17,7 +17,7 @@ def _decorated_nothing() -> None: may raise RecursionError; noalloc
 def nothing() -> None: may raise RecursionError; noalloc
 def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 cpp-interface 5ee913f9fc88fa9ee55bacba4793f277

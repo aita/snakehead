@@ -175,6 +175,7 @@ void snk_h_top()
     snakehead::print(snk_u_5, snk_u_6, snk_u_7, tmp_1,
                      snakehead::py_count(snakehead::list<E*>{snakehead::init_rooted(snakehead::make<E>(), 1, 1)}, snakehead::init_rooted(snakehead::make<E>(), 1, 1)));
     snakehead::shadow::root<14>(snk_roots_, tmp_1);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(std::pair<E*, snakehead::Int>{snakehead::init_rooted(snakehead::make<E>(), 1, 1), 2}, std::pair<E*, snakehead::Int>{snakehead::init_rooted(snakehead::make<E>(), 1, 9), 2}),
                      snakehead::py_eq(snakehead::dict<snakehead::Int, E*>{{1, snakehead::init_rooted(snakehead::make<E>(), 1, 1)}}, snakehead::dict<snakehead::Int, E*>{{1, snakehead::init_rooted(snakehead::make<E>(), 1, 1)}}),

@@ -161,9 +161,15 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
             } else if (kind == "dups") {
                 out_.append(static_cast<double>(static_cast<std::int64_t>(r.low_bits() & 7ULL)));
             } else if (kind == "sorted") {
-                out_.append(snakehead::to_float(i_big_1));
+                // L51: out.append(float(i))
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(i_big_1, value_1), 51);
+                out_.append(value_1);
             } else if (kind == "reversed") {
-                out_.append(snakehead::to_float(n - i_big_1));
+                // L53: out.append(float(n - i))
+                double value_2{};
+                SNK_REQUIRE(snakehead::to_float(n - i_big_1, value_2), 53);
+                out_.append(value_2);
             } else if (kind == "sawtooth") {
                 out_.append(snakehead::to_float(i_big_1 % 23));
             } else if (kind == "nan") {
@@ -188,7 +194,10 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
                 } else if (kind == "sorted") {
                     out_.append(static_cast<double>(i));
                 } else if (kind == "reversed") {
-                    out_.append(snakehead::to_float(n - i));
+                    // L53: out.append(float(n - i))
+                    double value_3{};
+                    SNK_REQUIRE(snakehead::to_float(n - i, value_3), 53);
+                    out_.append(value_3);
                 } else if (kind == "sawtooth") {
                     out_.append(snakehead::to_float(snakehead::Int(i) % 23));
                 } else if (kind == "nan") {
@@ -210,7 +219,9 @@ double lambda_closure_0::operator()(snakehead::str s)
     // L85: keys[names.index(s)]))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(85);
-    return keys[tmp_1];
+    double item_1{};
+    SNK_REQUIRE(keys.item(tmp_1, item_1), 85);
+    return item_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -227,7 +238,9 @@ double lambda_closure_1::operator()(snakehead::str s)
     // L86: keys[names.index(s)], reverse=True))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(86);
-    return keys[tmp_1];
+    double item_1{};
+    SNK_REQUIRE(keys.item(tmp_1, item_1), 86);
+    return item_1;
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
@@ -239,7 +252,11 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 double lambda_closure_2::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 88};
-    return keys[i];
+    SNK_FRAME(double);
+    // L88: keys[i])
+    double item_1{};
+    SNK_REQUIRE(keys.item(i, item_1), 88);
+    return item_1;
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
@@ -360,6 +377,7 @@ void small_cases()
     snakehead::print(tmp_1);
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     // L86: print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
     snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(names,
@@ -373,6 +391,7 @@ void small_cases()
     snakehead::print(tmp_2);
     snakehead::shadow::root<8>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_87_10;
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_87_10);
@@ -390,6 +409,7 @@ void small_cases()
     snakehead::print(idx);
     snakehead::shadow::root<10>(snk_roots_, idx);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words = [] {
         static constexpr snakehead::TextRow snk_rows_[] = {
@@ -422,6 +442,7 @@ void small_cases()
     snakehead::shadow::root<13>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
                                                                      snakehead::str>{1, "x"},
@@ -445,9 +466,11 @@ void small_cases()
     snakehead::print(tmp_5);
     snakehead::shadow::root<14>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::sorted(snakehead::list<bool>{true, false, true, false}, true),
                      snakehead::sorted(snakehead::list<snakehead::Int>{3, 1, 2, 1, 3}, true));
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<double>> scans{snakehead::list<double>{nan, 1.0, 2.0},
                                                    snakehead::list<double>{1.0, nan, 2.0},
@@ -487,7 +510,11 @@ void small_cases()
 double lambda_closure_8::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 113};
-    return xs->value[i];
+    SNK_FRAME(double);
+    // L113: xs[i])
+    double item_1{};
+    SNK_REQUIRE(xs->value.item(i, item_1), 113);
+    return item_1;
 }
 
 void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
@@ -498,7 +525,11 @@ void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
 double lambda_closure_9::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 116};
-    return xs->value[i];
+    SNK_FRAME(double);
+    // L116: xs[i], reverse=True)
+    double item_1{};
+    SNK_REQUIRE(xs->value.item(i, item_1), 116);
+    return item_1;
 }
 
 void lambda_closure_9::trace_fields(snakehead::Tracer& t) const
@@ -698,6 +729,7 @@ void big_cases()
             snakehead::shadow::root<3>(snk_roots_, kind);
             snakehead::shadow::root<4>(snk_roots_, row);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(121);
         }
     }
 }
@@ -814,6 +846,7 @@ void heapq_cases()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(132);
     snakehead::shadow::safe_point();
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     snakehead::shadow::root<13>(snk_roots_, g);

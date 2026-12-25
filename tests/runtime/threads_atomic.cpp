@@ -141,24 +141,26 @@ void work(std::int64_t id, int rounds)
                 (void)n;
             });
             if (faulted)
-                CHECK(ctx().fault.kind == FaultKind::RuntimeError);
+                CHECK(descriptor_of(fault_exception()) == &RuntimeError::descriptor);
         }
     }
 }
 
-// A fault under an object's lock lets go of it, of both of a pair: this thread takes them again.
-void fault_under_a_lock()
+// A fatal error under an object's lock lets go of it, of both of a pair: this thread takes them again.
+void fatal_under_a_lock()
 {
     for (int i = 0; i < 3; ++i) {
         CHECK(guarded_call([] {
             const Locked hold(numbers.object());
             CHECK(hold.taken());
-            fault(FaultKind::MemoryError, "under the lock");
+            fatal(Fatal::memory, "under the lock (test)");
         }));
+        ctx().stopped = Fatal::none;   // (restart() is for script depth 0)
         CHECK(guarded_call([] {
             const LockedPair hold(texts.object(), numbers.object());
-            fault(FaultKind::MemoryError, "under two locks");
+            fatal(Fatal::memory, "under two locks (test)");
         }));
+        ctx().stopped = Fatal::none;
         CHECK(snakehead::detail::held_locks == nullptr);
         numbers.append(i);
         CHECK(numbers.pop() == i);
@@ -191,7 +193,7 @@ void body()
         texts.append(name_of(i));
     counts.set(str("total"), 0);
     raw.append(1);
-    fault_under_a_lock();
+    fatal_under_a_lock();
     constexpr int threads_ = 4, rounds = 1200;
     {
         SNK_ROOTS(ctx(), list<Thread*>);

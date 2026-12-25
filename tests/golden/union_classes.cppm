@@ -187,12 +187,12 @@ struct Bin : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Bin* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->op,
-                                                                                                                                                                                   o->left,
-                                                                                                                                                                                   o->right); }
-inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->op,
-                                                                                                                                                                                         o->left,
-                                                                                                                                                                                         o->right); }
+inline std::uint64_t hash_key(Bin* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->op,
+                                                                                                                                                                                                                    o->left,
+                                                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->op,
+                                                                                                                                                                                                                          o->left,
+                                                                                                                                                                                                                          o->right); }
 inline bool key_equal(Bin* a, Bin* b) { return snakehead::py_eq(a, b); }
 
 // L31: @dataclass(frozen=True)
@@ -218,12 +218,12 @@ struct Call : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Call* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->fn,
-                                                                                                                                                                                    o->args,
-                                                                                                                                                                                    o->star); }
-inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->fn,
-                                                                                                                                                                                          o->args,
-                                                                                                                                                                                          o->star); }
+inline std::uint64_t hash_key(Call* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::hash_fields(o->fn,
+                                                                                                                                                                                                                     o->args,
+                                                                                                                                                                                                                     o->star); }
+inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0; return snakehead::detail::hash_of_fields(o->fn,
+                                                                                                                                                                                                                           o->args,
+                                                                                                                                                                                                                           o->star); }
 inline bool key_equal(Call* a, Call* b) { return snakehead::py_eq(a, b); }
 
 // L41: @dataclass

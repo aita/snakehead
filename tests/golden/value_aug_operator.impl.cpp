@@ -107,6 +107,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, same);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     Body* b = snakehead::init(body_obj.make());
     snakehead::shadow::root<3>(snk_roots_, b);
@@ -121,6 +122,7 @@ void main()
     }
     snakehead::print(b->pos, b->vel);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};
     snakehead::shadow::root<4>(snk_roots_, vs);
@@ -134,6 +136,7 @@ void main()
     snakehead::print(vs);
     snakehead::shadow::root<4>(snk_roots_, vs);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
                      static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)),

@@ -4,7 +4,7 @@ imports
 class _GeneratorContextManager: heap
   field gen: Generator[T, None, None]
   def __init__(gen: Generator[T, None, None]) -> None: noalloc; escapes gen
-  def __enter__() -> T: may raise RecursionError, TypeError, KeyboardInterrupt, ValueError, RuntimeError; may allocate
-  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError, TypeError, KeyboardInterrupt; may allocate; escapes value, traceback
-  def _finish() -> bool: may raise RecursionError, TypeError, KeyboardInterrupt, ValueError, RuntimeError; may allocate
-cpp-interface 8d0e248d706cb7babd72879cbb227d3b
+  def __enter__() -> T: may raise UnicodeEncodeError, RecursionError, TypeError, KeyboardInterrupt, ValueError, RuntimeError; may allocate
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, UnicodeEncodeError, RecursionError, TypeError, KeyboardInterrupt; may allocate; escapes value, traceback
+  def _finish() -> bool: may raise UnicodeEncodeError, RecursionError, TypeError, KeyboardInterrupt, ValueError, RuntimeError; may allocate
+cpp-interface 194162b33bf3b9d8323dff56839e97dd

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dict_reversed (dict_reversed.py)
 imports collections
-def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, KeyboardInterrupt, IndexError, KeyError, StopIteration, RecursionError; may allocate
 cpp-interface 9fc7615b71f68928b095725708e0b00c

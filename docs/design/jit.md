@@ -61,9 +61,8 @@ browsers, and jit.inc refuses to compile for them.
   record, which only compiled code sets: a frame the interpreter pushed returns through it. No C
   stack is used, and the recursion limit is the VM's.
 - **Heavier instructions** (dicts, natives, strs, `NEW`, function values) call a helper, which does
-  what the interpreter's case does with the same runtime functions. A runtime fault jumps to the
-  dispatch loop's entry over the compiled code's C frame, which holds nothing to destroy; the
-  frame's `ip` is written before each helper.
+  what the interpreter's case does with the same runtime functions, and says whether an exception is
+  pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
   attribute or a method call has an inline cache of the last class, in a cell of data.
 - **The collector** needs nothing new. VM registers are always written, and what a stencil holds
@@ -229,7 +228,7 @@ The compiler in jit.inc, the selection of stencils and the exits are the same ev
   clang-cl have that attribute, MSVC does not, so the VM itself would need clang.
 - *Memory*: `VirtualAlloc2` with an address range near the module, `VirtualProtect`,
   `FlushInstructionCache`.
-- *Faults.* The runtime's faults are `longjmp`s, which on Windows unwind the stack by its tables. The
+- *Fatal errors.* The runtime's fatal errors are `longjmp`s, which on Windows unwind the stack by its tables. The
   compiled code needs entries (`RtlAddFunctionTable`), so the few stencils that call a helper need a
   fixed frame that one entry can describe.
 - *Control Flow Guard*, where the host has it on, needs the cache's entries registered as call

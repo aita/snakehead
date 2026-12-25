@@ -92,7 +92,7 @@ deque.copy: may raise ValueError, RuntimeError, IndexError, KeyError; may alloca
 deque.__copy__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
 deque.reverse: noraise; noalloc
 deque.rotate: may raise IndexError, ValueError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
-deque.insert: may raise IndexError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.insert: may raise IndexError, OverflowError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.count: may raise IndexError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
 deque.index: may raise IndexError, RuntimeError, ValueError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
 deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 316 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
@@ -149,7 +149,7 @@ stderr: may raise IndexError, KeyError, ValueError; may allocate: line 250 calls
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -179,7 +179,7 @@ by_list: noraise; may allocate: line 68 appends to a list, which can allocate
 by_key: noraise; may allocate: line 72 appends to a list, which can allocate
 Work.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 78 makes a function value, which allocates
 work: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, BrokenBarrierError, BaseException, IndexError, ShutDown, Empty; may allocate: line 89 calls Barrier.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
-main: may raise ValueError, RuntimeError, IndexError, KeyError, OverflowError, AssertionError, ShutDown, Full, TypeError, Empty, BrokenBarrierError, BaseException; may allocate: line 105 makes a function value, which allocates
+main: may raise RuntimeError, ValueError, IndexError, KeyError, OverflowError, AssertionError, ShutDown, Full, TypeError, Empty, BrokenBarrierError, BaseException; may allocate: line 105 makes a function value, which allocates
 $init: may raise IndexError, KeyError, ValueError, RuntimeError, OverflowError, AssertionError, ShutDown, Full, TypeError, Empty, BrokenBarrierError, BaseException; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise IndexError, KeyError, ValueError, RuntimeError, OverflowError, AssertionError, ShutDown, Full, TypeError, Empty, BrokenBarrierError, BaseException; may allocate: line 1 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 run (line 52): may raise RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, ShutDown, Empty, IndexError, BrokenBarrierError, BaseException; may allocate: line 54 calls a function value, which may do anything

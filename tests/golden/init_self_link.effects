@@ -2,5 +2,5 @@ Link.__init__: noraise; noalloc
 Link.add: noraise; may allocate: line 12 allocates a Link object (its __init__ keeps self)
 Named.__init__: noraise; noalloc
 values: noraise; may allocate: line 28 allocates a list
-$init: may raise AttributeError; may allocate: line 36 allocates a Link object (its __init__ keeps self)
-$start: may raise AttributeError; may allocate: line 36 calls $init, which allocates a Link object (its __init__ keeps self) (line 36)
+$init: may raise NameError, AttributeError; may allocate: line 36 allocates a Link object (its __init__ keeps self)
+$start: may raise NameError, AttributeError; may allocate: line 36 calls $init, which allocates a Link object (its __init__ keeps self) (line 36)

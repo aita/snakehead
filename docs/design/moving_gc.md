@@ -400,7 +400,8 @@ register file is 4 KiB.
 
 ### 4.6 What stays as it is
 
-- **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin
+- **Conservative roots.** For a collection that compacts, data, bss, the stacks and the C heap stay conservative (a local
+  in a register is not rewritten), and they pin
   (all but the collector's own state, whose `lo` pointer used to pin the arena's first block).
   That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
   A desktop build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`) has a C heap
@@ -494,8 +495,9 @@ KiB with two collections. Conservative roots are cheap in an optimised build, no
 - **Moving only list buffers.** Least work, but no gain on churn (section 2).
 - **Copying into a to-space (Cheney, Bartlett).** It needs free space the size of what is copied,
   which a small arena does not have when it needs compaction most.
-- **Precise roots instead of conservative ones** (a shadow stack, register maps). Not needed: the
-  roots pin 2–3 KB. A shadow stack would cost every call on the C++ path.
+- **Precise roots instead of conservative ones** (register maps). Not needed for moving: the
+  roots pin 2–3 KB. (Compiled code has the shadow stack that the precise collector needs, so a collection at a
+  safe point, which moves nothing, uses it: [microcontroller.md](microcontroller.md), "Marking".)
 - **A larger header with a forwarding word.** It would cost 4–8 bytes per object, every object,
   all the time. The side table lives in the mark stack, and the pins in spare bitmap bits: the
   compaction costs no memory at all.

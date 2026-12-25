@@ -168,6 +168,7 @@ struct Globber_select final : snakehead::Generator<snakehead::str, snakehead::No
     snakehead::str joined;
     bool or_1;
     bool lexists_1;
+    snakehead::str item_1;
     ::snk::snakehead_glob::Globber_Zurecursive* inner_1 = nullptr;
     ::snk::snakehead_glob::Globber_select* inner_2 = nullptr;
     ::snk::snakehead_glob::Globber_select* inner_3 = nullptr;

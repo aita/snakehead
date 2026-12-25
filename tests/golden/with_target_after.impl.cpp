@@ -181,7 +181,7 @@ snakehead::Int plain()
             snakehead::shadow::safe_point();
         });
     }
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     return r->n;
 }
@@ -241,6 +241,7 @@ snakehead::Int maybe(bool flag)
                           44);
             }
             snakehead::print("ran", n * 2);
+            SNK_CHECK(45);
             snakehead::shadow::safe_point();
         });
     }
@@ -278,7 +279,7 @@ snakehead::Int shared()
             snakehead::shadow::root<1>(snk_roots_, get = get_closure_0{r});
         });
     }
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     r->n = 5;
     // L54: return get() + r.n
@@ -338,6 +339,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_64_70);
     snakehead::shadow::root<1>(snk_roots_, swallowed_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
 }
 

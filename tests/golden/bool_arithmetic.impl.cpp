@@ -42,6 +42,7 @@ void main()
                      snakehead::lshift64(snakehead::Int(t).value(), 3),
                      snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
                      7 - snakehead::Int(t).value());
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
     double snk_u = snakehead::to_float(snakehead::Int(t));
@@ -64,6 +65,7 @@ void main()
     snakehead::print(n,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t), snakehead::Int(f), snakehead::Int(t)}),
                      2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::list<bool> flags{true, false, true};
     snakehead::shadow::root<0>(snk_roots_, flags);
@@ -85,6 +87,7 @@ void main()
     snakehead::print(snk_h_sum_of_comp_18_13, snk_h_comp_18_38);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
 }
 

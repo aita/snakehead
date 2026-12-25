@@ -202,8 +202,10 @@ void snk_h_top()
             of_list_1->n;
     snakehead::str snk_h_print_text1_47_0 = snk_h_print_arg1_47_0->str_();
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::print(snk_h_print_arg0_47_0, snk_h_print_text1_47_0, snk_h_print_arg2_47_0);
     snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_47_0);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
     W* of_bound_1 = ::snk::ordered_listed::of_bound<W*>(snakehead::list<W*>{snakehead::init(snakehead::make<W>(), 5),
@@ -218,6 +220,7 @@ void snk_h_top()
     snakehead::Int snk_u_1 = of_bound_2->n;
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
 }
 

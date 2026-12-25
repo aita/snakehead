@@ -156,6 +156,7 @@ void queue()
     snakehead::print(k, d);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::root<2>(snk_roots_, k);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     d.erase(49995);
     SNK_CHECK(26);
@@ -173,6 +174,7 @@ void queue()
         SNK_SAFEPOINT(29);
         snakehead::print_with(" ", " ", k);
         snakehead::shadow::root<2>(snk_roots_, k);
+        SNK_CHECK(30);
     }
     d.clear();
     snakehead::shadow::safe_point();
@@ -180,6 +182,7 @@ void queue()
     snakehead::print(d);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -206,14 +209,15 @@ void snk_h_top()
             ::snk::functools_cache_full::i = i_i_1;
             ::snk::functools_cache_full::snk_h_set_i = true;
             // L13: s += f(i)
-            snakehead::Int snk_h_cached_f_1 = ::snk::functools_cache_full::snk_h_cached_f(2,
-                                                                                          ::snk::functools_cache_full::i);
+            snakehead::Int i_1 = ::snk::functools_cache_full::i;
+            snakehead::Int snk_h_cached_f_1 = ::snk::functools_cache_full::snk_h_cached_f(2, i_1);
             SNK_CHECK(13);
             ::snk::functools_cache_full::s += snk_h_cached_f_1;
             ::snk::functools_cache_full::s = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_full::s);
         }
     }
     snakehead::print(::snk::functools_cache_full::s, ::snk::functools_cache_full::snk_h_info_f());
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: print(f(79999), f(70000), f(69999), f.cache_info())
     snakehead::Int snk_h_cached_f_2 = ::snk::functools_cache_full::snk_h_cached_f(2, 79999);
@@ -230,6 +234,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_f_2);
     snakehead::shadow::root<1>(snk_roots_, snk_h_cached_f_3);
     snakehead::shadow::root<2>(snk_roots_, snk_h_cached_f_4);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::functools_cache_full::queue();
     SNK_CHECK(36);

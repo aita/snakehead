@@ -1,4 +1,4 @@
 f: noraise; may allocate: line 4 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
 g: may raise ZeroDivisionError; may allocate: line 11 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-$init: may raise ZeroDivisionError; may allocate: line 14 allocates a list
-$start: may raise ZeroDivisionError; may allocate: line 14 calls $init, which allocates a list (line 14)
+$init: may raise NameError, ZeroDivisionError; may allocate: line 14 allocates a list
+$start: may raise NameError, ZeroDivisionError; may allocate: line 14 calls $init, which allocates a list (line 14)

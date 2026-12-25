@@ -14,9 +14,9 @@ class Box: heap
   def get() -> T: noalloc
 class Gen: heap
   def __call__(n: int) -> Iterator[int]: may raise RecursionError; may allocate; escapes self, n
-def each[T, R](f: Callable[[T], R], xs: list[T]) -> list[R]: may raise KeyboardInterrupt, RecursionError; may allocate
+def each[T, R](f: Callable[[T], R], xs: list[T]) -> list[R]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 class Dbl: heap
-  def __call__(x: int) -> str: may raise RecursionError; may allocate
+  def __call__(x: int) -> str: may raise ValueError, RecursionError; may allocate
   def items() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 class E1(Exception): heap
   def why() -> str: noalloc
@@ -26,10 +26,10 @@ class Prop: heap
   def w() -> int: noalloc
   def items() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def g(x: Dbl | Prop) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes x
-def main() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
+def main() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
 def Gen___call__(self: Gen, n: int) -> Iterator[int]: generator; may raise RecursionError; may allocate; escapes self, n
 def Dbl_items(self: Dbl) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def Prop_items(self: Prop) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
-def $init() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
-def $start() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError; may allocate
+def $init() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
 cpp-interface 77cf533e8e8dffd658ec597f0d16ef86

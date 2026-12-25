@@ -1,7 +1,7 @@
 snakehead-interface 1
 module pkgcycle (pkgcycle.py)
 imports pc pc.a pc.b
-def main() -> None: may raise ImportError, AttributeError, RecursionError; noalloc
-def $init() -> None: may raise AttributeError, RecursionError, ImportError; noalloc
-def $start() -> None: may raise AttributeError, RecursionError, ImportError; noalloc
+def main() -> None: may raise ValueError, ImportError, AttributeError, RecursionError; noalloc
+def $init() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
+def $start() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
 cpp-interface 3842bb29da1f7078397726a688b726ac

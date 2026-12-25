@@ -48,7 +48,9 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::Int,
               snakehead::set<snakehead::Int>, snakehead::Int, snakehead::set<snakehead::Int>,
               std::pair<Node*, snakehead::Int>, snakehead::Iterator<std::pair<Node*,
-              snakehead::Int>>*, snakehead::shadow::ErasedWide);
+              snakehead::Int>>*, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     snakehead::list<Node*> xs;
@@ -148,9 +150,15 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(20);
-    snakehead::print(snk_h_comp_20_10, snakehead::id_of(local) == others[0]);
+    snakehead::Int tmp_4 = snakehead::id_of(local);
+    snakehead::shadow::root<17>(snk_roots_, tmp_4);
     snakehead::shadow::root<2>(snk_roots_, local);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_1{};
+    SNK_REQUIRE(others.item(0, item_1), 20);
+    snakehead::shadow::root<18>(snk_roots_, item_1);
+    snakehead::print(snk_h_comp_20_10, tmp_4 == item_1);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 1000; ) {
         snakehead::shadow::safe_point();
@@ -161,12 +169,32 @@ void main()
             xs.append(snakehead::init(snakehead::make<Node>(), 0));
         }
     }
-    snakehead::print(snakehead::id_of(xs.unchecked(0)) == ids[0],
-                     snakehead::id_of(xs[99]) == ids[99], snakehead::id_of(xs) == others[1]);
-    snakehead::shadow::root<1>(snk_roots_, xs);
+    // L23: print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+    snakehead::Int tmp_5 = snakehead::id_of(xs.unchecked(0));
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_2{};
+    SNK_REQUIRE(ids.item(0, item_2), 23);
+    snakehead::shadow::root<20>(snk_roots_, item_2);
+    Node* item_3 = nullptr;
+    SNK_REQUIRE(xs.item(99, item_3), 23);
+    snakehead::Int tmp_6 = snakehead::id_of(item_3);
+    snakehead::shadow::root<21>(snk_roots_, tmp_6);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_4{};
+    SNK_REQUIRE(ids.item(99, item_4), 23);
+    snakehead::shadow::root<22>(snk_roots_, item_4);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::Int tmp_7 = snakehead::id_of(xs);
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_5{};
+    SNK_REQUIRE(others.item(1, item_5), 23);
+    snakehead::shadow::root<24>(snk_roots_, item_5);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::print(tmp_5 == item_2, tmp_6 == item_4, tmp_7 == item_5);
     snakehead::shadow::safe_point();
 }
 

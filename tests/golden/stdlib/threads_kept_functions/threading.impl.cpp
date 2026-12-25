@@ -624,9 +624,11 @@ void Barrier::init_(snakehead::Int parties, snakehead::fn<void()> action, std::v
 // L433: def __repr__(self) -> str:
 snakehead::str Barrier::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     const snakehead::Descriptor* cls = snakehead::type_of(this);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), const snakehead::Descriptor*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), const snakehead::Descriptor*, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, cls);
     if (broken()) {
@@ -634,9 +636,27 @@ snakehead::str Barrier::repr_()
                                  snakehead::type_attr_name(cls), " at ",
                                  snakehead::format_int(snakehead::id_of(this), "#x"), ": broken>");
     }
-    return snakehead::format("<", snakehead::type_attr_module(cls), ".", snakehead::type_attr_name(cls), " at ", snakehead::format_int(snakehead::id_of(this),
-                                                                                                                                       "#x"), ": waiters=",
-            snakehead::line_arg(snakehead::int_text(n_waiting())), "/", parties(), ">");
+    // L437: return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
+    //               f" waiters={self.n_waiting}/{self.parties}>")
+    snakehead::str tmp_1 = snakehead::type_attr_module(cls);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, cls);
+    snakehead::str tmp_2 = snakehead::type_attr_name(cls);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, cls);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str tmp_3 = snakehead::format_int(snakehead::id_of(this), "#x");
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::Int tmp_4 = snakehead::int_text(n_waiting());
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    SNK_CHECK(438);
+    snakehead::str value_1 = snakehead::format("<", tmp_1, ".", tmp_2, " at ", tmp_3, ": waiters=",
+            snakehead::line_arg(tmp_4), "/", parties(), ">");
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    SNK_CHECK(438);
+    return value_1;
 }
 
 // L440: def wait(self, timeout: float | None = None) -> int:
@@ -1183,10 +1203,19 @@ snakehead::str _newname(snakehead::str target)
     }
     SNK_PASS
     if (target != "") {
-        return snakehead::format("Thread-", n, " (", target, ")");
+        // L573: return f"Thread-{n} ({target})"
+        snakehead::str value_1 = snakehead::format("Thread-", n, " (", target, ")");
+        snakehead::shadow::root<1>(snk_roots_, n);
+        snakehead::shadow::root<0>(snk_roots_, target);
+        SNK_CHECK(573);
+        return value_1;
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format("Thread-", n);
+    // L574: return f"Thread-{n}"
+    snakehead::str value_2 = snakehead::format("Thread-", n);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    SNK_CHECK(574);
+    return value_2;
 }
 
 }  // namespace snk::threading

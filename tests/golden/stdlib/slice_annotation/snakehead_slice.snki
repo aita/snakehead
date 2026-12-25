@@ -9,7 +9,7 @@ class slice: heap
   def start() -> int | Any: noalloc
   def stop() -> int | Any: noalloc
   def step() -> int | Any: noalloc
-  def __repr__() -> str: may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
   def __eq__(other: slice) -> bool: noalloc
   def indices(length: int) -> tuple[int, int, int]: may raise TypeError, ValueError; may allocate; escapes length
   def _snk_bounds(length: int) -> tuple[int, int, int]: may raise TypeError, ValueError; may allocate; escapes length

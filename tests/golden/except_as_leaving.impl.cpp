@@ -31,6 +31,7 @@ snakehead::Int g()
                 snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x") : snakehead::str("1"));
                 SNK_CHECK(6);
                 snakehead::print(tmp_1);
+                SNK_CHECK(6);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 SNK_FRAME(void);
@@ -61,11 +62,12 @@ snakehead::Int h()
                 snakehead::Int tmp_1 = snakehead::parse_int(i == 1 ? snakehead::str("x") : snakehead::str("1"));
                 SNK_CHECK(17);
                 snakehead::print(tmp_1);
+                SNK_CHECK(17);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 breaking = true;
             }));
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         if (breaking)
             break;
     }
@@ -78,6 +80,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "except_as_leaving.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -86,15 +89,27 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* x) {
-            snakehead::print(snakehead::exception_str(x));
+            SNK_FRAME(void);
+            // L26: print(x)
+            snakehead::str tmp_1 = snakehead::exception_str(x);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     // L27: print(h())
     snakehead::Int h_1 = ::snk::except_as_leaving::h();
+    snakehead::shadow::root<1>(snk_roots_, h_1);
     SNK_CHECK(27);
+    snakehead::shadow::safe_point();
     snakehead::print(h_1);
+    snakehead::shadow::root<1>(snk_roots_, h_1);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
 }
 

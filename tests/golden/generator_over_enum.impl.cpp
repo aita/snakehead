@@ -54,14 +54,6 @@ bool names::body_1(snakehead::str& out)
     return false;
 }
 
-// L22: finally: (when an error that stays a fault unwinds the try)
-void names::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"names", "generator_over_enum.py",
-                                                              21};
-    snakehead::print("done");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool names::snk_h_step(snakehead::str& out)
 {
@@ -78,8 +70,7 @@ bool names::snk_h_step(snakehead::str& out)
     case 0:
         // L22: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -88,7 +79,8 @@ bool names::snk_h_step(snakehead::str& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("done");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -441,6 +433,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_count43_17 = 0;
     snakehead::shadow::root<9>(snk_roots_, snk_h_count43_17);
@@ -465,8 +458,12 @@ void snk_h_top()
         ::snk::generator_over_enum::snk_h_set_c = true;
         ::snk::generator_over_enum::snk_h_set_n = true;
         snakehead::shadow::root<9>(snk_roots_, snk_h_count43_17 += 1);
-        snakehead::print(::snk::generator_over_enum::i, ::snk::generator_over_enum::c,
-                         ::snk::generator_over_enum::n);
+        // L44: print(i, c, n)
+        snakehead::Int i_1 = ::snk::generator_over_enum::i;
+        Color c_1 = ::snk::generator_over_enum::c;
+        snakehead::Int n_1 = ::snk::generator_over_enum::n;
+        snakehead::print(i_1, c_1, n_1);
+        SNK_CHECK(44);
     }
     snakehead::shadow::root<10>(snk_roots_, snk_h_counted43_17);
     SNK_CHECK(43);

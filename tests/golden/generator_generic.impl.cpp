@@ -38,12 +38,16 @@ SNK_SMALL snakehead::str Point::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "generator_generic.py", 13};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L14: return f"Point({self.x})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Point(", x, ")");
+    snakehead::str value_1 = snakehead::format("Point(", x, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(14);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -93,6 +97,12 @@ bool again::snk_h_step(snakehead::Int& out)
         r = inner_1->returned;
         snakehead::print("last", r);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 56);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L57: yield r * 10
         snakehead::shadow::root<1>(snk_roots_, out = r * 10);
         state = 2;
@@ -175,6 +185,7 @@ void main()
         SNK_SAFEPOINT(61);
         snakehead::print(n);
         snakehead::shadow::root<0>(snk_roots_, n);
+        SNK_CHECK(62);
     }
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -191,6 +202,7 @@ void main()
         SNK_SAFEPOINT(63);
         snakehead::print(s);
         snakehead::shadow::root<2>(snk_roots_, s);
+        SNK_CHECK(64);
     }
     snakehead::shadow::root<2>(snk_roots_, s);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -209,6 +221,7 @@ void main()
         snakehead::str snk_h_print_text0_66_8 = p->str_();
         SNK_CHECK(66);
         snakehead::print(snk_h_print_text0_66_8, snk_h_print_arg1_66_8);
+        SNK_CHECK(66);
     }
     snakehead::shadow::root<4>(snk_roots_, p);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -224,6 +237,7 @@ void main()
         SNK_SAFEPOINT(67);
         snakehead::print("again", v);
         snakehead::shadow::root<6>(snk_roots_, v);
+        SNK_CHECK(68);
     }
     snakehead::shadow::root<6>(snk_roots_, v);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -243,6 +257,7 @@ void main()
                 SNK_SAFEPOINT(69);
                 snakehead::print(t);
                 snakehead::shadow::root<8>(snk_roots_, t);
+                SNK_CHECK(70);
                 if (t == 8) {
                     break;
                 }
@@ -270,6 +285,7 @@ void main()
         snakehead::shadow::root<12>(snk_roots_, snk_held_1);
         auto& [k, v2] = snk_held_1;
         snakehead::print(k, v2);
+        SNK_CHECK(74);
     }
     snakehead::shadow::root<10>(snk_roots_, snk_h_item73_8);
     snakehead::shadow::unroot<11>(snk_roots_);
@@ -294,6 +310,7 @@ void main()
                 SNK_SAFEPOINT(75);
                 snakehead::print("bag", w);
                 snakehead::shadow::root<13>(snk_roots_, w);
+                SNK_CHECK(76);
             }
             snakehead::shadow::root<13>(snk_roots_, w);
         },
@@ -333,6 +350,7 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, tmp_2);
     snakehead::shadow::root<19>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_generic::each<snakehead::Int>>(snakehead::list<snakehead::Int>{10,
                                                                                                                                              20});
@@ -358,6 +376,7 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, tmp_4);
     snakehead::shadow::root<22>(snk_roots_, tmp_5);
     snakehead::shadow::root<23>(snk_roots_, tmp_6);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
 }
 

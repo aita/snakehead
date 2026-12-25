@@ -43,23 +43,23 @@ f 190 195 48 f
 file numeric_called_early.impl.cpp numeric_called_early.py
 36 19 def plain(self) -> float:
 42 20 return self.after(2.0) + self.go(1) + later.go3(4)
-f 37 48 19 plain
-51 38 def __init__(self, x: T) -> None:
-53 39 self.x = x
-57 38 def __init__(self, x: T) -> None:
-59 39 self.x = x
-63 41 def a(self) -> T:
-68 42 return self.b() + 1
-f 64 69 41 a
-72 41 def a(self) -> T:
-77 42 return self.b() + 1
-f 73 78 41 a
-81 44 def b(self) -> T:
-83 45 return self.x * 2
-87 44 def b(self) -> T:
-89 45 return self.x * 2
-93 34 later = Later()
-105 56 k = K()
-107 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
-f 94 135 1 <module>
-138 34 later = Later()
+f 37 52 19 plain
+55 38 def __init__(self, x: T) -> None:
+57 39 self.x = x
+61 38 def __init__(self, x: T) -> None:
+63 39 self.x = x
+67 41 def a(self) -> T:
+72 42 return self.b() + 1
+f 68 73 41 a
+76 41 def a(self) -> T:
+81 42 return self.b() + 1
+f 77 82 41 a
+85 44 def b(self) -> T:
+87 45 return self.x * 2
+91 44 def b(self) -> T:
+93 45 return self.x * 2
+97 34 later = Later()
+109 56 k = K()
+111 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
+f 98 140 1 <module>
+143 34 later = Later()

@@ -17,5 +17,5 @@ Vec.__rmul__: noraise; noalloc
 Vec.__rmatmul__: may raise OverflowError, IndexError; noalloc
 num: noraise; noalloc
 delta: noraise; may allocate: line 93 allocates a Delta object (it escapes: returned at line 93)
-$init: may raise TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 96 calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)
-$start: may raise TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 96 calls $init, which calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)
+$init: may raise TypeError, OverflowError, IndexError, NameError, ZeroDivisionError; may allocate: line 96 calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)
+$start: may raise TypeError, OverflowError, IndexError, NameError, ZeroDivisionError; may allocate: line 96 calls $init, which calls delta, which allocates a Delta object (it escapes: returned at line 93) (line 93)

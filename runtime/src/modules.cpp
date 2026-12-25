@@ -324,7 +324,7 @@ bool local_offset_of(std::int64_t t, std::int64_t& offset)
 
 str local_name_of(Int at)
 {
-    const std::int64_t t = at.value();
+    const std::int64_t t = at.clamped();
 #if defined(SNAKEHEAD_MCU)
     (void)t;
     return str("UTC");

@@ -11,24 +11,24 @@ g 31
 g 49
 55 11 def __repr__(self) -> str:
 64 12 return f"R{self.x}!"
-f 56 65 11 __repr__
-80 16 def __repr__(self) -> str:
-89 17 return "S" + super().__repr__()
-f 81 94 16 __repr__
-g 109
-115 21 def __repr__(self) -> str:
-117 22 return "Told"
-121 24 def __str__(self) -> str:
-123 25 return "told"
-152 32 def show(p: P) -> None:
-158 33 print(p, [p], f"{p!r}", str(p))
-f 153 178 32 show
-181 36 show(P(1))
-190 37 show(R(2))
-193 38 show(S(3))
-196 39 show(T(4))
-199 40 show(Told(6))
-202 41 r = S(5)
-206 42 print(r, repr(r))
-f 182 218 1 <module>
-221 36 show(P(1))
+f 56 69 11 __repr__
+84 16 def __repr__(self) -> str:
+92 17 return "S" + super().__repr__()
+f 85 97 16 __repr__
+g 112
+118 21 def __repr__(self) -> str:
+120 22 return "Told"
+124 24 def __str__(self) -> str:
+126 25 return "told"
+155 32 def show(p: P) -> None:
+161 33 print(p, [p], f"{p!r}", str(p))
+f 156 189 32 show
+192 36 show(P(1))
+201 37 show(R(2))
+204 38 show(S(3))
+207 39 show(T(4))
+210 40 show(Told(6))
+213 41 r = S(5)
+217 42 print(r, repr(r))
+f 193 231 1 <module>
+234 36 show(P(1))

@@ -17,28 +17,28 @@ f 93 104 35 __init__
 132 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
 147 44 if r is not None:
 148 45 print(r.line)
-153 46 print(d.line)
-159 47 if p is None or p.line == 3:
-161 48 return
-166 49 both: list[A | Plain] = [p, p]
-175 50 print(p.line, [q.line for q in both])
-194 51 if not isinstance(p, A):
-195 52 for k in p.kids:
-204 53 print(k.line, end=" ")
-210 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 134 242 43 many
-245 57 def pick(n: int) -> A | B:
-252 58 print("pick", n)
-255 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 246 257 57 pick
-260 62 def deep(d: D) -> str:
-266 63 return f"{d.next.line}" if d.next is not None else "end"
-f 261 288 62 deep
-291 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-345 67 pl = Plain(9)
-353 68 pl.kids += [A(4, "x"), Plain(8)]
-367 69 many(A(7, ""), D("dd", None), pl)
-376 70 many(None, A(1, ""), Plain(3))
-391 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 292 420 1 <module>
-423 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+154 46 print(d.line)
+161 47 if p is None or p.line == 3:
+163 48 return
+168 49 both: list[A | Plain] = [p, p]
+177 50 print(p.line, [q.line for q in both])
+197 51 if not isinstance(p, A):
+198 52 for k in p.kids:
+207 53 print(k.line, end=" ")
+215 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 134 257 43 many
+260 57 def pick(n: int) -> A | B:
+267 58 print("pick", n)
+271 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 261 273 57 pick
+276 62 def deep(d: D) -> str:
+282 63 return f"{d.next.line}" if d.next is not None else "end"
+f 277 306 62 deep
+309 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+364 67 pl = Plain(9)
+372 68 pl.kids += [A(4, "x"), Plain(8)]
+386 69 many(A(7, ""), D("dd", None), pl)
+395 70 many(None, A(1, ""), Plain(3))
+410 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 310 440 1 <module>
+443 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

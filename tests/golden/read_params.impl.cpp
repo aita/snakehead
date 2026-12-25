@@ -426,7 +426,7 @@ bool snk_h_ov2_doubled::snk_h_step(snakehead::Int& out)
         // L67: for x in xs:
         generator_1 = xs;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -817,7 +817,16 @@ SNK_SMALL snakehead::Int price(snakehead::dict<snakehead::str, snakehead::Int> d
     static constexpr snakehead::Function fn_{"price", "read_params.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return d.contains(name) ? d[name] : d.get("other", 0);
+    // L55: return d[name] if name in d else d.get("other", 0)
+    snakehead::Int value_1;
+    if (d.contains(name)) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item(name, item_1), 55);
+        value_1 = item_1;
+    } else {
+        value_1 = d.get("other", 0);
+    }
+    return value_1;
 }
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
@@ -1109,6 +1118,7 @@ void snk_h_top()
             snakehead::line_arg(snk_h_ov2_total_3),
             snakehead::line_arg(snk_h_ov2_total_4),
             snakehead::line_arg(total_2));
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     // L108: print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
     std::pair<snakehead::Int, snakehead::Int> spread_1 = ::snk::read_params::spread(snakehead::list<snakehead::Int>{3,
@@ -1128,6 +1138,7 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, spread_1);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     // L109: print(
     //           first("xyz", "none"),
@@ -1167,6 +1178,7 @@ void snk_h_top()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L116: print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_ov2_pairs_1 = ::snk::read_params::snk_h_ov2_pairs<snakehead::Int, snakehead::str>(snakehead::list<snakehead::Int>{1, 2},
@@ -1199,6 +1211,7 @@ void snk_h_top()
     snakehead::shadow::root<15>(snk_roots_, snk_h_ov3_pairs_1);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     // L117: print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
     snakehead::Int middle_1 = ::snk::read_params::middle<snakehead::Int>(snakehead::list<snakehead::Int>{3,
@@ -1219,6 +1232,7 @@ void snk_h_top()
     SNK_CHECK(117);
     snakehead::print(middle_1, snk_h_ov1_middle_1, ends_1, snk_h_ov1_ends_1);
     snakehead::shadow::root<18>(snk_roots_, middle_1);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     // L118: print(
     //           tail([1, 2]),
@@ -1256,6 +1270,7 @@ void snk_h_top()
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(123);
     snakehead::shadow::safe_point();
     // L125: print(
     //           maybe(),
@@ -1313,6 +1328,7 @@ void snk_h_top()
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(132);
     snakehead::shadow::safe_point();
     // L134: print(
     //           list(doubled([1, 2])),
@@ -1410,6 +1426,7 @@ void snk_h_top()
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<38>(snk_roots_);
+    SNK_CHECK(138);
     snakehead::shadow::safe_point();
     // L140: b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
     Bag* bag_1 = snakehead::init_rooted(snakehead::make<Bag>());
@@ -1460,6 +1477,7 @@ void snk_h_top()
     snakehead::print(snk_u_2, snk_h_ov1_has_all_1, has_all_1, snk_u_3);
     snakehead::shadow::root<50>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<50>(snk_roots_);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
 }
 

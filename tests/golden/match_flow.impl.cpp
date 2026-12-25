@@ -93,7 +93,7 @@ SNK_SMALL snakehead::str Machine::step()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     State snk_h_subject_48_8 = state_;
-    SNK_ROOTS(depth_.context(), decltype(this), State);
+    SNK_ROOTS(depth_.context(), decltype(this), State, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_subject_48_8);
     if (snk_h_subject_48_8 == State::IDLE) {
@@ -101,7 +101,12 @@ SNK_SMALL snakehead::str Machine::step()
         return "start";
     } else if (snk_h_subject_48_8 == State::RUNNING && steps < 2) {
         steps += 1;
-        return snakehead::format("run ", steps);
+        // L54: return f"run {self.steps}"
+        snakehead::str value_1 = snakehead::format("run ", steps);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        SNK_CHECK(54);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else if (snk_h_subject_48_8 == State::RUNNING) {
         state_ = State::DONE;
         return "finish";
@@ -247,6 +252,7 @@ SNK_SMALL snakehead::Int next_value(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("evaluating", n);
+    SNK_CHECK(38);
     return n * 10;
 }
 
@@ -269,7 +275,7 @@ SNK_SMALL snakehead::str evaluated_once(snakehead::Int n)
     SNK_ENTER();
     snakehead::Int snk_h_subject_73_4 = ::snk::match_flow::next_value(n);
     SNK_CHECK(73);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_subject_73_4);
     if (snk_h_subject_73_4 == 10) {
         return "ten";
@@ -277,7 +283,12 @@ SNK_SMALL snakehead::str evaluated_once(snakehead::Int n)
         return "twenty";
     } else {
         snakehead::Int other = snk_h_subject_73_4;
-        return snakehead::format("other ", other);
+        // L79: return f"other {other}"
+        snakehead::str value_1 = snakehead::format("other ", other);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(79);
+        snakehead::shadow::safe_point();
+        return value_1;
     }
 }
 
@@ -332,6 +343,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
                         snakehead::shadow::root<4>(snk_roots_, c);
                         snakehead::print("say", text);
                         snakehead::shadow::root<6>(snk_roots_, text);
+                        SNK_CHECK(96);
                     } else {
                         snakehead::shadow::root<3>(snk_roots_, code = (*std::get_if<1>(&c))->code);
                         snakehead::shadow::root<4>(snk_roots_, c);
@@ -353,8 +365,8 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_116_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(v), decltype(w), snakehead::Int, snakehead::Int,
-              snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(v), decltype(w), snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, w);
     if (v.index() == 0) {
@@ -365,13 +377,26 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
         if (n > 0) {
             snk_h_matched_116_4 = true;
             if (w.index() == 1) {
-                return snakehead::format("positive ", n, ", no w");
+                // L120: return f"positive {n}, no w"
+                snakehead::str value_1 = snakehead::format("positive ", n, ", no w");
+                snakehead::shadow::root<3>(snk_roots_, value_1);
+                snakehead::shadow::root<2>(snk_roots_, n);
+                SNK_CHECK(120);
+                snakehead::shadow::safe_point();
+                return value_1;
             } else {
                 snakehead::Int m = *std::get_if<0>(&w);
-                snakehead::shadow::root<3>(snk_roots_, m);
+                snakehead::shadow::root<4>(snk_roots_, m);
                 snakehead::shadow::root<1>(snk_roots_, w);
                 snakehead::shadow::safe_point();
-                return snakehead::format("positive ", n, ", w ", m);
+                // L122: return f"positive {n}, w {m}"
+                snakehead::str value_2 = snakehead::format("positive ", n, ", w ", m);
+                snakehead::shadow::root<5>(snk_roots_, value_2);
+                snakehead::shadow::root<2>(snk_roots_, n);
+                snakehead::shadow::root<4>(snk_roots_, m);
+                SNK_CHECK(122);
+                snakehead::shadow::safe_point();
+                return value_2;
             }
         }
     }
@@ -381,7 +406,7 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
             return "not positive";
         } else if (v.index() == 1) {
             snakehead::str s = *std::get_if<1>(&v);
-            snakehead::shadow::root<4>(snk_roots_, s);
+            snakehead::shadow::root<6>(snk_roots_, s);
             snakehead::shadow::root<0>(snk_roots_, v);
             snakehead::shadow::safe_point();
             return "text " + s;
@@ -430,9 +455,11 @@ void main()
             snakehead::str step_1 = m->step();
             SNK_CHECK(142);
             snakehead::print(step_1);
+            SNK_CHECK(142);
         }
     }
     snakehead::print(::snk::match_flow::guard_binds(7), ::snk::match_flow::guard_binds(700));
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
     // L144: print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
     snakehead::str evaluated_once_1 = ::snk::match_flow::evaluated_once(1);
@@ -448,6 +475,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, evaluated_once_1);
     snakehead::shadow::root<3>(snk_roots_, evaluated_once_2);
     snakehead::shadow::root<4>(snk_roots_, evaluated_once_3);
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
     // L145: print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run_1 = ::snk::match_flow::run(snakehead::list<std::variant<Move*,
@@ -458,6 +486,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(run_1);
     snakehead::shadow::root<5>(snk_roots_, run_1);
+    SNK_CHECK(145);
     snakehead::shadow::safe_point();
     // L146: print(run([Move(1, 1)]))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run_2 = ::snk::match_flow::run(snakehead::list<std::variant<Move*,
@@ -468,6 +497,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(run_2);
     snakehead::shadow::root<6>(snk_roots_, run_2);
+    SNK_CHECK(146);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<7>(snk_roots_, out_);
@@ -500,6 +530,7 @@ void main()
     snakehead::print(out_);
     snakehead::shadow::root<7>(snk_roots_, out_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
     // L151: print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
     snakehead::str nested_1 = ::snk::match_flow::nested(std::variant<snakehead::Int, snakehead::str,
@@ -540,8 +571,10 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(151);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::match_flow::level(Level::LOW), ::snk::match_flow::level(Level::HIGH));
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
 }
 

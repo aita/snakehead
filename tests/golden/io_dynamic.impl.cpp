@@ -112,7 +112,8 @@ snakehead::str attempt(snakehead::str p, snakehead::str mode)
     bool returning = false;
     SNK_ROOTS(depth_.context(), decltype(p), decltype(mode), snakehead::str,
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>);
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -138,8 +139,13 @@ snakehead::str attempt(snakehead::str p, snakehead::str mode)
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception* e) {
-            snakehead::shadow::root<2>(snk_roots_, result = snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L19: return str(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(19);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_1);
             returning = true;
         }));
     SNK_PASS
@@ -183,6 +189,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, read_1);
     snakehead::shadow::root<0>(snk_roots_, write_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
     snakehead::list<snakehead::Any> snk_h_comp_26_6;
@@ -202,11 +209,13 @@ void snk_h_top()
             snk_h_comp_26_6.append(snakehead::box(attempt_1));
             snakehead::shadow::root<6>(snk_roots_, attempt_1);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(26);
         }
     }
     snakehead::print(snakehead::box(snk_h_comp_26_6));
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_26_6);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
     snakehead::str attempt_2 = ::snk::io_dynamic::attempt(::snk::os::path::devnull,
@@ -233,6 +242,7 @@ void snk_h_top()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, ::snk::io_dynamic::place});

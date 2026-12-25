@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic.cppm threads_dynamic.py
 0 61 main()
 22 7 class Box:
@@ -97,40 +97,40 @@ f 25 41 8 __init__
 70 20 return v in ("one", "two")
 80 21 if isinstance(v, list):
 82 22 a, b = v[0], v[1]
-89 23 return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
-108 24 return isinstance(v, int) and v in (0, 1, 2)
-f 61 126 15 whole
-129 27 def write(b: Box, who: int) -> None:
-137 28 for i in range(1500):
-139 29 v: Any = who if i % 3 == 0 else [who, who] if i % 3 == 1 else ("one" if who == 1 else "two")
-143 30 b.value = v
-144 31 b.items[i % 4] = v
-145 32 b.table[f"k{i % 10}"] = v
-147 33 setattr(b, "name", f"n{who}")
-f 130 151 27 write
-154 36 def read(b: Box, bad: list[str]) -> None:
-162 37 for i in range(1500):
-170 38 if not whole(b.value):
-173 39 bad.append("value")
-177 40 if not whole(b.items[i % 4]):
-181 41 bad.append("items")
-185 42 if not whole(b.table.get(f"k{i % 10}", 0)):
-189 43 bad.append("table")
-191 44 name = getattr(b, "name")
-192 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
-193 46 bad.append("name")
-f 155 197 36 read
-200 49 def main() -> None:
-210 50 b = Box()
-214 51 bad: list[str] = []
-217 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
-271 53 for t in ts:
-276 54 t.start()
-279 55 for t in ts:
-284 56 t.join()
-289 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
-f 201 296 49 main
-299 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
-f 300 306 1 <module>
-320 49 def main() -> None:
-325 61 main()
+92 23 return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
+111 24 return isinstance(v, int) and v in (0, 1, 2)
+f 61 129 15 whole
+132 27 def write(b: Box, who: int) -> None:
+140 28 for i in range(1500):
+142 29 v: Any = who if i % 3 == 0 else [who, who] if i % 3 == 1 else ("one" if who == 1 else "two")
+146 30 b.value = v
+147 31 b.items[i % 4] = v
+148 32 b.table[f"k{i % 10}"] = v
+151 33 setattr(b, "name", f"n{who}")
+f 133 156 27 write
+159 36 def read(b: Box, bad: list[str]) -> None:
+167 37 for i in range(1500):
+175 38 if not whole(b.value):
+178 39 bad.append("value")
+182 40 if not whole(b.items[i % 4]):
+187 41 bad.append("items")
+191 42 if not whole(b.table.get(f"k{i % 10}", 0)):
+195 43 bad.append("table")
+197 44 name = getattr(b, "name")
+198 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
+199 46 bad.append("name")
+f 160 203 36 read
+206 49 def main() -> None:
+216 50 b = Box()
+220 51 bad: list[str] = []
+223 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
+277 53 for t in ts:
+282 54 t.start()
+285 55 for t in ts:
+290 56 t.join()
+295 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 207 303 49 main
+306 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 307 313 1 <module>
+327 49 def main() -> None:
+332 61 main()

@@ -449,6 +449,37 @@ let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
   else if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
   else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
 
+(* The temporary [t] that a test's operation gives its value: declared with none, which of a container is no
+   object (snakehead::unfilled), as T{} makes a new one. *)
+let unfilled (ty : ty) t =
+  let rec makes = function
+    | TList _ | TDict _ | TSet _ | TFrozenSet _ | TByteArray | TTupleOf _ | TVar _ -> true
+    | TTuple ts | TUnion ts -> List.exists makes ts
+    | TMaybe t | TOptional t -> makes t
+    | _ -> false in
+  let c = cty ty in
+  C.s (C.Decl (c, t, if makes ty then C.Eq (C.Call (C.Id ("snakehead::unfilled<" ^ c ^ ">"), []))
+                     else if String.ends_with ~suffix:"*" c then C.Eq (C.Id "nullptr")
+                     else C.Brace []))
+
+(* xs[i] and d[k] read into [out], and whether there is one (list::item, dict::item). *)
+let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
+  (* (a key that is an object may have a __hash__ and an __eq__ of the program's) *)
+  let runs c = match l.ty with TDict (k, _) when Semantic.Effects.classes_in k <> [] && Shadow.enabled () -> C.Lined (C.mark_bulk, c) | _ -> c in
+  match asked fx l with
+  | _ when u64 -> C.Call (C.Id "snakehead::item_u64", [ cl; ci; out ])
+  | Some own when (match l.ty with TDict _ -> true | _ -> false) -> runs (C.Call (C.Dot (cl, "item_asked"), [ asked_arg own; ci; out ]))
+  | Some own when An.unchecked_unshared l -> C.Call (C.Dot (cl, "item_proven"), [ C.Id own; unchecked_arg ci k; out ])
+  | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
+  | None -> runs (C.Call (C.Dot (cl, "item"), [ ci; out ]))
+
+(* Whether [get] (std::get<k>) of x, l[i], reads one value of a tuple in a list that no other thread
+   changes, at an index that is tested (Lexpr.lexpr_k: snakehead::item_part). *)
+let part_of_item get (x : expr) (l : expr) =
+  String.starts_with ~prefix:"std::get<" get && not !Syntax.Threads.on && Semantic.Effects.op_tested x
+  && (match (l.ty, x.ty) with TList (TTuple _ as t), u -> equal_ty t u | _ -> false)
+  && u64_key l (match x.e with Index (_, i) -> i | _ -> x) = None
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -486,6 +517,9 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+(* ... and whether there is such an element (list::put); [own]: the answer asked for before the loop *)
+let put_at ?own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
+  C.Call (C.Dot (cl, "put"), [ ci; cv ] @ match own with Some own -> [ asked_arg own ] | None -> [])
 let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
 let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
@@ -595,7 +629,7 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
     else C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if ffi_int_result f x then C.Call (C.Id "snakehead::ffi::int_result", [ call ])
   (* 64 bits into an int of 32: OverflowError where it does not hold the value *)
-  else if f.fsig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ])
+  else if f.fsig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::host_int_result", [ call ])
   else if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
@@ -610,9 +644,12 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
    the caller does not test for the host's own exception, so one is the fatal error. *)
-(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value *)
+(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value (one
+   claimed @noraise, after which nothing tests: a fatal error) *)
 let fit_result (m : meth) call =
-  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then C.Call (C.Id "snakehead::Int::fit", [ call ]) else call
+  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then
+    C.Call (C.Id (if m.mraises = [] then "snakehead::Int::fit" else "snakehead::host_int_result"), [ call ])
+  else call
 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
@@ -852,11 +889,28 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
+(* The s[i] that are only compared with a character ([compared_codes], set where their comparison is
+   lowered, before they are), and the temporaries that hold the code point of one (tested_read) *)
+let compared_codes : unit An.Phys.t = An.Phys.create 16
+let code_temps : (string, unit) Hashtbl.t = Hashtbl.create 16
+let only_compared (x : expr) (with_ : expr) =
+  match (x.e, with_.e) with
+  | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | _ -> ()
+(* ... or looked for in a literal (builtin_call's Contains) *)
+let only_looked_for (callee : callee) (args : expr list) =
+  match (callee, args) with
+  | Builtin { bk = Contains _; _ }, [ { e = Str s; _ }; ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ]
+    when (not (String.contains s '\000')) && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | _ -> ()
+
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
    only compared with a character, no str is made for it. None for another expression, and for
    one held in a temporary. *)
-let code_of_index (x : expr) (c : C.expr) =
+let rec code_of_index (x : expr) (c : C.expr) =
   match (x.e, c) with
+  | Index _, C.Id t when Hashtbl.mem code_temps t -> Some c   (* (tested: tested_read) *)
+  | _, C.Lined (_, c) -> code_of_index x c
   | Index ({ ty = TStr; _ }, _), C.Index (s, i) -> Some (C.Call (C.Dot (s, "code_at"), [ i ]))
   | Index ({ ty = TStr; _ }, _), C.Call (C.Dot (s, "unchecked"), [ i ]) -> Some (C.Call (C.Dot (s, "code_unchecked"), [ i ]))
   | _ -> None
@@ -1094,7 +1148,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
     | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
-  let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
+  let raises = match e.e with Call _ -> Semantic.Effects.call_raises e <> [] | _ -> An.callee_raises callee <> [] in
   if (not top) && raises && e.ty <> TNone then begin
     let t = fresh_temp fx (callee_name callee) in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)); check_stmt fx sx ], C.Id t, k)
@@ -1109,6 +1163,19 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    always fully qualified (::m::x), in its own module too, since a member of the class whose
    method reads it (a field or a method of the same name) would win C++'s lookup. *)
 let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname_ | None -> v.cname_
+
+(* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
+   top itself *)
+let assigned_test fx (v : var) =
+  match v with
+  | { vmaybe = true; vglobal = Some md; _ } when !init_of <> Some md ->
+    let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
+    let kind, message =
+      if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
+      else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
+                                (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
+    Some (C.Call (C.Id "snakehead::var_is_set", [ loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]))
+  | _ -> None
 
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
@@ -1181,7 +1248,20 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let t = fresh_temp fx "value" in
     (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
+  | Call (Builtin { info = { bcall = CFunc get; _ }; _ }, [ { e = Index (l, i); _ } as x ], _) when part_of_item get x l ->
+    (* xs[i][0] of a list of tuples: the one value of the tuple that is read *)
+    let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
+    let (cl, _), (ci, _) = (List.nth xs 0, List.nth xs 1) in
+    need_parts x.ty;
+    let t = fresh_temp fx "item" in
+    let f = "snakehead::item_part<" ^ String.sub get 9 (String.length get - 9) in   (* std::get<0> *)
+    (pre @ [ unfilled e.ty t; require_stmt fx sx (C.Call (C.Id f, [ cl; ci; C.Id t ])) ], C.Id t, int_k e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
+  | ToFloat ({ e = Widen { ty = TFixed k; _ }; _ }) when past_int k -> lexpr_shape_ fx sx ~text e
+  | _ when (not raw) && Semantic.Effects.result_tested e -> tested_result fx sx ~text e
+  | _ -> lexpr_shape_ fx sx ~text ~raw e
+and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
+  match e.e with
   | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
     let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
     let t = fresh_temp fx "part" in
@@ -1231,17 +1311,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else if v.vglobal <> None then loaded_var v (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
-  | Local v when Semantic.Effects.optional_global e ->
-    ([], C.Call (C.Id "snakehead::still_object", [ loaded_var v (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
-  | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
-    (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
-    let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
-    let kind, message =
-      if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
-      else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
-                                (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], loaded_var v (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
-     if v.raw then KRaw else int_k e)
   | Local v when v.vglobal <> None -> ([], loaded_var v (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v when Eager.room v <> None && not (Eager.lends v e) ->
     (* a str that grows in place (Eager), read where its object may be kept *)
@@ -1658,6 +1727,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | _ -> internal "line %d: %s on a u64 (the checker gives an int comparison only)" e.loc.line (cmp_text op) in
     (pre, C.Call (C.Id ("snakehead::" ^ f), [ ca; cb ]), KNone)
   | Compare (op, a, b) ->
+    if op = Syntax.Ast.Eq || op = NotEq then (only_compared a b; only_compared b a);
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
@@ -1797,10 +1867,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
               C.s (C.If (cc, pa @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, ca))) ], pb @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, cb))) ])) ],
        C.Id t, int_k e)
     end
-  | Index (l, i) when u64_key l i <> None ->
-    let m = Option.get (u64_key l i) in
-    let pre, cs = seq fx sx [ (l, "", false); (m, "", false) ] in
-    (pre, C.Call (C.Id "snakehead::getitem_u64", cs), int_k e)
   | Index (l, i) ->
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
@@ -2039,7 +2105,45 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
     (test pre (field_test o obj f), field_read fx o obj f, int_k e)
+  | Local v ->
+    (* a module variable the top may leave unassigned, its flag tested; and one another thread may have made
+       None since, held in a temporary *)
+    let pre, c, k = lexpr_shape_ fx sx e in
+    let set = match assigned_test fx v with Some ok -> [ require_stmt fx sx ok ] | None -> [] in
+    if set <> [] && not (Semantic.Effects.optional_global e) then (set @ pre, c, k)
+    else
+      let t = fresh_temp fx v.vname in
+      (set @ pre @ C.s (C.Decl (temp_ty e k, t, C.Eq c))
+       :: (if Semantic.Effects.optional_global e then [ require_stmt fx sx (C.Call (C.Id "snakehead::still_object", [ C.Id t; C.Id (c_string v.vname) ])) ] else []),
+       C.Id t, k)
+  | Index (l, i) ->
+    (* the element read into a temporary, or, where it is only compared with a character, its code
+       point *)
+    let key = u64_key l i in
+    let pre, xs = seq_k fx sx [ (l, "", false); (Option.value key ~default:i, "", false) ] in
+    let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
+    let coded = An.Phys.mem compared_codes e in
+    (* (the container's element: the expression's own type may be a wider one) *)
+    let elem = match l.ty with TList t | TTupleOf t | TArray t | TDict (_, t) -> t | _ -> e.ty in
+    let t = fresh_temp fx (if coded then "code" else "item") in
+    if coded then Hashtbl.replace code_temps t ();
+    let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
+    (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
+
+(* An operation that leaves its exception pending (Effects.result_tested): its value in a temporary, tested at once
+   (SNK_CHECK). float(n) by the form that says whether a float holds n. *)
+and tested_result fx sx ~text (e : expr) : C.stmt list * C.expr * ik =
+  let t = fresh_temp fx "value" in
+  match e.e with
+  | ToFloat x -> (
+    let pre, c, k = lexpr_k fx sx x in
+    if k = KInt then
+      (pre @ [ C.s (C.Decl ("double", t, C.Brace [])); require_stmt fx sx (C.Call (C.Id "snakehead::to_float", [ c; C.Id t ])) ], C.Id t, KNone)
+    else (pre @ [ C.s (C.Decl ("double", t, C.Eq (C.Call (C.Id "static_cast<double>", [ c ])))) ], C.Id t, KNone))
+  | _ ->
+    let pre, c, k = lexpr_shape_ fx sx ~text ~raw:true e in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)); check_stmt fx sx ], C.Id t, k)
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
    a runtime function of two values): the runtime function that takes the result's place as its
@@ -2196,6 +2300,7 @@ and table fx sx (e : expr) : C.expr =
 (* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
    the check of a call that can raise (checked_call). *)
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
+  only_looked_for callee args;
   match callee with
   | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)

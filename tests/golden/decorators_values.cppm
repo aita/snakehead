@@ -98,6 +98,7 @@ template <class R> R wrapper_closure_4<R>::operator()(snakehead::Int x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::print("call", x);
     snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: return f(x)
     R result_1 = f(x);

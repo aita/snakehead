@@ -34,7 +34,7 @@ def by_join(t: Thread) -> list[Node]: may raise RuntimeError, KeyboardInterrupt,
 def by_with() -> list[Node]: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def churn(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def held_up(started: Event, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, UnicodeEncodeError; may allocate
 cpp-interface 9636beeef89354e03c6071885fb6d34e

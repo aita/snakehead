@@ -160,7 +160,10 @@ template <> inline snakehead::Int positive<snakehead::Int>(snakehead::list<snake
     static constexpr snakehead::Function fn_{"positive", "assignment_expr_constrained.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int total = xs[0];
+    // L23: total = xs[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 23);
+    snakehead::Int total = item_1;
     std::int64_t n;
     snakehead::Int last;
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
@@ -186,7 +189,10 @@ template <> inline double positive<double>(snakehead::list<double> xs)
     static constexpr snakehead::Function fn_{"positive", "assignment_expr_constrained.py", 22};
     SNK_FRAME(double);
     SNK_ENTER();
-    double total = xs[0];
+    // L23: total = xs[0]
+    double item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 23);
+    double total = item_1;
     std::int64_t n;
     double last;
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:

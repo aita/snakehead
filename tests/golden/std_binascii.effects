@@ -12,5 +12,5 @@ crc32: may raise IndexError; may allocate: line 190 makes an int that has no ran
 $init: noraise; may allocate: line 42 calls _values, which allocates a list (line 36)
 [std_binascii.py]
 show: may raise IndexError, ValueError; may allocate: line 6 allocates a list
-$init: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
-$start: may raise ValueError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$init: may raise ValueError, NameError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise ValueError, NameError, IndexError, Error, TypeError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)

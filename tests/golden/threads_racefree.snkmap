@@ -251,12 +251,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 35 78 def sleep(secs: int | float, /) -> None:
@@ -271,137 +271,137 @@ file threads_racefree.impl.cpp threads_racefree.py
 32 12 self.key = key
 33 13 self.below = below
 37 14 self.names: list[str] = [str(key)]
-f 28 42 11 __init__
-59 18 def __init__(self) -> None:
-66 19 self.lock = RLock()
-69 20 self.total = 0
-70 21 self.log: dict[int, int] = {}
-f 60 73 18 __init__
-76 23 def add(self, n: int) -> None:
-84 24 with self.lock:
-89 25 self.total += n
-91 26 self.note(n)
-l 87 94
-97 24 with self.lock:
-f 77 98 23 add
-101 28 def note(self, n: int) -> None:
-109 29 with self.lock:
-113 30 self.log[n] = self.log.get(n, 0) + 1
-l 112 116
-119 29 with self.lock:
-f 102 120 28 note
-137 34 def __init__(self, room: int) -> None:
-145 35 self.changed = Condition()
-148 36 self.items: list[Node] = []
-151 37 self.room = room
-152 38 self.closed = False
-f 138 153 34 __init__
-156 40 def put(self, node: Node) -> None:
-164 41 with self.changed:
-169 42 while len(self.items) >= self.room:
-172 43 self.changed.wait()
-176 44 self.items.append(node)
-177 45 self.changed.notify_all()
-l 167 180
-183 41 with self.changed:
-f 157 184 40 put
-187 47 def take(self) -> Node | None:
-196 48 with self.changed:
-201 49 while len(self.items) == 0:
-204 50 if self.closed:
-205 51 return None
-208 52 self.changed.wait()
-212 53 node = self.items.pop(0)
-216 54 self.changed.notify_all()
-218 55 return node
-l 199 220
-223 48 with self.changed:
-f 188 225 47 take
-228 57 def close(self) -> None:
-235 58 with self.changed:
-240 59 self.closed = True
-241 60 self.changed.notify_all()
-l 238 244
-247 58 with self.changed:
-f 229 248 57 close
-266 69 def pay(rounds: int) -> None:
-276 71 for i in range(rounds):
-299 72 ACCOUNT.add(i % 7)
-301 73 with COUNT_LOCK:
-305 74 COUNT += 1
-307 75 WORDS.add(str(i % 50))
-l 304 308
-310 73 with COUNT_LOCK:
-316 71 for i in range(rounds):
-320 72 ACCOUNT.add(i % 7)
-322 73 with COUNT_LOCK:
-326 74 COUNT += 1
-328 75 WORDS.add(str(i % 50))
-l 325 329
-331 73 with COUNT_LOCK:
-f 267 335 69 pay
-338 78 def produce(ch: Channel, first: int, n: int) -> None:
-343 79 node: Node | None = None
-344 80 for i in range(first, first + n):
-361 81 made = Node(i, node if i % 10 else None)
-365 82 made.names.append("made")
-366 83 ch.put(made)
-368 84 node = made
-f 339 373 78 produce
-376 87 def consume(ch: Channel, out: list[int]) -> None:
-386 88 while True:
-389 89 node = ch.take()
-392 90 if node is None:
-393 91 break
-395 92 depth = 0
-397 93 at: Node | None = node
-399 94 while at is not None:
-402 95 depth += len(at.names)
-404 96 at = at.below
-407 97 out.append(node.key + depth * 0)
-f 377 410 87 consume
-413 100 def poll(ready: Event, seen: list[int]) -> None:
-421 101 while not ready.is_set():
-424 102 time.sleep(0)
-427 103 seen.append(1)
-f 414 428 100 poll
-431 106 def main() -> None:
-436 107 ts = [Thread(target=pay, args=(700,)) for _ in range(4)]
-478 108 for t in ts:
-483 109 t.start()
-486 110 for t in ts:
-491 111 t.join()
-494 112 print(ACCOUNT.total, sorted(ACCOUNT.log.items()), COUNT, len(WORDS))
-499 114 ch = Channel(8)
-503 115 outs: list[list[int]] = [[], [], []]
-508 116 makers = [Thread(target=produce, args=(ch, k * 1000, 300)) for k in range(3)]
-536 117 takers = [Thread(target=consume, args=(ch, out)) for out in outs]
-559 118 for t in makers + takers:
-568 119 t.start()
-572 120 for t in makers:
-577 121 t.join()
-581 122 ch.close()
-584 123 for t in takers:
-589 124 t.join()
-593 125 got = sorted(outs[0] + outs[1] + outs[2])
-598 126 print(len(got), got[0], got[-1], sum(got))
-602 128 ready = Event()
-605 129 seen: list[list[int]] = [[] for _ in range(3)]
-616 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
-638 131 for t in ts:
-643 132 t.start()
-647 133 print(all(t.is_alive() for t in ts), ready.is_set())
-658 134 ready.set()
-661 135 for t in ts:
-666 136 t.join()
-672 137 print(sum(len(s) for s in seen))
-f 432 687 106 main
-690 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-699 63 ACCOUNT = Account()
-707 64 COUNT = 0
-708 65 COUNT_LOCK = Lock()
-710 66 WORDS: set[str] = set()
-f 691 713 1 <module>
-716 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-732 106 def main() -> None:
-737 141 main()
+f 28 43 11 __init__
+60 18 def __init__(self) -> None:
+67 19 self.lock = RLock()
+70 20 self.total = 0
+71 21 self.log: dict[int, int] = {}
+f 61 74 18 __init__
+77 23 def add(self, n: int) -> None:
+85 24 with self.lock:
+90 25 self.total += n
+92 26 self.note(n)
+l 88 95
+98 24 with self.lock:
+f 78 99 23 add
+102 28 def note(self, n: int) -> None:
+110 29 with self.lock:
+114 30 self.log[n] = self.log.get(n, 0) + 1
+l 113 117
+120 29 with self.lock:
+f 103 121 28 note
+138 34 def __init__(self, room: int) -> None:
+146 35 self.changed = Condition()
+149 36 self.items: list[Node] = []
+152 37 self.room = room
+153 38 self.closed = False
+f 139 154 34 __init__
+157 40 def put(self, node: Node) -> None:
+165 41 with self.changed:
+170 42 while len(self.items) >= self.room:
+173 43 self.changed.wait()
+177 44 self.items.append(node)
+178 45 self.changed.notify_all()
+l 168 181
+184 41 with self.changed:
+f 158 185 40 put
+188 47 def take(self) -> Node | None:
+197 48 with self.changed:
+202 49 while len(self.items) == 0:
+205 50 if self.closed:
+206 51 return None
+209 52 self.changed.wait()
+213 53 node = self.items.pop(0)
+217 54 self.changed.notify_all()
+219 55 return node
+l 200 221
+224 48 with self.changed:
+f 189 226 47 take
+229 57 def close(self) -> None:
+236 58 with self.changed:
+241 59 self.closed = True
+242 60 self.changed.notify_all()
+l 239 245
+248 58 with self.changed:
+f 230 249 57 close
+267 69 def pay(rounds: int) -> None:
+277 71 for i in range(rounds):
+300 72 ACCOUNT.add(i % 7)
+302 73 with COUNT_LOCK:
+306 74 COUNT += 1
+308 75 WORDS.add(str(i % 50))
+l 305 309
+311 73 with COUNT_LOCK:
+317 71 for i in range(rounds):
+321 72 ACCOUNT.add(i % 7)
+323 73 with COUNT_LOCK:
+327 74 COUNT += 1
+329 75 WORDS.add(str(i % 50))
+l 326 330
+332 73 with COUNT_LOCK:
+f 268 336 69 pay
+339 78 def produce(ch: Channel, first: int, n: int) -> None:
+344 79 node: Node | None = None
+345 80 for i in range(first, first + n):
+362 81 made = Node(i, node if i % 10 else None)
+366 82 made.names.append("made")
+367 83 ch.put(made)
+369 84 node = made
+f 340 374 78 produce
+377 87 def consume(ch: Channel, out: list[int]) -> None:
+387 88 while True:
+390 89 node = ch.take()
+393 90 if node is None:
+394 91 break
+396 92 depth = 0
+398 93 at: Node | None = node
+400 94 while at is not None:
+403 95 depth += len(at.names)
+405 96 at = at.below
+408 97 out.append(node.key + depth * 0)
+f 378 411 87 consume
+414 100 def poll(ready: Event, seen: list[int]) -> None:
+422 101 while not ready.is_set():
+425 102 time.sleep(0)
+428 103 seen.append(1)
+f 415 429 100 poll
+432 106 def main() -> None:
+437 107 ts = [Thread(target=pay, args=(700,)) for _ in range(4)]
+480 108 for t in ts:
+485 109 t.start()
+488 110 for t in ts:
+493 111 t.join()
+496 112 print(ACCOUNT.total, sorted(ACCOUNT.log.items()), COUNT, len(WORDS))
+502 114 ch = Channel(8)
+506 115 outs: list[list[int]] = [[], [], []]
+511 116 makers = [Thread(target=produce, args=(ch, k * 1000, 300)) for k in range(3)]
+539 117 takers = [Thread(target=consume, args=(ch, out)) for out in outs]
+562 118 for t in makers + takers:
+571 119 t.start()
+575 120 for t in makers:
+580 121 t.join()
+584 122 ch.close()
+587 123 for t in takers:
+592 124 t.join()
+596 125 got = sorted(outs[0] + outs[1] + outs[2])
+602 126 print(len(got), got[0], got[-1], sum(got))
+614 128 ready = Event()
+617 129 seen: list[list[int]] = [[] for _ in range(3)]
+628 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
+650 131 for t in ts:
+655 132 t.start()
+659 133 print(all(t.is_alive() for t in ts), ready.is_set())
+670 134 ready.set()
+673 135 for t in ts:
+678 136 t.join()
+684 137 print(sum(len(s) for s in seen))
+f 433 700 106 main
+703 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+712 63 ACCOUNT = Account()
+720 64 COUNT = 0
+721 65 COUNT_LOCK = Lock()
+723 66 WORDS: set[str] = set()
+f 704 726 1 <module>
+729 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+745 106 def main() -> None:
+750 141 main()

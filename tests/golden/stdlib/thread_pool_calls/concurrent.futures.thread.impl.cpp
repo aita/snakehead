@@ -274,8 +274,9 @@ void ThreadPoolExecutor::init_(std::variant<snakehead::Int, std::monostate> max_
     } else {
         snakehead::Int number_1 = snakehead::load_global(::snk::concurrent::futures::thread::_pools)->number();
         SNK_CHECK(91);
-        snakehead::shadow::root<3>(snk_roots_,
-                                   value_1 = snakehead::format("ThreadPoolExecutor-", number_1));
+        snakehead::str value_2 = snakehead::format("ThreadPoolExecutor-", number_1);
+        SNK_CHECK(91);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = value_2);
     }
     snakehead::store(this, _thread_name_prefix, snakehead::stored<snakehead::str>(this, value_1));
 }

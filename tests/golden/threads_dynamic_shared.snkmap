@@ -85,12 +85,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_shared.cppm threads_dynamic_shared.py
 22 7 class Thing:
 file threads_dynamic_shared.impl.cpp threads_dynamic_shared.py
@@ -111,66 +111,66 @@ f 37 145 17 churn
 207 32 if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
 241 33 bad += 1
 248 34 print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
-f 149 272 25 one_thread
-275 37 def change(who):
-284 38 for i in range(600):
-299 39 key = "s" + str(who) + "-" + str(i % 50)
-314 40 SEEN.add(key)
-318 41 TABLE[key] = [who, i]
-322 42 KEYED[(who + 100, i % 40)] = str(i)
-342 43 setattr(OBJ, "a" + str(who), [i, i])
-365 44 if i % 3 == 0:
-372 45 SEEN.discard(key)
-376 46 TABLE.pop(key, None)
-381 47 KEYED.pop((who + 100, i % 40), None)
-f 276 399 37 change
-402 50 def look(bad):
-414 51 for i in range(300):
-443 52 if "key-1" not in SEEN:
-447 53 bad.append("in")
-452 54 both = SEEN | {"extra"}
-461 55 if not (both >= {"key-2", "key-3"}) or len(both) < 61:
-474 56 bad.append("or")
-478 57 for who in (1, 2):
-488 58 pair = getattr(OBJ, "a" + str(who), [0, 0])
-499 59 if pair[0] != pair[1]:
-510 60 bad.append("attribute")
-515 61 v = TABLE.get("s" + str(who) + "-1", [who, 0])
-533 62 if v[0] != who:
-539 63 bad.append("table")
-549 64 if KEYED.get((5, "k")) != ["v5"]:
-559 65 bad.append("keyed")
-f 403 565 50 look
-568 72 def step(out):
-574 73 n = 0
-595 74 for x in NUMBERS:
-609 75 n += int(x) >= 0
-617 74 for x in NUMBERS:
-622 76 for i, x in COUNTED:
-645 77 n += i >= 1 << 70 and int(x) >= 0
-662 76 for i, x in COUNTED:
-664 78 out.append(n > 0 or n == 0)
-f 569 679 72 step
-682 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
-705 0 
-736 11 SEEN = set()
-743 12 OBJ = Thing()
-747 13 TABLE = {}
-755 14 KEYED = {}
-763 68 NUMBERS = iter([str(i) for i in range(4000)])
-781 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
-801 81 one_thread()
-803 82 bad = []
-806 83 out = []
-810 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
-846 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
-885 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
-927 87 for t in ts:
-944 88 t.start()
-949 87 for t in ts:
-954 89 for t in ts:
-1003 90 t.join()
-1010 89 for t in ts:
-1012 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
-f 683 1028 1 <module>
-1031 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+f 149 273 25 one_thread
+276 37 def change(who):
+285 38 for i in range(600):
+300 39 key = "s" + str(who) + "-" + str(i % 50)
+315 40 SEEN.add(key)
+319 41 TABLE[key] = [who, i]
+323 42 KEYED[(who + 100, i % 40)] = str(i)
+343 43 setattr(OBJ, "a" + str(who), [i, i])
+366 44 if i % 3 == 0:
+373 45 SEEN.discard(key)
+377 46 TABLE.pop(key, None)
+382 47 KEYED.pop((who + 100, i % 40), None)
+f 277 400 37 change
+403 50 def look(bad):
+415 51 for i in range(300):
+444 52 if "key-1" not in SEEN:
+448 53 bad.append("in")
+453 54 both = SEEN | {"extra"}
+462 55 if not (both >= {"key-2", "key-3"}) or len(both) < 61:
+475 56 bad.append("or")
+479 57 for who in (1, 2):
+489 58 pair = getattr(OBJ, "a" + str(who), [0, 0])
+500 59 if pair[0] != pair[1]:
+511 60 bad.append("attribute")
+516 61 v = TABLE.get("s" + str(who) + "-1", [who, 0])
+534 62 if v[0] != who:
+540 63 bad.append("table")
+550 64 if KEYED.get((5, "k")) != ["v5"]:
+560 65 bad.append("keyed")
+f 404 566 50 look
+569 72 def step(out):
+575 73 n = 0
+596 74 for x in NUMBERS:
+610 75 n += int(x) >= 0
+618 74 for x in NUMBERS:
+623 76 for i, x in COUNTED:
+646 77 n += i >= 1 << 70 and int(x) >= 0
+663 76 for i, x in COUNTED:
+665 78 out.append(n > 0 or n == 0)
+f 570 680 72 step
+683 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+706 0 
+737 11 SEEN = set()
+744 12 OBJ = Thing()
+748 13 TABLE = {}
+756 14 KEYED = {}
+764 68 NUMBERS = iter([str(i) for i in range(4000)])
+783 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
+804 81 one_thread()
+806 82 bad = []
+809 83 out = []
+813 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
+849 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
+888 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
+930 87 for t in ts:
+949 88 t.start()
+954 87 for t in ts:
+959 89 for t in ts:
+1010 90 t.join()
+1017 89 for t in ts:
+1019 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
+f 684 1036 1 <module>
+1039 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,

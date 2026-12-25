@@ -128,7 +128,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>,
-              snakehead::stack<M>);
+              snakehead::stack<M>, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     snakehead::stack<P> p_obj_1;
@@ -140,37 +141,76 @@ void snk_h_top()
     ::snk::dict_key_own_hash::d = snakehead::stored_global<snakehead::dict<P*, snakehead::Int>>(snakehead::dict<P*,
                                                                                                 snakehead::Int>{{snakehead::init_rooted(snakehead::make<P>(), 1, "a"), 1}, {snakehead::init_rooted(snakehead::make<P>(), 3, "a"), 2}});
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::dict_key_own_hash::d[snakehead::init_rooted(snakehead::make<P>(), 1, "a")],
+    // L33: print(d[P(1, "a")], P(3, "a") in d, P(5, "a") in d, len({P(1, "x"), P(1, "x")}), hash(P(4, "")))
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::dict_key_own_hash::d.item(snakehead::init_rooted(snakehead::make<P>(), 1, "a"), item_1),
+                33);
+    snakehead::shadow::root<4>(snk_roots_, item_1);
+    snakehead::shadow::safe_point();
+    snakehead::print(item_1,
                      ::snk::dict_key_own_hash::d.contains(snakehead::init_rooted(p_obj.make(), 3, "a")),
                      ::snk::dict_key_own_hash::d.contains(snakehead::init_rooted(p_obj_1.make(), 5, "a")),
                      snakehead::len(snakehead::set<P*>{snakehead::init_rooted(snakehead::make<P>(), 1, "x"), snakehead::init_rooted(snakehead::make<P>(), 1, "x")}),
                      snakehead::hash_result(snakehead::init_rooted(p_obj_2.make(), 4, "")->hash_()));
+    snakehead::shadow::root<4>(snk_roots_, item_1);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     ::snk::dict_key_own_hash::v = snakehead::stored_global<snakehead::dict<V, snakehead::str>>(snakehead::dict<V,
                                                                                                snakehead::str>{{V{1, 2}, "x"}, {V{1, 3}, "y"}});
-    snakehead::print(::snk::dict_key_own_hash::v[V{1, 3}],
-                     ::snk::dict_key_own_hash::v.contains(V{2, 2}),
+    // L35: print(v[V(1, 3)], V(2, 2) in v, v.get(V(1, 2)), len({V(1, 1), V(1, 1), V(1, 2)}))
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::dict_key_own_hash::v.item(V{1, 3}, item_2), 35);
+    snakehead::shadow::root<5>(snk_roots_, item_2);
+    snakehead::shadow::safe_point();
+    snakehead::print(item_2, ::snk::dict_key_own_hash::v.contains(V{2, 2}),
                      ::snk::dict_key_own_hash::union_text_(::snk::dict_key_own_hash::v.get_or_none(V{1, 2})),
                      snakehead::len(snakehead::set<V>{V{1, 1}, V{1, 1}, V{1, 2}}));
+    snakehead::shadow::root<5>(snk_roots_, item_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     ::snk::dict_key_own_hash::m = snakehead::stored_global<snakehead::dict<M*, snakehead::Int>>(snakehead::dict<M*,
                                                                                                 snakehead::Int>{{snakehead::init_rooted(snakehead::make<M>(), snakehead::list<snakehead::Int>{1, 2}), 5}});
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::dict_key_own_hash::m[snakehead::init_rooted(snakehead::make<M>(), snakehead::list<snakehead::Int>{1, 2})],
+    // L37: print(m[M([1, 2])], M([2, 1]) in m)
+    snakehead::Int item_3{};
+    SNK_REQUIRE(::snk::dict_key_own_hash::m.item(snakehead::init_rooted(snakehead::make<M>(), snakehead::list<snakehead::Int>{1, 2}), item_3),
+                37);
+    snakehead::shadow::root<6>(snk_roots_, item_3);
+    snakehead::shadow::safe_point();
+    snakehead::print(item_3,
                      ::snk::dict_key_own_hash::m.contains(snakehead::init_rooted(m_obj.make(), snakehead::list<snakehead::Int>{2, 1})));
+    snakehead::shadow::root<6>(snk_roots_, item_3);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(::snk::dict_key_own_hash::d[snakehead::init_rooted(snakehead::make<P>(),
-                                                                                7, "z")]);
+            SNK_FRAME(void);
+            // L39: print(d[P(7, "z")])
+            snakehead::Int item_4{};
+            SNK_REQUIRE(::snk::dict_key_own_hash::d.item(snakehead::init_rooted(snakehead::make<P>(), 7, "z"), item_4),
+                        39);
+            snakehead::shadow::root<7>(snk_roots_, item_4);
+            snakehead::shadow::safe_point();
+            snakehead::print(item_4);
+            snakehead::shadow::root<7>(snk_roots_, item_4);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L41: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            SNK_CHECK(41);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(41);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // The module's initialisation (dict_key_own_hash.py's top): it runs once, at the first import of the module (again after one that raised).

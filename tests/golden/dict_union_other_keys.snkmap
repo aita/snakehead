@@ -5,12 +5,12 @@ file dict_union_other_keys.impl.cpp dict_union_other_keys.py
 23 3 d = {(1, "a"): 1, (2, "b"): 2}
 25 4 e = {(2, "b"): 5, (3, "c"): 3}
 40 5 print(d | e, {**d, (9, "z"): 0, **e}, {**d})
-72 6 f = d
-74 7 f |= e
-76 8 print(d, f, e)
-83 9 xs = [d]
-86 10 xs[0] |= {(7, "q"): 7}
-94 11 print(d, len(xs[0]))
-f 19 99 2 main
-102 14 main()
-f 103 110 1 <module>
+73 6 f = d
+75 7 f |= e
+77 8 print(d, f, e)
+85 9 xs = [d]
+88 10 xs[0] |= {(7, "q"): 7}
+96 11 print(d, len(xs[0]))
+f 19 102 2 main
+105 14 main()
+f 106 113 1 <module>

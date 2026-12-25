@@ -44,5 +44,5 @@ f 144 159 42 is_odd
 164 49 return n * n
 168 52 def main() -> None:
 175 53 print(fib(20), is_even(10), is_odd(7), square(9))
-187 54 print(build(6).size())
-f 169 195 52 main
+188 54 print(build(6).size())
+f 169 197 52 main

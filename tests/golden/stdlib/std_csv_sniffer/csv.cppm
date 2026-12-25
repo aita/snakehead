@@ -471,7 +471,10 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
         snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<10>(snk_roots_, name);
-            snakehead::str value = rowdict[name];
+            // L356: value = rowdict[name]
+            snakehead::str item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 356);
+            snakehead::str value = item_1;
             snakehead::shadow::root<12>(snk_roots_, value);
             snakehead::shadow::root<11>(snk_roots_, text = value);
             is_str = ::snk::csv::_is_str(snakehead::box(value));
@@ -569,10 +572,14 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
         snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<10>(snk_roots_, name);
-            snakehead::Int value = rowdict[name];
+            // L356: value = rowdict[name]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 356);
+            snakehead::Int value = item_1;
             snakehead::shadow::root<12>(snk_roots_, value);
             snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
             snakehead::shadow::root<12>(snk_roots_, value);
+            SNK_CHECK(357);
             is_str = ::snk::csv::_is_str(snakehead::box(value));
             snakehead::shadow::root<12>(snk_roots_, value);
         } else {
@@ -667,7 +674,10 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
         snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<10>(snk_roots_, name);
-            double value = rowdict[name];
+            // L356: value = rowdict[name]
+            double item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 356);
+            double value = item_1;
             snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {
@@ -762,7 +772,10 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
         snakehead::shadow::root<11>(snk_roots_, text);
         if (rowdict.contains(name)) {
             snakehead::shadow::root<10>(snk_roots_, name);
-            bool value = rowdict[name];
+            // L356: value = rowdict[name]
+            bool item_1{};
+            SNK_REQUIRE(rowdict.item(name, item_1), 356);
+            bool value = item_1;
             snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
             is_str = ::snk::csv::_is_str(snakehead::box(value));
         } else {
@@ -870,32 +883,32 @@ void snk_h_init();
 
 // the names of class _Parser for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Parser_p_fields_[] = {
-    {"dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<Parser_*>(o)->dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->dialect = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); }},
-    {"fields", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Parser_*>(o)->fields, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->fields = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Parser_*>(o)->fields, set, fill); }},
-    {"_chars", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Parser_*>(o)->_chars, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->_chars = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Parser_*>(o)->_chars, set, fill); }},
-    {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"state", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->state_); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->state_ = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<Parser_*>(o)->dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); if (snakehead::raised()) return; static_cast<Parser_*>(o)->dialect = x; }},
+    {"fields", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Parser_*>(o)->fields, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Parser_*>(o)->fields = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Parser_*>(o)->fields, set, fill); }},
+    {"_chars", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Parser_*>(o)->_chars, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Parser_*>(o)->_chars = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Parser_*>(o)->_chars, set, fill); }},
+    {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Parser_*>(o)->size = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"state", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->state_); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Parser_*>(o)->state_ = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Parser_p_params0_[] = {{"dialect", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Parser_p_params2_[] = {{"c", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Parser_p_params4_[] = {{"c", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Parser_p_methods_[] = {
-    {"__init__", snk_dyn_Parser_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->init_(snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false)); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Parser_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false); if (snakehead::raised()) return snakehead::Any(); static_cast<Parser_*>(o)->init_(a0_); return snakehead::Any(); }},
     {"reset", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->reset(); return snakehead::Any(); }},
-    {"_add", snk_dyn_Parser_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->_add(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
+    {"_add", snk_dyn_Parser_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Parser_*>(o)->_add(a0_); return snakehead::Any(); }},
     {"save", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->save(); return snakehead::Any(); }},
-    {"process", snk_dyn_Parser_p_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->process(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
+    {"process", snk_dyn_Parser_p_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Parser_*>(o)->process(a0_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Parser_p_init_[] = {{"dialect", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_, 5, snk_dyn_Parser_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Parser_>(), snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false)))); }, "_Parser.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Parser_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_, 5, snk_dyn_Parser_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Parser_>(), a0_))); }, "_Parser.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Parser_>};
 inline const bool snk_dyn_Parser_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Parser_p_);
 
 // the names of class Reader for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Reader_fields_[] = {
-    {"_lines", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_lines' of a 'Reader'"); }, nullptr},
-    {"_parser", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(static_cast<Reader*>(o)->_parser)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Reader*>(o)->_parser = snakehead::dyn::to_object<Parser_>(v, false); }},
-    {"dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<Reader*>(o)->dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Reader*>(o)->dialect = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); }},
-    {"line_num", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Reader*>(o)->line_num); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Reader*>(o)->line_num = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_lines", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute '_lines' of a 'Reader'"), snakehead::Any(); }, nullptr},
+    {"_parser", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(static_cast<Reader*>(o)->_parser)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<Parser_>(v, false); if (snakehead::raised()) return; static_cast<Reader*>(o)->_parser = x; }},
+    {"dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<Reader*>(o)->dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); if (snakehead::raised()) return; static_cast<Reader*>(o)->dialect = x; }},
+    {"line_num", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Reader*>(o)->line_num); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Reader*>(o)->line_num = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Reader_params0_[] = {{"lines", 0, false}, {"dialect", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Reader_methods_[] = {
@@ -910,10 +923,10 @@ inline const bool snk_dyn_Reader_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class DictReader for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_DictReader_fields_[] = {
-    {"_fieldnames", [](snakehead::Object* o) -> snakehead::Any { return [](const auto& snk_u) -> snakehead::Any { return snk_u.index() == 0 ? snakehead::dyn::box_list(std::get<0>(snk_u), "list[str]") : snk_u.index() == 1 ? snakehead::Any() : snakehead::Any(); }(static_cast<DictReader*>(o)->_fieldnames); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictReader*>(o)->_fieldnames = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::str>, std::monostate> { return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::str>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<snakehead::str>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<snakehead::str>, std::monostate>(snakehead::dyn::to_list_str(o)); }(v); })); }},
-    {"restval", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<DictReader*>(o)->restval); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictReader*>(o)->restval = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None")); }, true},
-    {"reader", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Reader*>(static_cast<DictReader*>(o)->reader)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictReader*>(o)->reader = snakehead::dyn::to_object<Reader>(v, false); }},
-    {"line_num", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictReader*>(o)->line_num); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictReader*>(o)->line_num = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"_fieldnames", [](snakehead::Object* o) -> snakehead::Any { return [](const auto& snk_u) -> snakehead::Any { return snk_u.index() == 0 ? snakehead::dyn::box_list(std::get<0>(snk_u), "list[str]") : snk_u.index() == 1 ? snakehead::Any() : snakehead::Any(); }(static_cast<DictReader*>(o)->_fieldnames); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::str>, std::monostate> { return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::str>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<snakehead::str>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<snakehead::str>, std::monostate>(snakehead::dyn::to_list_str(o)); }(v); }); if (snakehead::raised()) return; static_cast<DictReader*>(o)->_fieldnames = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(o, x); }},
+    {"restval", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<DictReader*>(o)->restval); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (snakehead::raised()) return; static_cast<DictReader*>(o)->restval = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+    {"reader", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Reader*>(static_cast<DictReader*>(o)->reader)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<Reader>(v, false); if (snakehead::raised()) return; static_cast<DictReader*>(o)->reader = x; }},
+    {"line_num", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictReader*>(o)->line_num); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<DictReader*>(o)->line_num = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_DictReader_params0_[] = {{"f", 0, false}, {"fieldnames", 0, true}, {"restval", 0, true}, {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
 inline const snakehead::dyn::Method snk_dyn_DictReader_methods_[] = {
@@ -931,11 +944,11 @@ inline const bool snk_dyn_DictReader_registered_ = snakehead::dyn::register_clas
 
 // the names of class DictWriter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_DictWriter_fields_[] = {
-    {"fieldnames", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<DictWriter*>(o)->fieldnames, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictWriter*>(o)->fieldnames = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<DictWriter*>(o)->fieldnames, set, fill); }},
-    {"restval", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictWriter*>(o)->restval); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictWriter*>(o)->restval = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"extrasaction", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictWriter*>(o)->extrasaction); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictWriter*>(o)->extrasaction = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"_file", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_file' of a 'DictWriter'"); }, nullptr},
-    {"_dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<DictWriter*>(o)->_dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictWriter*>(o)->_dialect = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); }},
+    {"fieldnames", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<DictWriter*>(o)->fieldnames, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<DictWriter*>(o)->fieldnames = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<DictWriter*>(o)->fieldnames, set, fill); }},
+    {"restval", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictWriter*>(o)->restval); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<DictWriter*>(o)->restval = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"extrasaction", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<DictWriter*>(o)->extrasaction); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<DictWriter*>(o)->extrasaction = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"_file", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute '_file' of a 'DictWriter'"), snakehead::Any(); }, nullptr},
+    {"_dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<DictWriter*>(o)->_dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); if (snakehead::raised()) return; static_cast<DictWriter*>(o)->_dialect = x; }},
 };
 inline const snakehead::dyn::Param snk_dyn_DictWriter_params0_[] = {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true}, {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
 inline const snakehead::dyn::Param snk_dyn_DictWriter_params2_[] = {{"rowdicts", 0, false}};
@@ -950,7 +963,7 @@ inline const bool snk_dyn_DictWriter_registered_ = snakehead::dyn::register_clas
 
 // the names of class Sniffer for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Sniffer_fields_[] = {
-    {"preferred", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Sniffer*>(o)->preferred, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sniffer*>(o)->preferred = snakehead::stored<snakehead::list<snakehead::str>>(o, snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Sniffer*>(o)->preferred, set, fill); }},
+    {"preferred", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Sniffer*>(o)->preferred, "list[str]"); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v, [](const snakehead::Any& v) -> snakehead::list<snakehead::str> { return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return; static_cast<Sniffer*>(o)->preferred = snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Sniffer*>(o)->preferred, set, fill); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Sniffer_params1_[] = {{"sample", 0, false}, {"delimiters", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Sniffer_params2_[] = {{"data", 0, false}, {"delimiters", 0, false}};
@@ -958,10 +971,10 @@ inline const snakehead::dyn::Param snk_dyn_Sniffer_params3_[] = {{"data", 0, fal
 inline const snakehead::dyn::Param snk_dyn_Sniffer_params4_[] = {{"sample", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Sniffer_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Sniffer*>(o)->init_(); return snakehead::Any(); }},
-    {"sniff", snk_dyn_Sniffer_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sniffer*>(o)->sniff(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")))); }},
-    {"_guess_quote_and_delimiter", snk_dyn_Sniffer_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sniffer*>(o)->_guess_quote_and_delimiter(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None"))); }},
-    {"_guess_delimiter", snk_dyn_Sniffer_params3_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sniffer*>(o)->_guess_delimiter(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None"))); }},
-    {"has_header", snk_dyn_Sniffer_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Sniffer*>(o)->has_header(snakehead::dyn::to_str(a[0]))); }},
+    {"sniff", snk_dyn_Sniffer_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Sniffer*>(o)->sniff(a0_, a1_)); }},
+    {"_guess_quote_and_delimiter", snk_dyn_Sniffer_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None"); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Sniffer*>(o)->_guess_quote_and_delimiter(a0_, a1_)); }},
+    {"_guess_delimiter", snk_dyn_Sniffer_params3_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None"); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Sniffer*>(o)->_guess_delimiter(a0_, a1_)); }},
+    {"has_header", snk_dyn_Sniffer_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Sniffer*>(o)->has_header(a0_)); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Sniffer_{&Sniffer::descriptor, snk_dyn_Sniffer_fields_, 1, snk_dyn_Sniffer_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sniffer>()))); }, "Sniffer.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sniffer>};
 inline const bool snk_dyn_Sniffer_registered_ = snakehead::dyn::register_class(&snk_dyn_Sniffer_);

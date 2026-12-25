@@ -218,6 +218,7 @@ void snk_h_top()
             tmp_4 != 0, ::snk::generic_base_operators::snk_h_class_BagZd_made);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_50_4);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     ::snk::generic_base_operators::b = snakehead::stored_global<Ints*>(::snk::generic_base_operators::a);
     // L57: b += a
@@ -243,6 +244,7 @@ void snk_h_top()
                      snakehead::same_object(::snk::generic_base_operators::b, ::snk::generic_base_operators::a));
     snakehead::shadow::root<12>(snk_roots_, total_2);
     snakehead::shadow::root<13>(snk_roots_, total_3);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
 }
 

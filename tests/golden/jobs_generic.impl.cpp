@@ -30,7 +30,13 @@ SNK_SMALL snakehead::str label(snakehead::Int n)
     static constexpr snakehead::Function fn_{"label", "jobs_generic.py", 28};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("n", n);
+    // L29: return "n" + str(n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("n", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L32: def main() -> None:
@@ -71,6 +77,7 @@ void main()
             SNK_CHECK(35);
             snakehead::print(get_1);
             snakehead::shadow::root<4>(snk_roots_, get_1);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
             // L36: print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
             snakehead::Future<snakehead::Int>* tmp_2 = snakehead::submit_job(ex,
@@ -93,6 +100,7 @@ void main()
             SNK_CHECK(36);
             snakehead::print(gather_1);
             snakehead::shadow::root<7>(snk_roots_, gather_1);
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
             // L37: print(one(ex.submit(label, 4)))
             snakehead::Future<snakehead::str>* tmp_4 = snakehead::submit_job(ex,
@@ -107,6 +115,7 @@ void main()
             SNK_CHECK(37);
             snakehead::print(one_1);
             snakehead::shadow::root<9>(snk_roots_, one_1);
+            SNK_CHECK(37);
             snakehead::shadow::safe_point();
             snakehead::list<Holder<snakehead::str>*> snk_h_comp_38_13;
             snakehead::shadow::root<10>(snk_roots_, snk_h_comp_38_13);
@@ -154,6 +163,7 @@ void main()
             snakehead::print(snk_h_comp_39_14);
             snakehead::shadow::root<12>(snk_roots_, snk_h_comp_39_14);
             snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(39);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {

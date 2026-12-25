@@ -38,8 +38,7 @@ Money* Money::operator+(Money* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 13};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -57,8 +56,7 @@ Money* Money::operator-(Money* other)
 {
     static constexpr snakehead::Function fn_{"__sub__", "operator_raises.py", 18};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -76,8 +74,7 @@ snakehead::Int Money::operator*(Money* other)
 {
     static constexpr snakehead::Function fn_{"__mul__", "operator_raises.py", 23};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     if (unit != "") {
         // L25: raise Mismatch("*")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("*"))), 25);
@@ -103,8 +100,7 @@ Money* Tagged::operator+(Money* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 30};
     SNK_FRAME(Money*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     if (other->amount == 0) {
         // L32: raise Mismatch("nothing to add")
@@ -133,7 +129,10 @@ Money* total(snakehead::list<Money*> parts)
     static constexpr snakehead::Function fn_{"total", "operator_raises.py", 36};
     SNK_FRAME(Money*);
     SNK_ENTER();
-    Money* out_ = parts[0];
+    // L37: out = parts[0]
+    Money* item_1 = nullptr;
+    SNK_REQUIRE(parts.item(0, item_1), 37);
+    Money* out_ = item_1;
     SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::shadow::ErasedWide, Money*);
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -159,7 +158,8 @@ void show(snakehead::list<Money*> parts)
     static constexpr snakehead::Function fn_{"show", "operator_raises.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(parts), Money*, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::try_(
         [&] {
@@ -173,7 +173,9 @@ void show(snakehead::list<Money*> parts)
             snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::str snk_u_1 = t->unit;
             snakehead::shadow::root<3>(snk_roots_, snk_u_1);
-            Money* _sub_1 = t->operator-(parts[0]);
+            Money* item_1 = nullptr;
+            SNK_REQUIRE(parts.item(0, item_1), 46);
+            Money* _sub_1 = t->operator-(item_1);
             snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(46);
             snakehead::Int snk_u_2 = _sub_1->amount;
@@ -181,10 +183,20 @@ void show(snakehead::list<Money*> parts)
             snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::shadow::root<3>(snk_roots_, snk_u_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(46);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
-            snakehead::print("mismatch:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L48: print("mismatch:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(48);
+            snakehead::shadow::safe_point();
+            snakehead::print("mismatch:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(48);
             snakehead::shadow::safe_point();
         }),
         snakehead::finally([&] {
@@ -202,6 +214,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::operator_raises::yen = snakehead::stored_global<Money*>(snakehead::init(snakehead::make<Money>(),
                                                                                    100, "JPY"));
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
                                                          snakehead::init(snakehead::make<Money>(), 5, "JPY"),
                                                          snakehead::init(snakehead::make<Money>(), 7, "JPY")});
@@ -224,10 +237,20 @@ void snk_h_top()
             snakehead::Int _mul_1 = ::snk::operator_raises::yen->operator*(::snk::operator_raises::yen);
             SNK_CHECK(59);
             snakehead::print(_mul_1);
+            SNK_CHECK(59);
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L61: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(61);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(61);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

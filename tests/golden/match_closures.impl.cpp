@@ -22,7 +22,13 @@ snakehead::str lambda_closure_0::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("int ", n->value);
+    // L11: f"int {n}")
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("int ", n->value);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -64,11 +70,13 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
             n->value = snakehead::stored<snakehead::Int>(n, *std::get_if<0>(&x));
             snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_0{n});
+            SNK_CHECK(11);
         } else {
             snakehead::shadow::safe_point();
             s->value = snakehead::stored<snakehead::str>(s, *std::get_if<1>(&x));
             snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_1{s});
+            SNK_CHECK(13);
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -82,6 +90,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
         snakehead::str result_1 = g();
         SNK_CHECK(15);
         snakehead::print(result_1);
+        SNK_CHECK(15);
     }
 }
 

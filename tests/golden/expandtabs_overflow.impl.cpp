@@ -22,7 +22,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "expandtabs_overflow.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -34,34 +34,53 @@ void main()
             snakehead::print(tmp_1);
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(6);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print("OverflowError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L8: print("OverflowError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(8);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError", tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L10: print("ab".expandtabs(-2**31 - 1))
-            snakehead::str tmp_2 = snakehead::str("ab").expandtabs(std::int64_t{-2147483649});
-            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::str tmp_3 = snakehead::str("ab").expandtabs(std::int64_t{-2147483649});
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
             SNK_CHECK(10);
             snakehead::shadow::safe_point();
-            snakehead::print(tmp_2);
-            snakehead::shadow::root<1>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print("OverflowError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L12: print("OverflowError", e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
+            SNK_CHECK(12);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError", tmp_4);
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(12);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(snakehead::repr(snakehead::str("a\tb").expandtabs(-std::int64_t{2147483648})));
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
 }
 

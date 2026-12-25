@@ -1,0 +1,8 @@
+Bad.__repr__: may raise ValueError; noalloc
+Odd.__init__: noraise; noalloc
+Odd.__eq__: may raise RuntimeError; noalloc
+Odd.__hash__: may raise KeyError; noalloc
+show: may raise ValueError, RuntimeError, KeyError; may allocate: line 36 allocates a Bad object (it escapes: stored in a literal at line 36)
+main: noraise; may allocate: line 74 calls show, which allocates a Bad object (it escapes: stored in a literal at line 36) (line 36)
+$init: noraise; may allocate: line 80 calls main, which calls show, which allocates a Bad object (it escapes: stored in a literal at line 36) (line 36)
+$start: noraise; may allocate: line 80 calls $init, which calls main, which calls show, which allocates a Bad object (it escapes: stored in a literal at line 36) (line 36)

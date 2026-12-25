@@ -3,36 +3,36 @@ file generator_dropped_uncaught.cppm generator_dropped_uncaught.py
 0 43 main()
 22 8 class Box:
 38 13 def keeper(n: int) -> Iterator[int]:
-76 22 def reader(sink: list[Box]) -> Iterator[int]:
+73 22 def reader(sink: list[Box]) -> Iterator[int]:
 file generator_dropped_uncaught.impl.cpp generator_dropped_uncaught.py
 0 43 main()
 22 9 def __init__(self, value: int) -> None:
 24 10 self.value = value
 49 16 yield box.value
 c 43 61 13 keeper
-68 18 saved.append(box)
-69 19 print("saved", box.value)
-c 65 70 13 keeper
-86 14 box = Box(n)
-89 15 try:
-c 74 111 13 keeper
-174 24 yield 0
-c 168 186 22 reader
-193 26 print("reader sees", len(sink), sink[0].value if sink else -1)
-c 190 195 22 reader
-213 23 try:
-c 199 235 22 reader
-288 33 def main() -> None:
-295 34 print(next(later))
-302 35 k = keeper(41)
-304 36 print(next(k))
-311 37 j = keeper(42)
-313 38 print(next(j))
-321 39 raise KeyError("the end")
-f 289 323 33 main
-326 29 saved: list[Box] = []
-333 30 later = reader(saved)
-f 327 334 1 <module>
-337 29 saved: list[Box] = []
-356 33 def main() -> None:
-361 43 main()
+77 14 box = Box(n)
+80 15 try:
+90 18 saved.append(box)
+91 19 print("saved", box.value)
+99 15 try:
+c 65 109 13 keeper
+172 24 yield 0
+c 166 184 22 reader
+202 23 try:
+212 26 print("reader sees", len(sink), sink[0].value if sink else -1)
+221 23 try:
+c 188 231 22 reader
+284 33 def main() -> None:
+291 34 print(next(later))
+299 35 k = keeper(41)
+301 36 print(next(k))
+309 37 j = keeper(42)
+311 38 print(next(j))
+320 39 raise KeyError("the end")
+f 285 322 33 main
+325 29 saved: list[Box] = []
+332 30 later = reader(saved)
+f 326 333 1 <module>
+336 29 saved: list[Box] = []
+355 33 def main() -> None:
+360 43 main()

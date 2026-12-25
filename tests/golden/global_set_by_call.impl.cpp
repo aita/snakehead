@@ -30,8 +30,11 @@ SNK_SMALL void show()
     static constexpr snakehead::Function fn_{"show", "global_set_by_call.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::print("X is",
-                     snakehead::module_var(::snk::global_set_by_call::X, ::snk::global_set_by_call::snk_h_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"));
+    // L12: print("X is", X)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::global_set_by_call::snk_h_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"),
+                12);
+    snakehead::print("X is", ::snk::global_set_by_call::X);
+    SNK_CHECK(12);
 }
 
 // L20: def main() -> None:
