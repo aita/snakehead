@@ -895,7 +895,13 @@ struct ClassRef {
 struct FieldEntry {
     const VClass* c = nullptr;
     int i = -1;
+    // where it can be read (a SetAttr's: written) with no more than the class compared: a field that holds an Any
+    // word, by its offset in the object; or a class attribute's global, while the object has no attributes of
+    // its own (their dict's offset, or -1)
+    std::int32_t at = -1, own = -1;
+    const Word* global = nullptr;
 };
+inline Word& word_at(Object* o, std::int32_t offset) { return *reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + offset); }
 struct MethodEntry {
     const VClass* c = nullptr;
     const Func* f = nullptr;
@@ -3908,6 +3914,42 @@ inline double any_float(Word w)   // an A_FLOAT word's value
 // abs() of one, and the truth of a small value, done here without the shared runtime's
 // snakehead::Any; false for anything else, a zero divisor included (an int result beyond 48 bits
 // is boxed as box_int boxes one: an IntBox).
+inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out);
+// ... of two ints of 48 bits, in the loop itself: what most operands are
+[[gnu::always_inline]] inline bool dyn_ints(snakehead::dyn::Op op, Word a, Word b, Word* out)
+{
+    using Op = snakehead::dyn::Op;
+    if (((a.u & b.u) >> 48) != 0xFFFF)
+        return false;
+    const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16, j = static_cast<std::int64_t>(b.u << 16) >> 16;
+    std::int64_t r;
+    switch (op) {
+    case Op::Add: case Op::IAdd: r = i + j; break;
+    case Op::Sub: case Op::ISub: r = i - j; break;
+    case Op::And: case Op::IAnd: r = i & j; break;
+    case Op::Or: case Op::IOr: r = i | j; break;
+    case Op::Eq: *out = wi(i == j); return true;
+    case Op::Ne: *out = wi(i != j); return true;
+    case Op::Lt: *out = wi(i < j); return true;
+    case Op::Le: *out = wi(i <= j); return true;
+    case Op::Gt: *out = wi(i > j); return true;
+    case Op::Ge: *out = wi(i >= j); return true;
+    default: return false;
+    }
+    if (r < anyw::int_min || r > anyw::int_max) [[unlikely]]
+        return false;
+    out->u = anyw::int_tag | (static_cast<std::uint64_t>(r) & anyw::payload);
+    return true;
+}
+// == and != of two strs
+inline bool dyn_strs(snakehead::dyn::Op op, Word a, Word b, Word* out)
+{
+    using Op = snakehead::dyn::Op;
+    if ((op != Op::Eq && op != Op::Ne) || !anyw::is_ref(a) || !anyw::is_ref(b) || a.p->type != &StrObject::gc_type || b.p->type != &StrObject::gc_type)
+        return false;
+    *out = wi((a.p == b.p || as_str(a).view() == as_str(b).view()) == (op == Op::Eq));
+    return true;
+}
 inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
 {
     using Op = snakehead::dyn::Op;
@@ -6857,7 +6899,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #define OP(name) &&L_##name,
 #include "opcodes.def"
 #undef OP
+        // (every byte has an entry, so that none is tested for)
+#define BAD_8 &&L_bad, &&L_bad, &&L_bad, &&L_bad, &&L_bad, &&L_bad, &&L_bad, &&L_bad
+#define BAD_32 BAD_8, BAD_8, BAD_8, BAD_8
+        BAD_32, BAD_32, BAD_32, BAD_32
+#undef BAD_32
+#undef BAD_8
     };
+    static_assert(sizeof jump_table / sizeof jump_table[0] >= 256);
 #endif
 #if SNAKEHEAD_VM_JIT
     bool jit_on = jit::ready(fr->fn);
@@ -6889,8 +6938,6 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #if SNAKEHEAD_VM_GOTO
         // each instruction's code by its address, not by the switch (on the RP2040 GCC compiles
         // the switch to a call of a helper, __gnu_thumb1_case_si, at every instruction)
-        if ((ins & 0xff) >= op_count) [[unlikely]]
-            goto L_bad;
         goto *jump_table[ins & 0xff];
 #endif
         switch (static_cast<Op>(ins & 0xff)) {
@@ -7326,6 +7373,17 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         R[a].u = 0;
                         break;
                     }
+                } else if (it->kind == DI_SEQ && !it->back && it->index >= 0 && it->src.p->type == &ListObject<Word>::gc_type) {
+                    const auto& items = static_cast<ListObject<Word>*>(it->src.p)->items;
+                    if (static_cast<std::size_t>(it->index) < items.size()) {
+                        R[a] = items[static_cast<std::size_t>(it->index++)];
+                        R[a + 1] = wi(0);
+                    } else {
+                        it->index = -1;   // (it stays ended)
+                        R[a].u = 0;
+                        R[a + 1] = wi(1);
+                    }
+                    break;
                 } else if (it->kind != DI_GEN) {   // a list by index, or enumerate's and zip's iterators
                     Word x;
                     if (dyn_step(it, &x)) {
@@ -7438,8 +7496,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(NEWLIST) {
             Object* l = new_list(*ip++);
             const std::uint32_t b = opB(ins), n = opC(ins);
-            for (std::uint32_t i = 0; i < n; i++)
-                list_append(l, R[b + i]);
+            if (l->type == &ListObject<Word>::gc_type && n != 0) {
+                auto& items = static_cast<ListObject<Word>*>(l)->items;
+                items.reserve(n);
+                items.insert(items.end(), R + b, R + b + n);
+            } else {
+                for (std::uint32_t i = 0; i < n; i++)
+                    list_append(l, R[b + i]);
+            }
             R[a] = wp(l);
             break;
         }
@@ -7667,6 +7731,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(ABSF) R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         VM_CASE(BOX) {
             const std::uint32_t t = *ip++;
+            if (im->types[t].tag == T_INT) {
+                R[a] = box_int(iv(R[opB(ins)]));
+                break;
+            }
             const Word v_ = opC(ins) == 2 ? box_field(R[opB(ins)], im, t) : box_as(R[opB(ins)], im, t, opC(ins) != 0);   // (2: a list, by reference)
             VM_RAISED();
             R[a] = v_;
@@ -7686,6 +7754,22 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if ((ins & 0xff) == QDYN) {
                 q = im->qslots[w];
                 w = q->w;
+                if (const Word x = R[opB(ins)]; anyw::is_ref(x) && class_of(x.p) == q->field.c) {
+                    const FieldEntry& e = q->field;
+                    if (e.at >= 0) {
+                        if (opC(ins) == 1) {
+                            R[a] = word_at(x.p, e.at);
+                        } else {
+                            word_at(x.p, e.at) = R[opB(ins) + 1];
+                            R[a].u = 0;
+                        }
+                        break;
+                    }
+                    if (e.global != nullptr && (e.own < 0 || word_at(x.p, e.own).p == nullptr)) {
+                        R[a] = *e.global;
+                        break;
+                    }
+                }
             } else if (SNAKEHEAD_VM_QUICKEN && quickens(static_cast<DOp>(w & 0xff))) {
                 q = quicken(const_cast<Image*>(im), ip - 2, w);
             }
@@ -7785,9 +7869,21 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(DYN2) {
             const std::uint32_t w = *ip++;
             const auto op = static_cast<DOp>(w & 0xff);
-            Word x[2] = {R[opB(ins)], R[opC(ins)]};
-            if (dyn_fast(op, x, &R[a]))
+            if (dyn_ints(op, R[opB(ins)], R[opC(ins)], &R[a]))
                 break;
+            Word x[2] = {R[opB(ins)], R[opC(ins)]};
+            if (dyn_fast(op, x, &R[a]) || dyn_strs(op, x[0], x[1], &R[a]))
+                break;
+#if SNAKEHEAD_VM_CACHES
+            if (op == DOp::SetAttr && anyw::is_ref(x[0])) {
+                const VClass* const c = class_of(x[0].p);
+                if (const auto& k = keyed_entry<FieldEntry>(ip, c); k.at == ip && k.e.c == c && k.e.at >= 0) {
+                    word_at(x[0].p, k.e.at) = x[1];
+                    R[a].u = 0;
+                    break;
+                }
+            }
+#endif
             if (op == DOp::GetItem && dyn_item_fast(x, &R[a]))
                 break;
             if (op == DOp::SetAttr && dyn_attr_fast(op, x, const_name(im, w >> 8), entry_at<FieldEntry>(ip, script_class(x[0])), &R[a])) {

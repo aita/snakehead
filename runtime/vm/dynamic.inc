@@ -2363,6 +2363,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
             const std::int64_t given = snakehead::dyn::index_sized(to_any(k), false), times = list_size(src) == 0 ? 0 : given;
             if (raised())
                 return Word();
+            if (src->type == &ListObject<Word>::gc_type)
+                return wp((list_at<Word>(src) * Int(times)).object());
             if (times > 0 && list_size(src) > INT64_MAX / static_cast<std::int64_t>(sizeof(Word)) / times)
                 return snakehead::raise_kind(snakehead::FaultKind::MemoryError, ""), Word();
             if (times > 0)   // (all of it asked for at once: what memory does not hold is a MemoryError now)
@@ -2955,6 +2957,14 @@ void dyn_delslice(Word v, Word lo, Word hi, Word st)
 
 std::int64_t dyn_len(Word v)
 {
+    if (anyw::is_ref(v)) {   // what most values are, by their type alone
+        if (v.p->type == &ListObject<Word>::gc_type)
+            return static_cast<std::int64_t>(static_cast<ListObject<Word>*>(v.p)->items.size());
+        if (v.p->type == &StrObject::gc_type)
+            return as_str(v).size().value();
+        if (is_a_dict(v.p))
+            return static_cast<VDictA*>(v.p)->table.used;
+    }
     if (Word members; enum_members(v, &members))
         return list_size(enum_list(members).p);
     snakehead::Any vv = to_any(v), r;
@@ -3456,12 +3466,17 @@ struct Keyed {
 };
 template <class E>
 Keyed<E> keyed_entries[256];
+template <class E>
+inline Keyed<E>& keyed_entry(const std::uint32_t* at, const VClass* c)
+{
+    return keyed_entries<E>[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+}
 #endif
 template <class E>
 [[gnu::noinline]] E* entry_at([[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const VClass* c)
 {
 #if SNAKEHEAD_VM_CACHES
-    Keyed<E>& k = keyed_entries<E>[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+    Keyed<E>& k = keyed_entry<E>(at, c);
     if (k.at != at) {
         k.at = at;
         k.e = E{};
@@ -3491,8 +3506,18 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         if (i < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
             if (const int g = class_attr_place(c, name); g >= 0)
                 i = -2 - g;
-        if (e != nullptr)
+        if (e != nullptr) {
             *e = FieldEntry{c, i};
+            const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
+            if (i >= 0 && c->image != nullptr && static_cast<std::size_t>(i) < c->field_types.size()) {
+                const TypeDesc& d = c->image->types[c->field_types[static_cast<std::size_t>(i)]];
+                if (op == DOp::SetAttr ? d.tag == T_ANY : d.tag == T_STR || (d.tag == T_ANY && d.items.empty()))
+                    e->at = offset(i);
+            } else if (i <= -2 && op == DOp::GetAttr) {
+                e->global = linker.globals[static_cast<std::size_t>(-2 - i)].second;
+                e->own = c->attrs_slot < 0 ? -1 : offset(c->attrs_slot);
+            }
+        }
     }
     // (an object given one of its own keeps it among its attributes)
     if (i <= -2 && op == DOp::GetAttr && (c->attrs_slot < 0 || fields_of(x[0].p)[c->attrs_slot].p == nullptr)) {

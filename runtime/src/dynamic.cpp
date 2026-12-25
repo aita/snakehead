@@ -7006,7 +7006,7 @@ bool is_fixed(const Descriptor* type)
 Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
-    Answer* a = new Answer{type, s.hash, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, s.name, nullptr};
+    Answer* a = new Answer{type, &missing_desc, s.hash, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
@@ -7026,6 +7026,8 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
         a->what = is_fixed(type) ? Answer::Fixed : f->slot != nullptr ? Answer::Slot : Answer::ByCall;
         if (f->slot != nullptr)
             a->offset = offset_of(f->slot(o));
+        if (a->what == Answer::Slot)
+            a->slots = type;
         return a;
     }
     const ClassMember m = find_member(type, name);
@@ -7038,6 +7040,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
+        a->global = m.attr->global;
     }
     return a;
 }
@@ -7084,7 +7087,7 @@ bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 
 }  // namespace
 
-constinit const Answer no_answer{&missing_desc, 0, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, "", nullptr};
+constinit const Answer no_answer{&missing_desc, &missing_desc, 0, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, "", nullptr};
 
 Any arith(Op op, Any a, Any b)
 {
@@ -7218,7 +7221,8 @@ Int index_value(Any a)
     return v;
 }
 
-Any getattr_of(const Site& s, Any o)
+namespace {
+[[gnu::noinline]] Any getattr_by_answer(const Site& s, Any o)
 {
     const Answer* const a = answer_of(s, o);
     switch (a->what) {
@@ -7235,8 +7239,18 @@ Any getattr_of(const Site& s, Any o)
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});
 }
+}  // namespace
 
-void setattr(const Site& s, Any o, Any v)
+Any getattr_of(const Site& s, Any o)
+{
+    // a class attribute of the class seen last, of an object without attributes of its own
+    if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && a->global != nullptr) [[likely]]
+        if (const Any* const own = extras_at(a, o); own == nullptr || load(*own).is_none()) [[likely]]
+            return load(*a->global);
+    return getattr_by_answer(s, o);
+}
+
+void setattr_of(const Site& s, Any o, Any v)
 {
     const Answer* const a = answer_of(s, o);
     Object* const p = o.object_unchecked();
