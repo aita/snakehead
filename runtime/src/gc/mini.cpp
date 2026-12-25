@@ -244,6 +244,9 @@ struct Arena {
     std::uint32_t ngran = 0, words = 0;
     std::uint32_t *start = nullptr, *alloc = nullptr, *mark = nullptr, *shifted = nullptr;
     FreeBlock *small_free[17] = {};
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    std::uint32_t small_sizes = 0;   /* a bit for each of small_free's that may have a block */
+#endif
     FreeBlock *large_free = nullptr;
     Object **stack = nullptr;
     std::uint32_t stack_n = 0;
@@ -425,6 +428,10 @@ void free_push(std::uint32_t g, std::uint32_t n) noexcept
     FreeBlock **list = n <= 16 ? &A->small_free[n] : &A->large_free;
     b->next = *list;
     *list = b;
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    if (n <= 16)
+        A->small_sizes |= 1u << n;
+#endif
     SNAKEHEAD_MINI_POISON(b, std::size_t{n} * gran);
 }
 
@@ -564,11 +571,20 @@ std::uint8_t *take(std::uint32_t n) noexcept
             A->small_free[n] = b->next;
             return reinterpret_cast<std::uint8_t *>(b);
         }
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+        /* (the sizes that have none are passed over at once) */
+        while (const std::uint32_t sizes = A->small_sizes >> (n + min_gran)) {
+            const std::uint32_t m = n + min_gran + static_cast<std::uint32_t>(__builtin_ctz(sizes));
+#else
         for (std::uint32_t m = n + min_gran; m <= 16; m++) {
+#endif
             if (FreeBlock *b = A->small_free[m]) {
                 A->small_free[m] = b->next;
                 return carve(b, m, n);
             }
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+            A->small_sizes &= ~(1u << m);
+#endif
         }
     }
     for (FreeBlock **pp = &A->large_free; *pp != nullptr; pp = &(*pp)->next) {
@@ -600,6 +616,13 @@ std::uint8_t *take(std::uint32_t n) noexcept
    one), then from the others; A is left on the arena they come from */
 std::uint8_t *take_any(std::uint32_t n, bool large) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    if (!large) {   /* (the first arena, where a small block nearly always is) */
+        A = &arenas[0];
+        if (std::uint8_t *p = take(n))
+            return p;
+    }
+#endif
     for (int pass = 0; pass < 2; pass++) {
         for (std::uint32_t i = 0; i < narenas; i++) {
             if (arenas[i].large != (pass == 0 ? large : !large))
@@ -1018,6 +1041,9 @@ void sweep_arena(std::size_t &live, std::size_t &free_all, std::size_t &largest)
     for (auto &l : A->small_free)
         l = nullptr;
     A->large_free = nullptr;
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    A->small_sizes = 0;
+#endif
     std::size_t free_b = 0;
     for (std::uint32_t g = 0;;) {
         const std::uint32_t first = next_dead(g);
@@ -1600,6 +1626,49 @@ namespace detail {
 /* (a block's granules are counted in 32 bits) */
 constexpr std::size_t max_block = std::size_t{1} << (UINTPTR_MAX > 0xffffffffu ? 35 : 31);
 
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+/* A block's n granules (min_gran or more) zeroed: up to 16 by stores of a fixed size, its two halves
+   overlapping, as a call of memset costs more than they do */
+inline void clear_block(std::uint8_t *p, std::uint32_t n) noexcept
+{
+    const std::size_t bytes = std::size_t{n} * gran;
+    if (n <= 4) {
+        std::memset(p, 0, 16);
+        std::memset(p + bytes - 16, 0, 16);
+    } else if (n <= 8) {
+        std::memset(p, 0, 32);
+        std::memset(p + bytes - 32, 0, 32);
+    } else if (n <= 16) {
+        std::memset(p, 0, 64);
+        std::memset(p + bytes - 64, 0, 64);
+    } else {
+        std::memset(p, 0, bytes);
+    }
+}
+
+/* n granules, 16 at most, from the first arena where take() would find them at once: a free block of just
+   that size, or the first large one's start while no smaller block is free. Null: take() looks. */
+inline std::uint8_t *take_at_once(Arena &a, std::uint32_t n) noexcept
+{
+    FreeBlock *const b = a.small_free[n];
+    if (b != nullptr) [[likely]] {
+        a.small_free[n] = b->next;
+        return reinterpret_cast<std::uint8_t *>(b);
+    }
+    FreeBlock *const l = a.large_free;
+    if (a.small_sizes >> (n + min_gran) != 0 || l == nullptr || l->n <= n + 16)
+        return nullptr;
+    auto *const p = reinterpret_cast<std::uint8_t *>(l);
+    const FreeBlock was = *l;
+    auto *const rest = reinterpret_cast<FreeBlock *>(p + std::size_t{n} * gran);
+    rest->next = was.next;
+    rest->n = was.n - n;
+    a.large_free = rest;
+    bset(a.start, static_cast<std::uint32_t>((p - a.lo) / gran) + n);
+    return p;
+}
+#endif
+
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
 {
     if (h.state.in_finalizer) [[unlikely]]
@@ -1609,6 +1678,24 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     std::uint32_t n = static_cast<std::uint32_t>((bytes + gran - 1) / gran);
     if (n < min_gran)
         n = min_gran;
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    if (n <= 16 && narenas != 0 && port.lock == nullptr && stress_every == 0) [[likely]] {
+        Arena &a = arenas[0];
+        if (std::uint8_t *const p = take_at_once(a, n)) [[likely]] {
+            const std::uint32_t g = static_cast<std::uint32_t>((p - a.lo) / gran);
+            if (g + n > a.dirty_end)
+                a.dirty_end = g + n;
+            bset(a.alloc, g);
+            SNAKEHEAD_MINI_UNPOISON(p, std::size_t{n} * gran);
+            clear_block(p, n);
+            a.free_bytes -= std::size_t{n} * gran;
+            detail::count_allocated(h, std::size_t{n} * gran);
+            since_mark += std::size_t{n} * gran;
+            *out = p;
+            return Status::ok;
+        }
+    }
+#endif
     const bool large = bytes >= SNAKEHEAD_GC_MINI_LARGE;
     lock();
     ensure_arena();
@@ -1655,14 +1742,23 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     }
     /* (take_any left A on the arena it took p from) */
     const std::uint32_t g = gidx(p);
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    /* (a granule more where the block had one to spare) */
+    const std::uint32_t size = g + n == A->ngran || btest(A->start, g + n) ? n : next_start(g + 1) - g;
+#else
     const std::uint32_t size = next_start(g + 1) - g;
+#endif
 #if defined(SNAKEHEAD_GC_MINI_HOST)
     if (g + size > A->dirty_end)
         A->dirty_end = g + size;
 #endif
     bset(A->alloc, g);
     SNAKEHEAD_MINI_UNPOISON(p, std::size_t{size} * gran);
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    clear_block(p, size);
+#else
     std::memset(p, 0, std::size_t{size} * gran);
+#endif
     A->free_bytes -= std::size_t{size} * gran;
     detail::count_allocated(h, std::size_t{size} * gran);
     since_mark += std::size_t{size} * gran;
