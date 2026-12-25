@@ -566,6 +566,8 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             out += '%';
             continue;
         }
+        if (width > 0 && !check_request(static_cast<std::uint64_t>(width), static_cast<std::uint64_t>(width)))
+            return str();
         Any v = take();
         if (raised())
             return str();
