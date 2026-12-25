@@ -473,6 +473,7 @@ void file_class(const VClass* c)
     k->table.attrs = k->attrs.data();
     k->table.nattrs = static_cast<std::uint16_t>(k->attrs.size());
     k->table.extras = nullptr;
+    k->table.asks = true;   // (own_attribute knows them)
     classes_over.push_back(k);
     (void)snakehead::dyn::register_class(&k->table);
     snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute};

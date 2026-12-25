@@ -1097,6 +1097,8 @@ struct ClassTable {
     std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
+    // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
+    bool asks = false;
 };
 template <class T>
 Any clone_object(const Object* o)
@@ -1458,6 +1460,7 @@ struct Answer {
     enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed, Asked } what;
     bool plain;                 // a method that takes its arguments as they come
     bool generated;             // a method that @dataclass generated
+    bool asks;                  // an object may have attributes that border::hooks know
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1

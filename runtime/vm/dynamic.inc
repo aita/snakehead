@@ -716,6 +716,8 @@ std::string with_names(std::string_view name, const Names& kws)
 
 const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
+const Func* seen_method(const VClass* c, std::string_view name);
+bool hidden_methods(const VClass* c);
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const Names& kws);
 
 std::int64_t frozenset_hash(Object* s);
@@ -2063,6 +2065,26 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
 }
 
 // a function value (a FnObj) called from dynamic code
+// Whether a method may answer NotImplemented by a mark (snakehead::declined): one with a name of two underscores whose result is a bool
+bool may_decline(const Func* f)
+{
+    if (f->rtype == 0 || f->image->types[f->rtype - 1].tag != T_BOOL)
+        return false;
+    const std::string_view name = f->name;
+    const auto dot = name.rfind('.');
+    return name.substr(dot == std::string_view::npos ? 0 : dot + 1).starts_with("__");
+}
+// ... called by its name, as any method: then NotImplemented is its value
+template <class F>
+Word asked_by_name(const Func* f, F call)
+{
+    if (!may_decline(f))
+        return call();
+    snakehead::Asking asking;
+    const Word r = call();
+    return asking.no() ? box_type(&snakehead::dyn::not_implemented) : r;
+}
+
 Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_names)
 {
     auto* o = static_cast<FnObj*>(fn.p);
@@ -2095,7 +2117,7 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     const VClass* c = script_class(self);
     if (c == nullptr)
         return false;
-    const Func* f = find_method(c, name);
+    const Func* f = seen_method(c, name);
     // (a typed __eq__ is asked about an object of its class alone; about another value, the one the class has for any)
     bool any_eq = false;
     if (f != nullptr && n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])) {
@@ -2275,7 +2297,7 @@ std::int64_t position_of(Word key)
 bool has_method(Word w, std::string_view name)
 {
     const VClass* c = script_class(w);
-    return c != nullptr && find_method(c, name) != nullptr;
+    return c != nullptr && seen_method(c, name) != nullptr;
 }
 
 // w where an int is needed as an index, a count or a bound: of an object with __index__, that int
@@ -3214,6 +3236,50 @@ int class_attr_place(const VClass* c, std::string_view name)
     return -1;
 }
 
+// The class c's own class attribute is what its objects see before a base's method of the name, and so is a field
+const VClass* base_of(const VClass* c)
+{
+    const Descriptor* b = c->descp->base;
+    return b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+}
+std::string attrs_prefix(const VClass* k)   // of the globals that are k's own class attributes (empty: it has none)
+{
+    const std::size_t dot = module_end(k);
+    return dot == std::string::npos ? std::string() : k->link.substr(0, dot) + "._dyncls_" + k->link.substr(dot + 1) + "$_";
+}
+// Whether one of them hides a method, for any name: asked once for a class
+bool hidden_methods(const VClass* c)
+{
+    if (const std::int8_t known = snakehead::load(c->covers); known >= 0) [[likely]]
+        return known != 0;
+    bool any = false;
+    for (std::size_t i = 0; i < c->fields.size() && !any; i++)
+        any = find_method(c, c->fields[i]) != nullptr;
+    for (const VClass* k = c; k != nullptr && !any; k = base_of(k))
+        if (const VClass* const b = base_of(k); b != nullptr)
+            if (const std::string prefix = attrs_prefix(k); !prefix.empty())
+                for (const auto& [g, at] : linker.globals)
+                    any = any || (g.starts_with(prefix) && find_method(b, std::string_view(g).substr(prefix.size())) != nullptr);
+    snakehead::store(c->covers, static_cast<std::int8_t>(any ? 1 : 0));
+    return any;
+}
+// c's method of the name, but null where a class attribute of a class before the method's hides it
+const Func* seen_method(const VClass* c, std::string_view name)
+{
+    if (!hidden_methods(c)) [[likely]]
+        return find_method(c, name);
+    for (const VClass* k = c; k != nullptr; k = base_of(k)) {
+        for (const auto& [n, f] : k->methods)
+            if (n == name)
+                return f;
+        if (const std::string prefix = attrs_prefix(k); !prefix.empty())
+            for (const auto& [g, at] : linker.globals)
+                if (g.size() == prefix.size() + name.size() && g.starts_with(prefix) && g.ends_with(name))
+                    return nullptr;
+    }
+    return nullptr;
+}
+
 Word* class_attr(const VClass* c, std::string_view name)
 {
     const int i = class_attr_place(c, name);
@@ -3251,7 +3317,7 @@ bool is_property(const VClass* c, std::string_view name)
 // the method o.name(...) calls: null for a property, whose getter gives what is called
 const Func* called_method(const VClass* c, std::string_view name)
 {
-    const Func* f = find_method(c, name);
+    const Func* f = hidden_methods(c) && field_of(c, name) >= 0 ? nullptr : seen_method(c, name);
     return f != nullptr && is_property(c, name) ? nullptr : f;
 }
 
@@ -3380,7 +3446,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             *out = *x;
             return true;
         }
-        if (const Func* f = find_method(c, name)) {
+        if (const Func* f = seen_method(c, name)) {
             if (is_property(c, name)) {
                 // a property: its getter runs; an AttributeError it raises is "not there"
                 Word self = v;
@@ -3572,7 +3638,7 @@ Word dyn_getattr(Word v, std::string_view name)
             return field_names(c);
         if (Word* x = extra_attr(c, v.p, name))
             return *x;
-        if (const Func* f = find_method(c, name)) {
+        if (const Func* f = seen_method(c, name)) {
             if (is_property(c, name)) {   // a property: its getter's value
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
@@ -3873,6 +3939,8 @@ SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
 enum : std::uint8_t { D_DIRECT = 1, D_CONVERT = 2, D_BOX = 4, D_FILL = 8 };
 std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 {
+    if (skip == 1 && may_decline(f))   // (its answer is looked at: asked_by_name)
+        return 0;
     if (n > f->nparams || f->ptypes.size() < f->nparams)
         return 0;
     std::uint8_t flags = D_DIRECT;
@@ -4078,7 +4146,7 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     *fn = nullptr;
     if (op == DOp::CallMethod) {
         const VClass* c = script_class(x[0]);
-        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr || own_attr(c, x[0].p, spec.substr(0, slash)) != nullptr)
+        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr || may_decline(f) || own_attr(c, x[0].p, spec.substr(0, slash)) != nullptr)
             return nullptr;
         *base = x;
     } else {
@@ -4499,7 +4567,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (const VClass* c = script_class(v)) {
         if (const Func* f = called_method(c, name); f != nullptr && own_attr(c, v.p, name) == nullptr)
-            return dyn_call(f, args, n, 1, kws);
+            return asked_by_name(f, [&] { return dyn_call(f, args, n, 1, kws); });
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
         if (is_property(c, name))   // o.p(x): what the getter gives, called
@@ -4510,6 +4578,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             fn = *x;
         else if (Word* slot = class_attr(c, name))
             fn = *slot;
+        else if (const Func* f = find_method(c, name))   // (hidden by a field that is not set)
+            return dyn_call(f, args, n, 1, kws);
         else if (Word out; c->namedtuple && namedtuple_method(c, args, n, name, kws, &out))
             return out;
         else
@@ -6462,7 +6532,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
 {
     SNAKEHEAD_VM_DEFER(foreign(x[0]), defer(DOp::Call, with_names("call:", kws), x, n))
     if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
-        return dyn_call_value(x[0], x + 1, n - 1, kws);
+        return asked_by_name(static_cast<const FnObj*>(x[0].p)->fn, [&] { return dyn_call_value(x[0], x + 1, n - 1, kws); });
     if (is_native_bound(x[0])) {
         const Word* bound = fields_of(static_cast<DynIter*>(x[0].p)->src.p);
         const std::string_view name = as_str(bound[1]).view();
