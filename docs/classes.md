@@ -102,7 +102,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   name, reach the method behind it (`tests/modules/dynoverride`).
 - In dynamic code an `__init__` may use `self` (call a method, pass it on) before it has assigned every field. Such a
   class is `init_skipped` (`Decl.init_shape`; below): each of its fields has a bit, and a read of one that is not there
-  yet is CPython's AttributeError. A class whose `__init__` assigns its fields first pays nothing, and in typed code
+  yet is CPython's AttributeError: a test of the bit at every read of a field of that class, and a store of it at every
+  write. A class whose `__init__` assigns its fields first pays nothing, and in typed code
   the use of `self` stays an error (`tests/cases/dyn_init_calls_method.py`).
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that

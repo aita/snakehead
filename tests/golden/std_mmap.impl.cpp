@@ -734,7 +734,9 @@ Any lambda_closure_32::operator()()
 void views(Int fd, ::snk::mmap::mmap* m)
 {
     SNK_DEF("views", 97, void);
-    SNK_ROOTS(fd, m, (::snk::mmap::mmap*) r, (::snk::snakehead_memoryview::memoryview*) v,
+    SNK_ROOTS(fd, m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+            (::snk::mmap::mmap*) r, (::snk::snakehead_memoryview::memoryview*) v,
             (::snk::snakehead_memoryview::memoryview*) w, (Int) _len_1, (Int) _item_1,
             (Int) _item_2, (Int) nbytes_1, (Int) tmp_1, (::snk::snakehead_slice::slice*) slice_1,
             (bytes) tmp_2, (Int) tmp_3, (::snk::snakehead_memoryview::memoryview*) parts,
@@ -749,6 +751,9 @@ void views(Int fd, ::snk::mmap::mmap* m)
             (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _item_4,
             (::snk::snakehead_memoryview::memoryview*) part, (list<Int>) tolist_2);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
+            SNK_KEEP(memoryview_obj_1);
     m->flush(0, Optional<Int>{py::nothing});  SNK_CHECK_GC(98);
     ::snk::mmap::mmap* r = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_READ, 0);
@@ -759,7 +764,7 @@ void views(Int fd, ::snk::mmap::mmap* m)
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, r});
             SNK_KEEP(v); SNK_CHECK_GC(100);
     ::snk::snakehead_memoryview::memoryview* w =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(w); SNK_CHECK_GC(101);
@@ -791,7 +796,7 @@ void views(Int fd, ::snk::mmap::mmap* m)
             std::variant<bytearray, bytes, ::snk::snakehead_memoryview::memoryview*>{
             std::in_place_index<1>, py::bytes_literal<"--">()});  SNK_CHECK_GC(106);
     ::snk::snakehead_memoryview::memoryview* parts =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(parts); SNK_CHECK_GC(107);
