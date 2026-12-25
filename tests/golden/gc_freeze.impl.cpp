@@ -190,7 +190,7 @@ void main()
             (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2, (py::shadow::ErasedWide) held_3,
             (Node*) k_6, (Int) sum_of_comp_3, (Node*) k_7, (Iterator<Node*>*) generator_1,
             (Node*) _getitem_1, (Node*) first, (Node*) node_10, (list<str>) comp_7, (Node*) k_8,
-            (Node*) _getitem_2);
+            (list<str>) names_3, (Node*) _getitem_2);
 
     py::print(::snk::gc::get_freeze_count());  SNK_CHECK_GC(54);
     list<Node*> comp;  SNK_KEEP(comp);
@@ -404,10 +404,11 @@ void main()
     }
     Node* item_10 = nullptr;
     SNK_REQUIRE(nodes.item(0, item_10), 107);  SNK_DROP(nodes);
-    list<str> names_3 = gc_freeze::names(item_10);  SNK_CHECK(107);
+    list<str> names_3 = gc_freeze::names(item_10);  SNK_KEEP(names_3); SNK_CHECK(107);
     Node* _getitem_2 = line->snk_u_ZuZugetitem_Zu(0);
             SNK_KEEP(_getitem_2); SNK_DROP(line); SNK_CHECK(107);
-    py::print(comp_7, names_3, _getitem_2->name);  SNK_DROP(_getitem_2, comp_7); SNK_CHECK_GC(107);
+    py::print(comp_7, names_3, _getitem_2->name);
+            SNK_DROP(_getitem_2, names_3, comp_7); SNK_CHECK_GC(107);
 }
 
 // gc_freeze.py's top, which the initialisation runs.

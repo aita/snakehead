@@ -12,7 +12,7 @@ def names(node: Node | None) -> list[str]: may raise KeyboardInterrupt, Recursio
 def churn() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def numbers() -> Iterator[Node]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def counter() -> Callable[[], Node]: may raise ValueError, RecursionError; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, Exception, IndexError, KeyError, UnicodeEncodeError; may allocate
 cpp-interface 38a8eb50f6e876ef52845d2729723ec4

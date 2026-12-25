@@ -138,7 +138,7 @@ void main()
     SNK_ROOTS((py::Executor*) executor, (py::Executor*) ex, (list<py::Future<Tally*>*>) comp,
             (list<py::Future<Tally*>*>) tallies, (list<py::Future<str>*>) comp_2,
             (list<py::Future<str>*>) labels, (py::Future<Int>*) bad, (py::Future<Tally*>*) t,
-            (Tally*) got, (list<str>) comp_3, (py::Future<str>*) x, (str) tmp_4);
+            (Tally*) got, (list<str>) comp_3, (py::Future<str>*) x, (str) print_text1);
 
     py::Executor* executor = py::make_executor(1);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
@@ -186,8 +186,9 @@ void main()
             bad->result();  SNK_CHECK(46);
         } SNK_EXCEPT(ValueError, e) {
             // L48: print("ValueError:", e)
-            str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
-            py::print("ValueError:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(48);
+            py::print_with(" ", " ", "ValueError:");  SNK_GC();
+            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(48);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(48);
         } SNK_END_TRY
     } SNK_FINALLY {
         executor->shutdown(true);
