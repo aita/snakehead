@@ -194,6 +194,7 @@ let vm_module ~(project : Semantic.Project.t) ~out file =
   Semantic.Front.loaded := Some (name, List.map snd files);
   Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
   Semantic.Dynamic.forced := List.map snd files;
+  Semantic.Dynamic.full_generators := true;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
   match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with
   | p ->
@@ -210,7 +211,7 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | _ when project.Semantic.Project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) ->
-    failwith "register= in snakehead.build: on the register VM it names what the modules that a program loads may import, and this one loads none (importlib.import_module)"
+    failwith "not supported by the VM yet: register= in snakehead.build, for a host (on the VM it names what the modules that a program loads with importlib.import_module may import, and this one loads none)"
   | _ when program <> None && Vmgen.loads_modules () ->
     failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
   | image, glue ->

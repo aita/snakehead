@@ -5,7 +5,7 @@ import api
 from api import Point, total
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Generator, Iterator
 
 
 class Kind(Enum):
@@ -46,6 +46,15 @@ def up_to(n: int) -> Iterator[int]:
         i += got or 1
 
 
+def delegated(n: int) -> Generator[int, None, str]:
+    yield from up_to(n)
+    return "done"
+
+
+def handed(n: int, out: list[Any]) -> Iterator[int]:
+    out.append((yield from delegated(n)))
+
+
 def adder(n: int) -> Callable[..., int]:
     seen = 0
 
@@ -68,6 +77,7 @@ def everything(x: int) -> str:
     out.append(Square(2) == Square(2) and Square(2) != Square(3))
     g = up_to(6)
     out.append([next(g), g.send(2), *g])
+    out.append(list(handed(2, out)))
     f = adder(x)
     out.append((f(1, 2), f(1, scale=3, other=4)))
     out.append(Kind(1).name + Kind.FLAT.name)
