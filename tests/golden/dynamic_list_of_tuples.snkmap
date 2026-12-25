@@ -7,69 +7,69 @@ g 110
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 20 60 def __init__(self, a):
 25 61 self.items = [(a, i) for i in range(2)]
-f 21 33 60 __init__
-36 63 def add(self, x):
-45 64 self.items.append((x, x))
-f 37 50 63 add
-66 5 def f(px, py):
-71 6 spots = [(px, py, a) for a in (0, 90)]
-86 7 return spots
-f 67 87 5 f
-90 10 def pairs(xs):
-95 11 return [(i, x) for i, x in enumerate(xs)]
-f 91 134 10 pairs
-137 14 def lit(a):
-143 15 v = [(a, 1), (2, a)]
-151 16 v.append((a, a, a))
-156 17 return v
-f 138 157 14 lit
-160 20 def nested(a):
-165 21 return [((a, 1), "x", [a]) for _ in range(2)]
-f 161 172 20 nested
-175 24 def lists(a):
-180 25 return [[a, i] for i in range(2)]
-f 176 187 24 lists
-190 28 def lol(a):
-195 29 return [[(a, i), (i, a)] for i in range(2)]
-f 191 202 28 lol
-205 32 def tup(a):
-210 33 return ([(a, 1)], a)
-f 206 212 32 tup
-215 36 def keyed(a):
-221 37 return {k: (k, a) for k in range(2)}
-f 216 239 36 keyed
-242 40 def dl(a):
-248 41 return {k: [(k, a)] for k in range(2)}
-f 243 266 40 dl
-269 44 def sets(a):
-275 45 return {(a, k) for k in range(1)}
-f 270 293 44 sets
-296 48 def default():
-301 49 return [("a b".split(), 1) for _ in range(1)]
-f 297 315 48 default
-318 52 def typed(n: int):
-323 53 xs = [i for i in range(n)]
-383 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-432 55 zs = [(xs, n, None, 1.5, True)]
-437 56 return (ys, zs)
-f 319 447 52 typed
-450 79 def annotated(n: int):
-455 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-510 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-562 82 return [ys, n, fs, (ys, fs)]
-f 451 593 79 annotated
-596 0 
-622 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-681 68 print(r)
-685 69 q = Q(3)
-692 70 q.add("s")
-697 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-728 72 s = f(1, 2)
-735 73 s[0] = (0, 0)
-739 74 s.append(None)
-744 75 for x in s:
-766 76 print(x)
-769 75 for x in s:
-771 85 print(annotated(2))
-f 597 775 1 <module>
-778 0 
+f 21 34 60 __init__
+37 63 def add(self, x):
+46 64 self.items.append((x, x))
+f 38 51 63 add
+67 5 def f(px, py):
+72 6 spots = [(px, py, a) for a in (0, 90)]
+88 7 return spots
+f 68 89 5 f
+92 10 def pairs(xs):
+97 11 return [(i, x) for i, x in enumerate(xs)]
+f 93 137 10 pairs
+140 14 def lit(a):
+146 15 v = [(a, 1), (2, a)]
+154 16 v.append((a, a, a))
+159 17 return v
+f 141 160 14 lit
+163 20 def nested(a):
+168 21 return [((a, 1), "x", [a]) for _ in range(2)]
+f 164 176 20 nested
+179 24 def lists(a):
+184 25 return [[a, i] for i in range(2)]
+f 180 192 24 lists
+195 28 def lol(a):
+200 29 return [[(a, i), (i, a)] for i in range(2)]
+f 196 208 28 lol
+211 32 def tup(a):
+216 33 return ([(a, 1)], a)
+f 212 218 32 tup
+221 36 def keyed(a):
+227 37 return {k: (k, a) for k in range(2)}
+f 222 246 36 keyed
+249 40 def dl(a):
+255 41 return {k: [(k, a)] for k in range(2)}
+f 250 274 40 dl
+277 44 def sets(a):
+283 45 return {(a, k) for k in range(1)}
+f 278 302 44 sets
+305 48 def default():
+310 49 return [("a b".split(), 1) for _ in range(1)]
+f 306 325 48 default
+328 52 def typed(n: int):
+333 53 xs = [i for i in range(n)]
+395 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+444 55 zs = [(xs, n, None, 1.5, True)]
+449 56 return (ys, zs)
+f 329 459 52 typed
+462 79 def annotated(n: int):
+467 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+522 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+574 82 return [ys, n, fs, (ys, fs)]
+f 463 605 79 annotated
+608 0 
+634 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+695 68 print(r)
+700 69 q = Q(3)
+707 70 q.add("s")
+712 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+744 72 s = f(1, 2)
+751 73 s[0] = (0, 0)
+755 74 s.append(None)
+760 75 for x in s:
+784 76 print(x)
+788 75 for x in s:
+790 85 print(annotated(2))
+f 609 795 1 <module>
+798 0 

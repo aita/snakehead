@@ -74,21 +74,21 @@ f 145 176 35 figures
 185 53 print(gc.isenabled(), isenabled())
 191 54 keep = [Node(i) for i in range(100)]
 208 55 print(held(50000), gc.isenabled())
-214 56 gc.disable()
-215 57 gc.disable()
-216 58 print(isenabled())
-218 59 gc.collect()  # (one asked for is made all the same)
-220 60 collect(0)
-222 61 collect(generation=1)
-225 62 print(isenabled(), sum(node.n for node in keep))
-239 63 gc.enable()
-241 64 print(isenabled(), churn(50000))
-246 65 for generation in (-1, 3):
-253 66 try:
-256 67 gc.collect(generation)
-l 254 258
-260 69 print("ValueError:", e)
-l 259 261
-262 66 try:
-265 70 figures()
-f 180 267 52 main
+215 56 gc.disable()
+216 57 gc.disable()
+217 58 print(isenabled())
+219 59 gc.collect()  # (one asked for is made all the same)
+221 60 collect(0)
+223 61 collect(generation=1)
+226 62 print(isenabled(), sum(node.n for node in keep))
+241 63 gc.enable()
+243 64 print(isenabled(), churn(50000))
+249 65 for generation in (-1, 3):
+256 66 try:
+259 67 gc.collect(generation)
+l 257 261
+265 69 print("ValueError:", e)
+l 262 269
+270 66 try:
+273 70 figures()
+f 180 275 52 main

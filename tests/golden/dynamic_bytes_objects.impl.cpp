@@ -125,7 +125,7 @@ void t(snakehead::fn<snakehead::Any()> f)
     static constexpr snakehead::Function fn_{"t", "dynamic_bytes_objects.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::try_(
         [&] {
@@ -138,16 +138,28 @@ void t(snakehead::fn<snakehead::Any()> f)
             snakehead::print(result_1);
             snakehead::shadow::root<1>(snk_roots_, result_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(42);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L44: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(44);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(44);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L47: def iadd(x, y):
@@ -923,6 +935,7 @@ void main()
                                                                               {x->value}));
             SNK_CHECK(59);
             snakehead::print(tmp_7);
+            SNK_CHECK(59);
             ::snk::dynamic_bytes_objects::t(lambda_closure_0{x});
             SNK_CHECK(60);
             ::snk::dynamic_bytes_objects::t(lambda_closure_1{x});

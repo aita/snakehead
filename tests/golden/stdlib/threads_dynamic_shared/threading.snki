@@ -19,14 +19,14 @@ class Lock: heap
   def locked() -> bool: noalloc
   def __enter__() -> bool: may raise KeyboardInterrupt; noalloc
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; noalloc
-def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError; may allocate
+def _newname(target: str) -> str: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate
 class Thread: heap
   field _target: Callable[[], None] | None
   field name: str
   field _ident: int
   field _started: int
   field _done: int
-  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError; may allocate; escapes target, name
+  def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate; escapes target, name
   def start() -> None: may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
   def run() -> None: may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
@@ -34,4 +34,4 @@ class Thread: heap
   def is_alive() -> bool: noalloc
 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
 def $init() -> None: may allocate
-cpp-interface a0ecd0d15b755674d5a9b3f261216f14
+cpp-interface 24ba8f4f15b6e67b2bae1ef779b1a9af

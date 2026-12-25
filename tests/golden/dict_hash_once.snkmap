@@ -9,43 +9,43 @@ file dict_hash_once.impl.cpp dict_hash_once.py
 24 9 self.n = n
 25 10 self.log = log
 29 12 def __hash__(self) -> int:
-38 13 self.log.append(f"h{self.n}")
-40 14 return self.n % 100
-f 30 41 12 __hash__
-44 16 def __eq__(self, other: object) -> bool:
-54 17 self.log.append(f"e{self.n}")
-56 18 return isinstance(other, Key) and self.n == other.n
-f 45 57 16 __eq__
-73 22 def __init__(self) -> None:
-75 23 self.total = 0
-91 26 def shown(log: list[str]) -> str:
-98 27 out = " ".join(log)
-102 28 log.clear()
-105 29 return out
-f 92 106 26 shown
-109 32 def main() -> None:
-127 33 log: list[str] = []
-129 34 d: dict[Key, int] = {}
-131 35 k = Key(3, log)
-133 36 d[k] = 1
-135 37 print("store", shown(log))
-143 38 s = Sum()
-147 39 s.total += d[k]
-150 40 print("read", s.total, shown(log))
-158 41 d[k] += 1
-160 42 print("in place", d[k], shown(log))
-168 43 print("equal key", d[Key(3, log)], shown(log))
-176 44 print("same hash", Key(103, log) in d, shown(log))
-183 45 print("other hash", Key(11, log) in d, shown(log))
-189 46 for i in range(20, 60):
-195 47 d[Key(i, log)] = i
-199 48 print("grown", len(d), shown(log))
-207 49 print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
-220 50 print(d.get(Key(5, log), -1), d.pop(k), shown(log))
-234 51 del d[Key(20, log)]
-238 52 print(len(d), shown(log))
-246 53 pairs: dict[tuple[int, str], int] = {(i, str(i)): i for i in range(30)}
-258 54 print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
-271 55 none: dict[Key, int] = {}
-274 56 print("empty", k in none, shown(log))
-f 110 284 32 main
+36 13 self.log.append(f"h{self.n}")
+45 14 return self.n % 100
+f 30 46 12 __hash__
+49 16 def __eq__(self, other: object) -> bool:
+56 17 self.log.append(f"e{self.n}")
+67 18 return isinstance(other, Key) and self.n == other.n
+f 50 68 16 __eq__
+84 22 def __init__(self) -> None:
+86 23 self.total = 0
+102 26 def shown(log: list[str]) -> str:
+109 27 out = " ".join(log)
+113 28 log.clear()
+116 29 return out
+f 103 117 26 shown
+120 32 def main() -> None:
+139 33 log: list[str] = []
+141 34 d: dict[Key, int] = {}
+143 35 k = Key(3, log)
+145 36 d[k] = 1
+148 37 print("store", shown(log))
+157 38 s = Sum()
+161 39 s.total += d[k]
+169 40 print("read", s.total, shown(log))
+179 41 d[k] += 1
+185 42 print("in place", d[k], shown(log))
+196 43 print("equal key", d[Key(3, log)], shown(log))
+207 44 print("same hash", Key(103, log) in d, shown(log))
+216 45 print("other hash", Key(11, log) in d, shown(log))
+224 46 for i in range(20, 60):
+230 47 d[Key(i, log)] = i
+235 48 print("grown", len(d), shown(log))
+245 49 print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
+261 50 print(d.get(Key(5, log), -1), d.pop(k), shown(log))
+277 51 del d[Key(20, log)]
+281 52 print(len(d), shown(log))
+291 53 pairs: dict[tuple[int, str], int] = {(i, str(i)): i for i in range(30)}
+303 54 print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
+318 55 none: dict[Key, int] = {}
+321 56 print("empty", k in none, shown(log))
+f 121 333 32 main

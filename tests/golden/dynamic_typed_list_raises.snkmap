@@ -20,14 +20,14 @@ c 45 78 6 g
 149 22 elif k == 5:
 150 23 a.insert(0, 1)
 156 25 a += g()
-l 127 164
-166 27 print(type(e).__name__, e)
-l 165 169
-172 17 try:
-f 117 174 16 go
-177 30 t = T()
-190 31 for k in (0, 1, 3):
-200 32 go(t.xs, k)
-205 33 print(t.xs)
-f 178 208 1 <module>
-211 30 t = T()
+l 127 163
+167 27 print(type(e).__name__, e)
+l 164 181
+182 17 try:
+f 117 183 16 go
+186 30 t = T()
+199 31 for k in (0, 1, 3):
+209 32 go(t.xs, k)
+215 33 print(t.xs)
+f 187 219 1 <module>
+222 30 t = T()

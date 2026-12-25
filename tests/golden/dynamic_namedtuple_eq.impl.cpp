@@ -28,8 +28,7 @@ SNK_SMALL bool R::eq_(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_namedtuple_eq.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, snakehead::Any);
@@ -63,14 +62,15 @@ SNK_SMALL bool R::ne_(snakehead::Any o)
     SNK_FRAME(bool);
     SNK_ENTER();
     // L15: return not self == o
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, o);
-    bool tmp_1 = snakehead::dyn::eq(snakehead::box(this), o);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::Any tmp_1 = snakehead::box(this);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
-    return !tmp_1;
+    bool tmp_2 = snakehead::dyn::eq(tmp_1, o);
+    SNK_CHECK(15);
+    return !tmp_2;
 }
 
 // L17: def __hash__(self):
@@ -78,8 +78,7 @@ SNK_SMALL snakehead::Int R::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_namedtuple_eq.py", 17};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L18: return hash(self[0])
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
@@ -212,7 +211,7 @@ void show(snakehead::fn<snakehead::Any()> f)
     static constexpr snakehead::Function fn_{"show", "dynamic_namedtuple_eq.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::try_(
         [&] {
@@ -225,11 +224,25 @@ void show(snakehead::fn<snakehead::Any()> f)
             snakehead::print(result_1);
             snakehead::shadow::root<1>(snk_roots_, result_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(30);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::IndexError>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L32: print(type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(32);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -363,6 +376,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, tmp_6);
     snakehead::shadow::root<7>(snk_roots_, tmp_7);
     snakehead::shadow::root<8>(snk_roots_, tmp_8);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(r, 2));
     snakehead::shadow::root<13>(snk_roots_, snk_held_3);
@@ -423,6 +437,7 @@ void main()
     SNK_CHECK(40);
     snakehead::print(x, y, tmp_15, tmp_17, tmp_19, tmp_20, tmp_21, tmp_24, tmp_27);
     snakehead::shadow::root<19>(snk_roots_, tmp_24);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     // L41: print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
     snakehead::Any tmp_28 = snakehead::dyn::call(mk, {snakehead::box(snakehead::Int(2))});
@@ -489,6 +504,7 @@ void main()
     snakehead::shadow::root<30>(snk_roots_, tmp_37);
     snakehead::shadow::root<31>(snk_roots_, tmp_38);
     snakehead::shadow::root<32>(snk_roots_, tmp_39);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(u == 3, isinstance(u, tuple), len(u), [*u])
     bool tmp_43 = snakehead::dyn::eq(u, snakehead::box(snakehead::Int(3)));
@@ -541,6 +557,7 @@ void main()
     snakehead::shadow::root<35>(snk_roots_, tmp_45);
     snakehead::shadow::root<36>(snk_roots_, tmp_46);
     snakehead::shadow::unroot<36>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::dynamic_namedtuple_eq::show(lambda_closure_0{r});
     SNK_CHECK(43);

@@ -14,11 +14,11 @@ file protocol_bound_method.impl.cpp protocol_bound_method.py
 47 18 one: Shape = Sq(3)
 49 19 g = one.area
 53 20 print(g())
-f 43 61 17 main
-64 23 main()
-74 29 print(area_of(Sq(4)))
-81 30 one: Shape = Sq(5)
-83 31 g = one.area
-87 32 print(g())
-f 65 91 1 <module>
-94 23 main()
+f 43 62 17 main
+65 23 main()
+75 29 print(area_of(Sq(4)))
+83 30 one: Shape = Sq(5)
+85 31 g = one.area
+89 32 print(g())
+f 66 94 1 <module>
+97 23 main()

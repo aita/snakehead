@@ -236,14 +236,19 @@ template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
 // Same as a[b].
 template <class T> T getitem(snakehead::list<T> a, snakehead::Int b)
 {
-    return a[b];
+    SNK_LIB_FRAME(T);
+    // L164: return a[b]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(a.item(b, item_1), 164);
+    return item_1;
 }
 
 // L167: def setitem[T](a: list[T], b: int, c: T, /) -> None:
 // Same as a[b] = c.
 template <class T> void setitem(snakehead::list<T> a, snakehead::Int b, T c)
 {
-    a.set(b, c);
+    SNK_LIB_FRAME(void);
+    SNK_REQUIRE(a.put(b, c), 169);
 }
 
 // L172: def delitem[T](a: list[T], b: int, /) -> None:

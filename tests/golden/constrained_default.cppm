@@ -43,7 +43,10 @@ template <> inline snakehead::list<double> scale<double>(snakehead::list<double>
     for (double snk_h_v_x_6_11 : xs) {
         snakehead::shadow::safe_point_with(xs, k, snk_h_comp_6_11);
         SNK_SAFEPOINT(6);
-        snk_h_comp_6_11.append(snk_h_v_x_6_11 * snakehead::to_float(k));
+        // L6: [x * k for x in xs]
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(k, value_1), 6);
+        snk_h_comp_6_11.append(snk_h_v_x_6_11 * value_1);
     }
     return snk_h_comp_6_11;
 }
@@ -53,7 +56,6 @@ template <class T> T shift(T x, T by, snakehead::Int scale = 1, snakehead::str l
 template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakehead::Int by,
                                                         snakehead::Int scale, snakehead::str label)
 {
-    static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
     return snakehead::own::mul<1>(x + by, scale);
 }
 
@@ -61,7 +63,11 @@ template <> inline double shift<double>(double x, double by, snakehead::Int scal
                                         snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
-    return (x + by) * snakehead::to_float(scale);
+    SNK_FRAME(double);
+    // L10: return (x + by) * scale
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(scale, value_1), 10);
+    return (x + by) * value_1;
 }
 
 // L13: def main() -> None:

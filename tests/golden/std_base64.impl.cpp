@@ -31,9 +31,14 @@ void snk_h_top()
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::shadow::ErasedWide,
-              std::pair<bool, snakehead::bytes>, snakehead::shadow::ErasedWide, snakehead::bytes,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes);
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes,
+              snakehead::shadow::ErasedWide, std::pair<bool, snakehead::bytes>, snakehead::bytes,
+              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
+              snakehead::shadow::ErasedWide, snakehead::bytes);
     ::snk::base64::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::binascii::snk_h_init();
@@ -101,128 +106,184 @@ void snk_h_top()
             ::snk::std_base64::snk_h_set_data = true;
             // L7: print(base64.b64encode(data), base64.standard_b64encode(data), base64.urlsafe_b64encode(data),
             //           base64.b64encode(data, b"*&"))
-            snakehead::bytes b64encode_1 = ::snk::base64::b64encode(::snk::std_base64::data,
+            snakehead::bytes data_1 = ::snk::std_base64::data;
+            snakehead::shadow::root<11>(snk_roots_, data_1);
+            snakehead::bytes b64encode_1 = ::snk::base64::b64encode(data_1,
                                                                     snakehead::bytes_literal<"">());
-            snakehead::shadow::root<11>(snk_roots_, b64encode_1);
+            snakehead::shadow::root<12>(snk_roots_, b64encode_1);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(7);
-            snakehead::bytes standard_b64encode_1 = ::snk::base64::standard_b64encode(::snk::std_base64::data);
-            snakehead::shadow::root<12>(snk_roots_, standard_b64encode_1);
+            snakehead::bytes data_2 = ::snk::std_base64::data;
+            snakehead::bytes standard_b64encode_1 = ::snk::base64::standard_b64encode(data_2);
+            snakehead::shadow::root<13>(snk_roots_, standard_b64encode_1);
             SNK_CHECK(7);
-            snakehead::bytes urlsafe_b64encode_1 = ::snk::base64::urlsafe_b64encode(::snk::std_base64::data);
-            snakehead::shadow::root<13>(snk_roots_, urlsafe_b64encode_1);
+            snakehead::bytes data_3 = ::snk::std_base64::data;
+            snakehead::bytes urlsafe_b64encode_1 = ::snk::base64::urlsafe_b64encode(data_3);
+            snakehead::shadow::root<14>(snk_roots_, urlsafe_b64encode_1);
             SNK_CHECK(7);
-            snakehead::bytes b64encode_2 = ::snk::base64::b64encode(::snk::std_base64::data,
+            snakehead::bytes data_4 = ::snk::std_base64::data;
+            snakehead::shadow::root<15>(snk_roots_, data_4);
+            snakehead::bytes b64encode_2 = ::snk::base64::b64encode(data_4,
                                                                     snakehead::bytes_literal<"*&">());
-            snakehead::shadow::root<14>(snk_roots_, b64encode_2);
+            snakehead::shadow::root<16>(snk_roots_, b64encode_2);
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(8);
             snakehead::print(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1,
                     snakehead::line_arg(b64encode_2));
-            snakehead::shadow::root<11>(snk_roots_, b64encode_1);
-            snakehead::shadow::root<12>(snk_roots_, standard_b64encode_1);
-            snakehead::shadow::root<13>(snk_roots_, urlsafe_b64encode_1);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::root<12>(snk_roots_, b64encode_1);
+            snakehead::shadow::root<13>(snk_roots_, standard_b64encode_1);
+            snakehead::shadow::root<14>(snk_roots_, urlsafe_b64encode_1);
             snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             // L9: print(base64.b64decode(base64.b64encode(data)) == data, base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
             //           base64.b64decode(base64.b64encode(data, b"*&"), b"*&", True) == data)
-            snakehead::bytes b64encode_3 = ::snk::base64::b64encode(::snk::std_base64::data,
+            snakehead::bytes data_5 = ::snk::std_base64::data;
+            snakehead::shadow::root<17>(snk_roots_, data_5);
+            snakehead::bytes b64encode_3 = ::snk::base64::b64encode(data_5,
                                                                     snakehead::bytes_literal<"">());
-            snakehead::shadow::root<15>(snk_roots_, b64encode_3);
+            snakehead::shadow::root<18>(snk_roots_, b64encode_3);
+            snakehead::shadow::unroot<17>(snk_roots_);
             SNK_CHECK(9);
             snakehead::bytes b64decode_1 = ::snk::base64::b64decode(b64encode_3,
                                                                     snakehead::bytes_literal<"">(),
                                                                     false);
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::root<19>(snk_roots_, b64decode_1);
+            snakehead::shadow::unroot<18>(snk_roots_);
             SNK_CHECK(9);
-            bool snk_u = b64decode_1 == ::snk::std_base64::data;
-            snakehead::bytes urlsafe_b64encode_2 = ::snk::base64::urlsafe_b64encode(::snk::std_base64::data);
+            snakehead::bytes data_6 = ::snk::std_base64::data;
+            snakehead::shadow::root<20>(snk_roots_, data_6);
+            snakehead::bytes data_7 = ::snk::std_base64::data;
+            snakehead::bytes urlsafe_b64encode_2 = ::snk::base64::urlsafe_b64encode(data_7);
             SNK_CHECK(9);
             snakehead::bytes urlsafe_b64decode_1 = ::snk::base64::urlsafe_b64decode(urlsafe_b64encode_2);
+            snakehead::shadow::root<21>(snk_roots_, urlsafe_b64decode_1);
             SNK_CHECK(9);
-            bool snk_u_1 = urlsafe_b64decode_1 == ::snk::std_base64::data;
-            snakehead::bytes b64encode_4 = ::snk::base64::b64encode(::snk::std_base64::data,
+            snakehead::bytes data_8 = ::snk::std_base64::data;
+            snakehead::shadow::root<22>(snk_roots_, data_8);
+            snakehead::bytes data_9 = ::snk::std_base64::data;
+            snakehead::shadow::root<23>(snk_roots_, data_9);
+            snakehead::bytes b64encode_4 = ::snk::base64::b64encode(data_9,
                                                                     snakehead::bytes_literal<"*&">());
-            snakehead::shadow::root<16>(snk_roots_, b64encode_4);
+            snakehead::shadow::root<24>(snk_roots_, b64encode_4);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(10);
             snakehead::bytes b64decode_2 = ::snk::base64::b64decode(b64encode_4,
                                                                     snakehead::bytes_literal<"*&">(),
                                                                     true);
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::root<25>(snk_roots_, b64decode_2);
+            snakehead::shadow::unroot<24>(snk_roots_);
             SNK_CHECK(10);
-            bool snk_u_2 =
-                    b64decode_2 == ::snk::std_base64::data;
-            snakehead::print(snk_u, snk_u_1, snk_u_2);
+            snakehead::bytes data_10 = ::snk::std_base64::data;
+            snakehead::shadow::root<26>(snk_roots_, data_10);
+            snakehead::print(b64decode_1 == data_6, urlsafe_b64decode_1 == data_8,
+                    b64decode_2 == data_10);
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<25>(snk_roots_);
+            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            snakehead::shadow::unroot<22>(snk_roots_);
+            snakehead::shadow::unroot<21>(snk_roots_);
             // L11: print(base64.b32encode(data), base64.b32hexencode(data), base64.b16encode(data))
-            snakehead::bytes b32encode_1 = ::snk::base64::b32encode(::snk::std_base64::data);
-            snakehead::shadow::root<17>(snk_roots_, b32encode_1);
+            snakehead::bytes data_11 = ::snk::std_base64::data;
+            snakehead::bytes b32encode_1 = ::snk::base64::b32encode(data_11);
+            snakehead::shadow::root<27>(snk_roots_, b32encode_1);
             SNK_CHECK(11);
-            snakehead::bytes b32hexencode_1 = ::snk::base64::b32hexencode(::snk::std_base64::data);
-            snakehead::shadow::root<18>(snk_roots_, b32hexencode_1);
+            snakehead::bytes data_12 = ::snk::std_base64::data;
+            snakehead::bytes b32hexencode_1 = ::snk::base64::b32hexencode(data_12);
+            snakehead::shadow::root<28>(snk_roots_, b32hexencode_1);
             SNK_CHECK(11);
-            snakehead::bytes b16encode_1 = ::snk::base64::b16encode(::snk::std_base64::data);
+            snakehead::bytes data_13 = ::snk::std_base64::data;
+            snakehead::bytes b16encode_1 = ::snk::base64::b16encode(data_13);
             SNK_CHECK(11);
             snakehead::print(b32encode_1, b32hexencode_1, b16encode_1);
-            snakehead::shadow::root<17>(snk_roots_, b32encode_1);
-            snakehead::shadow::root<18>(snk_roots_, b32hexencode_1);
-            snakehead::shadow::unroot<17>(snk_roots_);
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::root<27>(snk_roots_, b32encode_1);
+            snakehead::shadow::root<28>(snk_roots_, b32hexencode_1);
+            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::unroot<28>(snk_roots_);
             // L12: print(base64.b32decode(base64.b32encode(data)) == data, base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
             //            base64.b16decode(base64.b16encode(data)) == data)
-            snakehead::bytes b32encode_2 = ::snk::base64::b32encode(::snk::std_base64::data);
-            snakehead::shadow::root<19>(snk_roots_, b32encode_2);
+            snakehead::bytes data_14 = ::snk::std_base64::data;
+            snakehead::bytes b32encode_2 = ::snk::base64::b32encode(data_14);
+            snakehead::shadow::root<29>(snk_roots_, b32encode_2);
             SNK_CHECK(12);
             snakehead::bytes b32decode_1 = ::snk::base64::b32decode(b32encode_2, false,
                                                                     snakehead::bytes_literal<"">());
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::root<30>(snk_roots_, b32decode_1);
+            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(12);
-            bool snk_u_3 = b32decode_1 == ::snk::std_base64::data;
-            snakehead::bytes b32hexencode_2 = ::snk::base64::b32hexencode(::snk::std_base64::data);
-            snakehead::shadow::root<20>(snk_roots_, b32hexencode_2);
+            snakehead::bytes data_15 = ::snk::std_base64::data;
+            snakehead::shadow::root<31>(snk_roots_, data_15);
+            snakehead::bytes data_16 = ::snk::std_base64::data;
+            snakehead::bytes b32hexencode_2 = ::snk::base64::b32hexencode(data_16);
+            snakehead::shadow::root<32>(snk_roots_, b32hexencode_2);
             SNK_CHECK(12);
             snakehead::bytes b32hexdecode_1 = ::snk::base64::b32hexdecode(b32hexencode_2.lower(),
                                                                           true);
-            snakehead::shadow::unroot<20>(snk_roots_);
+            snakehead::shadow::root<33>(snk_roots_, b32hexdecode_1);
+            snakehead::shadow::unroot<32>(snk_roots_);
             SNK_CHECK(12);
-            bool snk_u_4 = b32hexdecode_1 == ::snk::std_base64::data;
-            snakehead::bytes b16encode_2 = ::snk::base64::b16encode(::snk::std_base64::data);
+            snakehead::bytes data_17 = ::snk::std_base64::data;
+            snakehead::shadow::root<34>(snk_roots_, data_17);
+            snakehead::bytes data_18 = ::snk::std_base64::data;
+            snakehead::bytes b16encode_2 = ::snk::base64::b16encode(data_18);
             SNK_CHECK(13);
             snakehead::bytes b16decode_1 = ::snk::base64::b16decode(b16encode_2, false);
+            snakehead::shadow::root<35>(snk_roots_, b16decode_1);
             SNK_CHECK(13);
-            bool snk_u_5 =
-                    b16decode_1 == ::snk::std_base64::data;
-            snakehead::print(snk_u_3, snk_u_4, snk_u_5);
+            snakehead::bytes data_19 = ::snk::std_base64::data;
+            snakehead::shadow::root<36>(snk_roots_, data_19);
+            snakehead::print(b32decode_1 == data_15, b32hexdecode_1 == data_17,
+                    b16decode_1 == data_19);
+            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::unroot<31>(snk_roots_);
+            snakehead::shadow::unroot<34>(snk_roots_);
+            snakehead::shadow::unroot<36>(snk_roots_);
             // L14: print(base64.b85encode(data), base64.b85encode(data, True), base64.b85decode(base64.b85encode(data)) == data)
-            snakehead::bytes b85encode_1 = ::snk::base64::b85encode(::snk::std_base64::data, false);
-            snakehead::shadow::root<21>(snk_roots_, b85encode_1);
+            snakehead::bytes data_20 = ::snk::std_base64::data;
+            snakehead::bytes b85encode_1 = ::snk::base64::b85encode(data_20, false);
+            snakehead::shadow::root<37>(snk_roots_, b85encode_1);
             SNK_CHECK(14);
-            snakehead::bytes b85encode_2 = ::snk::base64::b85encode(::snk::std_base64::data, true);
-            snakehead::shadow::root<22>(snk_roots_, b85encode_2);
+            snakehead::bytes data_21 = ::snk::std_base64::data;
+            snakehead::bytes b85encode_2 = ::snk::base64::b85encode(data_21, true);
+            snakehead::shadow::root<38>(snk_roots_, b85encode_2);
             SNK_CHECK(14);
-            snakehead::bytes b85encode_3 = ::snk::base64::b85encode(::snk::std_base64::data, false);
+            snakehead::bytes data_22 = ::snk::std_base64::data;
+            snakehead::bytes b85encode_3 = ::snk::base64::b85encode(data_22, false);
             SNK_CHECK(14);
             snakehead::bytes b85decode_1 = ::snk::base64::b85decode(b85encode_3);
-            snakehead::shadow::root<23>(snk_roots_, b85decode_1);
+            snakehead::shadow::root<39>(snk_roots_, b85decode_1);
             SNK_CHECK(14);
-            snakehead::print(b85encode_1, b85encode_2, b85decode_1 == ::snk::std_base64::data);
-            snakehead::shadow::root<21>(snk_roots_, b85encode_1);
-            snakehead::shadow::root<22>(snk_roots_, b85encode_2);
-            snakehead::shadow::unroot<23>(snk_roots_);
-            snakehead::shadow::unroot<21>(snk_roots_);
-            snakehead::shadow::unroot<22>(snk_roots_);
+            snakehead::bytes data_23 = ::snk::std_base64::data;
+            snakehead::shadow::root<40>(snk_roots_, data_23);
+            snakehead::print(b85encode_1, b85encode_2, b85decode_1 == data_23);
+            snakehead::shadow::root<37>(snk_roots_, b85encode_1);
+            snakehead::shadow::root<38>(snk_roots_, b85encode_2);
+            snakehead::shadow::unroot<39>(snk_roots_);
+            snakehead::shadow::unroot<37>(snk_roots_);
+            snakehead::shadow::unroot<38>(snk_roots_);
+            snakehead::shadow::unroot<40>(snk_roots_);
             // L15: print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) == data)
-            snakehead::bytes encodebytes_1 = ::snk::base64::encodebytes(::snk::std_base64::data);
-            snakehead::shadow::root<24>(snk_roots_, encodebytes_1);
+            snakehead::bytes data_24 = ::snk::std_base64::data;
+            snakehead::bytes encodebytes_1 = ::snk::base64::encodebytes(data_24);
+            snakehead::shadow::root<41>(snk_roots_, encodebytes_1);
             SNK_CHECK(15);
-            snakehead::bytes encodebytes_2 = ::snk::base64::encodebytes(::snk::std_base64::data);
+            snakehead::bytes data_25 = ::snk::std_base64::data;
+            snakehead::bytes encodebytes_2 = ::snk::base64::encodebytes(data_25);
             SNK_CHECK(15);
             snakehead::bytes decodebytes_1 = ::snk::base64::decodebytes(encodebytes_2);
-            snakehead::shadow::root<25>(snk_roots_, decodebytes_1);
+            snakehead::shadow::root<42>(snk_roots_, decodebytes_1);
             SNK_CHECK(15);
-            snakehead::print(encodebytes_1, decodebytes_1 == ::snk::std_base64::data);
-            snakehead::shadow::root<24>(snk_roots_, encodebytes_1);
-            snakehead::shadow::unroot<25>(snk_roots_);
-            snakehead::shadow::unroot<24>(snk_roots_);
+            snakehead::bytes data_26 = ::snk::std_base64::data;
+            snakehead::shadow::root<43>(snk_roots_, data_26);
+            snakehead::print(encodebytes_1, decodebytes_1 == data_26);
+            snakehead::shadow::root<41>(snk_roots_, encodebytes_1);
+            snakehead::shadow::unroot<43>(snk_roots_);
+            snakehead::shadow::unroot<42>(snk_roots_);
+            snakehead::shadow::unroot<41>(snk_roots_);
         }
     }
     {
@@ -234,10 +295,10 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"========">(),
                                                               snakehead::bytes_literal<"M1======">(),
                                                               snakehead::bytes_literal<"MY======">()};
-        snakehead::shadow::root<26>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<44>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_1 : snk_held_2) {
-            snakehead::shadow::root<27>(snk_roots_, text_item_1);
+            snakehead::shadow::root<45>(snk_roots_, text_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_base64::text = text_item_1;
             SNK_SAFEPOINT(16);
@@ -247,9 +308,9 @@ void snk_h_top()
                                                                                        snakehead::bytes>{false, snakehead::bytes_literal<"I">()},
                                                                                        std::pair<bool,
                                                                                        snakehead::bytes>{true, snakehead::bytes_literal<"L">()}};
-                snakehead::shadow::root<28>(snk_roots_, snk_held_3);
+                snakehead::shadow::root<46>(snk_roots_, snk_held_3);
                 for (std::pair<bool, snakehead::bytes> snk_h_item17_8 : snk_held_3) {
-                    snakehead::shadow::root<29>(snk_roots_, snk_h_item17_8);
+                    snakehead::shadow::root<47>(snk_roots_, snk_h_item17_8);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(17);
                     // L17: for fold, mapped in [(False, b"I"), (True, b"L")]:
@@ -262,14 +323,29 @@ void snk_h_top()
                         [&] {
                             SNK_FRAME(void);
                             // L19: print(text, base64.b32decode(text, fold, mapped))
-                            snakehead::bytes b32decode_2 = ::snk::base64::b32decode(::snk::std_base64::text,
-                                                                                    ::snk::std_base64::fold,
-                                                                                    ::snk::std_base64::mapped);
+                            snakehead::bytes text_1 = ::snk::std_base64::text;
+                            snakehead::shadow::root<48>(snk_roots_, text_1);
+                            snakehead::bytes text_2 = ::snk::std_base64::text;
+                            bool fold_1 = ::snk::std_base64::fold;
+                            snakehead::bytes mapped_1 = ::snk::std_base64::mapped;
+                            snakehead::bytes b32decode_2 = ::snk::base64::b32decode(text_2, fold_1,
+                                                                                    mapped_1);
                             SNK_CHECK(19);
-                            snakehead::print(::snk::std_base64::text, b32decode_2);
+                            snakehead::print(text_1, b32decode_2);
+                            snakehead::shadow::root<48>(snk_roots_, text_1);
+                            snakehead::shadow::unroot<48>(snk_roots_);
                         },
                         snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                            snakehead::print(::snk::std_base64::text, snakehead::exception_str(e));
+                            SNK_FRAME(void);
+                            // L21: print(text, e)
+                            snakehead::bytes text_3 = ::snk::std_base64::text;
+                            snakehead::shadow::root<49>(snk_roots_, text_3);
+                            snakehead::str tmp_9 = snakehead::exception_str(e);
+                            SNK_CHECK(21);
+                            snakehead::print(text_3, tmp_9);
+                            snakehead::shadow::root<49>(snk_roots_, text_3);
+                            snakehead::shadow::unroot<49>(snk_roots_);
+                            SNK_CHECK(21);
                         }));
                     SNK_PASS
                 }
@@ -281,10 +357,10 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"0a">(),
                                                               snakehead::bytes_literal<"0">(),
                                                               snakehead::bytes_literal<"0G">()};
-        snakehead::shadow::root<30>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<50>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_2 : snk_held_4) {
-            snakehead::shadow::root<31>(snk_roots_, text_item_2);
+            snakehead::shadow::root<51>(snk_roots_, text_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_base64::text = text_item_2;
             SNK_SAFEPOINT(22);
@@ -293,19 +369,24 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L24: print(base64.b16decode(text), base64.b16decode(text, True))
-                    snakehead::bytes b16decode_2 = ::snk::base64::b16decode(::snk::std_base64::text,
-                                                                            false);
-                    snakehead::shadow::root<32>(snk_roots_, b16decode_2);
+                    snakehead::bytes text_4 = ::snk::std_base64::text;
+                    snakehead::bytes b16decode_2 = ::snk::base64::b16decode(text_4, false);
+                    snakehead::shadow::root<52>(snk_roots_, b16decode_2);
                     SNK_CHECK(24);
-                    snakehead::bytes b16decode_3 = ::snk::base64::b16decode(::snk::std_base64::text,
-                                                                            true);
+                    snakehead::bytes text_5 = ::snk::std_base64::text;
+                    snakehead::bytes b16decode_3 = ::snk::base64::b16decode(text_5, true);
                     SNK_CHECK(24);
                     snakehead::print(b16decode_2, b16decode_3);
-                    snakehead::shadow::root<32>(snk_roots_, b16decode_2);
-                    snakehead::shadow::unroot<32>(snk_roots_);
+                    snakehead::shadow::root<52>(snk_roots_, b16decode_2);
+                    snakehead::shadow::unroot<52>(snk_roots_);
                 },
                 snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L26: print(e)
+                    snakehead::str tmp_10 = snakehead::exception_str(e);
+                    SNK_CHECK(26);
+                    snakehead::print(tmp_10);
+                    SNK_CHECK(26);
                 }));
             SNK_PASS
         }
@@ -315,10 +396,10 @@ void snk_h_top()
                                                               snakehead::bytes_literal<"ab,de">(),
                                                               snakehead::bytes_literal<"a">(),
                                                               snakehead::bytes_literal<"abcdefg">()};
-        snakehead::shadow::root<33>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<53>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
         for (snakehead::bytes text_item_3 : snk_held_5) {
-            snakehead::shadow::root<34>(snk_roots_, text_item_3);
+            snakehead::shadow::root<54>(snk_roots_, text_item_3);
             snakehead::shadow::safe_point();
             ::snk::std_base64::text = text_item_3;
             SNK_SAFEPOINT(27);
@@ -327,12 +408,18 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L29: print(base64.b85decode(text))
-                    snakehead::bytes b85decode_2 = ::snk::base64::b85decode(::snk::std_base64::text);
+                    snakehead::bytes text_6 = ::snk::std_base64::text;
+                    snakehead::bytes b85decode_2 = ::snk::base64::b85decode(text_6);
                     SNK_CHECK(29);
                     snakehead::print(b85decode_2);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L31: print(e)
+                    snakehead::str tmp_11 = snakehead::exception_str(e);
+                    SNK_CHECK(31);
+                    snakehead::print(tmp_11);
+                    SNK_CHECK(31);
                 }));
             SNK_PASS
         }

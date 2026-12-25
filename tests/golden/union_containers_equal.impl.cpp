@@ -432,6 +432,7 @@ void main()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
     bool partial_1 = ::snk::union_containers_equal::partial(std::variant<A*,

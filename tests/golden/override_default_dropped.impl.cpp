@@ -18,7 +18,11 @@ namespace snk::override_default_dropped {
 double A::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
-    return x + snakehead::to_float(k);
+    SNK_FRAME(double);
+    // L7: return x + k
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 7);
+    return x + value_1;
 }
 
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
@@ -51,7 +55,11 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 SNK_SMALL double D::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
-    return -x - snakehead::to_float(k);
+    SNK_FRAME(double);
+    // L12: return -x - k
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    return -x - value_1;
 }
 
 // L11: def g(self, x: float, *, k: int) -> float:
@@ -102,7 +110,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<D> d_obj;
@@ -134,7 +143,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L23: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(23);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -148,7 +166,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L27: print("TypeError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(27);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -162,7 +189,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L31: print("TypeError:", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_3);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

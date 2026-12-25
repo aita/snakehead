@@ -249,6 +249,7 @@ snakehead::str keys()
             snakehead::shadow::root<2>(snk_roots_, t);
         }
     }
+    SNK_CHECK(63);
     return snakehead::format(t, snakehead::len(d));
 }
 
@@ -306,13 +307,17 @@ void main()
     SNK_CHECK(82);
     snakehead::print(run_1, big_1);
     snakehead::shadow::root<4>(snk_roots_, run_1);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
     snakehead::list<snakehead::str> snk_h_comp_83_15;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_83_15);
     for (std::int64_t snk_h_v_i_83_15 = 0; snk_h_v_i_83_15 < 9; snk_h_v_i_83_15++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_83_15.append(snakehead::to_str(snakehead::Int(snk_h_v_i_83_15)) * 3);
+        // L83: [str(i) * 3 for i in range(9)]).walk())
+        snakehead::str value_1 = snakehead::to_str(snakehead::Int(snk_h_v_i_83_15)) * 3;
+        SNK_CHECK(83);
+        snk_h_comp_83_15.append(value_1);
     }
     snakehead::list<snakehead::str> walk_1 = snakehead::init(pile_obj.make(),
                                                              snk_h_comp_83_15)->walk();
@@ -323,6 +328,7 @@ void main()
     snakehead::print(walk_1);
     snakehead::shadow::root<7>(snk_roots_, walk_1);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: print(local(), numbered(), keys(), of_module())
     snakehead::Int local_1 = ::snk::for_place_bound_again::local();
@@ -341,6 +347,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, local_1);
     snakehead::shadow::root<9>(snk_roots_, numbered_1);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
 }
 

@@ -28,6 +28,7 @@ SNK_SMALL void show(snakehead::str a, snakehead::str b)
     snakehead::print(a + b);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(6);
     snakehead::shadow::safe_point();
 }
 

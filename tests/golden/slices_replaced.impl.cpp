@@ -55,7 +55,8 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     ::snk::random::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
@@ -215,21 +216,40 @@ void snk_h_top()
             SNK_CHECK(18);
             ::snk::slices_replaced::snk_h_set_hi = true;
             // L19: print(check(xs, lo, hi, vs))
-            snakehead::list<snakehead::Int> check_1 = ::snk::slices_replaced::check(::snk::slices_replaced::xs,
-                                                                                    ::snk::slices_replaced::lo,
-                                                                                    ::snk::slices_replaced::hi,
-                                                                                    ::snk::slices_replaced::vs);
+            snakehead::list<snakehead::Int> xs_1 = ::snk::slices_replaced::xs;
+            snakehead::Int lo_1 = ::snk::slices_replaced::lo;
+            snakehead::Int hi_1 = ::snk::slices_replaced::hi;
+            snakehead::list<snakehead::Int> vs_1 = ::snk::slices_replaced::vs;
+            snakehead::list<snakehead::Int> check_1 = ::snk::slices_replaced::check(xs_1, lo_1,
+                                                                                    hi_1, vs_1);
             SNK_CHECK(19);
             snakehead::print(check_1);
-            ::snk::slices_replaced::xs.set_slice(::snk::slices_replaced::lo,
-                                                 ::snk::slices_replaced::hi,
-                                                 ::snk::slices_replaced::xs);
+            SNK_CHECK(19);
+            // L20: xs[lo:hi] = xs
+            snakehead::list<snakehead::Int> xs_2 = ::snk::slices_replaced::xs;
+            snakehead::list<snakehead::Int> xs_3 = ::snk::slices_replaced::xs;
+            snakehead::shadow::root<10>(snk_roots_, xs_3);
+            snakehead::Int lo_2 = ::snk::slices_replaced::lo;
+            snakehead::Int hi_2 = ::snk::slices_replaced::hi;
+            xs_3.set_slice(lo_2, hi_2, xs_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(20);
-            snakehead::print(::snk::slices_replaced::xs);
-            ::snk::slices_replaced::xs.set_slice(::snk::slices_replaced::lo, nullptr,
-                                                 snakehead::list<snakehead::Int>());
+            // L21: print(xs)
+            snakehead::list<snakehead::Int> xs_4 = ::snk::slices_replaced::xs;
+            snakehead::print(xs_4);
+            SNK_CHECK(21);
+            // L22: xs[lo:] = []
+            snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>();
+            snakehead::list<snakehead::Int> xs_5 = ::snk::slices_replaced::xs;
+            snakehead::shadow::root<11>(snk_roots_, xs_5);
+            snakehead::Int lo_3 = ::snk::slices_replaced::lo;
+            xs_5.set_slice(lo_3, nullptr, snk_u);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(22);
-            snakehead::print(::snk::slices_replaced::xs);
+            // L23: print(xs)
+            snakehead::list<snakehead::Int> xs_6 = ::snk::slices_replaced::xs;
+            snakehead::print(xs_6);
+            SNK_CHECK(23);
         }
     }
     ::snk::slices_replaced::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
@@ -243,6 +263,7 @@ void snk_h_top()
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::slices_replaced::a);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
 }
 

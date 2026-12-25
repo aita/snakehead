@@ -281,7 +281,7 @@ template <class... Ts>
 std::int64_t hash_of_fields(const Ts&... xs)
 {
     std::uint64_t acc = snk_hash_tuple_start;
-    ((acc = snk_hash_tuple_add(acc, field_hash(xs))), ...);
+    static_cast<void>(((acc = snk_hash_tuple_add(acc, field_hash(xs)), hashes_on<Ts>()) && ...));
     return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 template <class A, class B>
@@ -289,14 +289,15 @@ std::int64_t hash_of(const std::pair<A, B>& p)
 {
     std::uint64_t acc = snk_hash_tuple_start;
     acc = snk_hash_tuple_add(acc, element_hash(p.first));
-    acc = snk_hash_tuple_add(acc, element_hash(p.second));
+    if (hashes_on<A>())
+        acc = snk_hash_tuple_add(acc, element_hash(p.second));
     return snk_hash_tuple_end(acc, 2);
 }
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t)
 {
     std::uint64_t acc = snk_hash_tuple_start;
-    std::apply([&](const auto&... xs) { ((acc = snk_hash_tuple_add(acc, element_hash(xs))), ...); }, t);
+    std::apply([&](const auto&... xs) { static_cast<void>(((acc = snk_hash_tuple_add(acc, element_hash(xs)), hashes_on<std::decay_t<decltype(xs)>>()) && ...)); }, t);
     return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 }  // namespace detail
@@ -321,14 +322,13 @@ class frozenset {
 public:
     frozenset() : o_(make<SetObject<T>>()) {}
     explicit frozenset(SetObject<T>* o) : o_(o) {}
-    // a handle on an object (null: a local that has no value yet, snakehead::unset)
+    // a handle on an object (null: a local that has no value yet, snakehead::unset and unfilled)
     static frozenset of_object(SetObject<T>* o) { return frozenset(o); }
 
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
-        check_key(item);
-        return o_->table.find(item) >= 0;
+        return key_ok(item) && o_->table.find(item) >= 0;
     }
 
     // sorted(s): the one way to walk it, as a set's
@@ -390,8 +390,8 @@ public:
     // made only while it is built: no frozenset changes after it is made
     void add_(const T& item) const
     {
-        check_key(item);
-        o_->table.add(item);
+        if (key_ok(item)) [[likely]]
+            o_->table.add(item);
     }
     // the elements of a set's or frozenset's table (CPython's set_merge)
     void merge_(const SetObject<T>* s) const { o_->table.merge(s->table); }
@@ -418,10 +418,12 @@ std::string to_text(const frozenset<T>& s)
     if (s.size() == 0)
         return "frozenset()";
     std::string text = "frozenset({";
-    bool first = true;
+    bool first = true, whole = true;
     s.each([&](const T& item) {
+        if (!whole) [[unlikely]]
+            return;
         text += first ? "" : ", ";
-        text += repr_text(item);
+        whole = detail::add_repr(text, item);
         first = false;
     });
     return text + "})";
@@ -856,7 +858,7 @@ struct ReversedViewIter final : Iterator<T> {
             return (this->state = -1, false);
         if (!step(out)) [[unlikely]] {
             this->state = -1;
-            fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
+            raise_kind(FaultKind::RuntimeError, "dictionary changed size during iteration");
         }
         return this->state > 0;
     }
@@ -1267,13 +1269,13 @@ template <bool Up>
 SNAKEHEAD_INLINE void trace(Tracer& t, const RangeLoop<Up>& r) { r.trace_words(t); }
 
 // The end of a range() loop whose 64-bit counter range_bounds cut at the edge: the next value
-// passes 64 bits (OverflowError); false (the loop ends) where it was not cut. A break leaves the
+// passes 64 bits (OverflowError, left pending); false (the loop ends) where it was not cut. A break leaves the
 // loop without it.
-[[noreturn]] void range_cut_fault();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_range_cut();
 SNAKEHEAD_INLINE bool range_cut(bool cut)
 {
     if (cut) [[unlikely]]
-        range_cut_fault();
+        raise_range_cut();
     return false;
 }
 #endif

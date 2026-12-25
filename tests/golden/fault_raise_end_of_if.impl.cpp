@@ -58,19 +58,23 @@ void main()
     snakehead::Int get_1 = b->get(10);
     SNK_CHECK(28);
     snakehead::print(get_1);
+    SNK_CHECK(28);
     Pair<snakehead::str>* p = snakehead::init(pair_obj.make(), "x", 3);
     // L30: print(p.first(5))
     snakehead::str first_1 = p->first(5);
     SNK_CHECK(30);
     snakehead::print(first_1);
+    SNK_CHECK(30);
     // L31: print(b.get(5))
     snakehead::Int get_2 = b->get(5);
     SNK_CHECK(31);
     snakehead::print(get_2);
+    SNK_CHECK(31);
     // L32: print(p.first(1))
     snakehead::str first_2 = p->first(1);
     SNK_CHECK(32);
     snakehead::print(first_2);
+    SNK_CHECK(32);
 }
 
 }  // namespace snk::fault_raise_end_of_if

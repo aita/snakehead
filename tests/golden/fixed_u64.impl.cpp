@@ -85,6 +85,7 @@ void main()
     c->misses = static_cast<std::uint64_t>(1099511627776);
     snakehead::print(c->hits, c->misses, ::snk::fixed_u64::total(c), c->str_());
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));

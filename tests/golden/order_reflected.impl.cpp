@@ -28,9 +28,9 @@ bool Version::snk_u_ZuZult_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__lt__", "order_reflected.py", 12};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::print("lt", n, other->n);
+    SNK_CHECK(13);
     return n < other->n;
 }
 
@@ -41,6 +41,7 @@ bool Version::snk_u_ZuZugt_Zu(Version* other)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("gt", n, other->n);
+    SNK_CHECK(17);
     return n > other->n;
 }
 
@@ -160,6 +161,7 @@ SNK_SMALL Version* made(snakehead::Int n, bool dev)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("made", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     return dev ? static_cast<Version*>(snakehead::init(snakehead::make<Dev>(),
                                                        n)) : snakehead::init(snakehead::make<Version>(), n);
@@ -180,8 +182,11 @@ snakehead::str shown(snakehead::list<Version*> vs)
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_v_60_19);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(60);
-        snk_h_comp_60_19.append(snakehead::format(snakehead::type_attr_name(snakehead::type_of(snk_h_v_v_60_19)),
-                                                  snk_h_v_v_60_19->n));
+        // L60: (f"{type(v).__name__}{v.n}" for v in vs)
+        snakehead::str value_1 = snakehead::format(snakehead::type_attr_name(snakehead::type_of(snk_h_v_v_60_19)),
+                                                   snk_h_v_v_60_19->n);
+        SNK_CHECK(60);
+        snk_h_comp_60_19.append(value_1);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str(" ").join(snk_h_comp_60_19);
@@ -615,6 +620,7 @@ void main()
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(71);
     snakehead::print(shown_1);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(shown(sorted(vs, reverse=True)))
     snakehead::list<Version*> tmp_2 = snakehead::sorted_less(vs, lambda_closure_1{}, true);
@@ -626,6 +632,7 @@ void main()
     snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(72);
     snakehead::print(shown_2);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
     Version* tmp_3 = snakehead::list_min_less(vs, lambda_closure_2{});
@@ -644,7 +651,11 @@ void main()
     snakehead::Int snk_u_5 = tmp_4->n;
     snakehead::shadow::root<23>(snk_roots_, snk_u_5);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::list<Version*> snk_u_6 = snakehead::list<Version*>{vs[0], vs[1]};
+    Version* item_1 = nullptr;
+    SNK_REQUIRE(vs.item(0, item_1), 73);
+    Version* item_2 = nullptr;
+    SNK_REQUIRE(vs.item(1, item_2), 73);
+    snakehead::list<Version*> snk_u_6 = snakehead::list<Version*>{item_1, item_2};
     snakehead::fn<bool(Version*, Version*)> snk_u_7 = lambda_closure_4{};
     Version* tmp_5 = snakehead::list_min_less(snk_u_6, snk_u_7);
     snakehead::shadow::root<24>(snk_roots_, tmp_5);
@@ -653,7 +664,11 @@ void main()
     snakehead::Int snk_u_8 = tmp_5->n;
     snakehead::shadow::root<25>(snk_roots_, snk_u_8);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::list<Version*> snk_u_9 = snakehead::list<Version*>{vs[0], vs[1]};
+    Version* item_3 = nullptr;
+    SNK_REQUIRE(vs.item(0, item_3), 73);
+    Version* item_4 = nullptr;
+    SNK_REQUIRE(vs.item(1, item_4), 73);
+    snakehead::list<Version*> snk_u_9 = snakehead::list<Version*>{item_3, item_4};
     snakehead::fn<bool(Version*, Version*)> snk_u_10 = lambda_closure_5{};
     Version* tmp_6 = snakehead::list_max_less(snk_u_9, snk_u_10);
     snakehead::shadow::root<26>(snk_roots_, tmp_6);
@@ -665,6 +680,7 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, snk_u_4);
     snakehead::shadow::root<23>(snk_roots_, snk_u_5);
     snakehead::shadow::root<25>(snk_roots_, snk_u_8);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::list<Version*> heap;
     snakehead::shadow::root<27>(snk_roots_, heap);
@@ -679,6 +695,7 @@ void main()
     snakehead::str shown_3 = ::snk::order_reflected::shown(heap);
     SNK_CHECK(77);
     snakehead::print(shown_3);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: print(shown([heapq.heappop(heap) for _ in vs]))
     snakehead::list<Version*> snk_h_comp_78_16;
@@ -697,6 +714,7 @@ void main()
     snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(78);
     snakehead::print(shown_4);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     vs.sort_less(lambda_closure_8{}, false);
     SNK_CHECK(79);
@@ -722,6 +740,7 @@ void main()
     SNK_CHECK(80);
     snakehead::print(_bisect_left_objects_1, _bisect_right_objects_1);
     snakehead::shadow::root<30>(snk_roots_, _bisect_left_objects_1);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     // L81: print(Alone(1) < Alone(2), Alone(1) > Alone(2))
     Alone* snk_h_part_ordered_81_10 = snakehead::init(alone_obj.make(), 1);

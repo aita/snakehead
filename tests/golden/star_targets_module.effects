@@ -4,7 +4,7 @@ summed: may raise ValueError; may allocate: line 39 allocates a list
 same: may raise ValueError; may allocate: line 47 allocates a list
 rebound: may raise ValueError; may allocate: line 57 allocates a list
 shared: may raise ValueError; may allocate: line 62 allocates a list
-$init: may raise ValueError; may allocate: line 6 allocates a list
-$start: may raise ValueError; may allocate: line 6 calls $init, which allocates a list (line 6)
+$init: may raise ValueError, NameError; may allocate: line 6 allocates a list
+$start: may raise ValueError, NameError; may allocate: line 6 calls $init, which allocates a list (line 6)
 inner (line 30): noraise; may allocate: line 31 makes an int that has no range (`n` is a local of the enclosing function), which may be a big int, which allocates
 read (line 64): noraise; noalloc

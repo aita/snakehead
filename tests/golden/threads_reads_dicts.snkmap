@@ -246,12 +246,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_reads_dicts.cppm threads_reads_dicts.py
 0 150 main()
 23 7 class Node:
@@ -260,28 +260,28 @@ file threads_reads_dicts.cppm threads_reads_dicts.py
 74 38 def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None:
 80 40 k = r.below(12)
 83 41 key = keys[r.below(len(keys))]
-94 42 if k < 4:
-95 43 d[key] = more[key]
-96 44 elif k == 4:
-97 45 if key in d:
-99 46 del d[key]
-107 47 elif k == 5:
-108 48 d.pop(key, more[key])
-111 49 elif k == 6:
-112 50 if len(d) > 0:
-113 51 d.popitem()
-117 52 elif k == 7:
-118 53 d.update(more)
-121 54 elif k == 8:
-122 55 d.setdefault(key, more[key])
-134 56 elif k == 9 and r.below(4) == 0:
-141 57 d.clear()
-143 58 elif k == 10:
-144 59 d |= more
-147 61 for other in keys[:20]:
-155 62 if other in d:
-157 63 d.pop(other)
-f 76 167 38 change
+96 42 if k < 4:
+98 43 d[key] = more[key]
+104 44 elif k == 4:
+107 45 if key in d:
+112 46 del d[key]
+117 47 elif k == 5:
+119 48 d.pop(key, more[key])
+129 49 elif k == 6:
+130 50 if len(d) > 0:
+131 51 d.popitem()
+135 52 elif k == 7:
+136 53 d.update(more)
+140 54 elif k == 8:
+142 55 d.setdefault(key, more[key])
+161 56 elif k == 9 and r.below(4) == 0:
+168 57 d.clear()
+170 58 elif k == 10:
+171 59 d |= more
+174 61 for other in keys[:20]:
+184 62 if other in d:
+188 63 d.pop(other)
+f 76 196 38 change
 file threads_reads_dicts.impl.cpp threads_reads_dicts.py
 0 150 main()
 24 8 def __init__(self, v: int) -> None:
@@ -303,103 +303,103 @@ f 45 74 14 __init__
 108 35 return (self.s >> 8) % n
 f 102 112 33 below
 127 66 def text(i: int) -> str:
-132 67 return f"k{i}"
-f 128 133 66 text
-136 70 def write(rounds: int) -> None:
-166 71 small = [i for i in range(60)]
-177 72 names = [text(i) for i in range(60)]
-196 73 big = [BIG + i for i in range(60)]
-207 74 places = [(i, i + 1) for i in range(60)]
-219 75 numbers = {i: 7 * i for i in small}
-233 76 larger = {b: BIG + 7 * b for b in big}
-248 77 texts = {n: n + ":" + n for n in names}
-264 78 nodes = {n: Node(i) for i, n in enumerate(names)}
-282 79 pairs = {i: (i, 3 * i) for i in small}
-297 80 floats = {n: i + 0.5 for i, n in enumerate(names)}
-317 81 by_pair = {p: 5 * p[0] for p in places}
-333 82 r = Random(99)
-348 83 for k in range(rounds):
-372 84 change(ALL.numbers, numbers, small, r)
-375 85 change(ALL.big, larger, big, r)
-378 86 change(ALL.texts, texts, names, r)
-381 87 change(ALL.nodes, nodes, names, r)
-384 88 change(ALL.pairs, pairs, small, r)
-389 89 change(ALL.floats, floats, names, r)
-392 90 change(ALL.by_pair, by_pair, places, r)
-397 91 ALL.numbers[1000] = ALL.numbers.get(1000, 0) + 7
-400 92 if k % 50 == 0:
-401 93 nodes = {n: Node(i + k) for i, n in enumerate(names)}
-419 94 names = [text(i) for i in range(60)]
-443 83 for k in range(rounds):
-447 84 change(ALL.numbers, numbers, small, r)
-451 85 change(ALL.big, larger, big, r)
-454 86 change(ALL.texts, texts, names, r)
-457 87 change(ALL.nodes, nodes, names, r)
-460 88 change(ALL.pairs, pairs, small, r)
-465 89 change(ALL.floats, floats, names, r)
-468 90 change(ALL.by_pair, by_pair, places, r)
-473 91 ALL.numbers[1000] = ALL.numbers.get(1000, 0) + 7
-476 92 if k % 50 == 0:
-477 93 nodes = {n: Node(i + k) for i, n in enumerate(names)}
-495 94 names = [text(i) for i in range(60)]
-531 95 DONE.set()
-f 137 533 70 write
-536 98 def read(seed: int, bad: list[str]) -> None:
-549 99 r = Random(seed)
-553 100 reads = 0
-555 101 while reads < 200 or not DONE.is_set():
-558 102 reads += 1
-560 103 i = r.below(80)
-563 104 name = text(i)
-566 105 if ALL.numbers.get(i, 7 * i) != 7 * i:
-569 106 bad.append("number")
-573 107 if ALL.numbers.get(1000, 0) % 7 != 0:
-575 108 bad.append("counted")
-577 109 b = ALL.big.get(BIG + i)
-579 110 if b is not None and b != BIG + 7 * (BIG + i):
-582 111 bad.append("big")
-587 112 t = ALL.texts.get(name)
-590 113 if t is not None and t != name + ":" + name:
-593 114 bad.append("text")
-599 115 n = ALL.nodes.get(name)
-601 116 if n is not None and n.twice != 2 * n.v:
-602 117 bad.append("node")
-604 118 try:
-606 119 p, q = ALL.pairs[i]
-609 120 if p != i or q != 3 * i:
-610 121 bad.append("pair")
-612 122 f = ALL.floats[name]
-613 123 if f != i + 0.5:
-614 124 bad.append("float")
-616 125 if ALL.by_pair[(i, i + 1)] != 5 * i:
-618 126 bad.append("by pair")
-l 605 620
-622 128 if i < 60 and len(str(e)) == 0:
-623 129 bad.append("key")
-l 621 625
-626 118 try:
-627 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
-631 131 if i >= 60 and (there or BIG + i in ALL.big):
-632 132 bad.append("absent")
-634 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
-635 134 bad.append("length")
-f 537 638 98 read
-641 137 def main() -> None:
-646 138 bads: list[list[str]] = [[] for _ in range(3)]
-664 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-694 140 ts.append(Thread(target=write, args=(700,)))
-710 141 for t in ts:
-715 142 t.start()
-718 143 for t in ts:
-723 144 t.join()
-728 145 for bad in bads:
-733 146 print(len(bad), bad[:3])
-f 642 735 137 main
-738 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-746 24 BIG = 1 << 80
-749 25 ALL = Dicts()
-757 26 DONE = Event()
-f 739 760 1 <module>
-763 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-779 137 def main() -> None:
-784 150 main()
+134 67 return f"k{i}"
+f 128 139 66 text
+142 70 def write(rounds: int) -> None:
+172 71 small = [i for i in range(60)]
+183 72 names = [text(i) for i in range(60)]
+202 73 big = [BIG + i for i in range(60)]
+213 74 places = [(i, i + 1) for i in range(60)]
+225 75 numbers = {i: 7 * i for i in small}
+239 76 larger = {b: BIG + 7 * b for b in big}
+254 77 texts = {n: n + ":" + n for n in names}
+270 78 nodes = {n: Node(i) for i, n in enumerate(names)}
+288 79 pairs = {i: (i, 3 * i) for i in small}
+303 80 floats = {n: i + 0.5 for i, n in enumerate(names)}
+326 81 by_pair = {p: 5 * p[0] for p in places}
+342 82 r = Random(99)
+357 83 for k in range(rounds):
+381 84 change(ALL.numbers, numbers, small, r)
+384 85 change(ALL.big, larger, big, r)
+387 86 change(ALL.texts, texts, names, r)
+390 87 change(ALL.nodes, nodes, names, r)
+393 88 change(ALL.pairs, pairs, small, r)
+398 89 change(ALL.floats, floats, names, r)
+401 90 change(ALL.by_pair, by_pair, places, r)
+406 91 ALL.numbers[1000] = ALL.numbers.get(1000, 0) + 7
+409 92 if k % 50 == 0:
+410 93 nodes = {n: Node(i + k) for i, n in enumerate(names)}
+428 94 names = [text(i) for i in range(60)]
+452 83 for k in range(rounds):
+456 84 change(ALL.numbers, numbers, small, r)
+460 85 change(ALL.big, larger, big, r)
+463 86 change(ALL.texts, texts, names, r)
+466 87 change(ALL.nodes, nodes, names, r)
+469 88 change(ALL.pairs, pairs, small, r)
+474 89 change(ALL.floats, floats, names, r)
+477 90 change(ALL.by_pair, by_pair, places, r)
+482 91 ALL.numbers[1000] = ALL.numbers.get(1000, 0) + 7
+485 92 if k % 50 == 0:
+486 93 nodes = {n: Node(i + k) for i, n in enumerate(names)}
+504 94 names = [text(i) for i in range(60)]
+540 95 DONE.set()
+f 143 542 70 write
+545 98 def read(seed: int, bad: list[str]) -> None:
+558 99 r = Random(seed)
+562 100 reads = 0
+564 101 while reads < 200 or not DONE.is_set():
+567 102 reads += 1
+569 103 i = r.below(80)
+572 104 name = text(i)
+575 105 if ALL.numbers.get(i, 7 * i) != 7 * i:
+578 106 bad.append("number")
+582 107 if ALL.numbers.get(1000, 0) % 7 != 0:
+584 108 bad.append("counted")
+586 109 b = ALL.big.get(BIG + i)
+588 110 if b is not None and b != BIG + 7 * (BIG + i):
+591 111 bad.append("big")
+596 112 t = ALL.texts.get(name)
+599 113 if t is not None and t != name + ":" + name:
+602 114 bad.append("text")
+608 115 n = ALL.nodes.get(name)
+610 116 if n is not None and n.twice != 2 * n.v:
+611 117 bad.append("node")
+613 118 try:
+617 119 p, q = ALL.pairs[i]
+623 120 if p != i or q != 3 * i:
+624 121 bad.append("pair")
+627 122 f = ALL.floats[name]
+633 123 if f != i + 0.5:
+636 124 bad.append("float")
+640 125 if ALL.by_pair[(i, i + 1)] != 5 * i:
+644 126 bad.append("by pair")
+l 614 646
+651 128 if i < 60 and len(str(e)) == 0:
+658 129 bad.append("key")
+l 647 660
+661 118 try:
+662 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
+666 131 if i >= 60 and (there or BIG + i in ALL.big):
+667 132 bad.append("absent")
+669 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
+670 134 bad.append("length")
+f 546 673 98 read
+676 137 def main() -> None:
+681 138 bads: list[list[str]] = [[] for _ in range(3)]
+699 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+729 140 ts.append(Thread(target=write, args=(700,)))
+745 141 for t in ts:
+750 142 t.start()
+753 143 for t in ts:
+758 144 t.join()
+763 145 for bad in bads:
+768 146 print(len(bad), bad[:3])
+f 677 771 137 main
+774 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+782 24 BIG = 1 << 80
+785 25 ALL = Dicts()
+793 26 DONE = Event()
+f 775 796 1 <module>
+799 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+815 137 def main() -> None:
+820 150 main()

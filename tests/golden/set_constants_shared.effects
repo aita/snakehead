@@ -1,7 +1,7 @@
 f: noraise; may allocate: line 5 allocates a set
 g: noraise; may allocate: line 9 makes a function value, which allocates
 C.m: noraise; may allocate: line 28 allocates a set
-$init: may raise ValueError, IndexError; may allocate: line 17 allocates a list
-$start: may raise ValueError, IndexError; may allocate: line 17 calls $init, which allocates a list (line 17)
+$init: may raise ValueError, NameError, IndexError; may allocate: line 17 allocates a list
+$start: may raise ValueError, NameError, IndexError; may allocate: line 17 calls $init, which allocates a list (line 17)
 lambda (line 17): noraise; may allocate: line 17 allocates a set
 h (line 9): noraise; may allocate: line 10 allocates a set

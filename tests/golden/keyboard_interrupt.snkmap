@@ -17,28 +17,28 @@ f 35 82 10 work
 85 19 def guarded(n: int) -> str:
 94 20 try:
 98 21 return str(work(n))
-l 95 105
-107 23 return "caught by except Exception"
-l 106 108
-110 25 print("finally ran")
-l 109 112
-113 20 try:
-f 86 115 19 guarded
-118 28 def main() -> None:
-124 29 try:
-128 30 print(guarded(10))
-l 125 136
-138 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
-l 137 142
-143 29 try:
-145 33 print(guarded(2))
-153 34 try:
-157 35 raise KeyboardInterrupt
-l 154 158
-160 37 print(repr(e), str(e) == "")
-l 159 162
-163 34 try:
-166 38 print(work(5))
-f 119 170 28 main
-173 41 main()
-f 174 181 1 <module>
+l 95 108
+110 23 return "caught by except Exception"
+l 109 111
+113 25 print("finally ran")
+l 112 115
+116 20 try:
+f 86 118 19 guarded
+121 28 def main() -> None:
+128 29 try:
+132 30 print(guarded(10))
+l 129 141
+145 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 142 163
+164 29 try:
+166 33 print(guarded(2))
+175 34 try:
+179 35 raise KeyboardInterrupt
+l 176 180
+184 37 print(repr(e), str(e) == "")
+l 181 198
+199 34 try:
+201 38 print(work(5))
+f 122 206 28 main
+209 41 main()
+f 210 217 1 <module>

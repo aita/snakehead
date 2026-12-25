@@ -45,14 +45,19 @@ SNK_SMALL snakehead::str Plain::twice()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L48: return self.text() * 2
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str text_1 = snakehead::str(snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
                                                                 this));
     snakehead::shadow::root<1>(snk_roots_, text_1);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    return text_1 * 2;
+    snakehead::str value_1 = text_1 * 2;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(48);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Plain::trace_fields(snakehead::Tracer& t) const
@@ -76,7 +81,13 @@ SNK_SMALL snakehead::str name(snakehead::Int i)
     static constexpr snakehead::Function fn_{"name", "presses.py", 10};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("key", i);
+    // L11: return "key" + str(i)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("key", i);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L14: def logged(text: str, log: list[str]) -> str:
@@ -276,6 +287,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_1);
     snakehead::shadow::root<2>(snk_roots_, text_1);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print(controls.button("x", pad=["b", "r2"], mouse="left").text())
     controls::Button* button_2 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
@@ -298,6 +310,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_2);
     snakehead::shadow::root<4>(snk_roots_, text_2);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: print(controls.button().text(), controls.button(mouse=["left"]).text(), controls.button("q", pad=[]).text())
     controls::Button* button_3 = snakehead::host_call_allocating([](const auto& o, auto... a) { return o->button(a...); },
@@ -351,6 +364,7 @@ void buttons()
     snakehead::shadow::root<6>(snk_roots_, text_3);
     snakehead::shadow::root<8>(snk_roots_, text_4);
     snakehead::shadow::root<10>(snk_roots_, text_5);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names{"up", "down"};
     snakehead::shadow::root<11>(snk_roots_, names);
@@ -373,6 +387,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_6);
     snakehead::shadow::root<13>(snk_roots_, text_6);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L67: print(controls.button("first", *names, "last", *[name(i) for i in range(20)]).text())
     snakehead::tuple_of<snakehead::str> snk_h_held67_36_1 = snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names));
@@ -413,6 +428,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_7);
     snakehead::shadow::root<17>(snk_roots_, text_7);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L68: print(controls.button(name(1), name(2), pad=name(3), mouse=[name(4), "m" + name(5)]).text())
     snakehead::str name_2 = ::snk::presses::name(1);
@@ -450,6 +466,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_8);
     snakehead::shadow::root<24>(snk_roots_, text_8);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     // L69: print(controls.button(pad=either(True), mouse=either(False)).text(), controls.made())
     std::variant<snakehead::list<snakehead::str>, snakehead::str> either_1 = ::snk::presses::either(true);
@@ -484,6 +501,7 @@ void buttons()
     snakehead::print(text_9, made_1);
     snakehead::shadow::root<29>(snk_roots_, made_1);
     snakehead::shadow::root<28>(snk_roots_, text_9);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::str> pair = std::pair<snakehead::str, snakehead::str>{"left",
                                                                                                "right"};
@@ -507,6 +525,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(text_10);
     snakehead::shadow::root<32>(snk_roots_, text_10);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> log;
     snakehead::shadow::root<33>(snk_roots_, log);
@@ -543,6 +562,7 @@ void buttons()
     snakehead::print(text_11, log);
     snakehead::shadow::root<33>(snk_roots_, log);
     snakehead::shadow::root<40>(snk_roots_, text_11);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_75_10;
     snakehead::shadow::root<41>(snk_roots_, snk_h_comp_75_10);
@@ -664,6 +684,7 @@ void buttons()
     snakehead::shadow::safe_point();
     snakehead::print(value_1, longest_1 == nullptr);
     snakehead::shadow::root<53>(snk_roots_, value_1);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
     snakehead::list<snakehead::str> snk_h_comp_80_10;
@@ -745,6 +766,7 @@ void buttons()
     snakehead::print(snk_h_comp_80_10);
     snakehead::shadow::root<56>(snk_roots_, snk_h_comp_80_10);
     snakehead::shadow::unroot<56>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
 }
 
@@ -803,6 +825,7 @@ void constructors()
     snakehead::shadow::root<1>(snk_roots_, text_1);
     snakehead::shadow::root<3>(snk_roots_, text_2);
     snakehead::shadow::root<5>(snk_roots_, text_3);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     controls::Button* b = snakehead::host_call_allocating([](auto... a) { return snakehead::make<controls::Button>(a...); },
                                                           "fire",
@@ -824,6 +847,7 @@ void constructors()
     snakehead::shadow::safe_point();
     snakehead::print(text_4, hold_1);
     snakehead::shadow::root<7>(snk_roots_, text_4);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     Combo* combo = snakehead::init(snakehead::make<Combo>(),
                                    snakehead::list<snakehead::str>{"down", "punch"});
@@ -843,6 +867,7 @@ void constructors()
     snakehead::shadow::safe_point();
     snakehead::print(text_5, hold_2, combo->size);
     snakehead::shadow::root<9>(snk_roots_, text_5);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_89_11;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_89_11);
@@ -928,6 +953,7 @@ void constructors()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
 }
 
@@ -982,6 +1008,7 @@ void numbers()
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::print(sum_1, sum_2, sum_3, sum_4);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     // L96: print(weigh(i32(1), i32(2), i32(3)), weigh(*[i32(7), i32(8)]))
     std::int64_t weigh_1 = snakehead::host_call(controls::weigh, snakehead::host_array<std::int32_t,
@@ -993,6 +1020,7 @@ void numbers()
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     snakehead::print(weigh_1, weigh_2);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: print(count(True, False, True), count(*[k % 3 == 0 for k in range(10)]))
     std::int64_t count_1 = snakehead::host_call(controls::count, snakehead::host_array<bool,
@@ -1012,6 +1040,7 @@ void numbers()
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::print(count_1, count_2);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: print(clamp(5), clamp(500), clamp(-5, low=-3), clamp(50, high=10, low=1))
     std::int64_t clamp_1 = snakehead::host_call(controls::clamp, 5, 0, 100);
@@ -1027,6 +1056,7 @@ void numbers()
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
     snakehead::print(clamp_1, clamp_2, clamp_3, clamp_4);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     // L99: print(level([1.0, 2.0, 3.0]))
     double level_1 = ::snk::presses::level(snakehead::list<double>{1.0, 2.0, 3.0});
@@ -1082,6 +1112,7 @@ void spreads()
     snakehead::print(forward_1, forward_2);
     snakehead::shadow::root<1>(snk_roots_, forward_1);
     snakehead::shadow::root<2>(snk_roots_, forward_2);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     // L106: print(add_up(1, 2, 3))
     snakehead::Int add_up_1 = ::snk::presses::add_up(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
@@ -1089,6 +1120,7 @@ void spreads()
     SNK_CHECK(106);
     snakehead::print(add_up_1);
     snakehead::shadow::root<3>(snk_roots_, add_up_1);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names{"up", "down"};
     snakehead::shadow::root<4>(snk_roots_, names);
@@ -1118,6 +1150,7 @@ void spreads()
     snakehead::print(text_1, names);
     snakehead::shadow::root<4>(snk_roots_, names);
     snakehead::shadow::root<8>(snk_roots_, text_1);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     // L109: print(controls.button("s", *names, pad=grow(names, "y")).text())
     snakehead::tuple_of<snakehead::str> snk_h_held109_32_3 = snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names));
@@ -1145,6 +1178,7 @@ void spreads()
     snakehead::shadow::safe_point();
     snakehead::print(text_2);
     snakehead::shadow::root<12>(snk_roots_, text_2);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     // L110: print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read after the keywords
     snakehead::str grow_3 = ::snk::presses::grow(names, "w");
@@ -1168,6 +1202,7 @@ void spreads()
     snakehead::shadow::safe_point();
     snakehead::print(text_3);
     snakehead::shadow::root<15>(snk_roots_, text_3);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L111: print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is passed as itself
     snakehead::str grow_4 = ::snk::presses::grow(names, "v");
@@ -1210,6 +1245,7 @@ void spreads()
     snakehead::print(text_4);
     snakehead::shadow::root<18>(snk_roots_, text_4);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     snakehead::fn<double(std::variant<double, snakehead::list<double>>,
                          double)> f = lambda_closure_0{};
@@ -1235,6 +1271,7 @@ void errors()
     static constexpr snakehead::Function fn_{"errors", "presses.py", 116};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1245,10 +1282,20 @@ void errors()
             SNK_CHECK(118);
             snakehead::shadow::safe_point();
             snakehead::print(find_1);
+            SNK_CHECK(118);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L120: print("ValueError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(120);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError:", tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(120);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1262,10 +1309,20 @@ void errors()
             SNK_CHECK(122);
             snakehead::shadow::safe_point();
             snakehead::print(sum_1);
+            SNK_CHECK(122);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print("OverflowError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L124: print("OverflowError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(124);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError:", tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(124);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1279,10 +1336,20 @@ void errors()
             SNK_CHECK(126);
             snakehead::shadow::safe_point();
             snakehead::print(sum_2);
+            SNK_CHECK(126);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print("OverflowError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L128: print("OverflowError:", e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            SNK_CHECK(128);
+            snakehead::shadow::safe_point();
+            snakehead::print("OverflowError:", tmp_3);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(128);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1292,6 +1359,7 @@ void errors()
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
     snakehead::print(sum_3);
+    SNK_CHECK(129);
     snakehead::shadow::safe_point();
 }
 
@@ -1308,7 +1376,8 @@ void derived()
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::list<Combo*>,
               controls::Button*, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<Combo*>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::str, controls::Button*, snakehead::str, snakehead::str);
+              snakehead::Int, Combo*, snakehead::str, controls::Button*, Combo*, Combo*,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_135_13);
     {
@@ -1319,8 +1388,10 @@ void derived()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(135);
             // L135: [Combo(["down"] * n) for n in (2, 3, 1)]
-            Combo* combo_1 = snakehead::init(snakehead::make<Combo>(),
-                                             snakehead::list<snakehead::str>{"down"} * snk_h_v_n_135_13);
+            snakehead::list<snakehead::str> value_1 = snakehead::list<snakehead::str>{"down"} *
+                                                      snk_h_v_n_135_13;
+            SNK_CHECK(135);
+            Combo* combo_1 = snakehead::init(snakehead::make<Combo>(), value_1);
             SNK_CHECK(135);
             snk_h_comp_135_13.append(combo_1);
         }
@@ -1395,22 +1466,27 @@ void derived()
             snakehead::shadow::root<4>(snk_roots_, combos);
             SNK_CHECK(138);
             // L139: print(best is combos[1], best.text() if best is not None else "none")
-            bool snk_u = snakehead::same_object(best, combos[1]);
-            snakehead::str value_1;
-            snakehead::shadow::root<13>(snk_roots_, value_1);
+            Combo* item_1 = nullptr;
+            SNK_REQUIRE(combos.item(1, item_1), 139);
+            snakehead::shadow::root<13>(snk_roots_, item_1);
+            bool snk_u = snakehead::same_object(best, item_1);
+            snakehead::str value_2;
+            snakehead::shadow::root<14>(snk_roots_, value_2);
             if (best != nullptr) {
                 snakehead::str text_1 = snakehead::str(snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
                                                                             best));
                 snakehead::shadow::root<5>(snk_roots_, best);
                 SNK_CHECK(139);
-                snakehead::shadow::root<13>(snk_roots_, value_1 = text_1);
+                snakehead::shadow::root<14>(snk_roots_, value_2 = text_1);
             } else {
-                snakehead::shadow::root<13>(snk_roots_, value_1 = "none");
+                snakehead::shadow::root<14>(snk_roots_, value_2 = "none");
             }
-            snakehead::shadow::unroot<8>(snk_roots_);
-            snakehead::print(snk_u, value_1);
-            snakehead::shadow::root<13>(snk_roots_, value_1);
             snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::print(snk_u, value_2);
+            snakehead::shadow::root<14>(snk_roots_, value_2);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            SNK_CHECK(139);
         }
     }
     // L140: best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
@@ -1419,39 +1495,50 @@ void derived()
                                                                  snakehead::host_array<std::string_view,
                                                                  3>{{"with", "several", "keys"}}.span(),
                                                                  0.0);
-    snakehead::shadow::root<14>(snk_roots_, button_1);
+    snakehead::shadow::root<15>(snk_roots_, button_1);
     SNK_CHECK(140);
     snakehead::shadow::safe_point();
+    Combo* item_2 = nullptr;
+    SNK_REQUIRE(combos.item(0, item_2), 140);
+    snakehead::shadow::root<16>(snk_roots_, item_2);
+    Combo* item_3 = nullptr;
+    SNK_REQUIRE(combos.item(1, item_3), 140);
+    snakehead::shadow::root<17>(snk_roots_, item_3);
     snakehead::shadow::root<5>(snk_roots_,
-                               best = snakehead::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c, snakehead::host_items<controls::Button*>(snakehead::HostParts(), button_1, snakehead::spread(combos), combos[0], combos[1]).span()));
-    snakehead::shadow::root<14>(snk_roots_, button_1);
+                               best = snakehead::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c, snakehead::host_items<controls::Button*>(snakehead::HostParts(), button_1, snakehead::spread(combos), item_2, item_3).span()));
+    snakehead::shadow::root<15>(snk_roots_, button_1);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<4>(snk_roots_, combos);
+    snakehead::shadow::root<16>(snk_roots_, item_2);
+    snakehead::shadow::root<17>(snk_roots_, item_3);
     SNK_CHECK(140);
     snakehead::shadow::safe_point();
     // L141: print(best.text() if best is not None else "none")
-    snakehead::str value_2;
-    snakehead::shadow::root<15>(snk_roots_, value_2);
+    snakehead::str value_3;
+    snakehead::shadow::root<18>(snk_roots_, value_3);
     if (best != nullptr) {
         snakehead::str text_2 = snakehead::str(snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
                                                                     best));
-        snakehead::shadow::root<16>(snk_roots_, text_2);
+        snakehead::shadow::root<19>(snk_roots_, text_2);
         snakehead::shadow::root<5>(snk_roots_, best);
         SNK_CHECK(141);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<15>(snk_roots_, value_2 = text_2);
-        snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::shadow::root<18>(snk_roots_, value_3 = text_2);
+        snakehead::shadow::unroot<19>(snk_roots_);
     } else {
-        snakehead::shadow::root<15>(snk_roots_, value_2 = "none");
+        snakehead::shadow::root<18>(snk_roots_, value_3 = "none");
     }
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::print(value_2);
-    snakehead::shadow::root<15>(snk_roots_, value_2);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::print(value_3);
+    snakehead::shadow::root<18>(snk_roots_, value_3);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
 }
 

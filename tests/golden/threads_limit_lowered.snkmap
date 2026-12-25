@@ -241,12 +241,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_limit_lowered.cppm threads_limit_lowered.py
 22 7 class Flag:
 file threads_limit_lowered.impl.cpp threads_limit_lowered.py
@@ -262,27 +262,27 @@ f 46 51 16 step
 67 22 wait_deep(n - 1, deep, told, out)
 70 23 return
 74 24 out.append(str(step(1)))
-81 25 deep.set()
-84 26 while not told.on:
-88 29 try:
-92 30 out.append(str(step(2)))
-l 89 98
-100 32 out.append(type(e).__name__)
-l 99 102
-104 29 try:
-f 56 106 20 wait_deep
-109 35 def main() -> None:
-116 36 deep, told = Event(), Flag()
-121 37 out: list[str] = []
-124 38 t = Thread(target=wait_deep, args=(400, deep, told, out))
-138 39 t.start()
-140 40 deep.wait()
-142 41 sys.setrecursionlimit(300)
-145 42 told.on = True
-146 43 t.join()
-149 44 print(out, sys.getrecursionlimit())
-f 110 153 35 main
-156 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
-163 47 main()
-f 157 165 1 <module>
-168 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+85 25 deep.set()
+88 26 while not told.on:
+92 29 try:
+96 30 out.append(str(step(2)))
+l 93 103
+105 32 out.append(type(e).__name__)
+l 104 107
+108 29 try:
+f 56 109 20 wait_deep
+112 35 def main() -> None:
+119 36 deep, told = Event(), Flag()
+124 37 out: list[str] = []
+127 38 t = Thread(target=wait_deep, args=(400, deep, told, out))
+141 39 t.start()
+143 40 deep.wait()
+145 41 sys.setrecursionlimit(300)
+148 42 told.on = True
+149 43 t.join()
+152 44 print(out, sys.getrecursionlimit())
+f 113 157 35 main
+160 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+167 47 main()
+f 161 169 1 <module>
+172 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""

@@ -3,39 +3,39 @@ file number_text_space.cppm number_text_space.py
 file number_text_space.impl.cpp number_text_space.py
 19 3 def f(s: str) -> None:
 25 4 r = ""
-31 5 for ch in s:
-40 6 r += str(ord(ch)) + " "
-49 7 try:
-53 8 r += f"int {int(s)} "
-l 50 63
-65 10 r += "int - "
-l 64 68
-69 7 try:
-71 11 try:
-75 12 r += f"int8 {int(s, 8)} "
-l 72 85
-87 14 r += "int8 - "
-l 86 91
-92 11 try:
-94 15 try:
-98 16 r += f"float {float(s)} "
-l 95 106
-108 18 r += "float - "
-l 107 112
-113 15 try:
-115 19 print(r)
-f 20 118 3 f
-121 22 def main() -> None:
-127 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
-139 24 f(c + "12")
-141 25 f("12" + c)
-143 26 f("\xa0" + c + "12")
-146 27 f(c + "\xa0" + "12")
-149 28 f("12" + c + "\xa0")
-152 29 f(c + "٣")
-154 30 f("+" + c + "3")
-157 31 f("٣" + c)
-159 32 f(c)
-f 122 163 22 main
-166 35 main()
-f 167 174 1 <module>
+32 5 for ch in s:
+41 6 r += str(ord(ch)) + " "
+50 7 try:
+54 8 r += f"int {int(s)} "
+l 51 69
+71 10 r += "int - "
+l 70 74
+75 7 try:
+77 11 try:
+81 12 r += f"int8 {int(s, 8)} "
+l 78 96
+98 14 r += "int8 - "
+l 97 102
+103 11 try:
+105 15 try:
+109 16 r += f"float {float(s)} "
+l 106 117
+119 18 r += "float - "
+l 118 123
+124 15 try:
+126 19 print(r)
+f 20 130 3 f
+133 22 def main() -> None:
+139 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
+151 24 f(c + "12")
+153 25 f("12" + c)
+155 26 f("\xa0" + c + "12")
+158 27 f(c + "\xa0" + "12")
+161 28 f("12" + c + "\xa0")
+164 29 f(c + "٣")
+166 30 f("+" + c + "3")
+169 31 f("٣" + c)
+171 32 f(c)
+f 134 175 22 main
+178 35 main()
+f 179 186 1 <module>

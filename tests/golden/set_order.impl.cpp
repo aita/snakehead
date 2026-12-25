@@ -54,21 +54,29 @@ snakehead::Int digest(snakehead::set<snakehead::Int> s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t h = 7;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
+    // L15: for c in str(s):
+    //          h = (h * 31 + ord(c)) % 1000000007
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::str tmp_1 = snakehead::str(repr_text(s));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::str(repr_text(s)).chars();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        snakehead::shadow::root<0>(snk_roots_, s);
+        auto&& snk_held_1 = tmp_1.chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::str c : snk_held_1) {
-            snakehead::shadow::root<2>(snk_roots_, c);
+            snakehead::shadow::root<3>(snk_roots_, c);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             // L16: h = (h * 31 + ord(c)) % 1000000007
-            snakehead::Int tmp_1 = snakehead::ord(c);
+            snakehead::Int tmp_2 = snakehead::ord(c);
             SNK_CHECK(16);
-            h = snakehead::mod64(h * 31 + tmp_1.value(), 1000000007);
+            h = snakehead::mod64(h * 31 + tmp_2.value(), 1000000007);
         }
     }
     return snakehead::small(h);
@@ -176,8 +184,13 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
             auto snk_held_2 = std::pair<snakehead::Int, snakehead::Int>{below_1, below_2};
             snakehead::shadow::root<10>(snk_roots_, snk_held_2);
             auto& [i, j] = snk_held_2;
-            auto snk_held_3 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[i],
-                                                                                                        sets[j]};
+            // L26: a, b = sets[i], sets[j]
+            snakehead::set<snakehead::Int> item_1 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+            SNK_REQUIRE(sets.item(i, item_1), 26);
+            snakehead::set<snakehead::Int> item_2 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+            SNK_REQUIRE(sets.item(j, item_2), 26);
+            auto snk_held_3 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{item_1,
+                                                                                                        item_2};
             snakehead::shadow::root<11>(snk_roots_, snk_held_3);
             auto& [a, b] = snk_held_3;
             snakehead::Int op = r->below(16);
@@ -327,6 +340,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
             if (step_big_1 % 97 == 0) {
                 snakehead::print(step_big_1, sets[i]);
                 snakehead::shadow::root<9>(snk_roots_, step_big_1);
+                SNK_CHECK(58);
             }
         }
         snakehead::shadow::safe_point();
@@ -345,8 +359,13 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                 auto snk_held_4 = std::pair<snakehead::Int, snakehead::Int>{below_12, below_13};
                 snakehead::shadow::root<26>(snk_roots_, snk_held_4);
                 auto& [i, j] = snk_held_4;
-                auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[i],
-                                                                                                            sets[j]};
+                // L26: a, b = sets[i], sets[j]
+                snakehead::set<snakehead::Int> item_3 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+                SNK_REQUIRE(sets.item(i, item_3), 26);
+                snakehead::set<snakehead::Int> item_4 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+                SNK_REQUIRE(sets.item(j, item_4), 26);
+                auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{item_3,
+                                                                                                            item_4};
                 snakehead::shadow::root<27>(snk_roots_, snk_held_5);
                 auto& [a, b] = snk_held_5;
                 snakehead::Int op = r->below(16);
@@ -526,6 +545,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                                                snakehead::Int(2147483647)).value();
                 if (snakehead::Int(step) % 97 == 0) {
                     snakehead::print(step, sets[i]);
+                    SNK_CHECK(58);
                 }
             }
         }
@@ -547,6 +567,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
     snakehead::shadow::root<40>(snk_roots_, snk_h_comp_59_23);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
 }
 

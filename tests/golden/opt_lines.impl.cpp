@@ -65,6 +65,7 @@ void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
         }
         snakehead::print(snk_h_sum_of_comp_15_18);
         snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
+        SNK_CHECK(15);
         snakehead::shadow::safe_point();
     } else if (k == 1) {
         // L20: print(min([
@@ -95,6 +96,7 @@ void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
         }
         snakehead::print(snk_h_min_of_comp_20_18);
         snakehead::shadow::root<4>(snk_roots_, snk_h_min_of_comp_20_18);
+        SNK_CHECK(20);
         snakehead::shadow::safe_point();
     } else if (k == 2) {
         // L25: print(len([
@@ -109,6 +111,7 @@ void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
             snk_h_len_of_comp_25_18 += 1;
         }
         snakehead::print(snk_h_len_of_comp_25_18);
+        SNK_CHECK(25);
         snakehead::shadow::safe_point();
     } else if (k == 3) {
         // L30: print(sum([
@@ -130,6 +133,7 @@ void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
                     bad_2));
         }
         snakehead::print(snk_h_sum_of_comp_30_18 + snakehead::len(xs));
+        SNK_CHECK(30);
         snakehead::shadow::safe_point();
     } else if (k == 4) {
         // L36: print(sorted([
@@ -152,6 +156,7 @@ void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
         snakehead::print(snk_h_comp_36_21);
         snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_21);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(36);
         snakehead::shadow::safe_point();
     }
 }
@@ -163,7 +168,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::traceback::snk_h_init();
-    SNK_ROOTS(depth_.context(), snakehead::list<::snk::traceback::FrameSummary*>);
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::traceback::FrameSummary*);
     for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
@@ -175,21 +180,27 @@ void snk_h_top()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::opt_lines::one(::snk::opt_lines::k,
-                                          snakehead::list<snakehead::Int>{1, 2});
+                    // L44: one(k, [1, 2])
+                    snakehead::Int k_1 = ::snk::opt_lines::k;
+                    ::snk::opt_lines::one(k_1, snakehead::list<snakehead::Int>{1, 2});
                     SNK_CHECK(44);
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
                     // L46: print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+                    snakehead::Int k_2 = ::snk::opt_lines::k;
+                    snakehead::shadow::root<0>(snk_roots_, k_2);
                     snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
                                                                                                                  std::variant<snakehead::Int,
                                                                                                                  std::monostate>{std::in_place_index<1>});
-                    snakehead::shadow::root<0>(snk_roots_, extract_tb_1);
                     SNK_CHECK(46);
-                    snakehead::print(::snk::opt_lines::k,
-                                     ::snk::opt_lines::union_text_(extract_tb_1[1]->lineno));
-                    snakehead::shadow::unroot<0>(snk_roots_);
+                    ::snk::traceback::FrameSummary* item_1 = nullptr;
+                    SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);
+                    snakehead::shadow::root<1>(snk_roots_, item_1);
+                    snakehead::print(k_2, ::snk::opt_lines::union_text_(item_1->lineno));
+                    snakehead::shadow::root<0>(snk_roots_, k_2);
+                    snakehead::shadow::unroot<1>(snk_roots_);
+                    SNK_CHECK(46);
                 }));
             SNK_PASS
         }

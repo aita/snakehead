@@ -43,12 +43,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_dict::MINE,
                             snakehead::stored_own_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"main"}));
+    // L19: CALLBACKS: dict[str, Callable[[], None]] = {"a": touch, "b": other}
+    snakehead::dict<snakehead::str, snakehead::fn<void()>> tmp_1 = snakehead::dict<snakehead::str, snakehead::fn<void()>>{{"a", ::snk::threads_given_dict::touch},
+                                                                                                                          {"b", ::snk::threads_given_dict::other}};
+    SNK_CHECK(19);
     snakehead::store_global(::snk::threads_given_dict::CALLBACKS,
                             snakehead::stored_global<snakehead::dict<snakehead::str,
-                            snakehead::fn<void()>>>(snakehead::dict<snakehead::str, snakehead::fn<void()>>{{"a", ::snk::threads_given_dict::touch}, {"b", ::snk::threads_given_dict::other}}));
+                            snakehead::fn<void()>>>(tmp_1));
+    SNK_CHECK(19);
     // L20: t = Thread(target=CALLBACKS["a"])
-    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(snakehead::load_global(::snk::threads_given_dict::CALLBACKS)["a"],
-                                                                    false);
+    snakehead::fn<void()> item_1{};
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_given_dict::CALLBACKS).item("a", item_1), 20);
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(item_1, false);
     snakehead::shadow::root<0>(snk_roots_, _call0_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 _call0_1,
@@ -70,6 +76,7 @@ void snk_h_top()
     SNK_CHECK(22);
     snakehead::print(snakehead::load_global(::snk::threads_given_dict::SEEN),
                      snakehead::load_own_global(::snk::threads_given_dict::MINE));
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
 }
 

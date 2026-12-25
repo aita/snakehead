@@ -60,6 +60,7 @@ std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead
         }
     }
     snakehead::print(word);
+    SNK_CHECK(24);
     return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, x};
 }
 
@@ -114,8 +115,11 @@ snakehead::str nested(snakehead::Int n)
                 }
             }
         }
-        snakehead::shadow::root<1>(snk_roots_, text = snakehead::format(n, " rounds"));
+        // L33: text = f"{n} rounds"
+        snakehead::str value_1 = snakehead::format(n, " rounds");
         snakehead::shadow::root<0>(snk_roots_, n);
+        SNK_CHECK(33);
+        snakehead::shadow::root<1>(snk_roots_, text = value_1);
         while (n > 0) {
             SNK_SAFEPOINT(34);
             snakehead::shadow::root<0>(snk_roots_, n -= 2);
@@ -151,26 +155,35 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
             [&] {
                 SNK_FRAME(void);
                 // L47: v = 10 // xs[i]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(xs.item(i, item_1), 47);
                 snakehead::Int floordiv_1{};
-                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), xs[i], floordiv_1), 47);
+                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), item_1, floordiv_1), 47);
                 v = floordiv_1.value();
                 breaking = true;
             },
             snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+                SNK_FRAME(void);
                 breaking = false;
-                snakehead::print(snakehead::exception_str(e));
+                // L50: print(e)
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                SNK_CHECK(50);
+                snakehead::print(tmp_1);
+                SNK_CHECK(50);
                 snakehead::shadow::root<1>(snk_roots_, i += 1);
             }),
-            snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                 breaking = false;
                 v = -1;
                 breaking = true;
-            })),
+            }),
             snakehead::finally([&] {
+                SNK_FRAME(void);
                 snakehead::print("tried", i);
                 snakehead::shadow::root<1>(snk_roots_, i);
+                SNK_CHECK(56);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (breaking)
             break;
     }
@@ -219,6 +232,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: print(nested(9), "/", nested(1))
     snakehead::str nested_1 = ::snk::while_true_assigns::nested(9);
@@ -229,6 +243,7 @@ void snk_h_top()
     snakehead::print(nested_1, "/", nested_2);
     snakehead::shadow::root<3>(snk_roots_, nested_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L67: print(guarded([0, 0, 5]), guarded([0]))
     snakehead::str guarded_1 = ::snk::while_true_assigns::guarded(snakehead::list<snakehead::Int>{0,
@@ -241,6 +256,7 @@ void snk_h_top()
     snakehead::print(guarded_1, guarded_2);
     snakehead::shadow::root<4>(snk_roots_, guarded_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
 }
 

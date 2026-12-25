@@ -108,6 +108,7 @@ void Child::hook()
     snakehead::print("in hook", names);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 
@@ -418,6 +419,7 @@ SNK_SMALL void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
     snakehead::shadow::root<1>(snk_roots_, names_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
 }
 

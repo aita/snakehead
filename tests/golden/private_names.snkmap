@@ -14,36 +14,36 @@ f 28 33 14 get
 38 18 return 100
 42 20 def __repr__(self) -> str:
 51 21 return f"P({self.__priv})"
-f 43 52 20 __repr__
-55 23 def count(self) -> int:
-57 24 return P.__count
-73 28 def __init__(self) -> None:
-78 29 super().__init__()
-79 30 self.__priv = 4
-f 74 80 28 __init__
-83 32 def get2(self) -> int:
-85 33 return self.__priv
-89 35 def __helper(self) -> int:
-91 36 return 200
-95 38 def peek(self, other: "Q") -> int:
-97 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
-98 40 return other.__priv + base
-119 44 def __init__(self) -> None:
-121 45 self.__x = 7
-125 47 def x(self) -> int:
-127 48 return self.__x
-g 154
-g 160
-166 56 def total(self) -> int:
-168 57 return self.__a + self.b
-185 60 def run() -> None:
-203 61 q = Q()
-208 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
-222 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-225 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
-228 65 d = D(5)
-231 66 print(d.total(), d)
-234 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
-f 186 237 60 run
-240 70 run()
-f 241 248 1 <module>
+f 43 56 20 __repr__
+59 23 def count(self) -> int:
+61 24 return P.__count
+77 28 def __init__(self) -> None:
+82 29 super().__init__()
+83 30 self.__priv = 4
+f 78 84 28 __init__
+87 32 def get2(self) -> int:
+89 33 return self.__priv
+93 35 def __helper(self) -> int:
+95 36 return 200
+99 38 def peek(self, other: "Q") -> int:
+101 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
+102 40 return other.__priv + base
+123 44 def __init__(self) -> None:
+125 45 self.__x = 7
+129 47 def x(self) -> int:
+131 48 return self.__x
+g 158
+g 164
+170 56 def total(self) -> int:
+172 57 return self.__a + self.b
+189 60 def run() -> None:
+207 61 q = Q()
+212 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
+228 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
+244 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
+248 65 d = D(5)
+252 66 print(d.total(), d)
+259 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
+f 190 263 60 run
+266 70 run()
+f 267 274 1 <module>

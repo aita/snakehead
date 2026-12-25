@@ -117,6 +117,7 @@ void snk_h_top()
     SNK_CHECK(38);
     snakehead::print(snakehead::load_global(::snk::threads_given_with_as::SEEN),
                      snakehead::load_own_global(::snk::threads_given_with_as::MINE));
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 

@@ -14,7 +14,7 @@ addresses, the count of a repeated line), where Snakehead builds the files CPyth
 (WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
 A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
 generated C++ and the runtime's headers use no identifier C++ reserves; with
--Werror=return-type -Werror=tautological-compare they give no warning of those.
+-Werror=return-type -Werror=tautological-compare -Werror=unused-value they give no warning of those.
 With --gc-mini[=BYTES] every program is built with the mini collector of the microcontrollers
 (`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
 256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
@@ -121,6 +121,8 @@ BUILD = ROOT / "build" / "corpus"
 PROGRAMS = [
     ("aobench", "tests/corpus/aobench.py", "tests/corpus/aobench.py", ["16", "1"]),
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
+    # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
+    ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
     ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
@@ -221,6 +223,7 @@ PROGRAMS += [
     # and lists of dynamic code that typed code reads, changes and keeps
     ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
     ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
+    ("lentlists_changes", "tests/modules/lentlists/changes.py", "tests/modules/lentlists/changes.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
@@ -635,6 +638,25 @@ KNOWN_MESSAGES: dict[str, str] = {
 }
 
 
+# tests/modules/lentlists/changes.py, up to its last line
+LENT_CHANGES = (
+    "0 changed [1, 2, 3, 1]\n"
+    "1 changed [5, 2, 3]\n"
+    "2 changed [7, 7, 7]\n"
+    "3 changed [1, 2]\n"
+    "4 changed [1, 2, 3, 1]\n"
+    "5 changed [1, 2, 3, 1, 2, 3]\n"
+    "6 changed []\n"
+    "7 changed [1, 1, 2, 3]\n"
+    "8 changed [2, 3]\n"
+    "9 changed [2, 3]\n"
+    "10 changed [2, 3]\n"
+    "11 changed [3, 2, 1]\n"
+    "12 changed [1, 2, 3, 4]\n"
+    "13 changed [1, 2, 3, 1]\n"
+    "14 changed [1, 2, 3]\n"
+)
+
 # Known stdout differences (SPEC.md 8.1 item 1): the compiled program prints the tuple's first
 # string and CPython its second, both checked exactly, where the order of a generator's close
 # differs. The case's docstring says why.
@@ -643,6 +665,7 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
     # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
+    "lentlists_changes": (LENT_CHANGES + "refused: 15\n", LENT_CHANGES + "refused: 0\n"),
     "lentlists_refusals": (
         "append typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
         "store\n"
@@ -908,7 +931,7 @@ MINI_ARENA_NEEDS = {
 }
 
 # (-Wno-reserved-module-identifier: a module of the program may be named _scan)
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Werror=unused-value -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:

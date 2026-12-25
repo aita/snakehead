@@ -54,12 +54,14 @@ def main() -> None:
         d = read_document(doc)
         parsed = perf_counter() - start
         start = perf_counter()
-        Effects(d.program).run()
+        found = Effects(d.program)
+        found.run()
         best = perf_counter() - start
         for _ in range(repeat - 1):
             d = read_document(doc)
             start = perf_counter()
-            Effects(d.program).run()
+            found = Effects(d.program)
+            found.run()
             best = min(best, perf_counter() - start)
         reading += parsed
         running += best
@@ -71,11 +73,11 @@ def main() -> None:
                 if f.index not in done:
                     done[f.index] = True
                     checked += 1
-                    wrong += differs(path, f"{m.name}.{f.name}:{f.line}", d.functions[f.index], f.raises, f.fails, p.classes)
+                    wrong += differs(path, f"{m.name}.{f.name}:{f.line}", d.functions[f.index], found.written(f.raises), f.fails, p.classes)
             for c in m.classes:
                 for me in c.methods:
                     checked += 1
-                    wrong += differs(path, f"{m.name}.{c.name}.{me.name}", d.methods[me.index], me.raises, me.fails, p.classes)
+                    wrong += differs(path, f"{m.name}.{c.name}.{me.name}", d.methods[me.index], found.written(me.raises), me.fails, p.classes)
     print(f"{programs} programs, {checked} functions and methods, {wrong} differ; read {reading:.3f} s, pass {running:.3f} s")
     if wrong > 0:
         sys.exit(1)

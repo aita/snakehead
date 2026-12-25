@@ -246,12 +246,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_kept_values.cppm threads_kept_values.py
 23 9 class Node:
 38 17 class Shared:
@@ -390,32 +390,33 @@ f 335 416 142 add
 451 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
 454 157 print(
 459 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-464 160 print([branches(Node(0, 0.0), k) for k in range(5)])
-484 161 s = ALL
-487 162 t = Thread(target=finish, args=(s,))
-498 163 t.start()
-501 164 print(poll(s))
-505 165 t.join()
-508 166 t = Thread(target=answer, args=(s,))
-516 167 t.start()
-519 168 print(poll_counted(s))
-523 169 t.join()
-525 170 s.box = Node(0, 0.0)
-527 171 t = Thread(target=publish, args=(s,))
-535 172 t.start()
-538 173 print(published(s))
-542 174 t.join()
-544 175 s.count = 0
-545 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-572 177 for t in ts:
-577 178 t.start()
-580 179 for t in ts:
-585 180 t.join()
-590 181 print(s.count, s.total, s.last.n == s.count)
-f 426 594 155 main
-597 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
-606 29 ALL = Shared()
-614 30 BIG = 1 << 62
-616 184 main()
-f 598 618 1 <module>
-621 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+462 157 print(
+465 160 print([branches(Node(0, 0.0), k) for k in range(5)])
+486 161 s = ALL
+489 162 t = Thread(target=finish, args=(s,))
+500 163 t.start()
+503 164 print(poll(s))
+508 165 t.join()
+511 166 t = Thread(target=answer, args=(s,))
+519 167 t.start()
+522 168 print(poll_counted(s))
+526 169 t.join()
+528 170 s.box = Node(0, 0.0)
+530 171 t = Thread(target=publish, args=(s,))
+538 172 t.start()
+541 173 print(published(s))
+545 174 t.join()
+547 175 s.count = 0
+548 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
+575 177 for t in ts:
+580 178 t.start()
+583 179 for t in ts:
+588 180 t.join()
+593 181 print(s.count, s.total, s.last.n == s.count)
+f 426 598 155 main
+601 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+610 29 ALL = Shared()
+618 30 BIG = 1 << 62
+620 184 main()
+f 602 622 1 <module>
+625 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:

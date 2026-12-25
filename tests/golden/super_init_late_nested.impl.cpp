@@ -38,6 +38,7 @@ void Base::show()
     // L13: print("Base", self.a)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "a"), 13);
     snakehead::print("Base", snakehead::get_field(this, &Base::a, &Base::fields_set_, 0, "a"));
+    SNK_CHECK(13);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -102,7 +103,7 @@ void Tried::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
@@ -112,7 +113,16 @@ void Tried::init_()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-            snakehead::print("caught", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L31: print("caught", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print("caught", tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -130,6 +140,7 @@ SNK_SMALL void Tried::show()
     // L35: print("Tried", self.c)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Tried::fields_set_, 0, "c"), 35);
     snakehead::print("Tried", snakehead::get_field(this, &Tried::c, &Tried::fields_set_, 0, "c"));
+    SNK_CHECK(35);
 }
 
 void Tried::trace_fields(snakehead::Tracer& t) const
@@ -173,6 +184,7 @@ void Point::show()
     // L46: print("Point", self.x)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Point::fields_set_, 0, "x"), 46);
     snakehead::print("Point", snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x"));
+    SNK_CHECK(46);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -212,6 +224,7 @@ SNK_SMALL void Named::show()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Named::fields_set_, 0, "name"), 57);
     snakehead::print("Named",
                      snakehead::get_field(this, &Named::name, &Named::fields_set_, 0, "name"));
+    SNK_CHECK(57);
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -234,7 +247,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*,
+              snakehead::str);
     snakehead::stack<Tried> tried_obj;
     snakehead::shadow::root<0>(snk_roots_, tried_obj);
     snakehead::stack<Named> named_obj;
@@ -255,7 +269,12 @@ void main()
                     SNK_CHECK(64);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                    snakehead::print(k, snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L66: print(k, e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(66);
+                    snakehead::print(k, tmp_1);
+                    SNK_CHECK(66);
                 }));
             SNK_PASS
         }
@@ -275,7 +294,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L72: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(72);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(72);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -41,11 +41,13 @@ void snk_h_top()
                                                                    std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(12);
     snakehead::print(plus_one_1);
+    SNK_CHECK(12);
     // L13: print(plus_one(None))
     snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(13);
     snakehead::print(plus_one_2);
+    SNK_CHECK(13);
     snakehead::print("not reached");
 }
 

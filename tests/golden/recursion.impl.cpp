@@ -182,6 +182,7 @@ SNK_SMALL void main()
     SNK_CHECK(53);
     snakehead::print(fib_1, is_even_1, is_odd_1, ::snk::recursion::square(9));
     snakehead::shadow::root<0>(snk_roots_, fib_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(build(6).size())
     Tree* build_1 = ::snk::recursion::build(6);
@@ -191,6 +192,7 @@ SNK_SMALL void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(54);
     snakehead::print(size_1);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 

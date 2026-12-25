@@ -1,6 +1,6 @@
 snakehead-interface 1
 module nan_sign_formats (nan_sign_formats.py)
 imports math
-def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
 cpp-interface b07aa9c10b6cfdcb849c76dbf138c95c

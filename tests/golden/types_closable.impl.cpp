@@ -34,6 +34,7 @@ SNK_SMALL void Door::close()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("close", name);
+    SNK_CHECK(15);
     shut = true;
 }
 
@@ -76,6 +77,7 @@ SNK_SMALL void Tape::close()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("tape", at);
+    SNK_CHECK(31);
 }
 
 void Tape::trace_fields(snakehead::Tracer& t) const
@@ -96,10 +98,17 @@ SNK_SMALL snakehead::str Loud::greet(snakehead::str name, snakehead::Int times)
     static constexpr snakehead::Function fn_{"greet", "types_closable.py", 43};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(times));
+    // L44: return ("HI " + name.upper() + " ") * times
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(times), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, times);
-    return snakehead::format("HI ", name.upper(), " ") * times;
+    snakehead::str value_1 = snakehead::format("HI ", name.upper(), " ") * times;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Loud::trace_fields(snakehead::Tracer&) const {}
@@ -179,6 +188,7 @@ void main()
     snakehead::Int tell_1 = s->tell();
     SNK_CHECK(78);
     snakehead::print(size_1, size_2, tell_1);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     // L79: print(s.read(4), rewound(s).read(6), rewound(b).read())
     snakehead::str read_1 = s->read(std::variant<snakehead::Int,
@@ -205,6 +215,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, read_2);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     Tape* t = snakehead::init(snakehead::make<Tape>());
     snakehead::shadow::root<8>(snk_roots_, t);
@@ -216,6 +227,7 @@ void main()
     SNK_CHECK(82);
     snakehead::print(rewound_3->tell());
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     Door* d = snakehead::init(snakehead::make<Door>(), "a");
     snakehead::shadow::root<10>(snk_roots_, d);
@@ -258,6 +270,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, greet_2);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
 }
 

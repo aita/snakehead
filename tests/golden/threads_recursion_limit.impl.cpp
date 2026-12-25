@@ -65,7 +65,8 @@ void ask(snakehead::Int n, snakehead::list<snakehead::str> out_)
     static constexpr snakehead::Function fn_{"ask", "threads_recursion_limit.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(out_), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(out_), snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::try_(
@@ -76,9 +77,13 @@ void ask(snakehead::Int n, snakehead::list<snakehead::str> out_)
             snakehead::shadow::root<2>(snk_roots_, down_1);
             SNK_CHECK(18);
             snakehead::shadow::safe_point();
-            out_.append(snakehead::to_str(down_1));
+            snakehead::str tmp_1 = snakehead::to_str(down_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::root<2>(snk_roots_, down_1);
+            SNK_CHECK(18);
             snakehead::shadow::safe_point();
+            out_.append(tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             out_.append(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -88,13 +93,15 @@ void ask(snakehead::Int n, snakehead::list<snakehead::str> out_)
     SNK_PASS
     // L21: out.append(str(down(100)))
     snakehead::Int down_2 = ::snk::threads_recursion_limit::down(100);
-    snakehead::shadow::root<3>(snk_roots_, down_2);
+    snakehead::shadow::root<4>(snk_roots_, down_2);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    out_.append(snakehead::to_str(down_2));
-    snakehead::shadow::root<3>(snk_roots_, down_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str tmp_2 = snakehead::to_str(down_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, down_2);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
+    out_.append(tmp_2);
 }
 
 // L24: def run_off(out: list[str]) -> None:
@@ -103,7 +110,8 @@ void run_off(snakehead::list<snakehead::str> out_)
     static constexpr snakehead::Function fn_{"run_off", "threads_recursion_limit.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(out_), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(out_), snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::try_(
         [&] {
@@ -113,9 +121,13 @@ void run_off(snakehead::list<snakehead::str> out_)
             snakehead::shadow::root<1>(snk_roots_, endless_1);
             SNK_CHECK(26);
             snakehead::shadow::safe_point();
-            out_.append(snakehead::to_str(endless_1));
+            snakehead::str tmp_1 = snakehead::to_str(endless_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, endless_1);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
+            out_.append(tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             out_.append(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -124,13 +136,15 @@ void run_off(snakehead::list<snakehead::str> out_)
     SNK_PASS
     // L29: out.append(str(down(100)))
     snakehead::Int down_1 = ::snk::threads_recursion_limit::down(100);
-    snakehead::shadow::root<2>(snk_roots_, down_1);
+    snakehead::shadow::root<3>(snk_roots_, down_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    out_.append(snakehead::to_str(down_1));
-    snakehead::shadow::root<2>(snk_roots_, down_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::str tmp_2 = snakehead::to_str(down_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, down_1);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
+    out_.append(tmp_2);
 }
 
 // L32: def in_threads(n: int) -> None:
@@ -202,6 +216,7 @@ void in_threads(snakehead::Int n)
     snakehead::print(snakehead::sys::getrecursionlimit(), outs);
     snakehead::shadow::root<2>(snk_roots_, outs);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 
@@ -284,6 +299,7 @@ void main()
     snakehead::print(outs);
     snakehead::shadow::root<1>(snk_roots_, outs);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 

@@ -19,12 +19,12 @@ file copied.impl.cpp copied.py
 0 13 main()
 23 8 def main() -> None:
 28 9 print(counter_a.count, counter_a.seen, counter_b.current())
-f 24 29 8 main
-32 4 import counter_a
-39 5 import counter_b
-f 33 41 1 <module>
-44 4 import counter_a
-58 8 def main() -> None:
-63 13 main()
+f 24 30 8 main
+33 4 import counter_a
+40 5 import counter_b
+f 34 42 1 <module>
+45 4 import counter_a
+59 8 def main() -> None:
+64 13 main()
 file counter_b.cycle_.cppm counter_b.py
 file counter_b.cycle_.cppm counter_a.py

@@ -1407,7 +1407,6 @@ void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>, snakehe
 snakehead::str TimeoutExpired::str_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     double t = timeout;
     // L135: seconds = str(int(t)) if t == int(t) else str(t)
@@ -1421,7 +1420,9 @@ snakehead::str TimeoutExpired::str_()
     if (t == tmp_1) {
         snakehead::Int tmp_2 = snakehead::to_int(t);
         SNK_CHECK(135);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(tmp_2));
+        snakehead::str tmp_3 = snakehead::to_str(tmp_2);
+        SNK_CHECK(135);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_3);
     } else {
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(t));
     }
@@ -1971,8 +1972,8 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
                         snakehead::shadow::root<1>(snk_roots_, input);
                         SNK_CHECK(798);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);
@@ -2348,8 +2349,8 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                         snakehead::shadow::root<1>(snk_roots_, input);
                         SNK_CHECK(897);
                     },
-                    snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                    })));
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
                 SNK_PASS
             } else {
                 snakehead::shadow::root<1>(snk_roots_, input);
@@ -2523,10 +2524,12 @@ namespace snk::subprocess {
 // described in rule 3.
 snakehead::str list2cmdline(snakehead::list<snakehead::str> seq)
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> result;
     bool needquote = false;
     SNK_ROOTS(snakehead::ctx(), decltype(seq), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, seq);
     snakehead::shadow::root<1>(snk_roots_, result);
     for (snakehead::str arg : seq) {
@@ -2548,7 +2551,14 @@ snakehead::str list2cmdline(snakehead::list<snakehead::str> seq)
                 if (c == "\\") {
                     bs_buf.append(c);
                 } else if (c == "\"") {
-                    result.append(snakehead::str("\\") * snakehead::len(bs_buf) * 2);
+                    // L256: result.append('\\' * len(bs_buf)*2)
+                    snakehead::str value_1 = snakehead::str("\\") * snakehead::len(bs_buf);
+                    snakehead::shadow::root<6>(snk_roots_, value_1);
+                    SNK_CHECK(256);
+                    snakehead::str value_2 = value_1 * 2;
+                    snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(256);
+                    result.append(value_2);
                     snakehead::shadow::root<3>(snk_roots_,
                                                bs_buf = snakehead::list<snakehead::str>());
                     result.append("\\\"");

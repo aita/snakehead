@@ -10,9 +10,9 @@ f 18 54 3 f
 65 10 if isinstance(a, int):
 68 11 a = int(a)
 76 12 return str(a) + f"{a}"
-96 13 return "no"
-f 58 97 9 g
-100 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-148 17 print(g(True), g(False), g(7), g(2.0))
-f 101 174 1 <module>
-177 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+103 13 return "no"
+f 58 104 9 g
+107 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+156 17 print(g(True), g(False), g(7), g(2.0))
+f 108 183 1 <module>
+186 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

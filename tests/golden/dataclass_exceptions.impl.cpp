@@ -75,12 +75,16 @@ SNK_SMALL snakehead::str More::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_exceptions.py", 19};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L20: return f"<{self.code} {self.text}>"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("<", code, " ", text, ">");
+    snakehead::str value_1 = snakehead::format("<", code, " ", text, ">");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(20);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void More::trace_fields(snakehead::Tracer& t) const
@@ -106,11 +110,26 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dataclass_exceptions.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::print(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)),
-                     snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(2))), 2)),
-                     !snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)),
-                     snakehead::exception_str(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(4))), 4)));
+    // L23: print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::Int, snakehead::str);
+    bool snk_u = snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))),
+                                        1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1));
+    snakehead::shadow::safe_point();
+    bool snk_u_1 = snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))),
+                                          1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(2))), 2));
+    snakehead::shadow::safe_point();
+    bool snk_u_2 = !snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))),
+                                           1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1));
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::exception_str(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(4))),
+                                                                           4));
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)),
                      snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(1))), 1)->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Ex>(), snakehead::box(snakehead::Int(1))), 1)),
@@ -120,12 +139,13 @@ void snk_h_top()
     // L27: print(repr(More(3)))
     snakehead::str _repr_1 = snakehead::init_rooted(snakehead::exception_new(snakehead::make<More>(), snakehead::box(snakehead::Int(3))),
                                                     3, "m")->repr_();
-    snakehead::shadow::root<0>(snk_roots_, _repr_1);
+    snakehead::shadow::root<1>(snk_roots_, _repr_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::print(_repr_1);
-    snakehead::shadow::root<0>(snk_roots_, _repr_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, _repr_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -135,13 +155,24 @@ void snk_h_top()
                       29);
         },
         snakehead::except<Ex>([&](Ex* e) {
-            snakehead::print(e->code, snakehead::exception_str(e),
+            SNK_FRAME(void);
+            // L31: print(e.code, str(e), e == Below(7), e == Below(8))
+            snakehead::Int snk_u_3 = e->code;
+            snakehead::shadow::root<2>(snk_roots_, snk_u_3);
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            SNK_CHECK(31);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u_3, tmp_2,
                              e->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(7))), 7)),
                              e->eq_(snakehead::init_rooted(snakehead::exception_new(snakehead::make<Below>(), snakehead::box(snakehead::Int(8))), 8)));
+            snakehead::shadow::root<2>(snk_roots_, snk_u_3);
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // The module's initialisation (dataclass_exceptions.py's top): it runs once, at the first import of the module (again after one that raised).

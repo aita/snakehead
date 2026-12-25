@@ -22,11 +22,11 @@ file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 53 39 def main() -> None:
 62 40 r = _Resource("a")
 64 41 with closing(r) as same:
-70 42 print(same.name, same is r)
-l 68 72
-74 41 with closing(r) as same:
-75 43 print(r.closed)
-77 44 k = keep(_Resource("b"))
-80 45 k.close()
-81 46 print(k.name, k.closed)
-f 54 84 39 main
+71 42 print(same.name, same is r)
+l 68 74
+76 41 with closing(r) as same:
+77 43 print(r.closed)
+79 44 k = keep(_Resource("b"))
+82 45 k.close()
+83 46 print(k.name, k.closed)
+f 54 87 39 main

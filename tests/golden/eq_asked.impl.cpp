@@ -26,8 +26,7 @@ SNK_SMALL bool V::eq_(V* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked.py", 7};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::print_with(" ", " ", "eq");
     return n == other->n;
 }
@@ -37,8 +36,7 @@ SNK_SMALL snakehead::Int V::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "eq_asked.py", 17};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     return snakehead::hash_int(n);
 }
 
@@ -72,10 +70,11 @@ std::variant<bool, std::monostate> V::snk_h_eq_object(snakehead::Any other)
     }
     if (snakehead::any_is_float(other)) {
         // L14: return float(self.n) == other
-        double tmp_7 = snakehead::to_float(n);
-        double tmp_8 = snakehead::unbox_float(other, nullptr);
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(n, value_1), 14);
+        double tmp_7 = snakehead::unbox_float(other, nullptr);
         SNK_CHECK(14);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_7 == tmp_8};
+        return std::variant<bool, std::monostate>{std::in_place_index<0>, value_1 == tmp_7};
     }
     return std::variant<bool, std::monostate>{std::in_place_index<1>};
 }

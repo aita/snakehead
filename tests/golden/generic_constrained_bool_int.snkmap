@@ -9,5 +9,5 @@ f 31 36 10 both
 file generic_constrained_bool_int.impl.cpp generic_constrained_bool_int.py
 21 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))
 37 15 print(both(True, 2), both(1, 2.5), both(True, 0.5), both(2, 3))
-f 22 46 1 <module>
-49 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))
+f 22 47 1 <module>
+50 14 print(same(True, 1), same(3, True), same(2, 2), same(True, False))

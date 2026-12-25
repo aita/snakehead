@@ -97,9 +97,12 @@ template <class T> std::pair<snakehead::list<T>, Node*> Joiner<T>::parts(T x, sn
             snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
-            snakehead::shadow::root<3>(snk_roots_,
-                                       chain = snakehead::init(snakehead::make<Node>(), snakehead::format("link", i_big_1), chain));
+            // L26: chain = Node("link" + str(i), chain)
+            snakehead::str value_1 = snakehead::format("link", i_big_1);
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
+            SNK_CHECK(26);
+            snakehead::shadow::root<3>(snk_roots_,
+                                       chain = snakehead::init(snakehead::make<Node>(), value_1, chain));
             out_.append(x + sep);
             ::snk::generic_constrained_collected::churn(20);
             SNK_CHECK(28);

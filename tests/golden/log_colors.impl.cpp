@@ -27,6 +27,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print_with(" ", "", s.replace("\033", "^"));
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     return snakehead::len(s);
 }
@@ -100,6 +101,7 @@ void main()
                                                                                                                                  snakehead::Any>{{"x", snakehead::box(snakehead::Int(1))}});
                 snakehead::shadow::root<3>(snk_roots_, made_15_48_);
                 snakehead::shadow::root<2>(snk_roots_, level);
+                SNK_CHECK(15);
                 if (made_15_48_.index() != 1) {
                     ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_15_48_), "log_colors",
                                                     level, "m", "log_colors.py", 15, "main");
@@ -119,6 +121,7 @@ void main()
                       17);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
             snakehead::exception_add_note(e, "noted");
             snakehead::shadow::safe_point();
             snakehead::try_(
@@ -129,6 +132,7 @@ void main()
                               21);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* f) {
+                    SNK_FRAME(void);
                     if (snakehead::log::on<"log_colors", 40>()) {
                         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_23_51_ = snakehead::log::emit("log_colors",
                                                                                                                                          40,
@@ -140,6 +144,7 @@ void main()
                                                                                                                                          f,
                                                                                                                                          snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))});
                         snakehead::shadow::root<4>(snk_roots_, made_23_51_);
+                        SNK_CHECK(23);
                         snakehead::shadow::safe_point();
                         if (made_23_51_.index() != 1) {
                             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_23_51_),
@@ -152,11 +157,9 @@ void main()
                     }
                     snakehead::shadow::safe_point();
                 }));
-            snakehead::onward_if_raised();
-            snakehead::shadow::safe_point();
+            SNK_PASS
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // log_colors.py's top, which the initialisation runs.

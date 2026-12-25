@@ -13,9 +13,9 @@ file keyword.impl.cpp ../../stdlib/keyword.py
 file std_keyword.cppm std_keyword.py
 file std_keyword.impl.cpp std_keyword.py
 18 2 import keyword
-27 4 print(keyword.kwlist)
-29 5 print(keyword.softkwlist)
-31 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
-52 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
-f 19 57 1 <module>
-60 2 import keyword
+28 4 print(keyword.kwlist)
+31 5 print(keyword.softkwlist)
+34 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
+56 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
+f 19 69 1 <module>
+72 2 import keyword

@@ -94,6 +94,7 @@ from hir import (
     TCoro,
     TDict,
     TDictView,
+    TEnum,
     Test,
     TFixed,
     TFloat,
@@ -102,6 +103,7 @@ from hir import (
     TInt,
     TIter,
     TList,
+    TLiteral,
     TNone,
     ToFloat,
     TOptional,
@@ -128,6 +130,7 @@ from hir import (
     find_method,
     generic_of,
     is_default_text,
+    is_exception_class,
     own_exprs,
     stmt_blocks,
     stmt_exprs,
@@ -138,9 +141,18 @@ from hir import (
 )
 from leaves import Leaves
 from range_walk import Analysis
-from ranges import WORD, Ranges
-from texts import Texts, is_log_call
-from unset import ProtocolReads
+from ranges import WORD, Range, Ranges
+from texts import Texts, holds_any, is_log_call
+from type_ops import Types
+from unset import ProtocolReads, bit_owner
+
+# the text of an exception, by its args
+EXCEPTION_TEXTS = [
+    "snakehead::exception_str", "snakehead::exception_repr", "snakehead::exception_str_or_none", "snakehead::exception_repr_or_none",
+]
+
+# a dict's views and clear() run no method of its keys
+NO_KEY_RUN = ["keys", "values", "items", "keys_view", "values_view", "items_view", "clear"]
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [
@@ -182,6 +194,9 @@ VALUE_ERROR = frozenset(
         "snakehead::hash_frozenset",
     ]
 )  # fmt: skip
+
+# (the methods that take a place, a width or a count second)
+WORD_SECOND = frozenset(["insert", "pop", "zfill", "center", "ljust", "rjust", "split_whitespace"])
 
 TEXT_DUNDERS = ["__str__", "__repr__", "__format__"]
 KEY_DUNDERS = ["__eq__", "__hash__"]
@@ -345,6 +360,66 @@ def int_bits(x: Expr) -> int | None:
             return None
 
 
+def is_int_result(t: Ty) -> bool:
+    match t:
+        case TInt() | TLiteral(TInt(), _):
+            return True
+        case _:
+            return False
+
+
+def word_arguments(b: Builtin, xs: list[Expr]) -> list[Expr]:
+    """The arguments of a built-in that it takes as a machine integer (a place, a width, a count): an int past 64 bits is
+    CPython's OverflowError."""
+    at: list[int] = []
+    if b.form == "method":
+        if b.cpp in WORD_SECOND:
+            at = [1]
+        elif b.cpp == "split" or b.cpp == "rsplit":
+            at = [2]
+        elif b.cpp == "replace":
+            at = [3]
+    elif b.form == "function":
+        if b.cpp.endswith("::of_count"):
+            at = [0]
+        elif b.cpp == "snakehead::percent_spec":
+            at = [3, 5]
+    return [xs[i] for i in at if i < len(xs) and is_int_result(xs[i].ty)]
+
+
+def has_surrogate(text: bytes) -> bool:
+    return any(c == 0xED and i + 1 < len(text) and text[i + 1] >= 0xA0 for i, c in enumerate(text))
+
+
+def plain(t: Ty) -> bool:
+    return isinstance(t, (TInt, TFloat, TBool, TFixed))
+
+
+def encodes(x: Expr) -> bool:
+    """Whether what print() writes of x holds no lone surrogate for certain, which stdout does not take."""
+    match x.e, x.ty:
+        case StrLit(_, data, False), _:
+            return not has_surrogate(data)
+        case Format(_, parts), _:
+            return all(
+                not has_surrogate(q.text) if q.value is None else q.digits >= 0 or encodes(q.value) for q in parts
+            )
+        case Call(CBuiltin(Builtin("str" | "repr")), [y]), _:
+            return encodes(y)
+        case _, (TInt() | TFloat() | TBool() | TNone() | TFixed() | TBytes() | TByteArray() | TEnum()):
+            return True
+        case _, (TList(t) | TTupleOf(t)):
+            return plain(t)
+        case _, TSet(t):
+            return isinstance(t, TInt)
+        case _, TDict(k, v):
+            return isinstance(k, TInt) and isinstance(v, (TInt, TFloat, TBool))
+        case _, TTuple(ts):
+            return all(plain(t) or isinstance(t, TNone) for t in ts)
+        case _:
+            return False
+
+
 def masks(x: Expr) -> bool:
     v = FOLDING.const_value(x)
     return v is not None and v >= 0
@@ -467,6 +542,11 @@ class Sites:
         self.assigned: dict[int, int] = {}
 
 
+def below(c: Cls) -> Cls:
+    """A class of its own below c, by which a claim tells it from others of c."""
+    return Cls(c.index, c.name, c.module, builtin=True, base=c)
+
+
 class Effects:
     def __init__(self, p: Program) -> None:
         self.program = p
@@ -483,6 +563,12 @@ class Effects:
                 if base != "":
                     made.base = self.builtin[base]
                 self.builtin[name] = made
+        # two errors of texts, each a class of its own below CPython's, by which a claim tells them from others of that
+        # class: what print() raises for a str that stdout does not take, a lone surrogate, and the ValueError of an int
+        # past 4300 digits, for which claims.py's Texts looks
+        self.unwritten = below(self.builtin["UnicodeEncodeError"])
+        self.too_long = below(self.builtin["ValueError"])
+        self.unordered = below(self.builtin["TypeError"])  # a set among the values of a log call
         self.funcs: list[Func] = []
         for m in p.modules:
             self.funcs.extend(m.funcs)
@@ -508,6 +594,8 @@ class Effects:
         self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
         self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
+        self.module = ""  # of the function whose raise set is looked at
+        self.in_generator = False
         self.by_form = False  # once find() is done: float_overflows as the passes after this one and the lowering ask
         # While the raise sets are found the OverflowError of an int given to a host's method claimed @noraise is a class
         # of its own below OverflowError, by which the check of a claim knows it (Claims.body); settle() ends that.
@@ -525,7 +613,21 @@ class Effects:
         self.fn_raises: list[tuple[Ty, list[Cls]]] = []
         self.sites = Sites()
         self.texts = Texts(p)
+        self.types = Types(p)
         self.value_types: list[Ty] = []
+
+    def written(self, rs: list[Cls]) -> list[Cls]:
+        """A raise set without the texts' own classes."""
+        out = rs
+        for mark in [self.unwritten, self.too_long, self.unordered]:
+            own = mark.base
+            if own is None:
+                continue
+            if any(c is own for c in out):
+                out = [c for c in out if c is not mark]
+            else:
+                out = [own if c is mark else c for c in out]
+        return out
 
     def err(self, *names: str) -> list[Cls]:
         return [self.builtin[n] for n in names]
@@ -879,6 +981,8 @@ class Effects:
         own = self.own_raises(m)
         for o in m.overrides:
             own = union(own, self.meth_raises(o))
+        if is_default_text(m):
+            own = union(own, self.generated_text_raises(m.cls))
         for r in self.default_runs(m):
             if r is not m:
                 own = union(own, self.meth_raises(r))
@@ -968,9 +1072,11 @@ class Effects:
             case _:
                 return []
 
-    def look(self, id: str, params: list[Param], body: list[Stmt]) -> None:
+    def look(self, id: str, module: str, generator: bool, params: list[Param], body: list[Stmt]) -> None:
         """The function whose raise set is looked at."""
         self.looked = id
+        self.module = module
+        self.in_generator = generator
         self.params = params
         self.body = body
 
@@ -1000,12 +1106,148 @@ class Effects:
         found = self.ranges().walk.exprs.get(id(x))
         return found is not None and found.info.range.full()
 
+    # -- ints past the machine's, and texts of ints past 4300 digits --
+
+    def int_in_text(self, t: Ty, printed: bool = True, seen: list[Cls] | None = None) -> bool:
+        """Whether the text of a value of type t may hold an int past 4300 digits, whose text is CPython's ValueError.
+        `printed`: the value itself, where its __str__ goes first."""
+        met: list[Cls] = [] if seen is None else seen
+        match t:
+            case TInt() | TVar():
+                return True
+            case TList(u) | TTupleOf(u) | TOptional(u) | TSet(u) | TFrozenSet(u):
+                return self.int_in_text(u, False, met)
+            case TDict(k, v) | TDictView(_, k, v):
+                return self.int_in_text(k, False, met) or self.int_in_text(v, False, met)
+            case TTuple(ts) | TUnion(ts):
+                return any(self.int_in_text(u, False, met) for u in ts)
+            case TClass() as named:
+                c = self.cls(named)
+                if any(generic_of(c) is d for d in met):
+                    return False
+                met.append(generic_of(c))
+                g = generated_by(c, "__repr__")
+                own = find_method(c, "__str__")
+                if g is not None and not (printed and own is not None and not is_default_text(own)):
+                    for f in g.dfields:
+                        if f.in_repr and self.int_in_text(self.types.member_type(c, f.ty), False, met):
+                            return True
+                return any(self.int_in_text(TClass(k.index), printed, met) for k in generic_of(c).subclasses)
+            case _:
+                return False
+
+    def exception_in_text(self, t: Ty, printed: bool = True, seen: list[Cls] | None = None) -> bool:
+        """Whether it may show an exception, whose args may hold such an int, or one another too deep (RecursionError)."""
+        met: list[Cls] = [] if seen is None else seen
+        match t:
+            case TList(u) | TTupleOf(u) | TOptional(u) | TSet(u) | TFrozenSet(u):
+                return self.exception_in_text(u, False, met)
+            case TDict(k, v) | TDictView(_, k, v):
+                return self.exception_in_text(k, False, met) or self.exception_in_text(v, False, met)
+            case TTuple(ts) | TUnion(ts):
+                return any(self.exception_in_text(u, False, met) for u in ts)
+            case TClass() as named:
+                c = self.cls(named)
+                if is_exception_class(c):
+                    return True
+                if any(generic_of(c) is d for d in met):
+                    return False
+                met.append(generic_of(c))
+                g = generated_by(c, "__repr__")
+                own = find_method(c, "__str__")
+                if g is not None and not (printed and own is not None and not is_default_text(own)):
+                    for f in g.dfields:
+                        if f.in_repr and self.exception_in_text(self.types.member_type(c, f.ty), False, met):
+                            return True
+                return any(self.exception_in_text(TClass(k.index), printed, met) for k in generic_of(c).subclasses)
+            case _:
+                return False
+
+    def args_text(self) -> list[Cls]:
+        """What the text of an exception raises for its args."""
+        return [self.too_long] + self.err("RecursionError")
+
+    def int_range(self, x: Expr) -> Range | None:
+        """The range of an int, where the function's are looked at."""
+        if self.by_form or not is_int_result(x.ty):
+            return None
+        found = self.ranges().walk.exprs.get(id(x))
+        return None if found is None else found.info.range
+
     def fits_word(self, x: Expr) -> bool:
-        if self.by_form or x.ty != TInt():
+        """Whether an int fits 64 bits for certain: by its form, or by the ranges of the function being looked at (the
+        lowering, which asks without them, tests more, never less)."""
+        match x.e:
+            case Widen(Expr(ty=TFixed("u64"))):
+                return False
+            case _:
+                return self.int_known_word(x)
+
+    def short_text(self, x: Expr) -> bool:
+        """Whether its text has fewer than 4300 digits, likewise."""
+        n = int_bits(x)
+        if FOLDING.const_value(x) is not None or (n is not None and n <= 14000):
+            return True
+        r = self.int_range(x)
+        return r is not None and r.full()
+
+    def long_text(self, x: Expr) -> bool:
+        return self.int_in_text(x.ty) and not (is_int_result(x.ty) and self.short_text(x))
+
+    def argument_raises(self, x: Expr, b: Builtin, xs: list[Expr]) -> list[Cls]:
+        """What a built-in raises for its arguments' values, its own table apart: the text of an int past 4300 digits, an
+        int past the machine's, a nan as a key."""
+        shown = b.form == "function" and b.cpp in EXCEPTION_TEXTS
+        if b.op in ("print", "str", "repr"):
+            shown = shown or any(self.exception_in_text(y.ty) for y in xs)
+        before = self.args_text() if shown else []
+        out: list[Cls] = []
+        text = b.op in ("print", "str", "repr") or (b.form == "function" and b.cpp == "snakehead::int_text")
+        if text and any(self.long_text(y) for y in xs):
+            out = [self.too_long]
+        elif b.op == "print" and not b.flag and not all(encodes(y) for y in xs):
+            out = [self.unwritten]
+        elif is_log_call(b) and any(holds_any(y.ty) for y in (xs[1:] if b.cpp == "snakehead::log::emit_bound" else xs)):
+            out = [self.unordered]  # (a Logger's own values, emit_bound's first, are converted ones)
+        if b.form == "function" and b.cpp == "snakehead::format_int" and len(xs) > 0 and not self.fits_word(xs[0]):
+            out = union(out, self.format_raises(xs[1:]))
+        if any(not self.fits_word(y) for y in word_arguments(b, xs)):
+            out = union(out, self.err("OverflowError"))
+        if (len(xs) > 1 and keyed_by_float(xs[0].ty)) or (len(xs) > 0 and keyed_by_float(x.ty)):
+            out = union(out, self.err("ValueError"))
+        return union(before, out)
+
+    def format_raises(self, spec: list[Expr]) -> list[Cls]:
+        """What the format of an int past 64 bits raises, by its type's letter: base 2, 8 or 16 has no limit."""
+        if len(spec) > 0:
+            match spec[0].e:
+                case StrLit(n, data, False) if n > 0:
+                    if data[n - 1] in b"bBoOxX":
+                        return []
+                    return self.err("OverflowError") if data[n - 1] in b"eEfFgG%c" else [self.too_long]
+                case _:
+                    pass
+        return self.err("ValueError", "OverflowError")
+
+    def unassigned(self, v: Var) -> list[Cls]:
+        """A module variable its module's top may leave unassigned, whose flag each read tests."""
+        if not (v.is_global and v.maybe_unbound):
+            return []
+        return self.err("NameError") if v.module == self.module else self.err("AttributeError")
+
+    def range_may_cut(self, v: Var, start: Expr, stop: Expr) -> bool:
+        """Whether a range() loop of a generator, whose counter is a machine integer, may end with an OverflowError, where
+        its values pass 64 bits."""
+        if not self.in_generator or not v.raw:
             return False
-        a = self.ranges()
-        found = a.walk.exprs.get(id(x))
-        return found is not None and a.ranges.held(found.info.range) == WORD
+        return not (self.int_known_word(start) and self.int_known_word(stop))
+
+    def int_known_word(self, x: Expr) -> bool:
+        n = int_bits(x)
+        if FOLDING.const_value(x) is not None or (n is not None and n <= 64):
+            return True
+        r = self.int_range(x)
+        return r is not None and self.ranges().ranges.held(r) == WORD
 
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
@@ -1035,8 +1277,8 @@ class Effects:
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
-            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
-                return self.err("TypeError")
+            case Local(v):  # (None again: Lexpr's still_object)
+                return union(self.err("TypeError") if self.optional_global(x) else [], self.unassigned(v))
             case NotNone(_, use):
                 match use:
                     case "passed" | "raises":
@@ -1049,10 +1291,12 @@ class Effects:
                 return self.err("AttributeError") if self.checked(x) != "" else []
             case NarrowedAs():
                 return self.err("TypeError", "AttributeError")
-            case Call(CBuiltin(), [Expr(ty=t), _, *_]) if keyed_by_float(t):
-                return self.err("ValueError")
-            case Call(CBuiltin(), [_, *_]) if keyed_by_float(x.ty):
-                return self.err("ValueError")
+            case Call(CBuiltin(called), xs):
+                return self.argument_raises(x, called, xs)
+            case Format(_, parts):
+                shown = [q.value for q in parts if q.value is not None and q.digits < 0]
+                before = self.args_text() if any(self.exception_in_text(y.ty) for y in shown) else []
+                return union(before, [self.too_long] if any(self.long_text(y) for y in shown) else [])
             case _:
                 return []
 
@@ -1081,8 +1325,16 @@ class Effects:
                 return may_change(y)
             case Field(o, f):
                 return self.checked_field(o, f)
+            case Index(Expr(ty=TList() | TStr() | TTupleOf() | TBytes() | TByteArray() | TArray() | TDict()), _):
+                return True
+            case Local(v):
+                return self.optional_global(x) or len(self.unassigned(v)) > 0
             case _:
                 return False
+
+    def loop_may_change(self, x: Expr, body: list[Stmt]) -> bool:
+        """Whether a loop over x may find its dict changed: by its body, or by another thread."""
+        return iterates_dict(x) and (self.threads or may_write_dict(body))
 
     def has_checked_read(self, x: Expr) -> bool:
         if id(x) not in self.checked_reads:
@@ -1110,12 +1362,36 @@ class Effects:
             case _:
                 return []
 
+    def generated_reads_unset(self, c: Cls, name: str) -> bool:
+        """Whether the method a dataclass generates, c's or a subclass's, reads a field that may be unset."""
+        g = generated_by(c, name)
+        if g is not None:
+            for f in g.dfields:
+                read = f.in_repr if name == "__repr__" else f.in_compare
+                if read and bit_owner(c, f.name) is not None:
+                    return True
+        return any(self.generated_reads_unset(s, name) for s in generic_of(c).subclasses)
+
+    def generated_text_raises(self, c: Cls) -> list[Cls]:
+        """What the __repr__ a dataclass generates raises, c's or a subclass's, behind the default __str__ or
+        __format__ of c: a field not set, the text of a long int, the depth of a recursive one."""
+        t = TClass(c.index)
+        out = self.err("AttributeError") if self.generated_reads_unset(c, "__repr__") else []
+        for k in self.classes_in(t):
+            if self.generates(k, "__repr__") and generated_key(k, "__repr__") in self.recursive:
+                out = union(out, self.err("RecursionError"))
+        if self.int_in_text(t):
+            out = union(out, [self.too_long])
+        return union(out, self.args_text()) if self.exception_in_text(t) else out
+
     def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
         out: list[Cls] = []
         for c in self.classes_for(names, x.ty):
             for n in names:
                 made = generated_name(n)
+                if self.generated_reads_unset(c, made):
+                    out = union(out, self.err("AttributeError"))
                 if self.generates(c, made) and generated_key(c, made) in self.recursive:
                     out = union(out, self.err("RecursionError"))
                 for m in self.runtime_dunder(c, n):
@@ -1134,6 +1410,8 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
+            case Call(CBuiltin(Builtin(cpp=form)), _) if form in NO_KEY_RUN:
+                pass
             case Call(CBuiltin(b), xs) if is_log_call(b):
                 # what its texts raise stays in the record, but for what is no Exception (sys.exit()'s)
                 for y in xs:
@@ -1158,6 +1436,34 @@ class Effects:
             case _:
                 pass
         return out
+
+    def result_tested(self, x: Expr) -> bool:
+        """An operation tested after it, its value in a temporary: one that may leave an exception pending and has no form that
+        says so in its result."""
+        match x.e:
+            case ToFloat(y):
+                return self.float_overflows(y)
+            case Arith():
+                if FOLDING.folds(x) or self.arith_tested(x):
+                    return False
+                return len(self.op_raises(x)) > 0 or len(self.runtime_calls_raise(x)) > 0
+            case Compare(op, a, _):
+                return len(self.compare_raises(op, a)) == 0 and len(self.runtime_calls_raise(x)) > 0
+            case Chain() | Format():
+                return len(self.op_raises(x)) > 0 or len(self.runtime_calls_raise(x)) > 0
+            case _:
+                return False
+
+    def call_raises(self, x: Expr) -> list[Cls]:
+        """What a call leaves pending: what its callee raises, what its arguments' values do, and what the runtime runs of the
+        program's code in it."""
+        match x.e:
+            case Call(CBuiltin(Builtin(writes_receiver=True)) as change, [r, *_]) if len(self.change_raises(r.ty)) > 0:
+                return union(self.change_raises(r.ty), union(self.callee_raises(change), union(self.op_raises(x), self.runtime_calls_raise(x))))
+            case Call(c, xs) if not self.cannot_raise(c, xs):
+                return union(self.callee_raises(c), union(self.op_raises(x), self.runtime_calls_raise(x)))
+            case _:
+                return []
 
     def exprs_raise(self, xs: list[Expr]) -> list[Cls]:
         out: list[Cls] = []
@@ -1211,7 +1517,7 @@ class Effects:
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return True
-            case Local() if self.optional_global(x):  # (None again: Lexpr's still_object)
+            case Local(v) if self.optional_global(x) or len(self.unassigned(v)) > 0:  # (None again: Lexpr's still_object)
                 return True
             case Operator(m, a, b):
                 return m.fails or self.any_fails([a, b])
@@ -1271,7 +1577,9 @@ class Effects:
     def own_raises_of(self, s: Stmt) -> list[Cls]:
         match s.s:
             case AugLocal(v, op, x):
-                return self.arith_raises(op, v.ty, x)
+                return union(self.unassigned(v), self.arith_raises(op, v.ty, x))
+            case ForRange(v, start, stop) if self.range_may_cut(v, start, stop):
+                return self.err("OverflowError")
             case AugField(o, f, op, x):
                 unset = self.err("AttributeError") if self.checked_field(o, f) else []
                 return union(unset, self.arith_raises(op, f.ty, x))
@@ -1298,7 +1606,7 @@ class Effects:
                 return self.err("IndexError", "KeyError")
             case Unpack(_, Expr(ty=TList())):
                 return self.err("ValueError")
-            case ForList(_, x, b) if iterates_dict(x) and may_write_dict(b):
+            case ForList(_, x, b) if self.loop_may_change(x, b):
                 return self.err("RuntimeError")
             case _:
                 return []
@@ -1366,8 +1674,8 @@ class Effects:
         if s.id in self.polling or self.any_fails(stmt_exprs(s)):
             return True
         match s.s:
-            case ForList(_, x, b) if iterates_dict(x):
-                return self.block_fails(b) or may_write_dict(b)
+            case ForList(_, x, b) if self.loop_may_change(x, b):
+                return True
             case ForIter(_, g, b):
                 match g.e:
                     case Call(CFunc(f), _):
@@ -1847,7 +2155,7 @@ class FixedPoint:
         counts = self.counted[i]
         match self.graph.nodes[i]:
             case NFunc(f):
-                e.look(func_id(f), f.params, f.body)
+                e.look(func_id(f), f.module, f.generator, f.params, f.body)
                 r = self.counted_raises(e.block_raises(f.body), counts, func_key(f))
                 fails = e.block_fails(f.body) or counts
                 if f.generator:
@@ -1857,7 +2165,7 @@ class FixedPoint:
                     f.fails = fails
                     self.changed(i)
             case NMeth(m):
-                e.look(meth_id(m), m.params, m.body)
+                e.look(meth_id(m), m.cls.module, False, m.params, m.body)
                 r = self.counted_raises(e.block_raises(m.body), counts, meth_key(m))
                 fails = e.block_fails(m.body) or counts
                 if len(r) != len(m.raises) or fails != m.fails:

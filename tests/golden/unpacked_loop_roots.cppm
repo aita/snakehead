@@ -51,6 +51,7 @@ struct nodes final : snakehead::Generator<Node*, snakehead::NoneType, snakehead:
     std::int64_t i_a_1;
     std::int64_t i_b_1;
     bool i_cut_1;
+    Node* item_1 = nullptr;
 
     explicit nodes(snakehead::list<Node*> xs);
 

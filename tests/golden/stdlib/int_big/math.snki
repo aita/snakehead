@@ -2,7 +2,7 @@ snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
 const e: float
-def factorial(n: int) -> int: may raise ValueError; may allocate
+def factorial(n: int) -> int: may raise ValueError, OverflowError; may allocate
 def _gcd2(a: int, b: int) -> int: may allocate
 def gcd(integers: tuple[int, ...]) -> int: may allocate
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate

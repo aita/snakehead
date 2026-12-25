@@ -50,9 +50,9 @@ file inventory.hpp inventory.py
 152 29 class Stock:
 169 41 def counts(stocks: list[Stock]) -> Iterator[int]:
 196 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-235 55 def pick[T](xs: list[T], i: int) -> T:
-240 56 return xs[i % len(xs)]
-f 236 243 55 pick
+232 55 def pick[T](xs: list[T], i: int) -> T:
+237 56 return xs[i % len(xs)]
+f 233 242 55 pick
 file inventory.cpp inventory.py
 28 30 def __init__(self, kind: Kind, count: int) -> None:
 30 31 self.kind = kind
@@ -69,16 +69,16 @@ c 65 102 41 counts
 151 49 for s in stocks:
 161 50 yield s.count
 c 147 174 46 guarded
-180 52 print("guarded done")
-c 178 181 46 guarded
-198 48 try:
-c 185 220 46 guarded
-277 60 def clamp(n: int) -> int:
-282 61 return min(n, LIMIT)
-f 278 283 60 clamp
-286 16 def label(self) -> str:
-291 17 return self.name.lower()
-f 287 292 16 Kind_label
+191 48 try:
+201 52 print("guarded done")
+203 48 try:
+c 178 213 46 guarded
+270 60 def clamp(n: int) -> int:
+275 61 return min(n, LIMIT)
+f 271 276 60 clamp
+279 16 def label(self) -> str:
+284 17 return self.name.lower()
+f 280 285 16 Kind_label
 file zoo.hpp zoo.py
 0 79 main()
 28 20 class Circle(Shape):
@@ -95,52 +95,52 @@ f 24 30 21 __init__
 69 75 yield c * 10
 c 59 87 71 guarded
 103 74 for c in inventory.guarded(stocks):
-c 91 120 71 guarded
-172 30 def capped(n: int) -> int:
-177 31 if n < 1 or n > 1000:
-178 32 return 0
-181 33 return max(clamp(n), inventory.clamp(n - 1))
-f 173 186 30 capped
-189 36 def take_all(stocks: list[Stock], n: int) -> int:
-194 37 failures = 0
-198 38 for s in stocks:
-202 39 try:
-205 40 s.take(n)
-l 203 207
-209 42 failures += 1
-l 208 210
-211 39 try:
-213 43 return failures
-f 190 214 36 take_all
-217 46 def main() -> None:
-232 47 a = Vec(1.0, 2.0)
-234 48 b = unit_x() + a.scaled(2.0)
-237 49 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
-242 50 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-253 51 for s in shapes:
-258 52 print(s.describe())
+c 91 119 71 guarded
+171 30 def capped(n: int) -> int:
+176 31 if n < 1 or n > 1000:
+177 32 return 0
+180 33 return max(clamp(n), inventory.clamp(n - 1))
+f 172 185 30 capped
+188 36 def take_all(stocks: list[Stock], n: int) -> int:
+193 37 failures = 0
+197 38 for s in stocks:
+201 39 try:
+204 40 s.take(n)
+l 202 206
+208 42 failures += 1
+l 207 209
+210 39 try:
+212 43 return failures
+f 189 213 36 take_all
+216 46 def main() -> None:
+231 47 a = Vec(1.0, 2.0)
+233 48 b = unit_x() + a.scaled(2.0)
+236 49 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+241 50 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
+252 51 for s in shapes:
+257 52 print(s.describe())
 263 53 print(total_area(shapes), geometry.shapes.spread(shapes))
 270 54 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
 273 55 left = [c for c in inventory.counts(stocks)]
 292 56 print(take_all(stocks, 2), left)
-299 57 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-317 58 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-328 59 print(capped(9), capped(2))
-336 60 for c in inventory.guarded(stocks):
-345 61 print("first", c)
-347 62 break
-l 339 351
-l 352 356
-358 60 for c in inventory.guarded(stocks):
-359 63 seen = [c for c in inventory.guarded(stocks)]
-l 366 376
-l 377 381
-387 64 print(sum(seen))
-391 65 for c in guarded(stocks):
-401 66 print("wrapped", c)
-403 67 break
-l 395 407
-l 408 412
-414 65 for c in guarded(stocks):
-415 68 inventory.Stock(Kind.TOY, 0).take(1)
-f 218 418 46 main
+300 57 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
+319 58 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+331 59 print(capped(9), capped(2))
+340 60 for c in inventory.guarded(stocks):
+349 61 print("first", c)
+352 62 break
+l 343 356
+l 357 361
+363 60 for c in inventory.guarded(stocks):
+364 63 seen = [c for c in inventory.guarded(stocks)]
+l 371 381
+l 382 386
+392 64 print(sum(seen))
+397 65 for c in guarded(stocks):
+407 66 print("wrapped", c)
+410 67 break
+l 401 414
+l 415 419
+421 65 for c in guarded(stocks):
+422 68 inventory.Stock(Kind.TOY, 0).take(1)
+f 217 425 46 main

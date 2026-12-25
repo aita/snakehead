@@ -30,9 +30,14 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L12: return "plugin " + str(self.n)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("plugin ", n);
+    snakehead::str value_1 = snakehead::format("plugin ", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Plugin::trace_fields(snakehead::Tracer& t) const
@@ -53,9 +58,14 @@ SNK_SMALL snakehead::str Echo::run()
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L17: return "echo " + str(self.n)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("echo ", n);
+    snakehead::str value_1 = snakehead::format("echo ", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Echo::trace_fields(snakehead::Tracer& t) const
@@ -94,7 +104,8 @@ void load(snakehead::str name)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(name), snakehead::stack<Echo>, snakehead::stack<Plugin>,
               const snakehead::Descriptor*, const snakehead::Descriptor*, snakehead::str,
-              snakehead::str, Plugin*, const snakehead::Descriptor*, Plugin*, snakehead::str);
+              snakehead::str, snakehead::str, Plugin*, const snakehead::Descriptor*, Plugin*,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::stack<Echo> echo_obj;
     snakehead::shadow::root<1>(snk_roots_, echo_obj);
@@ -186,30 +197,39 @@ void load(snakehead::str name)
             snakehead::shadow::unroot<4>(snk_roots_);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-            snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L35: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
             returning = true;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     if (returning)
         return;
-    snakehead::shadow::safe_point();
     if (t == nullptr) {
         snakehead::print(name, "not found");
         snakehead::shadow::root<0>(snk_roots_, name);
+        SNK_CHECK(38);
         snakehead::shadow::safe_point();
     } else {
         Plugin* snk_h_tcall_value_40_12;
         // L40: p = t(7)
         const snakehead::Descriptor* snk_h_tcall_type_40_12 = t;
-        snakehead::shadow::root<8>(snk_roots_, snk_h_tcall_type_40_12);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_tcall_type_40_12);
         std::int64_t snk_h_tcall_arg0_40_12 = 7;
         if (snk_h_tcall_type_40_12 == &Echo::descriptor) {
-            snakehead::shadow::root<7>(snk_roots_,
+            snakehead::shadow::root<8>(snk_roots_,
                                        snk_h_tcall_value_40_12 = snakehead::init(echo_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
             snakehead::shadow::safe_point();
         } else if (snk_h_tcall_type_40_12 == &Plugin::descriptor) {
-            snakehead::shadow::root<7>(snk_roots_,
+            snakehead::shadow::root<8>(snk_roots_,
                                        snk_h_tcall_value_40_12 = snakehead::init(plugin_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
             snakehead::shadow::safe_point();
         } else {
@@ -217,22 +237,23 @@ void load(snakehead::str name)
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Plugin that this call does not know (calling a type[Plugin] makes the program's classes known where it is checked)"))),
                       40);
         }
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<9>(snk_roots_);
         Plugin* p = snk_h_tcall_value_40_12;
-        snakehead::shadow::root<9>(snk_roots_, p);
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::root<10>(snk_roots_, p);
+        snakehead::shadow::unroot<8>(snk_roots_);
         // L41: print(name, t.__name__, p.run())
         snakehead::str snk_u = snakehead::type_attr_name(t);
-        snakehead::shadow::root<10>(snk_roots_, snk_u);
+        snakehead::shadow::root<11>(snk_roots_, snk_u);
         snakehead::shadow::root<3>(snk_roots_, t);
         snakehead::shadow::safe_point();
         snakehead::str run_1 = p->run();
-        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(41);
         snakehead::print(name, snk_u, run_1);
         snakehead::shadow::root<0>(snk_roots_, name);
-        snakehead::shadow::root<10>(snk_roots_, snk_u);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::root<11>(snk_roots_, snk_u);
+        snakehead::shadow::unroot<11>(snk_roots_);
+        SNK_CHECK(41);
         snakehead::shadow::safe_point();
     }
 }

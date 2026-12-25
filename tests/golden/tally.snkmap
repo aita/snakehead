@@ -9,15 +9,15 @@ file tally.impl.cpp tally.py
 37 12 for i in range(10):
 43 13 add(_square(i))
 49 14 print("total", total(), total() * total())
-61 15 print(label("tally"))
-69 16 half = scale(f32(0.5))
-73 17 print(half, scale(f32(0.1)), half * 2.0)
-80 18 print(share(5))
-85 19 try:
-88 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
-l 86 92
-96 22 print("OverflowError:", e, total())
-l 93 108
-109 19 try:
-111 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 32 116 11 main
+62 15 print(label("tally"))
+71 16 half = scale(f32(0.5))
+75 17 print(half, scale(f32(0.1)), half * 2.0)
+82 18 print(share(5))
+88 19 try:
+91 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
+l 89 95
+99 22 print("OverflowError:", e, total())
+l 96 113
+114 19 try:
+116 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 32 122 11 main

@@ -427,14 +427,19 @@ snakehead::Int DecompressReader::seek(snakehead::Int offset, snakehead::Int when
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(offset), decltype(whence), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(offset), decltype(whence), snakehead::str,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, offset);
     snakehead::shadow::root<2>(snk_roots_, whence);
     if (whence < 0 || whence > 2) {
         // L200: raise ValueError(f"whence value {whence} unsupported")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("whence value ", whence, " unsupported"))),
-                  200);
+        snakehead::str value_1 = snakehead::format("whence value ", whence, " unsupported");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, whence);
+        SNK_CHECK(200);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 200);
     }
     // L201: if not self.seekable():
     //           raise io.UnsupportedOperation("File or stream is not seekable.")
@@ -447,9 +452,9 @@ snakehead::Int DecompressReader::seek(snakehead::Int offset, snakehead::Int when
                   202);
     }
     snakehead::Int target = offset;
-    snakehead::shadow::root<3>(snk_roots_, target);
+    snakehead::shadow::root<4>(snk_roots_, target);
     if (whence == 1) {
-        snakehead::shadow::root<3>(snk_roots_, target = tell() + offset);
+        snakehead::shadow::root<4>(snk_roots_, target = tell() + offset);
     } else if (whence == 2) {
         if (snakehead::load(_size) < 0) {
             // L208: while self.more(io.DEFAULT_BUFFER_SIZE):
@@ -467,7 +472,7 @@ snakehead::Int DecompressReader::seek(snakehead::Int offset, snakehead::Int when
                 snakehead::store(this, _at, 0);
             }
         }
-        snakehead::shadow::root<3>(snk_roots_, target = snakehead::load(_size) + offset);
+        snakehead::shadow::root<4>(snk_roots_, target = snakehead::load(_size) + offset);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);

@@ -3,12 +3,12 @@ module threads_thread (threads_thread.py)
 imports threading textwrap
 class Selfish(threading.Thread): heap
   field said: list[str]
-  def __init__() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+  def __init__() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
   def run() -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def nothing() -> None: noalloc
 def one(x: str) -> None: noalloc
-def said(e: BaseException) -> str: may raise RecursionError; may allocate
-def main() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate
+def said(e: BaseException) -> str: may raise ValueError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, IndexError, TypeError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, IndexError, TypeError, KeyError; may allocate
 cpp-interface b852e4ecfa1d3e98a9e6a278e2727295

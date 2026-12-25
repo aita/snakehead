@@ -137,12 +137,12 @@ inline const bool snk_dyn_Semi_registered_ = snakehead::dyn::register_class(&snk
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Out_fields_[] = {
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Out*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Out*>(o)->text = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
+    {"text", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Out*>(o)->text); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<Out*>(o)->text = snakehead::stored<snakehead::str>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Out_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Out*>(o)->init_(); return snakehead::Any(); }},
-    {"write", snk_dyn_Out_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Out*>(o)->write(snakehead::dyn::to_str(a[0]))); }},
+    {"write", snk_dyn_Out_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Out*>(o)->write(a0_)); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1, snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Out>()))); }, "Out.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Out>};
 inline const bool snk_dyn_Out_registered_ = snakehead::dyn::register_class(&snk_dyn_Out_);

@@ -1,7 +1,7 @@
 stop: may raise StopIteration; noalloc
 tried: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError; may allocate: line 13 calls a function value, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 allocates a list
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 calls $init, which allocates a list (line 18)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, StopIteration, RuntimeError, NotImplementedError; may allocate: line 18 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, StopIteration, RuntimeError, NotImplementedError; may allocate: line 18 calls $init, which allocates a list (line 18)
 lambda (line 20): may raise TypeError, RuntimeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 20 allocates a list
 lambda (line 21): may raise TypeError, RuntimeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 21 allocates a list
 lambda (line 22): may raise TypeError, RuntimeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 22 allocates a list

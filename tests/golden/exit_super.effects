@@ -13,5 +13,5 @@ Closing.close: noraise; may allocate: line 87 calls Typed.__exit__, which alloca
 ClosingObjects.close: noraise; may allocate: line 93 calls D.__exit__, which allocates a str (line 51)
 f: noraise; may allocate: line 99 calls D.__exit__, which allocates a str (line 51)
 g: noraise; may allocate: line 108 calls C.__exit__, which allocates a str (line 32)
-$init: noraise; may allocate: line 114 calls g, which allocates a str (line 111)
-$start: noraise; may allocate: line 114 calls $init, which calls g, which allocates a str (line 111)
+$init: may raise NameError; may allocate: line 114 calls g, which allocates a str (line 111)
+$start: may raise NameError; may allocate: line 114 calls $init, which calls g, which allocates a str (line 111)

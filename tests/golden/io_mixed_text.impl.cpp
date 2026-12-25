@@ -192,13 +192,15 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
                     SNK_CHECK(36);
                     snakehead::Int tmp_3 = snakehead::int_text(seek_1);
                     snakehead::shadow::root<14>(snk_roots_, tmp_3);
+                    SNK_CHECK(36);
                     snakehead::str choice_3 = rng->choice<snakehead::str>(::snk::io_mixed_text::TEXT_);
                     SNK_CHECK(36);
                     snakehead::Int write_1 = f->write(choice_3);
                     SNK_CHECK(36);
-                    snakehead::shadow::root<13>(snk_roots_,
-                                                got = snakehead::format(tmp_3, " ", write_1));
+                    snakehead::str value_1 = snakehead::format(tmp_3, " ", write_1);
                     snakehead::shadow::root<14>(snk_roots_, tmp_3);
+                    SNK_CHECK(36);
+                    snakehead::shadow::root<13>(snk_roots_, got = value_1);
                     if (snakehead::mod64(step, 3) == 0) {
                         f->flush();
                         SNK_CHECK(38);
@@ -288,6 +290,7 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

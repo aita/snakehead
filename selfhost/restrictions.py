@@ -232,7 +232,7 @@ class Restrictions:
                             raise SourceError(at(x), "a host call that can re-enter script code must be a statement of its own")
                         case _:
                             pass
-                    if x.ty == TNone() and len(self.effects.callee_raises(c)) > 0:
+                    if x.ty == TNone() and len(self.effects.call_raises(x)) > 0:
                         raise SourceError(at(x), RAISES_NOTHING_BACK)
                 case CallValue(g, _) if x.ty == TNone() and len(self.effects.value_raises(g.ty)) > 0:
                     raise SourceError(at(x), RAISES_NOTHING_BACK)
@@ -259,11 +259,7 @@ class Restrictions:
             self.stmt(w, s)
 
     def raising_call(self, x: Expr) -> bool:
-        match x.e:
-            case Call(c, _):
-                return len(self.effects.callee_raises(c)) > 0
-            case _:
-                return False
+        return len(self.effects.call_raises(x)) > 0
 
     def stmt(self, w: Where, s: Stmt) -> None:
         guarded = Where(w.gen, True)
@@ -303,12 +299,11 @@ class Restrictions:
                 if x.ty != TNone():
                     self.value(w, x)
             case YieldFrom(x):
-                self.delegate(w, s, x, "yield from or await")
+                self.delegate(w, x)
             case Await(x):
                 if isinstance(x.ty, TCoro):
-                    self.delegate(w, s, x, "yield from or await")
+                    self.delegate(w, x)
                 else:
-                    self.check_finally(w, s, "await")
                     self.value(w, x)
             case Try():
                 self.try_(w, s.s)
@@ -351,14 +346,7 @@ class Restrictions:
         for y in args:
             self.comprehensions(w, y)
 
-    def check_finally(self, w: Where, s: Stmt, what: str) -> None:
-        # in a finally a jump's cleanup runs, it stops there: inside a guard's lambda it cannot
-        if not w.gen and w.in_lambda:
-            text = f"{what} inside a try or a with in a finally clause is not supported yet"
-            raise SourceError(Loc(s.line, s.col, s.line, s.col), text)
-
-    def delegate(self, w: Where, s: Stmt, x: Expr, what: str) -> None:
-        self.check_finally(w, s, what)
+    def delegate(self, w: Where, x: Expr) -> None:
         made = direct_gen(x)
         if made is None:
             self.value(w, x, is_call(x))

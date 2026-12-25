@@ -38,7 +38,10 @@ template <> inline double scaled<double>(double x, snakehead::Int limit)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),
                   7);
     }
-    return x * snakehead::to_float(limit);
+    // L8: return x * limit
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(limit, value_1), 8);
+    return x * value_1;
 }
 
 // L11: def main() -> None:

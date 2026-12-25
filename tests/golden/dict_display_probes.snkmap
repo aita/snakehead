@@ -15,17 +15,17 @@ g 39
 79 30 def main() -> None:
 86 31 d = {P(K(1, 1), 1): 1, P(K(2, 1), 1): 1, P(K(3, 1), 1): 1, P(K(4, 1), 1): 1, P(K(5, 1), 1): 1, P(K(6, 1), 1): 1, P(K(7, 1), 1): 1}
 95 32 print(LOG)
-97 33 LOG.clear()
-99 34 d[P(K(11, 1), 1)] = 3
-102 35 print(LOG)
-104 36 LOG.clear()
-106 37 d.update({P(K(1, 1), 1): 1, P(K(2, 1), 1): 1})
-110 38 print(LOG)
-112 39 LOG.clear()
-114 40 d2 = {P(K(i, 1), 1): i for i in range(9)}
-128 41 print(LOG)
-f 80 130 30 main
-133 27 LOG: list[int] = []
-140 44 main()
-f 134 142 1 <module>
-145 27 LOG: list[int] = []
+98 33 LOG.clear()
+100 34 d[P(K(11, 1), 1)] = 3
+103 35 print(LOG)
+106 36 LOG.clear()
+108 37 d.update({P(K(1, 1), 1): 1, P(K(2, 1), 1): 1})
+112 38 print(LOG)
+115 39 LOG.clear()
+117 40 d2 = {P(K(i, 1), 1): i for i in range(9)}
+131 41 print(LOG)
+f 80 134 30 main
+137 27 LOG: list[int] = []
+144 44 main()
+f 138 146 1 <module>
+149 27 LOG: list[int] = []

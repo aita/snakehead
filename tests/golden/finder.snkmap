@@ -7,46 +7,46 @@ file addons.impl.cpp addons.py
 19 6 def __init__(self, n: int) -> None:
 21 7 self.n = n
 25 9 def run(self) -> str:
-32 10 return "plugin " + str(self.n)
-f 26 33 9 run
-48 14 def run(self) -> str:
-55 15 return "UPPER " + str(self.n)
-f 49 56 14 run
-59 17 def shout(self, word: str) -> str:
-66 18 return word.upper()
-f 60 67 17 shout
-101 26 DEFAULT = 2
+33 10 return "plugin " + str(self.n)
+f 26 38 9 run
+53 14 def run(self) -> str:
+61 15 return "UPPER " + str(self.n)
+f 54 66 14 run
+69 17 def shout(self, word: str) -> str:
+76 18 return word.upper()
+f 70 77 17 shout
+111 26 DEFAULT = 2
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py
 0 34 main()
 22 9 def load(name: str) -> None:
-35 10 try:
-40 11 t = reflect.find_type(name, Plugin)
-l 36 123
-125 13 print("TypeError:", e)
-127 14 return
-l 124 128
-129 10 try:
-133 15 if t is None:
-134 16 print(name, "not found")
-137 17 return
-141 18 p = t(3)
-158 19 print(name, t.__name__, t.__module__, p.run())
-175 20 try:
-181 21 shout = reflect.method(p, "shout", str, str)
-217 22 print(shout("hi"))
-l 176 226
-228 24 print("AttributeError:", e)
-l 227 230
-231 20 try:
-f 23 232 9 load
-235 27 def main() -> None:
-241 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-251 29 load(name)
-255 30 print(get_type_hints(Settings))
-f 236 258 27 main
-261 5 from addons import Plugin, Settings
-f 262 267 1 <module>
-284 27 def main() -> None:
-289 34 main()
+36 10 try:
+41 11 t = reflect.find_type(name, Plugin)
+l 37 124
+128 13 print("TypeError:", e)
+137 14 return
+l 125 138
+139 10 try:
+142 15 if t is None:
+143 16 print(name, "not found")
+147 17 return
+151 18 p = t(3)
+168 19 print(name, t.__name__, t.__module__, p.run())
+186 20 try:
+192 21 shout = reflect.method(p, "shout", str, str)
+228 22 print(shout("hi"))
+l 187 238
+242 24 print("AttributeError:", e)
+l 239 251
+252 20 try:
+f 23 253 9 load
+256 27 def main() -> None:
+262 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+272 29 load(name)
+276 30 print(get_type_hints(Settings))
+f 257 280 27 main
+283 5 from addons import Plugin, Settings
+f 284 289 1 <module>
+306 27 def main() -> None:
+311 34 main()

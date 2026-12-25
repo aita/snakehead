@@ -5,9 +5,9 @@ def cell(x: float, size: float) -> i32: may raise ZeroDivisionError, ValueError,
 def signed(x: float) -> tuple[i8, i16, i32, i64]: may raise ValueError, OverflowError, RecursionError; noalloc
 def unsigned(x: float) -> tuple[u8, u16, u32, u64]: may raise ValueError, OverflowError, RecursionError; noalloc
 def wide(x: float) -> tuple[i64, i64, i64, i64, i64]: may raise ValueError, OverflowError, RecursionError; noalloc
-def failing(x: float, how: int) -> str: may raise RecursionError; may allocate
+def failing(x: float, how: int) -> str: may raise ValueError, RecursionError; may allocate
 def values() -> list[float]: may raise OverflowError, ZeroDivisionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise ZeroDivisionError, ValueError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise ZeroDivisionError, ValueError, OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
-def $start() -> None: may raise ValueError, RecursionError, ZeroDivisionError, OverflowError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, RecursionError, ZeroDivisionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 cpp-interface 9f6dfcef156a78bdb59c50a8d0d8f0d6

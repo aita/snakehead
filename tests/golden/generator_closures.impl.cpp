@@ -231,6 +231,7 @@ void main()
         SNK_SAFEPOINT(29);
         snakehead::print("total", t);
         snakehead::shadow::root<0>(snk_roots_, t);
+        SNK_CHECK(30);
     }
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -247,6 +248,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
         snakehead::print("peek now", p());
+        SNK_CHECK(33);
         peeks.append(p);
     }
     snakehead::shadow::root<3>(snk_roots_, p);
@@ -258,6 +260,7 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(35);
         snakehead::print("peek after", p());
+        SNK_CHECK(36);
     }
 }
 

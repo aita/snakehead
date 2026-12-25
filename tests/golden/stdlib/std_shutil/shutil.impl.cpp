@@ -1380,10 +1380,15 @@ SNK_SMALL void snk_h_type_usage::init_(snakehead::Int total, snakehead::Int used
 // L431: def __repr__(self) -> str:
 SNK_SMALL snakehead::str snk_h_type_usage::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L432: return f"usage(total={self.total}, used={self.used}, free={self.free})"
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("usage(total=", total, ", used=", used, ", free=", free, ")");
+    snakehead::str value_1 = snakehead::format("usage(total=", total, ", used=", used, ", free=",
+                                               free, ")");
+    SNK_CHECK(432);
+    return value_1;
 }
 
 void snk_h_type_usage::trace_fields(snakehead::Tracer& t) const
@@ -1475,9 +1480,9 @@ bool _samefile(snakehead::str src, snakehead::str dst)
             SNK_CHECK(64);
             result = samefile_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             result = false;
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -1534,9 +1539,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                     SNK_CHECK(82);
                     snakehead::shadow::root<6>(snk_roots_, mode = stat_1->st_mode);
                 },
-                snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+                snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                     continuing = true;
-                })));
+                }));
             SNK_PASS
             if (continuing)
                 continue;
@@ -2047,7 +2052,8 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
               ::snk::os::ScandirIterator*, ::snk::os::ScandirIterator_Zusnk_iterate*,
               snakehead::list<::snk::os::DirEntry*>, snakehead::set<snakehead::str>,
               snakehead::list<snakehead::str>, ::snk::os::DirEntry*, snakehead::set<snakehead::str>,
-              ::snk::os::DirEntry*, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              ::snk::os::DirEntry*, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, errors);
     snakehead::shadow::root<1>(snk_roots_, src);
     snakehead::shadow::root<2>(snk_roots_, dst);
@@ -2198,9 +2204,13 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
                 }
             },
             snakehead::except<snakehead::OSError>([&](snakehead::OSError* why) {
+                SNK_LIB_FRAME(void);
                 continuing = false;
+                // L281: errors.append((srcname, dstname, str(why)))
+                snakehead::str tmp_1 = snakehead::exception_str(why);
+                SNK_CHECK(281);
                 errors.append(std::tuple<snakehead::str, snakehead::str,
-                              snakehead::str>{srcname, dstname, snakehead::exception_str(why)});
+                              snakehead::str>{srcname, dstname, tmp_1});
             }));
         snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
@@ -2220,10 +2230,15 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
             SNK_CHECK(283);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* why) {
+            SNK_LIB_FRAME(void);
             if (::snk::snakehead_sys::_sys_platform != "win32") {
-                errors.append(std::tuple<snakehead::str, snakehead::str,
-                              snakehead::str>{src, dst, snakehead::exception_str(why)});
+                // L287: errors.append((src, dst, str(why)))
+                snakehead::str tmp_2 = snakehead::exception_str(why);
+                snakehead::shadow::root<19>(snk_roots_, tmp_2);
+                SNK_CHECK(287);
                 snakehead::shadow::safe_point();
+                errors.append(std::tuple<snakehead::str, snakehead::str,
+                              snakehead::str>{src, dst, tmp_2});
             }
         }));
     SNK_PASS
@@ -2411,10 +2426,10 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     SNK_CHECK(339);
                     continuing = true;
                 },
-                snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
+                snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
                     continuing = false;
                     continuing = true;
-                })),
+                }),
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* again) {
                     continuing = false;
                     snakehead::shadow::root<12>(snk_roots_, e = again);
@@ -2756,11 +2771,11 @@ snakehead::Int _size_of(snakehead::str name)
             SNK_CHECK(451);
             snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception*) {
             snakehead::shadow::root<1>(snk_roots_, result = 0);
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     return result;
 }
 
@@ -2809,8 +2824,8 @@ namespace snk::shutil {
                 snakehead::shadow::root<3>(snk_roots_, found_columns = size->columns);
                 snakehead::shadow::root<4>(snk_roots_, found_lines = size->lines);
             },
-            snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
-            })));
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+            }));
         SNK_PASS
         if (columns <= 0) {
             snakehead::shadow::root<1>(snk_roots_,

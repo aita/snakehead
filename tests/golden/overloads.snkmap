@@ -16,26 +16,26 @@ g 38
 78 32 return Box(name.upper())
 f 69 79 29 find
 82 39 def scale(x: int | float, by: int = 3) -> int | float:
-86 40 if isinstance(x, int):
-87 41 return x * by
-90 42 return x * by
-f 84 92 39 scale
-95 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
-102 50 if isinstance(text, int):
-103 51 return text
-106 52 if as_int:
-108 53 return int(text)
-112 54 return text
-f 98 114 49 parse
-117 57 def main() -> None:
-126 58 n = double(21)
-131 59 s = double("ab")
-136 60 print(n + 1, s.upper())
-140 61 b = find("key")
-146 62 print(b.label)
-149 63 maybe = find("", True)
-153 64 print(maybe is None, find("x", missing_ok=False))
-159 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-194 66 v = parse("12", True)
-209 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
-f 118 232 57 main
+87 40 if isinstance(x, int):
+88 41 return x * by
+92 42 return x * by
+f 84 96 39 scale
+99 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
+106 50 if isinstance(text, int):
+107 51 return text
+110 52 if as_int:
+112 53 return int(text)
+116 54 return text
+f 102 118 49 parse
+121 57 def main() -> None:
+130 58 n = double(21)
+135 59 s = double("ab")
+140 60 print(n + 1, s.upper())
+145 61 b = find("key")
+151 62 print(b.label)
+155 63 maybe = find("", True)
+159 64 print(maybe is None, find("x", missing_ok=False))
+166 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+202 66 v = parse("12", True)
+217 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+f 122 241 57 main

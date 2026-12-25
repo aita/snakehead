@@ -35,7 +35,7 @@ void lines(snakehead::Int size)
               std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
               ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::str,
-              ::snk::io::TextIOWrapper_ZuZuiter_Zu*);
+              ::snk::io::TextIOWrapper_ZuZuiter_Zu*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, size);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -86,9 +86,18 @@ void lines(snakehead::Int size)
             SNK_PASS
         },
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
-            snakehead::print(size, n, snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L18: print(size, n, e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(18);
+            snakehead::shadow::safe_point();
+            snakehead::print(size, n, tmp_2);
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<0>(snk_roots_, size);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -121,12 +130,13 @@ void main()
               ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::Int, snakehead::Int,
               snakehead::Int, ::snk::io::StringIO*, ::snk::io::BufferedWriter*,
               ::snk::io::BufferedWriter*, snakehead::list<snakehead::Int>, snakehead::bytes,
-              ::snk::io::FileIO*, ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::bytearray, snakehead::Int,
-              snakehead::Int, snakehead::Int, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
-              snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
-              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*, ::snk::io::BufferedReader*, ::snk::io::BufferedReader*);
+              snakehead::bytes, ::snk::io::FileIO*, ::snk::io::BufferedRandom*,
+              ::snk::io::BufferedRandom*, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::Int,
+              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::str, ::snk::io::BufferedReader*,
+              ::snk::io::BufferedReader*, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
+              ::snk::io::BufferedReader*, ::snk::io::BufferedReader*);
     snakehead::stack<::snk::io::BytesIO> bytesio_obj;
     snakehead::shadow::root<0>(snk_roots_, bytesio_obj);
     snakehead::stack<::snk::io::StringIO> stringio_obj;
@@ -263,6 +273,7 @@ void main()
                 snakehead::shadow::root<17>(snk_roots_, snk_u);
                 snakehead::shadow::root<18>(snk_roots_, tell_1);
                 snakehead::shadow::unroot<17>(snk_roots_);
+                SNK_CHECK(31);
             });
             SNK_PASS
         }
@@ -316,6 +327,7 @@ void main()
                 snakehead::print(snk_u_1, snk_u_2, tell_2);
                 snakehead::shadow::root<25>(snk_roots_, snk_u_1);
                 snakehead::shadow::root<26>(snk_roots_, snk_u_2);
+                SNK_CHECK(34);
             });
             SNK_PASS
             // L35: with open(PATH, "rb") as f:
@@ -416,6 +428,7 @@ void main()
                 snakehead::print(snk_u_3, write_1, tell_3);
                 snakehead::shadow::root<36>(snk_roots_, snk_u_3);
                 snakehead::shadow::root<37>(snk_roots_, write_1);
+                SNK_CHECK(40);
             });
             SNK_PASS
         }
@@ -653,10 +666,14 @@ void main()
         snakehead::shadow::unroot<56>(snk_roots_);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
-        w->write(tmp_12 * 200);
+        snakehead::bytes value_1 = tmp_12 * 200;
+        snakehead::shadow::root<58>(snk_roots_, value_1);
         snakehead::shadow::unroot<57>(snk_roots_);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
+        w->write(value_1);
+        snakehead::shadow::unroot<58>(snk_roots_);
+        SNK_CHECK(55);
     });
     SNK_PASS
     // L56: with io.BufferedRandom(io.FileIO(PATH, "r+b"), 64) as g:
@@ -668,62 +685,64 @@ void main()
                                                          snakehead::Int,
                                                          snakehead::str>{std::in_place_index<2>, ::snk::io_pieces::PATH},
                                                          "r+b", true);
-    snakehead::shadow::root<58>(snk_roots_, fileio_3);
+    snakehead::shadow::root<59>(snk_roots_, fileio_3);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
     ::snk::io::BufferedRandom* bufferedrandom_1 = snakehead::init(snakehead::make<::snk::io::BufferedRandom>(),
                                                                   fileio_3, 64);
-    snakehead::shadow::root<59>(snk_roots_, bufferedrandom_1);
-    snakehead::shadow::unroot<58>(snk_roots_);
+    snakehead::shadow::root<60>(snk_roots_, bufferedrandom_1);
+    snakehead::shadow::unroot<59>(snk_roots_);
     SNK_CHECK(56);
     snakehead::with_(snk_fn_, 56, bufferedrandom_1, [&](::snk::io::BufferedRandom* g_2) {
         SNK_FRAME(void);
-        snakehead::shadow::root<60>(snk_roots_, g_2);
+        snakehead::shadow::root<61>(snk_roots_, g_2);
         snakehead::shadow::root<20>(snk_roots_, g = g_2);
         // L57: print(len(g.read(200)), g.seek(-3, 1), len(g.read1(50)), g.raw.tell())
         snakehead::bytes read_9 = g->read(std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<0>, 200});
         SNK_CHECK(57);
         snakehead::Int snk_u_8 = snakehead::len(read_9);
-        snakehead::shadow::root<61>(snk_roots_, snk_u_8);
+        snakehead::shadow::root<62>(snk_roots_, snk_u_8);
         snakehead::Int seek_1 = g->seek(-3, 1);
-        snakehead::shadow::root<62>(snk_roots_, seek_1);
+        snakehead::shadow::root<63>(snk_roots_, seek_1);
         SNK_CHECK(57);
         snakehead::bytes read1_1 = g->read1(std::variant<snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, 50});
         SNK_CHECK(57);
         snakehead::Int snk_u_9 = snakehead::len(read1_1);
-        snakehead::shadow::root<63>(snk_roots_, snk_u_9);
+        snakehead::shadow::root<64>(snk_roots_, snk_u_9);
         snakehead::Int tell_4 = g->raw->tell();
         SNK_CHECK(57);
         snakehead::print(snk_u_8, seek_1, snk_u_9, tell_4);
-        snakehead::shadow::root<62>(snk_roots_, seek_1);
-        snakehead::shadow::root<61>(snk_roots_, snk_u_8);
-        snakehead::shadow::root<63>(snk_roots_, snk_u_9);
+        snakehead::shadow::root<63>(snk_roots_, seek_1);
+        snakehead::shadow::root<62>(snk_roots_, snk_u_8);
+        snakehead::shadow::root<64>(snk_roots_, snk_u_9);
+        SNK_CHECK(57);
         snakehead::shadow::safe_point();
         snakehead::bytearray b = snakehead::bytearray::of_count(100);
-        snakehead::shadow::root<64>(snk_roots_, b);
+        snakehead::shadow::root<65>(snk_roots_, b);
         SNK_CHECK(58);
         snakehead::shadow::safe_point();
         // L59: print(g.readinto(b), g.seek(2, 1), len(g.read1(50)), g.raw.tell())
         snakehead::Int readinto_1 = g->readinto(b);
-        snakehead::shadow::root<65>(snk_roots_, readinto_1);
-        snakehead::shadow::unroot<64>(snk_roots_);
+        snakehead::shadow::root<66>(snk_roots_, readinto_1);
+        snakehead::shadow::unroot<65>(snk_roots_);
         SNK_CHECK(59);
         snakehead::Int seek_2 = g->seek(2, 1);
-        snakehead::shadow::root<66>(snk_roots_, seek_2);
+        snakehead::shadow::root<67>(snk_roots_, seek_2);
         SNK_CHECK(59);
         snakehead::bytes read1_2 = g->read1(std::variant<snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, 50});
         SNK_CHECK(59);
         snakehead::Int snk_u_10 = snakehead::len(read1_2);
-        snakehead::shadow::root<67>(snk_roots_, snk_u_10);
+        snakehead::shadow::root<68>(snk_roots_, snk_u_10);
         snakehead::Int tell_5 = g->raw->tell();
         SNK_CHECK(59);
         snakehead::print(readinto_1, seek_2, snk_u_10, tell_5);
-        snakehead::shadow::root<65>(snk_roots_, readinto_1);
-        snakehead::shadow::root<66>(snk_roots_, seek_2);
-        snakehead::shadow::root<67>(snk_roots_, snk_u_10);
+        snakehead::shadow::root<66>(snk_roots_, readinto_1);
+        snakehead::shadow::root<67>(snk_roots_, seek_2);
+        snakehead::shadow::root<68>(snk_roots_, snk_u_10);
+        SNK_CHECK(59);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
@@ -756,12 +775,12 @@ void main()
     ::snk::io::TextIOWrapper* tmp_13 = snakehead::overload_member<4>(open_12, "open",
                                                                      "TextIOWrapper",
                                                                      "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<68>(snk_roots_, tmp_13);
+    snakehead::shadow::root<69>(snk_roots_, tmp_13);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 61, tmp_13, [&](::snk::io::TextIOWrapper* t_3) {
         SNK_FRAME(void);
-        snakehead::shadow::root<69>(snk_roots_, t_3);
+        snakehead::shadow::root<70>(snk_roots_, t_3);
         snakehead::shadow::root<11>(snk_roots_, t = t_3);
         t->write("abc\n");
         SNK_CHECK(62);
@@ -770,11 +789,12 @@ void main()
         // L64: print(repr(t.read()))
         snakehead::str read_10 = t->read(std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<0>, -1});
-        snakehead::shadow::root<70>(snk_roots_, read_10);
+        snakehead::shadow::root<71>(snk_roots_, read_10);
         SNK_CHECK(64);
         snakehead::print(snakehead::repr(read_10));
-        snakehead::shadow::root<70>(snk_roots_, read_10);
-        snakehead::shadow::unroot<70>(snk_roots_);
+        snakehead::shadow::root<71>(snk_roots_, read_10);
+        snakehead::shadow::unroot<71>(snk_roots_);
+        SNK_CHECK(64);
         snakehead::shadow::safe_point();
         t->seek(0, 0);
         SNK_CHECK(65);
@@ -785,30 +805,32 @@ void main()
         // L68: print(repr(t.read()))
         snakehead::str read_11 = t->read(std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<0>, -1});
-        snakehead::shadow::root<71>(snk_roots_, read_11);
+        snakehead::shadow::root<72>(snk_roots_, read_11);
         SNK_CHECK(68);
         snakehead::print(snakehead::repr(read_11));
-        snakehead::shadow::root<71>(snk_roots_, read_11);
-        snakehead::shadow::unroot<71>(snk_roots_);
+        snakehead::shadow::root<72>(snk_roots_, read_11);
+        snakehead::shadow::unroot<72>(snk_roots_);
+        SNK_CHECK(68);
         snakehead::shadow::safe_point();
         t->seek(0, 0);
         SNK_CHECK(69);
         snakehead::Int at = t->tell();
-        snakehead::shadow::root<72>(snk_roots_, at);
+        snakehead::shadow::root<73>(snk_roots_, at);
         SNK_CHECK(70);
         // L71: print(at, repr(t.read(2)), t.tell())
         snakehead::str read_12 = t->read(std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<0>, 2});
         SNK_CHECK(71);
         snakehead::str snk_u_11 = snakehead::repr(read_12);
-        snakehead::shadow::root<73>(snk_roots_, snk_u_11);
+        snakehead::shadow::root<74>(snk_roots_, snk_u_11);
         snakehead::shadow::safe_point();
         snakehead::Int tell_6 = t->tell();
         SNK_CHECK(71);
         snakehead::print(at, snk_u_11, tell_6);
-        snakehead::shadow::root<72>(snk_roots_, at);
-        snakehead::shadow::root<73>(snk_roots_, snk_u_11);
-        snakehead::shadow::unroot<73>(snk_roots_);
+        snakehead::shadow::root<73>(snk_roots_, at);
+        snakehead::shadow::root<74>(snk_roots_, snk_u_11);
+        snakehead::shadow::unroot<74>(snk_roots_);
+        SNK_CHECK(71);
         snakehead::shadow::safe_point();
         t->seek(at, 0);
         SNK_CHECK(72);
@@ -834,12 +856,12 @@ void main()
     ::snk::io::BufferedReader* tmp_14 = snakehead::overload_member<1>(open_13, "open",
                                                                       "BufferedReader",
                                                                       "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<74>(snk_roots_, tmp_14);
+    snakehead::shadow::root<75>(snk_roots_, tmp_14);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 74, tmp_14, [&](::snk::io::BufferedReader* f_4) {
         SNK_FRAME(void);
-        snakehead::shadow::root<75>(snk_roots_, f_4);
+        snakehead::shadow::root<76>(snk_roots_, f_4);
         snakehead::shadow::root<19>(snk_roots_, f = f_4);
         // L75: print(f.read())
         snakehead::bytes read_13 = f->read(std::variant<snakehead::Int,
@@ -869,12 +891,12 @@ void main()
     ::snk::io::TextIOWrapper* tmp_15 = snakehead::overload_member<4>(open_14, "open",
                                                                      "TextIOWrapper",
                                                                      "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<76>(snk_roots_, tmp_15);
+    snakehead::shadow::root<77>(snk_roots_, tmp_15);
     SNK_CHECK(76);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 76, tmp_15, [&](::snk::io::TextIOWrapper* t_4) {
         SNK_FRAME(void);
-        snakehead::shadow::root<77>(snk_roots_, t_4);
+        snakehead::shadow::root<78>(snk_roots_, t_4);
         snakehead::shadow::root<11>(snk_roots_, t = t_4);
         t->write("more");
         SNK_CHECK(77);
@@ -902,12 +924,12 @@ void main()
     ::snk::io::BufferedReader* tmp_16 = snakehead::overload_member<1>(open_15, "open",
                                                                       "BufferedReader",
                                                                       "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<78>(snk_roots_, tmp_16);
+    snakehead::shadow::root<79>(snk_roots_, tmp_16);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 80, tmp_16, [&](::snk::io::BufferedReader* f_5) {
         SNK_FRAME(void);
-        snakehead::shadow::root<79>(snk_roots_, f_5);
+        snakehead::shadow::root<80>(snk_roots_, f_5);
         snakehead::shadow::root<19>(snk_roots_, f = f_5);
         // L81: print(f.read())
         snakehead::bytes read_14 = f->read(std::variant<snakehead::Int,

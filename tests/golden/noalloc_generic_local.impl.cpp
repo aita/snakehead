@@ -84,8 +84,11 @@ void main()
         SNK_SAFEPOINT(59);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 1000, 1);
         for (; i < i_end_1; i++) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       n += ::snk::noalloc_generic_local::pick<snakehead::list<snakehead::Int>>(x, y, snakehead::mod64(i, 2) == 0)[0]);
+            // L60: n += pick(x, y, i % 2 == 0)[0]
+            snakehead::Int item_1{};
+            SNK_REQUIRE(::snk::noalloc_generic_local::pick<snakehead::list<snakehead::Int>>(x, y, snakehead::mod64(i, 2) == 0).item(0, item_1),
+                        60);
+            snakehead::shadow::root<2>(snk_roots_, n += item_1);
             snakehead::shadow::safe_point_big(n);
             snakehead::shadow::root<2>(snk_roots_, n);
         }
@@ -94,23 +97,28 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::noalloc_generic_local::pick<snakehead::dict<snakehead::str,
                      snakehead::Int>>(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}}, false),
                      ::snk::noalloc_generic_local::pick<snakehead::set<snakehead::Int>>(snakehead::set<snakehead::Int>{1}, snakehead::set<snakehead::Int>{2}, true),
                      ::snk::noalloc_generic_local::pick<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"p">()), snakehead::bytearray::of_view(snakehead::bytes_literal<"q">()), false));
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::noalloc_generic_local::pick<snakehead::str>("s", "t", true),
                      ::snk::noalloc_generic_local::pick<double>(1.5, 2.5, false),
                      ::snk::noalloc_generic_local::pick<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()), 3, true),
                      ::snk::noalloc_generic_local::pick<snakehead::bytes>(snakehead::bytes_literal<"u">(), snakehead::bytes_literal<"v">(), false));
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::noalloc_generic_local::pick<std::pair<snakehead::list<snakehead::Int>,
                      snakehead::str>>(std::pair<snakehead::list<snakehead::Int>, snakehead::str>{snakehead::list<snakehead::Int>{1}, "a"}, std::pair<snakehead::list<snakehead::Int>, snakehead::str>{snakehead::list<snakehead::Int>{2}, "b"}, false),
                      ::snk::noalloc_generic_local::pick<Point*>(snakehead::init(snakehead::make<Point>(), 1), snakehead::init(snakehead::make<Point>(), 2), false)->x);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::noalloc_generic_local::longer(x, y),
                      ::snk::noalloc_generic_local::longer(snakehead::list<snakehead::Int>{1, 2}, y));
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(
     //          swapped({"a": 1}, frozenset([4]), y, True),
@@ -141,6 +149,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     std::variant<snakehead::list<snakehead::Int>, snakehead::str> u = std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
                                                                                                                                     snakehead::list<snakehead::Int>{3}};
@@ -152,6 +161,7 @@ void main()
                      ::snk::noalloc_generic_local::union_text_(::snk::noalloc_generic_local::pick<std::variant<snakehead::list<snakehead::Int>, snakehead::str>>(u, v, false)));
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     // L82: print(
     //          list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
@@ -215,6 +225,7 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
 }
 

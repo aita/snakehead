@@ -17,5 +17,5 @@ fill: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: l
 shorten: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 329 allocates a TextWrapper object (its field max_lines is a int | None)
 indent: noraise; may allocate: line 374 allocates a list
 [std_textwrap_wrap.py]
-$init: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 7 allocates a list
-$start: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 7)
+$init: may raise NameError, OverflowError, IndexError, ValueError, KeyError; may allocate: line 7 allocates a list
+$start: may raise NameError, OverflowError, IndexError, ValueError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 7)

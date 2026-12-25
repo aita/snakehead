@@ -118,6 +118,7 @@ void main()
                                                                                                                                  snakehead::Any>{{s, snakehead::box(snakehead::Int(1))}});
                 snakehead::shadow::root<6>(snk_roots_, made_22_34_);
                 snakehead::shadow::root<5>(snk_roots_, s);
+                SNK_CHECK(22);
                 if (made_22_34_.index() != 1) {
                     ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_22_34_), "log_inject", 20,
                                                     s, "log_inject.py", 22, "main");
@@ -200,6 +201,7 @@ void main()
         }
     }
     snakehead::print(snk_h_sum_of_comp_31_14, snakehead::len(::snk::log_inject::BAD).value() * 2);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(len(json.text.split("\n")) - 1, len(BAD) * 3)
     snakehead::list<snakehead::str> tmp_3 = json->text.split("\n");
@@ -219,6 +221,7 @@ void main()
         SNK_SAFEPOINT(33);
         snakehead::print(line);
         snakehead::shadow::root<13>(snk_roots_, line);
+        SNK_CHECK(34);
     }
     snakehead::shadow::unroot<10>(snk_roots_);
     // L35: for line in json.text.split("\n"):
@@ -242,6 +245,7 @@ void main()
                                                                                    snakehead::len(line)));
             SNK_CHECK(37);
             snakehead::print(ascii_only_1);
+            SNK_CHECK(37);
         }
     }
     snakehead::shadow::unroot<13>(snk_roots_);
@@ -335,6 +339,7 @@ void short_texts()
                                                                                                                                                  snakehead::list<snakehead::Any>{snakehead::box(s)});
                                 snakehead::shadow::root<7>(snk_roots_, made_51_34_);
                                 snakehead::shadow::root<6>(snk_roots_, s);
+                                SNK_CHECK(51);
                                 if (made_51_34_.index() != 1) {
                                     ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_51_34_),
                                                                     "log_inject", 20, s,
@@ -378,6 +383,7 @@ void short_texts()
             snakehead::shadow::root<11>(snk_roots_, tmp_3);
             SNK_CHECK(54);
             snakehead::print(ascii_only_1);
+            SNK_CHECK(54);
         }
     }
 }

@@ -111,7 +111,10 @@ void counted(snakehead::list<snakehead::str> ws)
             f.set(w, -0.0);
         } else {
             snakehead::shadow::root<6>(snk_roots_, w);
-            f.set(w, f[w] + -0.0);
+            // L33: f[w] += -0.0
+            double item_1{};
+            SNK_REQUIRE(f.item(w, item_1), 33);
+            f.set(w, item_1 + -0.0);
         }
     }
     {
@@ -139,6 +142,7 @@ void counted(snakehead::list<snakehead::str> ws)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     a.erase("fig");
     SNK_CHECK(38);
@@ -151,6 +155,7 @@ void counted(snakehead::list<snakehead::str> ws)
     snakehead::print(a, a.keys_view().list());
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 
@@ -198,6 +203,7 @@ void paired(snakehead::list<snakehead::str> ws)
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }
 
@@ -226,7 +232,7 @@ void stepped()
     snakehead::Int k;
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, turn);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -258,6 +264,7 @@ void stepped()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     for (snakehead::Int k_item_1 : d) {
         snakehead::shadow::root<5>(snk_roots_, k_item_1);
@@ -267,8 +274,10 @@ void stepped()
         d.add_or(k, 0, 1);
         snakehead::shadow::root<2>(snk_roots_, k);
     }
+    SNK_CHECK(70);
     snakehead::print(d);
     snakehead::shadow::root<0>(snk_roots_, d);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -280,9 +289,19 @@ void stepped()
                 SNK_SAFEPOINT(74);
                 d.set(k + 10, d.get(k + 10, 0) + 1);
             }
+            SNK_CHECK(74);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L77: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(77);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(77);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -364,6 +383,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, named_2);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     ::snk::opt_probe::counted(snakehead::list<snakehead::str>{"fig", "pear", "fig", "apple", "pear",
                                                               "fig"});
@@ -393,8 +413,12 @@ void main()
             SNK_CHECK(97);
         }
     }
-    snakehead::print(tally->str_());
+    // L98: print(tally)
+    snakehead::str _str_1 = tally->str_();
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(98);
+    snakehead::print(_str_1);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
     ::snk::opt_probe::paired(snakehead::list<snakehead::str>{"a", "b", "a", "a", "b"});
     SNK_CHECK(99);

@@ -11,7 +11,7 @@ SkipSlots.__init__: noraise; noalloc
 SkipSlotsOverB.__init__: noraise; noalloc
 SkipOverSlots.__init__: noraise; noalloc
 SkipOverSlotsAgain.__init__: noraise; noalloc
-names_b: may raise TypeError, OverflowError; may allocate: line 169 allocates a list
+names_b: may raise AttributeError, TypeError, OverflowError; may allocate: line 169 allocates a list
 shape: may raise AttributeError; may allocate: line 178 allocates a str
 y_of: may raise AttributeError; noalloc
 show: may raise AttributeError, TypeError, OverflowError; may allocate: line 189 allocates a list

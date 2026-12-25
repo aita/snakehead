@@ -586,6 +586,7 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     snakehead::list<snakehead::str> snk_h_counted343_24_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted343_24_it_1;
     std::pair<snakehead::Int, snakehead::str> values_2;
+    char32_t code_1 = snakehead::unset<char32_t>();
     DirEntry* direntry_1 = nullptr;
     bool is_dir_1;
     bool and_1;

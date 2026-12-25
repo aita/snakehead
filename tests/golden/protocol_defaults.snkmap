@@ -20,5 +20,5 @@ file protocol_defaults.impl.cpp protocol_defaults.py
 93 32 ac: A = C()
 109 33 xs: list[Pr] = [ac, A()]
 112 34 print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
-f 94 159 1 <module>
-162 32 ac: A = C()
+f 94 160 1 <module>
+163 32 ac: A = C()

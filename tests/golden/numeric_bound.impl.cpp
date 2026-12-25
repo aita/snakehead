@@ -62,6 +62,7 @@ void snk_h_top()
                      static_cast<std::int64_t>(poly_4), poly_5);
     snakehead::shadow::root<0>(snk_roots_, poly_1);
     snakehead::shadow::root<1>(snk_roots_, poly_5);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(
     //          total([1, 2], 0),
@@ -94,6 +95,7 @@ void snk_h_top()
             snakehead::line_arg(total_3)),
             snakehead::line_arg(dot_1), static_cast<std::int64_t>(
             snakehead::line_arg(dot_2)));
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L59: print(
     //          clamp(5, 1, 3),
@@ -129,6 +131,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::root<6>(snk_roots_, snk_u_3);
     snakehead::shadow::root<7>(snk_roots_, snk_u_4);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L69: print(scaled(i8(100), 1.5), scaled(2, u8(100)))
     std::pair<std::int8_t, double> scaled_1 = ::snk::numeric_bound::scaled<std::int8_t, double>(static_cast<std::int8_t>(100),
@@ -138,6 +141,7 @@ void snk_h_top()
                                                                                                                   static_cast<std::uint8_t>(100));
     SNK_CHECK(69);
     snakehead::print(scaled_1, scaled_2);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     ::snk::numeric_bound::s = snakehead::stored_global<Sums*>(snakehead::init(snakehead::make<Sums>()));
     // L71: print(
@@ -162,6 +166,7 @@ void snk_h_top()
             snakehead::line_arg(largest_1)));
     snakehead::shadow::root<9>(snk_roots_, add_1);
     snakehead::shadow::root<10>(snk_roots_, snk_u_5);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }
 

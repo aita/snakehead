@@ -43,14 +43,14 @@ keep the claim, because a call can dispatch to them. A generator cannot be claim
 `@noraise` generator claims it of its body.
 
 `@noraise` reads the raise sets (`Effects.raises_and_fails`): no class but `RecursionError` may
-leave the function. `RecursionError` is not covered (decision 4, option (a), the
+leave the function, nor what `print()` raises for a str with a lone surrogate, which stdout does not
+take (`Effects.unwritten`); the ValueError of an int's text past 4300 digits has a check of its own
+(`Effects.check_noraise_texts`). `RecursionError` is not covered (decision 4, option (a), the
 recommended reading, not yet decided): every call of the program's code can raise it (C1 part
 4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
 walks the body in source order with the classes still uncaught: a `try` takes out of its body's
 search the classes its handlers catch; a call names its callee and searches the callee's body for
-the classes the call lets through. Int arithmetic wraps (SPEC.md 3.3) and raises nothing; a
-conversion to int past 64 bits (`int(1e300)`) is a fault no except clause catches until C9, not
-covered. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
+the classes the call lets through. Int arithmetic raises nothing. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
 
 - arithmetic: `+ - *` of ints and floats, unary minus, comparisons, `/ // %` by a non-zero
   constant, a shift by a non-negative constant, `int ** n` with a constant `n >= 0`, a constant

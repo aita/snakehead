@@ -32,9 +32,9 @@ def replace(h: Holder) -> list[int]: may raise RecursionError; may allocate
 def drop() -> None: noalloc
 def truth() -> str: may raise ValueError, RecursionError; may allocate
 def get(b: Bag | None) -> Bag | None: may raise RecursionError; noalloc; escapes b
-def once() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError; may allocate
-def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyError, KeyboardInterrupt, IndexError; may allocate
-def main() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-def $init() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-def $start() -> None: may raise ValueError, RuntimeError, RecursionError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def once() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError; may allocate
+def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
+def main() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def $init() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def $start() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
 cpp-interface 73d9a44a75de8db85139904e1fcd65ce

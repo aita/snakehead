@@ -11,7 +11,7 @@ log10: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: lin
 _bit_length: noraise; noalloc
 $init: may raise ValueError; noalloc
 [math_log_bigint.py]
-$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 7 allocates a list
-$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 3 calls $init, which allocates a list (line 7)
+$init: may raise ValueError, NameError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 7 allocates a list
+$start: may raise ValueError, NameError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 3 calls $init, which allocates a list (line 7)
 lambda (line 23): may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 23 calls log2, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
 lambda (line 23): may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 23 calls log10, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)

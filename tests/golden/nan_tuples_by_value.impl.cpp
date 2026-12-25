@@ -161,12 +161,15 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(ps);
     snakehead::shadow::root<0>(snk_roots_, ps);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::sorted(ps, false));
     snakehead::shadow::root<0>(snk_roots_, ps);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::sorted(ps, true));
     snakehead::shadow::root<0>(snk_roots_, ps);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(min(ps), max(ps))
     std::pair<double, snakehead::Int> tmp_5 = snakehead::list_min(ps);
@@ -184,6 +187,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
     std::pair<double, snakehead::Int> tmp_7 = snakehead::list_min_by(ps, lambda_closure_1{});
@@ -202,6 +206,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
     double nan_2 = ::snk::nan_tuples_by_value::nan();
@@ -229,6 +234,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, tmp_9);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     Vec a{1.0, 2.0};
     snakehead::shadow::root<7>(snk_roots_, a);
@@ -285,6 +291,7 @@ void main()
     SNK_CHECK(33);
     snakehead::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, xs.count(nan_11));
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     // L34: print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
     double nan_12 = ::snk::nan_tuples_by_value::nan();

@@ -63,8 +63,11 @@ void add(snakehead::Int n, snakehead::Int k)
             snakehead::array_append(snakehead::load_global(::snk::threads_array::shared), k);
             snakehead::shadow::root<1>(snk_roots_, k);
             SNK_CHECK(12);
-            snakehead::load_global(::snk::threads_array::floats).set(k,
-                                                                     snakehead::load_global(::snk::threads_array::floats)[k] + 1.0);
+            // L13: floats[k] += 1.0
+            double item_1{};
+            SNK_REQUIRE(snakehead::load_global(::snk::threads_array::floats).item(k, item_1), 13);
+            SNK_REQUIRE(snakehead::load_global(::snk::threads_array::floats).put(k, item_1 + 1.0),
+                        13);
             if (i_big_1 % 10 == 9) {
                 snakehead::array_extend(snakehead::load_global(::snk::threads_array::shared),
                                         snakehead::list<snakehead::Int>{k} * 3);
@@ -88,8 +91,12 @@ void add(snakehead::Int n, snakehead::Int k)
                 snakehead::array_append(snakehead::load_global(::snk::threads_array::shared), k);
                 snakehead::shadow::root<1>(snk_roots_, k);
                 SNK_CHECK(12);
-                snakehead::load_global(::snk::threads_array::floats).set(k,
-                                                                         snakehead::load_global(::snk::threads_array::floats)[k] + 1.0);
+                // L13: floats[k] += 1.0
+                double item_2{};
+                SNK_REQUIRE(snakehead::load_global(::snk::threads_array::floats).item(k, item_2),
+                            13);
+                SNK_REQUIRE(snakehead::load_global(::snk::threads_array::floats).put(k, item_2 + 1.0),
+                            13);
                 if (snakehead::Int(i) % 10 == 9) {
                     snakehead::array_extend(snakehead::load_global(::snk::threads_array::shared),
                                             snakehead::list<snakehead::Int>{k} * 3);
@@ -217,8 +224,8 @@ void take(snakehead::Int n, snakehead::list<snakehead::Int> out_)
                 snakehead::shadow::root<2>(snk_roots_,
                                            done = snakehead::own::add<1>(done, snakehead::Int(1)));
             },
-            snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            })));
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+            }));
         SNK_PASS
     }
 }
@@ -321,6 +328,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_52_21);
     snakehead::shadow::root<10>(snk_roots_, snk_u);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::array_erase_slice(snakehead::load_global(::snk::threads_array::shared), nullptr,
                                  nullptr);
@@ -367,6 +375,7 @@ void main()
     snakehead::print(snk_u_1, tmp_1);
     snakehead::shadow::root<15>(snk_roots_, snk_u_1);
     snakehead::shadow::root<16>(snk_roots_, tmp_1);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }
 

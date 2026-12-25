@@ -10,31 +10,31 @@ f 21 28 3 __init__
 49 31 d = {1: 2, 3: 4}
 55 32 del (xs[0], d[3]), xs[0]
 64 33 print(xs, d)
-f 44 70 29 main
-73 6 a: list[int] = [1, 2, 3, 4]
-83 7 del a[1:]
-86 8 print(a)
-88 9 b: list[int] = [1, 2, 3, 4, 5, 6, 7]
-95 10 del b[0]
-98 11 del b[::2]
-101 12 print(b)
-103 13 del b[-1:], b[0]
-109 14 print(b)
-112 15 c = C()
-119 16 del c.d["a"]
-122 17 print(c.d)
-124 18 ba = bytearray(b"abcdef")
-126 19 del ba[1:3]
-129 20 print(ba)
-131 21 try:
-134 22 del c.d["zz"]
-l 132 137
-139 24 print("KeyError", e)
-l 138 141
-142 21 try:
-143 25 if len(a) == 1:
-144 26 del a[0]
-148 27 print(a)
-150 35 main()
-f 74 152 1 <module>
-155 6 a: list[int] = [1, 2, 3, 4]
+f 44 71 29 main
+74 6 a: list[int] = [1, 2, 3, 4]
+84 7 del a[1:]
+87 8 print(a)
+90 9 b: list[int] = [1, 2, 3, 4, 5, 6, 7]
+97 10 del b[0]
+100 11 del b[::2]
+103 12 print(b)
+106 13 del b[-1:], b[0]
+112 14 print(b)
+116 15 c = C()
+123 16 del c.d["a"]
+126 17 print(c.d)
+129 18 ba = bytearray(b"abcdef")
+131 19 del ba[1:3]
+134 20 print(ba)
+136 21 try:
+139 22 del c.d["zz"]
+l 137 142
+146 24 print("KeyError", e)
+l 143 155
+156 21 try:
+157 25 if len(a) == 1:
+158 26 del a[0]
+162 27 print(a)
+165 35 main()
+f 75 167 1 <module>
+170 6 a: list[int] = [1, 2, 3, 4]

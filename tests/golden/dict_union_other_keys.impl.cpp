@@ -68,6 +68,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
     snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> f = d;
     snakehead::shadow::root<6>(snk_roots_, f);
@@ -79,6 +80,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, f);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>> xs{d};
     snakehead::shadow::root<7>(snk_roots_, xs);
@@ -95,6 +97,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
 }
 

@@ -57,6 +57,7 @@ void main()
         return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
     snakehead::print(s0);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s1 = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -94,6 +95,7 @@ void main()
         return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
     snakehead::print(s1);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s2 = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -132,6 +134,7 @@ void main()
         return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
     snakehead::print(s2);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s3 = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -171,6 +174,7 @@ void main()
         return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
     snakehead::print(s3);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s4 = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -478,6 +482,7 @@ void main()
         return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
     snakehead::print(s4);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

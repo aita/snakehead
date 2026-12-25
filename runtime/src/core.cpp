@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
-// (The faults are errors.cpp's, their report report.cpp's.)
+// (The exceptions are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
 // PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase), and neumaier's last step (the
 // compensation added only when it is non-zero and finite) from Python/bltinmodule.c
@@ -19,6 +19,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
 #if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"
 #endif
 #include <cctype>
 #include <cmath>
@@ -651,6 +652,20 @@ void shadow::step()
         detail::run_cleanups(false);
 }
 
+namespace {
+// A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
+struct RootsKnown {
+#if defined(SNAKEHEAD_GC_MINI)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
+#else
+    RootsKnown() {}
+#endif
+    RootsKnown(const RootsKnown&) = delete;
+    RootsKnown& operator=(const RootsKnown&) = delete;
+};
+}  // namespace
+
 static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
@@ -694,6 +709,7 @@ static void collector_step()
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    const RootsKnown roots_known;
     whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
@@ -772,6 +788,7 @@ bool collect_for(Int us)
         const std::int64_t until = snakehead::gc::now_ns() + ns;
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
         snakehead::gc::set_unrooted_frames(depth);
 #if defined(SNAKEHEAD_THREADS)
@@ -809,6 +826,7 @@ void heap::collect()
         }
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }
@@ -861,13 +879,7 @@ void close_dropped(snakehead::gc::Object* o)
         return;
     }
     auto close = [g] { g->close_dropped(); };
-    const Outcome out = enter(close);
-    // An exception its cleanups raise close_generator reports as ignored; one the runtime raises
-    // by a jump (an operation's error in a finally: IndexError, ZeroDivisionError, ...) lands in
-    // the entry instead, and is reported the same way here. After a fatal error nothing more (its
-    // report was written).
-    if (!out && out.stopped == Fatal::none)
-        detail::close_fault_ignored(descriptor_of(g)->name);
+    (void)enter(close);   // (close_generator reports what its cleanups raise as ignored)
     g->state = -1;
 }
 

@@ -25,7 +25,7 @@ file reservednames.cppm reservednames.py
 file reservednames.impl.cpp reservednames.py
 27 4 import a__b
 32 10 print(delete.errno.code())
-33 11 print(default.pick(), template.number())
-34 12 print(a__b.twice(4), _Up.thrice(4))
-f 28 35 1 <module>
-38 4 import a__b
+34 11 print(default.pick(), template.number())
+36 12 print(a__b.twice(4), _Up.thrice(4))
+f 28 38 1 <module>
+41 4 import a__b

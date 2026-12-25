@@ -141,7 +141,10 @@ snakehead::str Q::repr_() const
     const auto a = snakehead::load(this->a);
     const auto b = snakehead::load(this->b);
     const auto p = snakehead::load(this->p);
-    return snakehead::format("Q(a=", a, ", b=", b, ", p=", p->repr_(), ")");
+    const auto snk_h_text_p = p->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Q(a=", a, ", b=", b, ", p=", snk_h_text_p, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -185,15 +188,15 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
         for (; i < i_end_1; i++) {
             if (k == 0) {
                 snakehead::shadow::safe_point();
-                snakehead::load(q->a).set(snakehead::mod64(i, 3),
-                                          snakehead::list<snakehead::Int>{i, i});
+                SNK_REQUIRE(snakehead::load(q->a).put(snakehead::mod64(i, 3), snakehead::list<snakehead::Int>{i, i}),
+                            26);
                 snakehead::load(q->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::store(q, q->p,
                                  snakehead::init_rooted(snakehead::make<P>(), snakehead::small(i), snakehead::small(i), snakehead::list<snakehead::str>{"t"}));
             } else if (k == 1) {
                 snakehead::shadow::safe_point();
-                snakehead::load(r->a).set(snakehead::mod64(i, 3),
-                                          snakehead::list<snakehead::Int>{i, i});
+                SNK_REQUIRE(snakehead::load(r->a).put(snakehead::mod64(i, 3), snakehead::list<snakehead::Int>{i, i}),
+                            30);
                 snakehead::load(r->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::load(snakehead::load(r->p)->tags).append("u");
                 snakehead::load(snakehead::load(r->p)->tags).pop();
@@ -226,11 +229,13 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                 if (snakehead::py_eq(snakehead::load(r->b), snakehead::load(q->b))) {
                     n += 1;
                 }
-                if (snakehead::len(snakehead::str(repr_text(q))) > 5) {
-                    snakehead::shadow::root<0>(snk_roots_, q);
+                // L48: if len(repr(q)) > 5:
+                //          n += 1
+                snakehead::str tmp_1 = snakehead::str(repr_text(q));
+                snakehead::shadow::root<0>(snk_roots_, q);
+                SNK_CHECK(48);
+                if (snakehead::len(tmp_1) > 5) {
                     n += 1;
-                } else {
-                    snakehead::shadow::root<0>(snk_roots_, q);
                 }
                 if (snakehead::load(q->a) < snakehead::load(r->a)) {
                     n += 1;

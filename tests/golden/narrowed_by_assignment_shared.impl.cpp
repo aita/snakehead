@@ -69,9 +69,21 @@ SNK_SMALL snakehead::str show(C* c)
     static constexpr snakehead::Function fn_{"show", "narrowed_by_assignment_shared.py", 28};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(c));
+    // L29: return "none" if c is None else str(c.k)
+    snakehead::str value_1;
+    SNK_ROOTS(depth_.context(), decltype(c), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
-    return c == nullptr ? "none" : snakehead::to_str(c->k);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (c == nullptr) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "none");
+    } else {
+        snakehead::str tmp_1 = snakehead::to_str(c->k);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        SNK_CHECK(29);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = tmp_1);
+    }
+    return value_1;
 }
 
 // L32: def f() -> None:
@@ -109,6 +121,7 @@ void f()
     snakehead::print(snk_u,
             snakehead::line_arg(show_1), and_1 ? "yes" : "no", ::snk::narrowed_by_assignment_shared::last == nullptr, ::snk::narrowed_by_assignment_shared::union_text_(::snk::narrowed_by_assignment_shared::u), ::snk::narrowed_by_assignment_shared::u.index() == 0);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
 }
 
@@ -172,6 +185,7 @@ void g(C* x_arg, std::variant<snakehead::Int, snakehead::str> y_arg)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 
@@ -215,6 +229,7 @@ void snk_h_top()
                      snakehead::is<D>(::snk::narrowed_by_assignment_shared::last));
     snakehead::shadow::root<0>(snk_roots_, show_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L78: print(compared(1, 1), compared(1, "1"), compared("a", "a"))
     bool compared_1 = ::snk::narrowed_by_assignment_shared::compared(std::variant<snakehead::Int,

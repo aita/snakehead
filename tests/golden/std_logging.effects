@@ -286,7 +286,7 @@ error: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 exception: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 413 calls _ready, which runs a dynamic operation, which may do anything (line 387)
 critical: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 417 calls _ready, which runs a dynamic operation, which may do anything (line 387)
 log: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 421 calls _ready, which runs a dynamic operation, which may do anything (line 387)
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls $init, which allocates a list (line 60)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls $init, which allocates a list (line 60)
 [std_logging.py]
 Out.write: noraise; noalloc
 Out.flush: noraise; noalloc
@@ -294,5 +294,5 @@ Point.__init__: noraise; noalloc
 Point.__str__: noraise; may allocate: line 19 allocates a str
 use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 29 allocates the tuple of *args
 through: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 72 allocates the tuple of *args
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 60)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 60)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 60)
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 60)

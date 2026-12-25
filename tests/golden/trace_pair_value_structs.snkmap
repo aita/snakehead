@@ -35,7 +35,7 @@ f 64 85 22 assign
 149 44 if t is not None:
 150 45 total += t[2].kind
 156 46 print(total)
-159 47 first = moves[0].pair
-162 48 if first is not None:
-163 49 print(first[0], first[1])
-f 104 168 29 main
+160 47 first = moves[0].pair
+163 48 if first is not None:
+164 49 print(first[0], first[1])
+f 104 170 29 main

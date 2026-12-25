@@ -577,23 +577,23 @@ void snk_h_init();
 
 // the names of class _Doomed for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Doomed_p_fields_[] = {
-    {"_record", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_record' of a '_Doomed'"); }, nullptr},
+    {"_record", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute '_record' of a '_Doomed'"), snakehead::Any(); }, nullptr},
 };
 inline const snakehead::dyn::Param snk_dyn_Doomed_p_params0_[] = {{"path", 0, false}, {"kind", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Doomed_p_methods_[] = {
-    {"__init__", snk_dyn_Doomed_p_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Doomed_*>(o)->init_(snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1])); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Doomed_p_params0_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<Doomed_*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
     {"spare", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Doomed_*>(o)->spare(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Doomed_p_init_[] = {{"path", 0, false}, {"kind", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn_Doomed_p_fields_, 1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Doomed_>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_int(a[1])))); }, "_Doomed.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Doomed_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn_Doomed_p_fields_, 1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Doomed_>(), a0_, a1_))); }, "_Doomed.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Doomed_>};
 inline const bool snk_dyn_Doomed_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Doomed_p_);
 
 // the names of class TemporaryDirectory for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_TemporaryDirectory_fields_[] = {
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->name); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TemporaryDirectory*>(o)->name = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"_ignore_cleanup_errors", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->_ignore_cleanup_errors); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TemporaryDirectory*>(o)->_ignore_cleanup_errors = snakehead::dyn::to_bool(v); }, true},
-    {"_delete", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->_delete); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TemporaryDirectory*>(o)->_delete = snakehead::dyn::to_bool(v); }, true},
-    {"_doomed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Doomed_*>(static_cast<TemporaryDirectory*>(o)->_doomed)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TemporaryDirectory*>(o)->_doomed = snakehead::dyn::to_object<Doomed_>(v, false); }},
+    {"name", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->name); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<TemporaryDirectory*>(o)->name = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"_ignore_cleanup_errors", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->_ignore_cleanup_errors); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return; static_cast<TemporaryDirectory*>(o)->_ignore_cleanup_errors = x; }, true},
+    {"_delete", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<TemporaryDirectory*>(o)->_delete); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return; static_cast<TemporaryDirectory*>(o)->_delete = x; }, true},
+    {"_doomed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Doomed_*>(static_cast<TemporaryDirectory*>(o)->_doomed)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<Doomed_>(v, false); if (snakehead::raised()) return; static_cast<TemporaryDirectory*>(o)->_doomed = x; }},
 };
 inline const snakehead::dyn::Param snk_dyn_TemporaryDirectory_params0_[] = {{"suffix", 0, true}, {"prefix", 0, true}, {"dir", 0, true}, {"ignore_cleanup_errors", 0, true}, {"delete", 2, true}};
 inline const snakehead::dyn::Param snk_dyn_TemporaryDirectory_params3_[] = {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};

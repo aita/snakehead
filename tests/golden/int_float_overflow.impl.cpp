@@ -110,13 +110,6 @@ bool gen::body_1(double& out)
     return false;
 }
 
-// L44: finally: (when an error that stays a fault unwinds the try)
-void gen::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "int_float_overflow.py", 43};
-    snakehead::print("gen finally");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(double& out)
 {
@@ -132,8 +125,7 @@ bool gen::snk_h_step(double& out)
     case 0:
         // L44: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -142,7 +134,8 @@ bool gen::snk_h_step(double& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("gen finally");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -216,7 +209,7 @@ bool gen2::body_1(double& out)
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
@@ -224,7 +217,19 @@ bool gen2::body_1(double& out)
             // L57: except OverflowError as e:
             e = snakehead::take_raised<snakehead::OverflowError>();
             snakehead::generator_handle(this, e, hprev_2);
-            snakehead::print("gen2", snakehead::exception_str(e));
+            // L58: print("gen2", e)
+            tmp_1 = snakehead::exception_str(e);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 58);
+                tstate_1 = 0;
+                return false;
+            }
+            snakehead::print("gen2", tmp_1);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 58);
+                tstate_1 = 0;
+                return false;
+            }
             // L59: yield 4.0
             out = 4.0;
             tstate_1 = 2;
@@ -245,13 +250,6 @@ bool gen2::body_1(double& out)
     return false;
 }
 
-// L53: finally: (when an error that stays a fault unwinds the try)
-void gen2::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen2", "int_float_overflow.py", 52};
-    snakehead::print("gen2 finally");
-}
-
 // L53: try (except): the body, to its next yield (false when it ends)
 bool gen2::body_2(double& out)
 {
@@ -269,7 +267,13 @@ bool gen2::body_2(double& out)
             return false;
         }
         // L55: yield n * 1.5
-        out = snakehead::to_float(n) * 1.5;
+        value_1 = double{};
+        if (!snakehead::to_float(n, value_1)) {
+            snakehead::tb_here(&fn_, 55);
+            tstate_2 = 0;
+            return false;
+        }
+        out = value_1 * 1.5;
         tstate_2 = 2;
         return true;
     case 2:;
@@ -308,8 +312,7 @@ bool gen2::snk_h_step(double& out)
     case 0:
         // L53: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -318,7 +321,8 @@ bool gen2::snk_h_step(double& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("gen2 finally");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -372,6 +376,8 @@ void gen2::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -399,7 +405,10 @@ double fin(snakehead::Int n, snakehead::Int k)
         [&] {
             SNK_FRAME(void);
             if (k == 0) {
-                r = snakehead::to_float(n) + 1.5;
+                // L25: r = n + 1.5
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(n, value_1), 25);
+                r = value_1 + 1.5;
             } else if (k == 1) {
                 // L27: r = n / 2
                 double truediv_1{};
@@ -407,11 +416,16 @@ double fin(snakehead::Int n, snakehead::Int k)
                 r = truediv_1;
             } else if (k == 2) {
                 // L29: r = math.sqrt(n)
-                double tmp_1 = snakehead::math::sqrt(snakehead::to_float(n));
+                double value_2{};
+                SNK_REQUIRE(snakehead::to_float(n, value_2), 29);
+                double tmp_1 = snakehead::math::sqrt(value_2);
                 SNK_CHECK(29);
                 r = tmp_1;
             } else if (k == 3) {
-                r = snakehead::max_of<double>(1.0, snakehead::to_float(n));
+                // L31: r = max(1.0, float(n))
+                double value_3{};
+                SNK_REQUIRE(snakehead::to_float(n, value_3), 31);
+                r = snakehead::max_of<double>(1.0, value_3);
             }
         },
         snakehead::finally([&] {
@@ -431,7 +445,11 @@ void withs(C* c, snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::with_(snk_fn_, 38, c, [&](C*) {
-        c->x = snakehead::to_float(n) * 0.5;
+        SNK_FRAME(void);
+        // L39: c.x = n * 0.5
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(n, value_1), 39);
+        c->x = value_1 * 0.5;
         snakehead::print("not here");
         snakehead::shadow::safe_point();
     });
@@ -458,9 +476,9 @@ snakehead::str zero(snakehead::Int n, snakehead::Int d)
             snakehead::shadow::root<2>(snk_roots_, result = snakehead::to_str(truediv_1));
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
+        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
             snakehead::shadow::root<2>(snk_roots_, result = "zero");
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -503,8 +521,9 @@ void main()
                                                                                              45, 45,
                                                                                              {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }());
     SNK_ROOTS(depth_.context(), snakehead::Int, C*, snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::int_float_overflow::gen*, ::snk::int_float_overflow::gen2*,
-              snakehead::list<double>, snakehead::fn<double(snakehead::Int)>);
+              ::snk::int_float_overflow::gen*, snakehead::str, ::snk::int_float_overflow::gen2*,
+              snakehead::str, snakehead::list<double>, snakehead::fn<double(snakehead::Int)>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, big);
     C* c = snakehead::init_rooted(snakehead::make<C>());
     snakehead::shadow::root<1>(snk_roots_, c);
@@ -525,7 +544,12 @@ void main()
                     snakehead::print(fin_1);
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-                    snakehead::print(k, snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L84: print(k, e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(84);
+                    snakehead::print(k, tmp_1);
+                    SNK_CHECK(84);
                 }));
             SNK_PASS
         }
@@ -537,18 +561,21 @@ void main()
             SNK_CHECK(86);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+            SNK_FRAME(void);
             // L88: print(e, c.x, c.log)
             double snk_h_print_arg1_88_8 = c->x;
             snakehead::list<snakehead::str> snk_h_print_arg2_88_8 = c->log;
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_88_8);
             snakehead::str snk_h_print_text0_88_8 = snakehead::exception_str(e);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_88_8);
+            SNK_CHECK(88);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_88_8, snk_h_print_arg1_88_8, snk_h_print_arg2_88_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_88_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_88_8);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(88);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -578,13 +605,22 @@ void main()
             SNK_PASS
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L93: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(93);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(93);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     double y;
     ::snk::int_float_overflow::gen2* gen2_1 = snakehead::make<::snk::int_float_overflow::gen2>(big);
-    snakehead::shadow::root<5>(snk_roots_, gen2_1);
+    snakehead::shadow::root<6>(snk_roots_, gen2_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -597,15 +633,16 @@ void main()
         },
         snakehead::finally([&] {
             snakehead::close_generator(gen2_1);
-            snakehead::shadow::root<5>(snk_roots_, gen2_1);
+            snakehead::shadow::root<6>(snk_roots_, gen2_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_PASS
     // L96: print(outer(1, 0))
     snakehead::str outer_1 = ::snk::int_float_overflow::outer(1, 0);
     SNK_CHECK(96);
     snakehead::print(outer_1);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -614,16 +651,26 @@ void main()
             snakehead::str outer_2 = ::snk::int_float_overflow::outer(big, 3);
             SNK_CHECK(98);
             snakehead::print(outer_2);
+            SNK_CHECK(98);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L100: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(100);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(100);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
     snakehead::list<double> snk_h_comp_101_10;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_101_10);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_101_10);
     for (std::int64_t snk_h_v_i_101_10 = 0; snk_h_v_i_101_10 < 3; snk_h_v_i_101_10++) {
         snakehead::shadow::safe_point();
         snk_h_comp_101_10.append(snakehead::truediv(snk_h_v_i_101_10, 2));
@@ -631,11 +678,11 @@ void main()
     snakehead::print(snk_h_comp_101_10, snakehead::truediv(snakehead::len("abc"), 2),
                      snakehead::truediv(big % 7, 2),
                      snakehead::truediv(static_cast<std::int64_t>(big.low_bits() & 255ULL), 2));
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_101_10);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_101_10);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::fn<double(snakehead::Int)> f = lambda_closure_0{};
-    snakehead::shadow::root<7>(snk_roots_, f);
+    snakehead::shadow::root<9>(snk_roots_, f);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -648,12 +695,19 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L106: print(e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_4);
+            SNK_CHECK(106);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_4);
+            snakehead::shadow::root<10>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(106);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L112: def f(n: int) -> float:
@@ -676,7 +730,10 @@ SNK_SMALL double g(snakehead::Int n)
     static constexpr snakehead::Function fn_{"g", "int_float_overflow.py", 118};
     SNK_FRAME(double);
     SNK_ENTER();
-    double x = snakehead::to_float(n);
+    // L119: x = float(n)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 119);
+    double x = value_1;
     snakehead::print("after float", x);
     return x;
 }
@@ -685,8 +742,15 @@ SNK_SMALL double g(snakehead::Int n)
 SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
 {
     static constexpr snakehead::Function fn_{"h", "int_float_overflow.py", 124};
-    ys.append(snakehead::to_float(n) + 0.5);
-    ys.append(snakehead::to_float(n) * 0.5);
+    SNK_FRAME(double);
+    // L125: ys.append(n + 0.5)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 125);
+    ys.append(value_1 + 0.5);
+    // L126: ys.append(n * 0.5)
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(n, value_2), 126);
+    ys.append(value_2 * 0.5);
     return ys.unchecked(0);
 }
 
@@ -708,13 +772,13 @@ void k(snakehead::Int n)
             SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 132);
             x = truediv_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
+        snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
             snakehead::print("caught");
             snakehead::shadow::safe_point();
             returning = true;
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     if (returning)
         return;
     snakehead::shadow::safe_point();
@@ -768,8 +832,13 @@ void more()
                     }
                 },
                 snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-                    snakehead::print(i, snakehead::exception_str(e), ys);
+                    SNK_FRAME(void);
+                    // L148: print(i, e, ys)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(148);
+                    snakehead::print(i, tmp_1, ys);
                     snakehead::shadow::root<0>(snk_roots_, ys);
+                    SNK_CHECK(148);
                 }));
             SNK_PASS
         }

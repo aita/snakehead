@@ -120,11 +120,13 @@ void sorts()
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+            SNK_FRAME(void);
             snakehead::print("sort: ValueError", xs);
             snakehead::shadow::root<0>(snk_roots_, xs);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -133,11 +135,13 @@ void sorts()
             SNK_CHECK(28);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+            SNK_FRAME(void);
             snakehead::print("sort reverse: ValueError", xs);
             snakehead::shadow::root<0>(snk_roots_, xs);
+            SNK_CHECK(30);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -146,11 +150,13 @@ void sorts()
             SNK_CHECK(32);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+            SNK_FRAME(void);
             snakehead::print("sort deep:", xs);
             snakehead::shadow::root<0>(snk_roots_, xs);
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -165,13 +171,16 @@ void sorts()
             snakehead::print(tmp_1);
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+            SNK_FRAME(void);
             snakehead::print("sorted: ValueError", xs);
             snakehead::shadow::root<0>(snk_roots_, xs);
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -184,12 +193,13 @@ void sorts()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
             snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(40);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("min: ValueError");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -201,12 +211,13 @@ void sorts()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_3);
             snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            SNK_CHECK(44);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("max: ValueError");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     xs.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(47);
@@ -214,6 +225,7 @@ void sorts()
     snakehead::print("sorted after", xs);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
 }
 
@@ -224,6 +236,7 @@ SNK_SMALL void note(snakehead::str s)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("note", s);
+    SNK_CHECK(52);
 }
 
 // L64: def exits() -> None:

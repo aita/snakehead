@@ -30,5 +30,5 @@ $value_bad: may raise ValueError, KeyError; may allocate: line 29 calls $cached_
 bad: may raise ValueError, KeyError; may allocate: line 29 calls $cached_bad, which makes an int that has no range (`$misses_bad` is a module variable), which may be a big int, which allocates (line 29)
 $info_bad: noraise; may allocate: line 29 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_bad: noraise; noalloc
-$init: may raise KeyError, ValueError, IndexError; may allocate: line 7 allocates a dict
-$start: may raise KeyError, ValueError, IndexError; may allocate: line 1 calls $init, which allocates a dict (line 7)
+$init: may raise KeyError, ValueError, IndexError, NameError; may allocate: line 7 allocates a dict
+$start: may raise KeyError, ValueError, IndexError, NameError; may allocate: line 1 calls $init, which allocates a dict (line 7)

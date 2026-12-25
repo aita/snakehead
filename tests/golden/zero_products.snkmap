@@ -7,15 +7,15 @@ file zero_products.impl.cpp zero_products.py
 21 6 def __init__(self, n: int) -> None:
 23 7 self.n = n
 39 10 def total(xs: list[int]) -> int:
-44 11 t = xs[0] * 0
-45 12 for x in xs:
-48 13 t = t + x
-50 14 return t
-f 40 51 10 total
-54 17 def main() -> None:
-63 18 xs = [3, 4, 5]
-65 19 n = 7
-66 20 c = Counter(9)
-70 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-79 22 print("ab" * 0 == "", len([1] * 0))
-f 55 82 17 main
+45 11 t = xs[0] * 0
+48 12 for x in xs:
+51 13 t = t + x
+53 14 return t
+f 40 54 10 total
+57 17 def main() -> None:
+66 18 xs = [3, 4, 5]
+68 19 n = 7
+69 20 c = Counter(9)
+73 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+83 22 print("ab" * 0 == "", len([1] * 0))
+f 58 86 17 main

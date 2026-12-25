@@ -11,14 +11,14 @@ file bytearray_loop_changes.impl.cpp bytearray_loop_changes.py
 47 10 elif x == 99:
 48 11 a.pop()
 52 12 print(seen, a)
-57 13 for x in a:
-62 14 a.clear()
-63 15 print(x)
-66 16 b = bytearray(b"xyz")
-69 17 for x in b:
-77 18 b = bytearray(b"other")
-79 19 print(x, end=" ")
-84 20 print(b, [y + 1 for y in b], [y for y in b if y > 110])
-f 19 109 3 main
-112 23 main()
-f 113 120 1 <module>
+58 13 for x in a:
+63 14 a.clear()
+64 15 print(x)
+68 16 b = bytearray(b"xyz")
+71 17 for x in b:
+79 18 b = bytearray(b"other")
+81 19 print(x, end=" ")
+87 20 print(b, [y + 1 for y in b], [y for y in b if y > 110])
+f 19 113 3 main
+116 23 main()
+f 117 124 1 <module>

@@ -200,13 +200,13 @@ template <class S, class T> T first(snakehead::fn<T(S)> f, snakehead::list<S> xs
     SNK_FRAME(T);
     SNK_ENTER();
     // L36: return f(xs[0])
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(xs), T);
+    S item_1 = snakehead::unfilled<S>();
+    SNK_REQUIRE(xs.item(0, item_1), 36);
+    SNK_ROOTS(depth_.context(), decltype(f), T);
     snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    T result_1 = f(xs[0]);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
+    T result_1 = f(item_1);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     return result_1;

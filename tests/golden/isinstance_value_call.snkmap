@@ -15,5 +15,5 @@ f 26 32 10 f
 f 36 65 18 test
 68 15 print(isinstance(f(), F))
 81 26 print(test(1), test(-2))
-f 69 89 1 <module>
-92 15 print(isinstance(f(), F))
+f 69 90 1 <module>
+93 15 print(isinstance(f(), F))

@@ -23,6 +23,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error; a `pos` or
   `endpos` past 64 bits (`p.match(s, 10**30)`) counts as the text's end, where CPython raises OverflowError.
 
+- An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit: `itertools.islice()`,
+  `combinations()`, `batched()` and `deque.rotate()` take it as the number it is (a negative one is the `ValueError` of the first three);
+  `datetime.date()` and `date.fromordinal()`, `hashlib.blake2b(digest_size=...)`, `shake_*().digest()`,
+  `pbkdf2_hmac()` and `os.urandom()` of a negative one raise the `ValueError` of a number out of range,
+  `struct.unpack_from()` its `struct.error`; and the text of the `OverflowError` of `os.close()`, `os.strerror()`,
+  `os.urandom()` and `pbkdf2_hmac(dklen=...)`, and of the `IndexError` of a deque's index, is another.
+
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).
@@ -436,7 +443,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Generators beyond the supported part: a suspension evaluated only sometimes (in a later
   operand of `and`, `or` or a comparison chain, a branch of a conditional expression, an
   assert's message), in an assignment target or a format spec, or in the condition of a while
-  with an else clause; `yield from` or `await` inside a try or a with inside a finally clause;
+  with an else clause;
   `yield from` a generator whose send type has None in one sent another type (what a `next()`
   of the outer one sends the inner one would be the outer type's nothing, not the None
   CPython sends); `StopIteration.value`

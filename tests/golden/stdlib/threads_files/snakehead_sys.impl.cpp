@@ -41,12 +41,18 @@ SNK_SMALL void float_info::init_()
 // L49: def __repr__(self) -> str:
 SNK_SMALL snakehead::str float_info::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L50: return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+    //              f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+    //              f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("sys.float_info(max=", snakehead::load(max), ", max_exp=", snakehead::load(max_exp), ", max_10_exp=", snakehead::load(max_10_exp), ", min=", snakehead::load(min), ", min_exp=",
+    snakehead::str value_1 = snakehead::format("sys.float_info(max=", snakehead::load(max), ", max_exp=", snakehead::load(max_exp), ", max_10_exp=", snakehead::load(max_10_exp), ", min=", snakehead::load(min), ", min_exp=",
             snakehead::line_arg(snakehead::load(min_exp)), ", min_10_exp=", snakehead::load(min_10_exp), ", dig=", snakehead::load(dig), ", mant_dig=", snakehead::load(mant_dig), ", epsilon=",
             snakehead::line_arg(snakehead::load(epsilon)), ", radix=", snakehead::load(radix), ", rounds=", snakehead::load(rounds), ")");
+    SNK_CHECK(52);
+    return value_1;
 }
 
 void float_info::trace_fields(snakehead::Tracer& t) const

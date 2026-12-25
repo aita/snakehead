@@ -83,6 +83,7 @@ snakehead::Any lambda_closure_0::operator()()
                     SNK_CHECK(20);
                     snk_h_comp_20_21.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(20);
                 }
             }
         },
@@ -131,6 +132,7 @@ snakehead::Any lambda_closure_1::operator()()
                     SNK_CHECK(21);
                     snk_h_comp_21_22.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(21);
                 }
             }
         },
@@ -179,6 +181,7 @@ snakehead::Any lambda_closure_2::operator()()
                     SNK_CHECK(22);
                     snk_h_comp_22_21.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(22);
                 }
             }
         },
@@ -227,6 +230,7 @@ snakehead::Any lambda_closure_3::operator()()
                     SNK_CHECK(23);
                     snk_h_comp_23_23.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(23);
                 }
             }
         },
@@ -275,6 +279,7 @@ snakehead::Any lambda_closure_4::operator()()
                     SNK_CHECK(26);
                     snk_h_comp_26_24.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(26);
                 }
             }
         },
@@ -323,6 +328,7 @@ snakehead::Any lambda_closure_5::operator()()
                     SNK_CHECK(27);
                     snk_h_comp_27_21.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(27);
                 }
             }
         },
@@ -447,6 +453,7 @@ snakehead::Any lambda_closure_8::operator()()
                     SNK_CHECK(32);
                     snk_h_comp_32_21.append(snakehead::box(stop_1));
                     snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    SNK_CHECK(32);
                 }
             }
         },
@@ -485,6 +492,7 @@ snakehead::Any lambda_closure_9::operator()()
             snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_33_18);
             SNK_CHECK(33);
             snk_h_comp_33_18.append(snakehead::box(stop_1));
+            SNK_CHECK(33);
         }
     }
     return snakehead::box(snk_h_comp_33_18);
@@ -500,7 +508,7 @@ snakehead::Any lambda_closure_10::operator()()
     // L34: ",".join(str(stop(x)) for x in xs)),
     snakehead::list<snakehead::str> snk_h_comp_34_26;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_34_26);
     snakehead::try_(
         [&] {
@@ -514,10 +522,10 @@ snakehead::Any lambda_closure_10::operator()()
                     SNK_SAFEPOINT(34);
                     // L34: (str(stop(x)) for x in xs)),
                     snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_34_26);
-                    snakehead::shadow::root<3>(snk_roots_, stop_1);
                     SNK_CHECK(34);
-                    snk_h_comp_34_26.append(snakehead::to_str(stop_1));
-                    snakehead::shadow::root<3>(snk_roots_, stop_1);
+                    snakehead::str tmp_1 = snakehead::to_str(stop_1);
+                    SNK_CHECK(34);
+                    snk_h_comp_34_26.append(tmp_1);
                 }
             }
         },
@@ -569,6 +577,7 @@ void snk_h_top()
             snakehead::line_arg(tried_2),
             snakehead::line_arg(tried_3),
             snakehead::line_arg(tried_4));
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L25: print(
     //          tried(lambda: sorted(stop(x) for x in xs)),
@@ -593,6 +602,7 @@ void snk_h_top()
             snakehead::line_arg(tried_6),
             snakehead::line_arg(tried_7),
             snakehead::line_arg(tried_8));
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L31: print(
     //          tried(lambda: max(stop(x) for x in xs)),
@@ -620,6 +630,7 @@ void snk_h_top()
             SNK_SAFEPOINT(35);
             snk_h_comp_35_7.append(snakehead::box(snk_h_v_x_35_7));
             snakehead::shadow::root<13>(snk_roots_, snk_h_v_x_35_7);
+            SNK_CHECK(35);
         }
     }
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
@@ -646,6 +657,7 @@ void snk_h_top()
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 

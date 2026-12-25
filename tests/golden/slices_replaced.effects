@@ -68,5 +68,5 @@ choice: may raise IndexError, OverflowError, ValueError; may allocate: line 637 
 $init: may raise ValueError, IndexError; may allocate: line 607 allocates a _Shared object (its field _gauss_next is a float | None)
 [slices_replaced.py]
 check: may raise ValueError; may allocate: line 7 allocates a list
-$init: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 3 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 607)
-$start: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 3 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 607)
+$init: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, NameError; may allocate: line 3 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 607)
+$start: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, NameError; may allocate: line 3 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 607)

@@ -40,8 +40,8 @@ f 105 114 45 fill
 143 56 got.append(back(i))
 147 57 total += fill(i + 100)
 153 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 118 191 51 main
-194 13 KEPT = []
-201 61 main()
-f 195 203 1 <module>
-206 13 KEPT = []
+f 118 194 51 main
+197 13 KEPT = []
+204 61 main()
+f 198 206 1 <module>
+209 13 KEPT = []

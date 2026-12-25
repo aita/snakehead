@@ -58,7 +58,7 @@ void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
     SNK_FRAME(void);
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(deep), decltype(told), decltype(out_),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, deep);
     snakehead::shadow::root<2>(snk_roots_, told);
@@ -75,9 +75,13 @@ void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
     snakehead::shadow::root<4>(snk_roots_, step_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    out_.append(snakehead::to_str(step_1));
+    snakehead::str tmp_1 = snakehead::to_str(step_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::root<4>(snk_roots_, step_1);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
+    out_.append(tmp_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     deep->set();
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(25);
@@ -90,19 +94,18 @@ void wait_deep(snakehead::Int n, ::snk::threading::Event* deep, Flag* told,
             SNK_FRAME(void);
             // L30: out.append(str(step(2)))
             snakehead::Int step_2 = ::snk::threads_limit_lowered::step(2);
-            snakehead::shadow::root<5>(snk_roots_, step_2);
             SNK_CHECK(30);
-            out_.append(snakehead::to_str(step_2));
-            snakehead::shadow::root<5>(snk_roots_, step_2);
+            snakehead::str tmp_2 = snakehead::to_str(step_2);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            SNK_CHECK(30);
             snakehead::shadow::safe_point();
+            out_.append(tmp_2);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
             out_.append(snakehead::type_attr_name(snakehead::type_of(e)));
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L35: def main() -> None:
@@ -149,6 +152,7 @@ void main()
     snakehead::print(out_, snakehead::sys::getrecursionlimit());
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

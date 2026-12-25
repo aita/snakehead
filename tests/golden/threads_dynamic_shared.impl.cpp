@@ -268,6 +268,7 @@ void one_thread()
     snakehead::shadow::root<12>(snk_roots_, tmp_12);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
 }
 
@@ -767,6 +768,7 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         snk_h_comp_68_15.append(snakehead::box(snakehead::to_str(snakehead::Int(snk_h_v_i_68_15))),
                                 snakehead::Asked{snk_h_comp_68_15_own_1});
+        SNK_CHECK(68);
     }
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
                                                {snakehead::box(snk_h_comp_68_15)});
@@ -785,6 +787,7 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         snk_h_comp_69_20.append(snakehead::box(snakehead::to_str(snakehead::Int(snk_h_v_i_69_20))),
                                 snakehead::Asked{snk_h_comp_69_20_own_1});
+        SNK_CHECK(69);
     }
     snakehead::Any snk_u = snakehead::box(snk_h_comp_69_20);
     snakehead::shadow::root<6>(snk_roots_, snk_u);
@@ -939,8 +942,10 @@ void snk_h_top()
         snakehead::store_global(::snk::threads_dynamic_shared::_dyn_t_87_0,
                                 snakehead::stored_global<snakehead::Any>(_dyn_t_87_0_value));
         snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_Zudyn_t_87_0, true);
+        // L87: t in ts:
+        snakehead::Any _dyn_t_87_0_1 = snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_87_0);
         snakehead::store_global(::snk::threads_dynamic_shared::t,
-                                snakehead::stored_global<snakehead::Any>(snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_87_0)));
+                                snakehead::stored_global<snakehead::Any>(_dyn_t_87_0_1));
         snakehead::dyn::callmethod(site_start_1,
                                    snakehead::load_global(::snk::threads_dynamic_shared::t), {});
         SNK_CHECK(88);
@@ -998,8 +1003,10 @@ void snk_h_top()
         snakehead::store_global(::snk::threads_dynamic_shared::_dyn_t_89_0,
                                 snakehead::stored_global<snakehead::Any>(_dyn_t_89_0_value));
         snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_Zudyn_t_89_0, true);
+        // L89: t in ts:
+        snakehead::Any _dyn_t_89_0_1 = snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_89_0);
         snakehead::store_global(::snk::threads_dynamic_shared::t,
-                                snakehead::stored_global<snakehead::Any>(snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_89_0)));
+                                snakehead::stored_global<snakehead::Any>(_dyn_t_89_0_1));
         snakehead::dyn::callmethod(site_join_1,
                                    snakehead::load_global(::snk::threads_dynamic_shared::t), {});
         SNK_CHECK(90);
@@ -1024,6 +1031,7 @@ void snk_h_top()
                      tmp_17, tmp_18);
     snakehead::shadow::root<35>(snk_roots_, tmp_17);
     snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
 }
 

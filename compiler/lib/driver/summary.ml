@@ -42,7 +42,7 @@ let func_line (f : func) =
     (match f.fast.type_params with [] -> "" | tps -> "[" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps) ^ "]")
     (params f.fsig.params) (ty_name f.fsig.ret)
     (if f.generator <> None then "generator; " else "")
-    (effects f.raises f.fails f.unsafe)
+    (effects (Semantic.Effects.written f.raises) f.fails f.unsafe)
     (escapes (func_key f) (List.map (fun p -> p.pname) f.fsig.params))
 
 (* A default value as importers' calls pass it (a dataclass's __init__ is called with every
@@ -88,7 +88,7 @@ let class_lines (c : cls) =
   @ List.map (fun (m : meth) ->
       Printf.sprintf "  def %s(%s) -> %s: %s%s%s%s" m.mname (params m.msig.params) (ty_name m.msig.ret)
         (if m.mvirtual then "virtual; " else "")
-        (effects m.mraises m.mfails m.munsafe)
+        (effects (Semantic.Effects.written m.mraises) m.mfails m.munsafe)
         (escapes (meth_key m) ("self" :: List.map (fun p -> p.pname) m.msig.params))
         (match m.moverrides with
          | [] -> ""

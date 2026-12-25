@@ -125,8 +125,10 @@ void Slot::init_(snakehead::Int a, snakehead::Int b)
 // (the __repr__ @dataclass generates)
 snakehead::str Slot::repr_() const
 {
-    snakehead::require_set(this, &Slot::fields_set_, 0, "a");
-    snakehead::require_set(this, &Slot::fields_set_, 1, "b");
+    if (!snakehead::require_set(this, &Slot::fields_set_, 0, "a"))
+        return snakehead::str();
+    if (!snakehead::require_set(this, &Slot::fields_set_, 1, "b"))
+        return snakehead::str();
     return snakehead::format(snakehead::type_qual_name(type), "(a=", a, ", b=", b, ")");
 }
 
@@ -218,7 +220,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Skips>, snakehead::stack<Skips>,
               snakehead::stack<Skips>, Leaf*, Leaf*, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, Slot*, Slot*, snakehead::str, Slot*);
+              snakehead::list<snakehead::str>, Slot*, Slot*, snakehead::str, Slot*, snakehead::str);
     snakehead::stack<Skips> skips_obj;
     snakehead::shadow::root<0>(snk_roots_, skips_obj);
     snakehead::stack<Skips> skips_obj_1;
@@ -248,6 +250,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, names_2);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     ::snk::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
     SNK_CHECK(67);
@@ -259,6 +262,7 @@ void main()
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     snakehead::shadow::root<7>(snk_roots_, names_4);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     ::snk::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     SNK_CHECK(69);
@@ -270,6 +274,7 @@ void main()
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     snakehead::shadow::root<8>(snk_roots_, names_5);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     Slot* s = snakehead::init(skips_obj.make(), true);
     snakehead::shadow::root<9>(snk_roots_, s);
@@ -280,29 +285,43 @@ void main()
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    snakehead::str snk_u = snakehead::str(repr_text(s));
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::str tmp_1 = snakehead::str(repr_text(s));
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::root<9>(snk_roots_, s);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     Slot* skips_1 = snakehead::init(skips_obj_2.make(), true);
     snakehead::shadow::root<12>(snk_roots_, skips_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = s->eq_(skips_1);
+    bool eq_1 = s->eq_(skips_1);
     snakehead::shadow::root<12>(snk_roots_, skips_1);
     snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::print(snk_u, snk_u_1, snakehead::field_is_set(t, &Slot::fields_set_, 0));
-    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    SNK_CHECK(73);
+    snakehead::print(tmp_1, eq_1, snakehead::field_is_set(t, &Slot::fields_set_, 0));
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));
+    // L76: print(repr(t), s == t)
+    snakehead::str tmp_2 = snakehead::str(repr_text(t));
+    snakehead::shadow::root<13>(snk_roots_, tmp_2);
+    snakehead::shadow::root<10>(snk_roots_, t);
+    SNK_CHECK(76);
+    snakehead::shadow::safe_point();
+    bool eq_2 = s->eq_(t);
     snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(76);
+    snakehead::print(tmp_2, eq_2);
+    snakehead::shadow::root<13>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }
 

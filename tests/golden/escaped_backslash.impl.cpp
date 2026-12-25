@@ -29,11 +29,13 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::print(a, snakehead::len(a));
     snakehead::shadow::root<0>(snk_roots_, a);
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(b, snakehead::len(b));
     snakehead::shadow::root<1>(snk_roots_, b);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::bytes c = snakehead::bytes_literal<"a\\ub \\x41 \\N{x}">();
     snakehead::shadow::root<2>(snk_roots_, c);
@@ -47,12 +49,14 @@ void main()
     snakehead::print(d, snakehead::len(d));
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::str e = "\\u1234\n\\x";
     snakehead::shadow::root<4>(snk_roots_, e);
     snakehead::print(e, snakehead::len(e));
     snakehead::shadow::root<4>(snk_roots_, e);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::str f = snakehead::format("\\u", a, "\\x", snakehead::len(b), "\\N");
     snakehead::shadow::root<5>(snk_roots_, f);
@@ -62,6 +66,7 @@ void main()
     snakehead::print(f, snakehead::len(f));
     snakehead::shadow::root<5>(snk_roots_, f);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::str g = snakehead::format("\\", a);
     snakehead::shadow::root<6>(snk_roots_, g);
@@ -71,6 +76,7 @@ void main()
     snakehead::print(g, snakehead::len(g));
     snakehead::shadow::root<6>(snk_roots_, g);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::bytes h = snakehead::bytes_literal<"\\\\u\\x41">();
     snakehead::shadow::root<7>(snk_roots_, h);
@@ -84,6 +90,7 @@ void main()
     snakehead::print(i, snakehead::len(i), snakehead::repr(i));
     snakehead::shadow::root<8>(snk_roots_, i);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
 }
 

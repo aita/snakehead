@@ -237,8 +237,8 @@ SNK_SMALL snakehead::str values(std::variant<Dot, Pair*, snakehead::Int, snakehe
     static constexpr snakehead::Function fn_{"values", "exhausted_cases.py", 71};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0) {
         snakehead::Int x = (*std::get_if<0>(&v)).x;
@@ -249,23 +249,44 @@ SNK_SMALL snakehead::str values(std::variant<Dot, Pair*, snakehead::Int, snakehe
         snakehead::shadow::root<2>(snk_roots_, y);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
-        return snakehead::format("dot ", x, " ", y);
+        // L74: return f"dot {x} {y}"
+        snakehead::str value_1 = snakehead::format("dot ", x, " ", y);
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::root<2>(snk_roots_, y);
+        SNK_CHECK(74);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else if (v.index() == 1) {
         snakehead::Int a = (*std::get_if<1>(&v))->a;
-        snakehead::shadow::root<3>(snk_roots_, a);
+        snakehead::shadow::root<4>(snk_roots_, a);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
         snakehead::str b = (*std::get_if<1>(&v))->b;
-        snakehead::shadow::root<4>(snk_roots_, b);
+        snakehead::shadow::root<5>(snk_roots_, b);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
-        return snakehead::format("pair ", a, " ", b);
+        // L76: return f"pair {a} {b}"
+        snakehead::str value_2 = snakehead::format("pair ", a, " ", b);
+        snakehead::shadow::root<6>(snk_roots_, value_2);
+        snakehead::shadow::root<4>(snk_roots_, a);
+        snakehead::shadow::root<5>(snk_roots_, b);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        SNK_CHECK(76);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else if (v.index() == 2) {
         snakehead::Int n = *std::get_if<2>(&v);
-        snakehead::shadow::root<5>(snk_roots_, n);
+        snakehead::shadow::root<7>(snk_roots_, n);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
-        return snakehead::format("int ", n);
+        // L78: return f"int {n}"
+        snakehead::str value_3 = snakehead::format("int ", n);
+        snakehead::shadow::root<8>(snk_roots_, value_3);
+        snakehead::shadow::root<7>(snk_roots_, n);
+        SNK_CHECK(78);
+        snakehead::shadow::safe_point();
+        return value_3;
     } else {
         return "str " + *std::get_if<3>(&v);
     }
@@ -329,7 +350,7 @@ SNK_SMALL snakehead::str containers(std::variant<Box<snakehead::Int>*,
     static constexpr snakehead::Function fn_{"containers", "exhausted_cases.py", 128};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 2) {
         return snakehead::format("list ", snakehead::len(*std::get_if<2>(&v)));
@@ -338,7 +359,13 @@ SNK_SMALL snakehead::str containers(std::variant<Box<snakehead::Int>*,
     } else {
         if (*std::get_if<0>(&v) != nullptr) {
             snakehead::shadow::root<0>(snk_roots_, v);
-            return snakehead::format("box ", (*std::get_if<0>(&v))->x);
+            // L135: return f"box {v.x}"
+            snakehead::str value_1 = snakehead::format("box ", (*std::get_if<0>(&v))->x);
+            snakehead::shadow::root<1>(snk_roots_, value_1);
+            snakehead::shadow::root<0>(snk_roots_, v);
+            SNK_CHECK(135);
+            snakehead::shadow::safe_point();
+            return value_1;
         } else {
             snakehead::shadow::root<0>(snk_roots_, v);
             snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
@@ -440,6 +467,7 @@ void main()
     snakehead::print(snk_u, snk_u_1, keywords_1, keywords_2);
     snakehead::shadow::root<4>(snk_roots_, keywords_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(191);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<Circle*, Rect*, std::monostate>> subjects{std::variant<Circle*,
                                                                            Rect*,
@@ -477,6 +505,7 @@ void main()
     snakehead::print(snk_h_comp_193_10);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_193_10);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(193);
     snakehead::shadow::safe_point();
     // L194: print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
     snakehead::str values_1 = ::snk::exhausted_cases::values(std::variant<Dot, Pair*,
@@ -506,6 +535,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(194);
     snakehead::shadow::safe_point();
     // L195: print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
     snakehead::str containers_1 = ::snk::exhausted_cases::containers(std::variant<Box<snakehead::Int>*,
@@ -534,6 +564,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(195);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::exhausted_cases::tests(std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>}),
                      ::snk::exhausted_cases::tests(std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>, c}),
@@ -543,6 +574,7 @@ void main()
                      ::snk::exhausted_cases::either(std::variant<Circle*, snakehead::Int, snakehead::str>{std::in_place_index<0>, c}),
                      ::snk::exhausted_cases::optional(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      ::snk::exhausted_cases::optional(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}));
+    SNK_CHECK(196);
     snakehead::shadow::safe_point();
     // L197: print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
     snakehead::Int object_first_1 = ::snk::exhausted_cases::object_first(c);
@@ -559,6 +591,7 @@ void main()
     SNK_CHECK(197);
     snakehead::print(object_first_1, object_first_2, object_tested_1, number_tested_1,
                      number_tested_2);
+    SNK_CHECK(197);
     snakehead::shadow::safe_point();
     // L198: print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
     snakehead::str colors_1 = ::snk::exhausted_cases::colors(std::variant<Circle*,
@@ -590,6 +623,7 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(198);
     snakehead::shadow::safe_point();
 }
 

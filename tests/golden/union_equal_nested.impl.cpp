@@ -73,6 +73,7 @@ void snk_h_top()
     snakehead::print(snk_u, tmp_1,
                      snakehead::py_count(::snk::union_equal_nested::ts, std::pair<std::variant<double, snakehead::Int>, snakehead::str>{std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.0}, "a"}));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     ::snk::union_equal_nested::ds = snakehead::stored_global<snakehead::dict<snakehead::str, std::variant<double, snakehead::Int>>>(snakehead::dict<snakehead::str,
                                                                                                                                     std::variant<double,
@@ -116,6 +117,7 @@ void snk_h_top()
     snakehead::print(snk_u_2, snk_u_3, tmp_3);
     snakehead::shadow::root<1>(snk_roots_, snk_u_3);
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::union_equal_nested::n = snakehead::stored_global<std::variant<double, snakehead::Int, std::monostate>>(std::variant<double,
                                                                                                                   snakehead::Int,
@@ -145,6 +147,7 @@ void snk_h_top()
                      snakehead::py_count(::snk::union_equal_nested::xb, std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<0>, snakehead::bytearray::of_view(snakehead::bytes_literal<"b">())}),
                      snakehead::py_eq(::snk::union_equal_nested::xb, snakehead::list<std::variant<snakehead::bytearray, snakehead::bytes>>{std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"a">()}, std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<0>, snakehead::bytearray::of_view(snakehead::bytes_literal<"b">())}}),
                      snakehead::py_contains(::snk::union_equal_nested::xb, std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"c">()}));
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     ::snk::union_equal_nested::xf = snakehead::stored_global<snakehead::list<std::variant<bool, double>>>(snakehead::list<std::variant<bool,
                                                                                                           double>>{std::variant<bool, double>{std::in_place_index<1>, 1.0}, std::variant<bool, double>{std::in_place_index<0>, false}});
@@ -171,6 +174,7 @@ void snk_h_top()
     snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, tmp_4);
     snakehead::shadow::root<3>(snk_roots_, snk_u_5);
     snakehead::shadow::root<4>(snk_roots_, tmp_4);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

@@ -15,59 +15,59 @@ f 33 42 9 k
 50 16 return 1 // (v - 4)
 f 46 53 15 k2
 55 32 ws.sort(key=lambda v: [1, 2][v], reverse=True)
-f 56 61 32 <lambda>
-65 37 ss.sort(key=lambda v: v + str(10 // (len(v) - 2)))
-f 66 74 37 <lambda>
-78 44 zs.sort(key=lambda v: -v)
-85 46 print("ok", sorted([3, 1, 2], key=lambda v: -v))
-93 19 def main() -> None:
-98 20 ys = [5, 3, 4]
-103 21 try:
-106 22 ys.sort(key=k)
-l 104 109
-111 24 print("user exc", ys)
-l 110 114
-116 21 try:
-117 25 zs = [5, 3, 4]
-119 26 try:
-122 27 zs.sort(key=k2)
-l 120 125
-127 29 print("op exc", zs)
-l 126 130
-131 26 try:
-132 30 ws = [5, 3, 4]
-134 31 try:
-137 32 ws.sort(key=lambda v: [1, 2][v], reverse=True)
-l 135 140
-142 34 print("index exc", ws)
-l 141 145
-147 31 try:
-148 35 ss = ["abc", "d", "ef", "g"]
-150 36 try:
-153 37 ss.sort(key=lambda v: v + str(10 // (len(v) - 2)))
-l 151 156
-158 39 print("str keys", ss)
-l 157 161
-163 36 try:
-164 40 try:
-168 41 print(sorted(zs, key=k2))
-l 165 179
-181 43 print("sorted", zs)
-l 180 184
-185 40 try:
-186 44 zs.sort(key=lambda v: -v)
-189 45 print("after", zs)
-193 46 print("ok", sorted([3, 1, 2], key=lambda v: -v))
-203 47 n = 0
-204 48 for i in range(1000):
-206 49 try:
-209 50 zs.sort(key=k2)
-l 207 211
-213 52 n += 1
-l 212 214
-215 49 try:
-217 53 print(n, zs)
-220 54 zs.sort(key=k2)
-f 94 224 19 main
-227 57 main()
-f 228 235 1 <module>
+f 56 64 32 <lambda>
+68 37 ss.sort(key=lambda v: v + str(10 // (len(v) - 2)))
+f 69 77 37 <lambda>
+81 44 zs.sort(key=lambda v: -v)
+88 46 print("ok", sorted([3, 1, 2], key=lambda v: -v))
+96 19 def main() -> None:
+101 20 ys = [5, 3, 4]
+106 21 try:
+109 22 ys.sort(key=k)
+l 107 112
+115 24 print("user exc", ys)
+l 113 119
+121 21 try:
+122 25 zs = [5, 3, 4]
+124 26 try:
+127 27 zs.sort(key=k2)
+l 125 130
+133 29 print("op exc", zs)
+l 131 137
+138 26 try:
+139 30 ws = [5, 3, 4]
+141 31 try:
+144 32 ws.sort(key=lambda v: [1, 2][v], reverse=True)
+l 142 147
+150 34 print("index exc", ws)
+l 148 154
+156 31 try:
+157 35 ss = ["abc", "d", "ef", "g"]
+159 36 try:
+162 37 ss.sort(key=lambda v: v + str(10 // (len(v) - 2)))
+l 160 165
+168 39 print("str keys", ss)
+l 166 172
+174 36 try:
+175 40 try:
+179 41 print(sorted(zs, key=k2))
+l 176 191
+194 43 print("sorted", zs)
+l 192 198
+199 40 try:
+200 44 zs.sort(key=lambda v: -v)
+203 45 print("after", zs)
+208 46 print("ok", sorted([3, 1, 2], key=lambda v: -v))
+219 47 n = 0
+220 48 for i in range(1000):
+222 49 try:
+225 50 zs.sort(key=k2)
+l 223 227
+229 52 n += 1
+l 228 230
+231 49 try:
+233 53 print(n, zs)
+237 54 zs.sort(key=k2)
+f 97 241 19 main
+244 57 main()
+f 245 252 1 <module>

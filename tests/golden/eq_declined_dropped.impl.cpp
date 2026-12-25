@@ -25,8 +25,7 @@ bool Draft::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_dropped.py", 10};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     if (n.index() == 1) {
         return snakehead::decline();
     }
@@ -53,8 +52,7 @@ SNK_SMALL bool Dropped::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_dropped.py", 17};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L18: super().__eq__(other)
     bool _eq_1 = Draft::eq_(other);
     SNK_CHECK(18);
@@ -81,11 +79,16 @@ bool Asking::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_dropped.py", 23};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL_CALLED();
-    ask(snakehead::box(other));
+    SNK_ENTER_POLL();
+    // L24: self.ask(other)
+    snakehead::Any tmp_1 = snakehead::box(other);
     SNK_CHECK(24);
-    return !snakehead::same_object(this, other);
+    ask(tmp_1);
+    SNK_CHECK(24);
+    // L25: return self is not other
+    bool tmp_2 = snakehead::same_object(this, other);
+    SNK_CHECK(25);
+    return !tmp_2;
 }
 
 // L27: def ask(self, other: object) -> None:
@@ -122,8 +125,7 @@ SNK_SMALL bool Chosen::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_dropped.py", 33};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L34: return super().__eq__(other) if isinstance(other, Chosen) else False
     bool value_1;
     if (snakehead::is<Chosen>(other)) {
@@ -154,8 +156,7 @@ SNK_SMALL bool Last::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_dropped.py", 38};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L39: return isinstance(other, Last) and super().__eq__(other)
     bool and_1 = snakehead::is<Last>(other);
     if (and_1) {
@@ -300,26 +301,29 @@ void main()
     snakehead::print(eq_11, ne_4, eq_12, eq_13, eq_14, eq_15);
     snakehead::shadow::safe_point();
     // L51: print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
-    snakehead::Int snk_u = snakehead::py_count(snakehead::list<Dropped*>{d}, d);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::Int tmp_1 = snakehead::py_count(snakehead::list<Dropped*>{d}, d);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::py_contains(snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}), a},
-                                          a);
+    bool tmp_2 = snakehead::py_contains(snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}), a},
+                                        a);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::py_index(snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}), c},
+    snakehead::Int tmp_3 = snakehead::py_index(snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(), std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}), c},
                                                c);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
     snakehead::shadow::root<2>(snk_roots_, c);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::print(tmp_1, tmp_2, tmp_3);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
 }
 

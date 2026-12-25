@@ -129,7 +129,13 @@ SNK_SMALL snakehead::str text(snakehead::Int i)
     static constexpr snakehead::Function fn_{"text", "threads_reads_dicts.py", 66};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("k", i);
+    // L67: return f"k{i}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("k", i);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L70: def write(rounds: int) -> None:
@@ -308,7 +314,10 @@ void write(snakehead::Int rounds)
         snakehead::shadow::root<28>(snk_roots_, snk_held_7);
         auto& [snk_h_v_i_80_13, snk_h_v_n_80_13] = snk_held_7;
         snk_h_count80_37_80_13 += 1;
-        snk_h_comp_80_13.set(snk_h_v_n_80_13, snakehead::to_float(snk_h_v_i_80_13) + 0.5,
+        // L80: {n: i + 0.5 for i, n in enumerate(names)}
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(snk_h_v_i_80_13, value_1), 80);
+        snk_h_comp_80_13.set(snk_h_v_n_80_13, value_1 + 0.5,
                              snakehead::Asked{snk_h_comp_80_13_own_1});
     }
     snakehead::dict<snakehead::str, double> floats = snk_h_comp_80_13;
@@ -603,23 +612,49 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
         }
         snakehead::try_(
             [&] {
-                auto snk_held_10 = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->pairs)[i];
+                SNK_FRAME(void);
+                // L119: p, q = ALL.pairs[i]
+                std::pair<snakehead::Int, snakehead::Int> item_1{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->pairs).item(i, item_1),
+                            119);
+                auto snk_held_10 = item_1;
                 snakehead::shadow::root<9>(snk_roots_, snk_held_10);
                 auto& [p, q] = snk_held_10;
                 if (p != i || q != 3 * i) {
                     bad.append("pair");
                 }
-                double f = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->floats)[name];
-                if (f != snakehead::to_float(i) + 0.5) {
+                // L122: f = ALL.floats[name]
+                double item_2{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->floats).item(name, item_2),
+                            122);
+                double f = item_2;
+                // L123: if f != i + 0.5:
+                //           bad.append("float")
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(i, value_1), 123);
+                if (f != value_1 + 0.5) {
                     bad.append("float");
                 }
-                if (snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->by_pair)[std::pair<snakehead::Int, snakehead::Int>{i,
-                                                                                                                                                i + 1}] != 5 * i) {
+                // L125: if ALL.by_pair[(i, i + 1)] != 5 * i:
+                //           bad.append("by pair")
+                snakehead::Int item_3{};
+                SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->by_pair).item(std::pair<snakehead::Int, snakehead::Int>{i, i + 1}, item_3),
+                            125);
+                if (item_3 != 5 * i) {
                     bad.append("by pair");
                 }
             },
             snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-                if (i < 60 && snakehead::len(snakehead::exception_str(e)) == 0) {
+                SNK_FRAME(void);
+                // L128: if i < 60 and len(str(e)) == 0:
+                //           bad.append("key")
+                bool and_1 = i < 60;
+                if (and_1) {
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(128);
+                    and_1 = snakehead::len(tmp_1) == 0;
+                }
+                if (and_1) {
                     bad.append("key");
                 }
             }));
@@ -731,6 +766,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(145);
         snakehead::print(snakehead::len(bad), bad.slice(0, 3));
+        SNK_CHECK(146);
     }
 }
 

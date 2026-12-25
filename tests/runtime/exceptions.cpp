@@ -1,5 +1,5 @@
 // The exception objects E1 (COMPILER.md "Exceptions (planned)"): CPython's classes,
-// the object a fault makes (args, the class of its kind, a KeyError's key), the guards catching by
+// the object an operation raises (args, the class of its kind, a KeyError's key), the guards catching by
 // class and setting `handling`, __context__, __exit__'s three arguments, the depth count, the
 // traceback entries and the test macros, the host entry's outcome, and fatal errors under a host
 // entry. Built and run by tests/runtime_test.py; exits 0 when every check holds.
@@ -68,22 +68,21 @@ void hierarchy()
     expect(std::string(KeyError::descriptor.name) == "KeyError", "KeyError's name");
     expect(std::string(KeyError::descriptor.module) == "builtins", "KeyError's module");
     expect(fault_class(FaultKind::IndexError) == &IndexError::descriptor, "fault_class(IndexError)");
-    expect(fault_class(FaultKind::Uncaught) == nullptr, "fault_class(Uncaught)");
 }
 
-void fault_objects()
+void raised_objects()
 {
     // a list index out of range: an IndexError object with args = (message,)
     Outcome o = enter([] {
         list<Int> xs{Int(1)};
         (void)xs[Int(5)];
     });
-    expect(!o && o.raised != nullptr && o.stopped == Fatal::none, "a fault's outcome holds its object");
-    expect(o.raised != nullptr && descriptor_of(o.raised) == &IndexError::descriptor, "the fault's class");
+    expect(!o && o.raised != nullptr && o.stopped == Fatal::none, "an operation's exception is the outcome's object");
+    expect(o.raised != nullptr && descriptor_of(o.raised) == &IndexError::descriptor, "its class");
     expect(o.raised != nullptr && args_of(o.raised).size().value() == 1 && arg_text(o.raised, 0) == "list index out of range",
-           "the fault's args");
+           "its args");
     expect(fault_exception() == o.raised, "fault_exception() is the outcome's object");
-    expect(std::string(fault_name()) == "IndexError", "fault_name() unchanged");
+    expect(std::string(fault_name()) == "IndexError", "fault_name() is its class");
 
     // a dict lookup: KeyError's args are (key,), the key itself
     o = enter([] {
@@ -100,13 +99,13 @@ void fault_objects()
     });
     expect(o.raised != nullptr && unbox_int(args_of(o.raised).unchecked(0)).value() == 42, "an int key in KeyError's args");
 
-    // a fault in a cleanup on the way out of another replaces it; the first is its __context__
+    // one raised in a cleanup on the way out of another replaces it; the first is its __context__
     o = enter([] {
-        try_finally([] { fault(FaultKind::ValueError, "first"); }, [] { fault(FaultKind::TypeError, "second"); });
+        try_finally([] { raise_kind(FaultKind::ValueError, "first"); }, [] { raise_kind(FaultKind::TypeError, "second"); });
     });
-    expect(o.raised != nullptr && descriptor_of(o.raised) == &TypeError::descriptor, "the second fault is the outcome");
+    expect(o.raised != nullptr && descriptor_of(o.raised) == &TypeError::descriptor, "the second is the outcome");
     expect(o.raised != nullptr && o.raised->context != nullptr && descriptor_of(o.raised->context) == &ValueError::descriptor,
-           "the first fault is its __context__");
+           "the first is its __context__");
 
     // a script's own uncaught exception is the outcome's object too
     Oops* mine = nullptr;
@@ -175,33 +174,23 @@ void guards()
     expect(static_cast<bool>(o), "the guards' entry ended normally");
 }
 
-// The safety net after a guard the compiler found lets nothing out (onward_if_raised): a fault's
-// exception that no clause caught goes on as the fault it was, to an outer try_ that catches it
-// or to the entry, which reports the fault.
-void onward()
+// The safety net after a guard the compiler found lets nothing out (expect_none_left): an exception
+// that no clause caught is a fatal error; a GeneratorExit in a generator's body is not.
+void none_left()
 {
-    int caught = 0;
+    bool after = false;
     Outcome o = enter([&] {
-        try_(
-            [&] {
-                try_([] { fault(FaultKind::ValueError, "missed"); }, except<KeyError>([&](KeyError*) { caught = 1; }));
-                onward_if_raised();
-                caught = 2;   // (not reached)
-            },
-            except<ValueError>([&](ValueError* e) {
-                caught = arg_text(e, 0) == "missed" ? 3 : 4;
-            }));
-        expect(!raised(), "the outer clause took it");
-        onward_if_raised();   // nothing pending: no jump
+        expect_none_left();   // nothing pending
+        raise(make<GeneratorExit>());
+        expect_only_exit_left();
+        expect(raised_is<GeneratorExit>(), "a GeneratorExit stays pending");
+        (void)take_raised();
+        try_([] { raise_kind(FaultKind::ValueError, "missed"); }, except<KeyError>([](KeyError*) {}));
+        expect_none_left();
+        after = true;
     });
-    expect(static_cast<bool>(o) && caught == 3, "an escaped fault's exception is caught by an outer clause");
-    o = enter([] {
-        try_finally([] { fault(FaultKind::OverflowError, "far"); }, [] {});
-        onward_if_raised();
-    });
-    expect(!o && o.raised != nullptr && descriptor_of(o.raised) == &OverflowError::descriptor &&
-               std::string(fault_name()) == "OverflowError",
-           "with nothing to catch it, the entry reports the fault");
+    expect(o.stopped == Fatal::host_contract && !after, "an exception left where none may be is a fatal error");
+    snakehead_restart();
 }
 
 struct ThreeArgs : Object {
@@ -419,7 +408,7 @@ void fatal_under_a_host()
         4,
         [&](std::int64_t i) {
             if (i == 1)
-                fault(FaultKind::ValueError, "one");
+                return raise_kind(FaultKind::ValueError, "one");
             if (i == 2) {
                 raise_text<KeyError>("two");
                 return;
@@ -464,49 +453,56 @@ void fatal_status()
 
 }  // namespace
 
-// The shadow stack's head (snakehead/gc/shadow.hpp, Context::shadow_frames) after a jump: the
-// frames a fault or a fatal error jumps past run no destructor, so the record they land on puts
-// the head back, as it puts back the depth. An except clause's body and a cleanup run under a
-// frame of their guard's (shadow::HeldException, the handled exception it set aside).
-void frames_then_fault(int n)
+// The shadow stack's head (snakehead/gc/shadow.hpp, Context::shadow_frames): each frame's
+// destructor puts the one before back, and after a fatal error, which runs none, the host entry
+// does. An except clause's body and a cleanup run under a frame of their guard's
+// (shadow::HeldException, the handled exception it set aside).
+void frames_then_raise(int n)
 {
     SNK_ROOTS(snakehead::ctx(), Object*);
     if (n == 0)
-        fault(FaultKind::IndexError, "deep");
-    frames_then_fault(n - 1);
+        return raise_kind(FaultKind::IndexError, "deep");
+    frames_then_raise(n - 1);
+}
+void frames_then_fatal(int n)
+{
+    SNK_ROOTS(snakehead::ctx(), Object*);
+    if (n == 0)
+        fatal(Fatal::value, "a value the subset cannot represent (test)");
+    frames_then_fatal(n - 1);
 }
 
-void shadow_frames_after_jumps()
+void shadow_frames()
 {
     Outcome o = enter([] {
         SNK_ROOTS(snakehead::ctx(), Object*);
         void* const outer = ctx().shadow_frames;
         expect(outer == static_cast<snakehead::shadow::Frame*>(&snk_roots_), "a frame is the head while it is pushed");
         int caught = 0;
-        try_([] { frames_then_fault(4); }, except<IndexError>([&](IndexError*) {
+        try_([] { frames_then_raise(4); }, except<IndexError>([&](IndexError*) {
                  caught = 1;
                  // (the guard's own frame, which holds the handled exception it set aside, is
                  // the head; the try's is under it)
                  expect(static_cast<snakehead::shadow::Frame*>(ctx().shadow_frames)->prev == outer,
                         "in the clause, the head is the guard's frame on the try's");
              }));
-        expect(caught == 1 && ctx().shadow_frames == outer, "after a fault caught by a try, the head is the try's");
+        expect(caught == 1 && ctx().shadow_frames == outer, "after an exception caught by a try, the head is the try's");
         bool cleaned = false;
         try_([&] {
-            try_finally([] { frames_then_fault(2); }, [&] {
+            try_finally([] { frames_then_raise(2); }, [&] {
                 cleaned = true;
                 expect(static_cast<snakehead::shadow::Frame*>(ctx().shadow_frames)->prev == outer,
-                       "in a finally a fault runs, the head is the guard's frame on its record's");
+                       "in a finally, the head is the guard's frame on the statement's");
             });
         }, except<IndexError>([](IndexError*) {}));
         expect(cleaned && ctx().shadow_frames == outer, "after a finally and a try, the head is the try's");
     });
     expect(static_cast<bool>(o) && ctx().shadow_frames == nullptr, "after the entry, no frame");
-    o = enter([] { frames_then_fault(3); });
-    expect(!o && ctx().shadow_frames == nullptr, "a fault that reaches the entry leaves no frame");
+    o = enter([] { frames_then_raise(3); });
+    expect(!o && ctx().shadow_frames == nullptr, "an exception that reaches the entry leaves no frame");
     o = enter([] {
         SNK_ROOTS(snakehead::ctx(), Object*);
-        try_finally([] { fatal(Fatal::value, "a value the subset cannot represent (test)"); }, [] {});
+        try_finally([] { frames_then_fatal(3); }, [] {});
     });
     expect(o.stopped == Fatal::value && ctx().shadow_frames == nullptr, "a fatal error leaves no frame");
     snakehead_restart();
@@ -517,15 +513,15 @@ int main()
 {
     snakehead::gc::set_test_mode(true);
     hierarchy();
-    fault_objects();
+    raised_objects();
     guards();
-    onward();
+    none_left();
     with_statements();
     depth_and_traceback();
     collected();
     fatal_under_a_host();
     fatal_status();
-    shadow_frames_after_jumps();
+    shadow_frames();
     if (failures != 0) {
         std::fprintf(stderr, "%d failures\n", failures);
         return 1;

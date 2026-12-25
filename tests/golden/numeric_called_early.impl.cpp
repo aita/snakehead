@@ -42,9 +42,13 @@ double K::plain()
     double after_1 = after<double>(2.0);
     snakehead::Int go_1 = go<snakehead::Int>(1);
     SNK_CHECK(20);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(go_1, value_1), 20);
     snakehead::Int go3_1 = ::snk::numeric_called_early::later->go3<snakehead::Int>(4);
     SNK_CHECK(20);
-    return after_1 + snakehead::to_float(go_1) + snakehead::to_float(go3_1);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(go3_1, value_2), 20);
+    return after_1 + value_1 + value_2;
 }
 
 // L38: def __init__(self, x: T) -> None:
@@ -131,6 +135,7 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, a_1);
     snakehead::shadow::root<2>(snk_roots_, go_1);
     snakehead::shadow::root<3>(snk_roots_, lo_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }
 

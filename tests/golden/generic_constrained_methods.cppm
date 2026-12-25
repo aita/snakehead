@@ -35,16 +35,21 @@ struct Calc : snakehead::Object {
         static constexpr snakehead::Function fn_{"total", "generic_constrained_methods.py", 17};
         SNK_FRAME(T);
         SNK_ENTER();
-        SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+        // L18: t = xs[0] - xs[0]
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(xs.item(0, item_1), 18);
+        SNK_ROOTS(depth_.context(), decltype(xs), T, T, T);
         snakehead::shadow::root<0>(snk_roots_, xs);
-        T t = xs[0] - xs.unchecked(0);
-        snakehead::shadow::root<1>(snk_roots_, t);
+        snakehead::shadow::root<1>(snk_roots_, item_1);
+        T t = item_1 - xs.unchecked(0);
+        snakehead::shadow::root<2>(snk_roots_, t);
+        snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
         for (T x : xs) {
-            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::root<3>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
-            snakehead::shadow::root<1>(snk_roots_, t = t + x);
+            snakehead::shadow::root<2>(snk_roots_, t = t + x);
         }
         return t;
     }
@@ -81,17 +86,32 @@ template <> inline double Calc::twice<double>(double x)
 template <> inline double Calc::scale<snakehead::Int, snakehead::Int>(snakehead::Int x,
                                                                       snakehead::Int k)
 {
-    return snakehead::to_float(x * k) * 1.0;
+    static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
+    SNK_FRAME(double);
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 12);
+    return value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<snakehead::Int, double>(snakehead::Int x, double k)
 {
-    return snakehead::to_float(x) * k * 1.0;
+    static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
+    SNK_FRAME(double);
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 12);
+    return value_1 * k * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<double, snakehead::Int>(double x, snakehead::Int k)
 {
-    return x * snakehead::to_float(k) * 1.0;
+    static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
+    SNK_FRAME(double);
+    // L12: return x * k * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    return x * value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
 template <> inline double Calc::scale<double, double>(double x, double k)
@@ -112,7 +132,13 @@ template <> inline snakehead::str Calc::label<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(x, "!");
+    // L15: return str(x) + "!"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(x, "!");
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
 template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<snakehead::Int> xs)

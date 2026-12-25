@@ -139,15 +139,21 @@ template <class A> snakehead::str fixed(A a, snakehead::Int n)
     static constexpr snakehead::Function fn_{"fixed", "generic_recursion.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     if (n == 0) {
-        return snakehead::to_str(n);
+        // L15: return str(n)
+        snakehead::str tmp_1 = snakehead::to_str(n);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, n);
+        SNK_CHECK(15);
+        snakehead::shadow::safe_point();
+        return tmp_1;
     }
     // L16: return "." + fixed([1], n - 1)
     snakehead::str fixed_1 = ::snk::generic_recursion::fixed<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1},
                                                                                               n - 1);
-    snakehead::shadow::root<1>(snk_roots_, fixed_1);
+    snakehead::shadow::root<2>(snk_roots_, fixed_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();

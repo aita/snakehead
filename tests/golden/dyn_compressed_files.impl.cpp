@@ -37,7 +37,8 @@ void attempt(snakehead::Any what, snakehead::Any call)
     static constexpr snakehead::Function fn_{"attempt", "dyn_compressed_files.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), decltype(call), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(call), snakehead::Any, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, call);
     snakehead::try_(
@@ -52,12 +53,26 @@ void attempt(snakehead::Any what, snakehead::Any call)
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             snakehead::shadow::root<0>(snk_roots_, what);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception* e) {
-            snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L17: print(what, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::print(what, snk_u, tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
             snakehead::shadow::root<0>(snk_roots_, what);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -364,6 +379,7 @@ void main()
     SNK_CHECK(24);
     snakehead::print(_snk_then_close_readlines_1);
     snakehead::shadow::root<24>(snk_roots_, _snk_then_close_readlines_1);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: files[0].seek(0)
     snakehead::Any tmp_12 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(0)));
@@ -414,6 +430,7 @@ void main()
     SNK_CHECK(26);
     snakehead::print(_snk_then_close_readlines_2);
     snakehead::shadow::root<31>(snk_roots_, _snk_then_close_readlines_2);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_24 = snakehead::list<snakehead::str>{"rb", "rt"};
@@ -477,6 +494,7 @@ void main()
             SNK_CHECK(29);
             snakehead::print(mode, tmp_22);
             snakehead::shadow::root<5>(snk_roots_, mode);
+            SNK_CHECK(29);
         }
     }
     // L31: with tempfile.TemporaryDirectory() as folder:
@@ -543,16 +561,18 @@ void main()
                                                                                                                                                                                    snakehead::Any,
                                                                                                                                                                                    snakehead::Any,
                                                                                                                                                                                    snakehead::Any,
-                                                                                                                                                                                   snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_gzip, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 0, true}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 6}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(9))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[3]), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[5])); });
+                                                                                                                                                                                   snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_gzip, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 0, true}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 6}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(9))) : a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[3]); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[5]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_, a2_, a3_, a4_, a5_); });
         snakehead::shadow::root<44>(snk_roots_, tmp_24);
+        SNK_CHECK(33);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_25 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dyn_compressed_files::snk_h_called_open_of_bz2>, snakehead::fn<snakehead::Any(snakehead::Any,
                                                                                                                                                                                   snakehead::Any,
                                                                                                                                                                                   snakehead::Any,
                                                                                                                                                                                   snakehead::Any,
                                                                                                                                                                                   snakehead::Any,
-                                                                                                                                                                                  snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_bz2, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 0, true}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 6}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(9))) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[3]), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[5])); });
+                                                                                                                                                                                  snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_bz2, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 0, true}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 6}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(9))) : a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[3]); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[5]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_, a2_, a3_, a4_, a5_); });
         snakehead::shadow::root<45>(snk_roots_, tmp_25);
+        SNK_CHECK(33);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_26 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dyn_compressed_files::snk_h_called_open_of_lzma>, snakehead::fn<snakehead::Any(snakehead::Any,
                                                                                                                                                                                    snakehead::Any,
@@ -562,8 +582,9 @@ void main()
                                                                                                                                                                                    snakehead::Any,
                                                                                                                                                                                    snakehead::Any,
                                                                                                                                                                                    snakehead::Any,
-                                                                                                                                                                                   snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_lzma, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true}, {"preset", 2, true}, {"filters", 2, true}, {"encoding", 2, true}, {"errors", 2, true}, {"newline", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 9}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(-1))) : a[3]), (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>})) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[6]), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[7]), (snakehead::dyn::missing(a[8]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[8])); });
+                                                                                                                                                                                   snakehead::Any)>>(::snk::dyn_compressed_files::snk_h_called_open_of_lzma, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true}, {"preset", 2, true}, {"filters", 2, true}, {"encoding", 2, true}, {"errors", 2, true}, {"newline", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"open", ps, 9}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("rb"))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})) : a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(-1))) : a[3]); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>})) : a[5]); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[6]); const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[7]); const auto a8_ = (snakehead::dyn::missing(a[8]) ? static_cast<snakehead::Any>(std::visit([](const auto& v) { return snakehead::box(v); }, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})) : a[8]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_); });
         snakehead::shadow::root<46>(snk_roots_, tmp_26);
+        SNK_CHECK(33);
         snakehead::shadow::safe_point();
         {
             auto&& snk_held_25 = snakehead::list<snakehead::Any>{tmp_24, tmp_25, tmp_26};
@@ -646,6 +667,7 @@ void main()
                                                                                    {});
                                 SNK_CHECK(37);
                                 snakehead::print(tmp_29);
+                                SNK_CHECK(37);
                             },
                             snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* _dyn_with_e_36_17) {
                                 SNK_FRAME(void);
@@ -737,32 +759,35 @@ void main()
                 // L40: attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
                 snakehead::Any what = snakehead::box(snakehead::str("encoding"));
                 snakehead::shadow::root<56>(snk_roots_, what);
-                snakehead::Any call = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{open_, path}),
-                                                               []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
-                                                               [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<57>(snk_roots_, call);
-                ::snk::dyn_compressed_files::attempt(what, call);
+                snakehead::Any tmp_36 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{open_, path}),
+                                                                 []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                 [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
+                snakehead::shadow::root<57>(snk_roots_, tmp_36);
+                SNK_CHECK(40);
+                ::snk::dyn_compressed_files::attempt(what, tmp_36);
                 SNK_CHECK(40);
                 // L41: attempt("newline", lambda: open_(path, "rb", newline=""))
                 snakehead::Any what_1 = snakehead::box(snakehead::str("newline"));
                 snakehead::shadow::root<58>(snk_roots_, what_1);
-                snakehead::Any call_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{open_, path}),
+                snakehead::Any tmp_37 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{open_, path}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-                snakehead::shadow::root<59>(snk_roots_, call_1);
-                ::snk::dyn_compressed_files::attempt(what_1, call_1);
+                snakehead::shadow::root<59>(snk_roots_, tmp_37);
+                SNK_CHECK(41);
+                ::snk::dyn_compressed_files::attempt(what_1, tmp_37);
                 SNK_CHECK(41);
                 // L42: attempt("mode", lambda: open_(path, "wbt"))
                 snakehead::Any what_2 = snakehead::box(snakehead::str("mode"));
                 snakehead::shadow::root<60>(snk_roots_, what_2);
-                snakehead::Any call_2 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{open_, path}),
+                snakehead::Any tmp_38 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{open_, path}),
                                                                  []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                  [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
                 snakehead::shadow::unroot<57>(snk_roots_);
                 snakehead::shadow::unroot<59>(snk_roots_);
                 snakehead::shadow::unroot<56>(snk_roots_);
                 snakehead::shadow::unroot<58>(snk_roots_);
-                ::snk::dyn_compressed_files::attempt(what_2, call_2);
+                SNK_CHECK(42);
+                ::snk::dyn_compressed_files::attempt(what_2, tmp_38);
                 snakehead::shadow::unroot<60>(snk_roots_);
                 SNK_CHECK(42);
             }
@@ -781,24 +806,24 @@ void main()
                 //              print(f.read() == "\xe9\n" * 2)
                 //          else:
                 //              f.write("\xe9\n")
-                snakehead::Any tmp_36 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                snakehead::Any tmp_39 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                             {path->value, snakehead::box(snakehead::str("_BinaryBase | str")), snakehead::box(&::snk::io::BinaryBase_::descriptor), snakehead::box(&snakehead::StrObject::descriptor)});
-                snakehead::shadow::root<63>(snk_roots_, tmp_36);
+                snakehead::shadow::root<63>(snk_roots_, tmp_39);
                 SNK_CHECK(45);
-                std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_37 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_36,
+                std::variant<::snk::io::BinaryBase_*, snakehead::str> tmp_40 = snakehead::dyn::to_union<std::variant<::snk::io::BinaryBase_*, snakehead::str>>(tmp_39,
                                                                                                                                                                "_BinaryBase | str");
-                snakehead::shadow::root<64>(snk_roots_, tmp_37);
-                snakehead::shadow::root<63>(snk_roots_, tmp_36);
+                snakehead::shadow::root<64>(snk_roots_, tmp_40);
+                snakehead::shadow::root<63>(snk_roots_, tmp_39);
                 SNK_CHECK(45);
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> file = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                                                                           tmp_37);
+                                                                                                                           tmp_40);
                 snakehead::shadow::root<65>(snk_roots_, file);
-                snakehead::shadow::root<64>(snk_roots_, tmp_37);
-                snakehead::str tmp_38 = snakehead::dyn::to_str(mode);
-                snakehead::shadow::root<66>(snk_roots_, tmp_38);
+                snakehead::shadow::root<64>(snk_roots_, tmp_40);
+                snakehead::str tmp_41 = snakehead::dyn::to_str(mode);
+                snakehead::shadow::root<66>(snk_roots_, tmp_41);
                 SNK_CHECK(45);
                 std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*> open_4 = ::snk::compression::zstd::open(file,
-                                                                                                                                     tmp_38,
+                                                                                                                                     tmp_41,
                                                                                                                                      std::variant<snakehead::Int,
                                                                                                                                      std::monostate>{std::in_place_index<1>},
                                                                                                                                      std::variant<snakehead::dict<snakehead::Int,
@@ -839,20 +864,20 @@ void main()
                                 //          print(f.read() == "\xe9\n" * 2)
                                 //      else:
                                 //          f.write("\xe9\n")
-                                bool tmp_39 = snakehead::dyn::eq(mode,
+                                bool tmp_42 = snakehead::dyn::eq(mode,
                                                                  snakehead::box(snakehead::str("rt")));
                                 SNK_CHECK(46);
-                                if (tmp_39) {
+                                if (tmp_42) {
                                     // L47: print(f.read() == "\xe9\n" * 2)
-                                    snakehead::Any tmp_40 = snakehead::dyn::callmethod(site_read_4,
+                                    snakehead::Any tmp_43 = snakehead::dyn::callmethod(site_read_4,
                                                                                        f, {});
-                                    snakehead::shadow::root<70>(snk_roots_, tmp_40);
+                                    snakehead::shadow::root<70>(snk_roots_, tmp_43);
                                     SNK_CHECK(47);
-                                    bool tmp_41 = snakehead::dyn::eq(tmp_40,
+                                    bool tmp_44 = snakehead::dyn::eq(tmp_43,
                                                                      snakehead::box(snakehead::str("é\n") * 2));
                                     snakehead::shadow::unroot<70>(snk_roots_);
                                     SNK_CHECK(47);
-                                    snakehead::print(tmp_41);
+                                    snakehead::print(tmp_44);
                                 } else {
                                     snakehead::dyn::callmethod(site_write_2, f,
                                                                {snakehead::box(snakehead::str("é\n"))});
@@ -867,13 +892,13 @@ void main()
                                 //              print(f.read() == "\xe9\n" * 2)
                                 //          else:
                                 //              f.write("\xe9\n")
-                                snakehead::Any tmp_42 = snakehead::dyn::callmethod(site_exit_7,
+                                snakehead::Any tmp_45 = snakehead::dyn::callmethod(site_exit_7,
                                                                                    _dyn_with_mgr_45_17,
                                                                                    {snakehead::box(snakehead::type_of(_dyn_with_e_45_17)), snakehead::box(_dyn_with_e_45_17), snakehead::Any()});
                                 SNK_CHECK(45);
-                                bool tmp_43 = snakehead::dyn::truth(tmp_42);
+                                bool tmp_46 = snakehead::dyn::truth(tmp_45);
                                 SNK_CHECK(45);
-                                if (!tmp_43) {
+                                if (!tmp_46) {
                                     // L45: with zstd.open(path, mode, encoding="latin-1") as f:
                                     //          if mode == "rt":
                                     //              print(f.read() == "\xe9\n" * 2)
@@ -900,12 +925,13 @@ void main()
         snakehead::Any what_3 = snakehead::box(snakehead::str("encoding"));
         snakehead::shadow::root<71>(snk_roots_, what_3);
         snakehead::shadow::safe_point();
-        snakehead::Any call_3 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{path}),
+        snakehead::Any tmp_47 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{path}),
                                                          []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                          [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-        snakehead::shadow::root<72>(snk_roots_, call_3);
+        snakehead::shadow::root<72>(snk_roots_, tmp_47);
+        SNK_CHECK(50);
         snakehead::shadow::safe_point();
-        ::snk::dyn_compressed_files::attempt(what_3, call_3);
+        ::snk::dyn_compressed_files::attempt(what_3, tmp_47);
         SNK_CHECK(50);
         {
             auto&& snk_held_27 = snakehead::list<snakehead::Any>{path->value, snakehead::Any()};
@@ -918,33 +944,33 @@ void main()
                 snakehead::shadow::root<10>(snk_roots_, name = _dyn_name_52_8);
                 // L53: with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
                 //          f.write(b"z" * 100)
-                snakehead::Any tmp_44 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                snakehead::Any tmp_48 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                                                             {name, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-                snakehead::shadow::root<75>(snk_roots_, tmp_44);
+                snakehead::shadow::root<75>(snk_roots_, tmp_48);
                 SNK_CHECK(53);
-                std::variant<snakehead::str, std::monostate> tmp_45 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_44,
+                std::variant<snakehead::str, std::monostate> tmp_49 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_48,
                                                                                                                                              "str | None");
-                snakehead::shadow::root<76>(snk_roots_, tmp_45);
-                snakehead::shadow::root<75>(snk_roots_, tmp_44);
+                snakehead::shadow::root<76>(snk_roots_, tmp_49);
+                snakehead::shadow::root<75>(snk_roots_, tmp_48);
                 SNK_CHECK(53);
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> filename_1 = std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                                                                        tmp_45);
+                                                                                                                        tmp_49);
                 snakehead::shadow::root<77>(snk_roots_, filename_1);
-                snakehead::shadow::root<76>(snk_roots_, tmp_45);
+                snakehead::shadow::root<76>(snk_roots_, tmp_49);
                 snakehead::shadow::unroot<75>(snk_roots_);
                 snakehead::shadow::unroot<76>(snk_roots_);
-                snakehead::Any tmp_46 = snakehead::dyn::getitem(files,
+                snakehead::Any tmp_50 = snakehead::dyn::getitem(files,
                                                                 snakehead::box(snakehead::Int(1)));
                 SNK_CHECK(53);
-                ::snk::io::BinaryBase_* tmp_47 = snakehead::dyn::to_object<::snk::io::BinaryBase_>(tmp_46,
+                ::snk::io::BinaryBase_* tmp_51 = snakehead::dyn::to_object<::snk::io::BinaryBase_>(tmp_50,
                                                                                                    true);
-                snakehead::shadow::root<78>(snk_roots_, tmp_47);
+                snakehead::shadow::root<78>(snk_roots_, tmp_51);
                 SNK_CHECK(53);
                 ::snk::gzip::GzipFile* gzipfile_1 = snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
                                                                            filename_1,
                                                                            std::variant<snakehead::str,
                                                                            std::monostate>{std::in_place_index<0>, "wb"},
-                                                                           9, tmp_47,
+                                                                           9, tmp_51,
                                                                            std::variant<double,
                                                                            std::monostate>{std::in_place_index<1>});
                 snakehead::shadow::root<79>(snk_roots_, gzipfile_1);
@@ -962,22 +988,22 @@ void main()
                 SNK_PASS
             }
         }
-        snakehead::shadow::unroot<72>(snk_roots_);
         snakehead::shadow::unroot<43>(snk_roots_);
+        snakehead::shadow::unroot<72>(snk_roots_);
         snakehead::shadow::unroot<71>(snk_roots_);
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-        snakehead::Any tmp_48 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<81>(snk_roots_, tmp_48);
+        snakehead::Any tmp_52 = snakehead::dyn::getitem(files, snakehead::box(snakehead::Int(1)));
+        snakehead::shadow::root<81>(snk_roots_, tmp_52);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
-        snakehead::Any tmp_49 = snakehead::dyn::callmethod(site_getvalue_1, tmp_48, {});
+        snakehead::Any tmp_53 = snakehead::dyn::callmethod(site_getvalue_1, tmp_52, {});
         snakehead::shadow::unroot<81>(snk_roots_);
         SNK_CHECK(55);
-        snakehead::bytes tmp_50 = snakehead::dyn::to_bytes(tmp_49);
-        snakehead::shadow::root<82>(snk_roots_, tmp_50);
+        snakehead::bytes tmp_54 = snakehead::dyn::to_bytes(tmp_53);
+        snakehead::shadow::root<82>(snk_roots_, tmp_54);
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
-        snakehead::bytes decompress_1 = ::snk::_gzip::decompress(tmp_50);
+        snakehead::bytes decompress_1 = ::snk::_gzip::decompress(tmp_54);
         snakehead::shadow::root<83>(snk_roots_, decompress_1);
         snakehead::shadow::unroot<82>(snk_roots_);
         SNK_CHECK(55);
