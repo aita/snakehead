@@ -4436,8 +4436,8 @@ slog::Value log_object(slog::Convert& c, const LogShown& s)
     const Descriptor* d = descriptor_of(o);
     if (d != nullptr && is_instance(o, &BaseException::descriptor))
         return c.exception(static_cast<BaseException*>(o));
-    if (const Descriptor* m = slog::moment_class(d); m != nullptr)
-        return c.moment(m, [](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), true); }, &s);
+    if (const Descriptor* m = slog::standard_class(d); m != nullptr)
+        return c.standard(m, [](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), true); }, &s);
     return log_shown(c, s);
 }
 

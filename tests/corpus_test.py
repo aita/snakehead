@@ -261,6 +261,7 @@ PROGRAMS += [
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),
+    ("log_shown", "tests/modules/log_shown/log_shown.py", "tests/modules/log_shown/log_shown.py", []),
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
