@@ -1054,6 +1054,7 @@ Each is tested against a mock host first (`tests/hosts`).
   7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
   8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
   - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
+- **Where the speed is to go** (decided, 2026-12-25): code compiled ahead of time is to be faster than under PyPy **and Node** on every program of are-we-fast-yet, without a hint in it, and to come near C++ and Java. 0.4's own goal stays PyPy (above). The table has the ratio to Node and to the same program with hints beside it: the first gap is what is left to do, the second how much of it is inference's. **[Open]** the way there and its releases.
 - **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; the VM's JIT on arm64 and macOS; and the modules `socket`, `ssl`, `http` and `wsgiref`; and complex numbers.
 - **0.4 where there is room: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.
   - `loads()` gives an `Any`, which typed code narrows; a value of another type than the field it is stored in raises `TypeError` while loading.
