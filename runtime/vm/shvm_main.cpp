@@ -4,8 +4,8 @@
 // `shvm --repl [ARG...]` is the REPL's device side on stdin and stdout (snakehead repl starts it),
 // its sys.argv the arguments. An executable with an image attached (attached.hpp: snakehead build
 // --kind=bundle) runs that, and all its arguments are the program's.
+#include <cerrno>
 #include <csignal>
-#include <cstdio>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -35,20 +35,23 @@ import snakehead;
 #endif
 #include "vm_host.hpp"
 #include "attached.hpp"
+#include "../src/files.hpp"
 
 namespace {
+using snakehead::Stream;
+
 // The file whose name is argument k: as sys.argv has it, on Windows (main's own argv is in the
-// system's code page, which has not every character).
-std::FILE* open_argument(char** argv, int k)
+// system's code page, which has not every character); its descriptor, or -1
+int open_argument(char** argv, int k)
 {
 #if defined(_WIN32)
     const std::string name(snakehead::sys::argv[snakehead::Int(k)].view());
     const int n = MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, nullptr, 0);
     std::vector<wchar_t> wide(static_cast<std::size_t>(n > 0 ? n : 1));
     MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, wide.data(), n);
-    return _wfopen(wide.data(), L"rb");
+    return snakehead::detail::open_file(wide.data());
 #else
-    return std::fopen(argv[k], "rb");
+    return snakehead::detail::open_file(argv[k], false);
 #endif
 }
 
@@ -76,7 +79,7 @@ void take_ctrl_c(bool take)
 bool read_stdin(void*, std::uint8_t* buf, std::size_t n)
 {
     take_ctrl_c(false);
-    const bool got = std::fread(buf, 1, n, stdin) == n;
+    const bool got = snakehead::detail::read_bytes(0, buf, n) == n;
     take_ctrl_c(true);
     return got;
 }
@@ -139,7 +142,7 @@ void run_image(const char* who, const std::vector<std::uint32_t>& words, std::si
 {
     snakehead::vm::Image* im = nullptr;
     if (const char* err = snakehead::vm::load(reinterpret_cast<const std::uint8_t*>(words.data()), size, &im)) {
-        std::fprintf(stderr, "%s: %s\n", who, err);
+        snakehead::write_line(Stream::err, std::string(who) + ": " + err);
         status = 2;
         return;
     }
@@ -154,7 +157,7 @@ void body()
     if (const snakehead::vm::Attached a = snakehead::vm::attached_image(); a.any) {
         const char* const who = argc > 0 ? argv[0] : "shvm";
         if (!a.error.empty()) {
-            std::fprintf(stderr, "%s: %s\n", who, a.error.c_str());
+            snakehead::write_line(Stream::err, std::string(who) + ": " + a.error);
             status = 2;
             return;
         }
@@ -162,12 +165,12 @@ void body()
         return;
     }
     if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
-        std::printf("shvm: images of version %u\n", static_cast<unsigned>(snakehead::vm::image_version));
+        snakehead::write_line(Stream::out, "shvm: images of version " + std::to_string(snakehead::vm::image_version));
         return;
     }
     if (argc >= 2 && std::strcmp(argv[1], "--repl") == 0) {
 #if defined(_WIN32)
-        _setmode(_fileno(stdin), _O_BINARY);   // (images come on it)
+        _setmode(0, _O_BINARY);   // (images come on it)
 #endif
         // (sys.argv: what comes after, the file the host runs first and its arguments; else [''], as CPython's)
         snakehead::list<snakehead::str> args = snakehead::sys::argv.slice(snakehead::Int(2), snakehead::Int(argc));
@@ -178,23 +181,19 @@ void body()
         return;
     }
     if (argc < 2) {
-        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl [ARG...] | shvm --version\n", stderr);
+        snakehead::write_line(Stream::err, "usage: shvm IMAGE [ARG...] | shvm --repl [ARG...] | shvm --version");
         status = 2;
         return;
     }
-    std::FILE* f = open_argument(argv, 1);
-    if (f == nullptr) {
-        std::perror(argv[1]);
+    const int f = open_argument(argv, 1);
+    if (f < 0) {
+        snakehead::write_line(Stream::err, std::string(argv[1]) + ": " + std::strerror(errno));
         status = 2;
         return;
     }
     std::vector<std::uint32_t> buf;
-    std::vector<std::uint8_t> bytes;
-    std::uint8_t chunk[4096];
-    std::size_t n;
-    while ((n = std::fread(chunk, 1, sizeof chunk, f)) > 0)
-        bytes.insert(bytes.end(), chunk, chunk + n);
-    std::fclose(f);
+    const std::string bytes = snakehead::detail::read_rest(f);
+    snakehead::detail::close_file(f);
     buf.resize((bytes.size() + 3) / 4);
     std::memcpy(buf.data(), bytes.data(), bytes.size());
     snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc));
